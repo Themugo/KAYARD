@@ -43,7 +43,7 @@ pass("production verifier accepts the backend's real health status", /\['ok', 'h
 pass("production verifier checks runtime build identity", /x-kayad-build-id|payload\?\.buildId/.test(verifier));
 pass("Vercel proxies /api before SPA fallback", (() => {
   const rw = vercel.rewrites || [];
-  const api = rw.findIndex((r) => r.source === "/api/:path*" && r.destination === "https://api.kayad.space/api/:path*");
+  const api = rw.findIndex((r) => r.source === "/api/:path*" && r.destination === "https://api.kayard.co.ke/api/:path*");
   const spa = rw.findIndex((r) => r.destination === "/index.html");
   return api >= 0 && spa > api; // sitemap proxies may precede /api; the SPA fallback must always come after it
 })());

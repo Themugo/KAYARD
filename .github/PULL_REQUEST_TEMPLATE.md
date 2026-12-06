@@ -45,8 +45,8 @@ Describe the tests you ran to verify your changes:
 - [ ] Integration tests pass
 - [ ] E2E tests pass
 - [ ] Manual testing completed
-- [ ] Tested on frontend (www.kayad.space)
-- [ ] Tested on backend (api.kayad.space)
+- [ ] Tested on frontend (kayard.co.ke)
+- [ ] Tested on backend (api.kayard.co.ke)
 
 ## Screenshots (if applicable)
 

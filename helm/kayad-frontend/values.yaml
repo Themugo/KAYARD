@@ -38,7 +38,7 @@ ingress:
   className: "nginx"
   annotations: {}
   hosts:
-    - host: kayad.space
+    - host: kayard.co.ke
       paths:
         - path: /
           pathType: Prefix
@@ -81,5 +81,5 @@ affinity:
           topologyKey: kubernetes.io/hostname
 
 env:
-  VITE_API_URL: "https://api.kayad.space"
-  VITE_SOCKET_URL: "wss://api.kayad.space"
+  VITE_API_URL: "https://api.kayard.co.ke"
+  VITE_SOCKET_URL: "wss://api.kayard.co.ke"

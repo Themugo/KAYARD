@@ -6,8 +6,8 @@ const original = { ...process.env };
 const core = {
   NODE_ENV: "production",
   PORT: "5000",
-  FRONTEND_URL: "https://kayad.space",
-  BACKEND_URL: "https://api.kayad.space",
+  FRONTEND_URL: "https://kayard.co.ke",
+  BACKEND_URL: "https://api.kayard.co.ke",
   SUPABASE_URL: "https://example.supabase.co",
   SUPABASE_SERVICE_ROLE_KEY: "service-role-test",
   JWT_SECRET: "a".repeat(40),
@@ -17,7 +17,7 @@ const core = {
   CLOUDINARY_API_KEY: "test-key",
   CLOUDINARY_API_SECRET: "test-secret",
   BREVO_API_KEY: "test-brevo",
-  BREVO_FROM_EMAIL: "no-reply@kayad.space",
+  BREVO_FROM_EMAIL: "no-reply@kayard.co.ke",
   REDIS_URL: "redis://localhost:6379",
 };
 

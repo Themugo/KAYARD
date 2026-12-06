@@ -14,7 +14,7 @@ tags: [templates, security]
 
 ⚠️ **IMPORTANT: Do not report security vulnerabilities publicly.**
 
-For security vulnerabilities, please email us directly at: **security@kayad.space**
+For security vulnerabilities, please email us directly at: **security@kayard.co.ke**
 
 ## Security Issue Description
 
@@ -26,8 +26,8 @@ Describe the potential impact of this vulnerability.
 
 ## Affected Components
 
-- [ ] Frontend (www.kayad.space)
-- [ ] Backend API (api.kayad.space)
+- [ ] Frontend (kayard.co.ke)
+- [ ] Backend API (api.kayard.co.ke)
 - [ ] Database
 - [ ] Third-party integrations
 - [ ] Other: _______

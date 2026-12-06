@@ -53,7 +53,7 @@ for (const n of obsoletePhaseValidators) pass(`obsolete phase validator ${n} rem
 
 pass('single maintained OpenAPI source', exists('backend/openapi.yaml') && !exists('lib/api-spec/openapi.yaml'));
 const openapi = exists('backend/openapi.yaml') ? read('backend/openapi.yaml') : '';
-pass('OpenAPI uses current KAYAD domain', openapi.includes('https://api.kayad.space') && !openapi.includes('api.kayad.co.ke'));
+pass('OpenAPI uses current KAYAD domain', openapi.includes('https://api.kayard.co.ke') && !openapi.includes('api.kayad.co.ke'));
 pass('OpenAPI exposes full Express paths', openapi.includes('  /api/') && openapi.includes('  /health'));
 try {
   execFileSync(process.execPath, [path.join(root, 'scripts', 'api-governance-check.js')], { cwd: root, stdio: 'pipe', timeout: 20000 });

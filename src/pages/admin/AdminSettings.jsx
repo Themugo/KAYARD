@@ -9,7 +9,7 @@ import AdminSettingsListing from './AdminSettingsListing';
 
 const DEFAULTS = {
   platformName: 'KAYARD KE',
-  supportEmail: 'support@kayad.space',
+  supportEmail: 'support@kayard.co.ke',
   supportPhone: '254700100200',
   dealerCommission: 5,
   bidCommitmentPct: 5,

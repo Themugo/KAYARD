@@ -68,24 +68,12 @@ export const csrfProtection = (req, res, next) => {
   next();
 };
 
-// Resolve the cookie domain for the supported production domains.
-// Both the old and new frontend/API subdomains need to share the CSRF cookie.
-// Local development and unrelated hosts retain host-only cookies.
+// Resolve the cookie domain. KAYARD KE has ONE public domain (kayard.co.ke); the site and the API share it, so the
+// CSRF cookie is scoped to it. Any other host (localhost, preview aliases, a retired domain that is only redirecting)
+// keeps a host-only cookie: a browser rejects a cookie whose Domain does not match the page it is on, which is exactly
+// how a CSRF cookie issued with a foreign Domain made every state-changing request fail with "CSRF token validation failed".
 const getCsrfCookieDomain = (hostname) => {
-  if (
-    hostname === "kayad.space" ||
-    hostname.endsWith(".kayad.space")
-  ) {
-    return ".kayad.space";
-  }
-
-  if (
-    hostname === "kayard.co.ke" ||
-    hostname.endsWith(".kayard.co.ke")
-  ) {
-    return ".kayard.co.ke";
-  }
-
+  if (hostname === "kayard.co.ke" || hostname.endsWith(".kayard.co.ke")) return ".kayard.co.ke";
   return undefined;
 };
 
@@ -100,8 +88,11 @@ export const csrfToken = (req, res, next) => {
   const cookieToken = req.cookies?.["XSRF-TOKEN"];
   const token = cookieToken || generateCsrfToken();
 
+  // Behind the Vercel rewrite the API sees its own host; the browser is on the host in X-Forwarded-Host.
+  // The cookie Domain must match the host the BROWSER is on.
+  const forwardedHost = String(req.headers?.["x-forwarded-host"] || "").split(",")[0].trim();
   const hostname = String(
-    req.hostname || req.headers?.host || ""
+    forwardedHost || req.hostname || req.headers?.host || ""
   )
     .split(":")[0]
     .toLowerCase();

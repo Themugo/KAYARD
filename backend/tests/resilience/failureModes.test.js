@@ -24,7 +24,7 @@ process.env.MPESA_CONSUMER_KEY = "ck";
 process.env.MPESA_CONSUMER_SECRET = "cs";
 process.env.MPESA_SHORTCODE = "174379";
 process.env.MPESA_PASSKEY = "pk";
-process.env.MPESA_CALLBACK_URL = "https://api.kayad.space/api/payments/callback";
+process.env.MPESA_CALLBACK_URL = "https://api.kayard.co.ke/api/payments/callback";
 process.env.KAYAD_MASTER_PAYBILL = "174379";
 
 const ORIGINAL_ENV = { ...process.env };

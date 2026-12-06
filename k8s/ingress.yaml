@@ -14,8 +14,8 @@ metadata:
     # referenced a second capture group that does not exist in this pattern,
     # which ingress-nginx resolves to an empty string — every request would
     # have been rewritten to "/", discarding the real request path for all
-    # three hosts this ingress serves (kayad.space, www.kayad.space,
-    # api.kayad.space). Corrected to reference the pattern's actual group.
+    # three hosts this ingress serves (kayard.co.ke, www.kayard.co.ke,
+    # api.kayard.co.ke). Corrected to reference the pattern's actual group.
     nginx.ingress.kubernetes.io/rewrite-target: /$1
     nginx.ingress.kubernetes.io/proxy-body-size: "50m"
     nginx.ingress.kubernetes.io/proxy-connect-timeout: "60"
@@ -33,19 +33,19 @@ metadata:
     # the app layer and could 403 legitimate Vercel preview traffic without a
     # live ingress-nginx environment to verify against. Left as a documented,
     # known-inert block rather than silently removed or silently activated.
-    nginx.ingress.kubernetes.io/cors-allow-origin: "https://kayad.space,https://www.kayad.space"
+    nginx.ingress.kubernetes.io/cors-allow-origin: "https://kayard.co.ke,https://www.kayard.co.ke"
     nginx.ingress.kubernetes.io/cors-allow-methods: "GET, POST, PUT, DELETE, OPTIONS"
     nginx.ingress.kubernetes.io/cors-allow-headers: "Authorization, Content-Type, X-Idempotency-Key"
     nginx.ingress.kubernetes.io/cors-allow-credentials: "true"
 spec:
   tls:
   - hosts:
-    - kayad.space
-    - www.kayad.space
-    - api.kayad.space
+    - kayard.co.ke
+    - www.kayard.co.ke
+    - api.kayard.co.ke
     secretName: kayad-tls
   rules:
-  - host: kayad.space
+  - host: kayard.co.ke
     http:
       paths:
       - path: /?(.*)
@@ -55,7 +55,7 @@ spec:
             name: kayad-frontend
             port:
               number: 80
-  - host: www.kayad.space
+  - host: www.kayard.co.ke
     http:
       paths:
       - path: /?(.*)
@@ -65,7 +65,7 @@ spec:
             name: kayad-frontend
             port:
               number: 80
-  - host: api.kayad.space
+  - host: api.kayard.co.ke
     http:
       paths:
       - path: /?(.*)
@@ -93,10 +93,10 @@ metadata:
 spec:
   tls:
   - hosts:
-    - webhooks.kayad.space
+    - webhooks.kayard.co.ke
     secretName: kayad-webhook-tls
   rules:
-  - host: webhooks.kayad.space
+  - host: webhooks.kayard.co.ke
     http:
       paths:
       # R18 fix (KAYAD Phase 37): the application's real M-Pesa bid-deposit

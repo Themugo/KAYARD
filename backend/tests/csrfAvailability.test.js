@@ -53,11 +53,11 @@ describe("CSRF availability contract", () => {
   });
 
 
-  it("scopes production subdomain cookies to the KAYAD site and clears legacy host-only tokens", () => {
+  it("scopes production subdomain cookies to the kayard.co.ke site and clears legacy host-only tokens", () => {
     const token = "e".repeat(64);
     const req = {
       method: "GET",
-      hostname: "api.kayad.space",
+      hostname: "api.kayard.co.ke",
       cookies: { "XSRF-TOKEN": token },
       session: undefined,
     };
@@ -75,13 +75,34 @@ describe("CSRF availability contract", () => {
     expect(res.clearCookie).toHaveBeenCalledWith("XSRF-TOKEN", { path: "/" });
     expect(res.cookie).toHaveBeenCalledTimes(1);
     expect(res.cookie.mock.calls[0][2]).toMatchObject({
-      domain: ".kayad.space",
+      domain: ".kayard.co.ke",
       secure: true,
       sameSite: "strict",
       httpOnly: false,
       path: "/",
     });
     expect(next).toHaveBeenCalledOnce();
+  });
+
+  it.each([
+    ["a retired domain reached through the rewrite (X-Forwarded-Host)", { hostname: "api.kayard.co.ke", headers: { "x-forwarded-host": "retired-domain.example" } }],
+    ["a preview alias", { hostname: "preview-abc.vercel.app" }],
+    ["localhost", { hostname: "localhost" }],
+  ])("keeps a host-only cookie (no Domain attribute) for %s so the browser accepts it", (_label, extra) => {
+    const req = { method: "GET", cookies: {}, session: undefined, ...extra };
+    const res = makeResponse();
+    const next = vi.fn();
+    csrfToken(req, res, next);
+    expect(res.cookie.mock.calls[0][2]).not.toHaveProperty("domain");
+    expect(res.clearCookie).not.toHaveBeenCalled();
+    expect(next).toHaveBeenCalledOnce();
+  });
+
+  it("scopes the cookie to kayard.co.ke when the browser is on kayard.co.ke even though the API host differs", () => {
+    const req = { method: "GET", hostname: "api.kayard.co.ke", headers: { "x-forwarded-host": "kayard.co.ke" }, cookies: {}, session: undefined };
+    const res = makeResponse();
+    csrfToken(req, res, vi.fn());
+    expect(res.cookie.mock.calls[0][2]).toMatchObject({ domain: ".kayard.co.ke" });
   });
 
   it("supports a fresh browser bootstrap by exposing the middleware token on a GET", () => {

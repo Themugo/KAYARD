@@ -75,7 +75,7 @@ export function generateReceipt({ title, buyerName, sellerName, amount, transact
         align: "center",
       });
       y += 15;
-      doc.text("For any inquiries, contact support@kayad.space", { align: "center" });
+      doc.text("For any inquiries, contact support@kayard.co.ke", { align: "center" });
 
       // ── Footer ──
       doc.moveDown(3);

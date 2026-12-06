@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 
 process.env.BREVO_API_KEY = "test-brevo-key";
-process.env.BREVO_FROM_EMAIL = "noreply@kayad.space";
+process.env.BREVO_FROM_EMAIL = "noreply@kayard.co.ke";
 process.env.BREVO_FROM_NAME = "KAYAD";
 
 let captured = null;
@@ -27,7 +27,7 @@ try {
   assert.equal(result.id, "<e2e-brevo-message-id>");
   assert.equal(captured.url, "https://api.brevo.com/v3/smtp/email");
   assert.equal(captured.options.headers["api-key"], "test-brevo-key");
-  assert.equal(captured.body.sender.email, "noreply@kayad.space");
+  assert.equal(captured.body.sender.email, "noreply@kayard.co.ke");
   assert.equal(captured.body.sender.name, "KAYAD");
   assert.deepEqual(captured.body.to, [{ email: "test@example.com" }]);
   assert.equal(captured.body.subject, "KAYAD internal Brevo path test");

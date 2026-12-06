@@ -42,7 +42,7 @@ export default function AdminStaffCreateModal({ form, set, roles = [], levels = 
         <form onSubmit={onSubmit}>
           <Field label="Full Name"><SI value={form.name} onChange={e => set('name', e.target.value)} placeholder="Jane Wanjiku" /></Field>
           <Field label={emailDomain ? `Company email (type the name, or a full address)` : 'Email Address'}>
-            <SI type={emailDomain ? 'text' : 'email'} value={form.email} onChange={e => set('email', e.target.value)} placeholder={emailDomain ? `jane` : 'jane@kayad.space'} />
+            <SI type={emailDomain ? 'text' : 'email'} value={form.email} onChange={e => set('email', e.target.value)} placeholder={emailDomain ? `jane` : 'jane@kayard.co.ke'} />
             {emailDomain && <div style={{ fontSize: 11, color: 'rgba(255,255,255,0.5)', marginTop: 6 }}>{form.email && !form.email.includes('@') ? `Will be created as ${form.email.trim().toLowerCase()}@${emailDomain}` : `Company domain: @${emailDomain}${requireCompanyEmail ? ' (required)' : ''}`}</div>}
           </Field>
           <Field label="Initial Password (12+ characters)"><SI type="password" value={form.password} onChange={e => set('password', e.target.value)} placeholder="At least 12 characters" /></Field>

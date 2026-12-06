@@ -172,13 +172,13 @@ describe("classifiers", () => {
     expect(cls.deviceClass(UA_DESKTOP)).toBe("desktop");
   });
   test("referrer channels; own host is internal; utm wins", () => {
-    const own = ["www.kayad.space"];
+    const own = ["www.kayard.co.ke"];
     expect(cls.classifyReferrer({}, own)).toEqual({ channel: "direct", host: null });
     expect(cls.classifyReferrer({ referrer: "https://www.google.com/search?q=x" }, own).channel).toBe("search");
     expect(cls.classifyReferrer({ referrer: "https://l.facebook.com/" }, own).channel).toBe("social");
     expect(cls.classifyReferrer({ referrer: "https://t.co/abc" }, own).channel).toBe("social");
     expect(cls.classifyReferrer({ referrer: "https://carblog.example/post" }, own)).toEqual({ channel: "referral", host: "carblog.example" });
-    expect(cls.classifyReferrer({ referrer: "https://www.kayad.space/x" }, own)).toBeNull();
+    expect(cls.classifyReferrer({ referrer: "https://kayard.co.ke/x" }, own)).toBeNull();
     expect(cls.classifyReferrer({ referrer: "https://www.google.com/", utmMedium: "email", utmSource: "weekly" }, own)).toEqual({ channel: "email", host: "weekly" });
     expect(cls.classifyReferrer({ utmMedium: "cpc", utmSource: "g", utmCampaign: "launch" }, own).channel).toBe("campaign");
   });

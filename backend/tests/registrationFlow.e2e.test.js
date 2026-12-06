@@ -183,7 +183,7 @@ describe("registration e2e (csrf -> register)", () => {
   it("does not block or roll back registration when email delivery fails", async () => {
     const realFetch = global.fetch;
     process.env.BREVO_API_KEY = "test-brevo-key";
-    process.env.BREVO_FROM_EMAIL = "noreply@kayad.space";
+    process.env.BREVO_FROM_EMAIL = "noreply@kayard.co.ke";
     global.fetch = (url, opts) =>
       String(url).startsWith("https://api.brevo.com/")
         ? Promise.resolve(new Response(JSON.stringify({ message: "unauthorized" }), { status: 401 }))

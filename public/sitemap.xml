@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <sitemap>
-    <loc>https://www.kayad.space/sitemap-cars.xml</loc>
+    <loc>https://kayard.co.ke/sitemap-cars.xml</loc>
   </sitemap>
   <sitemap>
-    <loc>https://www.kayad.space/sitemap-dealers.xml</loc>
+    <loc>https://kayard.co.ke/sitemap-dealers.xml</loc>
   </sitemap>
   <sitemap>
-    <loc>https://www.kayad.space/sitemap-auctions.xml</loc>
+    <loc>https://kayard.co.ke/sitemap-auctions.xml</loc>
   </sitemap>
 </sitemapindex>

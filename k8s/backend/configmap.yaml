@@ -4,7 +4,7 @@
 # separately duplicated as literal values directly in the Deployment, masking
 # that this file was dead). It is now wired via `envFrom` in deployment.yaml.
 # FRONTEND_URL/BACKEND_URL/BREVO_FROM_EMAIL are added here (not in the
-# Secret) because they are public values, not credentials — kayad.space's own
+# Secret) because they are public values, not credentials — kayard.co.ke's own
 # DNS/TLS already advertises them, and `.env.production.example` at the repo
 # root documents the same URLs for the frontend build.
 apiVersion: v1
@@ -25,9 +25,9 @@ data:
   # these, every backend pod calls process.exit(1) before binding to its port
   # (confirmed by running validateEnv() directly against this manifest's exact
   # env set; see KAYAD_PHASE38_GAP_AND_RISK_REGISTER.md R23 for the evidence).
-  FRONTEND_URL: "https://www.kayad.space"
-  BACKEND_URL: "https://api.kayad.space"
-  BREVO_FROM_EMAIL: "no-reply@kayad.space"
+  FRONTEND_URL: "https://kayard.co.ke"
+  BACKEND_URL: "https://api.kayard.co.ke"
+  BREVO_FROM_EMAIL: "no-reply@kayard.co.ke"
 
   # Phase 39 R25: set this to the actual ingress-controller/proxy peer CIDRs
   # for the cluster. Leave empty until verified; M-Pesa callbacks then fail

@@ -6,8 +6,8 @@ const configuredApiUrl = String(import.meta.env.VITE_API_URL || '').trim().repla
 // One transport contract for every browser API call:
 //   - unset VITE_API_URL -> same-origin /api
 //   - VITE_API_URL=/api -> same-origin /api
-//   - VITE_API_URL=https://api.kayad.space -> https://api.kayad.space/api
-//   - VITE_API_URL=https://api.kayad.space/api -> same canonical API origin
+//   - VITE_API_URL=https://api.kayard.co.ke -> https://api.kayard.co.ke/api
+//   - VITE_API_URL=https://api.kayard.co.ke/api -> same canonical API origin
 // All service modules therefore keep using their existing /cars, /auth, etc.
 // paths while the adapter normalizes /api-prefixed auth paths in httpRequest.
 const apiOrigin = configuredApiUrl.replace(/\/api$/, '');
@@ -44,7 +44,7 @@ const ensureCsrfToken = async (): Promise<void> => {
         const token = response?.data?.csrfToken;
         if (typeof token === 'string' && token.length >= 32) {
           // Keep a memory copy as well as the readable cookie. This matters
-          // when the API is on api.kayad.space and the UI is on a separate
+          // when the API is on api.kayard.co.ke and the UI is on a separate
           // KAYAD subdomain, or when a browser privacy mode hides a cookie
           // from document.cookie even though it is still sent to the API.
           setCSRFToken(token);

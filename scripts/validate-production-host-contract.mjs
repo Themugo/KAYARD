@@ -12,8 +12,8 @@ const http = read('src/api/httpClient.ts');
 const server = read('backend/server.js');
 const verifier = read('scripts/verify-production-deployment.mjs');
 
-if (!env.includes('VITE_PUBLIC_URL=https://www.kayad.space')) fail('canonical public URL');
-pass('canonical public URL is www.kayad.space');
+if (!env.includes('VITE_PUBLIC_URL=https://kayard.co.ke')) fail('canonical public URL');
+pass('canonical public URL is kayard.co.ke');
 
 if (!env.includes('VITE_API_URL=/api')) fail('production browser API must use the same-origin /api contract');
 pass('production browser API uses same-origin /api');
@@ -25,13 +25,13 @@ if (!server.includes('https://kayad-space.vercel.app') || !server.includes('http
 if (server.includes('kayad-motors.vercel.app') || server.includes('kayad-motors-themugos-projects.vercel.app')) fail('obsolete Vercel CORS aliases');
 pass('backend CORS uses current stable Vercel aliases');
 
-if (vercel.rewrites?.find(r=>r.source==='/api/:path*')?.source !== '/api/:path*' || vercel.rewrites?.find(r=>r.source==='/api/:path*')?.destination !== 'https://api.kayad.space/api/:path*') fail('Vercel API compatibility rewrite');
+if (vercel.rewrites?.find(r=>r.source==='/api/:path*')?.source !== '/api/:path*' || vercel.rewrites?.find(r=>r.source==='/api/:path*')?.destination !== 'https://api.kayard.co.ke/api/:path*') fail('Vercel API compatibility rewrite');
 // uploads/ is proxied to the API (stored media), so the SPA fallback must not capture it.
 if (vercel.rewrites?.find(r=>r.source==='/((?!api/|assets/|uploads/).*)')?.source !== '/((?!api/|assets/|uploads/).*)' || vercel.rewrites?.find(r=>r.source==='/((?!api/|assets/|uploads/).*)')?.destination !== '/index.html') fail('Vercel SPA fallback');
-if (vercel.rewrites?.find(r=>r.source==='/uploads/:path*')?.source !== '/uploads/:path*' || vercel.rewrites?.find(r=>r.source==='/uploads/:path*')?.destination !== 'https://api.kayad.space/uploads/:path*') fail('Vercel uploads proxy');
+if (vercel.rewrites?.find(r=>r.source==='/uploads/:path*')?.source !== '/uploads/:path*' || vercel.rewrites?.find(r=>r.source==='/uploads/:path*')?.destination !== 'https://api.kayard.co.ke/uploads/:path*') fail('Vercel uploads proxy');
 pass('Vercel retains API-before-SPA compatibility routing');
 
-if (!verifier.includes('https://www.kayad.space') || !verifier.includes('https://api.kayad.space')) fail('production verifier canonical endpoints');
+if (!verifier.includes('https://kayard.co.ke') || !verifier.includes('https://api.kayard.co.ke')) fail('production verifier canonical endpoints');
 pass('production verifier targets canonical public and API endpoints');
 
 console.log('Production host contract: PASS');
