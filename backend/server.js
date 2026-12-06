@@ -60,6 +60,7 @@ import auctionRoutes from "./routes/auctionRoutes.js";
 import auctionSettlementRoutes from "./routes/auctionSettlementRoutes.js";
 import auctionFulfilmentRoutes from "./routes/auctionFulfilmentRoutes.js";
 import adminRoutes from "./routes/adminRoutes.js";
+import businessOwnershipRoutes from "./routes/businessOwnershipRoutes.js";
 import { ownerRouter, ownerAccessRouter } from "./routes/ownerRoutes.js"; // STAGE 5B
 import { ownerRegistryMiddleware } from "./services/ownerRegistry.service.js"; // STAGE 5B
 import paymentRoutes from "./routes/paymentRoutes.js";
@@ -867,6 +868,7 @@ app.use("/api/admin/featured-campaigns", adminLimiter, featuredCampaignRoutes); 
 app.use("/api/featured-campaigns", featuredCampaignPublicRoutes); // public: current campaign vehicle ids
 app.use("/api/analytics", analyticsRoutes);
 app.use("/api/admin", adminLimiter, adminRoutes);
+app.use("/api/business-ownership", businessOwnershipRoutes);
 app.use("/api/owner-access", authLimiter, ownerAccessRouter); // STAGE 5B: public, token-gated invitation preview/accept
 app.use("/api/owner", adminLimiter, ownerRouter); // STAGE 5B: owner-only governance
 

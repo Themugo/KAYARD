@@ -1,0 +1,43 @@
+backend\config\alerting.js:93:const sendEmailAlert = async (alert) => {
+backend\config\alerting.js:224:          await sendEmailAlert(alert);
+backend\controllers\authController.js:57:const requiresEmailVerification = () =>
+backend\controllers\authController.js:578:    // resendVerification flows. Running the same-cost dummy compare here
+backend\controllers\authController.js:1044:export const resendVerification = async (req, res) => {
+backend\routes\authRoutes.js:11:  resendVerification,
+backend\routes\authRoutes.js:465:router.post("/resend-verification", verificationLimiter, authLimiter, asyncHandler(resendVerification));
+backend\services\email.service.js:117:  sendEmail({
+backend\services\email.service.js:140:  sendEmail({
+backend\services\email.service.js:163:  sendEmail({
+backend\services\email.service.js:183:  sendEmail({
+backend\services\email.service.js:199:  sendEmail({
+backend\services\email.service.js:221:  sendEmail({
+backend\services\email.service.js:239:  sendEmail({
+backend\services\email.service.js:256:  sendEmail({
+backend\services\email.service.js:272:  sendEmail({
+backend\services\email.service.js:288:  sendEmail({
+backend\services\email.service.js:304:  sendEmail({
+backend\services\email.service.js:318:export const sendVerificationEmail = (email, name, token) => {
+backend\services\email.service.js:320:  return sendEmail({
+backend\services\email.service.js:367:  return sendEmail({ to: inviteeEmail, subject: built.subject, html: built.html, text: built.text });
+backend\services\email.service.js:385:  return sendEmail({ to: dealerEmail, subject: built.subject, html: built.html, text: built.text });
+backend\services\email.service.js:388:export const sendVerificationReminderEmail = (email, name, token) => {
+backend\services\email.service.js:390:  return sendEmail({
+backend\services\email.service.js:423:  return sendEmail({
+backend\services\email.service.js:539:export const sendEmail = sendRawEmail;
+backend\services\onboardingPolicy.service.js:266:    emailVerificationRequiredForSellers: true, // fixed by design; not configurable
+backend\services\onboardingPolicy.service.js:279:    emailVerificationRequiredForSellers: true,
+backend\tests\regression\stage5aEmailVerificationGate.test.js:47:const { resendVerification } = await import("../../controllers/authController.js");
+backend\tests\regression\stage5aEmailVerificationGate.test.js:52:const resend = async (email) => { const res = mkRes(); await resendVerification({ body: { email }, headers: {}, ip: "127.0.0.1" }, res); await settle(); return res; };
+backend\tests\regression\stage5e1BrevoResendIntegration.test.js:3://   resendVerification -> communicationGateway.deliver -> email.service.sendRawEmail -> emailProvider.sendBrevoEmail -> fetch
+backend\tests\regression\stage5e1BrevoResendIntegration.test.js:79:const { resendVerification, verifyEmail } = await import("../../controllers/authController.js");
+backend\tests\regression\stage5e1BrevoResendIntegration.test.js:91:const resend = async (email) => { const res = mkRes(); await resendVerification({ body: { email }, headers: {}, ip: "127.0.0.1" }, res); await settle(); return res; };
+backend\tests\regression\stage5eResendCommitOnProviderAcceptance.test.js:42:const { resendVerification } = await import("../../controllers/authController.js");
+backend\tests\regression\stage5eResendCommitOnProviderAcceptance.test.js:47:const resend = async (email) => { const res = mkRes(); await resendVerification({ body: { email }, headers: {}, ip: "127.0.0.1" }, res); await settle(); return res; };
+backend\tests\regression\stage5OwnerOnboardingSettings.test.js:229:    expect(s.body.policy).toMatchObject({ ...INITIAL_DEFAULTS, source: "default", revision: 0, emailVerificationRequiredForSellers: true });
+backend\tests\regression\stage5OwnerOnboardingSettings.test.js:391:    expect(Object.keys(r.body.policy).sort()).toEqual(["available", "dealerOnboardingMode", "emailVerificationRequiredForSellers", "privateSellerApprovalMode", "privateSellerPackageMode", "privateSellerRegistration"]);
+backend\tests\regression\teamInvitationEmails.test.js:87:    const block = svc.slice(svc.indexOf("export const sendTeamInviteEmail"), svc.indexOf("export const sendVerificationReminderEmail"));
+backend\tests\security\securityCertification.test.js:49:  sendVerificationEmail: jest.fn().mockResolvedValue({}),
+backend\tests\security\securityCertification.test.js:50:  sendVerificationReminderEmail: jest.fn().mockResolvedValue({}),
+backend\tests\validation\registrationContract.test.js:67:    const resend = source.slice(source.indexOf('export const resendVerification'), source.indexOf('// ============================================================\n// POST /api/auth/forgot-password'));
+backend\utils\securityLogger.js:147:      await sendEmailAlert({ action, actor, target, ip });
+backend\utils\securityLogger.js:165:const sendEmailAlert = async ({ action, actor, target, ip }) => {

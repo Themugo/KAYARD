@@ -1,3 +1,4 @@
+import { isEmailVerificationRequired } from "../utils/emailVerificationPolicy.js";
 import * as ownerMfa from "../services/ownerMfa.service.js";
 import User from "../models/User.js";
 import UserAuth from "../models/UserAuth.js";
@@ -54,9 +55,7 @@ const SELLER_ROLES = ["dealer", "individual_seller"];
 const hashToken = (token) => crypto.createHash("sha256").update(String(token)).digest("hex");
 const normalizeEmail = (email) => String(email || "").normalize("NFKC").trim().toLowerCase();
 
-const requiresEmailVerification = () =>
-  process.env.REQUIRE_EMAIL_VERIFICATION === "true" ||
-  (!process.env.REQUIRE_EMAIL_VERIFICATION && Boolean(process.env.BREVO_API_KEY));
+const requiresEmailVerification = () => isEmailVerificationRequired();
 
 const assertEmailDeliverySucceeded = (delivery, purpose) => {
   if (!delivery || delivery.status !== "sent") {
@@ -613,6 +612,10 @@ export const login = async (req, res) => {
     if (user.deactivatedAt && !isOwnerUser(user)) {
       return R.error(res, "Account deactivated", 403);
     }
+    // CORE PLATFORM (Stage E, SE-17): users.status='suspended' is a real suspension (identity workflow / dealer suspension).
+    if (user.status === "suspended" && !isOwnerUser(user)) {
+      return res.status(403).json({ success: false, code: "ACCOUNT_SUSPENDED", message: "Your account is suspended. Contact support to restore access." });
+    }
     // Phase 14.9: a soft-deleted account (staff deletion) must not authenticate; same response as unknown credentials.
     if (user.deletedAt && !isOwnerUser(user)) {
       return R.error(res, "Invalid credentials", 401);
@@ -634,10 +637,7 @@ export const login = async (req, res) => {
     // isn't configured there is no way to receive the
     // verification link, so blocking login would lock everyone out.
     // Override explicitly with REQUIRE_EMAIL_VERIFICATION=true|false.
-    const emailConfigured = !!process.env.BREVO_API_KEY;
-    const requireVerification = process.env.REQUIRE_EMAIL_VERIFICATION
-      ? process.env.REQUIRE_EMAIL_VERIFICATION === "true"
-      : emailConfigured;
+    const requireVerification = isEmailVerificationRequired();
     if (requireVerification && !user.emailVerified) {
       return R.error(
         res,
@@ -705,10 +705,17 @@ export const refreshToken = async (req, res) => {
     // Same account-state gate as protect(): a suspended or deactivated account must
     // not be issued fresh tokens (owner exempt, as in protect()).
     if (user.deletedAt && !isOwnerUser(user)) return R.errorCode(res, "Invalid credentials", 403, "AUTH_SESSION_EXPIRED"); // Phase 14.9
+    if (user.status === "suspended" && !isOwnerUser(user)) {
+      return R.errorCode(res, "Your account is suspended. Contact support to restore access.", 403, "ACCOUNT_SUSPENDED");
+    }
     if ((user.isBanned || user.deactivatedAt) && !isOwnerUser(user)) {
       return R.errorCode(res, user.isBanned ? "Account suspended" : "Account deactivated", 403, "AUTH_FORBIDDEN");
     }
     if (isUnverifiedOwner(user)) return res.status(403).json(OWNER_IDENTITY_UNVERIFIED_RESPONSE); // STAGE 5A (Gate A)
+    // Same verification gate as login() and protect(): a refresh must not mint a session for an unverified account.
+    if (isEmailVerificationRequired() && !user.emailVerified && !isOwnerUser(user)) {
+      return R.errorCode(res, "Please verify your email before continuing.", 403, "AUTH_EMAIL_NOT_VERIFIED");
+    }
     if (await enforceMaintenance(req, res, user, isOwnerUser(user))) return; // a stale refresh token cannot mint a session for a restricted audience
     if (decoded.tokenVersion !== undefined && decoded.tokenVersion !== (userAuth.tokenVersion ?? 0)) {
       return R.errorCode(res, "Session invalidated — please login again", 403, "AUTH_SESSION_EXPIRED");

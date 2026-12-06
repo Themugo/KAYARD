@@ -396,11 +396,14 @@ describe("direct publication is approval-free for eligible personal sellers", ()
     expect(await onboardingPolicy.sellerMayPublishDirectly(users[BUYER])).toBe(true);
   });
 
-  test("approved dealer publishes directly; pending dealer publishes after verification middleware admits self-service", async () => {
+  test("approved dealer publishes directly; a pending dealer never does (one-time onboarding approval)", async () => {
     expect(await onboardingPolicy.sellerMayPublishDirectly(users[DEALER])).toBe(true);
     expect(await onboardingPolicy.sellerMayPublishDirectly({ ...users[DEALER], status: "pending" })).toBe(false);
     expect(await onboardingPolicy.sellerMayPublishDirectly({
       ...users[DEALER], status: "pending", progressiveAccess: true, dealerVerificationStatus: "pending",
+    })).toBe(false);
+    expect(await onboardingPolicy.sellerMayPublishDirectly({
+      ...users[DEALER], status: "pending", dealerVerificationStatus: "approved",
     })).toBe(true);
     expect(await onboardingPolicy.sellerMayPublishDirectly({
       ...users[DEALER], status: "pending", progressiveAccess: true, dealerVerificationStatus: "suspended",

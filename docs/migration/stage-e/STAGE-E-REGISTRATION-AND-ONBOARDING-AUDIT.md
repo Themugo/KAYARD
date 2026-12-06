@@ -1,0 +1,5 @@
+# Registration and onboarding audit
+Method: live journeys against the real backend on a freshly replayed database (127 checks, 0 failed) plus jest registration suites.
+Findings: personal registration creates no dealer or provider rows; duplicate email (including case) is a 409 with no partial row; concurrent identical Idempotency-Key creates one account; same key with a different password is not a replay; role=admin/superadmin is refused.
+Defects fixed: (1) suspended status was not enforced at login/refresh/protected routes; (2) dealer rejection did not require a reason server-side; (3) no way to ask a dealer for more information; (4) self-registered applicants invisible to admins until documents were submitted; (5) found by the browser run: approving/rejecting/suspending straight after an information request failed with a constraint violation (fixed, regression J7).
+Open: duplicate phone numbers are accepted (DEC-P1); pending dealers who submitted may publish (DEC-C1, launch policy, unchanged); public registration forms were not driven in a browser.

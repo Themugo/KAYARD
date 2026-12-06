@@ -1,0 +1,3 @@
+# Account ownership architecture
+Verified: a dealer's owner is `dealers.user`; staff live in `dealer_teams` with separate states and cannot hold or remove the owner row. Provider tenants use `inspection_providers` with `requireProviderOwnership`. Platform ownership has its own governed lifecycle (last usable owner rule, invitations, append-only events).
+Not built: an auditable ownership-transfer workflow for dealer and garage/inspection businesses, and an explicit guard test that staff removal can never leave a business ownerless. Status NOT STARTED (register A13). Needs decision DEC-B1 on who approves a transfer (current owner, platform owner, or both).

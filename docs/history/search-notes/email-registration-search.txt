@@ -1,0 +1,66 @@
+backend\config\dealerPaperwork.js:1:// The paperwork a dealer application CAN include. Which of these are asked for, and which are mandatory, is NOT decided here:
+backend\config\roles.js:250:  [PERM.MANAGE_STAFF]: { label: "Manage Staff", desc: "Manage dealer applications & staff records", group: "Users" },
+backend\controllers\authController.js:236:        ? "Dealer application received. Please verify your email and complete business verification. Once your documents are submitted, you can publish and manage your own vehicle listings while verification is processed; sensitive dealer features remain restricted until verification is approved."
+backend\controllers\authController.js:238:          ? "Personal account created. KAYARD KE no longer has a separate private-seller account: selling is part of your personal account. Please verify your email before signing in."
+backend\controllers\authController.js:239:          : "Account created successfully. Please verify your email before signing in.";
+backend\controllers\authController.js:250:      subject: "Verify Your Email — KAYARD KE",
+backend\controllers\authController.js:459:        subject: "Welcome to KAYARD KE",
+backend\controllers\authController.js:461:          ? `Welcome to KAYARD KE, ${user.name || "there"}. Your dealer application is under review.`
+backend\controllers\authController.js:463:            ? `Welcome to KAYARD KE, ${user.name || "there"}. Your personal account is ready. Private selling is part of your account; any requirements are shown in your dashboard. Please verify your email.`
+backend\controllers\authController.js:464:            : `Welcome to KAYARD KE, ${user.name || "there"}. Your account is ready.`,
+backend\controllers\authController.js:466:          ? `<p>Welcome to KAYARD KE, ${escHtml(user.name || "there")}.</p><p>Your dealer application is under review. Please verify your email.</p>`
+backend\controllers\authController.js:468:            ? `<p>Welcome to KAYARD KE, ${escHtml(user.name || "there")}.</p><p>Your personal account is ready. Private selling is part of your account; any requirements are shown in your dashboard. Please verify your email.</p>`
+backend\controllers\authController.js:469:            : `<p>Welcome to KAYARD KE, ${escHtml(user.name || "there")}.</p><p>Your account is ready.</p>`,
+backend\controllers\authController.js:660:        "Please verify your email before logging in. Check your inbox or request a new verification link.",
+backend\controllers\authController.js:1096:            subject: "Verify Your Email — KAYARD KE",
+backend\controllers\verificationController.js:33:      title: "Dealer application received",
+backend\controllers\verificationController.js:34:      message: "We've received your dealer application. It is now waiting for review — you will be notified of the decision. Receiving your application does not mean your dealer account is approved yet.",
+backend\controllers\verificationController.js:36:    }).catch((e) => logError("Dealer application acknowledgement failed", e));
+backend\controllers\verificationController.js:43:        title: "Dealer application ready for review",
+backend\controllers\verificationController.js:44:        message: `${applicant?.businessName || applicant?.name || "A dealer"} (${applicant?.email || "no e-mail"}) submitted a dealer application and is waiting for a decision.`,
+backend\controllers\verificationController.js:172:  success: "Verification approved successfully", title: "Verification Approved", body: () => "Your dealer application has been approved. Your listings are published according to the platform\'s listing review process.",
+backend\middleware\auth.js:170:        message: "Please verify your email before accessing this resource",
+backend\middleware\auth.js:258:      message: "Please verify your email address before using seller features.",
+backend\middleware\dealerIsolation.js:26:      message: "Please verify your email address before using seller features.",
+backend\middleware\dealerVerification.js:145:      // only prevents new dealer applications and does not disable existing pending accounts.
+backend\middleware\dealerVerification.js:149:        // `closed` controls new dealer applications only. An existing dealer who already
+backend\middleware\sellerCapability.js:56:    return res.status(403).json({ success: false, code: "EMAIL_VERIFICATION_REQUIRED", message: "Please verify your email address before using seller features." });
+backend\routes\adminRoutes.js:1461:          action: `Dealer application rejected for ${user.email}`,
+backend\routes\adminRoutes.js:1466:        return res.json({ success: true, changed: out.changed, message: out.changed ? "Dealer application rejected. The buyer account is unchanged." : "This application was already rejected. Nothing was changed." });
+backend\routes\dealerRoutes.js:48:// Dealer accounts only: a personal account cannot start or complete a dealer application (a dealer is a separate business account).
+backend\routes\dealerRoutes.js:68:  if (u.isBanned) return res.status(403).json({ success: false, code: "ACCOUNT_RESTRICTED", message: "This account cannot start a dealer application." });
+backend\routes\dealerRoutes.js:76:    return res.status(403).json({ success: false, code: "DEALER_APPLICATIONS_CLOSED", message: "Dealer applications are not being accepted right now." });
+backend\routes\dealerRoutes.js:88:  if (!dealer) return res.status(409).json({ success: false, code: "DEALER_APPLICATION_NOT_STARTED", message: "Start a dealer application first." });
+backend\routes\dealerRoutes.js:114:  if (!dealer) return res.status(409).json({ success: false, code: "DEALER_APPLICATION_NOT_STARTED", message: "Start a dealer application first." });
+backend\services\dealerApproval.service.js:1:// Dealer approval: ONE place that decides whether a pending dealer application may be approved and turns the atomic database decision into
+backend\services\dealerApproval.service.js:18:// One account for buying and selling: a buyer (role "user") who has started a dealer application keeps that account; the role becomes
+backend\services\dealerApproval.service.js:80:    blockers.push({ code: "DEALER_VERIFICATION_NOT_SUBMITTED", message: "The dealer has not completed and submitted the dealer application yet." });
+backend\services\dealerApproval.service.js:85:    if (!verification.submittedAt) blockers.push({ code: "DEALER_VERIFICATION_NOT_SUBMITTED", message: "The dealer has not completed and submitted the dealer application yet." });
+backend\services\dealerApproval.service.js:205: * Reject the dealer application of a BUYER account (role "user"). The database function would also set users.status = "rejected", which
+backend\services\dealerOnboardingReadiness.service.js:46:    run("verification_table", "Dealer application records", () => d.selectVerifications(), (err) => !err),
+backend\services\email.service.js:124:      ${user.role === "dealer" ? para("<strong style='color:#13B8A6'>Your dealer application has been received.</strong> Verify your email and submit the required business-verification details. Once submitted, you can publish and manage your own vehicle listings while verification is processed. Auction, payout and other sensitive dealer features unlock after verification approval.") : ""}
+backend\services\email.service.js:322:    subject: `Verify Your Email — ${APP_NAME}`,
+backend\services\email.service.js:325:      ${heading("Verify Your Email Address")}
+backend\services\email.service.js:326:      ${para(`Hi <strong style="color:#F6FAF9">${esc(name || "there")}</strong>, welcome to KAYARD KE!`)}
+backend\services\email.service.js:327:      ${para("Verify your email to unlock bidding, messaging, and secure M-Pesa escrow payments. Your dream car is waiting.")}
+backend\services\email.service.js:445:  subject: `Verify Your Email — ${APP_NAME}`,
+backend\services\email.service.js:448:      ${heading(resend ? "New Verification Link" : "Verify Your Email Address")}
+backend\services\email.service.js:450:      ${para(resend ? "Here is your new verification link. Previous links no longer work." : "Verify your email to unlock your account, bidding, messaging and secure escrow payments.")}
+backend\services\email.service.js:455:    `, `Verify Your Email — ${APP_NAME}`),
+backend\services\email.service.js:492:    text: (n) => `Hi ${n}, we have received your ${APP_NAME} dealer application. Your email must be verified and your application reviewed before your dealer account is approved. We will email you when a decision is made.`,
+backend\services\email.service.js:493:    html: "We have received your dealer application. It is <strong>not approved yet</strong>: please verify your email, then wait for our review. We will email you when a decision is made.",
+backend\services\email.service.js:497:    text: (n) => `Hi ${n}, your ${APP_NAME} seller account has been created. Verify your email to use seller features. New listings are reviewed before they are published.`,
+backend\services\email.service.js:498:    html: "Your seller account has been created. Verify your email to use seller features. New listings are reviewed before they are published.",
+backend\services\personalListingMutationGuard.service.js:84:        ? "Verify your email before changing your vehicle listings."
+backend\services\privateSellerCapability.service.js:96:  if (user.emailVerified !== true) throw err(403, "EMAIL_VERIFICATION_REQUIRED", "Please verify your email address before applying to sell.");
+backend\services\sms.service.js:28:    `Welcome to KAYARD KE, ${name}! Your gateway to premium cars. Browse showrooms, join live auctions, and drive your dream today. kayad.space`,
+backend\tests\node\personalListingEligibilityProjection.test.js:118:  const result = get({ cars: [base()], sellerWriteAllowed: false, sellerWriteReason: "Verify your email before changing listings." });
+backend\tests\node\personalListingEligibilityProjection.test.js:125:  assert.match(result.reason, /Verify your email/);
+backend\tests\regression\accountCapabilities.test.js:195:  test("a PENDING dealer application on the same user grants no dealer capability and removes nothing", async () => {
+backend\tests\regression\accountCapabilities.test.js:202:  test("a REJECTED dealer application keeps buyer and private-seller functions", async () => {
+backend\tests\regression\dealerApplicationRoutes.test.js:2:// DEALER APPLICATION ROUTES: dealer-account-only applications (a personal account can never become a dealer) + configured paperwork at onboarding.
+backend\tests\regression\dealerApplicationRoutes.test.js:197:  test("refused while dealer applications are closed", async () => {
+backend\tests\regression\dealerPaperworkConvergence.test.js:328:    const entry = auditCreate.mock.calls.map(([e]) => e).find((e) => String(e.action).startsWith("Dealer application rejected"));
+backend\tests\regression\guestAccessContract.test.js:74:  test("dealer application endpoints require an account", () => {
+backend\tests\regression\stage5aSellerSelfPublication.test.js:170:  test("auto_publish but seller NOT approved (pending dealer application) ⇒ still blocked", async () => {
+backend\tests\regression\stage5RegistrationAndLifecycle.test.js:200:    expect((await reg({})).body.message).toBe("Account created successfully. Please verify your email before signing in.");

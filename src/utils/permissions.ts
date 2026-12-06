@@ -187,6 +187,8 @@ export const ADMIN_ROLE_ONLY = new Set([
   "/admin/feedback",
   "/admin/broadcast",
   "/admin/dealer-verifications",
+  "/admin/businesses", // server: allowRoles("admin","superadmin")
+  "/admin/applications", // server: /api/admin/applications is allowRoles("admin","superadmin")
   "/admin/config", // server: GET /api/config/stats is allowRoles("admin","superadmin")
 ]);
 
@@ -211,6 +213,7 @@ export function canOpenAdminPage(user: { role?: string; permissions?: string[] }
 
 // Superadmin-only pages — never unlocked by a granted permission.
 export const SUPERADMIN_ONLY = new Set([
+  "/admin/platform-governance",
   "/admin/staff",
   "/admin/staff-permissions",
   "/admin/control-room",

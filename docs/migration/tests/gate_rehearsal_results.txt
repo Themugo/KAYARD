@@ -1,0 +1,36 @@
+NOTICE:  database "rehearsal_gate" does not exist, skipping
+GRANT
+REVOKE
+REVOKE
+BEFORE:
+kayad_create_lead_atomic|t|t|t
+kayad_grant_dealer_subscription_atomic|f|f|f
+kayad_listing_manually_sold|t|t|t
+kayad_transition_lead_atomic|t|t|t
+kayad_transition_purchase_outcome_atomic|t|t|t
+kayad_vote_innovation_idea_atomic|f|f|f
+BEGIN
+REVOKE
+REVOKE
+REVOKE
+REVOKE
+GRANT
+GRANT
+GRANT
+GRANT
+COMMIT
+AFTER:
+kayad_create_lead_atomic|f|f|t
+kayad_grant_dealer_subscription_atomic|f|f|t
+kayad_listing_manually_sold|f|f|t
+kayad_transition_lead_atomic|f|f|t
+kayad_transition_purchase_outcome_atomic|f|f|t
+kayad_vote_innovation_idea_atomic|f|f|t
+Idempotent re-run:
+OK
+Functional check as service_role (lead create on missing rows should fail logically, not by permission):
+SET
+ERROR:  insert or update on table "innovation_idea_votes" violates foreign key constraint "innovation_idea_votes_idea_id_fkey"
+As anon:
+SET
+ERROR:  permission denied for function kayad_transition_lead_atomic

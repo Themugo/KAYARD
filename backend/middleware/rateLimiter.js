@@ -66,6 +66,41 @@ export const registrationLimiter = authAbuseLimiter(Number(process.env.REGISTRAT
 export const recoveryLimiter = authAbuseLimiter(Number(process.env.RECOVERY_RATE_LIMIT_MAX || 8), "Too many recovery attempts. Try again later.");
 export const verificationLimiter = authAbuseLimiter(Number(process.env.VERIFICATION_RATE_LIMIT_MAX || 8), "Too many verification attempts. Try again later.");
 
+// H1 (registration audit 2026-12-06): the per-account limiter above is keyed by IP+email, so one address could create unlimited
+// accounts by varying the email. This aggregate limiter is keyed by caller address ONLY (IPv6 bucketed by /56 via clientIp) and applies
+// across every email. Defaults are deliberately generous for shared networks (campus/office NAT): 15 sign-ups per IP per hour,
+// override with REGISTRATION_IP_RATE_LIMIT_MAX / REGISTRATION_IP_RATE_LIMIT_WINDOW_MIN. Storage is process-local (express-rate-limit
+// memory store): correct for the single Render instance; a multi-instance deployment needs a shared store (see the remediation report).
+// req.ip honours `app.set("trust proxy", 1)` in server.js, so a client-supplied X-Forwarded-For cannot choose its own bucket.
+export const registrationIpLimiter = rateLimit({
+  windowMs: Math.max(1, Number(process.env.REGISTRATION_IP_RATE_LIMIT_WINDOW_MIN || 60)) * 60 * 1000,
+  max: Number(process.env.REGISTRATION_IP_RATE_LIMIT_MAX || 15),
+  keyGenerator: (req) => `reg-ip:${clientIp(req)}`,
+  standardHeaders: true, legacyHeaders: false,
+  handler: (req, res) => {
+    const resetMs = req.rateLimit?.resetTime ? new Date(req.rateLimit.resetTime).getTime() - Date.now() : 3600 * 1000;
+    const retryAfter = Math.max(1, Math.ceil(resetMs / 1000));
+    res.setHeader("Retry-After", String(retryAfter));
+    logWarn("RATE LIMIT (REGISTRATION IP)", { ip: req.ip, endpoint: req.path });
+    res.status(429).json({ success: false, code: "AUTH_RATE_LIMITED", message: "Too many registration attempts from this network. Try again later.", retryAfterSeconds: retryAfter });
+  },
+});
+
+// M7: /auth/refresh is exempt from authLimiter (silent renewal must not be throttled), which left token probing unlimited. Only FAILED
+// refreshes (status >= 400) count, so normal session renewal is never throttled; an invalid/expired/reused token probe is.
+export const refreshLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: Number(process.env.REFRESH_FAILURE_RATE_LIMIT_MAX || 30),
+  keyGenerator: (req) => `refresh:${clientIp(req)}`,
+  skipSuccessfulRequests: true,
+  standardHeaders: true, legacyHeaders: false,
+  handler: (req, res) => {
+    res.setHeader("Retry-After", "900");
+    logWarn("RATE LIMIT (REFRESH FAILURES)", { ip: req.ip });
+    res.status(429).json({ success: false, code: "AUTH_RATE_LIMITED", message: "Too many failed session refresh attempts. Try again later." });
+  },
+});
+
 // Phase 14.9: PUT /api/auth/change-password verifies the CURRENT password, so it is a password-guessing oracle for anyone who holds
 // a session (stolen cookie, unattended device). Failed attempts are counted per account and throttled; successful changes are not counted.
 export const passwordChangeLimiter = rateLimit({
