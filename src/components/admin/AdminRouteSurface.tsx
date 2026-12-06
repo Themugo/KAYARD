@@ -56,6 +56,9 @@ const ContinuousImprovementCenter = lazy(() => import('../../pages/admin/improve
 const PlatformFactory = lazy(() => import('../../pages/admin/platform-factory/PlatformFactory'));
 const AdminOwnerManagement = lazy(() => import('../../pages/admin/AdminOwnerManagement'));
 const AdminCommunications = lazy(() => import('../../pages/admin/AdminCommunications'));
+const AdminBusinesses = lazy(() => import('../../pages/admin/AdminBusinesses'));
+const AdminGovernance = lazy(() => import('../../pages/admin/AdminGovernance'));
+const AdminApplications = lazy(() => import('../../pages/admin/AdminApplications'));
 const AdminProviderGovernance = lazy(() => import('../../features/AdminProviderGovernance'));
 const AdminSupportWorkspace = lazy(() => import('../../features/AdminSupportWorkspace').then((module) => ({ default: module.AdminSupportWorkspace })));
 
@@ -70,6 +73,9 @@ interface AdminRouteDefinition {
  * are rendered inside the same admin shell/sidebar.
  */
 export const ADMIN_ROUTE_COMPONENTS: Record<string, AdminRouteDefinition> = {
+  '/admin/applications': { component: AdminApplications },
+  '/admin/businesses': { component: AdminBusinesses },
+  '/admin/platform-governance': { component: AdminGovernance, superadminOnly: true },
   '/admin/users': { component: AdminUsers },
   '/admin/sellers': { component: AdminSellers },
   '/admin/private-seller-applications': { component: AdminPrivateSellerApplications },

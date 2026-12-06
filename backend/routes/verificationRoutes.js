@@ -28,6 +28,7 @@ import {
   SUSPEND_MESSAGE,
   REINSTATE_MESSAGE,
   reinstateDealer,
+  requestMoreInformation,
 } from "../controllers/verificationController.js";
 
 const router = express.Router();
@@ -162,6 +163,14 @@ router.post(
   allowRoles("admin", "superadmin"),
   requireDecisionAuthority("dealer"), // STAGE 5
   validateObjectId,
+  // CORE PLATFORM: the screen required a reason but the server accepted none and silently stored "Verification rejected".
+  // A rejection is shown to the applicant and is the only record of why; the rule is enforced here, not only in the form.
+  (req, res, next) => {
+    if (String(req.body?.rejectionReason || "").trim().length < 10) {
+      return res.status(400).json({ success: false, code: "REASON_REQUIRED", message: "A specific rejection reason of at least 10 characters is required." });
+    }
+    return next();
+  },
   idempotencyCheck,
   asyncHandler(async (req, res) => {
     const result = await rejectVerification(req, res);
@@ -169,6 +178,22 @@ router.post(
       target: req.params.id,
       targetModel: "DealerVerification",
       details: { rejectionReason: req.body.rejectionReason },
+    });
+  }),
+);
+
+// POST /api/verification/admin/:id/request-info - ask the applicant for more information (application stays pending)
+router.post(
+  "/admin/:id/request-info",
+  allowRoles("admin", "superadmin"), // reviewing is every admin's job; only approve/reject need the decision authority
+  validateObjectId,
+  idempotencyCheck,
+  asyncHandler(async (req, res) => {
+    await requestMoreInformation(req, res);
+    await logActionFromReq(req, "verification_request_info", {
+      target: req.params.id,
+      targetModel: "DealerVerification",
+      details: { message: String(req.body?.message || "").slice(0, 1000) },
     });
   }),
 );

@@ -1,0 +1,43 @@
+import { Client, sql, seedStaff, PW, check, summary } from "./lib.mjs";
+const RUN = Date.now().toString(36), em = (t) => `${t}-${RUN}@example.test`.toLowerCase(), ph = () => "07" + Math.floor(10000000 + Math.random() * 89999999);
+const wait = (ms) => new Promise((r) => setTimeout(r, ms)), cnt = (q) => Number(sql(q)), J = JSON.stringify;
+await seedStaff({ email: em("ad"), name: "Admin", role: "admin" }); await seedStaff({ email: em("sa"), name: "Super", role: "superadmin" });
+const ad = new Client("ad"), sa = new Client("sa"); await ad.login(em("ad"), PW); await sa.login(em("sa"), PW);
+console.log("## J10 admin business directory and governance overview");
+const p = new Client("p"); await p.call("POST", "/api/v1/auth/register", { name: "Pat", email: em("pat"), password: PW, phone: ph() }); sql(`update users set email_verified=true where email='${em("pat")}'`); await wait(5700); await p.login(em("pat"), PW);
+const g = await p.call("POST", "/api/v1/phase22/providers/register", { companyName: `Gov Garage ${RUN}`, businessType: "garage_business", phone: ph(), country: "Kenya", county: "Nairobi", town: "Nairobi", address: "Kenyatta Ave", latitude: -1.28, longitude: 36.82 }); const gid = g.body?.data;
+const d = new Client("d"); await d.call("POST", "/api/v1/auth/register", { name: "Dee", email: em("dee"), password: PW, phone: ph(), role: "dealer", businessName: `Gov Motors ${RUN}`, location: "Nairobi" }); sql(`update users set email_verified=true where email='${em("dee")}'`); await wait(5700); await d.login(em("dee"), PW);
+let r = await ad.call("GET", `/api/admin/businesses?q=${encodeURIComponent(RUN)}`);
+const names = (r.body?.items || []).map((i) => i.businessName);
+check("J10-01", "admin directory lists the garage and the dealer (200)", r.status === 200 && names.includes(`Gov Garage ${RUN}`) && names.includes(`Gov Motors ${RUN}`), `status=${r.status} ${J(names)}`);
+const grow = r.body?.items?.find((i) => i.businessName === `Gov Garage ${RUN}`);
+check("J10-02", "garage row shows its real owner and marks it transferable", grow?.ownerEmail === em("pat") && grow?.transferable === true, J(grow));
+r = await ad.call("GET", `/api/admin/businesses?kind=garage_business&q=${encodeURIComponent(RUN)}`); check("J10-03", "kind filter returns only that kind", r.body.items.length >= 1 && r.body.items.every((i) => i.kind === "garage_business"));
+r = await ad.call("GET", `/api/admin/businesses?kind=bogus`); check("J10-04", "unsupported kind is a clean 400", r.status === 400, `status=${r.status}`);
+r = await ad.call("GET", `/api/admin/businesses/garage_business/${gid}`); check("J10-05", "admin detail returns owner, members, transfers, history arrays", r.status === 200 && r.body?.business?.owner?.email === em("pat") && Array.isArray(r.body.business.members) && Array.isArray(r.body.business.transfers) && Array.isArray(r.body.business.history), `status=${r.status}`);
+r = await ad.call("GET", `/api/admin/businesses/garage_business/not-a-uuid`); check("J10-06", "malformed id is a clean 404", r.status === 404, `status=${r.status}`);
+for (const [id, who, c, code] of [["J10-07", "personal user", p, 403], ["J10-08", "dealer", d, 403], ["J10-09", "anonymous", new Client("a"), 401]]) { r = await c.call("GET", "/api/admin/businesses"); check(id, `${who} cannot read the business directory (${code})`, r.status === code, `status=${r.status}`); }
+r = await sa.call("GET", "/api/admin/governance/overview"); const o = r.body?.overview;
+check("J10-10", "superadmin reads the governance overview (200)", r.status === 200 && !!o, `status=${r.status}`);
+check("J10-11", "privileged-access counts equal the database (not estimated)", o?.privilegedAccess?.activeSuperadmins === cnt(`select count(*) from users where role='superadmin' and status='approved'`) && o?.privilegedAccess?.activeAdmins === cnt(`select count(*) from users where role='admin' and status='approved'`));
+check("J10-12", "pending dealer application and suspended counts equal the database", o?.onboardingAuthority?.pendingDealerApplications === cnt(`select count(*) from dealer_verifications where verification_status='pending'`) && o?.enforcement?.suspendedAccounts === cnt(`select count(*) from users where status='suspended'`));
+check("J10-13", "open ownership transfers equal the database", o?.ownershipTransfers?.open === cnt(`select count(*) from business_ownership_transfers where status='pending' and expires_at>now()`));
+check("J10-14", "recent activity is real audit rows (most recent first)", Array.isArray(o?.recentActivity) && o.recentActivity.length > 0 && o.recentActivity.every((x, i, a) => i === 0 || a[i - 1].at >= x.at));
+r = await ad.call("GET", "/api/admin/governance/overview"); check("J10-15", "an ordinary admin cannot read the superadmin governance overview (403)", r.status === 403, `status=${r.status}`);
+r = await p.call("GET", "/api/admin/governance/overview"); check("J10-16", "a personal user cannot (403)", r.status === 403, `status=${r.status}`);
+
+console.log("## J10b superadmin roster, audit history and security signals");
+r = await sa.call("GET", "/api/admin/governance/privileged-accounts"); const roster = r.body?.items || [];
+check("J10-17", "privileged roster lists every admin and superadmin from the database", r.status === 200 && roster.length === cnt(`select count(*) from users where role in ('admin','superadmin')`), `status=${r.status} n=${roster.length}`);
+check("J10-18", "roster rows expose no password/token fields", roster.every((x) => !("password" in x) && !("token_version" in x) && !("phone" in x)));
+r = await sa.call("GET", "/api/admin/governance/audit?limit=10"); const items = r.body?.items || [];
+check("J10-19", "governance audit history returns real governance rows, newest first", r.status === 200 && items.length > 0 && items.every((x, i, a) => i === 0 || a[i - 1].at >= x.at) && r.body.total === cnt(`select count(*) from audit_logs where action ilike any (array['verification\\_%','ownership\\_transfer\\_%','dealer\\_suspend%','dealer\\_reinstate%','User ban%','User unban%','%role%','%settings%','%staff%','%permission%','%policy%','%superadmin%','%governance%'])`), `status=${r.status} total=${r.body?.total}`);
+check("J10-20", "audit rows carry only whitelisted detail keys (no raw payload, no ip)", items.every((x) => !("ip_address" in x) && Object.keys(x.details).every((k) => ["outcome","targetUserId","targetRole","businessId","kind","from","to","status","decision","reason"].includes(k))));
+r = await sa.call("GET", "/api/admin/governance/audit?q=ownership_transfer&limit=5"); check("J10-21", "action filter narrows results", r.status === 200 && (r.body.items || []).every((x) => /ownership_transfer/i.test(x.action)), JSON.stringify((r.body.items || []).map((x) => x.action)));
+r = await sa.call("GET", "/api/admin/governance/audit?actor=not-a-uuid"); check("J10-22", "malformed actor filter is a clean 400", r.status === 400, `status=${r.status}`);
+r = await sa.call("GET", "/api/admin/governance/audit?q=x%27%2C%29%3Bdrop"); check("J10-23", "filter text is sanitised (no 500 / injection)", r.status === 200, `status=${r.status}`);
+r = await sa.call("GET", "/api/admin/governance/audit?from=garbage"); check("J10-24", "bad date is a clean 400", r.status === 400, `status=${r.status}`);
+r = await sa.call("GET", "/api/admin/governance/security-signals?days=7"); const sg = r.body?.signals;
+check("J10-25", "security signals counts equal the database", r.status === 200 && sg.bannedAccounts === cnt(`select count(*) from users where is_banned`) && sg.suspendedDealers === cnt(`select count(*) from users where role='dealer' and status='suspended'`), `status=${r.status} ${J(sg)}`);
+for (const [n, c] of [["J10-26 ordinary admin", ad], ["J10-27 personal user", p], ["J10-28 dealer", d], ["J10-29 anonymous", new Client("anon")]]) for (const path of ["privileged-accounts", "audit", "security-signals"]) { r = await c.call("GET", `/api/admin/governance/${path}`); check(`${n.split(" ")[0]}-${path}`, `${n.slice(7)} refused ${path} (401/403)`, [401, 403].includes(r.status), `status=${r.status}`); }
+process.exit(summary() ? 1 : 0);

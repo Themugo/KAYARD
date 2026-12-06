@@ -461,6 +461,9 @@ const ADMIN_PAGE_ROLES: Record<string, string[]> = {
   '/admin/config':         ['superadmin', 'admin'],
   '/admin/broadcast':      ['superadmin', 'admin'],
   '/admin/dealer-verifications': ['superadmin', 'admin'],
+  '/admin/businesses':     ['superadmin', 'admin'], // server: /api/admin/businesses is allowRoles(admin, superadmin)
+  '/admin/platform-governance': ['superadmin'], // server: /api/admin/governance/overview is allowRoles(superadmin)
+  '/admin/applications':   ['superadmin', 'admin'], // server: /api/admin/applications is allowRoles(admin, superadmin)
   '/admin/support-tickets': ['superadmin', 'admin', 'technical_support'],
   '/admin/support':        ['superadmin', 'admin', 'technical_support'],
 };

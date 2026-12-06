@@ -33,6 +33,7 @@ describe("registration contract", () => {
     const result = registerSchema.safeParse({
       ...base,
       role: "dealer",
+      phone: "0722000000",
       businessName: "  Jane Motors  ",
       location: "  Nairobi  ",
     });
@@ -51,7 +52,7 @@ describe("registration contract", () => {
 
   it("normalizes all public self-registration account categories to canonical backend roles", () => {
     for (const role of ["user", "dealer", "individual_seller"]) {
-      const result = registerSchema.safeParse({ ...base, role });
+      const result = registerSchema.safeParse({ ...base, role, phone: "0712345678" });
       expect(result.success).toBe(true);
     }
   });

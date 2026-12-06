@@ -16,6 +16,8 @@ import bcrypt from "bcryptjs";
 import { escapeRegex } from "../utils/escapeRegex.js";
 import { getIO } from "../utils/io.js";
 import inspectionGovernanceRoutes from "./adminInspectionGovernanceRoutes.js";
+import adminGovernanceRoutes from "./adminGovernanceRoutes.js"; // CORE PLATFORM: business directory + governance overview
+import adminApplicationsRoutes from "./adminApplicationsRoutes.js"; // CORE PLATFORM: unified registration-application workspace
 import professionalVerificationRoutes from "./adminProfessionalRoutes.js";
 
 import User from "../models/User.js";
@@ -241,6 +243,8 @@ router.use((req, res, next) => {
 
 // Provider-network governance (path contains "inspection" => MANAGE_INSPECTIONS applies above).
 router.use("/inspection-governance", inspectionGovernanceRoutes);
+router.use("/applications", adminApplicationsRoutes);
+router.use("/", adminGovernanceRoutes);
 // R16: professional (inspector / mechanic) verification queue — administrator-only (gate is inside the router).
 router.use("/professional-verification", professionalVerificationRoutes);
 

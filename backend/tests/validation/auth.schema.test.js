@@ -108,6 +108,7 @@ describe("registerSchema", () => {
       email: "dealer@example.com",
       password: "DealerPass1!",
       role: "dealer",
+      phone: "0712345678", // dealer registration requires a phone number (backend contract)
     };
     const result = registerSchema.safeParse(validData);
     expect(result.success).toBe(true);

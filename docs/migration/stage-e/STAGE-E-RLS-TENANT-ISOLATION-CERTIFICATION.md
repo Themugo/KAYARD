@@ -1,0 +1,7 @@
+# RLS & Tenant Isolation — Certification Record (second pass)
+Date: 2026-12-06 · Base: branch r18-mobile-nav-closure-v2 @ ec490256 · Nothing staged, committed, pushed or deployed · Evidence from DISPOSABLE local stacks only. Hosted Supabase untouched.
+**Status: TESTED locally; hosted UNVERIFIED; storage policies BLOCKED. Not CERTIFIED.**
+
+Full evidence: **STAGE-E-SECURITY-AUDIT-REPORT.md**. Summary: 258/258 tables have RLS; 36 tables had client write policies; **11 of 25 write probes were exploitable** (self-mark-paid, price edit, pre-approved reviews, forged resolved disputes, consent-less staff rows, self-published auctions) until migration 20261208140000 revoked all anon/authenticated write privileges (table and column level; backend uses the service role only). After: rlsWriteAudit 25/25 blocked, rlsAudit 16/16, 0 client write grants, 5 remaining client-executable definer functions are RLS helpers only; the 20 privileged functions verified one by one (no PUBLIC/anon/authenticated EXECUTE). Cross-tenant: bookings, reviews, dealer teams, cars, users.
+
+Fresh replay of all 240 migrations including the six new ones: **fails=0** with stubs for `rls_auto_enable()` and the realtime publication (stub ≠ parity). Open: storage bucket/object policies (hosted-only config), hosted grants/policies unread, RLS policies that are too permissive are inert only while the privilege revoke stands.

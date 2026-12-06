@@ -1,0 +1,14 @@
+capability,anonymous,personal user,dealer owner,garage/inspection owner,admin,superadmin,platform owner,enforced_by,evidence
+Register personal / dealer / business,yes,n/a,n/a,n/a,n/a,n/a,n/a,auth.schema role enum (dealer|individual_seller|user); admin/superadmin not registrable,"J1-10,J1-11"
+Read /api/admin/applications,no (401),no (403),no (403),no (403),yes,yes,yes,"allowRoles(admin,superadmin)","J4, browser B21"
+Decide dealer application (policy owner_only),no,no,no,no,no,no,yes,onboardingPolicy.requireDecisionAuthority,J2
+Decide dealer application (policy admins),no,no,no,no,yes,yes,yes,same,J2
+Request more information from dealer,no,no,no,no,yes,yes,yes,verificationRoutes admin guard,"J2-10, browser B13"
+Reject without reason,-,-,-,-,400,400,400,verificationRoutes REASON_REQUIRED,J2
+Suspend dealer directly,no,no,no,no,request only,yes,yes,suspend-request flow,J2/J5
+Approve a suspended dealer,no,no,no,no,blocked,yes (reinstate),yes,transition guard,J5
+Approve garage/inspection business,no,no,no,no,yes with evidence,yes with evidence,yes,inspection-governance evidence guards,"J3, browser B17"
+"Access another dealer's cars / provider's dashboard, staff, bookings",no,no,no,no,admin surfaces only,admin surfaces only,yes,ownership checks / requireProviderOwnership,J3/J4
+Create platform staff,no,no,no,no,no,no,yes,system-owner-only,existing
+Suspend last active superadmin,-,-,-,-,no,blocked,-,kayad_identity_set_status guard,E3 21/21 + concurrency
+Use protected API while suspended,-,blocked 403,blocked 403,blocked 403,blocked 403,blocked 403,exempt,auth.js ACCOUNT_SUSPENDED,J5/J6

@@ -25,3 +25,11 @@ backend/data/*.sqlite-*
 # regenerable browser-audit screenshots (scripts/browser-audit-*.mjs write here)
 docs/audits/screenshots/hero/
 docs/audits/screenshots/dealer/
+
+# packaged archives and local scratch (never commit)
+*.zip
+*.tgz
+dump.rdb
+backend/dump.rdb
+_x/
+_zip/

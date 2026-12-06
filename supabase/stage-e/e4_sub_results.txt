@@ -1,0 +1,50 @@
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ {"key": "payments_paused", "new": true, "old": false}
+
+ 
+
+ {"key": "payments_paused", "new": false, "old": true}
+
+ 
+
+ 
+
+ 
+
+  1 | E4S-01 activation succeeds on hosted-shaped partial unique index (ON CONFLICT bug gone) | PASS | 
+  2 | E4S-02 ledger posted DR1000/CR4100 500000 minor                                         | PASS | 
+  3 | E4S-03 replay is idempotent and does NOT cancel the active subscription                 | PASS | 
+  4 | E4S-04 replay posted no second ledger txn                                               | PASS | 
+  5 | E4S-05 pending payment rejected, no state                                               | PASS | 
+  6 | E4S-06 nonexistent payment rejected                                                     | PASS | 
+  7 | E4S-07 other dealer cannot use the payment                                              | PASS | 
+  8 | E4S-08 amount mismatch rejected (caller cannot choose price)                            | PASS | 
+  9 | E4S-09 wrong payment purpose rejected                                                   | PASS | 
+ 10 | E4S-10 currency other than KES rejected                                                 | PASS | 
+ 11 | E4S-11 plan switch retires previous active entitlement; exactly one active              | PASS | 
+ 12 | E4S-12 payments pause blocks activation; no subscription, no ledger                     | PASS | 
+ 13 | E4S-13 works again after unpause                                                        | PASS | 
+ 14 | E4S-14 anon/authenticated have no EXECUTE                                               | PASS | 
+ 15 | E4S-15 ledger balanced for all subscription txns                                        | PASS | 
+

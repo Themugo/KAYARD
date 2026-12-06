@@ -48,6 +48,10 @@ export const submitDealerVerification = async (userId, documents = {}) => {
     reviewedAt: null,
     reviewedBy: null,
     adminNotes: null,
+    // A (re)submission answers any outstanding request for information.
+    infoRequestedAt: null,
+    infoRequestedBy: null,
+    infoRequestMessage: null,
   };
   verification = verification
     ? await update("dealer_verifications", verification.id, payload)
@@ -134,6 +138,11 @@ export const transitionDealerVerification = async (verificationId, status, actor
     adminNotes: details.adminNotes ?? current.adminNotes ?? null,
     suspensionReason: status === "suspended" ? details.suspensionReason || "Dealer suspended" : null,
     suspensionExpiresAt: status === "suspended" && details.suspensionDays ? new Date(Date.now() + Number(details.suspensionDays) * 86400000).toISOString() : null,
+    // A decision resolves any outstanding request for information (the DB constraint allows one only while pending);
+    // the request itself remains in the audit log.
+    infoRequestedAt: null,
+    infoRequestedBy: null,
+    infoRequestMessage: null,
   });
   if (!Array.isArray(swapped) || swapped.length !== 1) {
     throw Object.assign(new Error("Verification changed while you were deciding. Reload and review the current status."), { statusCode: 409 });
@@ -151,6 +160,33 @@ export const transitionDealerVerification = async (verificationId, status, actor
   return verification;
 };
 
+/**
+ * CORE PLATFORM: ask the applicant for more information. The application stays `pending` (it is waiting on the applicant, not
+ * decided); three columns record who asked, when and what. Only a pending application can be sent back, and the write is a
+ * compare-and-swap on that status so it can never overwrite a concurrent approve/reject.
+ */
+export const requestDealerInformation = async (verificationId, actorId, message) => {
+  const text = String(message || "").trim();
+  if (text.length < 10) throw Object.assign(new Error("Say what information is needed (at least 10 characters)."), { statusCode: 400 });
+  if (text.length > 1000) throw Object.assign(new Error("The request is too long (1000 characters maximum)."), { statusCode: 400 });
+  const current = await findById("dealer_verifications", verificationId);
+  if (!current) throw Object.assign(new Error("Verification not found"), { statusCode: 404 });
+  if (current.verificationStatus !== "pending") {
+    throw Object.assign(new Error(`Only a pending application can be sent back for information (this one is ${current.verificationStatus}).`), { statusCode: 409 });
+  }
+  const swapped = await updateMany("dealer_verifications", { id: verificationId, verificationStatus: "pending" }, {
+    infoRequestedAt: new Date().toISOString(),
+    infoRequestedBy: actorId,
+    infoRequestMessage: text,
+    reviewedAt: new Date().toISOString(),
+    reviewedBy: actorId,
+  });
+  if (!Array.isArray(swapped) || swapped.length !== 1) {
+    throw Object.assign(new Error("Verification changed while you were reviewing it. Reload and review the current status."), { statusCode: 409 });
+  }
+  return swapped[0];
+};
+
 export const getVerificationProgress = progressFor;
 
 /**
@@ -161,7 +197,7 @@ export const deriveDealerOnboardingStage = ({ emailVerified, verification }) => 
   if (emailVerified !== true) return "email_unverified";
   const status = verification?.verificationStatus;
   if (!status) return "application_not_submitted";
-  if (status === "pending") return "pending_approval";
+  if (status === "pending") return verification?.infoRequestedAt ? "information_requested" : "pending_approval";
   if (status === "approved") return "approved";
   if (status === "rejected") return "rejected";
   if (status === "suspended") return "suspended";

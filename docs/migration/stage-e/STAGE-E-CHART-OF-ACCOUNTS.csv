@@ -1,0 +1,17 @@
+code,name,account_type,normal_balance,purpose,required_status,seeded_by_stage_e_migration,evidence
+1000,Cash - M-Pesa / Payment Clearing,asset,debit,Money received from or paid to the payment provider,REQUIRED,yes (ON CONFLICT DO NOTHING),D3 ledger proposal; body grep (D5)
+1100,Escrow Holdings (custodial funds),asset,debit,Buyer funds held in custody pending release,REQUIRED,no - decision pending or untouched,D4 F3a-d
+1200,Bank Account,asset,debit,Settlement bank account distinct from M-Pesa float,CONDITIONAL - required only if bank rails are used; decision,yes (ON CONFLICT DO NOTHING),D2 reconciliation s.3
+2000,Escrow Payable (owed to buyer/seller),liability,credit,Obligation for funds held in escrow (mirror of 1100),REQUIRED,yes (ON CONFLICT DO NOTHING),D2 reconciliation
+2100,Refund Payable,liability,credit,Refunds approved/initiated but not yet paid out,REQUIRED,yes (ON CONFLICT DO NOTHING),D2 reconciliation
+2200,Commission Payable,liability,credit,Platform commission accrued but not yet recognised,DEFER,no - decision pending or untouched,D2 reconciliation s.4
+2300,B2C Disbursement Payable (PROPOSED re-code of local 5000 meaning),liability,credit,Amounts approved for provider/dealer payout awaiting provider confirmation,REQUIRED if option (b) chosen for 5000,yes (ON CONFLICT DO NOTHING),Owner decision DEC-F2
+3000,Retained Earnings,equity,credit,Closing balance for equation checks,DEFER,no - decision pending or untouched,D2
+4000,Commission Revenue,revenue,credit,Platform commission recognised,REQUIRED,yes (ON CONFLICT DO NOTHING),body grep
+4100,Subscription Revenue,revenue,credit,Dealer subscription income,REQUIRED once subscription ledger posting is implemented (D4: activation posts nothing),yes (ON CONFLICT DO NOTHING),D4 H-S2
+4200,Inspection Fee Revenue,revenue,credit,Platform inspection fee,DEFER,no - decision pending or untouched,D2
+4300,Listing Fee Revenue,revenue,credit,Listing fees,DEFER (business decision: are listing fees charged?),no - decision pending or untouched,D2
+4400,Auction Bid Confirmation Revenue,revenue,credit,Bid confirmation / commitment fee recognised,REQUIRED if auction commitment fees are recognised (see auction business rules),yes (ON CONFLICT DO NOTHING),D2; project memory auction rules
+4410,Auction Security Forfeiture Revenue,revenue,credit,Forfeited winner security,REQUIRED if forfeiture is live,yes (ON CONFLICT DO NOTHING),D2
+5000,HOSTED: Dealer Payout Expense/Clearing (expense) vs LOCAL: B2C Disbursement Payable (liability),CONFLICT,n/a,"Same code, different meaning and type",MUST RESOLVE before any local function replaces hosted,no - decision pending or untouched,D3 proposal; D5 reasoning in chart doc
+5100,Inspection/Provider Payable,liability,credit,Owed to inspection providers,REQUIRED,yes (ON CONFLICT DO NOTHING),body grep

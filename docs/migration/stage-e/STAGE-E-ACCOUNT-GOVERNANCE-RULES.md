@@ -1,0 +1,12 @@
+# Stage E — Account Governance Rules (authoritative)
+Date: 2026-12-06 · Base: branch r18-mobile-nav-closure-v2 @ ec490256 · Nothing staged, committed, pushed or deployed · All evidence from a DISPOSABLE local stack (PostgreSQL 16 + PostgREST + the real Express backend + Vite + Chromium). Hosted Supabase was not touched.
+
+## Rules as implemented
+1. **Personal accounts** are self-service. No admin approval. Email/phone verification is a security check, not an approval. A personal registration creates no dealer, business or application row (browser P2).
+2. **Dealers** have ONE initial onboarding approval. An admin may approve, reject (with reason) or request more information. After approval the dealer publishes, edits, pauses, marks sold, removes listings, manages staff and enquiries with no routine admin approval (journey J8, browser D7–D9: the only approval audit row is the onboarding one).
+3. **A pending dealer cannot publish or change listings.** Enforced in `middleware/dealerVerification.js` (403 `DEALER_APPROVAL_PENDING`); only workspace reads and profile edits are allowed. This replaces the earlier progressive-access launch policy; 11 tests that encoded it were updated to the new rule (none removed).
+4. **Suspension/restriction** is exceptional enforcement, enforced on the backend (403 `ACCOUNT_SUSPENDED`), audited, reversible by reinstatement. Ordinary admins are offered "Request suspension…"; the direct action belongs to superadmin.
+5. **Approval authority:** admins may *request information*; approve/reject sit with the designated role (default `owner_only`, setting `dealerDecisionAuthority`). Superadmin authority is permission-controlled and audited; last-superadmin protection remains (ledger test E3-C1).
+6. **Garage/workshop and inspection company** are independent business types. Their onboarding approval policy is NOT invented here (see Owner Decisions DEC-C1/C2).
+7. **One personal identity may own or join several businesses**; ownership is never inferred from email or phone. Constraint kept: one business *model* per identity (migration 20261129140000).
+8. **Ownership transfer** (garage / inspection company): owner initiates with step-up password; an eligible verified recipient explicitly accepts with step-up; atomic, never ownerless, data preserved, previous owner loses rights only on completion, notifications and append-only audit. Dealer-business transfer is NOT implemented (DEC-B2).

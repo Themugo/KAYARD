@@ -3,7 +3,7 @@ import { Link, NavLink, useLocation } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import {
   LayoutDashboard, Users, Car, ShieldCheck, LifeBuoy, Gavel, Lock, DollarSign, UserCheck, Star, Shield, Crown, PanelRight, ChevronLeft,
-  Activity, Megaphone, Settings, AlertTriangle, ClipboardCheck, BarChart3,
+  Activity, Megaphone, Settings, AlertTriangle, ClipboardCheck, ClipboardList, Landmark, Scale, BarChart3,
   Gift, MessageSquare, TrendingUp, Bell, X, type LucideIcon, Flag, TicketCheck,
   Radio, ChevronDown, BriefcaseBusiness, Building2, Wrench,
   BadgeCheck, UserSearch, IdCard, Gauge, Server, KeyRound, MessageSquareText, Store, Globe, Palette, Sparkles,
@@ -55,6 +55,8 @@ const NAVIGATION_GROUPS: NavigationGroup[] = [
   {
     id: 'accounts-onboarding', label: 'Accounts & Onboarding', icon: UserCheck,
     links: [
+      { to: '/admin/applications', icon: ClipboardList, label: 'Registration Applications' },
+      { to: '/admin/businesses', icon: Landmark, label: 'Businesses & Ownership' },
       { to: '/admin/users', icon: Users, label: 'Users' },
       // Route paths are unchanged (bookmarks, permissions and history keep working); only the labels follow the business rules:
       // dealers are a business identity, and personal accounts are free/open with no approval (the page keeps restrictions + history).
@@ -95,6 +97,7 @@ const NAVIGATION_GROUPS: NavigationGroup[] = [
     links: [
       { to: '/admin/security-log', icon: Shield, label: 'Security Log' },
       { to: '/admin/control-room', icon: Gauge, label: 'Control Room' },
+      { to: '/admin/platform-governance', icon: Scale, label: 'Platform Governance', superadmin: true },
       { to: '/admin/staff', icon: Crown, label: 'Staff', superadmin: true },
       { to: '/admin/staff-permissions', icon: KeyRound, label: 'Staff Permissions', superadmin: true },
       { to: '/admin/panic-room', icon: AlertTriangle, label: 'Panic Room', danger: true },

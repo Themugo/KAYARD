@@ -27,7 +27,8 @@ import User from "../models/User.js";
 import asyncHandler from "../middleware/asyncHandler.js";
 import { validateAuth, validateResponse, authResponseSchema } from "../middleware/validate.js";
 import { accountLockout } from "../middleware/accountLockout.js";
-import { authLimiter, registrationLimiter, recoveryLimiter, verificationLimiter, passwordChangeLimiter, stepUpLimiter } from "../middleware/rateLimiter.js";
+import { authLimiter, registrationIpLimiter, refreshLimiter, registrationLimiter, recoveryLimiter, verificationLimiter, passwordChangeLimiter, stepUpLimiter } from "../middleware/rateLimiter.js";
+import { botChallenge } from "../middleware/botChallenge.js";
 
 const router = express.Router();
 
@@ -124,7 +125,7 @@ router.get("/csrf", (req, res) => {
  *             schema:
  *               $ref: '#/components/schemas/Error'
  */
-router.post("/register", registrationLimiter, validateAuth, validateResponse(authResponseSchema), asyncHandler(register));
+router.post("/register", registrationIpLimiter, botChallenge, registrationLimiter, validateAuth, validateResponse(authResponseSchema), asyncHandler(register));
 
 // 🔑 LOGIN
 /**
@@ -185,7 +186,7 @@ router.post("/login", accountLockout, validateAuth, validateResponse(authRespons
 
 
 // 🔁 REFRESH TOKEN (CRITICAL 🔥)
-router.post("/refresh", validateResponse(authResponseSchema), asyncHandler(refreshToken));
+router.post("/refresh", refreshLimiter, validateResponse(authResponseSchema), asyncHandler(refreshToken));
 
 // =============================
 // 🔐 PROTECTED ROUTES

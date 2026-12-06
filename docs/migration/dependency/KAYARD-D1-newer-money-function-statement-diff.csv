@@ -1,0 +1,11 @@
+function,hosted_statements,local_full_statements,approx_differing_statements,similarity
+kayad_create_dealer_listing_atomic,34,38,24,0.44
+kayad_find_nearby_inspection_providers,2,8,8,0.0
+kayad_mark_dealer_payout_atomic,24,20,31,0.09
+kayad_place_bid_atomic,38,41,26,0.61
+kayad_process_inspection_payment_atomic,36,39,44,0.13
+kayad_register_identity_atomic,12,10,8,0.55
+kayad_resolve_dispute_atomic,61,60,54,0.4
+kayad_settle_purchase_payment_atomic,55,55,1,0.98
+kayad_transition_escrow_atomic,50,54,38,0.37
+kayad_verify_escrow_funding_atomic,23,44,38,0.3

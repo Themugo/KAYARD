@@ -76,22 +76,23 @@ describe("requireDealerVerification: who can list on day one", () => {
     expect(next).toHaveBeenCalled();
   });
 
-  test("pending dealer with submitted verification can publish without a listing-count cap", async () => {
+  test("pending dealer with submitted verification cannot publish (one-time onboarding approval first)", async () => {
     __setOnboardingPolicyForTests({ dealerOnboardingMode: "self_onboarding" });
     dealerModel.findOne.mockResolvedValue({ approved: false });
     verificationModel.findOne.mockResolvedValue({ verificationStatus: "pending" });
     carModel.countDocuments.mockResolvedValue(25);
-    const { next } = await run({ id: U, role: "dealer" });
-    expect(next).toHaveBeenCalled();
+    const { next, r } = await run({ id: U, role: "dealer" });
+    expect(next).not.toHaveBeenCalled();
+    expect(r.code).toBe(403);
   });
 
-  test("dealer self-service access does not stop after the third listing", async () => {
+  test("an under_review dealer cannot publish either; there is no listing-count loophole", async () => {
     __setOnboardingPolicyForTests({ dealerOnboardingMode: "self_onboarding" });
     dealerModel.findOne.mockResolvedValue({ approved: false });
     verificationModel.findOne.mockResolvedValue({ verificationStatus: "under_review" });
     carModel.countDocuments.mockResolvedValue(250);
     const { next } = await run({ id: U, role: "dealer" });
-    expect(next).toHaveBeenCalled();
+    expect(next).not.toHaveBeenCalled();
   });
 
   test("progressive access never applies to non-creation requests", async () => {
@@ -231,16 +232,16 @@ describe("inspector (mechanic) approval", () => {
 // ─────────────────────────────────────────────────────────────
 // STAGE 5 — the owner's onboarding policy actually controls the workflow.
 // ─────────────────────────────────────────────────────────────
-describe("STAGE 5 pending dealers self-publish after submitting verification", () => {
+describe("pending dealers do NOT publish before the one-time onboarding approval (supersedes the STAGE 5 launch policy)", () => {
   const run = async (user, req = {}) => { const r = res(); const next = jest.fn(); await requireDealerVerification({ user, method: "POST", baseUrl: "/api/cars", path: "/", ...req }, r, next); return { r, next }; };
   const pending = () => { dealerModel.findOne.mockResolvedValue({ approved: false }); verificationModel.findOne.mockResolvedValue({ verificationStatus: "pending" }); carModel.countDocuments.mockResolvedValue(25); };
 
-  test.each(["self_onboarding", "closed"])("mode %s: an existing pending dealer can publish unlimited inventory after submitting verification", async (mode) => {
+  test.each(["self_onboarding", "closed"])("mode %s: an existing pending dealer cannot publish until approved", async (mode) => {
     __setOnboardingPolicyForTests({ dealerOnboardingMode: mode });
     pending();
     const { r, next } = await run({ id: U, role: "dealer" });
-    expect(next).toHaveBeenCalled();
-    expect(r.code).toBe(200);
+    expect(next).not.toHaveBeenCalled();
+    expect(r.code).toBe(403);
   });
   test("untrusted policy (unavailable) fails closed rather than silently changing dealer onboarding", async () => {
     __setOnboardingPolicyForTests({ dealerOnboardingMode: "self_onboarding" }, "unavailable");

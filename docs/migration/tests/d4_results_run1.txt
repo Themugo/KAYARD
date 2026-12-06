@@ -1,0 +1,10 @@
+ ATTR | role anon | PASS | bypassrls=false super=false
+ ATTR | role service_role | PASS | bypassrls=true super=false
+ ATTR | role authenticated | PASS | bypassrls=false super=false
+ FORCE | tables with FORCE RLS | INFO | 0
+ P1 | authenticated SELECT inspection_bookings with is_admin owner-only (hosted ACL) | FAIL-CLOSED (policy errors) | permission denied for function is_admin
+ P2 | user A sees own booking (local ACL) | PASS | rows=1
+ P3 | user B cannot see user A booking (cross-user) | PASS | rows=0
+ P4 | authenticated INSERT booking denied (no INSERT grant) | PASS | permission denied for table inspection_bookings
+ P5 | authenticated self role escalation denied | PASS | permission denied for table users
+ P6 | service_role bypasses RLS (BYPASSRLS) | PASS | rows=1

@@ -94,7 +94,9 @@ export const startFakePostgrest = async (options = {}) => {
         if (fn === "kayad_register_identity_atomic") {
           const users = (db.users ||= []);
           const auth = (db.user_auth ||= []);
-          if (!["user", "individual_seller", "dealer"].includes(args.p_role)) return err(res, 400, "22023", "Invalid self-registration role");
+          // Mirrors 20261206090000_register_identity_retire_individual_seller.sql: only user|dealer, and a real (trimmed) name.
+          if (!["user", "dealer"].includes(args.p_role)) return err(res, 400, "22023", "Invalid self-registration role");
+          if (String(args.p_name || "").trim().length < 2) return err(res, 400, "22023", "Invalid name");
           const email = String(args.p_email || "").trim().toLowerCase();
           if (users.some((u) => u.email === email)) return err(res, 409, "23505", 'duplicate key value violates unique constraint "users_email_key"');
           const sellerish = ["dealer", "individual_seller"].includes(args.p_role);

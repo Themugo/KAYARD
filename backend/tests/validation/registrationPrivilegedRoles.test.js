@@ -14,7 +14,7 @@ describe("registration refuses privileged and unsupported roles", () => {
   });
   it("accepts exactly the three self-registration roles", () => {
     for (const role of ["user", "individual_seller", "dealer"]) {
-      expect(registerSchema.safeParse({ ...base, role }).success).toBe(true);
+      expect(registerSchema.safeParse({ ...base, role, phone: "0712345678" }).success).toBe(true);
     }
   });
 });

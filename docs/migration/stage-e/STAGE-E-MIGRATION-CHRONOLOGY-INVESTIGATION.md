@@ -1,0 +1,10 @@
+# Migration Chronology Investigation
+Date 2026-12-06 · No migration was renamed, rewritten or applied to hosted.
+
+**Facts.** Committed chain ends at `20261206090000`. Uncommitted, in the working tree: six ledger migrations `20261207100000–150000` and **six** core migrations `20261208100000–150000` (the earlier "three" has grown to six: info requests, ownership transfer, dealer_verification RLS hardening, client EXECUTE revoke, client write revoke, aggregate/trigger EXECUTE revoke). No duplicate version prefixes (240 files). Today is 2026-12-06, so the 20261207 and 20261208 versions are 1–2 days in the future.
+
+**Is that a defect?** Not for ordering: Supabase applies by version, and these sort after the committed chain; fresh replay of all 240 files succeeds (fails=0), and each new migration was applied twice (idempotent). **The real risk** is *later* migrations created with a true current timestamp (e.g. 20261206xxxxxx or 20261207 early): they would sort **before** versions already applied, and `supabase db push` refuses out-of-order versions unless `--include-all`. That bites only if the future-dated files reach hosted first.
+
+**Why not renamed now:** none of them has been applied to hosted (only to disposable databases), so renaming is safe *later*; doing it now would invalidate test evidence and the references in the reports. **Recommended before any hosted application:** keep the relative order; renumber the twelve files once, to versions at/after the actual application date, in one reviewed commit, then re-run the fresh replay. Registered as DEC-F1.
+
+**`rls_auto_enable` stub.** The hosted database has an event trigger calling `rls_auto_enable()`; no repo migration defines it, so replay fails without a stub. The local stub is a no-op function (documented in `build_core_e.sh`). The replay is therefore "clean with stubs", not hosted parity. A repo migration that defines the function (after reading the hosted definition) is a follow-up requiring hosted read access.

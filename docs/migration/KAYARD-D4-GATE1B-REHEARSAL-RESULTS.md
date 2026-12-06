@@ -1,0 +1,3 @@
+# KAYARD D4 — Gate 1b Rehearsal (disposable only)
+Seven functions confirmed with callers (dealerSubscription.service.js: activate/cancel/reactivate; adminRoutes.js: grant/revoke; improvementService.js: change status, vote). Hosted ACL is owner-only for all seven → service_role currently gets permission denied (reproduced, G1B-2).
+12 PASS, 1 FAIL: after grants, service_role reaches bodies and anon/authenticated remain denied; rollback restores owner-only. FAIL G1B-8: hosted `kayad_activate_dealer_subscription_atomic` raises "no unique or exclusion constraint matching the ON CONFLICT specification" (partial unique index on payment_id). **Granting alone does not make activation work; a body fix is needed (owner decision).** Not applied.

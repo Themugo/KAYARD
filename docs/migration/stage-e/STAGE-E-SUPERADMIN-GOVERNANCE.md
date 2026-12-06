@@ -1,0 +1,2 @@
+# Superadmin governance
+Preserved and re-tested: `kayad_identity_set_status` (rank and approval guards, token_version bump, refresh-token revocation, last-active-superadmin protection) 21/21 plus the concurrent mutual-suspension test (exactly one succeeds, one superadmin remains). Admins cannot suspend a superadmin (J6-04). Admins can only request dealer suspension; a superadmin decides. A superadmin is not the platform owner.

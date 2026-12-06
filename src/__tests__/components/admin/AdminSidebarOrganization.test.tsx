@@ -18,7 +18,7 @@ import { getEffectivePermissions, PAGE_PERMISSIONS, SUPERADMIN_ONLY } from '../.
 const INVENTORY: Record<string, string> = {
   '/admin': 'Dashboard', '/admin/users': 'Users', '/admin/sellers': 'Dealers', '/admin/private-seller-applications': 'Personal Accounts',
   '/admin/cars': 'Listings', '/admin/moderation': 'Moderation', '/admin/auctions': 'Auctions', '/admin/bids': 'Bids', '/admin/escrows': 'Escrows',
-  '/admin/transactions': 'Transactions', '/admin/ntsa-queue': 'NTSA Queue', '/admin/inspections': 'Inspections', '/admin/dealer-verifications': 'Dealer Verifications',
+  '/admin/transactions': 'Transactions', '/admin/ntsa-queue': 'NTSA Queue', '/admin/inspections': 'Inspections', '/admin/dealer-verifications': 'Dealer Verifications', '/admin/applications': 'Registration Applications', '/admin/businesses': 'Businesses & Ownership', '/admin/platform-governance': 'Platform Governance',
   '/admin/inspector-applications': 'Inspector Applications', '/admin/reviews': 'Reviews', '/admin/referrals': 'Referrals', '/admin/chats': 'Chats', '/admin/reports': 'Reports',
   '/admin/support-tickets': 'Support Tickets', '/admin/feedback': 'Feedback', '/admin/market-data': 'Market Data', '/admin/ads': 'Ad Manager', '/admin/broadcast': 'Broadcast',
   '/admin/security-log': 'Security Log', '/admin/settings': 'Settings', '/admin/control-room': 'Control Room', '/admin/staff': 'Staff', '/admin/staff-permissions': 'Staff Permissions',
@@ -55,7 +55,7 @@ describe('grouping', () => {
   it('related work sits together (seller onboarding, money, customer care)', () => {
     superadmin(); mount();
     const group = (name: string) => within(screen.getByRole('button', { name: new RegExp(`^${name}`) }).closest('section') as HTMLElement);
-    expect(group('Accounts & Onboarding').getAllByRole('link').map((a) => a.textContent)).toEqual(['Users', 'Dealers', 'Dealer Verifications', 'Personal Accounts', 'Inspector Applications']);
+    expect(group('Accounts & Onboarding').getAllByRole('link').map((a) => a.textContent)).toEqual(['Registration Applications', 'Businesses & Ownership', 'Users', 'Dealers', 'Dealer Verifications', 'Personal Accounts', 'Inspector Applications']);
     expect(group('Finance').getAllByRole('link').map((a) => a.textContent)).toEqual(['Escrows', 'Transactions']);
     expect(group('Customer Care').getAllByRole('link').map((a) => a.textContent)).toContain('Support Tickets');
   });

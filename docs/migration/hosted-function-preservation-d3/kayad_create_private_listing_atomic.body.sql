@@ -1,0 +1,21 @@
+
+DECLARE v_user public.users%ROWTYPE; v_config public.platform_config%ROWTYPE; v_pkg JSONB; v_used INTEGER; v_limit INTEGER; v_car public.cars%ROWTYPE;
+BEGIN
+IF p_seller_id IS NULL OR NULLIF(trim(p_idempotency_key),'') IS NULL THEN RAISE EXCEPTION 'Seller listing identity is incomplete'; END IF;
+PERFORM pg_advisory_xact_lock(hashtextextended('seller-listing:'||p_seller_id::TEXT,0));
+SELECT * INTO v_user FROM public.users WHERE id=p_seller_id FOR UPDATE;
+IF NOT FOUND OR v_user.role<>'individual_seller' THEN RAISE EXCEPTION 'Individual seller not found'; END IF;
+IF COALESCE(v_user.listings_locked,false) THEN RAISE EXCEPTION 'Seller listings are currently locked'; END IF;
+SELECT * INTO v_config FROM public.platform_config ORDER BY id LIMIT 1;
+SELECT count(*)::INTEGER INTO v_used FROM public.cars WHERE dealer_id=p_seller_id AND deleted_at IS NULL;
+IF NOT COALESCE(v_config.free_market,false) AND NOT COALESCE(v_config.waive_payments,false) AND COALESCE(v_user.first_vehicle_used,false) AND v_used>0 THEN
+ SELECT value INTO v_pkg FROM jsonb_array_elements(COALESCE(v_config.packages,'[]'::jsonb)) value WHERE value->>'id'=v_user.dealer_package LIMIT 1;
+ IF v_pkg IS NULL OR COALESCE((v_pkg->>'isFree')::BOOLEAN,false) THEN RAISE EXCEPTION 'Your free listing has been used. Subscribe to a seller plan to list more vehicles.'; END IF;
+ v_limit:=COALESCE((v_pkg->>'listingMax')::INTEGER,0);
+ IF v_limit>0 AND v_used>=v_limit THEN RAISE EXCEPTION 'Seller listing entitlement exhausted'; END IF;
+END IF;
+INSERT INTO public.cars(dealer_id,title,slug,brand,model,year,price,mileage,fuel,transmission,body_type,color,engine,drive_type,condition,description,features,images,location_city,vin,chassis_number,registration_number,status,views,approved,inspection_status,is_verified_dealer,is_promoted,auction_status,auction_end,current_bid,bids_count,highest_bidder_id,allow_bid,allow_buy,created_at,updated_at,deleted_at,cover_image,trust_score,escrow_enabled,price_history,starting_bid,reserve_price,reserve_mode,promotion_expires_at,dealer_phone,ntsa_verified,duty_status,logbook_verified,sold,"isPaid")
+VALUES(p_seller_id,NULLIF(p_listing->>'title',''),p_listing->>'slug',NULLIF(p_listing->>'brand',''),NULLIF(p_listing->>'model',''),NULLIF(p_listing->>'year','')::INTEGER,NULLIF(p_listing->>'price','')::NUMERIC,NULLIF(p_listing->>'mileage','')::INTEGER,p_listing->>'fuel',p_listing->>'transmission',p_listing->>'body_type',p_listing->>'color',p_listing->>'engine',p_listing->>'drive_type',p_listing->>'condition',p_listing->>'description',CASE WHEN jsonb_typeof(COALESCE(p_listing->'features','[]'::jsonb))='array' THEN ARRAY(SELECT jsonb_array_elements_text(COALESCE(p_listing->'features','[]'::jsonb))) ELSE '{}'::text[] END,COALESCE(p_listing->'images','[]'::jsonb),p_listing->>'location_city',p_listing->>'vin',p_listing->>'chassis_number',p_listing->>'registration_number',COALESCE(NULLIF(p_listing->>'status',''),'pending'),COALESCE(NULLIF(p_listing->>'views','')::INTEGER,0),COALESCE((p_listing->>'approved')::BOOLEAN,true),COALESCE(NULLIF(p_listing->>'inspection_status',''),'pending'),false,COALESCE((p_listing->>'is_promoted')::BOOLEAN,false),COALESCE(NULLIF(p_listing->>'auction_status',''),'none'),NULLIF(p_listing->>'auction_end','')::TIMESTAMPTZ,COALESCE(NULLIF(p_listing->>'current_bid','')::NUMERIC,0),COALESCE(NULLIF(p_listing->>'bids_count','')::INTEGER,0),NULLIF(p_listing->>'highest_bidder_id','')::UUID,COALESCE((p_listing->>'allow_bid')::BOOLEAN,false),COALESCE((p_listing->>'allow_buy')::BOOLEAN,true),now(),now(),NULL,COALESCE(NULLIF(p_listing->>'cover_image','')::INTEGER,0),COALESCE(NULLIF(p_listing->>'trust_score','')::NUMERIC,0),true,COALESCE(p_listing->'price_history','[]'::jsonb),NULLIF(p_listing->>'starting_bid','')::NUMERIC,NULLIF(p_listing->>'reserve_price','')::NUMERIC,p_listing->>'reserve_mode',NULLIF(p_listing->>'promotion_expires_at','')::TIMESTAMPTZ,p_listing->>'dealer_phone',false,p_listing->>'duty_status',false,false) RETURNING * INTO v_car;
+UPDATE public.users SET listing_count=COALESCE(listing_count,0)+1,first_vehicle_used=true,updated_at=now() WHERE id=p_seller_id;
+RETURN jsonb_build_object('listing',to_jsonb(v_car),'idempotent',false);
+END; 
