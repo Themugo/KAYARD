@@ -2,6 +2,7 @@
 // real validation, real controller and model layer, against a fake PostgREST
 // that enforces the schema from supabase/migrations.
 process.env.NODE_ENV = "test";
+process.env.REGISTRATION_IP_RATE_LIMIT_MAX = "100000"; // the aggregate per-IP sign-up limiter (audit H1) must not throttle this in-process suite
 process.env.JWT_SECRET ||= "test-jwt-secret-test-jwt-secret-1234";
 process.env.REFRESH_TOKEN_SECRET ||= "test-refresh-secret-test-refresh-1234";
 process.env.SESSION_SECRET ||= "test-session-secret-test-session-1234";
@@ -84,7 +85,7 @@ describe("registration e2e (csrf -> register)", () => {
   });
 
   it("registers a dealer as pending with business details", async () => {
-    const res = await post({ name: "Dealer One", email: "dealer@example.com", password: "Str0ng!Pass", role: "dealer", businessName: "Gari Motors", location: "Nairobi" });
+    const res = await post({ name: "Dealer One", email: "dealer@example.com", password: "Str0ng!Pass", role: "dealer", businessName: "Gari Motors", location: "Nairobi", phone: "0712345678" });
     const body = await res.json();
     if (res.status !== 201) console.error("DEALER FAILED", res.status, body);
     expect(res.status).toBe(201);
@@ -121,7 +122,7 @@ describe("registration e2e (csrf -> register)", () => {
 
     it("a dealer attempt replays too, and stays a pending dealer", async () => {
       const key = "replay-dealer-0123456789abcd";
-      const payload = { name: "Dealer Owner", email: "replay.dealer@example.com", password: "Str0ng!Pass", role: "dealer", businessName: "Replay Motors Ltd", location: "Nairobi" };
+      const payload = { name: "Dealer Owner", email: "replay.dealer@example.com", password: "Str0ng!Pass", role: "dealer", businessName: "Replay Motors Ltd", location: "Nairobi", phone: "0712345678" };
       expect((await post(payload, withKey(key))).status).toBe(201);
       const again = await post(payload, withKey(key));
       expect(again.status).toBe(200);
@@ -147,7 +148,7 @@ describe("registration e2e (csrf -> register)", () => {
       expect((await post(payload, withKey(key))).status).toBe(201);
       expect((await post(payload, withKey("another-key-0123456789abcd"))).status).toBe(409);
       expect((await post({ ...payload, password: "Str0ng!Pass2" }, withKey(key))).status).toBe(409);
-      expect((await post({ ...payload, role: "dealer", businessName: "Bound Motors Ltd", location: "Nairobi" }, withKey(key))).status).not.toBe(200);
+      expect((await post({ ...payload, role: "dealer", businessName: "Bound Motors Ltd", location: "Nairobi", phone: "0712345678" }, withKey(key))).status).not.toBe(200);
       expect((await post(payload, withKey("short"))).status).toBe(409);
       expect((await post(payload)).status).toBe(409);
       rowsFor("bound.key@example.com")[0].email_verified = true;

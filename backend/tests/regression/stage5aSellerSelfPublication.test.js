@@ -174,13 +174,11 @@ describe("POST /dealer-platform/inventory/bulk (bulkUpdateListings)", () => {
     expect(r.code).toBe(403);
     expect(rpcCalls).toHaveLength(0);
   });
-  test("pending dealer with submitted verification can self-publish without admin approval", async () => {
+  test("pending dealer cannot publish via bulk status even if the request reaches the controller (one-time onboarding approval)", async () => {
     platformOwned = [mkOwned()];
     __setOnboardingPolicyForTests({ listingModeration: "hold_for_review" });
     const r = await bulkCall(PENDING, { ids: ["c1"], action: "status", data: { status: "available" } }, { progressiveAccess: true, verification: { verificationStatus: "pending" } });
-    expect(r.code).toBe(200);
-    expect(platformOwned[0].status).toBe("available");
-    expect(rpcCalls).toHaveLength(1);
+    expect(platformOwned[0].status).not.toBe("available");
   });
   test("non-publishing statuses are unaffected by hold_for_review (a seller may still draft/hide their own)", async () => {
     platformOwned = [mkOwned()];
@@ -235,13 +233,13 @@ describe("POST /dealer/cars/:id/duplicate — a copy is a NEW listing that follo
     await post("/cars/orig/duplicate");
     expect(dbCreate.mock.calls.at(-1)[1].status).toBe("available");
   });
-  test("pending dealer with submitted verification ⇒ `available` without admin approval", async () => {
+  test("pending dealer's duplicated copy is never `available` (one-time onboarding approval)", async () => {
     await startServer();
     currentUser = PENDING;
     dbFindOne.mockResolvedValue(original);
     __setOnboardingPolicyForTests({ listingModeration: "auto_publish" });
     await post("/cars/orig/duplicate");
-    expect(dbCreate.mock.calls.at(-1)[1].status).toBe("available");
+    expect(dbCreate.mock.calls.at(-1)[1].status).not.toBe("available");
   });
   test("untrusted policy does not hold an eligible dealer copy for admin review", async () => {
     await startServer();

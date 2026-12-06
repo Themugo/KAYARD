@@ -22,27 +22,19 @@ export const isListingCreationRequest = (req) => {
   return /\/(cars|add-car|inventory)$/.test(full);
 };
 
-// Pending dealers may manage their own workspace and inventory after submitting verification.
-// This allowlist intentionally excludes auctions, bids, payouts, escrow, subscriptions and finance.
+// KAYARD account rule: a dealer needs ONE initial onboarding approval. Until it is granted, a pending dealer may look at their own
+// workspace and maintain their business profile, but may NOT publish, create or change inventory (nothing publicly visible).
+// Once approved they operate independently with no further approval. This allowlist is therefore read-only plus profile.
 export const isDealerSelfServiceRequest = (req) => {
   const method = String(req.method || "").toUpperCase();
   const full = String(`${req.baseUrl || ""}${req.path || ""}` || req.originalUrl || "")
     .split("?")[0]
     .replace(/\/+$/, "") || "/";
   const patterns = [
-    ["GET", /^\/api\/cars$/],
-    ["POST", /^\/api\/cars$/],
     ["GET", /^\/api\/dealer\/cars$/],
     ["GET", /^\/api\/dealer\/(summary|quick-stats|analytics|profile)$/],
     ["PUT", /^\/api\/dealer\/profile$/],
-    ["POST", /^\/api\/dealer\/cars\/[^/]+\/duplicate$/],
-    ["POST", /^\/api\/dealer\/cars\/bulk-delete$/],
-    ["PATCH", /^\/api\/dealer\/cars\/(bulk-status|[^/]+\/mark-sold)$/],
     ["GET", /^\/api\/dealer-platform\/inventory$/],
-    ["POST", /^\/api\/dealer-platform\/inventory$/],
-    ["PUT", /^\/api\/dealer-platform\/inventory\/[^/]+$/],
-    ["DELETE", /^\/api\/dealer-platform\/inventory\/[^/]+$/],
-    ["POST", /^\/api\/dealer-platform\/inventory\/bulk$/],
   ];
   return patterns.some(([verb, pattern]) => method === verb && pattern.test(full));
 };
@@ -150,11 +142,8 @@ export const requireDealerVerification = async (req, res, next) => {
         // submitted verification may continue managing inventory while the review is pending.
         progressiveAllowed = onboarding.source === "default" || onboarding.source === "database";
       }
-      // Self-service dealer listing: once the dealer has submitted the required verification
-      // information, pending/under_review is not a per-listing approval gate. Allow the owner
-      // to publish and manage their full inventory while verification is processed. Rejected,
-      // suspended and missing-verification states remain blocked; sensitive auction/finance
-      // operations retain their own stricter verification guards.
+      // Pending dealers get read-only workspace access and profile maintenance only (see isDealerSelfServiceRequest);
+      // creating or changing inventory is refused until the one-time onboarding approval is granted.
       if (progressiveAllowed) {
         req.dealer = dealer;
         req.verification = verification;

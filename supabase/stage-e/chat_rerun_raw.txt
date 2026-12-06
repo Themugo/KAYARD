@@ -1,0 +1,56 @@
+ {"message": {"id": "57d60e0c-298a-4638-966d-57b0752378e1", "text": "hello", "seenBy": [], "sender": "00000000-0000-0000-0000-00000000000a", "createdAt": "2026-12-06T10:12:45.008513+00:00", "attachments": []}, "replayed": false}
+
+ 
+
+ {"message": {"id": "57d60e0c-298a-4638-966d-57b0752378e1", "text": "hello", "seenBy": [], "sender": "00000000-0000-0000-0000-00000000000a", "createdAt": "2026-12-06T10:12:45.008513+00:00", "attachments": []}, "replayed": true}
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ O1 append -> message AND outbox row same txn | PASS | outbox rows=1
+ O10 dead rows never reclaimed | PASS | 
+ O11 done is terminal (late failure ignored) | PASS | 
+ O12 purge removes done older than retention | PASS | 
+ O13 anon/authenticated cannot EXECUTE claim; service_role can | PASS | 
+ O14 outbox table not accessible to anon/authenticated | PASS | 
+ O15 outbox/append functions are SECURITY INVOKER (service_role only caller) | PASS | 
+ O2 idempotent replay -> no duplicate outbox/message | PASS | 
+ O3 non-participant blocked | PASS | CHAT_FORBIDDEN
+ O4 claim min_age=30 returns 0 for fresh event | PASS | 
+ O5 claim(0) claims 1, status processing, attempts 1 | PASS | 
+ O6 re-claim while lease active returns 0 | PASS | 
+ O7 expired lease reclaimed, attempts 2 | PASS | 
+ O8 failure -> pending, backoff in future, error kept | PASS | 
+ O9 attempts>=8 -> dead | PASS | 
+

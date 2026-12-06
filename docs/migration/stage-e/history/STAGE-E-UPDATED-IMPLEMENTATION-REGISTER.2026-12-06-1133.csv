@@ -1,0 +1,35 @@
+id,section,item,status,evidence,gap
+A01,A Core platform,"Registration: personal account (validation, duplicate email incl. case, no partial rows, role escalation refused)",TESTED,Live journey J1 (127/127 fresh DB); jest registration suites 275 pass,No browser run of the public registration forms
+A02,A Core platform,Registration: idempotency / lost-response safety,TESTED,J1-21..23 live,
+A03,A Core platform,"Registration: dealer, garage, inspection business identity creation",TESTED,J1/J2/J3 live,Browser registration forms not exercised
+A04,A Core platform,Duplicate phone policy,BLOCKED,J1-24 INFO: second account with same phone accepted (201),Owner decision DEC-P1
+A05,A Core platform,Onboarding: dealer stages (not submitted/pending/information requested/approved/rejected/suspended) derived server-side,TESTED,J2; jest coreAdminApplications,
+A06,A Core platform,"Dealer request-more-information (endpoint, migration, notification, state)",TESTED,Migration 20261208100000 idempotent; J2-10..13; J7 regression; browser B12/B13,
+A07,A Core platform,Reject requires reason server-side,TESTED,J2; vitest; browser B14/B15,
+A08,A Core platform,"Suspended accounts blocked on login, refresh and protected routes",TESTED,J5/J6 live; jest allowlist,
+A09,A Core platform,Dealer approval authority policy (owner_only|admins) enforced,TESTED,J2 both policies,Default owner_only means admins cannot approve unless owner switches policy (DEC-O1)
+A10,A Core platform,Dealer publishing before approval (progressive access),BLOCKED,J2-14 documents current behaviour,Owner decision DEC-C1
+A11,A Core platform,Personal account buys and privately sells under one identity,IMPLEMENTED,Existing sellerCapability path; J1-02 no dealer rows,Not re-tested end to end in this stage
+A12,A Core platform,"Business identities independent with own owner and staff; tenant isolation (cars, provider dashboard/staff/bookings)",TESTED,J3/J4 live cross-tenant checks,No browser tenant tests; DB RLS not independently re-audited
+A13,A Core platform,Ownerless-business protection / auditable ownership transfer for dealer and provider,NOT STARTED,"Dealer owner is dealers.user, staff rows are separate (cannot remove owner); no business ownership-transfer endpoint exists",Needs design decision DEC-B1
+A14,A Core platform,Single authoritative server-side permission model,IN PROGRESS,Role escalation and RBAC checks J4/J5; frontend mirrors in permissions.ts,Full matrix re-verification not done; see role matrix CSV
+A15,A Core platform,"Admin Registration Applications workspace: list/filter/search/detail/history, approve/reject/request info/suspend/reinstate wired to real endpoints",TESTED,vitest 7; live J2/J3; browser 31/31 incl. admin and superadmin,Document viewing within the workspace not built; detail shows outstanding items and history only
+A16,A Core platform,Garage / inspection approval from workspace respects evidence guards,TESTED,J3 evidence guards; browser B17,Approve success path in browser not run (needs evidence fixtures)
+A17,A Core platform,Admin dashboard information architecture redesign,NOT STARTED,Only one page and one nav entry added,Full redesign not performed
+A18,A Core platform,Admin dropdowns and tabs working (new page),TESTED,Browser B4/B5/B8/B9 all options; keyboard on Status,Other admin pages' dropdowns not audited
+A19,A Core platform,Responsive: 320/360/390/430/tablet/desktop (new page),TESTED,"Browser V-* no horizontal scroll, controls >=40px",Existing admin header buttons are 34-36px (4 controls); approved nav left unchanged
+A20,A Core platform,"Superadmin governance: last-active-superadmin protection, identity workflow preserved",TESTED,Stage E ledger/identity suites 21/21 + concurrency; J6,
+A21,A Core platform,Admin users page isBanned mapping,IN PROGRESS,"Noted, not verified",
+A22,A Core platform,No fake metrics on new page,IMPLEMENTED,All counts from server,Other dashboard widgets not audited
+B01,B Financial foundation,Ledger foundation migrations 20261207100000-150000,TESTED,"run_all.sh: E1/E2 51, E4 15+17+12, E3 21 pass; re-application clean",
+B02,B Financial foundation,"Concurrency (ledger, activation, mutual superadmin suspension)",TESTED,8 + 1 + 1 concurrent checks pass,
+B03,B Financial foundation,Ledger regression after core changes,TESTED,Re-run 2026-12-06: 0 failures,
+C01,C Deferred financial,Escrow,DEFERRED,,Out of scope by instruction
+C02,C Deferred financial,Settlement and payouts,DEFERRED,,
+C03,C Deferred financial,Auctions financial flows and wallets,DEFERRED,,
+C04,C Deferred financial,Callback inbox,DEFERRED,,
+C05,C Deferred financial,Full ledger consolidation and advanced reconciliation,DEFERRED,,
+D01,D Production migration readiness,Fresh replay of all repo migrations on disposable DB,TESTED,replay fails=0 (234 + 1 new),Required stubs for hosted-only rls_auto_enable() and supabase_realtime
+D02,D Production migration readiness,Hosted Supabase parity and application of new migration,NOT STARTED,Hosted untouched by design,Needs production authorization
+D03,D Production migration readiness,"52 hosted-missing functions (44 local, 8 in Stage 5B split)",BLOCKED,Earlier finding,Needs authorization
+D04,D Production migration readiness,Certification of core platform,NOT STARTED,,Not achieved; see certification doc

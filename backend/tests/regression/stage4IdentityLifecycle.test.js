@@ -243,7 +243,7 @@ describe("S4-D-04 registration function: source contract (static, final migratio
   const fn = body.slice(0, body.indexOf("$$;", body.indexOf("AS $$")) + 3);
 
   test("the original definition, the forward-only free-seller-policy redefinition and the forward-only restore of a placeholder body found on the hosted project (final state is asserted below)", () => {
-    expect(defs).toEqual(["20261001090000_registration_onboarding_integrity.sql", "20261110140000_private_seller_free_access_defaults.sql", "20261122200000_restore_register_identity_atomic.sql"]);
+    expect(defs).toEqual(["20261001090000_registration_onboarding_integrity.sql", "20261110140000_private_seller_free_access_defaults.sql", "20261122200000_restore_register_identity_atomic.sql", "20261206090000_register_identity_retire_individual_seller.sql"]);
     // The restore must be the full function, never a placeholder.
     expect(fn).toMatch(/INSERT INTO public\.users/);
     expect(fn).toMatch(/INSERT INTO public\.user_auth/);
@@ -255,8 +255,10 @@ describe("S4-D-04 registration function: source contract (static, final migratio
     expect(fn).toMatch(/SET search_path = public/);
     expect(fn).not.toMatch(/INSERT INTO\s+(?!public\.)\w+/);
   });
-  test("role allowlist is exactly user / individual_seller / dealer and rejects the rest", () => {
-    expect(fn).toMatch(/p_role NOT IN \('user','individual_seller','dealer'\)/);
+  // Registration audit 2026-12-06 (M6): policy deliberately tightened - the retired individual_seller role is no longer accepted at the DB boundary.
+  test("role allowlist is exactly user / dealer (individual_seller retired) and rejects the rest", () => {
+    expect(fn).toMatch(/p_role NOT IN \('user','dealer'\)/);
+    expect(fn).not.toMatch(/'individual_seller'/);
     expect(fn).toMatch(/RAISE EXCEPTION 'Invalid self-registration role'/);
     for (const privileged of ["admin", "superadmin", "moderator", "webhoist"]) expect(fn).not.toContain(`'${privileged}'`);
   });

@@ -16,6 +16,7 @@ import PriceAlertsModal from './components/PriceAlertsModal';
 import DashboardHub from './components/DashboardHub';
 import VerifyEmailPage from './pages/VerifyEmailPage';
 import OwnerInviteAccept from './pages/OwnerInviteAccept';
+import OwnershipTransferPage from './pages/OwnershipTransferPage';
 import LoginPage from './pages/LoginPage';
 import OnboardingFlow from './components/OnboardingFlow';
 import ForgotPasswordPage from './pages/ForgotPasswordPage';
@@ -955,6 +956,7 @@ function AuthRouteSurface() {
   useEffect(() => { document.title = titleForRoute(location.pathname, location.search); applySeo(seoForRoute(location.pathname, location.search), document.title); }, [location.pathname, location.search]);
   if (path === '/login' || path === '/admin/login') return <LoginPage />;
   if (path === '/register') return <OnboardingFlow onClose={() => { window.location.href = '/'; }} />;
+  if (path === '/account/ownership') return <OwnershipTransferPage />;
   if (path === '/forgot-password') return <ForgotPasswordPage />;
   if (path === '/reset-password') return <ResetPasswordPage />;
 

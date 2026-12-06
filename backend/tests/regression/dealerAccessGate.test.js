@@ -25,12 +25,20 @@ beforeEach(() => { dealer = null; verification = null; __setOnboardingPolicyForT
 describe("pending dealer self-service allowlist", () => {
   test.each([
     ["GET", "/api/dealer", "/cars"],
-    ["POST", "/api/cars", "/"],
     ["GET", "/api/dealer-platform", "/inventory"],
+    ["PUT", "/api/dealer", "/profile"],
+  ])("allows pending dealer read/profile action %s %s%s", (method, baseUrl, path) => {
+    expect(isDealerSelfServiceRequest({ method, baseUrl, path })).toBe(true);
+  });
+  // KAYARD rule: one initial approval; nothing publicly visible before it.
+  test.each([
+    ["POST", "/api/cars", "/"],
     ["PUT", "/api/dealer-platform", "/inventory/car-1"],
     ["POST", "/api/dealer-platform", "/inventory/bulk"],
-  ])("allows submitted dealer inventory action %s %s%s", (method, baseUrl, path) => {
-    expect(isDealerSelfServiceRequest({ method, baseUrl, path })).toBe(true);
+    ["POST", "/api/dealer-platform", "/inventory"],
+    ["DELETE", "/api/dealer-platform", "/inventory/car-1"],
+  ])("refuses pending dealer inventory write %s %s%s", (method, baseUrl, path) => {
+    expect(isDealerSelfServiceRequest({ method, baseUrl, path })).toBe(false);
   });
   test.each([
     ["POST", "/api/dealer", "/cars/car-1/auction/start"],
@@ -50,12 +58,13 @@ describe("approval-only dealer features", () => {
     expect(res.code).toBe(403);
     expect(res.body.code).toBe("DEALER_APPROVAL_PENDING");
   });
-  test("pending dealer can create listings in self_onboarding after submitting verification", async () => {
+  test("pending dealer cannot create listings, even after submitting verification (one-time onboarding approval)", async () => {
     dealer = { user: "d1", approved: false };
     verification = { user: "d1", verificationStatus: "pending" };
     const { allowed, res } = await run({ method: "POST", baseUrl: "/api/cars", path: "/" });
-    expect(allowed).toBe(true);
-    expect(res.code).toBe(200);
+    expect(allowed).toBe(false);
+    expect(res.code).toBe(403);
+    expect(res.body.code).toBe("DEALER_APPROVAL_PENDING");
   });
   test("a dealer who has not submitted verification is refused and told to submit it", async () => {
     dealer = { user: "d1", approved: false };

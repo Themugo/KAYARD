@@ -1,0 +1,38 @@
+function,latest_local_migration_version,local_definitions,classification,financial
+increment_car_views,20260909070742,1,HOSTED_DIVERGES_FROM_LATEST_LOCAL(<=20260922),
+kayad_append_dispute_evidence_atomic,20260909084443,1,HOSTED_DIVERGES_FROM_LATEST_LOCAL(<=20260922),MONEY
+kayad_auto_bid_atomic,20261020170000,3,LOCAL_NEWER(post-20260922 redefinition),MONEY
+kayad_bridge_inspection_execution,20260909083431,1,HOSTED_DIVERGES_FROM_LATEST_LOCAL(<=20260922),
+kayad_confirm_bid_payment_atomic,20261007180000,3,LOCAL_NEWER(post-20260922 redefinition),MONEY
+kayad_create_inspection_provider_application,20260920220000,1,HOSTED_DIVERGES_FROM_LATEST_LOCAL(<=20260922),
+kayad_expire_dealer_subscriptions_atomic,20260909091703,1,HOSTED_DIVERGES_FROM_LATEST_LOCAL(<=20260922),MONEY
+kayad_extend_auction_atomic,20261007120000,2,LOCAL_NEWER(post-20260922 redefinition),MONEY
+kayad_generate_inspection_settlement_atomic,20260918144230,1,HOSTED_DIVERGES_FROM_LATEST_LOCAL(<=20260922),MONEY
+kayad_get_or_create_inspection_chat,20260909083431,1,HOSTED_DIVERGES_FROM_LATEST_LOCAL(<=20260922),
+kayad_mark_inspection_settlement_paid_atomic,20260921134954,5,HOSTED_DIVERGES_FROM_LATEST_LOCAL(<=20260922),MONEY
+kayad_open_dispute_atomic,20260909084850,3,HOSTED_DIVERGES_FROM_LATEST_LOCAL(<=20260922),MONEY
+kayad_prepare_dealer_payout_atomic,20260909091703,1,HOSTED_DIVERGES_FROM_LATEST_LOCAL(<=20260922),MONEY
+kayad_process_inspection_payment_atomic,20261110130000,3,LOCAL_NEWER(post-20260922 redefinition),MONEY
+kayad_register_identity_atomic,20261206090000,4,LOCAL_NEWER(post-20260922 redefinition),
+kayad_resolve_dispute_atomic,20261002180000,5,LOCAL_NEWER(post-20260922 redefinition),MONEY
+kayad_rotate_refresh_token,20260930110000,1,LOCAL_NEWER(post-20260922 redefinition),
+kayad_settle_purchase_payment_atomic,20261009130000,4,LOCAL_NEWER(post-20260922 redefinition),MONEY
+kayad_start_auction_atomic,20261020170000,2,LOCAL_NEWER(post-20260922 redefinition),MONEY
+kayad_submit_inspection_review_atomic,20260920220000,1,HOSTED_DIVERGES_FROM_LATEST_LOCAL(<=20260922),
+kayad_transition_dispute_atomic,20260909084443,1,HOSTED_DIVERGES_FROM_LATEST_LOCAL(<=20260922),MONEY
+kayad_transition_escrow_atomic,20261002180000,4,LOCAL_NEWER(post-20260922 redefinition),MONEY
+kayad_verify_escrow_funding_atomic,20261009130000,4,LOCAL_NEWER(post-20260922 redefinition),MONEY
+register_vehicle_identity,20260909074124,2,HOSTED_DIVERGES_FROM_LATEST_LOCAL(<=20260922),
+rls_auto_enable,NONE,0,LOCAL_NEWER(post-20260922 redefinition),
+governance_touch_updated_at,20260921231000,2,HOSTED_DIVERGES_FROM_LATEST_LOCAL(<=20260922),
+kayad_create_dealer_listing_atomic,20261122120000,2,LOCAL_NEWER(post-20260922 redefinition),
+kayad_create_lead_atomic,20261123210000,2,LOCAL_NEWER(post-20260922 redefinition),
+kayad_apply_dealer_verification_atomic,20260909091703,1,HOSTED_DIVERGES_FROM_LATEST_LOCAL(<=20260922),
+kayad_find_nearby_inspection_providers,20261203100000,1,LOCAL_NEWER(post-20260922 redefinition),
+kayad_inspection_report_immutability_guard,20260921061403,2,HOSTED_DIVERGES_FROM_LATEST_LOCAL(<=20260922),
+kayad_mark_dealer_payout_atomic,20261002150000,2,LOCAL_NEWER(post-20260922 redefinition),MONEY
+kayad_place_bid_atomic,20261020170000,3,LOCAL_NEWER(post-20260922 redefinition),MONEY
+kayad_post_ledger_entry_atomic,20261002130000,3,LOCAL_NEWER(post-20260922 redefinition),MONEY
+kayad_process_inspection_refund_atomic,20260907190200,1,HOSTED_DIVERGES_FROM_LATEST_LOCAL(<=20260922),MONEY
+kayad_rebuild_ledger_balances,20261011220000,2,LOCAL_NEWER(post-20260922 redefinition),MONEY
+kayad_settle_bid_payment_atomic,20261020170000,4,LOCAL_NEWER(post-20260922 redefinition),MONEY

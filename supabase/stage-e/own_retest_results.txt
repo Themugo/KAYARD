@@ -1,0 +1,82 @@
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+psql:/home/claude/e/tests/own_retest.sql:38: ERROR:  WITH clause containing a data-modifying statement must be at the top level
+LINE 1: ...ate_ok) from (select true update_ok) q) and (with u as (upda...
+                                                             ^
+psql:/home/claude/e/tests/own_retest.sql:40: ERROR:  WITH clause containing a data-modifying statement must be at the top level
+LINE 1: ...rec('OW22 banned owner stops being usable', (with u as (upda...
+                                                             ^
+ 
+
+ 
+
+ 
+
+ 
+
+ OW1 bootstrap invitation (no actor) while open | PASS | 
+ OW2 unattended kind=invitation denied | PASS | 
+ OW3 duplicate pending invite denied | PASS | 
+ OW4 expiry >7d rejected | PASS | 
+ OW5 accept without password denied | PASS | 
+ OW6 accept creates verified user + owner membership | PASS | {"ok": true, "kind": "bootstrap", "email": "first@kayad.test", "user_id": "bdd72
+ OW7 usable owner count = 1 | PASS | 
+ OW8 invitation token cannot be reused | PASS | 
+ OW9 new account created with role user (no platform role escalation) | PASS | 
+ OW10 non-owner actor cannot invite | PASS | 
+ OW11 bootstrap_close ok with usable owner | PASS | 
+ OW12 bootstrap invite after close denied | PASS | 
+ OW13 recovery refused while a usable owner exists | PASS | 
+ OW14 owner invites second owner | PASS | 
+ OW15 accept second (new acct) - clean two-statement retest | PASS | usable=2
+ OW16 non-owner cannot revoke membership | PASS | 
+ OW17 owner invites existing verified account | PASS | 
+ OW18 verified existing account requires sign-in (token alone refused) | PASS | 
+ OW19 invite for squatted address | PASS | 
+ OW20 unverified squatter row taken over: credentials replaced, token_version bumped, verified | PASS | {"ok": true, "kind": "invitation", "email": "sq@kayad.test", "user_id": "517f471
+ OW23 events immutable (update) | PASS | 
+ OW24 events immutable (delete) | PASS | 
+ OW25 events immutable (truncate) | PASS | 
+ OW26 denials are logged (denied events exist) | PASS | 8
+ OW27 anon/authenticated cannot execute write path; service_role can | PASS | 
+ OW28 helpers not granted to service_role | PASS | 
+ OW29 tables: no client write/read grants | PASS | 
+

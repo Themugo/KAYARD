@@ -1,0 +1,5 @@
+E5-C1 | PASS | 6 concurrent workers claimed 40 events with zero overlap (SKIP LOCKED)
+E5-C2 | PASS | crashed-worker leases expired; all 40 reclaimed, attempts=2
+E5-C3 | PASS | duplicate ack and late failure leave event done (terminal)
+E5-C4 | PASS | events scheduled in the future are not claimed (backoff/delay honoured)
+E5-C5 | PASS | retry exhaustion: 39 events dead after repeated failure, never reclaimed (1 done untouched)

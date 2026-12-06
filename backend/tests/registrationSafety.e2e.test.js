@@ -2,6 +2,7 @@
 // real validation, real controller and model layer, against a fake PostgREST
 // that enforces the schema from supabase/migrations.
 process.env.NODE_ENV = "test";
+process.env.REGISTRATION_IP_RATE_LIMIT_MAX = "100000"; // the aggregate per-IP sign-up limiter (audit H1) must not throttle this in-process suite
 process.env.JWT_SECRET ||= "test-jwt-secret-test-jwt-secret-1234";
 process.env.REFRESH_TOKEN_SECRET ||= "test-refresh-secret-test-refresh-1234";
 process.env.SESSION_SECRET ||= "test-session-secret-test-session-1234";

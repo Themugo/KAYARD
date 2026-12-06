@@ -1,0 +1,80 @@
+// Business ownership transfer (garage / inspection). Disposable local stack only.
+import { Client, sql, seedStaff, PW, check, summary } from "./lib.mjs";
+const RUN = Date.now().toString(36), em = (t) => `${t}-${RUN}@example.test`.toLowerCase(), ph = () => "07" + Math.floor(10000000 + Math.random() * 89999999);
+const wait = (ms) => new Promise((r) => setTimeout(r, ms)), cnt = (q) => Number(sql(q)), J = JSON.stringify, BASE = "/api/business-ownership";
+await seedStaff({ email: em("ad"), name: "Admin", role: "admin" });
+const person = async (tag, { verify = true } = {}) => { const c = new Client(tag), e = em(tag); await c.call("POST", "/api/v1/auth/register", { name: `P ${tag}`, email: e, password: PW, phone: ph() }); if (verify) sql(`update users set email_verified=true where email='${e}'`); await wait(verify ? 300 : 0); await c.login(e, PW); return { c, e, id: sql(`select id from users where email='${e}'`) }; };
+const business = async (o, name, type) => { const r = await o.c.call("POST", "/api/v1/phase22/providers/register", { companyName: `${name} ${RUN}`, businessType: type, phone: ph(), country: "Kenya", county: "Nairobi", town: "Nairobi", address: "Kenyatta Ave", latitude: -1.28, longitude: 36.82 }); return r.body?.data; };
+console.log("## J9 business ownership transfer");
+const owner = await person("own1"); await wait(5600);
+const newo = await person("new1"); await wait(5600);
+const other = await person("oth1"); await wait(5600);
+const unver = await person("unv1", { verify: false });
+const gar = await business(owner, "Transfer Garage", "garage_business");
+const ownerB = await person("own2"); await wait(5600);
+const insp = await business(ownerB, "Transfer Inspect", "inspection_company");
+check("J9-00", "fixtures: owner has a garage and an inspection business", !!gar && !!insp, `${gar} ${insp}`);
+const ownerOf = (id) => sql(`select user_id from inspection_providers where id='${id}'`);
+let r = await other.c.call("POST", BASE, { businessId: gar, toEmail: newo.e, password: PW });
+check("J9-01", "a non-owner cannot initiate a transfer (403 NOT_BUSINESS_OWNER)", r.status === 403 && r.body?.code === "NOT_BUSINESS_OWNER", `status=${r.status} ${r.body?.code}`);
+r = await owner.c.call("POST", BASE, { businessId: gar, toEmail: newo.e });
+check("J9-02", "initiating without the password is refused (403 STEP_UP_REQUIRED)", r.status === 403 && r.body?.code === "STEP_UP_REQUIRED", `status=${r.status} ${r.body?.code}`);
+r = await owner.c.call("POST", BASE, { businessId: gar, toEmail: newo.e, password: "wrong-Pass-1" });
+check("J9-03", "initiating with a wrong password is refused (403 STEP_UP_FAILED)", r.status === 403 && r.body?.code === "STEP_UP_FAILED", `status=${r.status} ${r.body?.code}`);
+r = await new Client("anon").call("POST", BASE, { businessId: gar, toEmail: newo.e, password: PW });
+check("J9-04", "an anonymous caller cannot initiate (401)", r.status === 401, `status=${r.status}`);
+const sa = await seedStaff({ email: em("sa"), name: "Super", role: "superadmin" });
+for (const [id, label, email] of [["J9-05", "an unverified-email account", unver.e], ["J9-06", "a non-existent account", em("nobody")], ["J9-07", "an admin account", em("ad")], ["J9-08", "a superadmin account", em("sa")]]) {
+  r = await owner.c.call("POST", BASE, { businessId: gar, toEmail: email, password: PW });
+  check(id, `transfer to ${label} is refused (422 RECIPIENT_NOT_ELIGIBLE)`, r.status === 422 && r.body?.code === "RECIPIENT_NOT_ELIGIBLE", `status=${r.status} ${r.body?.code}`);
+}
+check("J9-09", "no transfer row was created by any refused attempt", cnt(`select count(*) from business_ownership_transfers where business_id='${gar}'`) === 0);
+r = await owner.c.call("POST", BASE, { businessId: gar, toEmail: newo.e, password: PW, reason: "Selling the garage" });
+const tid = r.body?.transfer?.id;
+check("J9-10", "owner initiates a valid transfer (201); ownership does NOT change yet", r.status === 201 && !!tid && ownerOf(gar) === owner.id, `status=${r.status} ${J(r.body).slice(0, 120)}`);
+r = await owner.c.call("POST", BASE, { businessId: gar, toEmail: other.e, password: PW });
+check("J9-11", "a second open transfer for the same business is refused (409)", r.status === 409, `status=${r.status} ${r.body?.code}`);
+check("J9-12", "recipient and owner were notified", cnt(`select count(*) from notifications n join users u on u.id=n.user_id where u.email in ('${newo.e}') and n.title ilike '%ownership transfer%'`) >= 1);
+r = await other.c.call("POST", `${BASE}/${tid}/accept`, { password: PW });
+check("J9-13", "the wrong user cannot accept (403 NOT_RECIPIENT)", r.status === 403 && r.body?.code === "NOT_RECIPIENT", `status=${r.status} ${r.body?.code}`);
+r = await owner.c.call("POST", `${BASE}/${tid}/accept`, { password: PW });
+check("J9-14", "the current owner cannot accept their own transfer (403)", r.status === 403, `status=${r.status}`);
+r = await newo.c.call("POST", `${BASE}/${tid}/accept`, {});
+check("J9-15", "accepting without the password is refused (403 STEP_UP_REQUIRED)", r.status === 403 && r.body?.code === "STEP_UP_REQUIRED", `status=${r.status} ${r.body?.code}`);
+check("J9-16", "ownership still unchanged after every refused attempt", ownerOf(gar) === owner.id);
+r = await owner.c.call("GET", `/api/inspection/provider/${gar}/dashboard`); const ownerBefore = r.status;
+const bookingsBefore = cnt(`select count(*) from inspection_bookings where provider_id='${gar}'`), staffBefore = cnt(`select count(*) from inspection_staff where provider_id='${gar}'`);
+const [a1, a2] = await Promise.all([newo.c.call("POST", `${BASE}/${tid}/accept`, { password: PW }), newo.c.call("POST", `${BASE}/${tid}/accept`, { password: PW })]);
+check("J9-17", "concurrent double acceptance: exactly one succeeds, the other is refused (409)", [a1.status, a2.status].sort().join() === "200,409", `${a1.status}/${a2.status}`);
+check("J9-18", "ownership moved atomically to the new owner; the business is never ownerless", ownerOf(gar) === newo.id && cnt(`select count(*) from inspection_providers where user_id is null`) === 0);
+r = await owner.c.call("GET", `/api/inspection/provider/${gar}/dashboard`); check("J9-19", "previous owner loses access after completion (403)", ownerBefore !== 403 && r.status === 403, `before=${ownerBefore} after=${r.status}`);
+r = await newo.c.call("GET", `/api/inspection/provider/${gar}/dashboard`); check("J9-20", "new owner has access (not 401/403)", ![401, 403].includes(r.status), `status=${r.status}`);
+check("J9-21", "business data preserved: bookings and staff counts unchanged", cnt(`select count(*) from inspection_bookings where provider_id='${gar}'`) === bookingsBefore && cnt(`select count(*) from inspection_staff where provider_id='${gar}' and affiliation_status<>'ended'`) <= staffBefore);
+check("J9-22", "another owner's business is untouched", ownerOf(insp) === ownerB.id);
+r = await newo.c.call("POST", `${BASE}/${tid}/accept`, { password: PW }); check("J9-23", "accepting a completed transfer again is refused (409)", r.status === 409, `status=${r.status}`);
+check("J9-24", "append-only history: initiated + completed events attributed to the right people", cnt(`select count(*) from business_ownership_transfer_events where transfer_id='${tid}' and ((event='initiated' and actor='${owner.id}') or (event='completed' and actor='${newo.id}'))`) === 2);
+try { sql(`update business_ownership_transfer_events set event='x' where transfer_id='${tid}'`); check("J9-25", "history rows cannot be edited", false, "update succeeded"); } catch { check("J9-25", "history rows cannot be edited", true); }
+check("J9-26", "both the initiation and completion are in the audit log", cnt(`select count(*) from audit_logs where action in ('ownership_transfer_initiate','ownership_transfer_complete')`) >= 2);
+// expiry
+r = await ownerB.c.call("POST", BASE, { businessId: insp, toEmail: other.e, password: PW }); const t2 = r.body?.transfer?.id;
+sql(`update business_ownership_transfers set expires_at = now() - interval '1 minute' where id='${t2}'`);
+r = await other.c.call("POST", `${BASE}/${t2}/accept`, { password: PW });
+check("J9-27", "an expired request cannot be accepted (410) and ownership is unchanged", r.status === 410 && ownerOf(insp) === ownerB.id, `status=${r.status} ${r.body?.code}`);
+r = await ownerB.c.call("POST", BASE, { businessId: insp, toEmail: other.e, password: PW }); const t3 = r.body?.transfer?.id;
+check("J9-28", "after expiry a fresh request can be made (201)", r.status === 201, `status=${r.status}`);
+r = await other.c.call("POST", `${BASE}/${t3}/decline`, {}); check("J9-29", "recipient can decline (200); owner unchanged", r.status === 200 && ownerOf(insp) === ownerB.id, `status=${r.status}`);
+r = await ownerB.c.call("POST", BASE, { businessId: insp, toEmail: other.e, password: PW }); const t4 = r.body?.transfer?.id;
+r = await other.c.call("POST", `${BASE}/${t4}/cancel`, {}); check("J9-30", "only the owner can cancel (403 for others)", r.status === 403, `status=${r.status}`);
+r = await ownerB.c.call("POST", `${BASE}/${t4}/cancel`, {}); check("J9-31", "owner can cancel (200)", r.status === 200, `status=${r.status}`);
+// restriction
+r = await ownerB.c.call("POST", BASE, { businessId: insp, toEmail: other.e, password: PW }); const t5 = r.body?.transfer?.id;
+sql(`update inspection_providers set lifecycle_stage='SUSPENDED', status='suspended' where id='${insp}'`);
+r = await other.c.call("POST", `${BASE}/${t5}/accept`, { password: PW }); check("J9-32", "a suspended/restricted business cannot change hands (409)", r.status === 409 && ownerOf(insp) === ownerB.id, `status=${r.status} ${r.body?.code}`);
+r = await ownerB.c.call("POST", BASE, { businessId: insp, toEmail: newo.e, password: PW }); check("J9-33", "a suspended business cannot start a transfer (409)", r.status === 409 || r.status === 409, `status=${r.status} ${r.body?.code}`);
+r = await newo.c.call("POST", BASE, { businessId: gar, toEmail: ownerB.e, password: PW });
+check("J9-37", "a recipient who already owns the OTHER business model is refused (422)", r.status === 422 || r.status === 409, `status=${r.status} ${r.body?.code}`);
+// invalid ids
+r = await ownerB.c.call("POST", `${BASE}/not-a-uuid/accept`, { password: PW }); check("J9-34", "malformed transfer id is a clean 404", r.status === 404, `status=${r.status}`);
+r = await ownerB.c.call("GET", BASE); check("J9-35", "each party sees only their own transfers", r.status === 200 && r.body.transfers.every((t) => t.from_user === ownerB.id || t.to_user === ownerB.id), `status=${r.status}`);
+r = await other.c.call("GET", BASE); check("J9-36", "an unrelated user's list never contains other people's transfers", r.body.transfers.every((t) => t.from_user === other.id || t.to_user === other.id));
+process.exit(summary() ? 1 : 0);

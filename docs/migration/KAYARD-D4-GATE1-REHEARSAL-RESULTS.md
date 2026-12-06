@@ -1,0 +1,4 @@
+# KAYARD D4 — Gate 1 Rehearsal (disposable PG16 only)
+Exact SQL: `REVOKE ALL ON FUNCTION public.<fn>(<args>) FROM PUBLIC, anon, authenticated; GRANT EXECUTE ... TO service_role;` for kayad_create_lead_atomic(uuid,uuid,uuid,text,text,numeric), kayad_transition_lead_atomic(uuid,text,uuid), kayad_transition_purchase_outcome_atomic(uuid,text,text,text,text,text,uuid), kayad_listing_manually_sold(uuid).
+Results 15/15 PASS: pre-gate anon reaches body; post-gate anon/authenticated permission denied on all four; no `=X` entry remains; service_role works; both sale-guard triggers still block a manually sold car and permit an available one (as service_role); rollback restores PUBLIC execute.
+Caveat: the settlement-trigger path of the guard (`kayad_settlement_listing_sale_guard`) was not separately exercised → NOT RUN. Not applied to hosted.

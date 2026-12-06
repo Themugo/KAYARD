@@ -1,0 +1,44 @@
+E1a escrow funding verify (pending->funded)|FAIL|column "updated_at" of relation "escrows" does not exist
+E1b funding posts ledger entry|FAIL|ledger entries for funding=0 (hosted body posts none; local latest posts 1200->2000)
+E1c replay funding verify is rejected without duplicate effect|PASS|column "updated_at" of relation "escrows" does not exist
+E1d funding verify by non-admin actor rejected|PASS|column "updated_at" of relation "escrows" does not exist
+E1e funding verify with updated_at column added (scratch workaround only)|PASS|{"id": "d81e5d7c-b874-4555-a0c8-06027ab74677", "carId": "dbc15c86-d064-46d7-ba25-1a1e892d06aa", "status": "funded", "buyerId": "9641d44b-160
+E1f funding verify (workaround) posts ledger entry|FAIL|ledger entries=0; hosted ledger has no account 1200/2000 to receive one
+E1g replay after funded rejected|PASS|Only pending escrows can be funded
+E1h funding verify by non-admin actor rejected|FAIL|buyer-role actor funded escrow: no role check in body
+E1i duplicate funding reference across escrows rejected|FAIL|same reference accepted on second escrow
+E2a escrow release (system, window open)|PASS|{"id": "5f705a15-71eb-47dd-bcd1-1b2b7435764e", "status": "released", "commission": 51, "idempotent": false, "refundStatus": null, "sellerAmo
+E2b release posts ledger entries|FAIL|ledger entries=0 (hosted body posts none)
+E2c commission rounding (1010 @5%)|FAIL|commission=51 (rounded to whole currency unit; 2dp elsewhere)
+E2d duplicate release same key is idempotent|PASS|{"id": "5f705a15-71eb-47dd-bcd1-1b2b7435764e", "status": "released", "idempotent": true}
+E2e second release different key rejected|PASS|Transition from released to released is not allowed
+E2f early auto-release rejected|PASS|Auto-release window has not yet opened
+E2g buyer cannot release funds|PASS|Role buyer is not authorized for transition funded -> released
+E2h buyer role with wrong identity rejected|PASS|Only the escrow buyer can perform this action
+E2i refund transition creates exactly one pending refund|PASS|refund rows=1
+E2j refund transition posts ledger entry|FAIL|ledger entries=0 (hosted body posts none)
+E3a non-officer cannot resolve dispute|PASS|Only an authorized dispute officer can resolve an escrow dispute
+E3b full refund resolves, one refund row, one ledger posting|PASS|{"id": "107fe063-fdee-42dc-86a6-51649f4a26fe", "event": {"id": "24da603b-998c-410a-a6ac-15ddc910dfec", "amount": 1000, "currency": "KES", "m
+E3c duplicate resolve same key idempotent, no duplicate posting|PASS|{"id": "107fe063-fdee-42dc-86a6-51649f4a26fe", "status": "refunded", "idempotent": true, "resolution": {"amount": 1000, "reason": "syn", "de
+E3d duplicate resolve different key rejected|PASS|Escrow is not in disputed state
+E3e release_funds posts seller+commission, balanced split|PASS|{"id": "234ebc82-d427-4a86-bfe9-5804779b8906", "event": {"id": "c4beb0b0-7d21-4ada-a1eb-2affeea38f4f", "amount": 1000, "currency": "KES", "m
+E3f partial refund: buyer 300 / seller 700 posted; no refund row created|FAIL|{"id": "389e1c89-3296-4f4d-a1a2-bc1a18bac7c8", "event": {"id": "3eae8aa3-d34f-4531-b80e-c4683a06affe", "amount": 1000, "currency": "KES", "m
+E3g split settlement 600/300/100 balances|PASS|ok
+E3h unbalanced split rejected|PASS|Invalid split settlement
+E3i forced failure (missing account 4000) leaves no partial commit|PASS|Credit ledger account not found: 4000
+E3j accounts restored after forced failure test|PASS|5100,5000,1000,4000
+E4a pending->paid directly (skip processing)|PASS|Only processing payouts can be marked paid
+E4b payout paid posts exactly one ledger entry|PASS|{"ledger": {"id": "b535c0d7-2d83-432f-9f51-5865d9fdfb6d", "amount": 950.00, "source": "dealer_payout", "status": "completed", "entries": [{"
+E4c duplicate paid callback no duplicate posting|PASS|{"payout": {"id": "d29126ce-7711-4181-a198-2926f9e6d111", "phone": null, "amount": 950.00, "dealer": "a8aa4d9e-f426-43e4-8501-6ddb12f9b99c",
+E4d late failed callback after paid rejected|PASS|Paid payout cannot transition to failed
+E4e failed payout posts no ledger entry|PASS|
+E4f failed->paid retry without processing rejected|PASS|Only processing payouts can be marked paid
+E4g payout state change requires authorization in body|FAIL|mark_dealer_payout_atomic has no actor parameter or role check; protection relies solely on EXECUTE grants
+E5a ledger balanced (type-aware accounting equation)|PASS|1000=-4650.00,4000=150.00,5000=4800.00,5100=0 (type-aware: assets+expenses = liabilities+equity+revenue)
+E5b no duplicate postings per external_reference+source|PASS|entries=9
+E5c ledger entries append-only (UPDATE rejected)|NOT RUN|trigger absent in disposable ≤0922 clone; checked on hosted by catalogue only
+E6a resolve_dispute with non-existent actor id rejected by role gate|FAIL|role gate did not fire (NULL role); stopped only by ledger_entries.user_id FK
+E6b transition_escrow role=buyer with NULL actor rejected|FAIL|escrow advanced funded->vehicle_confirmed with no identity
+E6c transition_escrow role=buyer with unrelated actor id rejected|PASS|Only the escrow buyer can perform this action
+E7a concurrency: 4 parallel resolve_dispute (different keys) on one escrow|PASS|1 success, 3 rejected (not in disputed state); 1 refund row; 1 ledger posting
+E7b concurrency: 4 parallel mark payout paid on one payout|PASS|all 4 returned paid; exactly 1 ledger posting

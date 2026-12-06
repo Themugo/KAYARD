@@ -8,6 +8,7 @@ import {
   verifyDealerOtp,
   listDealerVerifications,
   transitionDealerVerification,
+  requestDealerInformation,
   getVerificationProgress,
   deriveDealerOnboardingStage,
 } from "../services/dealerVerificationService.js";
@@ -181,3 +182,22 @@ export const suspendDealer = (req, res) => transition(req, res, "suspended", SUS
 export const reinstateDealer = (req, res) => transition(req, res, "approved", {
   success: "Dealer reinstated successfully", title: "Account Reinstated", body: () => "Your dealer account has been reinstated. You can resume normal operations.",
 });
+
+/** CORE PLATFORM: an administrator asks the applicant for more information; the application stays pending. */
+export const requestMoreInformation = async (req, res) => {
+  try {
+    const verification = await requestDealerInformation(req.params.id, req.user.id, req.body?.message);
+    if (verification.user) {
+      await sendNotification({
+        userId: verification.user,
+        title: "More information needed for your dealer application",
+        message: `KAYARD KE needs more information before it can decide your dealer application: ${verification.infoRequestMessage} Update your details and resubmit; your application stays in the queue.`,
+        type: "verification",
+      }).catch((e) => logError("Information-request notification failed", e));
+    }
+    return res.json({ success: true, message: "Information requested from the applicant", verification });
+  } catch (err) {
+    logError("Request more information failed", err);
+    return res.status(err.statusCode || 500).json({ success: false, message: err.statusCode ? err.message : "Failed to request information" });
+  }
+};

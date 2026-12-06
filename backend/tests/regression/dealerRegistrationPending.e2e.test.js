@@ -1,6 +1,7 @@
 // Dealer registration contract (scenarios 1-3) through the REAL CSRF, routes, validation, controller and model layer against a fake
 // PostgREST that enforces the repo schema and mirrors kayad_register_identity_atomic (users + user_auth + the trigger-created dealers row).
 process.env.NODE_ENV = "test";
+process.env.REGISTRATION_IP_RATE_LIMIT_MAX = "100000"; // the aggregate per-IP sign-up limiter (audit H1) must not throttle this in-process suite
 process.env.JWT_SECRET ||= "test-jwt-secret-test-jwt-secret-1234";
 process.env.REFRESH_TOKEN_SECRET ||= "test-refresh-secret-test-refresh-1234";
 process.env.SESSION_SECRET ||= "test-session-secret-test-session-1234";
@@ -100,7 +101,7 @@ describe("registration when the database migration is missing (the hosted condit
   beforeAll(async () => { h = await boot({ missingFunctions: ["kayad_register_identity_atomic"] }); });
   afterAll(async () => { await h.close(); });
   it("fails with 503 DATABASE_MIGRATION_REQUIRED and creates nothing", async () => {
-    const res = await h.post({ name: "Late", email: "late@example.com", password: PASS, role: "dealer", businessName: "Late Motors", location: "Mombasa" });
+    const res = await h.post({ name: "Late", email: "late@example.com", password: PASS, role: "dealer", businessName: "Late Motors", location: "Mombasa", phone: "0712345678" });
     expect(res.status).toBe(503);
     expect((await res.json()).code).toBe("DATABASE_MIGRATION_REQUIRED");
     expect(h.fake.db.users || []).toHaveLength(0);

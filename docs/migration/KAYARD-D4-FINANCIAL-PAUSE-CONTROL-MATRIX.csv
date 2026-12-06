@@ -1,0 +1,17 @@
+function_or_entry_point,pause_flag_expected,enforced_by_db_function,test_id,status_and_note
+kayad_transition_escrow_atomic (release),"payments_paused,payouts_paused",no,P2b,REPRODUCED: release executes while paused
+kayad_transition_escrow_atomic (refund),payments_paused,no,P2c,REPRODUCED
+kayad_resolve_dispute_atomic (full refund),payments_paused,no,P2d,REPRODUCED
+kayad_verify_escrow_funding_atomic,payments_paused,no,P2e,REPRODUCED
+kayad_mark_dealer_payout_atomic,payouts_paused,no,P2f,REPRODUCED
+kayad_prepare_dealer_payout_atomic,payouts_paused,no (source),-,source-only; body has no flag reference
+kayad_settle_bid_payment_atomic,payments_paused,no (source),-,source-only
+kayad_settle_purchase_payment_atomic,payments_paused,no (source),-,source-only
+kayad_process_inspection_payment_atomic,payments_paused,no (source),-,source-only
+kayad_process_inspection_refund_atomic,payments_paused,no (source),-,source-only
+kayad_purchase_inspection_report_download,payments_paused,no (source),-,source-only
+kayad_activate/grant/reactivate_dealer_subscription_atomic,payments_paused,no (source),-,source-only
+kayad_post_ledger_entry_atomic,payments_paused,no,P2g,ledger postings continue while paused
+kayad_offer_settlement_begin_payment,payments_paused,not tested,-,NOT RUN
+backend payment callbacks (paymentCallback.service.js),maintenance scope (system_settings),backend middleware only,-,"source-only: middleware enforces maintenance scopes on routes, not DB flags; callbacks from provider may be exempt"
+Concurrent pause-state change vs in-flight money call,any,not tested,-,NOT RUN / BLOCKED: no enforcement exists to race

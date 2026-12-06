@@ -1,0 +1,5 @@
+# Admin browser test results
+Real Chromium (Playwright) against the local stack, real login via the UI. Script: `backend/tests/journeys/browser/applications.e2e.cjs`; re-seed before each run.
+Result: 31 checks, 0 failed. Covers admin and superadmin access, signed-out visitor, listing of self-registered dealers and a garage, every option of the three dropdowns (each answered 200), keyboard use of Status, search and empty state, status tabs, detail dialog, Escape and focus return, request-information, reject (reason required), approve, garage approval refused without evidence with a visible error, no uncaught page errors, and six widths (320, 360, 390, 430, 820, 1440): no horizontal scroll and no sub-40px controls on the page.
+Bugs the browser found: focus return broken by effect re-running; approve after information request returned 500 (fixed with J7).
+Scope limit: only the Registration Applications page and its entry. Other admin pages, the mobile nav drawer behaviour, dealer/garage registration forms and the dealer dashboard were not browser-tested, so full browser certification is not claimed.

@@ -1,0 +1,20 @@
+# KAYARD D5 — Subscriptions, Payouts and Auctions
+## Dealer subscriptions
+Defects: ON CONFLICT (payment_id) cannot infer the partial unique index so activation always errors on hosted [R: D4 G1B-8]; with a scratch workaround the function posts no ledger entry [R: H-S2], accepts caller-supplied `p_amount` without checking `payments` amount/status [S: H-S5], and a replay of the same payment id cancelled the active subscription [R: H-S3 shows status cancelled].
+Specification:
+- Activation requires a `payments` row with status success, purpose subscription, matching dealer, and amount equal to plan price (taken from the plan, not the caller).
+- Idempotency: look up an existing subscription by `payment_id` first; if found return it unchanged. Never cancel or replace an active subscription in the replay path. Replacement happens only through an explicit renewal or plan-change function.
+- Unique index on `payment_id` as a full unique index (or ON CONFLICT with the exact predicate), decided in the schema migration.
+- Posting: DR 1000, CR 4100 (needs account 4100; chart doc). Prepaid periods: recognise revenue when charged (recommended simple model) unless the owner requires deferral (DEC-B5).
+- Renewal: a scheduled worker creates a payment intent; success → extend `expires_at` from max(now, current expiry); failure → grace period (owner-defined) then expire; `kayad_expire_dealer_subscriptions_atomic` exists on hosted (service_role) [M].
+- Cancellation: stops renewal; no automatic refund; refunds follow the refund lifecycle.
+- Duplicate callbacks: handled by the provider-event inbox UNIQUE key.
+- Gate 1b must not be applied before the activation fix, otherwise a broken function becomes reachable.
+## Dealer payouts (`kayad_mark_dealer_payout_atomic`, DEF-04)
+Current: marks paid and posts to 5000 with no pause check [R: P2f], no balance or reservation check [S].
+Design: `prepare_payout` (locks dealer payable balance, verifies available = earned − reserved − paid, inserts reservation, DR payable CR 2300 `reserved`), approval above a limit (dual), `execute` (provider B2C call outside the DB, with idempotency key = payout id), `confirm` via verified callback (DR 2300 CR 1000, status paid), `fail` (release reservation), `reverse` (new txn). One open payout per (dealer, period). Pause class PAYOUT_OUT. Authorisation: finance role / superadmin; dealers cannot trigger. The existing `kayad_prepare_dealer_payout_atomic` exists on hosted [M] and should be reviewed as the starting point (not re-read in D5: PARTIAL).
+## Auctions and bids
+Dependency: hosted `kayad_settle_bid_payment_atomic` credits 1100 which does not exist on hosted [R: F3a]; with an asset 1100 the balance goes negative [R: F3c/d].
+Design: bid placement (`place_bid_atomic`, exists on hosted) locks the auction row; competing bids resolved by the single row lock and strictly-greater-than-current rule with minimum increment from auction config; bid authorisation requires an eligible bidder and an active security hold (see project auction rules: commitment fee/custody). Closure (`close_auction_atomic` exists) determines the winner once (status transition from `live` guarded; unique `auction_settlements(auction_id)`), creates a payment intent with a deadline. Settlement: DR 1000 CR 2000 on funds received; later release as escrow. Failed payment / default: winner default function (`default_auction_winner_atomic`, missing on hosted [M]) forfeits security per policy and re-awards next bidder; forfeiture posts to 4410. Cancellation/refund via refund lifecycle. A bid or auction can settle once: UNIQUE(auction_id) on settlements and idempotency key on payment.
+Missing on hosted and called by backend (404/PGRST202 on call): auction refund, winner default/settle, security hold reconcile/forfeit/settle, wallet withdrawal functions, engagement counters, `start_scheduled_auction_atomic` [M, caller matrix]. Auction financial rules are owner-defined (DEC-B6); not invented here.
+Tests for all of the above: NOT RUN.

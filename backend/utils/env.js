@@ -128,6 +128,24 @@ export const validateEnv = (opts = { silent: false }) => {
       }
     }
 
+    // Registration audit H3/L3: weak or placeholder signing secrets and a relaxed verification policy must not reach production.
+    const PLACEHOLDER_SECRETS = /^(?:changeme|change[-_]me|your[-_ ]?secret|replace[-_ ]?me|example|placeholder|test[-_]?secret|dev[-_]?secret|development[-_]?secret)/i;
+    for (const key of secretKeys) {
+      const value = process.env[key];
+      if (value && (PLACEHOLDER_SECRETS.test(value.trim()) || new Set(value).size < 8)) {
+        console.error(`  ❌ ${key} looks like a placeholder or low-entropy value; set a random secret`);
+        hasError = true;
+      }
+    }
+    if (process.env.REQUIRE_EMAIL_VERIFICATION === "false" && process.env.ALLOW_UNVERIFIED_EMAIL_IN_PRODUCTION !== "true") {
+      console.error("  ❌ REQUIRE_EMAIL_VERIFICATION=false is not allowed in production (email verification is mandatory)");
+      hasError = true;
+    }
+    if (String(process.env.BOT_CHALLENGE_MODE || "").toLowerCase() === "enforce" && (!process.env.BOT_CHALLENGE_PROVIDER || !process.env.BOT_CHALLENGE_SECRET)) {
+      console.error("  ❌ BOT_CHALLENGE_MODE=enforce requires BOT_CHALLENGE_PROVIDER and BOT_CHALLENGE_SECRET");
+      hasError = true;
+    }
+
     for (const key of ["FRONTEND_URL", "BACKEND_URL"]) {
       const value = process.env[key];
       if (value) {

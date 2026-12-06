@@ -1,0 +1,9 @@
+E1-C1 | PASS | 1 txn, 7 idempotent replays, 0 errors
+E1-C2 | PASS | 40 opposite-direction postings, 0 deadlocks
+E1-C2b | INFO | 2000 balance after run=9007199254739891
+E1-C3 | PASS | one posting for concurrent duplicate provider reference
+E1-C4 | PASS | backend killed mid-transaction: nothing persisted
+E1-C5 | PASS | retry after interruption posted once
+E2-C-A | PASS | setter waited 3.043627198s for in-flight txn; in-flight completed; later txn blocked
+E2-C-B | PASS | money txn started during pause-setter lock was blocked, nothing posted
+E2-C-R | PASS | state restored (rollback of pause)

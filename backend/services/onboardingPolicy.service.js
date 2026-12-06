@@ -339,15 +339,12 @@ export async function sellerMayPublishDirectly(user) {
   if (personalSeller && user.emailVerified !== true) return false;
 
   // Dealers are separate business accounts. A fully approved account publishes normally;
-  // a pending/under-review account may publish only after the verification middleware has
-  // admitted it under self_onboarding. The middleware still blocks missing, rejected or suspended verification.
+  // a pending/under-review dealer does not publish until the one-time onboarding approval.
   if (role === "dealer") {
     if (accountStatus === "approved") return true;
     const verificationStatus = String(user.dealerVerificationStatus || "").toLowerCase();
-    return accountStatus === "pending" && (
-      (user.progressiveAccess === true && ["pending", "under_review"].includes(verificationStatus))
-      || verificationStatus === "approved"
-    );
+    // One-time onboarding approval: a pending dealer never publishes (no progressive access to publishing).
+    return accountStatus === "pending" && verificationStatus === "approved";
   }
   if (!personalSeller) return false;
   // This package switch applies only to private/personal sellers; dealer plans are governed by

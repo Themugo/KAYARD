@@ -1,5 +1,6 @@
 // backend/middleware/auth.js
 
+import { isEmailVerificationRequired } from "../utils/emailVerificationPolicy.js";
 import jwt from "jsonwebtoken";
 import User from "../models/User.js";
 import UserAuth from "../models/UserAuth.js";
@@ -53,6 +54,13 @@ export function invalidateUserCache(id) {
 // =============================
 // 🔐 PROTECT ROUTES
 // =============================
+// A suspended account keeps exactly two routes: read its own session and sign out. Everything else is refused.
+const SUSPENDED_ALLOWED = [{ method: "GET", re: /\/auth\/(me|session)\/?$/ }, { method: "POST", re: /\/auth\/logout(-all)?\/?$/ }];
+export const isSuspendedAccountAllowedPath = (req) => {
+  const path = String(req.originalUrl || req.url || "").split("?")[0];
+  return SUSPENDED_ALLOWED.some((r) => r.method === req.method && r.re.test(path));
+};
+
 export const protect = async (req, res, next) => {
   try {
     await ensureOwnerRegistryFresh(); // STAGE 5B: owner membership is read fresh (TTL-bounded) before any owner decision
@@ -148,6 +156,12 @@ export const protect = async (req, res, next) => {
     if (user.deactivatedAt && !isOwnerUser(user)) {
       return res.status(403).json({ success: false, code: "AUTH_FORBIDDEN", message: "Account deactivated" });
     }
+    // CORE PLATFORM (Stage E, E3/SE-17): the status workflow (kayad_identity_set_status) and the dealer suspension workflow set
+    // users.status = 'suspended'. Until now only is_banned was enforced here, so a suspended account could sign in again and keep
+    // using every protected route. A suspended account may only read its own session (to be told why) and sign out.
+    if (user.status === "suspended" && !isOwnerUser(user) && !isSuspendedAccountAllowedPath(req)) {
+      return res.status(403).json({ success: false, code: "ACCOUNT_SUSPENDED", message: "Your account is suspended. Contact support to restore access." });
+    }
     // Phase 14.9: soft-deleted accounts (staff deletion) have no valid session.
     if (user.deletedAt && !isOwnerUser(user)) {
       return res.status(401).json({ success: false, code: "AUTH_SESSION_EXPIRED", message: "Session invalid" });
@@ -160,10 +174,7 @@ export const protect = async (req, res, next) => {
 
     // 📧 EMAIL VERIFICATION (config-gated; OWNER + DEMO EXEMPT)
     // Mirror the login gate: only enforce when verification is actually possible.
-    const _emailConfigured = !!process.env.BREVO_API_KEY;
-    const _requireVerification = process.env.REQUIRE_EMAIL_VERIFICATION
-      ? process.env.REQUIRE_EMAIL_VERIFICATION === "true"
-      : _emailConfigured;
+    const _requireVerification = isEmailVerificationRequired();
     if (_requireVerification && !user.emailVerified && !isOwnerUser(user)) {
       return res.status(403).json({
         success: false,

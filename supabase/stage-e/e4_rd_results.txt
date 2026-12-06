@@ -1,0 +1,41 @@
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ {"key": "payments_paused", "new": true, "old": false}
+
+ 
+
+ {"key": "payments_paused", "new": false, "old": true}
+
+ 
+
+  1 | RD-01 fabricated reference with no payment row is refused (was accepted, D4 F1a)  | PASS | 
+  2 | RD-02 pending payment refused                                                     | PASS | 
+  3 | RD-03 other buyer cannot use the payment                                          | PASS | 
+  4 | RD-04 amount mismatch refused                                                     | PASS | 
+  5 | RD-05 wrong payment purpose refused                                               | PASS | 
+  6 | RD-06 verified payment releases download                                          | PASS | 
+  7 | RD-07 ledger: one balanced txn DR1000 500 / CR5100 350 / CR4000 150 (minor units) | PASS | 
+  8 | RD-08 replay idempotent: no second download row or posting                        | PASS | 
+  9 | RD-09 same payment cannot fund a second buyer                                     | PASS | 
+ 10 | RD-10 arbitrary second reference no longer creates income                         | PASS | 
+ 11 | RD-11 payments pause blocks download; nothing recorded                            | PASS | 
+ 12 | RD-12 ledger balanced and 1000 balance equals fee once                            | PASS | 
+
