@@ -15,7 +15,7 @@ const { getDealerHealthScore } = await import("../../controllers/dealerHealthSco
 describe("public dealer health score — PII", () => {
   test("does not request the dealer's email field", async () => {
     const res = { json: jest.fn(), status: jest.fn(() => res) };
-    await getDealerHealthScore({ params: { dealerId: "d1" } }, res);
+    await getDealerHealthScore({ params: { dealerId: "11111111-1111-4111-8111-111111111111" } }, res);
     expect(populate).toHaveBeenCalledTimes(1);
     const [path, fields] = populate.mock.calls[0];
     expect(path).toBe("dealer");

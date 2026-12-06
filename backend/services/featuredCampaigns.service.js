@@ -1,4 +1,4 @@
-// Homepage featured-vehicle campaigns. A campaign = one listing + an absolute period + a display order.
+// Homepage featured-vehicle campaigns (managed by staff holding the manage_ads permission). A campaign = one listing + an absolute period + a display order.
 // Status is DERIVED from the period and the paused flag, never stored: current | upcoming | expired | inactive (paused).
 // Times are absolute instants; the admin screen enters/shows Africa/Nairobi (UTC+3, no DST).
 import { getSupabase } from "../utils/supabase.js";
@@ -11,6 +11,8 @@ export const PUBLIC_LIMIT = 12;
 
 export const assertId = (id) => { if (!UUID.test(String(id))) throw fail(400, "CAMPAIGN_ID_INVALID", "Invalid campaign id."); };
 const check = ({ data, error }, what) => {
+  // 23P01 = exclusion_violation: the database refused an overlapping campaign for the same vehicle (two admins saving at once).
+  if (error && (error.code === "23P01" || /featured_campaign_no_overlap/.test(error.message || ""))) throw fail(409, "CAMPAIGN_OVERLAP", "This vehicle already has a campaign during that period.");
   if (error) throw fail(500, "CAMPAIGN_STORE_ERROR", `Could not ${what}.`, { cause: error.message });
   return data;
 };
@@ -151,7 +153,18 @@ export async function deleteCampaign(id, { userId }) {
 export async function listHistory(limit = 50) {
   const n = Math.min(Math.max(Number(limit) || 50, 1), 200);
   const rows = check(await db().from("featured_vehicle_campaign_history").select("*").order("at", { ascending: false }).limit(n), "read history") || [];
-  return rows.map((h) => ({ id: h.id, campaignId: h.campaign_id, action: h.action, actorId: h.actor_id, at: h.at, carId: h.snapshot?.car_id, startsAt: h.snapshot?.starts_at, endsAt: h.snapshot?.ends_at }));
+  // Readable history: name the vehicle and the person, not just ids. Both lookups are best effort (a removed vehicle or user shows as null).
+  const cars = await loadCars(rows.map((h) => h.snapshot?.car_id)).catch(() => new Map());
+  const actorIds = [...new Set(rows.map((h) => h.actor_id).filter(Boolean))];
+  let actors = new Map();
+  if (actorIds.length) {
+    const u = await db().from("users").select("id,name").in("id", actorIds);
+    if (!u.error) actors = new Map((u.data || []).map((x) => [x.id, x.name]));
+  }
+  return rows.map((h) => ({
+    id: h.id, campaignId: h.campaign_id, action: h.action, actorId: h.actor_id, actorName: actors.get(h.actor_id) || null, at: h.at,
+    carId: h.snapshot?.car_id, vehicleTitle: carView(cars.get(h.snapshot?.car_id))?.title || null, startsAt: h.snapshot?.starts_at, endsAt: h.snapshot?.ends_at,
+  }));
 }
 
 // Public: the vehicle ids to feature right now, in display order. Skips a campaign whose vehicle is no longer available.

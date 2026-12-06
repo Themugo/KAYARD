@@ -1166,6 +1166,7 @@ export const VehicleMarketplace: React.FC<VehicleMarketplaceProps> = ({
           ]}
           eyebrow={heroEyebrowDisplay}
           headline={heroHeadlineNode}
+          titleTag={typeof window !== 'undefined' && /[?&]vehicleId=/.test(window.location.search) ? 'p' : 'h1'}
           supportCopy={heroSupportCopy}
           primaryLabel={heroPrimaryLabelSafe}
           primaryAria={`${heroPrimaryLabel} — browse KAYARD KE inventory`}

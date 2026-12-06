@@ -3,6 +3,7 @@ import asyncHandler from "../middleware/asyncHandler.js";
 import { protect, adminOnly } from "../middleware/auth.js";
 import { requirePermission, PERMISSIONS } from "../middleware/rbac.js";
 import { validateObjectId } from "../middleware/validate.js";
+import { adEventLimiter } from "../middleware/rateLimiter.js";
 import {
   getAdSlots,
   getAllAdSlots,
@@ -23,7 +24,7 @@ router.get("/", asyncHandler(getAdSlots));
 // hidden slots.
 router.get("/all", protect, adminOnly, requirePermission(PERMISSIONS.MANAGE_ADS), asyncHandler(getAllAdSlots));
 router.get("/stats", protect, adminOnly, requirePermission(PERMISSIONS.MANAGE_ADS), asyncHandler(getAdStats));
-router.post("/:id/events", asyncHandler(recordAdEvent));
+router.post("/:id/events", adEventLimiter, validateObjectId, asyncHandler(recordAdEvent));
 router.post("/", protect, adminOnly, requirePermission(PERMISSIONS.MANAGE_ADS), asyncHandler(createAdSlot));
 router.put("/:id", protect, adminOnly, requirePermission(PERMISSIONS.MANAGE_ADS), validateObjectId, asyncHandler(updateAdSlot));
 router.delete("/:id", protect, adminOnly, requirePermission(PERMISSIONS.MANAGE_ADS), validateObjectId, asyncHandler(deleteAdSlot));

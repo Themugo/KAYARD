@@ -132,7 +132,22 @@ export async function deleteAdSlot(id: string): Promise<void> {
 
 
 /** Record a real delivery event. Best-effort from the public UI; reporting never blocks rendering. */
+// One impression per ad per browser session: page remounts and refreshes must not re-count. The server also dedupes per visitor,
+// so this only saves requests. Storage can be blocked or empty, so every access is guarded and falls back to memory.
+const seenImpressions = new Set<string>();
+function alreadyCountedThisSession(id: string): boolean {
+  const key = `kayard:ad-imp:${id}`;
+  if (seenImpressions.has(key)) return true;
+  seenImpressions.add(key);
+  try {
+    if (window.sessionStorage.getItem(key)) return true;
+    window.sessionStorage.setItem(key, '1');
+  } catch { /* storage unavailable: memory guard above still applies */ }
+  return false;
+}
+
 export async function recordAdEvent(id: string, type: 'impression' | 'click'): Promise<void> {
+  if (type === 'impression' && alreadyCountedThisSession(id)) return;
   const body = await adFetch<{ success?: boolean }>(`/api/ads/${encodeURIComponent(id)}/events`, {
     method: 'POST',
     body: JSON.stringify({ type }),

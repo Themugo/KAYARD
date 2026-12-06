@@ -13,6 +13,7 @@ import {
   getAuctionSitemap,
   getSitemapIndex,
 } from "../controllers/seoController.js";
+import { getVehicleSocialPreview } from "../controllers/socialPreviewController.js";
 
 const router = express.Router();
 
@@ -31,5 +32,8 @@ router.get("/sitemap-dealers.xml", asyncHandler(getDealerSitemap));
 
 // GET /sitemap-auctions.xml - Auction sitemap
 router.get("/sitemap-auctions.xml", asyncHandler(getAuctionSitemap));
+
+// GET /og/cars/:id - social-crawler link preview (reached only via the Vercel user-agent rewrite)
+router.get("/og/cars/:id", asyncHandler(getVehicleSocialPreview));
 
 export default router;

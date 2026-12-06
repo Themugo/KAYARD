@@ -1575,20 +1575,19 @@ export const getCar = async (req, res) => {
       sellerId: car.dealer?.id ?? car.dealer?._id ?? car.dealer,
     });
 
-    // ── VIEW COUNT (Issue #5) ─────────────────────────────────
-    // Use Redis atomic counter to prevent lost updates under concurrency.
-    // A background flush syncs Redis counters to the primary database.
-    // Falls back to fire-and-forget $inc when Redis is unavailable.
+    // ── VIEW COUNT ────────────────────────────────────────────
+    // A view is counted once per visitor per vehicle per 30 minutes, and never for the seller or staff looking at their own
+    // listing, so refreshing or scripting the page cannot inflate "Most viewed", sorting or seller analytics. Best effort:
+    // a failed count never fails the page.
     try {
-      const { isRedisConnected } = await import("../utils/cache.js");
-      if (isRedisConnected()) {
-        const redisClient = (await import("../config/redis.js")).default;
-        await redisClient.hIncrBy("kayad:view_counts", String(car._id), 1);
-      } else {
-        Car.updateMany({ id: car.id }, { $inc: { views: 1 } }).catch((e) => logWarn("View count increment failed", { error: e.message }));
+      if (!isOwner && !isAdmin) {
+        const { claimVisitorEvent } = await import("../services/visitorDedupe.js");
+        if (await claimVisitorEvent(req, "car", String(car.id ?? car._id), "view")) {
+          await Car.updateMany({ id: car.id }, { $inc: { views: 1 } });
+        }
       }
-    } catch {
-      Car.updateMany({ id: car.id }, { $inc: { views: 1 } }).catch((e) => logWarn("View count increment failed (fallback)", { error: e.message }));
+    } catch (e) {
+      logWarn("View count increment failed", { error: e.message });
     }
 
     // Phase 13K: the owner and staff keep the full record (dealer edit page); every other viewer, authenticated or not, receives the public projection.

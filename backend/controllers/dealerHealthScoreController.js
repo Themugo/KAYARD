@@ -15,6 +15,12 @@ import { protect, adminOnly } from "../middleware/auth.js";
 import { triggerAlert, ALERT_LEVELS } from "../config/alerting.js";
 import { logInfo, logError } from "../utils/logger.js";
 
+// The health-score store (table and ranking helpers) is not part of the current schema, so the public reads must say so plainly
+// (503) instead of failing with an unexplained 500. A dealer id that is not a UUID is a client error (400).
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const storeUnavailable = (err) => /does not exist|PGRST205|schema cache|42P01|is not a function/i.test(`${err?.message || ""} ${err?.code || ""} ${err?.cause || ""}`);
+const notAvailable = (res) => res.status(503).json({ success: false, code: "HEALTH_SCORES_NOT_AVAILABLE", message: "Dealer health scores are not available yet." });
+
 // =============================
 // 📊 GET DEALER HEALTH SCORE
 // =============================
@@ -22,6 +28,7 @@ import { logInfo, logError } from "../utils/logger.js";
 export const getDealerHealthScore = async (req, res) => {
   try {
     const { dealerId } = req.params;
+    if (!UUID_RE.test(String(dealerId))) return res.status(400).json({ success: false, message: "Invalid dealer id" });
 
     const healthScore = await DealerHealthScore.findOne({ dealer: dealerId }).populate(
       "dealer",
@@ -41,6 +48,7 @@ export const getDealerHealthScore = async (req, res) => {
     });
   } catch (err) {
     logError("Failed to get dealer health score", err);
+    if (storeUnavailable(err)) return notAvailable(res);
     res.status(500).json({
       success: false,
       message: "Failed to get health score",
@@ -142,6 +150,7 @@ export const getDealerRanking = async (req, res) => {
     });
   } catch (err) {
     logError("Failed to get dealer ranking", err);
+    if (storeUnavailable(err)) return notAvailable(res);
     res.status(500).json({
       success: false,
       message: "Failed to get ranking",
@@ -168,6 +177,7 @@ export const getTopDealersByCategory = async (req, res) => {
     });
   } catch (err) {
     logError("Failed to get top dealers by category", err);
+    if (storeUnavailable(err)) return notAvailable(res);
     res.status(500).json({
       success: false,
       message: "Failed to get top dealers",

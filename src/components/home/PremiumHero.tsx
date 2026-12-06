@@ -41,6 +41,8 @@ export type PremiumHeroShortcut = {
 export interface PremiumHeroProps {
   eyebrow: string;
   headline: React.ReactNode;
+  /** SEO: a vehicle deep link owns the page's single <h1>; the hero headline is then rendered as a paragraph. */
+  titleTag?: 'h1' | 'p';
   supportCopy: string;
   primaryLabel: string;
   primaryAria: string;
@@ -133,7 +135,7 @@ export default function PremiumHero(p: PremiumHeroProps) {
       <div className="kk-hero__inner">
         <div className="kk-hero__copy">
           <p className="kk-hero__eyebrow">{p.eyebrow}</p>
-          <h1 className="kk-hero__title">{p.headline}</h1>
+          {p.titleTag === 'p' ? <p className="kk-hero__title">{p.headline}</p> : <h1 className="kk-hero__title">{p.headline}</h1>}
           <p className="kk-hero__lead">{p.supportCopy}</p>
           {!showcase && (
             <>

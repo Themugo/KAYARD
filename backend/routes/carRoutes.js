@@ -12,10 +12,10 @@ import { cacheVehicleSearch, invalidateVehicleSearchCache } from "../middleware/
 import { trackCarSearch } from "../middleware/searchTracking.js";
 import { trackVehicleSearchLatency } from "../middleware/searchLatencyTracking.js";
 import { logActionFromReq } from "../utils/securityLogger.js";
-import { STAFF_ROLES, PERM } from "../config/roles.js";
+import { PERM } from "../config/roles.js";
 import { requireDealerVerification } from "../middleware/dealerVerification.js";
 import { sellerListingAccess } from "../middleware/sellerCapability.js"; // Phase 13E
-import { requirePermission } from "../middleware/rbac.js";
+import { requirePermission, hasPermission } from "../middleware/rbac.js";
 import { MAX_LISTING_IMAGES_PER_REQUEST } from "../config/listingLimits.js";
 
 import {
@@ -621,7 +621,10 @@ router.post(
   }),
 );
 
-// 📌 PROMOTE / PIN TO FRONT PAGE (dealer owns it OR admin)
+// 📌 PROMOTE / PIN TO FRONT PAGE
+// Homepage placement is an advertising decision, not a seller setting: only staff holding the Ads & Promotions permission
+// (manage_ads) may change isPromoted. The listing owner may still choose the cover photo of their own listing, and may take
+// their own listing OFF promotion. Every promotion change is audit-logged.
 router.patch(
   "/:id/promote",
   protect,
@@ -631,15 +634,24 @@ router.patch(
     const car = await findById("cars", req.params.id);
     if (!car) return res.status(404).json({ success: false, message: "Car not found" });
 
-    const isOwner = car.dealer === req.user.id;
-    const isStaff = STAFF_ROLES.includes(req.user.role);
-    if (!isOwner && !isStaff) return res.status(403).json({ success: false, message: "Not authorized" });
+    const isOwner = car.dealer === req.user.id || car.dealerId === req.user.id || car.dealer_id === req.user.id;
+    const canPromote = hasPermission(req.user, PERM.MANAGE_ADS);
+    if (!isOwner && !canPromote) return res.status(403).json({ success: false, message: "Not authorized" });
 
     const { isPromoted, coverImage } = req.body;
+    if (isPromoted === true && !canPromote) {
+      return res.status(403).json({ success: false, code: "PROMOTION_REQUIRES_ADS_PERMISSION", message: "Homepage promotion is managed by the KAYARD KE marketing team." });
+    }
+    if (isPromoted !== undefined && !canPromote && !isOwner) return res.status(403).json({ success: false, message: "Not authorized" });
+    if (coverImage !== undefined && !isOwner && !canPromote) return res.status(403).json({ success: false, message: "Not authorized" });
+
     const updateData = {};
     if (isPromoted !== undefined) updateData.isPromoted = Boolean(isPromoted);
     if (coverImage !== undefined) updateData.coverImage = Number(coverImage) || 0;
     const updated = await update("cars", req.params.id, updateData);
+    if (isPromoted !== undefined) {
+      await logActionFromReq(req, Boolean(isPromoted) ? "listing_promoted" : "listing_unpromoted", { target: req.params.id, targetModel: "Car", details: { by: canPromote ? "staff" : "owner" } });
+    }
 
     res.json({ success: true, data: updated });
   }),

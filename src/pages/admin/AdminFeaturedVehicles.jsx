@@ -4,7 +4,7 @@ import { Button } from '../../components/ui';
 import AdminLoadNotice from '../../components/admin/AdminLoadNotice';
 import { Confirm } from './AdminSiteDesigns';
 
-// Super Admin: homepage featured-vehicle campaigns. The server decides every status (current / upcoming / expired / inactive).
+// Homepage featured-vehicle campaigns (staff with the Ads & Promotions permission). The server decides every status (current / upcoming / expired / inactive).
 // All dates and times here are Africa/Nairobi (UTC+3, no daylight saving) and are sent to the server as absolute instants.
 const TZ = 'Africa/Nairobi';
 const FILTERS = [['all', 'All'], ['current', 'Current'], ['upcoming', 'Upcoming'], ['expired', 'Expired'], ['inactive', 'Inactive']];
@@ -116,9 +116,9 @@ export default function AdminFeaturedVehicles() {
           <h2 id="fc-assign" style={{ margin: '0 0 8px', fontSize: 15 }}>1 · Assign vehicle</h2>
           {editingId ? <p style={{ margin: 0, fontSize: 13 }}>Editing the campaign for <strong>{picked ? `${picked.title} · ${picked.year}` : 'this vehicle'}</strong>. The vehicle cannot be changed; create a new campaign instead.</p> : (
             <>
-              <form onSubmit={(e) => { e.preventDefault(); search(); }} style={{ display: 'flex', gap: 8 }}>
-                <input aria-label="Search vehicles" placeholder="Search by name or make" value={q} onChange={(e) => setQ(e.target.value)} style={input} />
-                <Button type="submit" variant="outline" disabled={searching}>{searching ? 'Searching...' : 'Search'}</Button>
+              <form onSubmit={(e) => { e.preventDefault(); search(); }} style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+                <input aria-label="Search vehicles" placeholder="Search by name or make" value={q} onChange={(e) => setQ(e.target.value)} style={{ ...input, minWidth: 0, flex: 1 }} />
+                <span style={{ flexShrink: 0 }}><Button type="submit" variant="outline" disabled={searching}><span style={{ whiteSpace: 'nowrap' }}>{searching ? 'Searching...' : 'Search'}</span></Button></span>
               </form>
               <ul style={{ listStyle: 'none', margin: '10px 0 0', padding: 0, display: 'flex', flexDirection: 'column', gap: 8 }}>
                 {results.map((v) => {
@@ -203,7 +203,7 @@ export default function AdminFeaturedVehicles() {
         <button type="button" onClick={() => setShowHistory((v) => !v)} aria-expanded={showHistory} style={{ marginTop: 10, background: 'none', border: 0, color: '#176B87', fontWeight: 700, cursor: 'pointer', padding: 0 }}>{showHistory ? 'Hide campaign history' : 'Show campaign history'}</button>
         {showHistory && (
           <ul aria-label="Campaign history" style={{ listStyle: 'none', margin: '8px 0 0', padding: 0, fontSize: 12.5, display: 'flex', flexDirection: 'column', gap: 4 }}>
-            {history.map((h) => <li key={h.id}>{fmt(h.at)} · {h.action} · campaign {String(h.campaignId).slice(0, 8)}</li>)}
+            {history.map((h) => <li key={h.id}>{fmt(h.at)} · {h.action} · {h.vehicleTitle || `campaign ${String(h.campaignId).slice(0, 8)}`}{h.actorName ? ` · by ${h.actorName}` : ''}</li>)}
             {!history.length && <li style={{ color: '#64748B' }}>No history yet.</li>}
           </ul>
         )}
@@ -215,7 +215,7 @@ export default function AdminFeaturedVehicles() {
           body={confirm.kind === 'end' ? 'The vehicle leaves the homepage straight away. This cannot be undone, but you can create a new campaign.' : 'The campaign is removed from the list. Its history is kept.'}
           confirmLabel={confirm.kind === 'end' ? 'End now' : 'Delete'} danger busy={busy}
           onCancel={() => setConfirm(null)}
-          onConfirm={async () => { const c = confirm.c; const ok = await run(() => (confirm.kind === 'end' ? adminAPI.featuredCampaignEnd(c.id) : adminAPI.featuredCampaignDelete(c.id)), confirm.kind === 'end' ? 'Campaign ended.' : 'Campaign deleted.'); if (ok) setConfirm(null); else setConfirm(null); }}
+          onConfirm={async () => { const c = confirm.c; const ok = await run(() => (confirm.kind === 'end' ? adminAPI.featuredCampaignEnd(c.id) : adminAPI.featuredCampaignDelete(c.id)), confirm.kind === 'end' ? 'Campaign ended.' : 'Campaign deleted.'); setConfirm(null); void ok; }}
         />
       )}
     </div>

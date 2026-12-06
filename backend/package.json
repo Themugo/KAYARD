@@ -19,6 +19,7 @@
     "health-check": "node -e \"console.error('npm run health-check is DISABLED (Stage 4A, 2026-10-18): scripts/deploymentMonitor.js is not present in the supplied project archives. Restore the owner-approved implementation or retire this command; see runbooks/stage4a-gate-closure-20261018/PACKAGE_MANAGER_AND_SCRIPT_DISPOSITION.md');process.exit(1)\"",
     "notify-deployment": "node -e \"console.error('npm run notify-deployment is DISABLED (Stage 4A, 2026-10-18): scripts/deploymentMonitor.js is not present in the supplied project archives. Restore the owner-approved implementation or retire this command; see runbooks/stage4a-gate-closure-20261018/PACKAGE_MANAGER_AND_SCRIPT_DISPOSITION.md');process.exit(1)\"",
     "owner:bootstrap": "node scripts/owner-bootstrap.mjs",
+    "launch:check": "bash tests/journeys/launchCheck.sh",
     "test:jest": "node --max-old-space-size=6144 --experimental-vm-modules ./node_modules/jest/bin/jest.js --forceExit --passWithNoTests",
     "test:dealer-schema-regression": "node --experimental-vm-modules ./node_modules/jest/bin/jest.js --runInBand tests/regression/dealerOnboardingSuspendSchemaReconciliation.test.js",
     "test:vitest": "vitest run --config vitest.config.js",

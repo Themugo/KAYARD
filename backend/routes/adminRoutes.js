@@ -39,7 +39,6 @@ import { syncLegacyApproval } from "../services/privateSellerCapability.service.
 import Payment from "../models/Payment.js";
 import Bid from "../models/Bid.js";
 import Escrow from "../models/Escrow.js";
-import Ad from "../models/Ad.js";
 import AdminAlert from "../models/AdminAlert.js";
 import * as maintenanceControl from "../services/maintenanceControl.service.js";
 import Referral from "../models/Referral.js";
@@ -2157,65 +2156,8 @@ router.post(
 // 📢 AD CAMPAIGN MANAGEMENT
 // =============================
 
-// GET ALL ADS
-router.get(
-  "/ads",
-  asyncHandler(async (req, res) => {
-    const ads = await Ad.find().sort({ createdAt: -1 }).lean();
-    res.json({ success: true, ads });
-  }),
-);
-
-// H-3 FIX: Whitelist allowed fields to prevent mass assignment attacks.
-// Without this, an attacker could inject arbitrary fields like `createdBy`,
-// `impressions`, `clicks`, or `internalFlags` via the request body.
-const AD_ALLOWED_FIELDS = [
-  "title", "description", "imageUrl", "targetUrl", "position",
-  "status", "budget", "spent", "startDate", "endDate",
-  "priority", "audience", "placement", "impressions", "clicks",
-];
-
-// CREATE AD
-router.post(
-  "/ads",
-  adminOrSuper,
-  asyncHandler(async (req, res) => {
-    const payload = {};
-    for (const key of AD_ALLOWED_FIELDS) {
-      if (req.body[key] !== undefined) payload[key] = req.body[key];
-    }
-    payload.createdBy = req.user.id;
-    const ad = await Ad.create(payload);
-    res.json({ success: true, ad });
-  }),
-);
-
-// UPDATE AD
-router.put(
-  "/ads/:id",
-  adminOrSuper,
-  validateObjectId,
-  asyncHandler(async (req, res) => {
-    const ad = await Ad.findByIdAndUpdate(req.params.id, req.body, {
-      new: true,
-      runValidators: true,
-    });
-    if (!ad) return res.status(404).json({ success: false, message: "Ad not found" });
-    res.json({ success: true, ad });
-  }),
-);
-
-// DELETE AD
-router.delete(
-  "/ads/:id",
-  adminOrSuper,
-  validateObjectId,
-  asyncHandler(async (req, res) => {
-    const ad = await Ad.findByIdAndDelete(req.params.id);
-    if (!ad) return res.status(404).json({ success: false, message: "Ad not found" });
-    res.json({ success: true, message: "Ad deleted" });
-  }),
-);
+// Ad management lives in /api/ads (ad_slots). The legacy /api/admin/ads CRUD was removed: it targeted a table that no
+// migration creates and accepted unfiltered updates.
 
 // =============================
 // 💳 ALL PAYMENTS

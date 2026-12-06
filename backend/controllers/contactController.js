@@ -15,10 +15,23 @@ const escapeHTML = (str) =>
 
 export const submitContact = async (req, res) => {
   try {
-    const { name, email, subject, message } = req.body;
+    const raw = req.body || {};
+    const field = (v) => (typeof v === "string" ? v.trim() : "");
+    const name = field(raw.name), email = field(raw.email).toLowerCase(), subject = field(raw.subject), message = field(raw.message);
 
     if (!name || !email || !subject || !message) {
       return res.status(400).json({ success: false, message: "All fields are required" });
+    }
+    // Public form: bound every field so it cannot be used to store bulk data or send oversized mail, and reject non-addresses.
+    if (name.length > 100 || subject.length > 150 || message.length > 5000 || email.length > 254) {
+      return res.status(400).json({ success: false, message: "One of the fields is too long. Please shorten it and try again." });
+    }
+    if (!/^[^\s@<>"']+@[^\s@<>"']+\.[^\s@<>"']{2,}$/.test(email)) {
+      return res.status(400).json({ success: false, message: "Enter a valid email address." });
+    }
+    // Hidden "website" field: real people never fill it, simple bots do. Pretend success without storing or mailing.
+    if (typeof raw.website === "string" && raw.website.trim()) {
+      return res.json({ success: true, message: "Message received. We'll get back to you soon." });
     }
 
     const contact = await Contact.create({ name, email, subject, message });
@@ -60,7 +73,7 @@ export const submitContact = async (req, res) => {
 
 export const listContacts = async (req, res) => {
   try {
-    const contacts = await Contact.find().sort({ createdAt: -1 }).lean();
+    const contacts = await Contact.find().sort({ createdAt: -1 }).limit(500).lean();
     res.json({ success: true, contacts });
   } catch (err) {
     logError("Failed to list contacts", err);

@@ -28,7 +28,7 @@ if (/\.auction-wow-gallery-shade\{[^}]*background:linear-gradient\([^;]+\)\}/.te
 {
   const vercel = JSON.parse(fs.readFileSync('vercel.json', 'utf8'));
   const rewrites = vercel.rewrites || [];
-  const apiIdx = rewrites.findIndex((r) => r.source === '/api/:path*' && /^https:\/\/api\.kayad\.space\/api\/:path\*$/.test(r.destination));
+  const apiIdx = rewrites.findIndex((r) => r.source === '/api/:path*' && /^https:\/\/api\.kayard\.co\.ke\/api\/:path\*$/.test(r.destination));
   const spaIdx = rewrites.findIndex((r) => r.destination === '/index.html');
   if (apiIdx !== -1 && spaIdx !== -1 && apiIdx < spaIdx) pass('API rewrite precedes SPA fallback');
   else fail('API rewrite must precede SPA fallback');

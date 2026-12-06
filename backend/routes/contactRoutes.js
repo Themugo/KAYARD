@@ -10,10 +10,19 @@ const router = express.Router();
 const contactLimiter = rateLimit({
   windowMs: 60 * 60 * 1000,
   max: 5,
+  skipFailedRequests: true,
   message: { success: false, message: "Too many messages. Try again later." },
 });
 
-router.post("/", contactLimiter, submitContact);
+// Two layers: at most 5 messages SENT per hour per address, and at most 30 attempts of any kind, so a typo does not use up the
+// allowance while scripted probing is still bounded.
+const contactAttemptLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000,
+  max: 30,
+  message: { success: false, message: "Too many attempts. Try again later." },
+});
+
+router.post("/", contactAttemptLimiter, contactLimiter, submitContact);
 router.get("/", protect, adminOnly, validateQuery(analyticsQuerySchema), listContacts);
 router.patch("/:id/read", protect, adminOnly, requirePermission(PERMISSIONS.MANAGE_SUPPORT), validateObjectId, markRead);
 

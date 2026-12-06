@@ -1,0 +1,52 @@
+// Featured vehicles in a real browser: admin screen (marketing role) at phone/desktop widths, create+pause+end, public homepage presentation.
+const { chromium } = require('playwright');
+const { execFileSync } = require('child_process');
+const BASE = process.env.BASE || 'http://127.0.0.1:5173', PW = 'Str0ng!Pass1';
+const sql = (q) => execFileSync('psql', ['-h', '127.0.0.1', '-p', '54329', '-U', 'postgres', '-d', 'core_e', '-Atq', '-c', q], { encoding: 'utf8' }).trim();
+let pass = 0, fail = 0; const check = (id, l, c, d = '') => { c ? pass++ : fail++; console.log(`${c ? 'PASS' : 'FAIL'} | ${id} | ${l}${c ? '' : ' | ' + d}`); };
+const heroText0 = (t) => t.slice(0, Math.max(t.indexOf('Vehicle Inventory'), 200));
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+(async () => {
+  const RUN = Date.now().toString(36); const email = `fe-${RUN}@example.test`;
+  const bcrypt = require('/home/claude/repo/backend/node_modules/bcryptjs');
+  const uid = sql(`insert into users(name,email,role,status,email_verified) values ('Mkt','${email}','marketing','approved',true) returning id`).split('\n')[0];
+  sql(`insert into user_auth(user_id,password,token_version) values ('${uid}','${bcrypt.hashSync(PW, 10)}',0)`);
+  const dealer = sql(`select id from users where role='dealer' limit 1`).split('\n')[0];
+  sql(`delete from featured_vehicle_campaigns`);
+  const mk = (t) => sql(`insert into cars(dealer_id,title,brand,model,year,price,mileage,fuel,transmission,condition,description,images,location_city,status,approved,cover_image) values ('${dealer}','${t}','Zephyrion','Z${RUN}',2018,5200000,60000,'diesel','automatic','used','desc desc desc desc desc','[{"url":"https://example.test/a.jpg"}]','Nairobi','available',true,0) returning id`).split('\n')[0];
+  const carId = mk(`Browser Feature ${RUN}`);
+  const browser = await chromium.launch(); const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } }); const page = await ctx.newPage();
+  const errors = []; page.on('pageerror', (e) => errors.push(String(e)));
+  await page.goto(`${BASE}/login`); await page.fill('input[type=email]', email); await page.fill('input[type=password]', PW); await page.click('button[type=submit]'); await page.waitForURL((u) => !/\/login/.test(u.toString()), { timeout: 20000 }); await wait(1200);
+  await page.goto(`${BASE}/admin/featured-vehicles`); await page.waitForSelector('[data-testid=admin-featured-vehicles]', { timeout: 20000 }); await wait(800);
+  check('B1', 'marketing role opens the Featured Vehicles screen', true);
+  for (const [w, h] of [[390, 844], [1280, 900]]) {
+    await page.setViewportSize({ width: w, height: h }); await wait(400);
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    check(`B2-${w}`, `no horizontal page scroll at ${w}px`, overflow <= 1, `overflow=${overflow}`);
+  }
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.fill('input[aria-label="Search vehicles"]', `Browser Feature ${RUN}`); await page.click('button:has-text("Search")'); await page.waitForSelector('text=Select', { timeout: 10000 });
+  await page.click('button:has-text("Select")'); await wait(300);
+  check('B3', 'live preview shows the chosen vehicle', await page.locator('text=FEATURED').count() > 0);
+  const d = new Date(Date.now() + 3 * 3600e3 + 86400e3 * 2).toISOString().slice(0, 10), t = new Date(Date.now() - 86400e3).toISOString().slice(0, 10);
+  const dates = page.locator('input[type=date]'); await dates.nth(0).fill(t); await dates.nth(1).fill(d);
+  await page.click('button:has-text("Save campaign")'); await page.waitForSelector('text=Campaign saved.', { timeout: 10000 });
+  check('B4', 'campaign saved and listed as Current', await page.locator('table >> text=Current').count() > 0);
+  await page.screenshot({ path: '/tmp/featured-admin-1280.png', fullPage: true });
+  await page.goto(`${BASE}/`); await wait(3500);
+  const home = await page.evaluate(() => document.body.innerText);
+  check('B5', 'homepage hero shows the campaign vehicle with the FEATURED VEHICLE badge', heroText0(home).includes(`Zephyrion Z${RUN}`) && /FEATURED VEHICLE/i.test(home), home.slice(0, 120));
+  await page.screenshot({ path: '/tmp/featured-home-1280.png' });
+  await page.setViewportSize({ width: 390, height: 844 }); await page.reload(); await wait(3500);
+  const ov = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  check('B6', 'homepage has no horizontal scroll at 390px with a campaign running', ov <= 1, `overflow=${ov}`);
+  await page.screenshot({ path: '/tmp/featured-home-390.png' });
+  await page.setViewportSize({ width: 1280, height: 900 }); await page.goto(`${BASE}/admin/featured-vehicles`); await page.waitForSelector('[data-testid=admin-featured-vehicles]'); await wait(800);
+  await page.click('button:has-text("Pause")'); await page.waitForSelector('text=Campaign paused.', { timeout: 10000 });
+  await wait(32000); await page.goto(`${BASE}/`); await wait(3500);
+  const heroText = (t) => t.slice(0, Math.max(t.indexOf('Vehicle Inventory'), 200));
+  check('B7', 'after pausing, the homepage no longer features it', !heroText(await page.evaluate(() => document.body.innerText)).includes(`Zephyrion Z${RUN}`));
+  check('B8', 'no uncaught page errors', errors.length === 0, errors.join(' | ').slice(0, 200));
+  console.log(`SUMMARY passed=${pass} failed=${fail}`); await browser.close();
+})().catch((e) => { console.error('E2E ERROR', e.message); process.exit(1); });

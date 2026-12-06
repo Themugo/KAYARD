@@ -1,7 +1,7 @@
 // Minimal in-memory PostgREST-style fake for featured_vehicle_campaigns / history / cars.
 import crypto from "crypto";
 export function makeCampaignDb() {
-  const tables = { featured_vehicle_campaigns: [], featured_vehicle_campaign_history: [], cars: [] };
+  const tables = { featured_vehicle_campaigns: [], featured_vehicle_campaign_history: [], cars: [], users: [] };
   const state = { failHistory: false, failTable: null };
   const val = (v) => (typeof v === "string" && /^\d{4}-\d{2}-\d{2}T/.test(v) ? new Date(v).getTime() : v);
   const from = (name) => {

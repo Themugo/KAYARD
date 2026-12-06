@@ -518,12 +518,9 @@ export const buyerVerificationAPI = {
 };
 
 // ── ADS ───────────────────────────────────────────────
+// Admin ad management uses src/services/adApi.ts (/api/ads); the legacy /admin/ads client methods were removed.
 export const adsAPI = {
   list:       (params: any) => api.get('/ads', { params }).then(unwrap),
-  adminList:  ()       => api.get('/admin/ads').then(unwrap),
-  create:     (body: any)   => api.post('/admin/ads', body).then(unwrap),
-  update:     (id: string, body: any) => api.put(`/admin/ads/${id}`, body).then(unwrap),
-  remove:     (id: string)     => api.delete(`/admin/ads/${id}`).then(unwrap),
 };
 
 // ── SMS BIDDING ───────────────────────────────────────

@@ -997,3 +997,28 @@ CHANGES.md                       (this entry)
 ## 2026-10-10 — Project-wide Slate Teal theme convergence
 
 Extended the existing Slate Teal palette through marketplace, auction, escrow, seller/dealer, inspector, admin/CMS/XOS, dashboards, mobile/PWA assets, email, reminders, PDF receipts and CMS defaults. Replaced remaining non-semantic blue/purple/pink accents, converged warning/info display tokens to the brand family, normalized known legacy saved site-brand values, and added an idempotent site-theme migration plus a wider palette regression validator. Functional success/error colors, vehicle paint swatches, existing architecture, routes, APIs and business logic remain intact. No migration was executed and no production deployment was performed. See `docs/design/THEME_CONVERGENCE_REPORT_20261010.md`.
+
+## 2026-12-06 — Ad Manager audit fixes (D1–D6)
+- D1: public `GET /api/ads` now returns an explicit projection (no createdBy, counters, status, snake_case duplicates).
+- D2: `POST /api/ads/:id/events` has a per-IP limiter (`adEventLimiter`, 60/min, `AD_EVENT_RATE_LIMIT_MAX`), UUID validation and per-visitor dedupe (Redis NX, in-memory fallback): one impression per visitor per ad per 30 min, one click per 30 s.
+- D3/D4/D5: legacy `/api/admin/ads` CRUD, the `Ad` model and the `adsAPI` admin client methods were removed. `/api/ads` (ad_slots) is the single ad system.
+- D6: frontend counts one impression per ad per browser session; new `backend/tests/regression/advertisingHardening.test.js` (7 tests) and live journey `backend/tests/journeys/adManager.live.mjs` (43 checks).
+
+## 2026-12-06 — Featured vehicles audit fixes (FV1–FV5)
+- FV1: `PATCH /api/cars/:id/promote` requires `manage_ads` to promote; owners can only un-promote or pick a cover; changes audit-logged.
+- FV2: migration `20261208160000_featured_campaign_no_overlap.sql` (exclusion constraint) + 409 mapping.
+- FV3/FV4/FV5: readable campaign history, Search button layout, wording. New live journey `featuredVehicles.live.mjs` (65) and browser test `featured.e2e.cjs` (9).
+
+## 2026-12-06 — Public surface audit fixes (PS1–PS4)
+- PS1: migration `20261208170000_contact_messages_store.sql` (contact form had no table). PS2: contact validation, honeypot, two limiters.
+- PS3: vehicle views counted once per visitor per 30 min, never for seller/staff (`services/visitorDedupe.js`, shared with ad events).
+- PS4: dealer health score public endpoints return 400/503 instead of 500. Live journey `publicSurface.live.mjs` (26). Full backend Jest: 280 files, 3,000+ tests passing after one test updated for the UUID check.
+
+## 2026-12-07 — Launch audit (see docs/launch/LAUNCH-VERDICT-20261207.md)
+
+- **Fixed (S1):** anonymous page views no longer consume the failed-refresh limiter (`refreshLimiter` skips requests with no `refreshToken` cookie); previously ~15 anonymous views behind one shared IP blocked session renewal for everyone on it.
+- **Fixed (S1):** `validate:vercel-ci` (run by `deploy.yml`) asserted the old `api.kayad.space` destination and would have failed the production deploy.
+- **Added:** `GET /og/cars/:id` + Vercel user-agent rewrite so WhatsApp/Facebook/X link previews show the car (social crawlers only).
+- **Fixed:** duplicate `<h1>` on vehicle pages; patch/minor dependency security bumps (cross-spawn, dompurify, engine.io, socket.io-adapter, ws, fast-uri, ip-address; lockfiles only).
+- **Added:** `npm run launch:check` (backend) = every live journey + RLS audits; `roleMatrix`, `getSweep`, `idorBuyerSide` journeys; `seoCrawl` browser crawl.
+- Docs: `docs/launch/*` (verdict, defects, onboarding matrix, runbook, hosted migration ledger, decision register, SEO audit, hide list).

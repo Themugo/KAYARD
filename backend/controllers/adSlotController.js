@@ -1,5 +1,6 @@
 import { logError } from "../infrastructure/logging/index.js";
 import { advertisingService } from "../services/advertising.service.js";
+import { claimAdEvent } from "../services/adEventDedupe.js";
 
 export const getAdSlots = async (req, res) => {
   try {
@@ -44,8 +45,12 @@ export const deleteAdSlot = async (req, res) => {
 
 export const recordAdEvent = async (req, res) => {
   try {
-    const updated = await advertisingService.recordEvent(req.params.id, req.body.type);
+    const type = req.body?.type;
+    if (!["impression", "click"].includes(type)) return res.status(400).json({ success:false, message:"Invalid advertising event" });
+    // Repeats inside the dedupe window are accepted but not counted, so a client cannot tell and cannot inflate counters.
+    if (!(await claimAdEvent(req, req.params.id, type))) return res.status(202).json({ success:true, counted:false });
+    const updated = await advertisingService.recordEvent(req.params.id, type);
     if (!updated) return res.status(404).json({ success:false, message:"Ad not active" });
-    res.status(202).json({ success:true });
+    res.status(202).json({ success:true, counted:true });
   } catch (error) { res.status(400).json({ success:false, message:error.message }); }
 };

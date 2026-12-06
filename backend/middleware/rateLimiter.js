@@ -93,6 +93,10 @@ export const refreshLimiter = rateLimit({
   max: Number(process.env.REFRESH_FAILURE_RATE_LIMIT_MAX || 30),
   keyGenerator: (req) => `refresh:${clientIp(req)}`,
   skipSuccessfulRequests: true,
+  // Launch audit 2026-12-06: every anonymous page view makes one token-less refresh attempt (a plain 401). Counting those meant ~15 page loads
+  // behind one shared address (carrier-grade NAT, offices) locked session renewal for EVERYONE on that address. A request that carries no refresh
+  // cookie is not token probing, so it is neither counted nor blocked; requests that present a cookie (valid or not) are still limited.
+  skip: (req) => !(req.cookies?.refreshToken || /(?:^|;\s*)refreshToken=/.test(req.headers?.cookie || "")),
   standardHeaders: true, legacyHeaders: false,
   handler: (req, res) => {
     res.setHeader("Retry-After", "900");
@@ -376,3 +380,17 @@ setInterval(() => {
     }
   }
 }, 60 * 1000);
+
+
+// Public advertising impression/click beacons: anonymous writes to counters, bounded per caller address.
+export const adEventLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  max: Number(process.env.AD_EVENT_RATE_LIMIT_MAX || 60),
+  keyGenerator: (req) => clientIp(req),
+  standardHeaders: true,
+  legacyHeaders: false,
+  handler: (req, res) => {
+    logWarn("RATE LIMIT (AD EVENTS)", { ip: req.ip });
+    res.status(429).json(rateLimitMessage("Too many requests. Slow down."));
+  },
+});

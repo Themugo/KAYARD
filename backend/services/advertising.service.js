@@ -83,6 +83,18 @@ function normalizeInput(input = {}) {
   return output;
 }
 
+// Public projection: only what a visitor needs to render an ad. Internal fields (createdBy, counters, status) and the duplicate
+// snake_case keys the model shim adds are never sent to anonymous clients.
+const PUBLIC_FIELDS = [
+  'id', 'placement', 'title', 'tagline', 'priceTag', 'buttonText', 'buttonUrl', 'backgroundColor', 'textColor',
+  'opacity', 'displayMode', 'scrollDurationSeconds', 'fadeDurationMs', 'sortOrder', 'startAt', 'endAt',
+];
+export function toPublicAd(ad) {
+  const out = {};
+  for (const key of PUBLIC_FIELDS) if (ad[key] !== undefined) out[key] = ad[key];
+  return out;
+}
+
 export const advertisingService = {
   placements: VALID_PLACEMENTS,
 
@@ -91,7 +103,7 @@ export const advertisingService = {
     const filters = { isVisible: true, status: 'active' };
     if (placement) filters.placement = placement;
     const rows = await AdSlot.find(filters).sort({ sortOrder: 1, createdAt: -1 }).lean();
-    return rows.filter(isCurrentlyActive);
+    return rows.filter(isCurrentlyActive).map(toPublicAd);
   },
 
   async listAdmin() {

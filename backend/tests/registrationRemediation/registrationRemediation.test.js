@@ -174,12 +174,12 @@ describe("M7 refresh failure limiter", () => {
   });
   afterAll(() => new Promise((r) => server.close(r)));
   it("successful renewals never count; repeated failed probes are throttled", async () => {
-    const h = { "x-forwarded-for": "192.0.2.50" };
+    const h = { "x-forwarded-for": "192.0.2.50", cookie: "refreshToken=probe" };
     for (let i = 0; i < 10; i += 1) expect((await post(server, "/refresh", { good: true }, h)).status).toBe(200);
     const codes = [];
     for (let i = 0; i < 5; i += 1) codes.push((await post(server, "/refresh", { good: false }, h)).status);
     expect(codes).toEqual([403, 403, 403, 429, 429]);
-    expect((await post(server, "/refresh", { good: false }, { "x-forwarded-for": "192.0.2.51" })).status).toBe(403);
+    expect((await post(server, "/refresh", { good: false }, { "x-forwarded-for": "192.0.2.51", cookie: "refreshToken=probe" })).status).toBe(403);
   });
 });
 
