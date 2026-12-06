@@ -125,7 +125,7 @@ export default function DealerPackageTab({ user, listingsCount }) {
                   {isCurrent ? (
                     <div style={{ padding: '9px', borderRadius: 9, background: 'rgba(34,197,94,0.1)', border: '1px solid rgba(34,197,94,0.2)', color: '#22c55e', fontSize: 12, fontWeight: 700, textAlign: 'center' }}>Current Plan ✓</div>
                   ) : contactSales ? (
-                    <a href="mailto:plans@kayad.space?subject=Enterprise Inquiry" style={{ display: 'block', padding: '9px', borderRadius: 9, background: `${color}12`, border: `1px solid ${color}30`, color, fontSize: 12, fontWeight: 700, textAlign: 'center', textDecoration: 'none' }}>Contact Sales</a>
+                    <a href="mailto:plans@kayard.co.ke?subject=Enterprise Inquiry" style={{ display: 'block', padding: '9px', borderRadius: 9, background: `${color}12`, border: `1px solid ${color}30`, color, fontSize: 12, fontWeight: 700, textAlign: 'center', textDecoration: 'none' }}>Contact Sales</a>
                   ) : showPhoneInput === pkg.id ? (
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
                       <input className="input" placeholder="2547XXXXXXXX" value={phone} onChange={e => setPhone(e.target.value)} style={{ fontSize: 12, height: 34, textAlign: 'center' }} autoFocus />

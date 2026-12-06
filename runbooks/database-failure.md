@@ -139,7 +139,7 @@ grep -i "database\|connection\|timeout" logs/backend.log
 ### Health Checks
 ```bash
 # Run application health check
-curl ${BACKEND_URL:-https://api.kayad.space}/health
+curl ${BACKEND_URL:-https://api.kayard.co.ke}/health
 
 # Test database connectivity
 curl -s -H "apikey: $SUPABASE_ANON_KEY" \
@@ -149,15 +149,15 @@ curl -s -H "apikey: $SUPABASE_ANON_KEY" \
 ### Critical Queries
 ```bash
 # Test car listings
-curl ${BACKEND_URL:-https://api.kayad.space}/api/v1/cars
+curl ${BACKEND_URL:-https://api.kayard.co.ke}/api/v1/cars
 
 # Test user authentication
-curl -X POST ${BACKEND_URL:-https://api.kayad.space}/api/v1/auth/login \
+curl -X POST ${BACKEND_URL:-https://api.kayard.co.ke}/api/v1/auth/login \
   -H "Content-Type: application/json" \
   -d '{"email":"test@example.com","password":"test"}'
 
 # Test dealer operations
-curl ${BACKEND_URL:-https://api.kayad.space}/api/v1/dealer/analytics \
+curl ${BACKEND_URL:-https://api.kayard.co.ke}/api/v1/dealer/analytics \
   -H "Authorization: Bearer <token>"
 ```
 

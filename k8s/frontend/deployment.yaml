@@ -32,9 +32,9 @@ spec:
           protocol: TCP
         env:
         - name: VITE_API_URL
-          value: "https://api.kayad.space"
+          value: "https://api.kayard.co.ke"
         - name: VITE_SOCKET_URL
-          value: "wss://api.kayad.space"
+          value: "wss://api.kayard.co.ke"
         resources:
           requests:
             memory: "128Mi"

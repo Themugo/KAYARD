@@ -144,7 +144,7 @@ spec:
 #     nginx.ingress.kubernetes.io/canary-weight: "5"
 # spec:
 #   rules:
-#   - host: api.kayad.space
+#   - host: api.kayard.co.ke
 #     http:
 #       paths:
 #       - path: /

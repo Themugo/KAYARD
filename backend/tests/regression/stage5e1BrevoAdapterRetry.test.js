@@ -28,7 +28,7 @@ const bad = (status) => ({ ok: false, status, json: async () => ({ message: "no"
 describe("R1 — unset sender", () => {
   test("with the API key set and BREVO_FROM_EMAIL unset, the From address falls back to the built-in default (Brevo must have it validated)", async () => {
     stub(okRes); const r = await sendRawEmail({ to: "x@example.test", subject: "s", html: "<p>h</p>" });
-    expect(r.success).toBe(true); expect(JSON.parse(calls[0].init.body).sender.email).toBe("noreply@kayad.space");
+    expect(r.success).toBe(true); expect(JSON.parse(calls[0].init.body).sender.email).toBe("no-reply@kayard.co.ke");
   });
   test("the configuration object reports presence flags only", () => {
     const c = getBrevoConfig(); expect(c.configured).toBe(true); expect(JSON.stringify(c)).not.toContain(FIXTURE);

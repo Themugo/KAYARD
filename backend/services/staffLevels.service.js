@@ -20,7 +20,7 @@ const NOT_GRANTABLE_TO_LEVELS = new Set([PERM.MANAGE_STAFF, PERM.PLATFORM_RECOVE
 export const LEVEL_PERMISSIONS = Object.freeze(ASSIGNABLE_PERMISSIONS.filter((p) => !NOT_GRANTABLE_TO_LEVELS.has(p)));
 const BUILTIN_ROLE_NAMES = new Set(["admin", "superadmin", "webhoist", "user", "dealer", "individual_seller", "ghost_checker", ...LEVEL_BASE_ROLES]);
 const MAX_LEVELS = 25;
-export const DEFAULT_COMPANY_DOMAIN = "kayad.space";
+export const DEFAULT_COMPANY_DOMAIN = "kayard.co.ke";
 
 export class StaffLevelError extends Error {
   constructor(code, message, status, extra = {}) { super(message); this.name = "StaffLevelError"; this.code = code; this.status = status; Object.assign(this, extra); }
@@ -189,7 +189,7 @@ export async function deleteLevel(key, actorId) {
 
 export async function updateEmailPolicy({ companyEmailDomain, requireCompanyEmail }, actorId) {
   const domain = normalizeDomain(companyEmailDomain);
-  if (domain && !DOMAIN_RE.test(domain)) throw new StaffLevelError("STAFF_EMAIL_POLICY_INVALID", "Enter a valid domain such as kayad.space", 400);
+  if (domain && !DOMAIN_RE.test(domain)) throw new StaffLevelError("STAFF_EMAIL_POLICY_INVALID", "Enter a valid domain such as kayard.co.ke", 400);
   if (typeof requireCompanyEmail !== "boolean") throw new StaffLevelError("STAFF_EMAIL_POLICY_INVALID", "requireCompanyEmail must be true or false", 400);
   if (requireCompanyEmail && !domain) throw new StaffLevelError("STAFF_EMAIL_POLICY_INVALID", "Set a company domain before requiring it.", 400);
   return saveStaffConfig((doc) => { doc.companyEmailDomain = domain; doc.requireCompanyEmail = requireCompanyEmail; }, actorId);

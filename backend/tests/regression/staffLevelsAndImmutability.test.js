@@ -68,7 +68,7 @@ beforeEach(() => {
   users[CALLERS.hr] = mk(CALLERS.hr, "hr", "hr@example.test");
   users[TARGET] = mk(TARGET, "marketing", "target@example.test");
   users[ID(11)] = mk(ID(11), "superadmin", "other-sa@example.test");
-  updates.length = 0; levels.__setStaffLevelsForTests({ companyEmailDomain: 'kayad.space', requireCompanyEmail: false, levels: [], assignments: {} }); saves.mockClear(); userCreate.mockClear(); softDelete.mockClear(); authCreate.mockClear(); auditCreate.mockClear();
+  updates.length = 0; levels.__setStaffLevelsForTests({ companyEmailDomain: 'kayard.co.ke', requireCompanyEmail: false, levels: [], assignments: {} }); saves.mockClear(); userCreate.mockClear(); softDelete.mockClear(); authCreate.mockClear(); auditCreate.mockClear();
 });
 
 let server; let base;
@@ -148,8 +148,8 @@ describe("employment levels", () => {
     expect(list.body.levels[0]).toMatchObject({ key: "sales", members: 0 });
     const created = await call("POST", "/api/admin/staff", { as: "owner", body: { name: "Sam Sales", emailLocalPart: "sam", password: PW, level: "sales" } });
     expect(created.status).toBe(200);
-    expect(created.body.user).toMatchObject({ email: "sam@kayad.space", role: "marketing", level: "sales" });
-    expect(userCreate.mock.calls[0][0]).toMatchObject({ email: "sam@kayad.space", role: "marketing" });
+    expect(created.body.user).toMatchObject({ email: "sam@kayard.co.ke", role: "marketing", level: "sales" });
+    expect(userCreate.mock.calls[0][0]).toMatchObject({ email: "sam@kayard.co.ke", role: "marketing" });
     expect(updates.find(([, p]) => p.grantedPermissions)[1]).toEqual(levels.permissionDeltaFor(SALES));
     expect((await call("DELETE", "/api/admin/staff/levels/sales", { as: "owner" })).status).toBe(409);
     const edit = await call("PUT", "/api/admin/staff/levels/sales", { as: "owner", body: { ...SALES, permissions: ["manage_cars"] } });
@@ -164,14 +164,14 @@ describe("employment levels", () => {
     expect((await call("GET", "/api/admin/staff/levels", { as: "owner" })).body.levels).toEqual([]);
   });
   test("unknown level is refused and nothing is created", async () => {
-    const r = await call("POST", "/api/admin/staff", { as: "owner", body: { name: "X Y", email: "x@kayad.space", password: PW, level: "ghost" } });
+    const r = await call("POST", "/api/admin/staff", { as: "owner", body: { name: "X Y", email: "x@kayard.co.ke", password: PW, level: "ghost" } });
     expect(r.status).toBe(400); noMutation();
   });
   test("moving a member to a built-in role drops the level and its custom grants", async () => {
     await call("POST", "/api/admin/staff/levels", { as: "owner", body: SALES });
     await call("POST", "/api/admin/staff", { as: "owner", body: { name: "Sam Sales", emailLocalPart: "sam", password: PW, level: "sales" } });
     const cfg = await levels.getStaffConfig(); const uid = Object.keys(cfg.assignments)[0] || ID(99);
-    users[uid] = mk(uid, "marketing", "sam@kayad.space");
+    users[uid] = mk(uid, "marketing", "sam@kayard.co.ke");
     const r = await call("PUT", `/api/admin/staff/${uid}`, { as: "owner", body: { role: "hr" } });
     expect(r.status).toBe(200);
     expect(saves.mock.calls.at(-1)[1]).toMatchObject({ role: "hr", grantedPermissions: [], revokedPermissions: [] });
@@ -181,23 +181,23 @@ describe("employment levels", () => {
 
 describe("company e-mail policy", () => {
   test("pure resolver builds name@domain and enforces the domain only when required", () => {
-    const on = { companyEmailDomain: "kayad.space", requireCompanyEmail: true };
-    expect(levels.resolveStaffEmail({ emailLocalPart: "Jane.Doe" }, on)).toEqual({ ok: true, email: "jane.doe@kayad.space" });
+    const on = { companyEmailDomain: "kayard.co.ke", requireCompanyEmail: true };
+    expect(levels.resolveStaffEmail({ emailLocalPart: "Jane.Doe" }, on)).toEqual({ ok: true, email: "jane.doe@kayard.co.ke" });
     expect(levels.resolveStaffEmail({ email: "jane@gmail.com" }, on).ok).toBe(false);
     expect(levels.resolveStaffEmail({ email: "jane@gmail.com" }, { ...on, requireCompanyEmail: false }).ok).toBe(true);
     expect(levels.resolveStaffEmail({ emailLocalPart: "a b" }, on).ok).toBe(false);
     expect(levels.resolveStaffEmail({ emailLocalPart: "x" }, { companyEmailDomain: "", requireCompanyEmail: false }).ok).toBe(false);
   });
   test("owner turns enforcement on; an outside address is then refused", async () => {
-    expect((await call("PUT", "/api/admin/staff/email-policy", { as: "owner", body: { companyEmailDomain: "@Kayad.space", requireCompanyEmail: true } })).body).toMatchObject({ companyEmailDomain: "kayad.space", requireCompanyEmail: true });
+    expect((await call("PUT", "/api/admin/staff/email-policy", { as: "owner", body: { companyEmailDomain: "@kayard.co.ke", requireCompanyEmail: true } })).body).toMatchObject({ companyEmailDomain: "kayard.co.ke", requireCompanyEmail: true });
     const bad = await call("POST", "/api/admin/staff", { as: "owner", body: { name: "Out Side", email: "out@gmail.com", password: PW, role: "hr" } });
     expect(bad.status).toBe(400); noMutation();
     const ok = await call("POST", "/api/admin/staff", { as: "owner", body: { name: "In Side", emailLocalPart: "inside", password: PW, role: "hr" } });
-    expect(ok.status).toBe(200); expect(ok.body.user.email).toBe("inside@kayad.space");
+    expect(ok.status).toBe(200); expect(ok.body.user.email).toBe("inside@kayard.co.ke");
   });
   test("policy validation: bad domain, requiring without a domain, non-owner", async () => {
     expect((await call("PUT", "/api/admin/staff/email-policy", { as: "owner", body: { companyEmailDomain: "not a domain", requireCompanyEmail: false } })).status).toBe(400);
     expect((await call("PUT", "/api/admin/staff/email-policy", { as: "owner", body: { companyEmailDomain: "", requireCompanyEmail: true } })).status).toBe(400);
-    expect([401, 403]).toContain((await call("PUT", "/api/admin/staff/email-policy", { as: "admin", body: { companyEmailDomain: "kayad.space", requireCompanyEmail: false } })).status);
+    expect([401, 403]).toContain((await call("PUT", "/api/admin/staff/email-policy", { as: "admin", body: { companyEmailDomain: "kayard.co.ke", requireCompanyEmail: false } })).status);
   });
 });

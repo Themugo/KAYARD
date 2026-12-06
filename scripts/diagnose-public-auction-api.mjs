@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 /**
  * Read-only KAYAD public auction endpoint diagnostic.
- * Usage: KAYAD_API_ORIGIN=https://api.kayad.space node scripts/diagnose-public-auction-api.mjs
+ * Usage: KAYAD_API_ORIGIN=https://api.kayard.co.ke node scripts/diagnose-public-auction-api.mjs
  * Emits only response metadata and safe envelope summaries, never raw payloads or credentials.
  */
-const origin = (process.env.KAYAD_API_ORIGIN || 'https://api.kayad.space').replace(/\/+$/, '');
+const origin = (process.env.KAYAD_API_ORIGIN || 'https://api.kayard.co.ke').replace(/\/+$/, '');
 const requests = [
   { name: 'health', path: '/health' },
   { name: 'live', path: '/api/auctions?page=1&limit=1&status=live' },

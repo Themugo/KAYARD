@@ -21,7 +21,7 @@ services:
       - key: SESSION_SECRET
         sync: false
       - key: CUSTOM_DOMAIN
-        value: staging.kayad.space
+        value: staging.kayard.co.ke
       - key: SUPABASE_URL
         sync: false
       - key: SUPABASE_SERVICE_ROLE_KEY
@@ -80,7 +80,7 @@ services:
       - key: BREVO_API_KEY
         sync: false
       - key: BREVO_FROM_EMAIL
-        value: staging@kayad.space
+        value: staging@kayard.co.ke
       - key: BREVO_FROM_NAME
         value: KAYAD Staging
       - key: BREVO_WEBHOOK_TOKEN
@@ -96,7 +96,7 @@ services:
       - key: ESCROW_BANK_NAME
         value: Equity Bank Kenya
       - key: ADMIN_EMAIL
-        value: admin-staging@kayad.space
+        value: admin-staging@kayard.co.ke
       - key: ADMIN_PHONE
         sync: false
       - key: SENTRY_DSN

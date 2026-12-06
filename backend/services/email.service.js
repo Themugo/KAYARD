@@ -153,7 +153,7 @@ export const sendDealerApprovedEmail = (user) =>
         • Direct buyer messaging<br/>
         • M-Pesa escrow payouts<br/>
         • Analytics dashboard`)}
-      ${para("Questions? Contact us at <a href='mailto:dealers@kayad.space' style='color:#176B87;'>dealers@kayad.space</a>")}
+      ${para("Questions? Contact us at <a href='mailto:dealers@kayard.co.ke' style='color:#176B87;'>dealers@kayard.co.ke</a>")}
     `,
       "Dealer Approved",
     ),
@@ -337,7 +337,7 @@ export const sendVerificationEmail = (email, name, token) => {
 // Dealership team invitation. The bearer link goes ONLY to the invitee (`to`). There is no cc/bcc and the dealership, not KAYARD KE, owns the
 // relationship: the dealer is told about delivery and acceptance separately (buildTeamAcceptedEmail) and never receives the invitee's link.
 // "Report an unexpected invitation" points at the platform support mailbox for ABUSE reports only; no token is ever put in that address.
-const SUPPORT_EMAIL = process.env.SUPPORT_EMAIL || "support@kayad.space";
+const SUPPORT_EMAIL = process.env.SUPPORT_EMAIL || "support@kayard.co.ke";
 const roleText = (role) => String(role || "team member").replace(/_/g, " ");
 export const buildTeamInviteEmail = ({ dealerName, role, token, invitedBy }) => {
   const link = `${APP_URL}/dealer/setup?invite=${encodeURIComponent(token)}`;

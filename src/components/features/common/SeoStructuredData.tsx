@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 
-const BASE = import.meta.env.VITE_PUBLIC_URL || 'https://www.kayad.space';
+const BASE = import.meta.env.VITE_PUBLIC_URL || 'https://kayard.co.ke';
 
 function inject(json: any): () => void {
   const el = document.createElement('script');

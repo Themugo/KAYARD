@@ -1,4 +1,4 @@
-Contact: mailto:security@kayad.space
+Contact: mailto:security@kayard.co.ke
 Expires: 2027-09-12T00:00:00Z
 Preferred-Languages: en
-Canonical: https://www.kayad.space/.well-known/security.txt
+Canonical: https://kayard.co.ke/.well-known/security.txt

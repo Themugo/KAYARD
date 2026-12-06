@@ -1425,12 +1425,12 @@ router.put(
     await user.save();
 
     await auditAfterCommit({
-      action: `Subdomain ${subdomain}.kayad.space assigned to ${user.email}`,
+      action: `Subdomain ${subdomain}.kayard.co.ke assigned to ${user.email}`,
       admin: req.user.name || req.user.email,
       adminId: req.user.id,
     });
 
-    res.json({ success: true, message: `Subdomain ${subdomain}.kayad.space is now live!` });
+    res.json({ success: true, message: `Subdomain ${subdomain}.kayard.co.ke is now live!` });
   }),
 );
 
@@ -2104,37 +2104,37 @@ router.post(
     const departments = [
       {
         name: "Marketing",
-        email: "marketing@kayad.space",
+        email: "marketing@kayard.co.ke",
         password: await bcrypt.hash(process.env.SEED_MARKET_PW || devFallback("SEED_MARKET_PW"), 12),
         role: "marketing",
       },
       {
         name: "Tech Support",
-        email: "support@kayad.space",
+        email: "support@kayard.co.ke",
         password: await bcrypt.hash(process.env.SEED_SUPPORT_PW || devFallback("SEED_SUPPORT_PW"), 12),
         role: "technical_support",
       },
       {
         name: "HR",
-        email: "hr@kayad.space",
+        email: "hr@kayard.co.ke",
         password: await bcrypt.hash(process.env.SEED_HR_PW || devFallback("SEED_HR_PW"), 12),
         role: "hr",
       },
       {
         name: "Accounts",
-        email: "accounts@kayad.space",
+        email: "accounts@kayard.co.ke",
         password: await bcrypt.hash(process.env.SEED_ACCOUNTS_PW || devFallback("SEED_ACCOUNTS_PW"), 12),
         role: "accounts",
       },
       {
         name: "Escrow",
-        email: "escrow@kayad.space",
+        email: "escrow@kayard.co.ke",
         password: await bcrypt.hash(process.env.SEED_ESCROW_PW || devFallback("SEED_ESCROW_PW"), 12),
         role: "escrow_officer",
       },
       {
         name: "Ad Manager",
-        email: "ads@kayad.space",
+        email: "ads@kayard.co.ke",
         password: await bcrypt.hash(process.env.SEED_ADS_PW || devFallback("SEED_ADS_PW"), 12),
         role: "ad_manager",
       },

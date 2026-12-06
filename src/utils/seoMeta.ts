@@ -3,7 +3,7 @@
  * Public discovery screens get a keyword-relevant description and a canonical URL; private/account screens are `noindex`.
  * The server still decides who may see anything: this only tells search engines what to index.
  */
-export const SITE_ORIGIN = 'https://www.kayad.space';
+export const SITE_ORIGIN = 'https://kayard.co.ke';
 export const DEFAULT_DESCRIPTION = "Find cars for sale in Kenya from trusted, verified car dealers and private sellers, join live auction cars, and book independent vehicle inspections. KAYARD KE is Kenya's auto hub for buying and selling motors.";
 
 export interface SeoState { description: string; canonical: string; noindex: boolean }

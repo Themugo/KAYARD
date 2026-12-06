@@ -58,7 +58,7 @@ export default function AdminStaffLevels({ data, onChanged }) {
         <h3 style={{ margin: '0 0 6px', fontSize: 16 }}>Company e-mail</h3>
         <p style={{ margin: '0 0 12px', fontSize: 13, color: '#64748b' }}>New staff get a login address on your company domain. This sets the login e-mail only: it does not create a mailbox at your mail provider.</p>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 12, alignItems: 'end' }}>
-          <label style={label}>Company domain<input style={input} value={domain} onChange={(e) => setDomain(e.target.value)} placeholder="kayad.space" /></label>
+          <label style={label}>Company domain<input style={input} value={domain} onChange={(e) => setDomain(e.target.value)} placeholder="kayard.co.ke" /></label>
           <label style={{ ...label, display: 'flex', alignItems: 'center', gap: 8 }}><input type="checkbox" checked={require} onChange={(e) => setRequire(e.target.checked)} />Require a company address for all new staff</label>
           <div><button type="button" style={btn(true)} disabled={busy} onClick={savePolicy}>Save e-mail policy</button></div>
         </div>

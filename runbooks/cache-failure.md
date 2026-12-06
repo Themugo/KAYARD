@@ -204,7 +204,7 @@ redis-cli ping
 redis-cli info
 
 # Test application cache
-curl ${BACKEND_URL:-https://api.kayad.space}/api/v1/cars
+curl ${BACKEND_URL:-https://api.kayard.co.ke}/api/v1/cars
 # Check response time
 ```
 

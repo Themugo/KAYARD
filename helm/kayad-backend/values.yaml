@@ -38,7 +38,7 @@ ingress:
   className: "nginx"
   annotations: {}
   hosts:
-    - host: api.kayad.space
+    - host: api.kayard.co.ke
       paths:
         - path: /
           pathType: Prefix

@@ -37,8 +37,8 @@ If applicable, add screenshots to help explain your problem.
 
 ## Environment
 
-- **Frontend URL:** www.kayad.space
-- **Backend API:** api.kayad.space
+- **Frontend URL:** kayard.co.ke
+- **Backend API:** api.kayard.co.ke
 - **Browser:** [e.g., Chrome, Firefox, Safari]
 - **Device:** [e.g., Desktop, Mobile, Tablet]
 - **User Role:** [e.g., Buyer, Dealer, Admin]

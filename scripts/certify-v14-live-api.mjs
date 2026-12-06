@@ -14,10 +14,10 @@
  *   KAYAD_CERT_DEALER_EMAIL / KAYAD_CERT_DEALER_PASSWORD
  *   KAYAD_CERT_ADMIN_EMAIL / KAYAD_CERT_ADMIN_PASSWORD
  *
- * API defaults to https://api.kayad.space. Override with KAYAD_API_URL.
+ * API defaults to https://api.kayard.co.ke. Override with KAYAD_API_URL.
  */
 
-const baseUrl = String(process.env.KAYAD_API_URL || "https://api.kayad.space").replace(/\/$/, "");
+const baseUrl = String(process.env.KAYAD_API_URL || "https://api.kayard.co.ke").replace(/\/$/, "");
 const timeoutMs = Number(process.env.KAYAD_CERT_TIMEOUT_MS || 30000);
 const requiredEmail = process.env.KAYAD_CERT_EMAIL;
 const requiredPassword = process.env.KAYAD_CERT_PASSWORD;

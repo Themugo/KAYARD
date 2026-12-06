@@ -8,7 +8,7 @@ interface SocketChannel { socket:SocketClient; room:string; events:Array<[string
 interface SocketContextValue { connected:boolean; socket: SocketClient | null; on:(event:string,handler:SocketHandler)=>()=>void; off:(event:string,handler:SocketHandler)=>void; emit:(event:string,...args:any[])=>SocketClient|undefined; disconnect:()=>SocketClient|undefined; connect:()=>SocketClient|undefined; joinAuction:(carId:string,handlers?:{onBid?:SocketHandler;onCarUpdate?:SocketHandler})=>SocketChannel|undefined; joinNotifications:(handlers?:{onNotification?:SocketHandler})=>SocketChannel|null; joinMessages:(conversationId:string,handlers?:{onMessage?:SocketHandler})=>SocketChannel|undefined; joinInspection:(inspectionId:string,handlers?:{onUpdate?:SocketHandler})=>SocketChannel|undefined; joinControlPlane:(handlers?:{onUpdate?:SocketHandler})=>SocketChannel|undefined; leaveChannel:(channel:SocketChannel)=>void; }
 declare global { interface Window { io?: (url:string,options?:Record<string,any>)=>SocketClient; } }
 const SocketCtx=createContext<SocketContextValue|null>(null);
-const socketUrl=()=>import.meta.env.VITE_SOCKET_URL || (import.meta.env.PROD?'https://api.kayad.space':'http://localhost:5000');
+const socketUrl=()=>import.meta.env.VITE_SOCKET_URL || (import.meta.env.PROD?'https://api.kayard.co.ke':'http://localhost:5000');
 let loaderPromise:Promise<void>|null=null;
 function loadSocketIoClient(){
  if(window.io)return Promise.resolve(); if(loaderPromise)return loaderPromise;

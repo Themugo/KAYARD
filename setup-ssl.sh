@@ -52,7 +52,7 @@ create_ssl_directory() {
 generate_self_signed_cert() {
     log_step "Generating self-signed SSL certificate for development..."
 
-    DOMAIN=${1:-api.kayad.space}
+    DOMAIN=${1:-api.kayard.co.ke}
 
     if [ -f "nginx/ssl/cert.pem" ] && [ -f "nginx/ssl/key.pem" ]; then
         log_warn "SSL certificates already exist. Skipping generation."
@@ -79,7 +79,7 @@ generate_self_signed_cert() {
 generate_csr() {
     log_step "Generating Certificate Signing Request (CSR) for production..."
 
-    DOMAIN=${1:-api.kayad.space}
+    DOMAIN=${1:-api.kayard.co.ke}
     COUNTRY=${2:-KE}
     STATE=${3:-Nairobi}
     CITY=${4:-Nairobi}
@@ -106,8 +106,8 @@ generate_csr() {
 setup_letsencrypt() {
     log_step "Setting up Let's Encrypt SSL certificates..."
 
-    DOMAIN=${1:-api.kayad.space}
-    EMAIL=${2:-admin@kayad.space}
+    DOMAIN=${1:-api.kayard.co.ke}
+    EMAIL=${2:-admin@kayard.co.ke}
 
     log_info "Prerequisites for Let's Encrypt:"
     log_info "1. Domain must be pointing to your server"
@@ -173,7 +173,7 @@ display_certificate_info() {
 update_nginx_config() {
     log_step "Updating NGINX configuration..."
 
-    DOMAIN=${1:-api.kayad.space}
+    DOMAIN=${1:-api.kayard.co.ke}
 
     log_info "Make sure nginx/nginx.conf has the correct domain: ${DOMAIN}"
     log_info "Update server_name directive in nginx/nginx.conf"
@@ -187,7 +187,7 @@ main() {
             log_info "Setting up SSL for development..."
             check_openssl
             create_ssl_directory
-            generate_self_signed_cert ${2:-api.kayad.space}
+            generate_self_signed_cert ${2:-api.kayard.co.ke}
             verify_certificate
             log_info "Development SSL setup completed"
             ;;
@@ -230,9 +230,9 @@ main() {
             echo "  update-nginx [domain]     Display NGINX configuration update instructions"
             echo ""
             echo "Examples:"
-            echo "  $0 dev api.kayad.space"
-            echo "  $0 csr api.kayad.space KE Nairobi Nairobi KAYAD IT"
-            echo "  $0 letsencrypt api.kayad.space admin@kayad.space"
+            echo "  $0 dev api.kayard.co.ke"
+            echo "  $0 csr api.kayard.co.ke KE Nairobi Nairobi KAYAD IT"
+            echo "  $0 letsencrypt api.kayard.co.ke admin@kayard.co.ke"
             echo "  $0 verify"
             echo "  $0 info"
             ;;

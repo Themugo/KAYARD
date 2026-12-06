@@ -11,7 +11,7 @@ const data = {
   levels: [{ key: 'sales', label: 'Sales', description: 'Sales team', baseRole: 'marketing', permissions: ['manage_cars'], members: 2 }],
   baseRoles: ['marketing', 'hr'],
   permissions: [{ key: 'manage_cars', label: 'Manage Listings', desc: '', group: 'Marketplace' }, { key: 'view_analytics', label: 'View Analytics', desc: '', group: 'Insight' }],
-  companyEmailDomain: 'kayad.space', requireCompanyEmail: false,
+  companyEmailDomain: 'kayard.co.ke', requireCompanyEmail: false,
 };
 beforeEach(() => { vi.clearAllMocks(); });
 
@@ -46,7 +46,7 @@ describe('Admin staff > Employment levels', () => {
     render(<AdminStaffLevels data={data} onChanged={vi.fn().mockResolvedValue()} />);
     await userEvent.click(screen.getByLabelText(/Require a company address/));
     await userEvent.click(screen.getByRole('button', { name: 'Save e-mail policy' }));
-    expect(m.policy).toHaveBeenCalledWith({ companyEmailDomain: 'kayad.space', requireCompanyEmail: true });
+    expect(m.policy).toHaveBeenCalledWith({ companyEmailDomain: 'kayard.co.ke', requireCompanyEmail: true });
   });
   it('reports a delete refusal from the server', async () => {
     vi.spyOn(window, 'confirm').mockReturnValue(true);

@@ -24,7 +24,7 @@ const liveHarness = fs.readFileSync(path.join(root, "scripts/certify-v14-live-ap
 check("live API harness is read-only after authentication", !liveHarness.includes('method: "PUT"') && !liveHarness.includes('method: "PATCH"') && !liveHarness.includes('method: "DELETE"') && (liveHarness.match(/method: "POST"/g) || []).length === 1 && liveHarness.includes("/api/v1/auth/login"));
 check("live API harness uses canonical profile endpoint", fs.readFileSync(path.join(root, "scripts/certify-v14-live-api.mjs"), "utf8").includes("/api/v1/auth/profile"));
 check("live API harness has no duplicate profile check", (fs.readFileSync(path.join(root, "scripts/certify-v14-live-api.mjs"), "utf8").match(/\/api\/v1\/auth\/profile/g) || []).length === 1);
-check("production API default is canonical", fs.readFileSync(path.join(root, "scripts/certify-v14-live-api.mjs"), "utf8").includes("https://api.kayad.space"));
+check("production API default is canonical", fs.readFileSync(path.join(root, "scripts/certify-v14-live-api.mjs"), "utf8").includes("https://api.kayard.co.ke"));
 check("production backend has no HTTP 501 placeholders", (() => {
   const dir = path.join(root, "backend");
   const files = [];

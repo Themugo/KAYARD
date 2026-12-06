@@ -17,7 +17,7 @@ check('homepage has real live market signals', home.includes('homepageLiveAuctio
 check('hero secondary action routes into the real seller flow (dashboard:create-listing)', home.includes("'dashboard:create-listing'"));
 check('featured picks use current server result source', home.includes('const biggestSaving = [...serverVehicles]') && home.includes('const mostViewed = [...serverVehicles]'));
 check('no known demo identities in active homepage source', !/Alex Mercer|Vanguard Euro Performance/i.test(home));
-check('production env contract exists', env.includes('VITE_API_URL=/api') && env.includes('VITE_SOCKET_URL=https://api.kayad.space'));
+check('production env contract exists', env.includes('VITE_API_URL=/api') && env.includes('VITE_SOCKET_URL=https://api.kayard.co.ke'));
 
 const failed = results.filter((r) => !r.ok);
 console.log(`\nHomepage convergence validation: ${failed.length ? `FAIL (${failed.length})` : 'PASS'}`);
