@@ -77,3 +77,28 @@ Backend tests were not re-run (no backend change). The CI `validate` chain was n
 
 ## 11. Git status and release position
 Nothing was staged, committed, pushed or deployed. Changed paths are listed in `CHANGED-FILES-HERO-20261207.txt`. This change does not alter the launch verdict (`docs/launch/LAUNCH-VERDICT-20261207.md`): pushing to `main` deploys to production once the Vercel secrets exist. Recommendation: **READY FOR FURTHER VALIDATION** — review on real devices and real listing photos, then controlled release review.
+
+## 12. Round 2 — final photography and visual refinement (2026-12-07)
+
+**Image-source inspection (not assumed).** `public/hero/kayad-mercedes-gle-cutout.png` (27% transparent), `-gle.png` (63%), `-gle-clean.png` (30%), `-gle-mobile.webp` (27%) and `kayad-land-cruiser-*` (23–54%) are **transparent cutouts / generated showroom artwork**. `kayad-prado.png` is opaque artwork 380x185; `kayad-nairobi-kicc.jpg` is a photo with no vehicle. They were only reachable through the admin "showcase fallback" and are never used for real listings.
+
+**Changes.**
+- Each featured vehicle shows its **own complete photograph** (`object-fit: contain`, no crop, no mask/filter/transform on the `<img>`), with its real background. The blurred copy of the same photo (opacity .55) only fills unused side areas; it is never the primary view.
+- Displayed scale reduced via sizing (`--kk-photo-scale` .9 desktop, .94 phone), not transforms. Desktop photo is right-aligned; details sit directly over the photo with a bottom navy/teal scrim only; no card, border or shadow.
+- Phone frame height adapts to the measured photo ratio (232–340px) so wide photos get no dark bars.
+- `showcaseFallbackEnabled` now defaults to **false** (VehicleMarketplace and HomePageAdminPanel). With no featured vehicle the promotional fallback shows ("Find your next vehicle on KAYARD"), same frame dimensions, no gap. **If the hosted homepage config explicitly has it ON, an admin must switch it off.** Admin toggle remains.
+- Not touched: backend, database, auth, permissions, marketplace logic.
+
+**Evidence tiers.**
+- UNIT: tsc clean; full vitest 2236 pass (2234 + 2 updated + new default-OFF tests); both hero validators pass (10/10, 13/13).
+- LOCAL-LIVE: `heroTwoSegment.e2e.cjs` 138/138 (13 widths); production `npm run build` OK; contrast measured 8.6–17.1 at 1440 (eyebrow lowest, 8.6).
+- FIXTURE: promo fallback measured via harness (frame 390x340, 820x312, 1440x446, same as vehicle state).
+- **NOT TESTED: genuine uploaded listing photographs.** None were available (project holds none; network download blocked). Used crops of the approved concept imagery (incl. a mirrored copy for the opposite facing) plus 6 synthetic fixtures. **Final visual approval requires real uploaded photos.**
+
+**Remaining limitations.**
+1. Phone hero height varies with photo ratio (clamped, 0.25s transition) — minor CLS risk until the image loads.
+2. 600–1023px uses a fixed frame; non-matching ratios show side areas filled by the blurred same photo.
+3. Harness empty state still shows carousel arrows; the real app hides them with no vehicles (unverified live).
+4. Local campaign cars use test photos; hosted data untouched.
+
+Screenshots: `docs/handover/hero-evidence/r2-*.jpg`.

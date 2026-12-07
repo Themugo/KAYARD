@@ -186,7 +186,7 @@ export default function PremiumHero(p: PremiumHeroProps) {
         {/* In the marketplace composition the stage is layout-transparent (display: contents) so the photo frame, the information panel
             and the controls each take their own grid area while still sharing one hover/focus region for pause-on-interaction. */}
         <div className="kk-hero__stage" data-testid="hero-stage" {...p.stageHandlers}>
-          <div className="kk-hero__frame">
+          <div className="kk-hero__frame" style={photoRatio ? ({ ['--kk-ratio' as string]: String(photoRatio) } as React.CSSProperties) : undefined}>
             {/* The vehicle's OWN photograph also fills the layer behind the contained image (blurred), so every vehicle keeps its own
                 environment and the full-bleed layer never shows empty bars. Decorative only. */}
             {showcase && v && !v.broken && v.isPhoto && <div className="kk-hero__env" style={{ backgroundImage: cssUrl(v.imageSrc) }} aria-hidden="true" data-testid="hero-env" />}
@@ -195,7 +195,7 @@ export default function PremiumHero(p: PremiumHeroProps) {
                 {v.broken ? (
                   <span className="kk-hero__broken" role="img" aria-label={`Photo of ${v.title} is unavailable`} data-testid="hero-desktop-image-fallback"><FallbackVisual /></span>
                 ) : (
-                  <picture style={photoRatio ? ({ ['--kk-ratio' as string]: String(photoRatio) } as React.CSSProperties) : undefined}>
+                  <picture>
                     {v.mobileSrc && v.mobileSrc !== v.imageSrc && <source media="(max-width: 1023.98px)" srcSet={v.mobileSrc} type={v.mobileSrc.toLowerCase().endsWith('.webp') ? 'image/webp' : undefined} />}
                     <img
                       src={v.imageSrc}
