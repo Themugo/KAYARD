@@ -1030,3 +1030,6 @@ Extended the existing Slate Teal palette through marketplace, auction, escrow, s
 ## 2026-12-07 — Homepage hero: two-segment curved composition
 - `PremiumHero` + `premium-hero-showcase.css` rebuilt: SVG-curved left identity segment in front of a full-bleed photographic layer; vehicle photo `object-fit: contain` over its own blurred environment; details directly on the photograph (no card/border/box) with a gradient scrim; branded promotional fallback; no backend/API change.
 - Headline accent on "Dream"; `fetchPriority` console error fixed; validators/tests updated; new `heroTwoSegment.e2e.cjs` (138 checks). See `docs/handover/HOMEPAGE-HERO-REDESIGN-CERTIFICATION.md`.
+
+## 2026-12-07 — Hero photography refinement (R2)
+Direct complete-photo display, reduced scale, no card on details, showcase cutout fallback default OFF, promo fallback. Files in CHANGED-FILES-HERO-R2-20261207.txt. Not committed or deployed.

@@ -154,7 +154,7 @@ export const VehicleMarketplace: React.FC<VehicleMarketplaceProps> = ({
     // Real promoted/featured inventory is the canonical public hero source.
     // Legacy 'showcase' configs are normalized to this source below.
     vehicleSource: 'featured',
-    showcaseFallbackEnabled: true,
+    showcaseFallbackEnabled: false,
     showcaseVehicles: [
       { id: 'showcase-land-cruiser', make: 'Toyota', model: 'Land Cruiser 300', year: 2026, image: '/hero/kayad-land-cruiser-cutout.png', mobileImage: '/hero/kayad-land-cruiser-mobile.webp', eyebrow: 'KAYARD KE SELECT', tagline: 'Premium SUV · 4WD · Automatic', enabled: true },
       { id: 'showcase-mercedes-gle', make: 'Mercedes-Benz', model: 'GLE', year: 2026, image: '/hero/kayad-mercedes-gle-cutout.png', mobileImage: '/hero/kayad-mercedes-gle-mobile.webp', eyebrow: 'KAYARD KE SELECT', tagline: 'Luxury SUV · Automatic', enabled: true },
@@ -746,7 +746,7 @@ export const VehicleMarketplace: React.FC<VehicleMarketplaceProps> = ({
           tickerEnabled: presentation.tickerEnabled !== false,
           ...normalizeHeroExtras(presentation),
           vehicleSource: presentation.vehicleSource === 'showcase' ? 'showcase' : presentation.vehicleSource === 'selected' ? 'selected' : 'featured',
-          showcaseFallbackEnabled: presentation.showcaseFallbackEnabled !== false,
+          showcaseFallbackEnabled: presentation.showcaseFallbackEnabled === true,
         });
         setHeroCardContent(presentation && typeof cfg?.heroCardContent === 'object' && cfg.heroCardContent ? cfg.heroCardContent : {});
       })

@@ -20,7 +20,8 @@
   --kk-pad-b: 14px;
   --kk-pad-x: 18px;
   --kk-info-h: 104px;                      /* strip reserved under the photograph for the details    */
-  --kk-info-overlap: 28px;                 /* the contained photo may run this far under the gradient */
+  --kk-info-overlap: 40px;                 /* the details may overlap the photograph's foreground by this much */
+  --kk-photo-scale: .94;                   /* displayed scale of the whole photograph inside the layer (sizing, never a transform) */
 }
 .kk-hero.kk-hero--showcase { overflow: hidden; overflow: clip; }
 .kk-hero--showcase .kk-hero__arc, .kk-hero--showcase .kk-hero__fade { display: none; }
@@ -75,15 +76,24 @@
   position: relative; z-index: 1; display: block; width: calc(100% + 2 * var(--kk-pad-x)); margin: 0 calc(-1 * var(--kk-pad-x));
   height: clamp(250px, 76vw, 340px); min-width: 0; overflow: hidden; background: var(--kk-navy);
 }
+/* Phones: the layer takes the photograph's OWN proportion (measured on load; 3:2 assumed until then) so the original photograph is shown directly with its real
+   background edge to edge and nothing has to fill bars. Height changes ease in and are skipped for reduced motion. */
+@media (max-width: 599.98px) {
+  .kk-hero--showcase .kk-hero__frame {
+    --kk-reserve: calc(var(--kk-info-h) - var(--kk-info-overlap));
+    height: clamp(232px, calc(100vw / var(--kk-ratio, 1.5) / var(--kk-photo-scale) + var(--kk-reserve)), 340px); transition: height .25s ease;
+  }
+}
+@media (max-width: 599.98px) and (prefers-reduced-motion: reduce) { .kk-hero--showcase .kk-hero__frame { transition: none; } }
 .kk-hero--showcase .kk-hero__env {                      /* the vehicle's own environment, blurred: fills the layer so contain never leaves bars */
-  position: absolute; inset: -24px; background-size: cover; background-position: center; filter: blur(22px) saturate(1.08); transform: scale(1.06);
+  position: absolute; inset: -24px; background-size: cover; background-position: center; filter: blur(22px) saturate(1.08); transform: scale(1.06); opacity: .55;
 }
 .kk-hero--showcase .kk-hero__vehicle {
   position: absolute; z-index: 2; inset: 0 0 calc(var(--kk-info-h) - var(--kk-info-overlap)) 0; display: flex; justify-content: center; padding: 0; border: 0; background: none; cursor: pointer;
   animation: kk-showcase-fade .45s ease both;
 }
 .kk-hero--showcase .kk-hero__vehicle--empty { display: grid; place-items: center; cursor: default; inset: 0; }
-.kk-hero--showcase .kk-hero__vehicle picture { display: block; height: 100%; width: 100%; max-width: 100%; margin: 0 auto; }
+.kk-hero--showcase .kk-hero__vehicle picture { display: block; height: calc(100% * var(--kk-photo-scale)); width: 100%; max-width: 100%; margin: auto; }
 /* Wrapper = the photograph's own aspect ratio, so the contained image leaves no bars. Only the WRAPPER gets a short horizontal feather so the
    photograph dissolves into its own blurred environment instead of ending in a hard rectangle; the <img> is never filtered, scaled, transformed or cropped. */
 @media (min-width: 600px) { .kk-hero--showcase .kk-hero__vehicle picture { width: auto; aspect-ratio: var(--kk-ratio, 1.5); } }
@@ -189,7 +199,6 @@
 /* ───────── small phones ───────── */
 @media (max-width: 359.98px) {
   .kk-hero--showcase { --kk-tile-h: 80px; --kk-pad-x: 12px; --kk-info-h: 78px; }
-  .kk-hero--showcase .kk-hero__frame { height: clamp(232px, 78vw, 260px); }
   .kk-hero--showcase .kk-hero__eyebrow { font-size: 10px; letter-spacing: .06em; }
   .kk-hero--showcase .kk-hero__title { font-size: 1.8rem; }
   .kk-hero--showcase .kk-hero__lead { font-size: 13.5px; }
@@ -203,7 +212,6 @@
   .kk-hero--showcase .kk-hero__shortcut { font-size: 11px; }
   .kk-hero--showcase .kk-hero__shortcut-icon svg { width: 22px; height: 22px; }
 }
-@media (min-width: 430px) and (max-width: 599.98px) { .kk-hero--showcase .kk-hero__frame { height: clamp(300px, 66vw, 340px); } }
 @media (min-width: 600px) and (max-width: 1023.98px) {
   .kk-hero--showcase { --kk-pad-x: 28px; --kk-info-h: 96px; }
   .kk-hero--showcase .kk-hero__frame { height: clamp(260px, 38vw, 320px); }
@@ -215,7 +223,7 @@
 
 /* ───────── >= 1024px: the two-segment split. The photographic layer is full-bleed behind; the veil sits in front on the left ───────── */
 @media (min-width: 1024px) {
-  .kk-hero--showcase { --kk-media-h: clamp(400px, 31vw, 540px); --kk-tile-h: 88px; --kk-pad-x: 28px; --kk-info-h: calc(var(--kk-tile-h) / 2 + 84px); --kk-photo-left: 52%; }
+  .kk-hero--showcase { --kk-media-h: clamp(400px, 31vw, 540px); --kk-tile-h: 88px; --kk-pad-x: 28px; --kk-info-h: calc(var(--kk-tile-h) / 2 + 84px); --kk-info-overlap: 44px; --kk-photo-scale: .9; --kk-photo-left: 52%; }
   .kk-hero--showcase .kk-hero__inner {
     grid-template-columns: minmax(0, 43fr) minmax(0, 57fr);
     grid-template-areas: 'copy .' 'trust .' 'ctl .' 'actions actions';
@@ -235,7 +243,8 @@
     content: ''; position: absolute; z-index: 1; inset: 0; pointer-events: none;
     background: linear-gradient(90deg, rgba(3, 24, 33, .9) 0, rgba(10, 53, 69, .78) calc(var(--kk-photo-left) + 2%), rgba(10, 53, 69, 0) calc(var(--kk-photo-left) + 22%));
   }
-  .kk-hero--showcase .kk-hero__vehicle { left: var(--kk-photo-left); }
+  .kk-hero--showcase .kk-hero__vehicle { left: var(--kk-photo-left); justify-content: flex-end; align-items: center; }
+  .kk-hero--showcase .kk-hero__vehicle picture { margin: 0; }
   .kk-hero--showcase .kk-hero__vehicle--empty { left: 0; }
   .kk-hero--showcase .kk-hero__scrim { height: calc(var(--kk-info-h) + 96px); }
   .kk-hero--showcase .kk-hero__arrow { left: auto; }

@@ -34,8 +34,9 @@ describe('PremiumHero stacked (phone / tablet) layout', () => {
     expect(rule).toMatch(/grid-template-areas:\s*'copy'\s*'trust'\s*'frame'\s*'ctl'\s*'actions'/);
   });
   it('gives the photograph layer a controlled height on phones (smaller on 320px)', () => {
-    expect(rules('.kk-hero--showcase .kk-hero__frame')).toMatch(/height:\s*clamp\(250px, 76vw, 340px\)/);
-    expect(css).toMatch(/max-width: 359\.98px\) \{[\s\S]*clamp\(232px, 78vw, 260px\)/);
+    // phone frame height adapts to the measured photograph ratio (never crops), bounded 232-340px
+    expect(css).toMatch(/height:\s*clamp\(232px, calc\(100vw \/ var\(--kk-ratio, 1\.5\) \/ var\(--kk-photo-scale\) \+ var\(--kk-reserve\)\), 340px\)/);
+    expect(css).toMatch(/--kk-photo-scale:\s*\.94/);
   });
   it('draws the curve with a veil that sits in FRONT of the photograph layer', () => {
     const z = (sel: string) => Number(/z-index:\s*(\d+)/.exec(rules(sel))![1]);
@@ -96,7 +97,8 @@ describe('PremiumHero desktop two-segment split (>= 1024px)', () => {
   });
   it('places the contained photograph to the right of the veil and the details above the tile overlap', () => {
     expect(split).toMatch(/--kk-photo-left:\s*52%/);
-    expect(split).toMatch(/\.kk-hero--showcase \.kk-hero__vehicle \{ left: var\(--kk-photo-left\); \}/);
+    expect(split).toMatch(/\.kk-hero--showcase \.kk-hero__vehicle \{ left: var\(--kk-photo-left\); justify-content: flex-end; align-items: center; \}/);
+    expect(split).toMatch(/--kk-photo-scale:\s*\.9/);
     expect(split).toMatch(/bottom: calc\(var\(--kk-tile-h\) \/ 2 \+ 14px\)/);
   });
   it('keeps the left identity a little wider than the visible photograph (veil 52%, photo from 52%)', () => {
@@ -110,5 +112,18 @@ describe('PremiumHero promotional fallback', () => {
     expect(promo).toMatch(/position:\s*absolute/);
     expect(promo).toMatch(/var\(--kk-deep\)/);
     expect(promo).toMatch(/var\(--kk-navy\)/);
+  });
+});
+
+describe('Showcase artwork fallback is opt-in (no transparent cutouts by default)', () => {
+  const read = (p: string) => require('node:fs').readFileSync(require('node:path').join(process.cwd(), p), 'utf8') as string;
+  it('defaults showcaseFallbackEnabled to false and only enables it on an explicit true', () => {
+    const vm = read('src/features/VehicleMarketplace/components/VehicleMarketplace.tsx');
+    expect(vm).toMatch(/showcaseFallbackEnabled:\s*false/);
+    expect(vm).toMatch(/showcaseFallbackEnabled:\s*presentation\.showcaseFallbackEnabled === true/);
+  });
+  it('admin panel does not silently re-enable it on save', () => {
+    const ap = read('src/features/VehicleMarketplace/components/HomePageAdminPanel.tsx');
+    expect(ap).toMatch(/heroLayout\.showcaseFallbackEnabled === true/);
   });
 });
