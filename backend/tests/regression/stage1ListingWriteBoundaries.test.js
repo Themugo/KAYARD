@@ -72,13 +72,15 @@ const sb = {
   // Bulk status now runs through the atomic lifecycle function, one call per listing. This fake database enforces the same ownership
   // and moderation refusals the real function does.
   rpc: async (name, args) => {
+    // Slice 3: a DRAFT is published through gov_publish_listing (same ownership/sold/moderation refusals, same 'publish' transition).
+    if (name === "gov_publish_listing") args = { p_car_id: args.p_car, p_dealer_id: args.p_owner, p_action: "publish", __draftPublish: true };
     rpcCalls.push({ name, ...args });
     if (updateError) return { data: null, error: updateError };
     const car = dealerCars.find((c) => c.id === args.p_car_id && c.dealer === args.p_dealer_id);
     if (!car) return { data: null, error: { message: "LISTING_NOT_FOUND" } };
     if (car.status === "rejected") return { data: null, error: { message: "LISTING_STATE_LOCKED" } };
     lastUpdate = { action: args.p_action, ids: [...(lastUpdate?.ids || []), args.p_car_id] };
-    return { data: { id: car.id, action: args.p_action }, error: null };
+    return { data: { id: car.id, action: args.p_action, ...(args.__draftPublish ? { changed: true, status: "available" } : {}) }, error: null };
   },
   from: () => {
     const q = {

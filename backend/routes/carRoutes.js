@@ -273,6 +273,7 @@ router.post(
   optionalAuth,
   createLimiter,
   validateObjectId,
+  requirePublicListing, // Slice 3: counters never move (and existence is never confirmed) for a draft, hidden, pending or deleted listing
   asyncHandler(async (req, res) => {
     const car = await findById("cars", req.params.id, "clicks,deleted_at");
     // 14.8: counters never move for a missing or soft-deleted listing.
@@ -289,6 +290,7 @@ router.post(
   optionalAuth,
   createLimiter,
   validateObjectId,
+  requirePublicListing, // Slice 3: counters never move (and existence is never confirmed) for a draft, hidden, pending or deleted listing
   asyncHandler(async (req, res) => {
     const car = await findById("cars", req.params.id, "favoritesCount,deleted_at");
     if (!car || car.deletedAt || car.deleted_at) return res.status(404).json({ success: false, message: "Car not found" });

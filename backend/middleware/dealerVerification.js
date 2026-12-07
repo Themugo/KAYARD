@@ -39,6 +39,38 @@ export const isDealerSelfServiceRequest = (req) => {
   return patterns.some(([verb, pattern]) => method === verb && pattern.test(full));
 };
 
+// Governance Slice 3 — PRIVATE DRAFT INVENTORY. A dealer who is not (yet) approved may create, edit and delete PRIVATE drafts so the
+// catalogue is ready on the day of approval. Nothing here publishes: createCar forces status "draft" when `req.draftOnly` is set, the
+// database refuses any public status for an unapproved dealer, and a draft is published only by its owner (gov_publish_listing).
+// Restricted accounts (suspended/rejected verification, banned/deactivated user) get no draft access.
+export const isDealerDraftInventoryRequest = (req) => {
+  const method = String(req.method || "").toUpperCase();
+  const full = String(`${req.baseUrl || ""}${req.path || ""}` || req.originalUrl || "").split("?")[0].replace(/\/+$/, "") || "/";
+  if (method === "POST") return /^\/api(\/v\d+)?\/(cars|dealer-platform\/inventory)$/.test(full);
+  if (method === "PUT" || method === "DELETE") return /^\/api(\/v\d+)?\/dealer-platform\/inventory\/[^/]+$/.test(full);
+  return false;
+};
+// PUT/DELETE on one listing: allowed only while THAT listing is the dealer's own private draft (any other status stays refused until approval).
+export const draftTargetAllowed = async (req) => {
+  const method = String(req.method || "").toUpperCase();
+  if (method === "POST") return true;
+  const full = String(`${req.baseUrl || ""}${req.path || ""}` || req.originalUrl || "").split("?")[0].replace(/\/+$/, "");
+  const id = /\/inventory\/([^/]+)$/.exec(full)?.[1];
+  if (!id || !/^[0-9a-fA-F-]{36}$/.test(id)) return false;
+  const { getSupabase } = await import("../utils/supabase.js");
+  const { data } = await getSupabase().from("cars").select("id,status,dealer_id,deleted_at").eq("id", id).maybeSingle();
+  return Boolean(data && !data.deleted_at && data.status === "draft" && String(data.dealer_id) === String(req.user.id));
+};
+const DRAFT_BLOCKED_USER_STATUSES = new Set(["suspended", "rejected", "banned", "deactivated", "deleted"]);
+export const draftInventoryAllowed = (user, verification) => {
+  if (!user || user.role !== "dealer") return false;
+  if (user.isBanned === true || DRAFT_BLOCKED_USER_STATUSES.has(String(user.status || "").toLowerCase())) return false;
+  const accessState = String(user.accessState || user.access_state || "active").toLowerCase();
+  if (accessState !== "active") return false;
+  const vs = String(verification?.verificationStatus || "none").toLowerCase();
+  return ["none", "pending", "under_review"].includes(vs);
+};
+
 // =============================
 // 🔒 REQUIRE DEALER VERIFICATION
 // =============================
@@ -120,6 +152,10 @@ export const requireDealerVerification = async (req, res, next) => {
       return next();
     }
 
+    if (!verification && isDealerDraftInventoryRequest(req) && draftInventoryAllowed(req.user, null) && await draftTargetAllowed(req)) {
+      req.dealer = dealer; req.verification = null; req.draftOnly = true;
+      return next();
+    }
     if (!verification) {
       return res.status(403).json({
         success: false,
@@ -148,6 +184,13 @@ export const requireDealerVerification = async (req, res, next) => {
         req.dealer = dealer;
         req.verification = verification;
         req.progressiveAccess = true;
+        return next();
+      }
+      // Slice 3: private draft inventory for an unapproved (pending / under review) dealer. Draft-only; never publishes.
+      if (isDealerDraftInventoryRequest(req) && draftInventoryAllowed(req.user, verification) && await draftTargetAllowed(req)) {
+        req.dealer = dealer;
+        req.verification = verification;
+        req.draftOnly = true;
         return next();
       }
 

@@ -61,13 +61,15 @@ let rpcCalls = [];
 const NEXT = { publish: "available", hide: "hidden", mark_sold: "sold" };
 const sb = {
   rpc: async (name, a) => {
+    // Slice 3: a DRAFT is published through gov_publish_listing (same ownership/sold refusals, same 'publish' transition).
+    if (name === "gov_publish_listing") a = { p_car_id: a.p_car, p_dealer_id: a.p_owner, p_action: "publish", __draftPublish: true };
     rpcCalls.push({ name, ...a });
     const car = [...platformOwned, ...dealerCars].find((c) => (c.id === a.p_car_id) && (c.dealer === a.p_dealer_id));
     if (!car) return { data: null, error: { message: "LISTING_NOT_FOUND" } };
     if (car.status === "sold" || car.sold === true) return { data: null, error: { message: "ALREADY_SOLD" } };
     car.status = NEXT[a.p_action]; if (a.p_action === "mark_sold") car.sold = true;
     lastUpdate = { action: a.p_action, ids: [...(lastUpdate?.ids || []), car.id] };
-    return { data: { id: car.id, action: a.p_action }, error: null };
+    return { data: { id: car.id, action: a.p_action, ...(a.__draftPublish ? { changed: true, status: "available" } : {}) }, error: null };
   },
   from: () => {
     const q = {
@@ -118,6 +120,10 @@ jest.unstable_mockModule("../../services/auctionLifecycle.service.js", () => ({ 
 jest.unstable_mockModule("../../services/mpesaB2C.service.js", () => ({ disburseB2C: jest.fn() }));
 jest.unstable_mockModule("../../services/dealerVerificationService.js", () => ({ submitDealerVerification: jest.fn() }));
 
+
+jest.unstable_mockModule("../../services/dealerSubscription.service.js", () => ({
+  getDealerEntitlement: jest.fn(), assertDealerCanCreateListing: jest.fn(async () => ({ subscriptionRequired: true })), initiateDealerUpgrade: jest.fn(),
+}));
 
 const { bulkUpdateListings } = await import("../../controllers/dealerPlatformController.js");
 const dealerRoutes = (await import("../../routes/dealerRoutes.js")).default;

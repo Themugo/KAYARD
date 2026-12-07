@@ -1,0 +1,32 @@
+KAYARD KE - Governance Slice 3 (private draft inventory) - changed files, 2026-12-13
+NEW
+supabase/migrations/20261213100000_gov_slice3_private_draft_inventory.sql
+supabase/rollbacks/20261213100000_gov_slice3_private_draft_inventory.down.sql
+supabase/tests/gov_slice3_private_draft_inventory.test.sql
+backend/tests/journeys/dealerDraftInventorySlice3.live.mjs
+backend/tests/regression/privateDraftInventory.test.js
+src/__tests__/pages/dealer/DealerDraftInventory.test.tsx
+docs/governance/SLICE-3-REPORT.md
+docs/testing/evidence/SLICE3-sql-output.txt
+docs/testing/evidence/SLICE3-live-output.txt
+docs/testing/evidence/SLICE3-jest-regression-output.txt
+backend/tests/onboarding/onboardingFlow.test.js
+CHANGED-FILES-SLICE3-20261213.txt
+MODIFIED (product code)
+backend/middleware/dealerVerification.js
+backend/controllers/carController.js
+backend/validation/car.schema.js
+backend/services/dealerListingSale.service.js
+backend/routes/carRoutes.js
+backend/utils/carModerationGuard.js
+src/pages/dealer/dashboard/DealerDashboard.tsx
+src/pages/dealer/dashboard/DealerAccountStatus.tsx
+MODIFIED (tests updated for the intended behaviour change - see report section 6)
+backend/tests/admin/carModerationGuard.test.js
+backend/tests/regression/dealerAccessGate.test.js
+backend/tests/regression/stage1ListingWriteBoundaries.test.js
+backend/tests/regression/stage5aSellerSelfPublication.test.js
+backend/tests/journeys/coreOperations.live.mjs
+backend/tests/journeys/coreJourney.live.mjs
+src/__tests__/pages/dealer/DealerAccountStatus.test.tsx
+ALSO UNCOMMITTED FROM EARLIER (already on your disk): supabase/migrations/20261209095000_kayad_append_only_guard_prerequisite.sql, supabase/rollbacks/20261209095000_kayad_append_only_guard_prerequisite.down.sql, and the whole Slice 2 set (see CHANGED-FILES-SLICE2-20261212.txt).

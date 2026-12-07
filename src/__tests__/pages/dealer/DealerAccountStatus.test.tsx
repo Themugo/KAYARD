@@ -22,12 +22,13 @@ describe('Dealer Hub account status', () => {
     expect(await screen.findByText('Approved')).toBeInTheDocument();
     expect(screen.queryByText(/Pending KAYAD review/)).toBeNull();
   });
-  it('shows business verification as in review without implying listings are blocked', async () => {
+  it('shows business verification as in review: drafts allowed, publishing only after approval', async () => {
     m.getVerificationStatus.mockResolvedValue({ onboardingStage: 'pending_approval' });
     m.getSubscription.mockResolvedValue({ entitlement: { status: 'none', subscriptionRequired: false } });
     render(<DealerAccountStatus />);
     expect(await screen.findByText((_, el) => el?.tagName === 'P' && /Business verification:\s*In review/.test(el.textContent || ''))).toBeInTheDocument();
-    expect(screen.getByText(/You can publish and manage your own listings/)).toBeInTheDocument();
+    expect(screen.getByText(/prepare vehicles as private drafts/)).toBeInTheDocument();
+    expect(screen.queryByText(/You can publish and manage your own listings/)).toBeNull();
   });
   it('says listing is free when no plan is required', async () => {
     m.getSubscription.mockResolvedValue({ entitlement: { status: 'none', listingMax: 0, listingsUsed: 0, subscriptionRequired: false } });

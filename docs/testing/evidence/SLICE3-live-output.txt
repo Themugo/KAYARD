@@ -1,0 +1,44 @@
+PASS | S3L-00 | setup: control dealer A approved
+PASS | S3L-01 | setup: dealer U submitted and is pending review
+PASS | S3L-02 | unapproved dealer (submitted, pending) creates a PRIVATE draft: 201 and status draft
+PASS | S3L-03 | a dealer who never submitted verification also creates a draft (201, draft)
+PASS | S3L-04 | a draft consumes no listing count (listing_count unchanged = 0)
+PASS | S3L-05 | an APPROVED dealer can also save a draft on purpose (saveAsDraft): status draft, not public
+PASS | S3L-06 | control: an approved dealer's normal listing still publishes directly (available)
+PASS | S3L-07 | owner sees the draft in my-listings
+PASS | S3L-08 | owner sees the draft in the dealer workspace list
+PASS | S3L-09 | owner can open their own draft (200)
+PASS | S3L-10 | owner edits the draft through the dealer workspace (200) and it stays a draft
+PASS | S3L-11 | owner edits the draft through /api/cars/:id (200), still a draft
+PASS | S3L-12 | every publish route refuses the unapproved dealer (4xx) and the draft is unchanged
+ERROR:  GOV_DEALER_NOT_APPROVED_FOR_PUBLISHING: this dealership may keep private drafts but cannot publish listings
+CONTEXT:  PL/pgSQL function gov__cars_publish_guard() line 11 at RAISE
+PASS | S3L-13 | even a direct database write cannot publish it (GOV_DEALER_NOT_APPROVED_FOR_PUBLISHING)
+PASS | S3L-14 | an unapproved dealer still cannot edit or delete a NON-draft listing (403)
+PASS | S3L-15 | a dealer whose verification was REJECTED cannot create drafts (403)
+PASS | S3L-20 | the public inventory list never contains a draft (3 viewers x 13 query shapes incl. ?status=draft, ?status=all, ?vin=)
+PASS | S3L-21 | direct reads of a draft (detail, price-history, insights, valuation) are 404 for anonymous, a buyer and another dealer
+PASS | S3L-22 | click / favourite counters refuse a draft (404) and no counter moves (no existence oracle, no pollution)
+PASS | S3L-23 | a buyer cannot favourite, bid on or open a chat about a draft (no rows created)
+SWEEP total=1008 http200=125
+PASS | S3L-24 | no GET route (504 paths x anonymous and buyer, with search/dealer params) exposes a draft id, title token or VIN
+PASS | S3L-25 | (coverage note) the vehicle sitemap answered and does not list the draft
+PASS | S3L-26 | detector sanity (positive control): the same search DOES return the published control listing, so the leak scan can see listings
+PASS | S3L-30 | admin approves dealer U (200); the response reports 0 released listings
+PASS | S3L-31 | after approval the draft is STILL a draft
+PASS | S3L-32 | after approval the draft is still invisible on the public list and detail
+ERROR:  GOV_PUBLISH_REQUIRES_EXPLICIT_ACTION: a draft is published only by its owner through the publish action
+CONTEXT:  PL/pgSQL function gov__cars_publish_guard() line 14 at RAISE
+PASS | S3L-33 | after approval a direct status update of a draft is still refused (explicit publish required)
+PASS | S3L-34 | an admin moderation 'approve' cannot publish the owner's draft (409 LISTING_MODERATION_BLOCKED) and it stays a draft
+PASS | S3L-35 | an admin moderation 'hide' of a draft is refused too (the draft is not in the moderation queue)
+PASS | S3L-40 | another dealer cannot publish this owner's draft (404/403) - draft unchanged
+PASS | S3L-41 | the approved OWNER publishes the draft explicitly (200, Active)
+PASS | S3L-42 | publishing wrote an audit_logs row (listing_published) for the owner
+PASS | S3L-43 | publishing a free-plan draft counted it once (listing_count 1)
+PASS | S3L-44 | now the published listing IS public: anonymous detail 200 and found by search
+PASS | S3L-45 | a repeat publish is a clean 409 (already active), no second audit row
+PASS | S3L-46 | an incomplete draft (no photos) cannot be published (422 LISTING_INCOMPLETE) and stays private
+PASS | S3L-47 | the approved control dealer publishes their own saved draft (200) and it becomes public
+PASS | S3L-48 | bulk-status cannot publish another dealer's draft
+SUMMARY passed=38 failed=0

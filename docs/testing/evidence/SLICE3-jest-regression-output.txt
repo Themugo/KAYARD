@@ -1,0 +1,15 @@
+Chunked backend jest (live stack stopped), test tree /home/claude/repo/backend
+chunk 1 exit=1
+chunk 2 exit=1
+chunk 3 exit=1
+chunk 4 exit=1
+chunk 5 exit=1
+chunk 6 exit=1
+chunk 7 exit=1
+chunk 8 exit=0
+ALLDONE
+
+Aggregate before fixing onboardingFlow: suites=283 failedSuites=10 tests=4636 failed=27 passed=4588
+Failed suites: onboardingFlow (old rule; FIXED, re-run 36/36) + 9 ENOENT (k8s/runbooks missing from partial test tree) ; listingRealSchema is opt-in (REHEARSAL_PG) and skipped
+
+Related re-run after fix: privateDraftInventory + onboarding + carModerationGuard = 3 suites, 61 tests passed
