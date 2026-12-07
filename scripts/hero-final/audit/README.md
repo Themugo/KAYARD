@@ -1,0 +1,1 @@
+Dev-only audit helpers (local stack only; never run against hosted). They expect: local Postgres + API on :5055, vite dev on :3100 (or `vite preview` on :3200), and an admin JWT minted locally into /tmp/admintoken. Not part of the product.

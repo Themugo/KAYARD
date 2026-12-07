@@ -1,0 +1,21 @@
+from playwright.sync_api import sync_playwright
+import datetime as D, requests
+T=open('/tmp/admintoken').read().strip()
+def log(*a): print(*a, flush=True)
+with sync_playwright() as p:
+    b=p.chromium.launch(); ctx=b.new_context(viewport={'width':1440,'height':1100})
+    ctx.add_cookies([{'name':'token','value':T,'domain':'127.0.0.1','path':'/'}])
+    pg=ctx.new_page(); pg.on('pageerror',lambda e:log('PAGEERR',str(e)[:150]))
+    pg.goto('http://127.0.0.1:3100/admin/featured-vehicles',wait_until='domcontentloaded'); pg.get_by_label('Search vehicles').wait_for(timeout=20000)
+    log('summary:', pg.locator('[data-testid=featured-rotation-summary]').inner_text().replace('\n',' | ')[:300])
+    pg.get_by_label('Search vehicles').fill('Zqxmxden4c2Pub'); pg.get_by_role('button',name='Search').click(); pg.wait_for_timeout(1500)
+    pg.get_by_role('button',name='Select').first.click(); pg.wait_for_timeout(300)
+    t=D.date.today()
+    pg.get_by_label('Start date').fill(str(t)); pg.get_by_label('End date').fill(str(t+D.timedelta(days=2)))
+    pg.screenshot(path='/tmp/shots/adm-2.png')
+    pg.get_by_role('button',name='Save campaign').click(); pg.wait_for_timeout(2000)
+    log('after save text has Subaru:', 'Forester' in pg.inner_text('body'))
+    pg.screenshot(path='/tmp/shots/adm-3.png')
+    log('tables rows:', pg.locator('table tbody tr').count())
+    log(pg.locator('table').first.inner_text()[:700].replace('\n',' | '))
+    b.close()

@@ -1,0 +1,25 @@
+KAYARD KE - hero final + independent audit fixes, 2026-12-08 (local only; no migration; files-only)
+src/components/home/PremiumHero.tsx
+src/components/home/premium-hero-showcase.css
+src/features/VehicleMarketplace/components/HomePageAdminPanel.tsx
+src/features/VehicleMarketplace/components/VehicleMarketplace.tsx
+src/features/VehicleMarketplace/types/heroPresentation.ts
+src/pages/admin/AdminFeaturedVehicles.jsx
+src/styles/dark-theme.generated.css
+backend/utils/heroPresentation.js
+src/__tests__/components/PremiumHero.test.tsx
+src/__tests__/heroExtras.test.ts
+src/__tests__/home/PremiumHeroMobileLayout.test.ts
+src/__tests__/pages/admin/AdminFeaturedVehicles.test.jsx
+backend/tests/heroPresentationValidation.test.js
+scripts/validate-home-hero-premium.mjs
+scripts/validate-homepage-compact-layout.mjs
+scripts/hero-final/README.md
+scripts/hero-final/hero-harness.html
+scripts/hero-final/hero-harness.tsx
+scripts/hero-final/image-fit-matrix.py
+scripts/hero-final/audit/*
+docs/governance/HOMEPAGE-FINAL-REPORT-20261208.md
+docs/governance/HERO-RELEASE-AUDIT-20261208.md
+docs/testing/evidence/hero-final/**
+CHANGED-FILES-HERO-FINAL-20261208.txt

@@ -76,6 +76,10 @@ export interface HeroPresentationConfig {
   mobileTransitionMs: number;
   /** Seconds between automatic hero rotations (0 = no automatic rotation). Applies to the existing hero timers. */
   rotationSeconds: number;
+  /** Admin switch: false stops automatic rotation WITHOUT losing the configured duration or any campaign. */
+  rotationEnabled: boolean;
+  /** auto = timed rotation; manual = visitors use arrows/dots only; single = only the first eligible vehicle (campaign display order) is shown. */
+  rotationMode: 'auto' | 'manual' | 'single';
   vehicleSource: 'showcase' | 'featured' | 'selected';
   /** Use admin-saved marketing showcase cars until at least two real featured listings are available. */
   showcaseFallbackEnabled: boolean;
@@ -89,9 +93,11 @@ export const HERO_EXTRAS_DEFAULTS = {
   mobileStageMaxPx: 260,
   mobileTransitionMs: 320,
   rotationSeconds: 6.5,
+  rotationEnabled: true,
+  rotationMode: 'auto' as 'auto' | 'manual' | 'single',
 } as const;
 
-type HeroExtras = Pick<HeroPresentationConfig, 'mobileStageMinPx' | 'mobileStageMaxPx' | 'mobileTransitionMs' | 'rotationSeconds'>;
+type HeroExtras = Pick<HeroPresentationConfig, 'mobileStageMinPx' | 'mobileStageMaxPx' | 'mobileTransitionMs' | 'rotationSeconds' | 'rotationEnabled' | 'rotationMode'>;
 
 const finiteOr = (value: unknown, fallback: number) => {
   const n = typeof value === 'string' && value.trim() === '' ? NaN : Number(value);
@@ -114,5 +120,7 @@ export const normalizeHeroExtras = (source: Partial<Record<keyof HeroExtras, unk
     mobileStageMaxPx: Math.max(min, max),
     mobileTransitionMs: clamp(Math.round(finiteOr(src.mobileTransitionMs, HERO_EXTRAS_DEFAULTS.mobileTransitionMs)), 0, 1000),
     rotationSeconds: rotation <= 0 ? 0 : clamp(rotation, 3, 60),
+    rotationEnabled: src.rotationEnabled === false ? false : true,
+    rotationMode: src.rotationMode === 'manual' ? 'manual' : src.rotationMode === 'single' ? 'single' : 'auto',
   };
 };

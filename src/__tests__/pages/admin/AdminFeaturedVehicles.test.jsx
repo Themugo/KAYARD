@@ -2,7 +2,7 @@ import { describe, test, expect, vi, beforeEach } from 'vitest';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
-const api = { featuredCampaigns: vi.fn(), featuredCampaignHistory: vi.fn(), featuredCampaignVehicles: vi.fn(), featuredCampaignCreate: vi.fn(), featuredCampaignUpdate: vi.fn(), featuredCampaignPause: vi.fn(), featuredCampaignResume: vi.fn(), featuredCampaignEnd: vi.fn(), featuredCampaignDelete: vi.fn() };
+const api = { featuredCampaigns: vi.fn(), featuredCampaignHistory: vi.fn(), featuredCampaignVehicles: vi.fn(), featuredCampaignCreate: vi.fn(), featuredCampaignUpdate: vi.fn(), featuredCampaignPause: vi.fn(), featuredCampaignResume: vi.fn(), featuredCampaignEnd: vi.fn(), featuredCampaignDelete: vi.fn(), getPublicConfig: vi.fn() };
 vi.mock('../../../api/api', () => ({ adminAPI: new Proxy({}, { get: (_t, k) => (...a) => api[k](...a) }) }));
 import AdminFeaturedVehicles, { toNairobiParts } from '../../../pages/admin/AdminFeaturedVehicles';
 
@@ -12,6 +12,7 @@ const list = (campaigns = [], counts = { current: 0, upcoming: 0, expired: 0, in
 
 beforeEach(() => {
   vi.clearAllMocks();
+  api.getPublicConfig.mockResolvedValue({ config: { heroPresentation: { rotationMode: 'auto', rotationEnabled: true, rotationSeconds: 8 } } });
   api.featuredCampaigns.mockResolvedValue(list());
   api.featuredCampaignHistory.mockResolvedValue({ history: [] });
   api.featuredCampaignVehicles.mockResolvedValue({ vehicles: [veh(), veh({ id: 'car-2', title: 'Sold car', status: 'sold' })] });
@@ -85,14 +86,27 @@ describe('AdminFeaturedVehicles', () => {
     const user = userEvent.setup();
     api.featuredCampaigns.mockResolvedValue(list([camp({ id: 'a', state: 'current', vehicle: veh({ title: 'Running car' }) }), camp({ id: 'b', state: 'expired', vehicle: veh({ title: 'Old car' }) })]));
     render(<AdminFeaturedVehicles />);
-    await screen.findByText(/Running car/);
+    // the read-only rotation summary also names the running vehicle, so the filter is asserted on the campaign table only
+    await screen.findByTestId('featured-rotation-summary');
+    const table = () => screen.getByRole('table');
+    expect(table().textContent).toMatch(/Running car/);
     await user.click(screen.getByRole('button', { name: 'Expired' }));
-    expect(screen.queryByText(/Running car/)).not.toBeInTheDocument();
-    expect(screen.getByText(/Old car/)).toBeInTheDocument();
+    expect(table().textContent).not.toMatch(/Running car/);
+    expect(table().textContent).toMatch(/Old car/);
   });
   test('Nairobi conversion helper', () => {
     expect(toNairobiParts('2026-11-12T05:00:00.000Z')).toEqual({ date: '2026-11-12', time: '08:00' });
     expect(toNairobiParts('2026-11-20T20:59:00.000Z')).toEqual({ date: '2026-11-20', time: '23:59' });
     expect(toNairobiParts('2026-11-20T21:00:00.000Z')).toEqual({ date: '2026-11-21', time: '00:00' });
+  });
+
+  it('shows the read-only rotation summary: mode, duration, counts and the vehicle shown first', async () => {
+    api.featuredCampaigns.mockResolvedValue(list([camp({ id: 'a', state: 'current', displayOrder: 2, vehicle: veh({ title: 'Second car' }) }), camp({ id: 'b', state: 'current', displayOrder: 1, vehicle: veh({ title: 'First car' }) })], { current: 2, upcoming: 1, expired: 0, inactive: 1 }));
+    render(<AdminFeaturedVehicles />);
+    const box = await screen.findByTestId('featured-rotation-summary');
+    expect(box.textContent).toMatch(/Automatic, every 8s/);
+    expect(box.textContent).toMatch(/Active\s*2/);
+    expect(box.textContent).toMatch(/Scheduled\s*1/);
+    expect(box.textContent).toMatch(/Shown first: First car/);
   });
 });
