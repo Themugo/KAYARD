@@ -1,0 +1,35 @@
+PASS | FC-A1 | empty list: 200 with zero counts (genuine empty, not an error)
+PASS | FC-A2 | timezone reported as Africa/Nairobi
+PASS | FC-C1 | vehicle search returns vehicles with id/title/status
+PASS | FC-E1 | valid scheduled campaign saved (201) and counted upcoming
+PASS | FC-E2 | persisted in the database with attribution
+PASS | FC-E3 | history row written (created)
+PASS | FC-E4 | audit log row written
+PASS | FC-D1 | sold vehicle rejected by the server
+PASS | FC-D2 | unpublished (hidden) vehicle rejected
+PASS | FC-D3 | invalid vehicle id rejected (400)
+PASS | FC-F1 | end before start rejected
+PASS | FC-F2 | time without timezone rejected
+PASS | FC-F3 | start in the past rejected
+PASS | FC-F4 | period over the maximum rejected
+PASS | FC-F5 | display order out of range rejected
+PASS | FC-G1 | overlapping campaign for the same vehicle rejected (409 CAMPAIGN_OVERLAP)
+PASS | FC-G2 | 5 simultaneous saves for one vehicle: exactly one 201, rest 409, no 500
+PASS | FC-G3 | database holds exactly one such campaign
+PASS | FC-H1 | edit saves and returns the new order
+PASS | FC-H2 | pause -> inactive
+PASS | FC-H3 | end without confirm:true refused (400)
+PASS | FC-H4 | resume -> upcoming
+PASS | FC-K1 | no running campaign: public endpoint returns empty ids (homepage falls back to its own selection)
+PASS | FC-J1 (simulated) | after the start instant the vehicle is publicly featured
+PASS | FC-I1 | counters: 1 current, 1 upcoming, 0 expired, 0 inactive
+PASS | FC-J2 | a campaign does NOT bypass listing eligibility: vehicle no longer published => not exposed
+PASS | FC-J3 (simulated) | after the end instant the vehicle disappears
+PASS | FC-I2 | expired campaign is kept in history and counted expired
+PASS | FC-L1 | unauthenticated list: 401
+PASS | FC-L2 | personal account list: 403
+PASS | FC-L3 | personal account cannot create (403)
+PASS | FC-L4 | personal account cannot delete (403)
+PASS | FC-L5 | public endpoint leaks no campaign records, only ids
+PASS | FC-H5 | delete with confirm succeeds and history is preserved
+SUMMARY passed=34 failed=0

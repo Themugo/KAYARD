@@ -414,11 +414,37 @@ router.get(
     // Dealer rows also carry what the application still lacks (profile / documents), read from the authoritative dealers and
     // dealer_verifications tables, so the Approve action is only offered for an application that can actually be approved. A row whose
     // application could not be read is `null` (unknown), never "complete".
+    let pendingSubmittedCount = null;
+    try {
+      const { data: pend } = await getSupabase().from("users").select("id").eq("role", "dealer").eq("status", "pending").limit(5000);
+      const ids = (pend || []).map((r) => r.id);
+      let n = 0;
+      for (let i = 0; i < ids.length; i += 200) {
+        const { data: v, error: ve } = await getSupabase().from("dealer_verifications").select("user").in("user", ids.slice(i, i + 200)).not("submitted_at", "is", null);
+        if (ve) throw ve;
+        n += new Set((v || []).map((r) => r.user)).size;
+      }
+      pendingSubmittedCount = n;
+    } catch { pendingSubmittedCount = null; } // unknown, never guessed
     const inScope = users.filter((u) => u.role === "dealer");
     const applications = await dealerApproval.summarizeApplications(inScope.map((u) => ({ ...u, id: u._id ?? u.id })));
     // `.lean()` rows carry the database column `id` only. The admin screens address every row by `_id`; without it `row._id` was
     // undefined for EVERY row, so "the row whose _id equals the clicked one" matched all rows at once. Always emit both, from the
     // same authoritative id (rows without an id cannot be acted on and are never given a made-up one).
+    // Possible duplicate identities: other DEALER accounts that share this account's phone. Flag only (policy decision pending);
+    // nothing is blocked or merged and no other account's details are exposed here.
+    const phones = [...new Set(inScope.map((u) => u.phone).filter(Boolean))];
+    const sharedPhone = new Map();
+    if (phones.length) {
+      try {
+        const { data: sameP } = await getSupabase().from("users").select("id,phone").eq("role", "dealer").in("phone", phones).limit(2000);
+        for (const r of sameP || []) sharedPhone.set(r.phone, (sharedPhone.get(r.phone) || 0) + 1);
+      } catch { /* unknown, not "none" */ }
+    }
+    for (const u of inScope) {
+      const app = applications.get(String(u._id ?? u.id));
+      if (app) app.possibleDuplicateAccounts = Math.max(0, (sharedPhone.get(u.phone) || 1) - 1);
+    }
     const decorated = users.map((u) => ({
       ...u,
       ...((u._id ?? u.id) != null ? { id: String(u._id ?? u.id), _id: String(u._id ?? u.id) } : {}),
@@ -444,6 +470,9 @@ router.get(
         dealers: summaryDealers,
         banned: summaryBanned,
         pendingApproval: summaryPending,
+        // Split so a dealer that never submitted is not counted as awaiting review.
+        pendingSubmitted: pendingSubmittedCount,
+        notSubmitted: pendingSubmittedCount === null ? null : Math.max(0, summaryPending - pendingSubmittedCount),
       },
     });
   }),

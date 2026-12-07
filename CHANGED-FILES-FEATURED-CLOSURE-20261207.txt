@@ -1,0 +1,4 @@
+supabase/rollbacks/20261106120000_featured_campaigns.down.sql
+supabase/rollbacks/20261208160000_featured_campaign_no_overlap.down.sql
+docs/audits/FEATURED-CAMPAIGNS-HOSTED-MIGRATION-PREAPPROVAL.md
+CHANGED-FILES-FEATURED-CLOSURE-20261207.txt

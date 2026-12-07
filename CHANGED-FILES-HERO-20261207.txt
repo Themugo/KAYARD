@@ -1,0 +1,12 @@
+src/components/home/PremiumHero.tsx
+src/components/home/premium-hero-showcase.css
+src/features/VehicleMarketplace/components/VehicleMarketplace.tsx
+src/features/VehicleMarketplace/components/InventoryCardMedia.tsx
+src/__tests__/components/PremiumHero.test.tsx
+src/__tests__/home/PremiumHeroMobileLayout.test.ts
+scripts/validate-homepage-compact-layout.mjs
+scripts/validate-home-hero-premium.mjs
+backend/tests/journeys/browser/heroTwoSegment.e2e.cjs
+docs/handover/HOMEPAGE-HERO-REDESIGN-CERTIFICATION.md
+docs/handover/hero-evidence
+CHANGES.md

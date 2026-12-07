@@ -187,6 +187,18 @@ export async function applyDealerAction({ userId, action, actorId, reason }, dep
 }
 
 /** Batch view for the Seller Management list: what each pending dealer still lacks. Fail-soft: an unreadable store returns null (unknown). */
+/**
+ * Where an application really is, from the assessment alone (never from users.status):
+ *  draft      - the dealer has not submitted the application (no profile/verification/submission): NOT actionable, never "pending approval"
+ *  incomplete - submitted but something required is missing or blocked: reviewable, not approvable
+ *  in_review  - submitted and eligible: actionable
+ */
+export function applicationStage(assessment) {
+  const codes = new Set((assessment?.blockers || []).map((b) => b.code));
+  if (codes.has("DEALER_VERIFICATION_NOT_SUBMITTED") || codes.has("DEALER_PROFILE_MISSING")) return "draft";
+  return codes.size ? "incomplete" : "in_review";
+}
+
 export async function summarizeApplications(users, deps) {
   const dealers = users.filter((u) => APPLICANT_ROLES.includes(u.role));
   if (!dealers.length) return new Map();
@@ -195,7 +207,7 @@ export async function summarizeApplications(users, deps) {
   for (const u of dealers) {
     try {
       const a = await assessDealerApplication(u, d);
-      out.set(String(u.id ?? u._id), { blockers: a.blockers.map((b) => ({ code: b.code, message: b.message })), warnings: a.warnings.map((w) => w.code), alreadyApproved: a.alreadyApproved, dealerApproved: a.dealer ? a.dealer.approved === true : null, paperwork: a.requirements ? { requiredMissing: a.requirements.requiredMissing, optionalMissing: a.requirements.optionalMissing, supplied: a.requirements.supplied } : null });
+      out.set(String(u.id ?? u._id), { stage: applicationStage(a), blockers: a.blockers.map((b) => ({ code: b.code, message: b.message })), warnings: a.warnings.map((w) => w.code), alreadyApproved: a.alreadyApproved, dealerApproved: a.dealer ? a.dealer.approved === true : null, paperwork: a.requirements ? { requiredMissing: a.requirements.requiredMissing, optionalMissing: a.requirements.optionalMissing, supplied: a.requirements.supplied } : null });
     } catch { out.set(String(u.id ?? u._id), null); }
   }
   return out;

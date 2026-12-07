@@ -1,0 +1,14 @@
+# Slice 1 evidence — LOCAL Postgres (core_e / scratch copy), 2026-12-07
+ S1-01 never-submitted pending dealer -> draft                                  | PASS | 
+ S1-02 draft has no submitted_at                                                | PASS | 
+ S1-03 genuine submission stays pending_review with its real submitted_at       | PASS | 
+ S1-04 approved dealer stays approved                                           | PASS | 
+ S1-05 legacy users.status untouched (still pending for the draft)              | PASS | 
+ S1-06 repair corrects an old-backfill row with no evidence                     | PASS | 
+ S1-07 repair writes an append-only evidence event                              | PASS | 
+ S1-08 repair leaves a row that has registration history alone                  | PASS | 
+ S1-09 repair does not touch the genuine submission                             | PASS | 
+ S1-10 repair is idempotent                                                     | PASS | 
+ S1-11 one open attempt per user and kind still enforced (draft counts as open) | PASS | 
+ SUMMARY pass=11 fail=0
+ SUMMARY pass=58 fail=0

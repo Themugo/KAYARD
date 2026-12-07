@@ -1,0 +1,26 @@
+# F1 dealer queue fix + approved governance/policy documents (Slice 0-1 authorisation, 2026-12-07)
+backend/routes/adminRoutes.js
+backend/services/dealerApproval.service.js
+backend/tests/journeys/dealerQueueF1.live.mjs
+src/__tests__/pages/admin/AdminUsersIndependentApproval.test.tsx
+src/__tests__/utils/dealerDecision.test.ts
+src/features/AdminView.tsx
+src/pages/admin/AdminUsers.jsx
+src/utils/dealerDecision.ts
+docs/testing/evidence/F1-dealer-queue-live-output.txt
+docs/architecture/DEALER-APPLICATION-LIFECYCLE.md
+docs/architecture/DEALER-IDENTITY-AND-APPLICATION-LIFECYCLE-DESIGN.md
+docs/architecture/UNIFIED-REGISTRATION-POLICY-ARCHITECTURE.md
+docs/audits/ADMIN-DROPDOWN-DUPLICATION-AND-CONFLICT-MATRIX.md
+docs/audits/DEALER-ONBOARDING-AUDIT.md
+docs/audits/DUPLICATE-APPLICATION-ROOT-CAUSE-REPORT.md
+docs/audits/UNIFIED-ONBOARDING-POLICY-INVENTORY.md
+docs/governance/APPROVAL-GATE-1-PACKAGE.md
+docs/governance/SLICE-0-BASELINE-AND-APPROVAL-GATE.md
+docs/handover/DEALER-ONBOARDING-IMPLEMENTATION-PLAN.md
+docs/implementation/ONBOARDING-IMPLEMENTATION-PLAN.md
+docs/security/OWNER-AND-ADMIN-PERMISSION-MATRIX.md
+docs/security/OWNER-VS-ADMIN-PERMISSION-MATRIX.md
+docs/testing/ONBOARDING-AND-POLICY-CERTIFICATION.md
+CHANGED-FILES-DEALER-ONBOARDING-AUDIT-20261207.txt
+CHANGED-FILES-F1-AND-POLICY-DOCS-20261207.txt

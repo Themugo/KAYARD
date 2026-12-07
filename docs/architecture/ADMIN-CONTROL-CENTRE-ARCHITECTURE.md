@@ -1,0 +1,7 @@
+# Admin Control Centre — Target Architecture (proposal, awaiting approval)
+**Groups:** Command Centre · Marketplace Operations · Accounts & Verification · Finance & Trust · Customer & Growth · Team & Access · Platform Governance. Only existing screens are placed; missing capabilities are shown as "Not provisioned" (no dead links). Old URLs remain (route aliases/redirects); nothing is deleted.
+**Shell:** single `AdminLayout` with one header (breadcrumbs, identity/role; search/notifications only when wired to real data), collapsible groups, mobile drawer, existing navy/teal/white/mint tokens, consistent page pattern (title, summary strip, filters, table, detail drawer, explicit loading/empty/error/not-provisioned states).
+**Authority:** metrics come only from authoritative tables; no totals inferred from partial invoices; no subscriptions inferred from invoices; unknown = "Unavailable", never 0.
+**Permissions:** E1 registry (`adminPermissions.js`, `requireAdminPermission`) applied to every write route; governance keys never grantable per-user; owner/Super Admin second-approval for privileged actions; platform staff separate from dealer employees; dealer admins can never act on platform admins.
+**Data flow:** UI → typed API client → route(+permission) → service → SQL transition function (mutation + audit event in ONE transaction; notifications via outbox) → refreshed list. Postgres/Supabase canonical.
+**Dealer team:** lives in the dealer workspace; admin sees read-only oversight (counts, suspend dealer) only.
