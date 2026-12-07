@@ -1,0 +1,6 @@
+supabase/migrations/20261211100000_gov_backfill_never_submitted_draft.sql
+supabase/rollbacks/20261211100000_gov_backfill_never_submitted_draft.down.sql
+supabase/tests/gov_slice1_backfill_draft.test.sql
+docs/testing/evidence/SLICE1-backfill-draft-output.txt
+docs/governance/SLICE-1-REPORT.md
+CHANGED-FILES-SLICE1-20261211.txt
