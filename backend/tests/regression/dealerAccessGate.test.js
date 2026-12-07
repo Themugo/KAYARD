@@ -10,6 +10,8 @@ jest.unstable_mockModule("../../models/DealerVerification.js", () => ({ default:
 jest.unstable_mockModule("../../models/User.js", () => ({ default: { findById: jest.fn(async () => null) } }));
 jest.unstable_mockModule("../../models/Car.js", () => ({ default: { countDocuments: jest.fn(async () => 0) } }));
 jest.unstable_mockModule("../../models/Referral.js", () => ({ default: { findOne: jest.fn(async () => null) } }));
+let carRow = null;
+jest.unstable_mockModule("../../utils/supabase.js", () => ({ getSupabase: () => ({ from: () => ({ select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: carRow }) }) }) }) }) }));
 jest.unstable_mockModule("../../utils/logger.js", () => ({ logInfo: jest.fn(), logWarn: jest.fn(), logError: jest.fn(), logDebug: jest.fn() }));
 const { requireDealerVerification, isDealerSelfServiceRequest } = await import("../../middleware/dealerVerification.js");
 const { __setOnboardingPolicyForTests } = await import("../../services/onboardingPolicy.service.js");
@@ -58,13 +60,57 @@ describe("approval-only dealer features", () => {
     expect(res.code).toBe(403);
     expect(res.body.code).toBe("DEALER_APPROVAL_PENDING");
   });
-  test("pending dealer cannot create listings, even after submitting verification (one-time onboarding approval)", async () => {
+  // Slice 3 (replaces "pending dealer cannot create listings"): an unapproved dealer may create PRIVATE drafts only. The request is let through
+  // flagged draftOnly; createCar then forces status "draft", and the database refuses any public status until the owner publishes after approval.
+  test("pending dealer creating a listing is admitted as DRAFT-ONLY (never as a publishing request)", async () => {
     dealer = { user: "d1", approved: false };
     verification = { user: "d1", verificationStatus: "pending" };
+    const { allowed, req } = await run({ method: "POST", baseUrl: "/api/cars", path: "/" });
+    expect(allowed).toBe(true);
+  });
+  test("the live request is flagged draftOnly for a pending dealer (submitted or not)", async () => {
+    for (const v of [{ user: "d1", verificationStatus: "pending" }, { user: "d1", verificationStatus: "under_review" }, null]) {
+      dealer = { user: "d1", approved: false }; verification = v;
+      const live = { method: "POST", baseUrl: "/api/cars", path: "/", user: { id: "d1", role: "dealer" } };
+      const res = { status(c) { this.code = c; return this; }, json(b) { this.body = b; return this; } };
+      let allowed = false;
+      await requireDealerVerification(live, res, () => { allowed = true; });
+      expect(allowed).toBe(true);
+      expect(live.draftOnly).toBe(true);
+    }
+  });
+  test.each([["suspended"], ["rejected"]])("a dealer with a %s verification gets no draft access (403)", async (st) => {
+    dealer = { user: "d1", approved: false }; verification = { user: "d1", verificationStatus: st };
     const { allowed, res } = await run({ method: "POST", baseUrl: "/api/cars", path: "/" });
+    expect(allowed).toBe(false); expect(res.code).toBe(403);
+  });
+  test.each([["suspended"], ["banned"], ["deactivated"]])("a %s dealer account gets no draft access", async (st) => {
+    dealer = { user: "d1", approved: false }; verification = { user: "d1", verificationStatus: "pending" };
+    const { allowed } = await run({ method: "POST", baseUrl: "/api/cars", path: "/", user: { id: "d1", role: "dealer", status: st } });
     expect(allowed).toBe(false);
-    expect(res.code).toBe(403);
-    expect(res.body.code).toBe("DEALER_APPROVAL_PENDING");
+  });
+  test.each([
+    ["PATCH", "/api/dealer", "/cars/c1/publish"],
+    ["PATCH", "/api/dealer", "/cars/bulk-status"],
+    ["POST", "/api/dealer-platform", "/inventory/bulk"],
+    ["POST", "/api/dealer", "/cars/c1/auction/start"],
+  ])("a pending dealer still cannot reach the publishing / bulk / auction route %s %s%s", async (method, baseUrl, path) => {
+    dealer = { user: "d1", approved: false }; verification = { user: "d1", verificationStatus: "pending" };
+    const { allowed, res } = await run({ method, baseUrl, path });
+    expect(allowed).toBe(false); expect(res.code).toBe(403);
+  });
+  const UUID = "11111111-2222-3333-4444-555555555555";
+  test("edit/delete is admitted only while the target is the dealer's OWN private draft", async () => {
+    dealer = { user: "d1", approved: false }; verification = { user: "d1", verificationStatus: "pending" };
+    for (const method of ["PUT", "DELETE"]) {
+      carRow = { id: UUID, status: "draft", dealer_id: "d1", deleted_at: null };
+      expect((await run({ method, baseUrl: "/api/dealer-platform", path: `/inventory/${UUID}` })).allowed).toBe(true);
+      for (const row of [{ ...carRow, status: "hidden" }, { ...carRow, status: "available" }, { ...carRow, dealer_id: "other" }, { ...carRow, deleted_at: "2026-01-01" }, null]) {
+        carRow = row;
+        const out = await run({ method, baseUrl: "/api/dealer-platform", path: `/inventory/${UUID}` });
+        expect(out.allowed).toBe(false); expect(out.res.code).toBe(403);
+      }
+    }
   });
   test("a dealer who has not submitted verification is refused and told to submit it", async () => {
     dealer = { user: "d1", approved: false };

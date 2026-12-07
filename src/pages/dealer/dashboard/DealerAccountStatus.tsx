@@ -47,7 +47,7 @@ const DealerAccountStatus: React.FC = () => {
         <span className="font-semibold text-[#0E4655]">Account status</span>
       </div>
       <p className="text-xs text-[#0E4655]"><span className="font-semibold">Business verification:</span> {verification}</p>
-      {stage !== 'approved' && stage !== 'unknown' && stage !== null && <p className="mt-1 text-xs text-[#0E4655]">You can publish and manage your own listings after submitting verification. Sensitive dealer features unlock after approval.</p>}
+      {stage !== 'approved' && stage !== 'unknown' && stage !== null && <p className="mt-1 text-xs text-[#0E4655]">You can prepare vehicles as private drafts now. Nothing is visible to buyers until KAYARD KE approves your business and you publish each listing yourself. Sensitive dealer features unlock after approval.</p>}
       {state === 'loading' && <p className="mt-1 text-xs text-[#176B87] flex items-center gap-1"><Loader2 className="w-3 h-3 animate-spin" aria-hidden="true" />Checking your plan…</p>}
       {state === 'error' && (
         <p className="mt-1 text-xs text-[#176B87]">Plan details could not be loaded. <button type="button" onClick={() => setRetry((n) => n + 1)} className="font-bold underline">Reload plan</button></p>

@@ -32,6 +32,11 @@ export function moderationBlockedReason(car) {
   if (car.status === "sold" || car.sold === true) {
     return "This vehicle has already been sold; listing moderation no longer applies. Use the escrow/refund workflow to unwind a completed sale.";
   }
+  // Governance Slice 3: a private dealer draft is not a submission awaiting moderation. Only its owner can publish it
+  // (gov_publish_listing); a moderator "approve" must never make it public, and a "hide" would only move it out of the owner's draft state.
+  if (car.status === "draft") {
+    return "This listing is a private draft. It is not in the moderation queue; only its owner can publish it.";
+  }
   return null;
 }
 

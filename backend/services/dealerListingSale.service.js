@@ -20,6 +20,12 @@ const ERROR_MAP = {
   LISTING_NOT_ELIGIBLE_TO_PUBLISH: [409, "LISTING_NOT_ELIGIBLE_TO_PUBLISH", "Only a paused or draft listing can be published."],
   LISTING_NOT_ELIGIBLE_TO_MARK_SOLD: [409, "LISTING_NOT_ELIGIBLE_TO_MARK_SOLD", "This listing cannot be marked sold from its current state."],
   LISTING_SOLD_READ_ONLY: [409, "LISTING_SOLD_READ_ONLY", "Sold listings are read-only."],
+  // Governance Slice 3 (private draft inventory) — raised by the database guard / gov_publish_listing.
+  GOV_DEALER_NOT_APPROVED_FOR_PUBLISHING: [403, "DEALER_NOT_APPROVED_FOR_PUBLISHING", "Your dealership can keep private drafts, but it cannot publish listings until KAYARD KE approves it."],
+  GOV_PUBLISH_REQUIRES_EXPLICIT_ACTION: [409, "DRAFT_REQUIRES_PUBLISH_ACTION", "A draft is published only with the Publish action on that listing."],
+  GOV_NOT_LISTING_OWNER: [403, "NOT_LISTING_OWNER", "Only the listing owner may publish a listing."],
+  GOV_LISTING_NOT_FOUND: [404, "CAR_NOT_FOUND", "Car not found"],
+  GOV_DRAFT_CANNOT_BE_PROMOTED_OR_AUCTIONED: [409, "DRAFT_CANNOT_BE_PROMOTED_OR_AUCTIONED", "A private draft cannot be featured or put to auction. Publish it first."],
 };
 
 const fail = (status, code, message) => Object.assign(new Error(message), { status, code, expose: true });
@@ -76,6 +82,36 @@ export function missingForPublication(car) {
 }
 
 /**
+ * Publish one PRIVATE DRAFT. Order matters: plan capacity first (a refusal changes nothing), then the database function (the single place a
+ * draft can become public), then the free-listing counter. Dependencies are injectable so the order and error mapping are unit-tested.
+ */
+export async function publishDealerDraft({ dealerId, carId, actorId = null }, deps = {}) {
+  const gate = deps.assertCanCreate || (async (id) => (await import("./dealerSubscription.service.js")).assertDealerCanCreateListing(id));
+  const rpc = deps.rpc || ((name, args) => getSupabase().rpc(name, args));
+  const bump = deps.incrementListingCount || (async (id) => { const { default: User } = await import("../models/User.js"); await User.findByIdAndUpdate(id, { $inc: { listingCount: 1 } }); });
+  let entitlement;
+  try { entitlement = await gate(dealerId); } catch (e) {
+    if (e?.code && Number.isInteger(e?.status)) throw Object.assign(fail(e.status, e.code, e.message), { expose: true });
+    throw e;
+  }
+  const { data, error } = await rpc("gov_publish_listing", { p_owner: dealerId, p_car: carId, p_correlation: null });
+  if (error) {
+    const msg = String(error.message || "");
+    if (msg.includes("GOV_LISTING_INCOMPLETE")) {
+      const missing = (/missing (.+)$/.exec(msg)?.[1] || "").split(",").map((x) => x.trim()).filter(Boolean);
+      throw Object.assign(fail(422, "LISTING_INCOMPLETE", `Add the missing details before publishing: ${missing.join(", ")}.`), { missing });
+    }
+    if (msg.includes("GOV_INVALID_TRANSITION")) throw fail(409, "LISTING_NOT_ELIGIBLE_TO_PUBLISH", "Only a paused or draft listing can be published.");
+    throw mapLifecycleError(error);
+  }
+  if (data?.changed === true && entitlement?.subscriptionRequired === false && !deps.skipCounter) {
+    try { await bump(dealerId); } catch { /* the listing is published; a counter hiccup must not undo it */ }
+  }
+  const status = data?.status || "available";
+  return { id: carId, previousStatus: "draft", status, action: "publish", draftPublished: true, changed: data?.changed === true, label: status === "available" ? "Active" : "Paused" };
+}
+
+/**
  * Publish (draft or paused -> Active) or Pause (Active -> Paused) one of the dealer business's own listings. Same atomic RPC as
  * mark-sold, so the sold / escrow / settlement / auction locks and the audit row are shared. A repeat request is a clean 409.
  */
@@ -91,6 +127,8 @@ export async function setDealerListingVisibility({ dealerId, carId, action, acto
       const missing = missingForPublication(car);
       if (missing.length) throw Object.assign(fail(422, "LISTING_INCOMPLETE", `Add the missing details before publishing: ${missing.join(", ")}.`), { missing });
     }
+    // Slice 3: a private DRAFT becomes public only through gov_publish_listing (owner-initiated, approved dealer, audited, plan capacity checked here).
+    if (car.status === "draft") return publishDealerDraft({ dealerId, carId, actorId });
   }
   if (!car.deleted_at && action === "pause" && car.status === "hidden") throw fail(409, "ALREADY_PAUSED", "This listing is already paused.");
   const result = await transitionDealerListing({ dealerId, carId, action: action === "pause" ? "hide" : "publish", actorId });

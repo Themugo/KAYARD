@@ -115,6 +115,7 @@ export function mapDecisionError(err) {
   if (/A reason is required/i.test(msg)) return new DealerDecisionError("REASON_REQUIRED", `State the reason for this decision (at least ${REASON_MIN} characters).`, 400);
   if (/Dealer record not found/i.test(msg)) return new DealerDecisionError("DEALER_PROFILE_MISSING", "The dealer has not started onboarding: no dealer profile exists yet. Nothing was changed.", 409);
   if (/Dealer verification record not found/i.test(msg)) return new DealerDecisionError("DEALER_VERIFICATION_NOT_SUBMITTED", "The dealer has not submitted verification documents. Nothing was changed.", 409);
+  if (/APPLICATION_NOT_SUBMITTED/.test(msg)) return new DealerDecisionError("APPLICATION_NOT_SUBMITTED", "The application is a draft or was withdrawn by its owner, so it cannot be decided. Nothing was changed.", 409);
   if (/User not found/i.test(msg)) return new DealerDecisionError("USER_NOT_FOUND", "The user no longer exists.", 404);
   if (/cannot be converted into a dealer/i.test(msg)) return new DealerDecisionError("SUPERADMIN_NOT_ELIGIBLE", "A superadmin account cannot be approved as a dealer. Use a separate dealer account.", 409);
   return null;

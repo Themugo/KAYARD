@@ -80,8 +80,12 @@ const dl = new Client("dealerA"); r = await dl.login(dA.email, PW);
 check("J2-01", "pending dealer can sign in (email verification policy aside) and sees status pending", r.status === 200 && r.body?.user?.status === "pending", `status=${r.status} ${J(r.body).slice(0, 120)}`);
 verifyEmail(dA.email); await wait(300);
 const car = { title: "2018 Toyota Prado TX", brand: "Toyota", model: "Prado", year: 2018, price: 5200000, mileage: 60000, fuel: "diesel", transmission: "automatic", city: "Nairobi", description: "Clean unit with full service history", condition: "used" };
-r = await dl.call("POST", "/api/cars", car);
-check("J2-02", "pending dealer who has not submitted verification cannot publish (403)", r.status === 403, `status=${r.status} ${J(r.body).slice(0, 140)}`);
+// Slice 3 (Gate 1): an unapproved dealer may create PRIVATE drafts. What they still cannot do is publish: the result is a draft and nothing public.
+const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==", "base64");
+const mpCreate = async (c) => { const fd = new FormData(); for (const [k, v] of Object.entries({ ...car, year: String(car.year), price: String(car.price), mileage: String(car.mileage) })) fd.append(k, v); fd.append("images", new Blob([png], { type: "image/png" }), "a.png"); const x = await fetch("http://localhost:5055/api/cars", { method: "POST", headers: { "x-csrf-token": "journeycsrf0123456789", cookie: c.cookieHeader() }, body: fd }); return { status: x.status, body: await x.json().catch(() => null) }; };
+const publicCarsOf = (email) => cnt(`select count(*) from cars c join users u on u.id=c.dealer_id where u.email='${email}' and c.status in ('available','reserved')`);
+r = await mpCreate(dl);
+check("J2-02", "pending dealer who has not submitted verification can only create a PRIVATE draft (201 draft) - nothing public", r.status === 201 && r.body?.data?.status === "draft" && publicCarsOf(dA.email) === 0, `status=${r.status} ${J(r.body).slice(0, 140)}`);
 r = await ad.call("GET", `/api/admin/applications?q=${encodeURIComponent(dA.businessName)}`);
 const rowA = r.body?.items?.find((i) => i.businessName === dA.businessName);
 check("J2-03", "admin sees the self-registered dealer in the application workspace BEFORE documents are submitted (status registered)", r.status === 200 && rowA?.kind === "dealer" && rowA?.status === "registered" && rowA?.source === "self_registration", J(rowA).slice(0, 200));
@@ -106,8 +110,8 @@ check("J2-11", "workspace shows status info_requested with the message", r.body?
 r = await dl.call("GET", "/api/verification/status");
 check("J2-12", "dealer sees onboardingStage information_requested and the message", r.body?.onboardingStage === "information_requested" && /KRA PIN/.test(r.body?.verification?.info_request_message || ""), J(r.body).slice(0, 200));
 check("J2-13", "dealer received an in-app notification about the request", cnt(`select count(*) from notifications n join users u on u.id=n.user_id where u.email='${dA.email}' and n.title ilike '%More information%'`) >= 1);
-r = await dl.call("POST", "/api/cars", car);
-check("J2-14", "pending dealer (even with an information request outstanding) cannot publish: 403 DEALER_APPROVAL_PENDING", r.status === 403 && r.body?.code === "DEALER_APPROVAL_PENDING", `status=${r.status} ${J(r.body).slice(0, 140)}`);
+r = await mpCreate(dl);
+check("J2-14", "pending dealer (even with an information request outstanding) still only creates a private draft; nothing becomes public", r.status === 201 && r.body?.data?.status === "draft" && publicCarsOf(dA.email) === 0, `status=${r.status} ${J(r.body).slice(0, 140)}`);
 r = await dl.call("POST", "/api/verification/submit", { documents: {} });
 check("J2-15", "resubmission clears the information request", r.status === 200 && cnt(`select count(*) from dealer_verifications where id='${vid}' and info_requested_at is null`) === 1, `status=${r.status}`);
 r = await ad.call("POST", `/api/verification/admin/${vid}/request-info`, { message: "Second request for more information." });

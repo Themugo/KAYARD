@@ -137,7 +137,7 @@ export const dealerStatusHint = (status?: string | null): string => {
     case 'available': case 'active': return 'Visible to buyers.';
     case 'pending': return 'On hold until your dealership account is approved, then it goes live automatically. KAYARD KE does not review listings one by one.';
     case 'hidden': case 'paused': return 'Buyers cannot see this. Republish it when you are ready; if you did not pause it, contact KAYARD KE support.';
-    case 'draft': return 'Not published yet. Finish the details, then publish.';
+    case 'draft': return 'Not published yet. Only you can see this private draft. Finish the details, then publish it yourself once your business is approved.';
     case 'reserved': return 'Reserved for a buyer.';
     case 'sold': return 'Sold. This listing is read-only.';
     default: return '';
@@ -990,7 +990,7 @@ export default function DealerDashboard({ user, onOpenAuth, onNavigate }) {
         <div role="status" className="mb-4 rounded-xl border border-[#D7E7E4] bg-[#EAF7F4] px-4 py-3 text-sm text-[#0A3340]">
           <strong>Business verification is in progress.</strong>
           <p className="mb-0 mt-1 text-xs text-[#315B63]">
-            You can publish and manage your own vehicle listings after submitting the required verification details. Auction, payout and other sensitive dealer features remain restricted until verification is approved.
+            You can add and edit vehicles now: they are saved as private drafts that only you can see. Publishing opens once KAYARD KE approves your business, and approval never publishes a draft by itself. Auction, payout and other sensitive dealer features remain restricted until verification is approved.
           </p>
         </div>
       )}
@@ -1216,10 +1216,10 @@ export default function DealerDashboard({ user, onOpenAuth, onNavigate }) {
                     car={listingForm.mode === 'edit' ? myListings.find((c) => String(c.id || c._id) === listingForm.id) : null}
                     onPhotosChanged={() => { photosChangedRef.current = true; }}
                     onCancel={() => { if (photosChangedRef.current) { photosChangedRef.current = false; setListingsLoaded(false); } openListingForm(null); }}
-                    onSaved={() => {
+                    onSaved={(saved) => {
                       photosChangedRef.current = false;
                       setListingsLoaded(false);
-                      setListingNotice(listingForm.mode === 'create' ? 'Vehicle submitted. It now appears in your inventory.' : 'Changes saved.');
+                      setListingNotice(listingForm.mode === 'create' ? (saved?.status === 'draft' ? 'Vehicle submitted as a private draft. Only you can see it; it appears in your inventory and can be published once your business is approved.' : 'Vehicle submitted. It now appears in your inventory.') : 'Changes saved.');
                       setListingFormState(null);
                       writeListingFormToUrl(null);
                     }}
@@ -1338,7 +1338,9 @@ export default function DealerDashboard({ user, onOpenAuth, onNavigate }) {
                       const isSoldListing = car.status === 'sold';
                       const statusText = dealerStatusLabel(car.status);
                       const canPause = car.status === 'available' && aStatus !== 'live' && !(bids > 0);
-                      const canPublish = (car.status === 'hidden' || car.status === 'draft') && !(bids > 0);
+                      const dealerMayPublish = !(user?.role === 'dealer' && user?.status === 'pending'); // Slice 3: a dealer still pending approval keeps private drafts; publishing opens after approval (the server enforces it too)
+                      const canPublish = (car.status === 'hidden' || car.status === 'draft') && !(bids > 0) && (car.status === 'hidden' || dealerMayPublish);
+                      const draftAwaitingApproval = car.status === 'draft' && !dealerMayPublish;
                       const visBusy = visibilityBusyId === carId;
                       const confirming = deleteTargetId === carId;
                       const photoCount = Array.isArray(car.images) ? car.images.length : 0;
@@ -1363,11 +1365,12 @@ export default function DealerDashboard({ user, onOpenAuth, onNavigate }) {
                             </div>
                             <ListingStatusBadge status={car.status} label={statusText} className="col-start-2 justify-self-start" />
                             <div className="col-span-2 grid w-full grid-cols-3 gap-2 sm:flex sm:w-auto sm:flex-wrap [&>button]:min-h-10 [&>button]:justify-center">
-                              {!isSoldListing && !(aStatus === 'live') && (
+                              {!isSoldListing && !(aStatus === 'live') && car.status !== 'draft' && (
                                 <button type="button" onClick={() => { setSoldError(null); setSoldBuyer(''); setSoldPrice(''); setSoldTargetId(carId); }} className="px-3 py-1 text-xs font-bold text-emerald-800 border border-emerald-300 rounded-lg hover:bg-emerald-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0A3340]" aria-label={`Mark ${car.title || 'vehicle'} as sold`}>Mark sold</button>
                               )}
                               {canPause && <button type="button" disabled={Boolean(visibilityBusyId)} onClick={() => changeVisibility(car, 'pause')} className="px-3 py-1 text-xs font-bold text-[#0A3340] border border-[#B9D3CF] rounded-lg hover:bg-[#EEF7F5] disabled:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0A3340]" aria-label={`Pause ${car.title || 'vehicle'}`} data-testid="listing-pause">{visBusy ? 'Pausing…' : 'Pause'}</button>}
-                              {canPublish && <button type="button" disabled={Boolean(visibilityBusyId)} onClick={() => changeVisibility(car, 'publish')} className="px-3 py-1 text-xs font-bold text-white bg-[#176B87] rounded-lg hover:bg-[#12576D] disabled:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0A3340]" aria-label={`${car.status === 'hidden' ? 'Republish' : 'Publish'} ${car.title || 'vehicle'}`} data-testid="listing-publish">{visBusy ? 'Publishing…' : car.status === 'hidden' ? 'Republish' : 'Publish'}</button>}
+                              {draftAwaitingApproval && <span className="px-3 py-1 text-xs text-[#475569]" data-testid="draft-awaiting-approval">Private draft · publishing opens after approval</span>}
+                            {canPublish && <button type="button" disabled={Boolean(visibilityBusyId)} onClick={() => changeVisibility(car, 'publish')} className="px-3 py-1 text-xs font-bold text-white bg-[#176B87] rounded-lg hover:bg-[#12576D] disabled:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0A3340]" aria-label={`${car.status === 'hidden' ? 'Republish' : 'Publish'} ${car.title || 'vehicle'}`} data-testid="listing-publish">{visBusy ? 'Publishing…' : car.status === 'hidden' ? 'Republish' : 'Publish'}</button>}
                               {isSoldListing && <span className="col-span-3 inline-flex min-h-10 items-center justify-center rounded-lg bg-[#EEF7F5] px-3 text-xs font-semibold text-[#475569]" data-testid="sold-read-only">Sold · read-only</span>}
                               {!isSoldListing && <button type="button" onClick={() => openListingForm({ mode: 'edit', id: carId })} className="px-3 py-1 text-xs font-bold text-[#176B87] border border-[#B9D3CF] rounded-lg hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0A3340]" aria-label={`Edit ${car.title || 'vehicle'}`}>Edit</button>}
                               {!isAuctionListing && !isSoldListing && (

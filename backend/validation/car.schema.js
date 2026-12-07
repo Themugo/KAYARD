@@ -51,6 +51,7 @@ export const createCarSchema = z.object({
   auctionStatus: z.string().optional(),
   auctionEnd: z.string().optional(),
   coverImage: z.coerce.number().int().min(0).optional(),
+  saveAsDraft: optionalBoolean.optional(), // Slice 3: dealer saves a private draft instead of publishing (read once by createCar, never stored)
 });
 
 // Edits send only changed fields; a present field must still be valid, but absent ones are left alone.

@@ -65,7 +65,7 @@ describe("isListingCreationRequest (mounted-router path)", () => {
 });
 
 describe("requireDealerVerification: who can list on day one", () => {
-  const run = async (user, req = {}) => { const r = res(); const next = jest.fn(); await requireDealerVerification({ user, method: "POST", baseUrl: "/api/cars", path: "/", ...req }, r, next); return { r, next }; };
+  const run = async (user, req = {}) => { const r = res(); const next = jest.fn(); const rq = { user, method: "POST", baseUrl: "/api/cars", path: "/", ...req }; await requireDealerVerification(rq, r, next); return { r, next, rq }; };
 
   // PHASE 13D (DI-4): this test used to pin the defect (an approved Dealer row auto-created for any individual_seller).
   // The listing outcome is preserved (a private seller may still reach the listing handler); the dealership record is not created.
@@ -76,23 +76,24 @@ describe("requireDealerVerification: who can list on day one", () => {
     expect(next).toHaveBeenCalled();
   });
 
-  test("pending dealer with submitted verification cannot publish (one-time onboarding approval first)", async () => {
+  test("pending dealer with submitted verification may only prepare a PRIVATE DRAFT (Slice 3); publishing needs approval", async () => {
     __setOnboardingPolicyForTests({ dealerOnboardingMode: "self_onboarding" });
     dealerModel.findOne.mockResolvedValue({ approved: false });
     verificationModel.findOne.mockResolvedValue({ verificationStatus: "pending" });
     carModel.countDocuments.mockResolvedValue(25);
-    const { next, r } = await run({ id: U, role: "dealer" });
-    expect(next).not.toHaveBeenCalled();
-    expect(r.code).toBe(403);
+    const { next, rq } = await run({ id: U, role: "dealer" });
+    expect(next).toHaveBeenCalled();
+    expect(rq.draftOnly).toBe(true);
   });
 
-  test("an under_review dealer cannot publish either; there is no listing-count loophole", async () => {
+  test("an under_review dealer is draft-only too; there is no listing-count loophole", async () => {
     __setOnboardingPolicyForTests({ dealerOnboardingMode: "self_onboarding" });
     dealerModel.findOne.mockResolvedValue({ approved: false });
     verificationModel.findOne.mockResolvedValue({ verificationStatus: "under_review" });
     carModel.countDocuments.mockResolvedValue(250);
-    const { next } = await run({ id: U, role: "dealer" });
-    expect(next).not.toHaveBeenCalled();
+    const { next, rq } = await run({ id: U, role: "dealer" });
+    expect(next).toHaveBeenCalled();
+    expect(rq.draftOnly).toBe(true);
   });
 
   test("progressive access never applies to non-creation requests", async () => {
@@ -103,14 +104,15 @@ describe("requireDealerVerification: who can list on day one", () => {
     expect(next).not.toHaveBeenCalled();
   });
 
-  test("rejected dealer and dealer who never submitted verification are blocked with a clear next step", async () => {
+  test("a rejected dealer is blocked with a clear next step; one who never submitted verification may draft", async () => {
     dealerModel.findOne.mockResolvedValue({ approved: false });
     verificationModel.findOne.mockResolvedValue({ verificationStatus: "rejected" });
     expect((await run({ id: U, role: "dealer" })).r.code).toBe(403);
+    // Slice 3: a dealer who has not submitted verification yet may still prepare private drafts (publishing stays blocked).
     verificationModel.findOne.mockResolvedValue(null);
-    const { r } = await run({ id: U, role: "dealer" });
-    expect(r.code).toBe(403);
-    expect(r.body.requiresAction).toBe("submit_verification");
+    const { next, rq } = await run({ id: U, role: "dealer" });
+    expect(next).toHaveBeenCalled();
+    expect(rq.draftOnly).toBe(true);
   });
 });
 
@@ -233,22 +235,23 @@ describe("inspector (mechanic) approval", () => {
 // STAGE 5 — the owner's onboarding policy actually controls the workflow.
 // ─────────────────────────────────────────────────────────────
 describe("pending dealers do NOT publish before the one-time onboarding approval (supersedes the STAGE 5 launch policy)", () => {
-  const run = async (user, req = {}) => { const r = res(); const next = jest.fn(); await requireDealerVerification({ user, method: "POST", baseUrl: "/api/cars", path: "/", ...req }, r, next); return { r, next }; };
+  const run = async (user, req = {}) => { const r = res(); const next = jest.fn(); const rq = { user, method: "POST", baseUrl: "/api/cars", path: "/", ...req }; await requireDealerVerification(rq, r, next); return { r, next, rq }; };
   const pending = () => { dealerModel.findOne.mockResolvedValue({ approved: false }); verificationModel.findOne.mockResolvedValue({ verificationStatus: "pending" }); carModel.countDocuments.mockResolvedValue(25); };
 
-  test.each(["self_onboarding", "closed"])("mode %s: an existing pending dealer cannot publish until approved", async (mode) => {
+  test.each(["self_onboarding", "closed"])("mode %s: an existing pending dealer is draft-only until approved", async (mode) => {
     __setOnboardingPolicyForTests({ dealerOnboardingMode: mode });
     pending();
-    const { r, next } = await run({ id: U, role: "dealer" });
-    expect(next).not.toHaveBeenCalled();
-    expect(r.code).toBe(403);
+    const { next, rq } = await run({ id: U, role: "dealer" });
+    expect(next).toHaveBeenCalled();
+    expect(rq.draftOnly).toBe(true);
   });
   test("untrusted policy (unavailable) fails closed rather than silently changing dealer onboarding", async () => {
     __setOnboardingPolicyForTests({ dealerOnboardingMode: "self_onboarding" }, "unavailable");
     pending();
-    const { next, r } = await run({ id: U, role: "dealer" });
-    expect(next).not.toHaveBeenCalled();
-    expect(r.code).toBe(403);
+    const { next, rq } = await run({ id: U, role: "dealer" });
+    // Slice 3: drafts never publish, so an untrusted policy cannot widen anything; the DB trigger still blocks publishing.
+    expect(next).toHaveBeenCalled();
+    expect(rq.draftOnly).toBe(true);
   });
   test.each(["self_onboarding", "closed"])("an APPROVED dealer is unaffected by mode %s", async (mode) => {
     __setOnboardingPolicyForTests({ dealerOnboardingMode: mode });

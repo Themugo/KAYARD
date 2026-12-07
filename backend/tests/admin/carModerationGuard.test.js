@@ -30,6 +30,10 @@ describe("moderationBlockedReason()", () => {
     expect(moderationBlockedReason({ status: "rejected", sold: false })).toBeNull();
   });
 
+  test("refuses moderation of a private dealer draft (only its owner can publish it)", () => {
+    expect(moderationBlockedReason({ status: "draft", sold: false })).toEqual(expect.stringContaining("private draft"));
+  });
+
   test("is safe against a missing car (caller already 404s separately)", () => {
     expect(moderationBlockedReason(null)).toBeNull();
     expect(moderationBlockedReason(undefined)).toBeNull();

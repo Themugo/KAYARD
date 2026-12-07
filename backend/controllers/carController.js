@@ -536,7 +536,14 @@ export const createCar = async (req, res) => {
     let shouldIncrementListingCount = false;
     let freeDealerListing = false;
 
-    if (isDealer) {
+    // Slice 3: a dealer who is not approved to publish (req.draftOnly, set by requireDealerVerification) can only create PRIVATE drafts;
+    // an approved dealer may also choose to save one as a draft (saveAsDraft). A draft consumes no plan capacity and no listing count:
+    // those are enforced when the owner publishes it (services/dealerListingSale.service.js -> gov_publish_listing).
+    const draftMode = isDealer && (req.draftOnly === true || [true, "true", "1", 1].includes(req.body?.saveAsDraft));
+    if (draftMode) {
+      freeDealerListing = true; // use the plain insert path: no subscription capacity is consumed by a draft
+      shouldIncrementListingCount = false;
+    } else if (isDealer) {
       // Dealer monetisation never bypasses the entitlement contract, even
       // while the public/private-seller market switch is in free mode.
       const gate = await assertDealerCanCreateListing(req.user.id);
@@ -612,6 +619,9 @@ export const createCar = async (req, res) => {
       status: publishNow ? "available" : "pending",
       isVerifiedDealer: seller.role === "user" ? false : seller.status === "approved",
     };
+    delete body.saveAsDraft; // control flag, not a column
+    // Slice 3: a draft is always private, whatever the seller's publication eligibility says.
+    if (draftMode) { body.status = "draft"; body.isPromoted = false; body.auctionStatus = "none"; body.allowBid = false; }
     // `city` is the correct app-level alias for the real
     // location_city column (confirmed and fixed in this project's own
     // earlier hardening work - utils/fieldMap.js's cars.city ->
