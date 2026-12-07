@@ -1019,6 +1019,7 @@ Extended the existing Slate Teal palette through marketplace, auction, escrow, s
 - **Fixed (S1):** anonymous page views no longer consume the failed-refresh limiter (`refreshLimiter` skips requests with no `refreshToken` cookie); previously ~15 anonymous views behind one shared IP blocked session renewal for everyone on it.
 - **Fixed (S1):** `validate:vercel-ci` (run by `deploy.yml`) asserted the old `api.kayad.space` destination and would have failed the production deploy.
 - **Added:** `GET /og/cars/:id` + Vercel user-agent rewrite so WhatsApp/Facebook/X link previews show the car (social crawlers only).
-- **Fixed:** duplicate `<h1>` on vehicle pages; patch/minor dependency security bumps (cross-spawn, dompurify, engine.io, socket.io-adapter, ws, fast-uri, ip-address; lockfiles only).
+- **Fixed:** duplicate `<h1>` on vehicle pages; patch/minor dependency security bumps (react-router-dom 7.18.7, cross-spawn, dompurify, engine.io, socket.io-adapter, ws, fast-uri, ip-address; lockfiles only).
 - **Added:** `npm run launch:check` (backend) = every live journey + RLS audits; `roleMatrix`, `getSweep`, `idorBuyerSide` journeys; `seoCrawl` browser crawl.
 - Docs: `docs/launch/*` (verdict, defects, onboarding matrix, runbook, hosted migration ledger, decision register, SEO audit, hide list).
+- CI follow-up (2026-12-07): `npm audit --audit-level=high` now passes (react-router-dom 7.18.7, cross-spawn 7.1.2); removed duplicate `EXPECTED_COMMIT` key that made `deploy.yml` invalid.

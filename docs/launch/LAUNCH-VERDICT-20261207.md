@@ -26,7 +26,7 @@ The software is ready. I found **no S0** and fixed everything S1/S2 that code co
 | 12 live journeys vs real Postgres 16 + PostgREST + Redis + the real Express app (`npm run launch:check`): registration 79, account enforcement 19, core 127, operations 30, admin governance 37, ownership transfer 38, ad manager 43, featured vehicles 65, public surface 30, buyer-side IDOR 28, GET sweep (505 routes × superadmin/user/anon) 2, role matrix (44 admin routes × 14 roles) 3 | **0 failures** | LOCAL-LIVE |
 | Database privileges: RLS read audit 16/16; client write-path attacks 25 tried, **0 exploitable** | pass | LOCAL-LIVE |
 | Browser: core flows 58/58; six viewports (320–1440 px) × personas (personal, dealer, garage, inspector, admin, superadmin, public) 303/303; SEO/route crawl 241/241 at 320/390/768/1280/1920 | pass | BROWSER |
-| Security: no customer role reads any admin route; finance/governance routes closed to operational staff; no PII keys on public GETs; secret scan clean; `npm audit` (prod) backend 0 critical/0 high, root 1 high accepted (SPA, SSR-only advisory) | pass | LOCAL |
+| Security: no customer role reads any admin route; finance/governance routes closed to operational staff; no PII keys on public GETs; secret scan clean; `npm audit --audit-level=high` passes for root (incl. dev deps) and backend | pass | LOCAL |
 | CI contract: all 15 npm scripts called by `deploy.yml`/`ci.yml` pass (only `verify:production` needs a live URL) | pass after LD-1 | LOCAL |
 
 ## What this audit fixed tonight (S1/S2)
