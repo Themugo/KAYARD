@@ -97,8 +97,10 @@ export default function DealerTeamPanel({ team, onChanged, employmentAvailable =
     try {
       const res = await fn();
       if (res?.success === false) { setError(res.message || 'That action could not be completed.'); return false; }
-      setNotice(typeof ok === 'function' ? ok(res) : ok);
-      if (res?.email && res.email.sent === false) setWarning(`The e-mail could not be sent${res.email.reason ? `: ${res.email.reason}` : ''} ${res.email.previousLinkStillValid ? 'The link in the previous e-mail still works.' : 'The invitation is saved.'} Use “Resend invitation” once e-mail is available.`);
+      const emailFailed = res?.email && res.email.sent === false;
+      // Truthful outcome: a green success notice only when nothing failed. A saved-but-undelivered invitation is shown as a warning instead.
+      if (!emailFailed) setNotice(typeof ok === 'function' ? ok(res) : ok);
+      if (emailFailed) setWarning(`${typeof ok === 'function' ? ok(res) : ok} The e-mail could not be sent${res.email.reason ? `: ${res.email.reason}` : ''} ${res.email.previousLinkStillValid ? 'The link in the previous e-mail still works.' : 'The invitation is saved.'} Use “Resend invitation” once e-mail is available.`);
       refresh();
       return true;
     } catch (err) {
@@ -122,7 +124,7 @@ export default function DealerTeamPanel({ team, onChanged, employmentAvailable =
     const body: Record<string, string> = { email: value };
     if (employeeName.trim()) body.employeeName = employeeName.trim();
     if (biz) body.businessEmail = biz;
-    const ok = await run(null, () => dealerApi.inviteTeamMember(body), (res) => (res?.email?.sent === false ? `Invitation saved for ${value}.` : `Invitation sent to ${value}.`));
+    const ok = await run(null, () => dealerApi.inviteTeamMember(body), (res) => (res?.email?.sent === false ? `The invitation for ${value} was created but NOT e-mailed.` : `Invitation e-mail sent to ${value}.`));
     setInviting(false);
     if (ok) { setEmail(''); setEmployeeName(''); setBusinessEmail(''); }
   };
@@ -277,11 +279,11 @@ export default function DealerTeamPanel({ team, onChanged, employmentAvailable =
                       <p className="text-xs text-[#475569] mt-1">Waiting for the invitee to accept. They cannot be activated from here.</p>
                     </div>
                     <div className="flex flex-wrap items-center gap-2">
-                      <button type="button" className={btnCls} disabled={busy} onClick={() => run(m.id, () => dealerApi.resendTeamInvite(m.id), (res) => (res?.email?.sent === false ? `Invitation for ${name} was not re-sent.` : `Invitation re-sent to ${name}.`))}>Resend invitation</button>
+                      <button type="button" className={btnCls} disabled={busy} onClick={() => run(m.id, () => dealerApi.resendTeamInvite(m.id), (res) => (res?.email?.sent === false ? `The invitation for ${name} was NOT re-sent.` : `Invitation e-mail re-sent to ${name}.`))}>Resend invitation</button>
                       {confirmId === m.id ? (
                         <div role="group" aria-label={`Confirm cancelling the invitation for ${name}`} onKeyDown={(e) => { if (e.key === 'Escape') setConfirmId(null); }} className="flex flex-wrap items-center gap-2 p-2 rounded-lg bg-[#FEF3F2] border border-[#FDA29B]">
                           <span className="text-xs text-[#7A271A]">Cancel the invitation for {name}? The link stops working.</span>
-                          <button ref={confirmRef} type="button" className={`${btnCls} !text-[#B42318]`} disabled={busy} onClick={async () => { await run(m.id, () => dealerApi.removeTeamMember(m.id), `Invitation for ${name} cancelled.`); setConfirmId(null); }}>Confirm</button>
+                          <button ref={confirmRef} type="button" className={`${btnCls} !text-[#B42318]`} disabled={busy} onClick={async () => { await run(m.id, () => dealerApi.cancelTeamInvitation(m.id), `Invitation for ${name} cancelled.`); setConfirmId(null); }}>Confirm</button>
                           <button type="button" className={btnCls} onClick={() => setConfirmId(null)}>Keep</button>
                         </div>
                       ) : (

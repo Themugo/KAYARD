@@ -15,7 +15,7 @@ export default function StaffDetail({ member, roles, employmentAvailable, onClos
   const [notice, setNotice] = useState<string | null>(null);
   const [role, setRole] = useState<string>(member.role);
   const [bizEmail, setBizEmail] = useState<string>(member.businessEmail || '');
-  const [ending, setEnding] = useState<null | 'terminate' | 'resign'>(null);
+  const [ending, setEnding] = useState<null | 'terminate' | 'resign' | 'suspend'>(null);
   const [reason, setReason] = useState('');
   const [reasonError, setReasonError] = useState<string | null>(null);
   const [editPerms, setEditPerms] = useState<Record<string, boolean> | null>(null);
@@ -49,12 +49,12 @@ export default function StaffDetail({ member, roles, employmentAvailable, onClos
     if (ok) setEditPerms(null);
   };
   const saveBiz = () => run(() => dealerApi.setMemberBusinessEmail(member.id, bizEmail.trim()), bizEmail.trim() ? 'Business e-mail recorded.' : 'Business e-mail cleared.');
-  const act = (action: 'suspend' | 'reinstate') => run(() => (employmentAvailable ? dealerApi.applyEmploymentAction(member.id, { action }) : dealerApi.updateTeamMember(member.id, { status: action === 'suspend' ? 'suspended' : 'active' })), action === 'suspend' ? `${name} suspended. They have no dealership access.` : `${name} reinstated.`);
+  const reinstate = () => run(() => (employmentAvailable ? dealerApi.applyEmploymentAction(member.id, { action: 'reinstate' }) : dealerApi.updateTeamMember(member.id, { status: 'active' })), `${name} reinstated.`);
   const endEmployment = async () => {
     if (!reason.trim()) { setReasonError('Give a short reason. It is kept in the employment record.'); return; }
     setReasonError(null);
-    const kind = ending as 'terminate' | 'resign';
-    const ok = await run(() => dealerApi.applyEmploymentAction(member.id, { action: kind, reason: reason.trim() }), kind === 'resign' ? `${name}’s resignation recorded. Their dealership access has ended.` : `${name}’s employment has ended. Their dealership access has been removed.`);
+    const kind = ending as 'terminate' | 'resign' | 'suspend';
+    const ok = await run(() => (kind === 'suspend' && !employmentAvailable ? dealerApi.updateTeamMember(member.id, { status: 'suspended', reason: reason.trim() }) : dealerApi.applyEmploymentAction(member.id, { action: kind, reason: reason.trim() })), kind === 'suspend' ? `${name} suspended. They have no dealership access.` : kind === 'resign' ? `${name}’s resignation recorded. Their dealership access has ended.` : `${name}’s employment has ended. Their dealership access has been removed.`);
     if (ok) { setEnding(null); setReason(''); }
   };
   const archive = () => run(() => dealerApi.applyEmploymentAction(member.id, { action: 'archive' }), 'Record archived.');
@@ -159,9 +159,9 @@ export default function StaffDetail({ member, roles, employmentAvailable, onClos
       )}
 
       <div className="flex flex-wrap items-center gap-2" aria-label="Employment actions">
-        {member.status === 'active' && <button type="button" className={btnCls} disabled={busy} onClick={() => act('suspend')}>Suspend access</button>}
-        {member.status === 'suspended' && accepted && <button type="button" className={btnCls} disabled={busy} onClick={() => act('reinstate')}>Reinstate</button>}
-        {employmentAvailable && ['active', 'suspended'].includes(member.status) && !ending && (<>
+        {member.status === 'active' && <button type="button" className={btnCls} disabled={busy} onClick={() => setEnding('suspend')}>Suspend access…</button>}
+        {member.status === 'suspended' && accepted && <button type="button" className={btnCls} disabled={busy} onClick={reinstate}>Reinstate</button>}
+        {['active', 'suspended'].includes(member.status) && !ending && employmentAvailable && (<>
           <button type="button" className={`${btnCls} !text-[#B42318]`} disabled={busy} onClick={() => setEnding('terminate')}>End employment…</button>
           <button type="button" className={btnCls} disabled={busy} onClick={() => setEnding('resign')}>Record resignation…</button>
         </>)}
@@ -171,14 +171,14 @@ export default function StaffDetail({ member, roles, employmentAvailable, onClos
       </div>
 
       {ending && (
-        <div role="group" aria-label={ending === 'resign' ? 'Record resignation' : 'End employment'} className="rounded-lg border border-[#FDA29B] bg-[#FEF3F2] p-3 space-y-2" onKeyDown={(e) => { if (e.key === 'Escape') { setEnding(null); setReason(''); } }}>
-          <p className="text-sm text-[#7A271A]">{ending === 'resign' ? `Record that ${name} has resigned?` : `End ${name}’s employment?`} Their access to this dealership ends immediately. Their personal KAYARD KE account, your business records and their staff number ({member.staffNumber || 'none'}) are kept.</p>
-          <label htmlFor="end-reason" className="block text-xs font-medium text-[#7A271A]">Reason (kept in the employment record)</label>
+        <div role="group" aria-label={ending === 'resign' ? 'Record resignation' : ending === 'suspend' ? 'Suspend access' : 'End employment'} className="rounded-lg border border-[#FDA29B] bg-[#FEF3F2] p-3 space-y-2" onKeyDown={(e) => { if (e.key === 'Escape') { setEnding(null); setReason(''); } }}>
+          <p className="text-sm text-[#7A271A]">{ending === 'suspend' ? `Suspend ${name}’s access? They lose dealership access on their very next request, and you can restore it later. Their employment record and personal KAYARD KE account are kept.` : <>{ending === 'resign' ? `Record that ${name} has resigned?` : `End ${name}’s employment?`} Their access to this dealership ends immediately. Their personal KAYARD KE account, your business records and their staff number ({member.staffNumber || 'none'}) are kept.</>}</p>
+          <label htmlFor="end-reason" className="block text-xs font-medium text-[#7A271A]">Reason (required, kept in the employment record)</label>
           <textarea id="end-reason" className={`${inputCls} w-full`} rows={2} maxLength={500} value={reason} onChange={(e) => setReason(e.target.value)} aria-invalid={reasonError ? true : undefined} />
           {reasonError && <p role="alert" className="text-xs text-[#B42318]">{reasonError}</p>}
           <div className="flex gap-2">
-            <button type="button" className={`${btnCls} !text-[#B42318]`} disabled={busy} onClick={endEmployment}>{ending === 'resign' ? 'Confirm resignation' : 'Confirm end of employment'}</button>
-            <button type="button" className={btnCls} onClick={() => { setEnding(null); setReason(''); setReasonError(null); }}>Keep employed</button>
+            <button type="button" className={`${btnCls} !text-[#B42318]`} disabled={busy} onClick={endEmployment}>{ending === 'suspend' ? 'Confirm suspension' : ending === 'resign' ? 'Confirm resignation' : 'Confirm end of employment'}</button>
+            <button type="button" className={btnCls} onClick={() => { setEnding(null); setReason(''); setReasonError(null); }}>{ending === 'suspend' ? 'Keep access' : 'Keep employed'}</button>
           </div>
         </div>
       )}

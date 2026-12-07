@@ -367,7 +367,7 @@ describe("invitation-first onboarding: public preview, dealer-owned notification
   test("R2. a removed member's link and a removed active member are not reusable; the roster counts stay consistent", async () => {
     const { id, token } = await invite();
     await accept(invitee, token);
-    await owner(ctrl.removeTeamMember, { params: { memberId: id } });
+    await owner(ctrl.removeTeamMember, { params: { memberId: id }, body: { reason: "Left the dealership" } }); // ending employment now requires a reason (E1)
     const r = await accept(invitee, token);
     expect([r.statusCode, r.body.code]).toEqual([404, "INVITATION_LINK_NOT_VALID"]); // active member removal clears the hash: unknown link
     const roster = await owner(ctrl.getTeamMembers);

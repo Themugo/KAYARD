@@ -33,6 +33,17 @@ export async function employmentAvailable() {
   return ok;
 }
 
+let deliveryAvail = { value: null, at: 0 };
+/** True when the invitation delivery-state columns exist (migration 20261210100000). Cached for a minute; never throws. */
+export async function invitationDeliveryAvailable() {
+  if (deliveryAvail.value !== null && Date.now() - deliveryAvail.at < AVAILABILITY_TTL_MS) return deliveryAvail.value;
+  let ok = false;
+  try { const { error } = await getSupabase().from("dealer_teams").select("id,invite_delivery_state").limit(1); ok = !error; } catch { ok = false; }
+  deliveryAvail = { value: ok, at: Date.now() };
+  return ok;
+}
+export function resetInvitationDeliveryCache() { deliveryAvail = { value: null, at: 0 }; }
+
 export const todayDate = () => new Date().toISOString().slice(0, 10);
 
 const grantedKeys = (perms) => Object.keys(perms && typeof perms === "object" ? perms : {}).filter((k) => perms[k] === true);

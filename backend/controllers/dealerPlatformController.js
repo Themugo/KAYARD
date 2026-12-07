@@ -35,6 +35,7 @@ import { TEMPORARY_DUTY_PERMISSIONS, MAX_DUTY_DAYS, DutyError, validateGrant, li
 import { DEALER_TEAM_PERMISSIONS } from "../middleware/dealerOrgAccess.js";
 import { employmentAvailable, recordEmploymentEvent, listEmploymentEvents, allocateStaffNumber, setStaffCode, getStaffSettings, accessLevel, cleanBusinessEmail, cleanText, todayDate, ACTION_RESULT, BASIC_ROLE_KEY } from "../services/dealerEmployment.service.js";
 
+import { invitationDeliveryAvailable } from "../services/dealerEmployment.service.js";
 import { validateCompanyName, dealerPublicName } from '../utils/companyName.js';
 // ============================================================
 // DEALER DASHBOARD
@@ -766,8 +767,31 @@ const publicTeamRow = (row) => {
   if (!row || typeof row !== "object") return row;
   // 14.8: the data layer returns BOTH the snake_case column and a camelCase alias, so strip every spelling.
   const { inviteTokenHash, inviteToken, invite_token_hash, invite_token, ...safe } = row; // eslint-disable-line no-unused-vars
-  return safe;
+  const invitationState = invitationStateOf(row);
+  return invitationState ? { ...safe, invitationState } : safe;
 };
+// Truthful, derived invitation state (never stored, so it cannot go stale): pending_delivery | sent | resend_required (e-mail failed) |
+// expired | accepted | cancelled | removed. "sent" means the e-mail provider accepted the message, not that the invitee read it.
+function invitationStateOf(row) {
+  if (row.status === "removed") return row.employmentStatus === "invited" || !row.member ? "cancelled" : "removed";
+  if (row.status === "active" || row.status === "suspended") return "accepted";
+  if (row.status !== "invited") return null;
+  const exp = row.inviteExpiresAt ?? row.invite_expires_at;
+  if (exp && new Date(exp) <= new Date()) return "expired";
+  const d = row.inviteDeliveryState ?? row.invite_delivery_state;
+  return d === "failed" ? "resend_required" : d === "sent" ? "sent" : "pending_delivery";
+}
+const isUniqueViolation = (err) => err?.code === "23505" || /duplicate key|unique constraint|already exists/i.test(String(err?.message || err?.details || ""));
+const reasonOrNull = (v) => { const t = String(v ?? "").trim(); return t.length >= 3 ? t.slice(0, 500) : null; };
+const REASON_REQUIRED = (res, what) => res.status(400).json({ success: false, code: "REASON_REQUIRED", message: `Give a short reason (at least 3 characters) for ${what}. It is kept in the employment record.` });
+// Persist the outcome of the e-mail attempt on the invitation itself so every page tells the same truth.
+async function persistDelivery(rowId, result) {
+  if (!(await invitationDeliveryAvailable())) return null;
+  const patch = result.sent
+    ? { inviteDeliveryState: "sent", inviteDeliveryReason: null, inviteLastSentAt: new Date().toISOString() }
+    : { inviteDeliveryState: "failed", inviteDeliveryReason: String(result.reason || "Delivery failed").slice(0, 200) };
+  try { return await update("dealer_teams", rowId, patch); } catch (err) { logError("dealer_team_delivery_state_failed", { invitation: rowId, error: err?.message }); return null; }
+}
 // Phase 14.7 team least-privilege rules (non-owner actors only; the dealership owner and admin/superadmin are unrestricted):
 //  * only the owner may create or promote a "manager" (a manager could otherwise mint peers);
 //  * a non-owner may not modify, suspend or remove a "manager", nor a member holding any permission the actor does not hold.
@@ -856,7 +880,9 @@ export async function inviteTeamMember(req, res) {
   if (over.length) return res.status(403).json({ success: false, code: "PERMISSION_GRANT_FORBIDDEN", message: "You cannot invite someone into a role that holds permissions you do not hold.", fields: over });
   if (emailsMatch(email, req.user.email)) return res.status(400).json({ success: false, message: "You cannot invite your own account" });
   const existing = await findOne("dealer_teams", { dealer: dealerId, inviteEmail: email });
-  if (existing && existing.status !== "removed") return res.status(409).json({ success: false, message: "An active or pending invitation already exists for this email" });
+  const expiredPending = Boolean(existing && existing.status === "invited" && existing.inviteExpiresAt && new Date(existing.inviteExpiresAt) <= new Date());
+  const duplicate = (row) => res.status(409).json({ success: false, code: "INVITATION_ALREADY_EXISTS", message: "An active or pending invitation already exists for this email. Use Resend on the Invitations tab if the person did not receive it.", data: publicTeamRow(row) });
+  if (existing && existing.status !== "removed" && !expiredPending) return duplicate(existing);
   const token = newInviteToken();
   const hash = crypto.createHash("sha256").update(token).digest("hex");
   // A removed row is a RE-HIRE of the same person: the row (and its staff number and history) is reused, never recreated, and the previous
@@ -872,14 +898,33 @@ export async function inviteTeamMember(req, res) {
     if (employeeName) fields.staffDisplayName = employeeName;
     if (businessEmail) { fields.businessEmail = businessEmail; fields.businessEmailUpdatedAt = new Date().toISOString(); }
   }
-  const row = existing ? await update("dealer_teams", existing.id, fields) : await create("dealer_teams", { dealer: dealerId, ...fields });
+  const trackDelivery = await invitationDeliveryAvailable();
+  if (trackDelivery) Object.assign(fields, { inviteDeliveryState: "pending", inviteDeliveryReason: null, inviteCancelledAt: null, inviteCancelReason: null });
+  // Concurrency: a pending/removed row is claimed with compare-and-set (same id + status [+ token hash]); a brand-new row relies on the
+  // (dealer, invite_email) unique index. Whoever loses either race gets a controlled 409, never a 500, and never sends a second e-mail.
+  let row;
+  try {
+    if (existing) {
+      const guard = { id: existing.id, status: existing.status, ...(existing.inviteTokenHash ? { inviteTokenHash: existing.inviteTokenHash } : {}) };
+      const claimed = await dbApi.updateMany("dealer_teams", guard, fields);
+      row = Array.isArray(claimed) ? claimed[0] : null;
+      if (!row) return duplicate((await findOne("dealer_teams", { id: existing.id })) || existing);
+    } else {
+      row = await create("dealer_teams", { dealer: dealerId, ...fields });
+    }
+  } catch (err) {
+    if (!isUniqueViolation(err)) throw err;
+    const winner = await findOne("dealer_teams", { dealer: dealerId, inviteEmail: email });
+    return duplicate(winner || { inviteEmail: email, status: "invited" });
+  }
   if (employment) await recordEmploymentEvent({ dealerId, teamId: row.id, type: rehire ? "rehire_invited" : "invited", actor: req.user.id, actorLabel: req.user.name, staffNumber: row.staffNumber ?? existing?.staffNumber ?? null, to: { role: role.key, roleLabel: role.label } });
   // The e-mail must name the DEALERSHIP the person is joining (not the inviting person, who may be a delegated team member).
   const email_ = await deliverInvite(email, dealerPublicName(await User.findById(dealerId)), role.label, token, req.user.name);
   if (!email_.sent) await notifyDealer(dealerId, { title: "Invitation e-mail not delivered", message: `The invitation for ${email} could not be e-mailed. Use Resend on the Team page once e-mail is available; nobody else holds a link.`, type: "warning", data: { invitation: row.id, kind: "team_invitation_delivery_failed" } });
+  const withDelivery = (await persistDelivery(row.id, email_)) || row;
   logInfo("dealer_team_invitation_created",{ invitation: row.id, fingerprint: hash.slice(0, 8), emailSent: email_.sent });
-  await logAuditEvent({ action: "dealer_team_invitation_created", actor: req.user.id, actorRole: req.user.role, actorName: req.user.name, actorEmail: req.user.email, target: row.id, targetModel: "DealerTeam", newValue: { ...publicTeamRow(row), emailSent: email_.sent }, ipAddress: req.ip, userAgent: req.get("user-agent"), requestId: req.id });
-  return res.status(201).json({ success: true, data: publicTeamRow(row), email: email_ });
+  await logAuditEvent({ action: "dealer_team_invitation_created", actor: req.user.id, actorRole: req.user.role, actorName: req.user.name, actorEmail: req.user.email, target: row.id, targetModel: "DealerTeam", newValue: { ...publicTeamRow(withDelivery), emailSent: email_.sent }, ipAddress: req.ip, userAgent: req.get("user-agent"), requestId: req.id });
+  return res.status(201).json({ success: true, data: publicTeamRow(withDelivery), email: { ...email_, state: email_.sent ? "sent" : "resend_required" } });
 }
 
 // Re-issue the link (new token, new 7 days) for a pending invitation and send it again.
@@ -905,10 +950,11 @@ export async function resendTeamInvite(req, res) {
     if (Array.isArray(restored) && restored[0]) { row = restored[0]; previousLinkRestored = true; }
   }
   // Safe fingerprints (first 8 hex of the SHA-256, never the token) let support compare "emailed link" and "stored link".
+  row = (await persistDelivery(existing.id, email_)) || row;
   if (await employmentAvailable()) await recordEmploymentEvent({ dealerId, teamId: existing.id, type: "invitation_resent", actor: req.user.id, actorLabel: req.user.name, staffNumber: existing.staffNumber ?? null });
   logInfo("dealer_team_invitation_resent", { invitation: existing.id, newFingerprint: newHash.slice(0, 8), emailSent: email_.sent, previousLinkRestored });
   await logAuditEvent({ action: "dealer_team_invitation_resent", actor: req.user.id, actorRole: req.user.role, actorName: req.user.name, actorEmail: req.user.email, target: row.id, targetModel: "DealerTeam", newValue: { emailSent: email_.sent, previousLinkRestored }, ipAddress: req.ip, userAgent: req.get("user-agent"), requestId: req.id });
-  return res.json({ success: true, data: publicTeamRow(row), email: { ...email_, previousLinkStillValid: previousLinkRestored } });
+  return res.json({ success: true, data: publicTeamRow(row), email: { ...email_, state: email_.sent ? "sent" : "resend_required", previousLinkStillValid: previousLinkRestored } });
 }
 
 // ---- Roles (named permission sets) ----
@@ -1027,6 +1073,7 @@ export async function updateTeamMember(req, res) {
   const employment = await employmentAvailable();
   let reason = null;
   try { reason = body.reason === undefined ? null : cleanText(body.reason, 500, "Reason"); } catch (err) { return res.status(400).json({ success: false, code: err.code || "INVALID_INPUT", message: err.message }); }
+  if ((updates.status === "suspended" || (updates.status === "removed" && existing.status !== "invited")) && !reasonOrNull(reason)) return REASON_REQUIRED(res, updates.status === "suspended" ? "suspending access" : "ending employment");
   if (employment) {
     if (updates.status) Object.assign(updates, employmentPatchForStatus(existing, updates.status, reason));
     // Assigning an operational role to someone still onboarding completes onboarding (access status is unchanged).
@@ -1130,6 +1177,7 @@ export async function removeTeamMember(req, res) {
   const employment = await employmentAvailable();
   let endReason = null;
   try { endReason = req.body && typeof req.body === "object" && req.body.reason ? cleanText(req.body.reason, 500, "Reason") : null; } catch (err) { return res.status(400).json({ success: false, code: err.code || "INVALID_INPUT", message: err.message }); }
+  if (existing.status !== "invited" && !reasonOrNull(endReason)) return REASON_REQUIRED(res, "ending employment");
   const removal = existing.status === "invited" ? { status: "removed" } : { status: "removed", inviteTokenHash: null, inviteExpiresAt: null };
   if (employment) Object.assign(removal, employmentPatchForStatus(existing, "removed", endReason));
   const row = await update("dealer_teams", existing.id, removal);
@@ -1140,6 +1188,26 @@ export async function removeTeamMember(req, res) {
     target: row.id, targetModel: "DealerTeam", oldValue: publicTeamRow(existing), newValue: publicTeamRow(row),
     ipAddress: req.ip, userAgent: req.get("user-agent"), requestId: req.id,
   });
+  return res.json({ success: true, data: publicTeamRow(row) });
+}
+
+// Cancel a PENDING invitation. Distinct from removing an employee: nothing about employment exists yet, the link simply stops working.
+// Compare-and-set on status so a concurrent accept and cancel cannot both win.
+export async function cancelTeamInvitation(req, res) {
+  const dealerId = req.dealerId || req.user.id;
+  const existing = await findOne("dealer_teams", { id: req.params.memberId, dealer: dealerId });
+  if (!existing) return res.status(404).json({ success: false, message: "Team member not found" });
+  if (existing.status !== "invited") return res.status(409).json({ success: false, code: "INVALID_TEAM_TRANSITION", message: existing.status === "removed" ? "This invitation is already cancelled." : "Only a pending invitation can be cancelled. Use suspend or end employment for a team member." });
+  const protectedTarget = teamActorMayManage(req, existing);
+  if (protectedTarget) return TEAM_PROTECTED(res, protectedTarget.code, protectedTarget.message);
+  const reason = reasonOrNull(req.body?.reason);
+  const patch = { status: "removed" };
+  if (await invitationDeliveryAvailable()) Object.assign(patch, { inviteCancelledAt: new Date().toISOString(), inviteCancelReason: reason });
+  const claimed = await dbApi.updateMany("dealer_teams", { id: existing.id, status: "invited" }, patch);
+  const row = Array.isArray(claimed) ? claimed[0] : null;
+  if (!row) return res.status(409).json({ success: false, code: "INVALID_TEAM_TRANSITION", message: "This invitation was already accepted or cancelled." });
+  if (await employmentAvailable()) await recordEmploymentEvent({ dealerId, teamId: existing.id, type: "invitation_cancelled", actor: req.user.id, actorLabel: req.actingMember?.name || req.user.name, staffNumber: existing.staffNumber ?? null, reason });
+  await logAuditEvent({ action: "dealer_team_invitation_cancelled", actor: req.user.id, actorRole: req.user.role, actorName: req.user.name, actorEmail: req.user.email, target: row.id, targetModel: "DealerTeam", oldValue: publicTeamRow(existing), newValue: publicTeamRow(row), details: { reason }, ipAddress: req.ip, userAgent: req.get("user-agent"), requestId: req.id });
   return res.json({ success: true, data: publicTeamRow(row) });
 }
 
@@ -1298,6 +1366,7 @@ export async function applyEmploymentAction(req, res) {
   if (!rule) return res.status(400).json({ success: false, code: "UNKNOWN_EMPLOYMENT_ACTION", message: "Unknown employment action." });
   if (!rule.from.includes(target.status)) return res.status(409).json({ success: false, code: "INVALID_EMPLOYMENT_TRANSITION", message: `A ${target.status} team member cannot be ${action === "resign" ? "recorded as resigned" : action + "d"}.` });
   if (rule.ends && !reason) return res.status(400).json({ success: false, code: "REASON_REQUIRED", message: "Give a short reason for ending employment." });
+  if (action === "suspend" && !reasonOrNull(reason)) return REASON_REQUIRED(res, "suspending access");
   const patch = { status: rule.status, employmentStatus: rule.employmentStatus };
   if (rule.ends) Object.assign(patch, { employmentEndDate: todayDate(), employmentEndReason: reason, inviteTokenHash: null, inviteExpiresAt: null });
   const row = await update("dealer_teams", target.id, patch);

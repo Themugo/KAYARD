@@ -26,8 +26,13 @@ beforeEach(() => { rows = []; dbError = null; });
 describe("dealer team route -> policy matrix (source)", () => {
   const src = fs.readFileSync(new URL("../../routes/dealerPlatformRoutes.js", import.meta.url), "utf8");
   const teamLines = src.split("\n").filter((l) => /router\.(get|post|put|delete)\("\/team/.test(l));
-  test("exactly twenty-three team routes (members, detail, employment, temporary duties, resend, roles, staff code, own profile, invitation preview, accept); every one is protected except the read-only invitation preview", () => {
-    expect(teamLines).toHaveLength(23);
+  test("exactly twenty-four team routes (members, detail, employment, temporary duties, resend, cancel, roles, staff code, own profile, invitation preview, accept); every one is protected except the read-only invitation preview", () => {
+    expect(teamLines).toHaveLength(24);
+    // E1: every team WRITE route behind canManageTeam also requires an approved, unrestricted dealership.
+    const writes = teamLines.filter((l) => /router\.(post|put|delete)/.test(l) && /canManageTeam/.test(l));
+    expect(writes.length).toBeGreaterThanOrEqual(13);
+    for (const l of writes) expect(l).toMatch(/dealerOrgAccess\("canManageTeam"\), requireApprovedDealer/);
+    expect(teamLines.some((l) => /\/team\/:memberId\/cancel/.test(l))).toBe(true);
     const policy = Object.fromEntries(teamLines.map((l) => [l.match(/router\.(\w+)\("([^"]+)"/).slice(1, 3).join(" "), l]));
     expect(policy["get /team"]).toMatch(/protect, dealerOrgAccess\("canManageTeam"\)/); // Phase 14.7: roster exposes member names/emails -> same permission as managing
     expect(policy["post /team/invite"]).toMatch(/dealerOrgAccess\("canManageTeam"\)/);
