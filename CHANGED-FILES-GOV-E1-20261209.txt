@@ -1,0 +1,16 @@
+supabase/migrations/20261209100000_gov_lifecycle_core.sql
+supabase/migrations/20261209110000_gov_backfill.sql
+supabase/migrations/20261209120000_gov_transition_functions.sql
+supabase/rollbacks/20261209100000_gov_lifecycle_core.down.sql
+supabase/rollbacks/20261209110000_gov_backfill.down.sql
+supabase/rollbacks/20261209120000_gov_transition_functions.down.sql
+supabase/tests/gov_e1_lifecycle.test.sql
+backend/config/adminPermissions.js
+backend/middleware/requireAdminPermission.js
+backend/tests/node/adminPermissions.test.js
+backend/scripts/adminWriteCoverage.mjs
+docs/testing/ADMIN-GOVERNANCE-E1-RESULTS.md
+docs/audits/ADMIN-ACCOUNT-GOVERNANCE-AUDIT.md
+docs/architecture/ACCOUNT-LIFECYCLE-AND-STATUS-MATRIX.md
+docs/security/ADMIN-RBAC-AND-PERMISSION-MATRIX.md
+docs/handover/ADMIN-GOVERNANCE-IMPLEMENTATION-PLAN.md
