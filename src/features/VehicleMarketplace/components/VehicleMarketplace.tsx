@@ -163,7 +163,8 @@ export const VehicleMarketplace: React.FC<VehicleMarketplaceProps> = ({
     ...HERO_EXTRAS_DEFAULTS,
   };
   const [heroPresentation, setHeroPresentation] = useState<HeroPresentationConfig>(DEFAULT_HERO_PRESENTATION);
-  const heroRotationMs = heroPresentation.rotationSeconds > 0 ? Math.round(heroPresentation.rotationSeconds * 1000) : 0;
+  // Rotation is timed only in 'auto' mode and only while the admin switch is on; the stored duration is never lost by switching it off.
+  const heroRotationMs = heroPresentation.rotationEnabled && heroPresentation.rotationMode === 'auto' && heroPresentation.rotationSeconds > 0 ? Math.round(heroPresentation.rotationSeconds * 1000) : 0;
   const [heroCardContent, setHeroCardContent] = useState<Record<string, { eyebrow?: string; message?: string; detail?: string; ctaLabel?: string; ctaLink?: string; heroImage?: string }>>({});
 
   const accent = ACCENT_THEME_CLASSES[homeConfig.accentTheme];
@@ -799,7 +800,8 @@ export const VehicleMarketplace: React.FC<VehicleMarketplaceProps> = ({
     // A legacy 'showcase' source now means "use the artwork when there is nothing real"; it can no longer displace real stock.
     showcaseFallbackEnabled: heroPresentation.showcaseFallbackEnabled || heroPresentation.vehicleSource === 'showcase',
   }), [campaignVehicles, heroVehicles, heroFeaturedIds, heroShowcaseVehicles, heroPresentation.vehicleSource, heroPresentation.showcaseFallbackEnabled, featuredResolved, campaignResolved]);
-  const heroSourceVehicles = heroSelection.vehicles;
+  // 'single' mode shows only the first eligible vehicle (campaign display order); the server still decides eligibility and order.
+  const heroSourceVehicles = heroPresentation.rotationMode === 'single' ? heroSelection.vehicles.slice(0, 1) : heroSelection.vehicles;
   const heroIllustrative = heroSelection.illustrative;
   // Single-vehicle hero rotation: each campaign/inventory/showcase vehicle gets its own slide.
   // Source precedence and ordering are still owned by selectHeroVehicles().
@@ -993,7 +995,8 @@ export const VehicleMarketplace: React.FC<VehicleMarketplaceProps> = ({
   };
   const heroVehicleDetailText = (vehicle: Vehicle) => {
     if (isShowcaseHeroVehicle(vehicle)) return 'KAYARD KE showroom artwork. Browse real vehicles below.';
-    return vehicle.isAuction ? heroAuctionMeta(vehicle) : heroCardContent[vehicle.id]?.detail || vehicle.description || 'Premium vehicle showcase';
+    // Controlled public content: dealer/seller name only (the full description stays on the listing page). Never invent a value.
+    return vehicle.isAuction ? heroAuctionMeta(vehicle) : heroCardContent[vehicle.id]?.detail || (vehicle as { businessName?: string }).businessName || vehicle.sellerName || '';
   };
 
   // Desktop lane geometry. Each vehicle owns a lane on its own side of the
@@ -1200,7 +1203,7 @@ export const VehicleMarketplace: React.FC<VehicleMarketplaceProps> = ({
           onPrev={() => changeHeroPair(heroPairIndex - 1)}
           onNext={() => changeHeroPair(heroPairIndex + 1)}
           onGo={changeHeroPair}
-          showArrows={heroPresentation.arrowEnabled}
+          showArrows={heroPresentation.arrowEnabled && heroPairCount > 1}
           showDots={heroPresentation.dotsEnabled}
           autoplay={heroAutoplayAllowed}
           paused={heroUserPaused}

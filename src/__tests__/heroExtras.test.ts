@@ -28,3 +28,19 @@ describe('normalizeHeroExtras (shared by the public hero and the admin save path
     expect(normalizeHeroExtras({ mobileStageMinPx: 'abc', mobileTransitionMs: '', rotationSeconds: NaN })).toEqual(HERO_EXTRAS_DEFAULTS);
   });
 });
+
+describe('rotation enable + mode (admin-controlled, persisted with the hero presentation)', () => {
+  it('defaults to enabled / automatic', () => {
+    expect(HERO_EXTRAS_DEFAULTS).toMatchObject({ rotationEnabled: true, rotationMode: 'auto' });
+    expect(normalizeHeroExtras(undefined)).toMatchObject({ rotationEnabled: true, rotationMode: 'auto' });
+  });
+  it('switching rotation off keeps the configured duration (nothing is destroyed)', () => {
+    expect(normalizeHeroExtras({ rotationEnabled: false, rotationSeconds: 12 })).toMatchObject({ rotationEnabled: false, rotationSeconds: 12 });
+  });
+  it('accepts only auto, manual or single; anything else falls back to auto', () => {
+    expect(normalizeHeroExtras({ rotationMode: 'manual' }).rotationMode).toBe('manual');
+    expect(normalizeHeroExtras({ rotationMode: 'single' }).rotationMode).toBe('single');
+    expect(normalizeHeroExtras({ rotationMode: 'rapid-fire' }).rotationMode).toBe('auto');
+    expect(normalizeHeroExtras({ rotationMode: 7 }).rotationMode).toBe('auto');
+  });
+});

@@ -26,22 +26,33 @@ function rules(selector: string): string {
   return out.join('\n');
 }
 
-describe('PremiumHero stacked (phone / tablet) layout', () => {
+describe('PremiumHero stacked (phone) layout', () => {
   it('lets the hero grow instead of using a fixed height, and keeps the stacked grid areas', () => {
     const rule = rules('.kk-hero--showcase .kk-hero__inner');
     expect(rule).toMatch(/grid-template-columns:\s*minmax\(0, 1fr\)/);
     expect(rule).toMatch(/height:\s*auto/);
-    expect(rule).toMatch(/grid-template-areas:\s*'copy'\s*'trust'\s*'frame'\s*'ctl'\s*'actions'/);
+    expect(rule).toMatch(/grid-template-areas:\s*'copy'\s*'trust'\s*'stage'\s*'actions'/);
   });
-  it('gives the photograph layer a controlled height on phones (smaller on 320px)', () => {
-    // phone frame height adapts to the measured photograph ratio (never crops), bounded 232-340px
-    expect(css).toMatch(/height:\s*clamp\(232px, calc\(100vw \/ var\(--kk-ratio, 1\.5\) \/ var\(--kk-photo-scale\) \+ var\(--kk-reserve\)\), 340px\)/);
-    expect(css).toMatch(/--kk-photo-scale:\s*\.94/);
+  it('sizes the photograph box from the photograph\'s OWN aspect ratio (never a fixed passenger-car box) with a viewport-height cap', () => {
+    const pic = rules('.kk-hero--showcase .kk-hero__vehicle picture');
+    expect(pic).toMatch(/aspect-ratio:\s*var\(--kk-ratio, 1\.5\)/);
+    expect(pic).toMatch(/width:\s*min\(100%, calc\(var\(--kk-pic-maxh\) \* var\(--kk-ratio, 1\.5\)\)\)/);
+    expect(css).toMatch(/--kk-pic-maxh:\s*62vh/);
   });
-  it('draws the curve with a veil that sits in FRONT of the photograph layer', () => {
-    const z = (sel: string) => Number(/z-index:\s*(\d+)/.exec(rules(sel))![1]);
-    expect(z('.kk-hero--showcase .kk-hero__veil')).toBeGreaterThan(z('.kk-hero--showcase .kk-hero__frame'));
-    expect(css).toMatch(/vector-effect:\s*non-scaling-stroke/);
+  it('shows no large trust blocks on phones (they stay on tablet and desktop)', () => {
+    expect(rules('.kk-hero--showcase .kk-hero__trust')).toMatch(/display:\s*none/);
+    expect(css).toMatch(/@media \(min-width: 600px\)[\s\S]*\.kk-hero__trust \{ display: flex/);
+  });
+});
+
+describe('PremiumHero approved seamless composition (no curve, no divider)', () => {
+  it('has no veil, curve stroke or SVG divider in the stylesheet', () => {
+    expect(css).not.toMatch(/kk-hero__veil/);
+    expect(css).not.toMatch(/vector-effect/);
+    expect(css).not.toMatch(/border-radius:\s*50%[^;]*;[^}]*border-left/);
+  });
+  it('hides the legacy arcs and fade layers', () => {
+    expect(css).toMatch(/\.kk-hero--showcase \.kk-hero__arc[^{]*\{ display: none; \}/);
   });
 });
 
@@ -54,31 +65,46 @@ describe('PremiumHero photograph preservation (contain-fit, never altered)', () 
     expect(rule).toMatch(/transform:\s*none/);
     expect(rule).not.toMatch(/object-fit:\s*cover/);
   });
-  it('fills the layer with the SAME photograph blurred (its own environment), never a generic background', () => {
-    expect(rules('.kk-hero--showcase .kk-hero__env')).toMatch(/background-size:\s*cover/);
-    expect(rules('.kk-hero--showcase .kk-hero__env')).toMatch(/blur\(/);
+  it('never blurs, masks, crops or replaces the photograph (no blurred environment layer, no object-fit: cover)', () => {
+    expect(css).not.toMatch(/kk-hero__env/);
+    expect(css).not.toMatch(/blur\(/);
+    expect(css).not.toMatch(/object-fit:\s*cover/);
+    expect(rules('.kk-hero--showcase .kk-hero__img')).not.toMatch(/mask-image:\s*linear/);
+  });
+  it('leaves NO visible box: no border, panel, card, shadow or background behind or around the photograph, and its own edge dissolves into the hero', () => {
+    for (const sel of ['.kk-hero--showcase .kk-hero__frame', '.kk-hero--showcase .kk-hero__vehicle', '.kk-hero--showcase .kk-hero__vehicle picture', '.kk-hero--showcase .kk-hero__img']) {
+      const r = rules(sel);
+      expect(r, sel).not.toMatch(/(^|[;{\s])border(-[a-z]+)?:\s*[^0n;\s]/);
+      expect(r, sel).not.toMatch(/box-shadow:\s*[^n;\s]/);
+      expect(r, sel).not.toMatch(/outline:\s*[^n;\s]/);
+      expect(r, sel).not.toMatch(/background:\s*[^n;\s]/);
+    }
+    expect(rules('.kk-hero--showcase .kk-hero__vehicle picture')).toMatch(/mask-image:\s*linear-gradient/);
+    expect(css).toMatch(/--kk-feather:\s*12%/);
+    expect(css).not.toMatch(/kk-edge-blend/);
   });
   it('clips the hero (never a scroll container) so controls cannot shift its content', () => {
     expect(css).toMatch(/\.kk-hero\.kk-hero--showcase \{[^}]*overflow:\s*clip/);
   });
   it('keeps every carousel control at least 44px', () => {
     expect(css).toMatch(/\.kk-hero--showcase \.kk-hero__ctl, \.kk-hero--showcase \.kk-hero__dot \{ width: 44px; height: 44px; \}/);
-    expect(rules('.kk-hero--showcase .kk-hero__arrow')).toMatch(/(width|min-width):\s*44px/);
   });
 });
 
-describe('PremiumHero featured details sit directly on the photograph (no card, box, border or panel)', () => {
-  it('has no background, border, radius or shadow on the details container', () => {
+describe('PremiumHero featured details (controlled content, never overlapping the photograph)', () => {
+  it('has no background, border, radius or shadow on the details container and is not absolutely positioned over the photo', () => {
     const panel = rules('.kk-hero--showcase .kk-hero__panel');
     expect(panel).toMatch(/background:\s*none/);
     expect(panel).toMatch(/border:\s*0/);
     expect(panel).toMatch(/box-shadow:\s*none/);
-    expect(panel).toMatch(/position:\s*absolute/);
+    expect(panel).not.toMatch(/position:\s*absolute/);
   });
-  it('protects text with a restrained gradient scrim only at the details edge, never an all-over overlay', () => {
-    const scrim = rules('.kk-hero--showcase .kk-hero__scrim');
-    expect(scrim).toMatch(/linear-gradient\(0deg/);
-    expect(scrim).toMatch(/inset:\s*auto 0 0 0/);
+  it('has no scrim over the photograph', () => {
+    expect(css).not.toMatch(/kk-hero__scrim/);
+  });
+  it('clamps long titles (2 lines) and dealer names (1 line) without altering stored values', () => {
+    expect(rules('.kk-hero--showcase .kk-hero__panel-title')).toMatch(/-webkit-line-clamp:\s*2/);
+    expect(rules('.kk-hero--showcase .kk-hero__panel-detail')).toMatch(/-webkit-line-clamp:\s*1/);
   });
   it('does not reintroduce the old framed photo / bordered frame', () => {
     expect(rules('.kk-hero--showcase .kk-hero__frame')).not.toMatch(/border:/);
@@ -90,28 +116,30 @@ describe('PremiumHero featured details sit directly on the photograph (no card, 
   });
 });
 
-describe('PremiumHero desktop two-segment split (>= 1024px)', () => {
-  const split = css.slice(css.indexOf('>= 1024px: the two-segment split'));
-  it('makes the photograph layer full-bleed behind the copy and the veil', () => {
-    expect(split).toMatch(/\.kk-hero--showcase \.kk-hero__frame \{\s*position: absolute; left: 0; right: 0; top: 0;/);
+describe('PremiumHero tablet / desktop two-zone band', () => {
+  it('places promo | details + photograph on tablet and desktop, with the photograph bleeding to the right edge', () => {
+    // two zones: promo left; details + photograph + controls ONE composition on the right
+    expect(css).toMatch(/grid-template-areas:\s*'\. stage' 'copy stage' 'trust stage' '\. stage' 'actions actions'/);
+    expect(css).toMatch(/grid-template-areas:\s*'panel frame' 'ctl frame'/);
   });
-  it('places the contained photograph to the right of the veil and the details above the tile overlap', () => {
-    expect(split).toMatch(/--kk-photo-left:\s*52%/);
-    expect(split).toMatch(/\.kk-hero--showcase \.kk-hero__vehicle \{ left: var\(--kk-photo-left\); justify-content: flex-end; align-items: center; \}/);
-    expect(split).toMatch(/--kk-photo-scale:\s*\.9/);
-    expect(split).toMatch(/bottom: calc\(var\(--kk-tile-h\) \/ 2 \+ 14px\)/);
+  it('gives very wide photographs (buses, lorries) more of the band instead of shrinking them', () => {
+    expect(css).toMatch(/data-photo-shape='wide'\] \.kk-hero__stage \{ grid-template-columns: minmax\(170px, 26fr\) minmax\(0, 74fr\)/);
   });
-  it('keeps the left identity a little wider than the visible photograph (veil 52%, photo from 52%)', () => {
-    expect(split).toMatch(/width:\s*52%/);
+  it('has a tablet-specific rule set, not just a scaled desktop', () => {
+    expect(css).toMatch(/@media \(min-width: 768px\) and \(max-width: 899\.98px\)/);
   });
 });
 
 describe('PremiumHero promotional fallback', () => {
-  it('uses the same layer and the KAYARD navy / teal tokens', () => {
+  it('sits on the hero gradient itself: no contrasting panel, no tall empty frame', () => {
     const promo = rules('.kk-hero--showcase .kk-hero__promo');
-    expect(promo).toMatch(/position:\s*absolute/);
-    expect(promo).toMatch(/var\(--kk-deep\)/);
-    expect(promo).toMatch(/var\(--kk-navy\)/);
+    expect(promo).toMatch(/background:\s*none/);
+    expect(promo).not.toMatch(/gradient/);
+    expect(css).toMatch(/\.kk-hero__frame:has\(\.kk-hero__promo\) \{ grid-area: auto; grid-column: 1 \/ -1;/);
+  });
+  it('reserves the tallest photograph height seen so rotation never shifts the page', () => {
+    const src = readFileSync(resolve(__dirname, '../../components/home/PremiumHero.tsx'), 'utf8');
+    expect(src).toMatch(/minHeight: reserve\.h/);
   });
 });
 

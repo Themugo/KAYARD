@@ -70,3 +70,22 @@ describe("hero presentation validation (R-04 / R-08)", () => {
     expect(validateHeroPresentation([]).errors.length).toBe(1);
   });
 });
+
+describe("hero rotation settings (admin-controlled)", () => {
+  it("accepts auto, manual and single and rejects anything else", () => {
+    for (const m of ["auto", "manual", "single"]) expect(validateHeroPresentation({ rotationMode: m }).errors).toEqual([]);
+    expect(validateHeroPresentation({ rotationMode: "turbo" }).errors.join(" ")).toMatch(/rotationMode/);
+    expect(validateHeroPresentation({ rotationMode: 3 }).errors.join(" ")).toMatch(/rotationMode/);
+  });
+  it("rotationEnabled must be a boolean and does not alter the stored duration", () => {
+    expect(validateHeroPresentation({ rotationEnabled: "yes" }).errors.join(" ")).toMatch(/rotationEnabled/);
+    const { value, errors } = validateHeroPresentation({ rotationEnabled: false, rotationSeconds: 12 });
+    expect(errors).toEqual([]);
+    expect(value).toMatchObject({ rotationEnabled: false, rotationSeconds: 12 });
+  });
+  it("still clamps the slide duration into 3-60 seconds (0 = off)", () => {
+    expect(validateHeroPresentation({ rotationSeconds: 1 }).value.rotationSeconds).toBe(3);
+    expect(validateHeroPresentation({ rotationSeconds: 900 }).value.rotationSeconds).toBe(60);
+    expect(validateHeroPresentation({ rotationSeconds: 0 }).value.rotationSeconds).toBe(0);
+  });
+});

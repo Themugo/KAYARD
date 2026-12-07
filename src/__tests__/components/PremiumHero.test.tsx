@@ -116,12 +116,14 @@ describe('PremiumHero (presentation only)', () => {
 
 describe('hero two-segment composition', () => {
   const shortcuts = [1, 2, 3, 4].map((n) => ({ key: `s${n}`, label: `S${n}`, ariaLabel: `S${n}`, onClick: vi.fn(), icon: 'x' as never }));
-  it('renders the curved veil and the blurred own-photo environment, with details inside the photographic layer (no separate card)', () => {
+  it('renders no curve veil and no blurred environment; the photograph is the only image and the details sit beside it (not over it)', () => {
     render(<PremiumHero {...props({ shortcuts: shortcuts as never })} />);
-    expect(screen.getByTestId('hero-veil').getAttribute('aria-hidden')).toBe('true');
+    expect(document.querySelector('[data-testid="hero-veil"]')).toBeNull();
+    expect(document.querySelector('[data-testid="hero-env"]')).toBeNull();
     const frame = document.querySelector('.kk-hero__frame')!;
-    expect(frame.querySelector('[data-testid="hero-env"]')!.getAttribute('style')).toContain('/img/a.png');
-    expect(frame.contains(screen.getByTestId('hero-caption'))).toBe(true);
+    expect(frame.querySelectorAll('img')).toHaveLength(1);
+    expect(frame.contains(screen.getByTestId('hero-caption'))).toBe(false);
+    expect(document.querySelector('[data-testid="premium-hero"]')!.contains(screen.getByTestId('hero-caption'))).toBe(true);
   });
   it('shows a branded promotional fallback (never an empty or broken area) when no vehicle is available', () => {
     render(<PremiumHero {...props({ shortcuts: shortcuts as never, vehicle: undefined })} />);

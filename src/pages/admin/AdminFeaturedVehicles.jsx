@@ -44,6 +44,7 @@ export default function AdminFeaturedVehicles() {
   const [formError, setFormError] = useState('');
   const [confirm, setConfirm] = useState(null);
   const [showHistory, setShowHistory] = useState(false);
+  const [rotation, setRotation] = useState(null); // read-only view of the homepage rotation settings (edited in Homepage → Hero settings)
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -55,6 +56,7 @@ export default function AdminFeaturedVehicles() {
     finally { setLoading(false); }
   }, []);
   useEffect(() => { load(); }, [load]);
+  useEffect(() => { let on = true; adminAPI.getPublicConfig().then((c) => { if (on) setRotation(c?.config?.heroPresentation || c?.heroPresentation || {}); }).catch(() => { if (on) setRotation(null); }); return () => { on = false; }; }, []);
   useEffect(() => { if (showHistory) adminAPI.featuredCampaignHistory().then((h) => setHistory(Array.isArray(h?.history) ? h.history : [])).catch(() => setHistory([])); }, [showHistory, data]);
 
   const search = useCallback(async () => {
@@ -102,6 +104,21 @@ export default function AdminFeaturedVehicles() {
         <p style={{ margin: '4px 0 0', fontSize: 13, color: 'var(--text-muted, #64748B)' }}>Choose which vehicles the homepage features, and when. All times are Nairobi time (Africa/Nairobi, UTC+3). With no running campaign the homepage keeps using its current featured selection.</p>
       </header>
 
+      {data && (
+        <section aria-label="Homepage rotation" data-testid="featured-rotation-summary" style={{ marginBottom: 14, padding: '10px 12px', border: '1px solid #E3EEEC', borderRadius: 10, background: '#F7FBFA', fontSize: 13 }}>
+          {(() => {
+            const mode = rotation?.rotationMode || 'auto', enabled = rotation?.rotationEnabled !== false, secs = rotation?.rotationSeconds ?? 6.5;
+            const modeLabel = mode === 'manual' ? 'Manual (visitors use arrows)' : mode === 'single' ? 'Single vehicle (first in display order)' : 'Automatic';
+            const cur = (data.campaigns || []).filter((c) => c.state === 'current').sort((a, b) => a.displayOrder - b.displayOrder);
+            return (
+              <>
+                <strong>Rotation:</strong> {rotation ? `${modeLabel}${mode === 'auto' ? (enabled && secs > 0 ? `, every ${secs}s` : ', switched off') : ''}` : 'settings unavailable'} · <strong>Active</strong> {data.counts.current} · <strong>Scheduled</strong> {data.counts.upcoming} · <strong>Paused / inactive</strong> {data.counts.inactive}
+                <div style={{ marginTop: 4, color: 'var(--text-muted, #64748B)' }}>Shown first: {cur[0]?.vehicle ? `${cur[0].vehicle.title} · ${cur[0].vehicle.year} (order ${cur[0].displayOrder})` : 'no running campaign (the homepage uses its normal featured source)'}. Rotation mode, duration and the on/off switch are changed in Homepage → Hero settings; start, end and display order are set below and are never changed by rotation.</div>
+              </>
+            );
+          })()}
+        </section>
+      )}
       <AdminLoadNotice error={error} subject="Featured campaigns" hasData={!!data} onRetry={load} retrying={loading} />
       {notice && <div role="status" style={{ marginBottom: 12, padding: '8px 12px', borderRadius: 8, background: '#E7F6EE', color: '#166534', fontSize: 13 }}>{notice}</div>}
 
