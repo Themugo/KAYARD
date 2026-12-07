@@ -12,7 +12,7 @@ const checks = [
   ['Drive Your Dream headline remains canonical', source.includes('Drive Your Dream') && source.includes('Today')],
   ['desktop featured vehicle subject remains data-driven as a single-vehicle slide', source.includes('heroImageForVehicle(heroLeftVehicle)') && source.includes('heroSourceVehicles.map((vehicle) => [vehicle])')],
   ['approved cutout showcase assets are configured', source.includes('kayad-land-cruiser-cutout.png') && source.includes('kayad-mercedes-gle-cutout.png')],
-  ['vehicle info panel is contained within the hero stage as a grid sibling of the photo frame, never overlaid on the photograph', hero.includes('kk-hero__panel') && hero.includes('data-testid="hero-caption"') && panelRule.length > 0 && !/position:\s*absolute/.test(panelRule) && /grid-template-areas:[^;]*'panel'/.test(showcaseCss)],
+  ['featured details sit directly on the photograph: no card, border, background or shadow, with a gradient scrim only at the details edge', hero.includes('kk-hero__panel') && hero.includes('data-testid="hero-caption"') && /position:\s*absolute/.test(panelRule) && /background:\s*none/.test(panelRule) && /border:\s*0/.test(panelRule) && /box-shadow:\s*none/.test(panelRule) && /\.kk-hero--showcase \.kk-hero__scrim \{[^}]*linear-gradient\(0deg/.test(showcaseCss)],
   ['hero CTA colours remain configurable for compatible hero usages', source.includes('primaryColor={heroPresentation.primaryButtonColor}')],
   ['premium hero is the single hero component', source.includes('<PremiumHero')],
   ['existing single-vehicle carousel controls remain wired', hero.includes('Previous featured vehicle') && hero.includes('Next featured vehicle') && source.includes('changeHeroPair(heroPairIndex + 1)')],

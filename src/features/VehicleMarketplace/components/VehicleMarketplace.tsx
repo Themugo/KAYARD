@@ -899,7 +899,7 @@ export const VehicleMarketplace: React.FC<VehicleMarketplaceProps> = ({
   // Brand is KAYAD KE (not KAYAD EA): a previously saved hero slide that still carries the legacy default is normalised too.
   const heroEyebrowDisplay = kenyaOnlyCopy(/^KAYA?RD? (KE|EA) · PREMIUM AUTOMOTIVE MARKETPLACE$/i.test(heroEyebrow) ? "KENYA'S VEHICLE MARKETPLACE" : heroEyebrow);
   // Only the canonical default headline gets the designed line break; any admin-authored headline renders exactly as written.
-  const heroHeadlineNode: React.ReactNode = heroHeadline === 'Drive Your Dream Today' ? <>Drive Your Dream <br className="hidden lg:inline" />Today</> : heroHeadline;
+  const heroHeadlineNode: React.ReactNode = heroHeadline === 'Drive Your Dream Today' ? <>Drive Your <span className="kk-hero__accent">Dream</span> Today</> : heroHeadline;
   const heroSubheadline = kenyaOnlyCopy(activeHeroSlide?.subheadline?.trim() || 'Discover quality vehicles across Kenya. Find the right car, make your move, and drive with confidence.');
   // Only an allow-listed administrator image replaces the built-in showroom; empty means the procedural showroom.
   const heroAdminBackgroundUrl = heroPresentation.backgroundUrl || KENYA_ROAD_HERO_BACKGROUND;
