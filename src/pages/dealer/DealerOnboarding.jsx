@@ -34,6 +34,8 @@ export default function DealerOnboarding() {
   // The paperwork the OWNER currently asks for, from the server (never hard-coded here). null = loading.
   const [checklist, setChecklist] = useState(null);
   const [checklistError, setChecklistError] = useState(false);
+  const [withdrawOpen, setWithdrawOpen] = useState(false); // owner-controlled withdrawal of a submitted application
+  const [withdrawReason, setWithdrawReason] = useState('');
   const [needsStart, setNeedsStart] = useState(false); // a buyer who has not started a dealer application yet
 
   useEffect(() => {
@@ -135,6 +137,20 @@ export default function DealerOnboarding() {
     return docs;
   };
 
+  const handleWithdraw = async () => {
+    setSaving(true);
+    try {
+      await dealerAPI.withdrawApplication(withdrawReason.trim() || undefined);
+      toast('Your application was withdrawn. Your details are kept; submit again when you are ready.', 'success');
+      setWithdrawOpen(false); setWithdrawReason('');
+      navigate('/dealer/onboarding', { replace: true });
+    } catch (error) {
+      toast(error?.response?.data?.message || error?.message || 'We could not withdraw the application. Nothing was changed.', 'error');
+    } finally {
+      setSaving(false);
+    }
+  };
+
   const handleSubmit = async () => {
     setSaving(true);
     try {
@@ -190,6 +206,23 @@ export default function DealerOnboarding() {
           <button onClick={() => navigate('/dealer')} className="btn btn-gold">
             Go to dealer dashboard
           </button>
+          {!approved && (
+            <div style={{ marginTop: 28 }}>
+              {!withdrawOpen ? (
+                <button type="button" onClick={() => setWithdrawOpen(true)} className="btn btn-outline" data-testid="withdraw-open">Withdraw this application</button>
+              ) : (
+                <div role="group" aria-label="Withdraw application" style={{ textAlign: 'left' }}>
+                  <p style={{ fontSize: 14, color: 'rgba(10, 51, 64, 0.8)' }}>Withdrawing takes your application out of review. Your details are kept and you can submit again whenever you are ready.</p>
+                  <label htmlFor="withdraw-reason" style={{ fontSize: 13 }}>Reason (optional)</label>
+                  <textarea id="withdraw-reason" value={withdrawReason} onChange={(e) => setWithdrawReason(e.target.value)} maxLength={300} rows={3} style={{ width: '100%' }} />
+                  <div style={{ display: 'flex', gap: 12, marginTop: 12 }}>
+                    <button type="button" onClick={handleWithdraw} disabled={saving} className="btn btn-gold" data-testid="withdraw-confirm">{saving ? 'Withdrawing…' : 'Confirm withdrawal'}</button>
+                    <button type="button" onClick={() => setWithdrawOpen(false)} disabled={saving} className="btn btn-outline">Keep my application</button>
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
         </div>
       </div>
     );

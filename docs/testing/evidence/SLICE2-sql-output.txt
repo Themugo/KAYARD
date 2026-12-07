@@ -1,0 +1,165 @@
+ chk 
+-----
+ 
+(1 row)
+
+ chk 
+-----
+ 
+(1 row)
+
+ chk 
+-----
+ 
+(1 row)
+
+ chk 
+-----
+ 
+(1 row)
+
+ chk 
+-----
+ 
+(1 row)
+
+ chk 
+-----
+ 
+(1 row)
+
+ chk 
+-----
+ 
+(1 row)
+
+ chk 
+-----
+ 
+(1 row)
+
+ chk 
+-----
+ 
+(1 row)
+
+ chk 
+-----
+ 
+(1 row)
+
+ chk 
+-----
+ 
+(1 row)
+
+ chk 
+-----
+ 
+(1 row)
+
+ chk 
+-----
+ 
+(1 row)
+
+ chk 
+-----
+ 
+(1 row)
+
+ chk 
+-----
+ 
+(1 row)
+
+ chk 
+-----
+ 
+(1 row)
+
+ chk 
+-----
+ 
+(1 row)
+
+ chk 
+-----
+ 
+(1 row)
+
+ chk 
+-----
+ 
+(1 row)
+
+ chk 
+-----
+ 
+(1 row)
+
+ chk 
+-----
+ 
+(1 row)
+
+ chk 
+-----
+ 
+(1 row)
+
+ chk 
+-----
+ 
+(1 row)
+
+ chk 
+-----
+ 
+(1 row)
+
+ chk 
+-----
+ 
+(1 row)
+
+ chk 
+-----
+ 
+(1 row)
+
+                                                                result                                                                
+--------------------------------------------------------------------------------------------------------------------------------------
+ S2-01 a submission creates a pending_review application for the business : PASS
+ S2-02 revision 1 captured with the submitted profile and documents : PASS
+ S2-03 re-submission while pending adds revision 2, supersedes revision 1, same application : PASS
+ S2-04 superseded_by points at the newer revision : PASS
+ S2-05 an information request moves the application to correction_required : PASS
+ S2-06 owner resubmission after correction -> pending_review, revision 3 current, revision 2 superseded, still ONE application : PASS
+ S2-07 a submitted revision cannot be edited : PASS
+ S2-08 projection wrote evidence events (submit, resubmit, request_correction, resubmit) : PASS
+ S2-09 the projection never writes users.status : PASS
+ S2-10 owner withdrawal -> withdrawn with reason : PASS
+ S2-11 withdrawal returns the verification to not-submitted but keeps the owner's documents : PASS
+ S2-12 withdrawal is idempotent: no second event : PASS
+ S2-13 the withdraw event is attributed to the OWNER : PASS
+ S2-14 approving a withdrawn application is refused by the database and changes nothing : PASS
+ S2-15 rejecting a withdrawn application is also refused : PASS
+ S2-16 owner re-applies after withdrawal: NEW attempt 2 for the same business, linked to the withdrawn attempt : PASS
+ S2-17 after re-applying the application can be decided again (approve succeeds, attempt 2 approved) : PASS
+ S2-18 an approved application cannot be withdrawn : PASS
+ S2-19 an approved application is never silently reopened by a later status change : PASS
+ S2-20 a second open application for the same business is refused by the database : PASS
+ S2-21 business_id is filled automatically from the dealer record : PASS
+ S2-22 a never-submitted draft can be withdrawn without any verification row : PASS
+ S2-23 an owner with no application gets a clear refusal : PASS
+ S2-24 a suspended or restricted owner cannot withdraw : PASS
+ S2-25 a suspended verification does not change the application state : PASS
+ S2-26 approving a draft (never submitted) is refused by the database : PASS
+(26 rows)
+
+          format           
+---------------------------
+ TOTAL 26  PASS 26  FAIL 0
+(1 row)
+

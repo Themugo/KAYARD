@@ -1,0 +1,20 @@
+PASS | S2L-00 | dealer sessions established
+PASS | S2L-01 | owner submits through the real onboarding route (200)
+PASS | S2L-02 | submission is mirrored as application attempt 1 = pending_review with revision 1
+PASS | S2L-03 | owner history: current pending_review, withdrawable, 1 revision
+PASS | S2L-04 | re-submission while pending: same application, revision 2, revision 1 superseded
+PASS | S2L-05 | owner withdraws (200, changed)
+PASS | S2L-06 | application is withdrawn and the verification is back to not-submitted
+PASS | S2L-07 | history shows withdrawn and no longer withdrawable
+PASS | S2L-08 | admin cannot approve a withdrawn application (409) and nothing changes
+PASS | S2L-09 | withdrawn application is not actionable in the admin queue (stage draft)
+PASS | S2L-10 | withdraw is idempotent (200, changed:false)
+PASS | S2L-11 | an administrator cannot withdraw on the owner's behalf (403)
+PASS | S2L-12 | owner re-applies: NEW attempt 2 pending_review for the same business; attempt 1 stays withdrawn
+PASS | S2L-13 | another dealer cannot withdraw D's application (id comes from the session, not the body)
+PASS | S2L-14 | history shows both attempts in order
+PASS | S2L-15 | the re-applied application can be approved (200) and attempt 2 becomes approved
+PASS | S2L-16 | an approved application cannot be withdrawn (409, stable code)
+race outcomes: approve=409/withdraw=200->withdrawn | approve=409/withdraw=200->withdrawn | approve=409/withdraw=200->withdrawn | approve=409/withdraw=200->withdrawn | approve=409/withdraw=200->withdrawn | approve=409/withdraw=200->withdrawn
+PASS | S2L-17 | approve vs withdraw race x6: exactly one wins every time and the stored state is consistent
+SUMMARY passed=18 failed=0

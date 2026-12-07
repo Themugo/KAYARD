@@ -1,0 +1,16 @@
+supabase/migrations/20261212100000_gov_slice2_application_revisions.sql
+supabase/rollbacks/20261212100000_gov_slice2_application_revisions.down.sql
+supabase/tests/gov_slice2_application_revisions.test.sql
+backend/services/dealerApplicationOwner.service.js
+backend/routes/dealerRoutes.js
+backend/services/dealerApproval.service.js
+backend/tests/node/dealerApplicationOwner.test.js
+backend/tests/journeys/dealerApplicationSlice2.live.mjs
+src/pages/dealer/DealerOnboarding.jsx
+src/api/api.exports.ts
+src/__tests__/pages/dealerOnboardingWithdraw.test.jsx
+docs/governance/SLICE-2-REPORT.md
+docs/testing/evidence/SLICE2-sql-output.txt
+docs/testing/evidence/SLICE2-live-output.txt
+docs/testing/evidence/SLICE2-node-unit-output.txt
+CHANGED-FILES-SLICE2-20261212.txt

@@ -27,6 +27,7 @@ import { startAuction, extendAuction, closeAuction } from "../services/auctionLi
 import { disburseB2C } from "../services/mpesaB2C.service.js";
 import { dealerOnboardingSchema } from "../validation/dealerOnboarding.schema.js";
 import { submitDealerVerification } from "../services/dealerVerificationService.js";
+import { withdrawOwnApplication, ownApplicationHistory, OwnerApplicationError } from "../services/dealerApplicationOwner.service.js";
 import { getDealerPaperworkPolicy, validateSubmission, checklistFor } from "../services/dealerPaperwork.service.js";
 import * as onboardingPolicy from "../services/onboardingPolicy.service.js"; // namespace import: only /application reads it
 import Car from "../models/Car.js"; // 14.8 guarded bulk delete
@@ -78,6 +79,28 @@ router.post("/application", protect, allowRoles(...APPLICANT_ROLES), asyncHandle
   const dealer = await create("dealers", { user: u.id, approved: false, isSuspended: false });
   await logActionFromReq(req, "dealer_application_started", { target: dealer.id, targetModel: "Dealer", details: { role: u.role } });
   res.status(201).json({ success: true, alreadyStarted: false, status: "draft", dealer });
+}));
+
+// Owner-controlled application actions (governance Slice 2). Owner only: the id always comes from the session, never the body, and there is no admin variant.
+router.get("/application-history", protect, allowRoles(...APPLICANT_ROLES), asyncHandler(async (req, res) => {
+  try {
+    const out = await ownApplicationHistory({ ownerId: req.user.id });
+    res.set("Cache-Control", "no-store");
+    return res.json({ success: true, ...out });
+  } catch (e) {
+    if (e instanceof OwnerApplicationError) return res.status(e.status).json({ success: false, code: e.code, message: e.message });
+    throw e;
+  }
+}));
+router.post("/application/withdraw", protect, allowRoles(...APPLICANT_ROLES), asyncHandler(async (req, res) => {
+  try {
+    const result = await withdrawOwnApplication({ ownerId: req.user.id, reason: req.body?.reason });
+    await logActionFromReq(req, "dealer_application_withdrawn", { target: req.user.id, targetModel: "User", details: { changed: result?.changed === true, applicationId: result?.applicationId } });
+    return res.json({ success: true, ...result, message: result?.changed ? "Your application was withdrawn. Your details are kept; submit again when you are ready." : "Your application was already withdrawn." });
+  } catch (e) {
+    if (e instanceof OwnerApplicationError) return res.status(e.status).json({ success: false, code: e.code, message: e.message });
+    throw e;
+  }
 }));
 
 router.get("/onboarding", protect, allowRoles(...APPLICANT_ROLES), asyncHandler(async (req, res) => {
