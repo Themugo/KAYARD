@@ -1,4 +1,4 @@
-import { describeDealerDecisionError, isReasonValid, DEALER_REASON_MIN } from '../../utils/dealerDecision';
+import { explainDealerDecisionError, dealerStage, STAGE_LABEL, isReasonValid, DEALER_REASON_MIN } from '../../utils/dealerDecision';
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { adminAPI } from '../../api/api';
 import { useToast } from '../../context/ToastContext';
@@ -17,7 +17,14 @@ const getStatus = (u) => {
   // historical record, not the account's current approval, so it is never shown as "Pending approval".
   if (isPersonal(u)) return { label: 'Active', className: 'badge-green', note: u.role === 'individual_seller' && u.status && u.status !== 'approved' ? `Legacy record: ${u.status}` : undefined };
   if (u.status === 'rejected') return { label: 'Rejected', className: 'badge-red' };
-  if (u.status === 'pending' || (u.role === 'dealer' && !u.approved)) return { label: 'Pending approval', className: 'badge-orange' };
+  if (u.status === 'pending' || (u.role === 'dealer' && !u.approved)) {
+    if (u.role === 'dealer') {
+      const stage = dealerStage(u.application);
+      const dup = Number(u.application?.possibleDuplicateAccounts) > 0;
+      return { label: STAGE_LABEL[stage], className: stage === 'in_review' || stage === 'unknown' ? 'badge-orange' : 'badge-muted', note: dup ? 'Possible duplicate account' : undefined };
+    }
+    return { label: 'Pending approval', className: 'badge-orange' };
+  }
   return { label: 'Active', className: 'badge-green' };
 };
 
@@ -25,6 +32,7 @@ function UserRow({ user: u, onBan, onApprove, onPlan, actionId }) {
   const banned = isBanned(u);
   const needsApproval = u.role === 'dealer' && (u.status === 'pending' || u.approved === false);
   const status = getStatus(u);
+  const notActionable = needsApproval && ['draft', 'incomplete'].includes(dealerStage(u.application));
   return (
     <tr>
       <td><span className="kayad-user-avatar" aria-hidden="true">{initials(u.name || u.email || '?')}</span></td>
@@ -39,10 +47,10 @@ function UserRow({ user: u, onBan, onApprove, onPlan, actionId }) {
       <td><span className={`badge ${status.className}`}>{status.label}</span>{status.note && <div className="kayad-user-subtle">{status.note}</div>}{isPersonal(u) && <div className="kayad-user-subtle">{u.emailVerified === true || u.email_verified === true ? 'Email verified' : 'Email not verified'}</div>}</td>
       <td>
         <div className="kayad-user-row-actions">
-          {needsApproval && u.application?.blockers?.length > 0 && (
-            <span className="kayad-user-subtle" title={u.application.blockers.map((b) => b.message).join(' ')} style={{ alignSelf: 'center' }}>Application incomplete</span>
+          {notActionable && (
+            <span className="kayad-user-subtle" title={u.application.blockers.map((b) => b.message).join(' ')} style={{ alignSelf: 'center' }}>{dealerStage(u.application) === 'draft' ? "Awaiting the dealer's submission" : 'Application incomplete'}</span>
           )}
-          {needsApproval && (
+          {needsApproval && !notActionable && (
             <button type="button" className="btn btn-sm btn-primary" disabled={actionId === `${u._id}-app`} onClick={() => onApprove(u)}>
               {actionId === `${u._id}-app` ? 'Approving…' : 'Approve'}
             </button>
@@ -158,7 +166,7 @@ export default function AdminUsers() {
       await load(); // reconcile every row and count from the server
     } catch (err) {
       // Stay open with the server's own reason so the operator can act on it; a failed approval is never shown as done.
-      setApproveError(describeDealerDecisionError(err, 'Dealer approval failed. No change was assumed.'));
+      setApproveError(explainDealerDecisionError(err, 'Dealer approval failed. No change was assumed.'));
     } finally {
       setActionId(null);
     }

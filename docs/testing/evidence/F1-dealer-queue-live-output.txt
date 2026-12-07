@@ -1,0 +1,9 @@
+PASS | F1-01 | admin list returns 200
+PASS | F1-02 | unsubmitted dealer has stage=draft
+PASS | F1-03 | submitted dealer is not draft
+PASS | F1-04 | two accounts sharing a phone are each flagged possibleDuplicateAccounts>=1 (flag only, no block)
+PASS | F1-05 | unshared phone is not flagged
+PASS | F1-06 | summary exposes pendingSubmitted and notSubmitted
+approve-attempt: 409 {"success":false,"code":"DEALER_APPLICATION_INCOMPLETE","message":"The dealer has not completed and submitted the dealer application yet.","blockers":[{"code":"DEALER_VERIFICATION_NOT_SUBMITTED","mess
+PASS | F1-07 | server still refuses approving an unsubmitted dealer (409, stable code) and changes nothing
+SUMMARY passed=7 failed=0

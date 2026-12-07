@@ -25,3 +25,13 @@ docs/testing/ADMIN-GOVERNANCE-CERTIFICATION-REPORT.md
 docs/testing/evidence/E1-dealer-staff-live-output.txt
 docs/handover/ADMIN-GOVERNANCE-HANDOVER.md
 CHANGED-FILES-ADMIN-E1-20261210.txt
+# --- Slice F1 (dealer queue) ---
+backend/services/dealerApproval.service.js
+backend/routes/adminRoutes.js
+backend/tests/journeys/dealerQueueF1.live.mjs
+src/utils/dealerDecision.ts
+src/features/AdminView.tsx
+src/pages/admin/AdminUsers.jsx
+src/__tests__/pages/admin/AdminUsersIndependentApproval.test.tsx
+src/__tests__/utils/dealerDecision.test.ts
+docs/testing/evidence/F1-dealer-queue-live-output.txt

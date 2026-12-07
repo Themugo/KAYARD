@@ -1,4 +1,4 @@
-import { describeDealerDecisionError, isReasonValid, DEALER_REASON_MIN } from '../utils/dealerDecision';
+import { explainDealerDecisionError, dealerStage, STAGE_LABEL, isReasonValid, DEALER_REASON_MIN } from '../utils/dealerDecision';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import type { Vehicle } from '../types';
@@ -388,7 +388,7 @@ export const AdminView: React.FC<AdminViewProps> = ({ vehicles, onQuickViewVehic
       else await adminAPI.verifyDealer(user._id, { action: 'reject', reason });
       await load();
     } catch (err: any) {
-      setActionError(describeDealerDecisionError(err, 'The server rejected this application decision.'));
+      setActionError(explainDealerDecisionError(err, 'The server rejected this application decision.'));
     } finally {
       setBusyId(null);
     }
@@ -651,10 +651,11 @@ export const AdminView: React.FC<AdminViewProps> = ({ vehicles, onQuickViewVehic
               {filteredUsers.map((u) => <TableRow key={u._id}>
                 <TableCell><div className="font-bold">{u.name || 'Unnamed user'}</div><div className="text-xs text-[#64748B]">{u.email || 'No email returned'}</div></TableCell>
                 <TableCell><Badge variant="neutral">{u.role || 'unknown'}</Badge></TableCell>
-                <TableCell>{u.isBanned ? <Badge variant="warning">Banned</Badge> : u.status === 'pending' ? <Badge variant="warning">Pending approval</Badge> : u.status === 'rejected' ? <Badge variant="warning">Not approved</Badge> : <Badge variant="success">Active</Badge>}</TableCell>
+                <TableCell>{u.isBanned ? <Badge variant="warning">Banned</Badge> : u.status === 'pending' ? <><Badge variant={u.role === 'dealer' && dealerStage((u as any).application) === 'in_review' ? 'warning' : 'neutral'}>{u.role === 'dealer' ? STAGE_LABEL[dealerStage((u as any).application)] : 'Pending approval'}</Badge>{u.role === 'dealer' && Number((u as any).application?.possibleDuplicateAccounts) > 0 && <div className="mt-1"><Badge variant="warning">Possible duplicate account</Badge></div>}</> : u.status === 'rejected' ? <Badge variant="warning">Not approved</Badge> : <Badge variant="success">Active</Badge>}</TableCell>
                 <TableCell><div className="flex flex-wrap gap-2">
-                  {(u.role === 'dealer' || u.role === 'individual_seller') && u.status !== 'approved' && <Button size="sm" variant="primary" disabled={busyId === u._id} onClick={() => void decideSeller(u, 'approve')}><CheckCircle2 className="w-3.5 h-3.5" /> Approve</Button>}
-                  {u.role === 'dealer' && u.status === 'pending' && <Button size="sm" variant="outline" disabled={busyId === u._id} onClick={() => void decideSeller(u, 'reject')}>Reject</Button>}
+                  {(u.role === 'dealer' || u.role === 'individual_seller') && u.status !== 'approved' && !(u.role === 'dealer' && ['draft', 'incomplete'].includes(dealerStage((u as any).application))) && <Button size="sm" variant="primary" disabled={busyId === u._id} onClick={() => void decideSeller(u, 'approve')}><CheckCircle2 className="w-3.5 h-3.5" /> Approve</Button>}
+                  {u.role === 'dealer' && u.status === 'pending' && dealerStage((u as any).application) !== 'draft' && <Button size="sm" variant="outline" disabled={busyId === u._id} onClick={() => void decideSeller(u, 'reject')}>Reject</Button>}
+                  {u.role === 'dealer' && u.status === 'pending' && dealerStage((u as any).application) === 'draft' && <span className="text-xs text-[#64748B] self-center" title="This dealer has created an account but has not submitted the required verification documents. The application cannot be approved yet.">Awaiting the dealer's submission</span>}
                   <Button size="sm" variant="outline" disabled={busyId === u._id} onClick={() => void toggleBan(u)}><Ban className="w-3.5 h-3.5" /> {u.isBanned ? 'Unban' : 'Ban'}</Button>
                 </div></TableCell>
               </TableRow>)}

@@ -1,4 +1,4 @@
-import { describe, test, expect } from 'vitest';
+import { describe, test, it, expect } from 'vitest';
 import { approvalEligibility, describeDealerDecisionError, isReasonValid, DEALER_REASON_MIN } from '../../utils/dealerDecision';
 
 describe('dealer decision helpers', () => {
@@ -21,5 +21,29 @@ describe('dealer decision helpers', () => {
     expect(approvalEligibility({ blockers: [] })).toEqual({ state: 'ready', reasons: [] });
     expect(approvalEligibility(null).state).toBe('unknown');
     expect(approvalEligibility(undefined).state).toBe('unknown');
+  });
+});
+
+import { explainDealerDecisionError, dealerStage } from '../../utils/dealerDecision';
+describe('explainDealerDecisionError / dealerStage', () => {
+  it('turns a blocker code into plain language and never leads with the raw code', () => {
+    const msg = explainDealerDecisionError({ response: { status: 409, data: { code: 'DEALER_VERIFICATION_NOT_SUBMITTED', requestId: 'r-1' } } }, 'x');
+    expect(msg).toMatch(/has not submitted/);
+    expect(msg).not.toMatch(/DEALER_VERIFICATION_NOT_SUBMITTED/);
+    expect(msg).toContain('Reference r-1');
+  });
+  it('uses the specific blocker when the server wraps it in DEALER_APPLICATION_INCOMPLETE', () => {
+    const msg = explainDealerDecisionError({ response: { status: 409, data: { code: 'DEALER_APPLICATION_INCOMPLETE', blockers: [{ code: 'DEALER_VERIFICATION_NOT_SUBMITTED' }] } } }, 'x');
+    expect(msg).toMatch(/Verification not submitted/);
+  });
+  it('falls back to the server message, then to the fallback', () => {
+    expect(explainDealerDecisionError({ response: { data: { message: 'Nope' } } }, 'x')).toBe('Nope');
+    expect(explainDealerDecisionError(new Error('net'), 'fallback')).toBe('fallback');
+  });
+  it('classifies stages', () => {
+    expect(dealerStage({ blockers: [{ code: 'DEALER_VERIFICATION_NOT_SUBMITTED', message: '' }], warnings: [] } as never)).toBe('draft');
+    expect(dealerStage({ blockers: [{ code: 'DEALER_REQUIRED_DOCUMENTS_MISSING', message: '' }], warnings: [] } as never)).toBe('incomplete');
+    expect(dealerStage({ blockers: [], warnings: [] } as never)).toBe('in_review');
+    expect(dealerStage(null)).toBe('unknown');
   });
 });

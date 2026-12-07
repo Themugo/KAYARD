@@ -98,15 +98,22 @@ describe('Users approval queue: one account per action', () => {
     expect(screen.queryByRole('dialog')).toBeNull();
     expect(m.approveDealer).not.toHaveBeenCalled();
   });
-  it('an incomplete application is explained in the dialog and cannot be submitted', async () => {
-    const application = { blockers: [{ code: 'DEALER_VERIFICATION_NOT_SUBMITTED', message: 'The dealer has not completed and submitted the dealer application yet.' }], warnings: [] };
+  it('a never-submitted dealer is a draft: labelled as such, flagged as duplicate when applicable, and offered no Approve', async () => {
+    const application = { stage: 'draft', possibleDuplicateAccounts: 1, blockers: [{ code: 'DEALER_VERIFICATION_NOT_SUBMITTED', message: 'The dealer has not completed and submitted the dealer application yet.' }], warnings: [] };
     m.users.mockResolvedValue(listFor([row(A, 'Alpha', { application }), row(B, 'Beta')]));
     await open();
+    const alpha = within(rowOf('Alpha'));
+    expect(alpha.getByText('Draft / Not submitted')).toBeInTheDocument();
+    expect(alpha.getByText('Possible duplicate account')).toBeInTheDocument();
+    expect(alpha.queryByText('Pending approval')).toBeNull();
+    expect(alpha.queryByRole('button', { name: 'Approve' })).toBeNull();
+    expect(within(rowOf('Beta')).getByRole('button', { name: 'Approve' })).toBeInTheDocument();
+  });
+  it('a submitted-but-incomplete application is not actionable either', async () => {
+    const application = { stage: 'incomplete', blockers: [{ code: 'DEALER_REQUIRED_DOCUMENTS_MISSING', message: 'Required documents are missing.' }], warnings: [] };
+    m.users.mockResolvedValue(listFor([row(A, 'Alpha', { application })]));
+    await open();
     expect(within(rowOf('Alpha')).getByText('Application incomplete')).toBeInTheDocument();
-    await userEvent.click(within(rowOf('Alpha')).getByRole('button', { name: 'Approve' }));
-    const dlg = await screen.findByRole('dialog');
-    expect(within(dlg).getByText(/has not completed and submitted/)).toBeInTheDocument();
-    expect(within(dlg).getByRole('button', { name: 'Approve dealer' })).toBeDisabled();
-    expect(m.approveDealer).not.toHaveBeenCalled();
+    expect(within(rowOf('Alpha')).queryByRole('button', { name: 'Approve' })).toBeNull();
   });
 });
