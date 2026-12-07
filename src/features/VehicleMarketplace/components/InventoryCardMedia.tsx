@@ -39,8 +39,7 @@ const InventoryCardMedia: React.FC<Props> = ({ title, images = [], className, on
             className={`h-full w-full object-contain p-1 transition duration-500 group-hover:scale-[1.03] ${loaded ? 'opacity-100' : 'opacity-0'}`}
             loading={priority ? 'eager' : 'lazy'}
             decoding="async"
-            // @ts-expect-error fetchPriority is valid HTML but older React typings omit it
-            fetchpriority={priority ? 'high' : 'auto'}
+            fetchPriority={priority ? 'high' : 'auto'}
             onLoad={() => setLoaded(true)}
             onError={() => setLoaded(true)}
             ref={(el) => { if (el?.complete && !loaded) setLoaded(true); }}

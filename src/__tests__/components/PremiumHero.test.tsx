@@ -113,3 +113,31 @@ describe('PremiumHero (presentation only)', () => {
     });
   });
 });
+
+describe('hero two-segment composition', () => {
+  const shortcuts = [1, 2, 3, 4].map((n) => ({ key: `s${n}`, label: `S${n}`, ariaLabel: `S${n}`, onClick: vi.fn(), icon: 'x' as never }));
+  it('renders the curved veil and the blurred own-photo environment, with details inside the photographic layer (no separate card)', () => {
+    render(<PremiumHero {...props({ shortcuts: shortcuts as never })} />);
+    expect(screen.getByTestId('hero-veil').getAttribute('aria-hidden')).toBe('true');
+    const frame = document.querySelector('.kk-hero__frame')!;
+    expect(frame.querySelector('[data-testid="hero-env"]')!.getAttribute('style')).toContain('/img/a.png');
+    expect(frame.contains(screen.getByTestId('hero-caption'))).toBe(true);
+  });
+  it('shows a branded promotional fallback (never an empty or broken area) when no vehicle is available', () => {
+    render(<PremiumHero {...props({ shortcuts: shortcuts as never, vehicle: undefined })} />);
+    expect(screen.getByTestId('hero-promo').textContent).toContain('Find your next vehicle on KAYARD');
+    expect(document.querySelector('[data-testid="premium-hero"] img')).toBeNull();
+    expect(screen.getByTestId('hero-promo-cta')).toBeTruthy();
+  });
+  it('lets the marketplace supply approved promo copy and its action', () => {
+    const onCta = vi.fn();
+    render(<PremiumHero {...props({ shortcuts: shortcuts as never, vehicle: undefined, promo: { title: 'Discover live vehicle auctions', ctaLabel: 'See auctions', onCta } })} />);
+    fireEvent.click(screen.getByTestId('hero-promo-cta')); expect(onCta).toHaveBeenCalledTimes(1);
+    expect(screen.getByTestId('hero-promo').textContent).toContain('Discover live vehicle auctions');
+  });
+  it('does not render the blurred environment for a broken photograph', () => {
+    render(<PremiumHero {...props({ shortcuts: shortcuts as never, vehicle: { ...vehicle, broken: true } as never })} />);
+    expect(screen.queryByTestId('hero-env')).toBeNull();
+    expect(screen.getByTestId('hero-desktop-image-fallback')).toBeTruthy();
+  });
+});

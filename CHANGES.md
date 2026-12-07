@@ -1023,3 +1023,10 @@ Extended the existing Slate Teal palette through marketplace, auction, escrow, s
 - **Added:** `npm run launch:check` (backend) = every live journey + RLS audits; `roleMatrix`, `getSweep`, `idorBuyerSide` journeys; `seoCrawl` browser crawl.
 - Docs: `docs/launch/*` (verdict, defects, onboarding matrix, runbook, hosted migration ledger, decision register, SEO audit, hide list).
 - CI follow-up (2026-12-07): `npm audit --audit-level=high` now passes (react-router-dom 7.18.7, cross-spawn 7.1.2); removed duplicate `EXPECTED_COMMIT` key that made `deploy.yml` invalid.
+
+## 2026-12-07 — Git reconciliation audit (docs only)
+- Added docs/recovery/KAYARD-*-20261207.md (forensics, code reconciliation, migration review, suspicious files, documentation, plan, baseline certification). Gate 0 bundle verified. No code changes. Baseline NOT CERTIFIED; recommendation READY FOR FURTHER VALIDATION.
+
+## 2026-12-07 — Homepage hero: two-segment curved composition
+- `PremiumHero` + `premium-hero-showcase.css` rebuilt: SVG-curved left identity segment in front of a full-bleed photographic layer; vehicle photo `object-fit: contain` over its own blurred environment; details directly on the photograph (no card/border/box) with a gradient scrim; branded promotional fallback; no backend/API change.
+- Headline accent on "Dream"; `fetchPriority` console error fixed; validators/tests updated; new `heroTwoSegment.e2e.cjs` (138 checks). See `docs/handover/HOMEPAGE-HERO-REDESIGN-CERTIFICATION.md`.

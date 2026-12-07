@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { ArrowRight, ChevronLeft, ChevronRight, Car, Pause, Play, ShieldCheck, Handshake, Lock, Star } from 'lucide-react';
 import './premium-hero.css';
 import './premium-hero-showcase.css';
@@ -77,7 +77,14 @@ export interface PremiumHeroProps {
   shortcuts?: PremiumHeroShortcut[];
   /** Label of the panel's listing action (rendered only for a real, non-illustrative listing). */
   listingLabel?: string;
+  /** Branded promotional message shown in the right hero layer when no featured vehicle is available (marketplace composition only). */
+  promo?: { eyebrow?: string; title: string; body?: string; ctaLabel?: string; onCta?: () => void };
 }
+
+const DEFAULT_PROMO = { eyebrow: 'KAYARD KE', title: 'Find your next vehicle on KAYARD', body: 'Discover quality vehicles from trusted sellers across Kenya.', ctaLabel: 'Browse vehicles' };
+
+/** CSS url() for the blurred environment fill. JSON quoting keeps any quote, space or bracket in a stored image URL inert. */
+const cssUrl = (src: string) => `url(${JSON.stringify(src)})`;
 
 const TRUST = [
   { icon: ShieldCheck, label: 'Verified Listings' },
@@ -103,6 +110,10 @@ function FallbackVisual() {
 
 export default function PremiumHero(p: PremiumHeroProps) {
   const v = p.vehicle;
+  // Natural aspect ratio of the CURRENT photograph (measured on load, reset per vehicle). The contained image is wrapped at exactly this ratio so
+  // there are no bars to blend; until it loads a typical 3:2 is assumed (the layer is absolutely positioned, so nothing shifts).
+  const [ratio, setRatio] = useState<{ key: string; value: number } | undefined>(undefined);
+  const photoRatio = v && ratio?.key === v.key ? ratio.value : undefined;
   const multi = p.slideCount > 1;
   const showControls = multi && (p.showArrows || p.showDots || p.autoplay);
   const showcase = Boolean(p.shortcuts?.length);
@@ -111,6 +122,7 @@ export default function PremiumHero(p: PremiumHeroProps) {
   const nextBtn = <button type="button" onClick={p.onNext} className={showcase ? 'kk-hero__arrow kk-hero__arrow--next' : 'kk-hero__ctl'} aria-label="Next featured vehicle"><ChevronRight className="h-5 w-5" aria-hidden="true" /></button>;
   const controls = showControls ? (
     <div className="kk-hero__controls" role="group" aria-label="Featured vehicle controls">
+      {showcase && <span className="kk-hero__count" aria-hidden="true">{p.slideIndex + 1} / {p.slideCount}</span>}
       {p.showArrows && !showcase && prevBtn}
       {p.autoplay && <button type="button" onClick={p.onTogglePause} aria-pressed={p.paused} className="kk-hero__ctl" aria-label={p.paused ? 'Resume automatic vehicle rotation' : 'Pause automatic vehicle rotation'}>{p.paused ? <Play className="h-4 w-4" aria-hidden="true" /> : <Pause className="h-4 w-4" aria-hidden="true" />}</button>}
       {p.showDots && <div className="kk-hero__dots" data-many={p.slideCount > 5 ? 'true' : undefined} data-huge={p.slideCount > 12 ? 'true' : undefined} role="group" aria-label="Choose featured vehicle">{Array.from({ length: p.slideCount }).map((_, i) => <button key={i} type="button" onClick={() => p.onGo(i)} aria-label={`Show featured vehicle ${i + 1} of ${p.slideCount}`} aria-current={i === p.slideIndex ? 'true' : undefined} className="kk-hero__dot"><span /></button>)}</div>}
@@ -133,6 +145,18 @@ export default function PremiumHero(p: PremiumHeroProps) {
       <div className="kk-hero__fade" aria-hidden="true" />
 
       <div className="kk-hero__inner">
+        {showcase && (
+          <div className="kk-hero__veil" aria-hidden="true" data-testid="hero-veil"><svg className="kk-hero__veil-svg" viewBox="0 0 100 100" preserveAspectRatio="none" focusable="false">
+            <defs>
+              <linearGradient id="kk-veil-wide" x1="0" y1="0" x2="1" y2="1"><stop offset="0" className="kk-veil-s0" /><stop offset=".6" className="kk-veil-s1" /><stop offset="1" className="kk-veil-s2" /></linearGradient>
+              <linearGradient id="kk-veil-tall" x1="0" y1="0" x2="1" y2="1"><stop offset="0" className="kk-veil-s0" /><stop offset=".65" className="kk-veil-s1" /><stop offset="1" className="kk-veil-s2" /></linearGradient>
+            </defs>
+            <path className="kk-hero__veil-fill kk-hero__veil-fill--wide" d="M0 0H92C100 30 96 62 78 100H0Z" fill="url(#kk-veil-wide)" />
+            <path className="kk-hero__veil-rim kk-hero__veil-rim--wide" d="M92 0C100 30 96 62 78 100" />
+            <path className="kk-hero__veil-fill kk-hero__veil-fill--tall" d="M0 0H100V76C70 82 36 88 0 100Z" fill="url(#kk-veil-tall)" />
+            <path className="kk-hero__veil-rim kk-hero__veil-rim--tall" d="M100 76C70 82 36 88 0 100" />
+          </svg></div>
+        )}
         <div className="kk-hero__copy">
           <p className="kk-hero__eyebrow">{p.eyebrow}</p>
           {p.titleTag === 'p' ? <p className="kk-hero__title">{p.headline}</p> : <h1 className="kk-hero__title">{p.headline}</h1>}
@@ -163,12 +187,15 @@ export default function PremiumHero(p: PremiumHeroProps) {
             and the controls each take their own grid area while still sharing one hover/focus region for pause-on-interaction. */}
         <div className="kk-hero__stage" data-testid="hero-stage" {...p.stageHandlers}>
           <div className="kk-hero__frame">
+            {/* The vehicle's OWN photograph also fills the layer behind the contained image (blurred), so every vehicle keeps its own
+                environment and the full-bleed layer never shows empty bars. Decorative only. */}
+            {showcase && v && !v.broken && v.isPhoto && <div className="kk-hero__env" style={{ backgroundImage: cssUrl(v.imageSrc) }} aria-hidden="true" data-testid="hero-env" />}
             {v ? (
               <button type="button" onClick={p.onVehicleSelect} className="kk-hero__vehicle group" aria-label={v.ariaLabel} aria-describedby={p.showVehicleInfo && v.detail ? detailId : undefined} data-testid="hero-vehicle" data-illustrative={v.illustrative ? 'true' : undefined} key={v.key}>
                 {v.broken ? (
                   <span className="kk-hero__broken" role="img" aria-label={`Photo of ${v.title} is unavailable`} data-testid="hero-desktop-image-fallback"><FallbackVisual /></span>
                 ) : (
-                  <picture>
+                  <picture style={photoRatio ? ({ ['--kk-ratio' as string]: String(photoRatio) } as React.CSSProperties) : undefined}>
                     {v.mobileSrc && v.mobileSrc !== v.imageSrc && <source media="(max-width: 1023.98px)" srcSet={v.mobileSrc} type={v.mobileSrc.toLowerCase().endsWith('.webp') ? 'image/webp' : undefined} />}
                     <img
                       src={v.imageSrc}
@@ -179,7 +206,8 @@ export default function PremiumHero(p: PremiumHeroProps) {
                       // The visible hero vehicle is the page's largest image: load it first and never lazily.
                       loading="eager"
                       decoding="async"
-                      {...({ fetchpriority: 'high' } as Record<string, string>)}
+                      fetchPriority="high"
+                      onLoad={(e) => { const { naturalWidth: w, naturalHeight: h } = e.currentTarget; if (w > 0 && h > 0 && v) setRatio({ key: v.key, value: Math.min(3, Math.max(0.6, w / h)) }); }}
                       onError={p.onVehicleBroken}
                     />
                   </picture>
@@ -188,32 +216,35 @@ export default function PremiumHero(p: PremiumHeroProps) {
             ) : (
               <div className="kk-hero__vehicle kk-hero__vehicle--empty" data-testid="hero-empty-visual"><FallbackVisual /></div>
             )}
+            {!v && showcase && (
+              <div className="kk-hero__promo" data-testid="hero-promo">
+                <span className="kk-hero__promo-eyebrow"><Star aria-hidden="true" />{(p.promo ?? DEFAULT_PROMO).eyebrow ?? DEFAULT_PROMO.eyebrow}</span>
+                <span className="kk-hero__promo-title">{(p.promo ?? DEFAULT_PROMO).title}</span>
+                {(p.promo ?? DEFAULT_PROMO).body && <span className="kk-hero__promo-body">{(p.promo ?? DEFAULT_PROMO).body}</span>}
+                <button type="button" className="kk-hero__panel-cta" onClick={p.promo?.onCta ?? p.onPrimary} data-testid="hero-promo-cta">{(p.promo ?? DEFAULT_PROMO).ctaLabel ?? DEFAULT_PROMO.ctaLabel}<ArrowRight aria-hidden="true" /></button>
+              </div>
+            )}
             {!v && p.emptyNote && <p className="kk-hero__empty-note" data-testid="hero-empty-note">{p.emptyNote}</p>}
-            {showcase && showControls && (
-              <>
-                <span className="kk-hero__count" aria-hidden="true">{p.slideIndex + 1} / {p.slideCount}</span>
-                {p.showArrows && prevBtn}
-                {p.showArrows && nextBtn}
-              </>
+            {showcase && v && <div className="kk-hero__scrim" aria-hidden="true" />}
+            {showcase && showControls && p.showArrows && (<>{prevBtn}{nextBtn}</>)}
+            {v && p.showVehicleInfo && (
+              <div className="kk-hero__panel" data-testid="hero-caption">
+                <span className="kk-hero__panel-text">
+                  <span className="kk-hero__panel-eyebrow"><Star aria-hidden="true" />{v.eyebrow}</span>
+                  <span className="kk-hero__panel-title">{v.title}</span>
+                  {v.detail && <span className="kk-hero__panel-detail" id={detailId}>{v.detail}</span>}
+                  {v.price && <span className="kk-hero__panel-price">{v.price}</span>}
+                </span>
+                {!v.illustrative && (
+                  <>
+                    <span className="kk-hero__panel-rule" aria-hidden="true" />
+                    <button type="button" onClick={p.onVehicleSelect} className="kk-hero__panel-cta" aria-label={v.ariaLabel} data-testid="hero-listing-link">{p.listingLabel ?? 'View Listing'}<ArrowRight aria-hidden="true" /></button>
+                  </>
+                )}
+              </div>
             )}
           </div>
 
-          {v && p.showVehicleInfo && (
-            <div className="kk-hero__panel" data-testid="hero-caption">
-              <span className="kk-hero__panel-text">
-                <span className="kk-hero__panel-eyebrow"><Star aria-hidden="true" />{v.eyebrow}</span>
-                <span className="kk-hero__panel-title">{v.title}</span>
-                {v.detail && <span className="kk-hero__panel-detail" id={detailId}>{v.detail}</span>}
-                {v.price && <span className="kk-hero__panel-price">{v.price}</span>}
-              </span>
-              {!v.illustrative && (
-                <>
-                  <span className="kk-hero__panel-rule" aria-hidden="true" />
-                  <button type="button" onClick={p.onVehicleSelect} className="kk-hero__panel-cta" aria-label={v.ariaLabel} data-testid="hero-listing-link">{p.listingLabel ?? 'View Listing'}<ArrowRight aria-hidden="true" /></button>
-                </>
-              )}
-            </div>
-          )}
           {p.floating}
           {controls}
         </div>

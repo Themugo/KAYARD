@@ -12,18 +12,6 @@ import { describe, expect, it } from 'vitest';
  */
 const css = readFileSync(resolve(__dirname, '../../components/home/premium-hero-showcase.css'), 'utf8');
 
-function block(query: string): string {
-  const start = css.indexOf(query);
-  expect(start, `missing ${query}`).toBeGreaterThan(-1);
-  const open = css.indexOf('{', start);
-  let depth = 0;
-  for (let i = open; i < css.length; i++) {
-    if (css[i] === '{') depth++;
-    if (css[i] === '}' && --depth === 0) return css.slice(open, i + 1);
-  }
-  throw new Error('unbalanced css');
-}
-
 /** Every top-level declaration block for a selector, concatenated (a selector is styled by several rules). */
 function rules(selector: string): string {
   const out: string[] = [];
@@ -38,72 +26,89 @@ function rules(selector: string): string {
   return out.join('\n');
 }
 
-describe('PremiumHero single-column mobile layout', () => {
-  it('lets the shortcut-rail hero grow instead of using a fixed height', () => {
+describe('PremiumHero stacked (phone / tablet) layout', () => {
+  it('lets the hero grow instead of using a fixed height, and keeps the stacked grid areas', () => {
     const rule = rules('.kk-hero--showcase .kk-hero__inner');
-    expect(rule).toMatch(/grid-template-columns:\s*minmax\(0, 1fr\)|grid-template-columns:\s*1fr/);
+    expect(rule).toMatch(/grid-template-columns:\s*minmax\(0, 1fr\)/);
     expect(rule).toMatch(/height:\s*auto/);
-    expect(rule).toMatch(/grid-template-areas:\s*'copy'\s*'trust'\s*'frame'\s*'panel'\s*'ctl'\s*'actions'/);
+    expect(rule).toMatch(/grid-template-areas:\s*'copy'\s*'trust'\s*'frame'\s*'ctl'\s*'actions'/);
   });
-  it('keeps the photograph frame and information panel in the mobile layout', () => {
-    expect(css).toMatch(/--kk-frame-h:\s*196px/);
-    expect(css).toMatch(/max-width: 359\.98px\) \{[\s\S]*--kk-frame-h:\s*168px/);
-    expect(rules('.kk-hero--showcase .kk-hero__panel')).toMatch(/display:\s*flex/);
+  it('gives the photograph layer a controlled height on phones (smaller on 320px)', () => {
+    expect(rules('.kk-hero--showcase .kk-hero__frame')).toMatch(/height:\s*clamp\(250px, 76vw, 340px\)/);
+    expect(css).toMatch(/max-width: 359\.98px\) \{[\s\S]*clamp\(232px, 78vw, 260px\)/);
+  });
+  it('draws the curve with a veil that sits in FRONT of the photograph layer', () => {
+    const z = (sel: string) => Number(/z-index:\s*(\d+)/.exec(rules(sel))![1]);
+    expect(z('.kk-hero--showcase .kk-hero__veil')).toBeGreaterThan(z('.kk-hero--showcase .kk-hero__frame'));
+    expect(css).toMatch(/vector-effect:\s*non-scaling-stroke/);
   });
 });
 
 describe('PremiumHero photograph preservation (contain-fit, never altered)', () => {
-  it('fits the photograph with object-fit: contain and applies no mask, filter or transform', () => {
+  it('fits the photograph with object-fit: contain and applies no mask, filter or transform to the <img>', () => {
     const rule = rules('.kk-hero--showcase .kk-hero__img');
     expect(rule).toMatch(/object-fit:\s*contain/);
     expect(rule).toMatch(/mask-image:\s*none/);
     expect(rule).toMatch(/filter:\s*none/);
     expect(rule).toMatch(/transform:\s*none/);
     expect(rule).not.toMatch(/object-fit:\s*cover/);
-    expect(css).not.toMatch(/scale\(/);
   });
-  it('reserves a fixed-height frame so a photograph can never resize the hero', () => {
-    const frame = rules('.kk-hero--showcase .kk-hero__frame');
-    expect(frame).toMatch(/height:\s*var\(--kk-frame-h\)/);
-    expect(frame).toMatch(/overflow:\s*hidden/);
-    expect(rules('.kk-hero--showcase .kk-hero__vehicle')).toMatch(/position:\s*absolute/);
+  it('fills the layer with the SAME photograph blurred (its own environment), never a generic background', () => {
+    expect(rules('.kk-hero--showcase .kk-hero__env')).toMatch(/background-size:\s*cover/);
+    expect(rules('.kk-hero--showcase .kk-hero__env')).toMatch(/blur\(/);
   });
   it('clips the hero (never a scroll container) so controls cannot shift its content', () => {
     expect(css).toMatch(/\.kk-hero\.kk-hero--showcase \{[^}]*overflow:\s*clip/);
   });
   it('keeps every carousel control at least 44px', () => {
-    expect(css).toMatch(/\.kk-hero__ctl \{ width: 44px; height: 44px; \}/);
-    expect(css).toMatch(/\.kk-hero--showcase \.kk-hero__dot \{ width: 44px; height: 44px; \}/);
+    expect(css).toMatch(/\.kk-hero--showcase \.kk-hero__ctl, \.kk-hero--showcase \.kk-hero__dot \{ width: 44px; height: 44px; \}/);
     expect(rules('.kk-hero--showcase .kk-hero__arrow')).toMatch(/(width|min-width):\s*44px/);
   });
 });
 
-describe('PremiumHero compact composition (details card under the photo)', () => {
-  it('places the details card directly below the photograph in the same column on tablet and desktop', () => {
-    expect(css).toMatch(/grid-template-areas:\s*'copy frame' 'trust frame' 'ctl panel' 'actions actions'/);
+describe('PremiumHero featured details sit directly on the photograph (no card, box, border or panel)', () => {
+  it('has no background, border, radius or shadow on the details container', () => {
+    const panel = rules('.kk-hero--showcase .kk-hero__panel');
+    expect(panel).toMatch(/background:\s*none/);
+    expect(panel).toMatch(/border:\s*0/);
+    expect(panel).toMatch(/box-shadow:\s*none/);
+    expect(panel).toMatch(/position:\s*absolute/);
   });
-  it('keeps the details card as wide as the photograph above it on desktop', () => {
-    expect(css).toMatch(/\.kk-hero--showcase \.kk-hero__frame, \.kk-hero--showcase \.kk-hero__panel \{ width: min\(100%, calc\(var\(--kk-frame-h\) \* 1\.75\)\)/);
+  it('protects text with a restrained gradient scrim only at the details edge, never an all-over overlay', () => {
+    const scrim = rules('.kk-hero--showcase .kk-hero__scrim');
+    expect(scrim).toMatch(/linear-gradient\(0deg/);
+    expect(scrim).toMatch(/inset:\s*auto 0 0 0/);
   });
-  it('renders the trust indicators as small outlined cards, not a large block', () => {
-    const li = rules('.kk-hero--showcase .kk-hero__trust li');
-    expect(li).toMatch(/border:\s*1px solid/);
-    expect(li).toMatch(/border-radius:\s*10px/);
-    expect(rules('.kk-hero--showcase .kk-hero__trust svg')).toMatch(/width:\s*16px/);
+  it('does not reintroduce the old framed photo / bordered frame', () => {
+    expect(rules('.kk-hero--showcase .kk-hero__frame')).not.toMatch(/border:/);
+    expect(rules('.kk-hero--showcase .kk-hero__frame')).not.toMatch(/border-radius/);
+    expect(rules('.kk-hero--showcase .kk-hero__frame')).not.toMatch(/box-shadow/);
   });
-  it('keeps the desktop hero compact (frame <= 260px, tiles <= 92px)', () => {
-    for (const m of css.matchAll(/--kk-frame-h:\s*(\d+)px/g)) expect(Number(m[1])).toBeLessThanOrEqual(260);
+  it('keeps the quick-action tiles at most 92px', () => {
     for (const m of css.matchAll(/--kk-tile-h:\s*(\d+)px/g)) expect(Number(m[1])).toBeLessThanOrEqual(92);
   });
-  it('joins the photograph and details card into one sectioned card (shared edge, no gap)', () => {
-    expect(css).toMatch(/\.kk-hero--showcase \.kk-hero__frame \{ border-bottom-left-radius: 0; border-bottom-right-radius: 0; border-bottom: 0; \}/);
-    const panel = css.slice(css.indexOf('one unified card in two sections'));
-    expect(panel).toMatch(/margin-top:\s*calc\(-1 \* var\(--kk-gap, 10px\)\)/);
-    expect(css).toMatch(/max-width: 359\.98px\) \{[\s\S]*--kk-gap:\s*8px/);
-    expect(panel).toMatch(/border-top-left-radius:\s*0/);
+});
+
+describe('PremiumHero desktop two-segment split (>= 1024px)', () => {
+  const split = css.slice(css.indexOf('>= 1024px: the two-segment split'));
+  it('makes the photograph layer full-bleed behind the copy and the veil', () => {
+    expect(split).toMatch(/\.kk-hero--showcase \.kk-hero__frame \{\s*position: absolute; left: 0; right: 0; top: 0;/);
   });
-  it('stretches the photo section to the copy beside it so the sections always touch, and hides crowded dots on narrow split layouts', () => {
-    expect(css).toMatch(/@media \(min-width: 600px\) \{\s*\.kk-hero--showcase \.kk-hero__frame \{ height: auto; min-height: var\(--kk-frame-h\); align-self: stretch; \}/);
-    expect(css).toMatch(/@media \(max-width: 899\.98px\) \{ \.kk-hero--showcase \.kk-hero__dots\[data-many='true'\] \{ display: none; \} \}/);
+  it('places the contained photograph to the right of the veil and the details above the tile overlap', () => {
+    expect(split).toMatch(/--kk-photo-left:\s*52%/);
+    expect(split).toMatch(/\.kk-hero--showcase \.kk-hero__vehicle \{ left: var\(--kk-photo-left\); \}/);
+    expect(split).toMatch(/bottom: calc\(var\(--kk-tile-h\) \/ 2 \+ 14px\)/);
+  });
+  it('keeps the left identity a little wider than the visible photograph (veil 52%, photo from 52%)', () => {
+    expect(split).toMatch(/width:\s*52%/);
+  });
+});
+
+describe('PremiumHero promotional fallback', () => {
+  it('uses the same layer and the KAYARD navy / teal tokens', () => {
+    const promo = rules('.kk-hero--showcase .kk-hero__promo');
+    expect(promo).toMatch(/position:\s*absolute/);
+    expect(promo).toMatch(/var\(--kk-deep\)/);
+    expect(promo).toMatch(/var\(--kk-navy\)/);
   });
 });
