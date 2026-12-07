@@ -1,0 +1,6 @@
+# Dealer Staff and Membership Lifecycle (proposal)
+Owner = dealer user (`users.role='dealer'`); membership = `dealer_teams` row. Dealer-admin role: not present today; add only if approved (decision D-3).
+States: Invited(Pending) → Accepted → Active ⇄ Suspended → Revoked/Removed; Invited → Expired | Cancelled; Invited + delivery failed (flag, not a state).
+Rules: token = 256-bit random, only SHA-256 stored, single-use, expiring (7d), bound to dealer+email+role; raw token never logged/audited (fingerprint only, already true); resend rotates token; accept never creates a duplicate personal account (existing user attaches membership); removal ≠ account deletion; last-owner protection (owner cannot be removed/suspended by staff; ownership transfer is a separate approved flow); only unique-conflict → idempotent 409/200.
+Transitions each write `dealer_employment_events` + audit in one transaction (E2). Staff page shows server truth only; "sent" only when provider accepted; otherwise "Pending – delivery failed".
+Preconditions: dealer must be approved (fix RC-3). Cancel is new (`cancelled` state, route `POST /team/:id/cancel`). Needs migration (additive CHECK/enum + `cancelled_at`), local first.
