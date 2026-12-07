@@ -75,3 +75,27 @@ export function dealerOrgAccess(requiredPermission) {
     }
   };
 }
+
+// Team administration is only for dealerships KAYARD has APPROVED and that are not restricted. Evaluated from the database on every call
+// (never from a client flag). Platform admins acting on a team keep their own access. Reading the roster stays available to a pending dealer.
+const DEALER_BLOCK_STATES = new Set(["suspended", "banned", "deactivated", "deleted", "anonymised"]);
+export async function requireApprovedDealer(req, res, next) {
+  try {
+    if (STAFF_BYPASS.has(req.user?.role) || isOwnerUser(req.user)) return next();
+    const dealerId = req.dealerId || req.user?.id;
+    const sb = getSupabase();
+    const { data, error } = await sb.from("users").select("id,status,role").eq("id", dealerId).limit(1);
+    if (error) throw error;
+    const dealer = (data || [])[0];
+    if (!dealer) return res.status(403).json({ success: false, code: "DEALER_NOT_ELIGIBLE", message: "This dealership account could not be verified." });
+    if (dealer.status !== "approved") {
+      const why = dealer.status === "pending" ? "Your dealership has not been approved yet. Team management opens once KAYARD KE approves it."
+        : DEALER_BLOCK_STATES.has(dealer.status) ? "This dealership is restricted, so its team cannot be managed." : "This dealership is not approved to manage a team.";
+      return res.status(403).json({ success: false, code: "DEALER_NOT_APPROVED", dealerStatus: dealer.status, message: why });
+    }
+    next();
+  } catch (err) {
+    console.error("DEALER APPROVAL CHECK ERROR:", err?.message);
+    res.status(500).json({ success: false, message: "Dealer eligibility check failed" });
+  }
+}

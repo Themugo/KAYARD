@@ -283,7 +283,7 @@ export const webhookLimiter = rateLimit({
 // =============================
 export const createLimiter = rateLimit({
   windowMs: 60 * 1000,
-  max: 10,
+  max: Number(process.env.CREATE_RATE_LIMIT_MAX || 10), // default unchanged; tests raise it so concurrency scenarios are not masked by 429
   keyGenerator,
   handler: (req, res) => {
     logWarn("RATE LIMIT (CREATE)", { user: req.user?.id });

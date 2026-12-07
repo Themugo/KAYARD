@@ -2,7 +2,7 @@ import { validateCar } from "../middleware/validate.js";
 import express from "express";
 import { protect, optionalAuth } from "../middleware/auth.js";
 import { dealerBusinessOnly } from "../middleware/dealerIsolation.js"; // PHASE 13D (DI-2)
-import { dealerOrgAccess } from "../middleware/dealerOrgAccess.js";
+import { dealerOrgAccess, requireApprovedDealer } from "../middleware/dealerOrgAccess.js";
 import { dealerWorkspaceAccess, myWorkspaceHandler } from "../middleware/dealerWorkspace.js";
 import asyncHandler from "../middleware/asyncHandler.js";
 import upload, { handleUploadError, cleanupUploadsOnError } from "../middleware/upload.js"; // STAGE 5C.1
@@ -48,6 +48,7 @@ import {
   getTeamMembers,
   inviteTeamMember,
   resendTeamInvite,
+  cancelTeamInvitation,
   getTeamRoles,
   createTeamRole,
   updateTeamRole,
@@ -147,22 +148,23 @@ router.get("/team/me", protect, dealerOrgAccess(), asyncHandler(getMyStaffProfil
 router.put("/team/me", protect, dealerOrgAccess(), createLimiter, asyncHandler(updateMyStaffProfile));
 router.get("/team/employment-events", protect, dealerOrgAccess("canManageTeam"), asyncHandler(getEmploymentRecords));
 router.get("/team/staff-code", protect, dealerOrgAccess("canManageTeam"), asyncHandler(getStaffCodeSettings));
-router.put("/team/staff-code", protect, dealerOrgAccess("canManageTeam"), createLimiter, asyncHandler(putStaffCodeSettings));
-router.post("/team/invite", protect, dealerOrgAccess("canManageTeam"), createLimiter, asyncHandler(inviteTeamMember));
-router.post("/team/:memberId/resend", protect, dealerOrgAccess("canManageTeam"), createLimiter, asyncHandler(resendTeamInvite));
+router.put("/team/staff-code", protect, dealerOrgAccess("canManageTeam"), requireApprovedDealer, createLimiter, asyncHandler(putStaffCodeSettings));
+router.post("/team/invite", protect, dealerOrgAccess("canManageTeam"), requireApprovedDealer, createLimiter, asyncHandler(inviteTeamMember));
+router.post("/team/:memberId/cancel", protect, dealerOrgAccess("canManageTeam"), requireApprovedDealer, createLimiter, asyncHandler(cancelTeamInvitation));
+router.post("/team/:memberId/resend", protect, dealerOrgAccess("canManageTeam"), requireApprovedDealer, createLimiter, asyncHandler(resendTeamInvite));
 router.get("/team/roles", protect, dealerOrgAccess("canManageTeam"), asyncHandler(getTeamRoles));
-router.post("/team/roles", protect, dealerOrgAccess("canManageTeam"), createLimiter, asyncHandler(createTeamRole));
-router.put("/team/roles/:roleKey", protect, dealerOrgAccess("canManageTeam"), createLimiter, asyncHandler(updateTeamRole));
-router.post("/team/roles/:roleKey/reset", protect, dealerOrgAccess("canManageTeam"), createLimiter, asyncHandler(resetTeamRole));
-router.delete("/team/roles/:roleKey", protect, dealerOrgAccess("canManageTeam"), createLimiter, asyncHandler(deleteTeamRole));
+router.post("/team/roles", protect, dealerOrgAccess("canManageTeam"), requireApprovedDealer, createLimiter, asyncHandler(createTeamRole));
+router.put("/team/roles/:roleKey", protect, dealerOrgAccess("canManageTeam"), requireApprovedDealer, createLimiter, asyncHandler(updateTeamRole));
+router.post("/team/roles/:roleKey/reset", protect, dealerOrgAccess("canManageTeam"), requireApprovedDealer, createLimiter, asyncHandler(resetTeamRole));
+router.delete("/team/roles/:roleKey", protect, dealerOrgAccess("canManageTeam"), requireApprovedDealer, createLimiter, asyncHandler(deleteTeamRole));
 router.get("/team/:memberId/temporary-duties", protect, dealerOrgAccess("canManageTeam"), asyncHandler(getTemporaryDuties));
-router.post("/team/:memberId/temporary-duties", protect, dealerOrgAccess("canManageTeam"), createLimiter, asyncHandler(createTemporaryDuty));
-router.delete("/team/:memberId/temporary-duties/:grantId", protect, dealerOrgAccess("canManageTeam"), createLimiter, asyncHandler(revokeTemporaryDuty));
+router.post("/team/:memberId/temporary-duties", protect, dealerOrgAccess("canManageTeam"), requireApprovedDealer, createLimiter, asyncHandler(createTemporaryDuty));
+router.delete("/team/:memberId/temporary-duties/:grantId", protect, dealerOrgAccess("canManageTeam"), requireApprovedDealer, createLimiter, asyncHandler(revokeTemporaryDuty));
 router.get("/team/:memberId", protect, dealerOrgAccess("canManageTeam"), asyncHandler(getTeamMemberDetail));
-router.post("/team/:memberId/employment", protect, dealerOrgAccess("canManageTeam"), createLimiter, asyncHandler(applyEmploymentAction));
-router.put("/team/:memberId/business-email", protect, dealerOrgAccess("canManageTeam"), createLimiter, asyncHandler(setMemberBusinessEmail));
-router.put("/team/:memberId", protect, dealerOrgAccess("canManageTeam"), createLimiter, asyncHandler(updateTeamMember));
-router.delete("/team/:memberId", protect, dealerOrgAccess("canManageTeam"), createLimiter, asyncHandler(removeTeamMember));
+router.post("/team/:memberId/employment", protect, dealerOrgAccess("canManageTeam"), requireApprovedDealer, createLimiter, asyncHandler(applyEmploymentAction));
+router.put("/team/:memberId/business-email", protect, dealerOrgAccess("canManageTeam"), requireApprovedDealer, createLimiter, asyncHandler(setMemberBusinessEmail));
+router.put("/team/:memberId", protect, dealerOrgAccess("canManageTeam"), requireApprovedDealer, createLimiter, asyncHandler(updateTeamMember));
+router.delete("/team/:memberId", protect, dealerOrgAccess("canManageTeam"), requireApprovedDealer, createLimiter, asyncHandler(removeTeamMember));
 // Public preview of an invitation link (POST so the token stays out of URLs and logs); acceptance still requires the matching signed-in account.
 router.post("/team/invitation/preview", invitationLimiter, asyncHandler(previewTeamInvitation));
 router.post("/team/accept", protect, invitationLimiter, asyncHandler(acceptTeamInvite));

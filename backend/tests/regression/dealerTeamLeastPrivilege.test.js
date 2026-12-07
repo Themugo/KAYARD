@@ -93,7 +93,7 @@ describe("who may remove / change whom (least privilege) - actor x target matrix
     ["manager", "finance", false],      // holds canViewEarnings which the manager does not hold
     ["delegate", "peerMgr", false], ["delegate", "agent", true], ["delegate", "finance", false],
   ])("DELETE /team/:id  %s -> %s allowed=%s", async (actor, target, allowed) => {
-    const r = await as(actor, ctrl.removeTeamMember, { params: { memberId: target } });
+    const r = await as(actor, ctrl.removeTeamMember, { params: { memberId: target }, body: { reason: "Left the dealership" } }); // reason required for ending employment (E1)
     expect(r.statusCode).toBe(allowed ? 200 : 403);
     expect(store.teams[target].status).toBe(allowed ? "removed" : store.teams[target].status === "removed" ? "removed" : store.teams[target].status);
     if (!allowed) { if (target !== "managerRow") expect(r.body.code).toBe("TEAM_TARGET_PROTECTED"); expect(writes).toHaveLength(0); }
@@ -101,9 +101,9 @@ describe("who may remove / change whom (least privilege) - actor x target matrix
 
   test.each([
     ["manager", "peerMgr", { status: "suspended" }, 403], ["manager", "peerMgr", { role: "viewer" }, 403], ["manager", "peerMgr", { permissions: { canManageTeam: false } }, 403],
-    ["manager", "agent", { status: "suspended" }, 200], ["manager", "agent", { role: "lot_agent" }, 200],
+    ["manager", "agent", { status: "suspended", reason: "Under review" }, 200], ["manager", "agent", { role: "lot_agent" }, 200],
     ["manager", "finance", { role: "viewer" }, 403],
-    ["owner", "peerMgr", { status: "suspended" }, 200], ["admin", "peerMgr", { role: "viewer" }, 200],
+    ["owner", "peerMgr", { status: "suspended", reason: "Under review" }, 200], ["admin", "peerMgr", { role: "viewer" }, 200],
   ])("PUT /team/:id  %s -> %s %j expects %i", async (actor, target, body, expected) => {
     const r = await as(actor, ctrl.updateTeamMember, { params: { memberId: target }, body });
     expect(r.statusCode).toBe(expected);

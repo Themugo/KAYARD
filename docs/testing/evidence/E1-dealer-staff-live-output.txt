@@ -1,0 +1,65 @@
+## E1-1 creation, duplicates and concurrency
+PASS | E1-01 | approved dealer creates an invitation (201)
+PASS | E1-02 | e-mail not configured: response says NOT sent and state is resend_required
+PASS | E1-03 | delivery failure is persisted on the invitation (failed + reason)
+PASS | E1-04 | no token or hash is returned to the client
+PASS | E1-05 | duplicate invitation is a controlled 409 INVITATION_ALREADY_EXISTS with the existing row
+PASS | E1-06 | 5 simultaneous invitations: exactly one 201, the rest 409, no 500
+PASS | E1-07 | same email invited by two different dealers at once: both succeed independently
+PASS | E1-08 | parallel invitations to different emails all succeed
+PASS | E1-09a | invalid input -> 400
+PASS | E1-09b | invalid input -> 400
+PASS | E1-09c | invalid input -> 400
+## E1-2 approval gate and isolation
+PASS | E1-10 | PENDING dealer cannot invite (403 DEALER_NOT_APPROVED), nothing created
+PASS | E1-11a | pending dealer POST /api/dealer-platform/team/:id/resend refused (403 DEALER_NOT_APPROVED)
+PASS | E1-11b | pending dealer POST /api/dealer-platform/team/:id/cancel refused (403 DEALER_NOT_APPROVED)
+PASS | E1-11c | pending dealer PUT /api/dealer-platform/team/:id refused (403 DEALER_NOT_APPROVED)
+PASS | E1-11d | pending dealer DELETE /api/dealer-platform/team/:id refused (403 DEALER_NOT_APPROVED)
+PASS | E1-11e | pending dealer POST /api/dealer-platform/team/roles refused (403 DEALER_NOT_APPROVED)
+PASS | E1-12 | pending dealer may still READ its roster (200)
+PASS | E1-13 | SUSPENDED dealer cannot invite (not 2xx) and nothing is created
+PASS | E1-14 | personal account refused (403)
+PASS | E1-15a | dealer B cannot POST dealer A's member (404)
+PASS | E1-15b | dealer B cannot POST dealer A's member (404)
+PASS | E1-15c | dealer B cannot PUT dealer A's member (404)
+PASS | E1-15d | dealer B cannot DELETE dealer A's member (404)
+PASS | E1-16 | dealer B's roster never contains dealer A's rows
+PASS | E1-17 | dealer cannot reach admin routes (403)
+PASS | E1-18 | CSRF header required (403)
+## E1-3 cancel, expire, re-invite
+PASS | E1-19 | cancel a pending invitation (200, state cancelled)
+PASS | E1-20 | cancel records time and reason; employment event written
+PASS | E1-21 | cancelling twice is a controlled 409
+PASS | E1-22 | a cancelled invitation cannot be resent (409)
+PASS | E1-23 | accepting a cancelled link is refused (410 INVITATION_CANCELLED)
+PASS | E1-24 | re-invite after cancellation (201), same row reused, state back to pending
+PASS | E1-25 | expired invitation is reported as expired in the roster
+PASS | E1-26 | accepting an expired invitation is refused (410 INVITATION_EXPIRED)
+PASS | E1-27 | re-invite after expiry: concurrent attempts give exactly one 201, others 409, one row
+## E1-4 acceptance
+PASS | E1-28 | wrong account cannot accept (403 INVITATION_EMAIL_MISMATCH) and the invitation is NOT consumed
+PASS | E1-29 | two simultaneous accepts: exactly one succeeds (200), other is a controlled 409
+PASS | E1-30 | acceptance creates no new user and exactly one active membership
+PASS | E1-31 | token reuse refused (409 INVITATION_ALREADY_ACCEPTED)
+PASS | E1-32 | unknown token refused (404), no detail leaked
+## E1-5 permissions, suspension, removal
+PASS | E1-33 | Basic Staff member cannot invite (403)
+PASS | E1-34 | staff cannot change their own permissions (403)
+PASS | E1-35 | owner grants canManageTeam explicitly (200)
+PASS | E1-36 | delegate cannot invite a manager (403 owner-only)
+PASS | E1-37 | delegate cannot promote themselves (403)
+PASS | E1-38 | the dealer OWNER cannot be addressed through the team API (404)
+PASS | E1-39 | owner account untouched by team activity
+PASS | E1-40 | suspend without a reason is refused (400 REASON_REQUIRED)
+PASS | E1-41 | suspend with a reason (200)
+PASS | E1-42 | suspended member loses dealer access on the very next request (403)
+PASS | E1-43 | restore (200)
+PASS | E1-44 | restored member has access again (200)
+PASS | E1-45 | removing an employee without a reason is refused (400)
+PASS | E1-46 | removal with a reason (200)
+PASS | E1-47 | removed member has no dealer access (403)
+PASS | E1-48 | removal is NOT account deletion: the personal account still exists and can sign in
+PASS | E1-49 | employment history recorded for invite/accept/suspend/reinstate/terminate
+PASS | E1-50 | audit rows exist for creation and cancellation without any token material
+SUMMARY passed=59 failed=0

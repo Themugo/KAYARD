@@ -220,7 +220,7 @@ describe("team lifecycle — server enforcement", () => {
   });
 
   test("valid transitions work; invalid ones are rejected", async () => {
-    expect((await upd("m1", { status: "suspended" })).statusCode).toBe(200);
+    expect((await upd("m1", { status: "suspended", reason: "Under review" })).statusCode).toBe(200);
     expect((await upd("m1", { status: "active" })).statusCode).toBe(200);
     expect((await upd("m1", { status: "invited" })).statusCode).toBe(409);
     expect((await upd("m3", { status: "active" })).statusCode).toBe(200);
@@ -292,8 +292,8 @@ describe("route wiring (source assertions: guard order, limiter, optionalAuth)",
   });
   test("team routes keep dealerOrgAccess permission guards", () => {
     expect(src).toMatch(/team\/invite", protect, dealerOrgAccess\("canManageTeam"\)/);
-    expect(src).toMatch(/team\/:memberId", protect, dealerOrgAccess\("canManageTeam"\), createLimiter, asyncHandler\(updateTeamMember\)/);
-    expect(src).toMatch(/router\.delete\("\/team\/:memberId", protect, dealerOrgAccess\("canManageTeam"\), createLimiter/);
+    expect(src).toMatch(/team\/:memberId", protect, dealerOrgAccess\("canManageTeam"\), requireApprovedDealer, createLimiter, asyncHandler\(updateTeamMember\)/);
+    expect(src).toMatch(/router\.delete\("\/team\/:memberId", protect, dealerOrgAccess\("canManageTeam"\), requireApprovedDealer, createLimiter/);
   });
 });
 

@@ -24,7 +24,12 @@ export const isCancelled = (m: any) => m.status === 'removed' && !m.member;
 
 /** One display status from the two server statuses (access + employment). The server stays the authority; this only words it. */
 export function displayStatus(m: any): { key: string; label: string; cls: string } {
-  if (m.status === 'invited') return isExpired(m) ? { key: 'expired', label: 'Invitation expired', cls: 'bg-[#FEF3F2] text-[#7A271A]' } : { key: 'invited', label: 'Pending invitation', cls: 'bg-[#FFF4D6] text-[#7A4B00]' };
+  if (m.status === 'invited') {
+    if (isExpired(m)) return { key: 'expired', label: 'Invitation expired', cls: 'bg-[#FEF3F2] text-[#7A271A]' };
+    if (m.invitationState === 'resend_required') return { key: 'invited', label: 'E-mail not delivered — resend required', cls: 'bg-[#FEF3F2] text-[#7A271A]' };
+    if (m.invitationState === 'sent') return { key: 'invited', label: 'Invitation e-mail sent — awaiting acceptance', cls: 'bg-[#FFF4D6] text-[#7A4B00]' };
+    return { key: 'invited', label: 'Pending invitation', cls: 'bg-[#FFF4D6] text-[#7A4B00]' };
+  }
   if (m.status === 'suspended') return { key: 'suspended', label: 'Suspended', cls: 'bg-[#FEF3F2] text-[#7A271A]' };
   if (m.status === 'active') return m.employmentStatus === 'onboarding' ? { key: 'onboarding', label: 'Onboarding', cls: 'bg-[#E0F2FE] text-[#075985]' } : { key: 'active', label: 'Active', cls: 'bg-emerald-100 text-emerald-800' };
   if (m.status === 'removed' && m.member) {
