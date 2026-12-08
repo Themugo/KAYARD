@@ -221,3 +221,98 @@
 @media (prefers-reduced-motion: reduce) {
   .kk-hero--showcase .kk-hero__vehicle { animation: none !important; }
 }
+
+
+/* Focused visual correction — 2026-12-08.
+   Keep the source image untouched; composite a full-frame environmental fade above it. */
+.kk-hero--showcase .kk-hero__image-canvas[data-image-kind='photograph'] {
+  background: linear-gradient(105deg, #031a23 0%, #042b36 54%, #07535a 100%);
+}
+.kk-hero--showcase .kk-hero__image-canvas[data-image-kind='photograph']::after {
+  content: '';
+  position: absolute;
+  z-index: 4;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg,
+      #031a23 0%,
+      rgba(3, 26, 35, .96) 7%,
+      rgba(3, 26, 35, .78) 17%,
+      rgba(3, 26, 35, .40) 29%,
+      rgba(3, 26, 35, 0) 45%),
+    linear-gradient(270deg,
+      rgba(7, 83, 90, .96) 0%,
+      rgba(7, 83, 90, .68) 5%,
+      rgba(7, 83, 90, .22) 13%,
+      rgba(7, 83, 90, 0) 23%),
+    linear-gradient(180deg,
+      rgba(3, 26, 35, .20) 0%,
+      rgba(3, 26, 35, 0) 13%,
+      rgba(3, 26, 35, 0) 78%,
+      rgba(3, 26, 35, .94) 100%);
+}
+
+/* A card has three explicit columns and two text rows; text cannot share a row. */
+.kk-hero--showcase .kk-hero__shortcut {
+  display: grid !important;
+  grid-template-columns: 30px minmax(0, 1fr) 28px !important;
+  grid-template-rows: minmax(0, auto) minmax(0, auto) !important;
+  grid-template-areas: 'icon title arrow' 'icon description arrow' !important;
+  align-items: center;
+  justify-content: stretch;
+  column-gap: clamp(7px, .8vw, 13px);
+  row-gap: 3px;
+  min-width: 0;
+  overflow: hidden;
+  text-align: left;
+}
+.kk-hero--showcase .kk-hero__shortcut-icon {
+  grid-area: icon !important;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+}
+.kk-hero--showcase .kk-hero__shortcut-label {
+  grid-area: title !important;
+  display: block;
+  min-width: 0;
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.15;
+}
+.kk-hero--showcase .kk-hero__shortcut-description {
+  grid-area: description !important;
+  display: block;
+  min-width: 0;
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.2;
+}
+.kk-hero--showcase .kk-hero__shortcut-arrow {
+  grid-area: arrow !important;
+  justify-self: end;
+  align-self: center;
+}
+
+@media (max-width: 767.98px) {
+  .kk-hero--showcase .kk-hero__shortcut {
+    grid-template-columns: 24px minmax(0, 1fr) 22px !important;
+    column-gap: 7px;
+    min-height: 64px;
+    padding: 8px 9px;
+  }
+  .kk-hero--showcase .kk-hero__shortcut-label { font-size: 12px; }
+  .kk-hero--showcase .kk-hero__shortcut-description { font-size: 10px; }
+  .kk-hero--showcase .kk-hero__shortcut-icon svg { width: 20px; height: 20px; }
+  .kk-hero--showcase .kk-hero__shortcut-arrow { width: 22px; height: 22px; }
+  .kk-hero--showcase .kk-hero__image-canvas[data-image-kind='photograph']::after {
+    background:
+      linear-gradient(90deg, #031a23 0%, rgba(3,26,35,.78) 8%, rgba(3,26,35,.22) 23%, transparent 40%),
+      linear-gradient(270deg, rgba(7,83,90,.72) 0%, rgba(7,83,90,.16) 10%, transparent 20%),
+      linear-gradient(180deg, rgba(3,26,35,.12) 0%, transparent 18%, transparent 78%, rgba(3,26,35,.88) 100%);
+  }
+}
