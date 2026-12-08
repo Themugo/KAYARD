@@ -53,9 +53,8 @@ describe('PremiumHero responsive composition', () => {
   it('keeps quick actions as the same four-column rail from tablet upwards', () => {
     expect(css).toMatch(/\.kk-hero--showcase \.kk-hero__shortcuts \{ grid-template-columns: repeat\(4,minmax\(0,1fr\)\)/);
   });
-  it('keeps the existing measured photo ratio for shape-aware layout without changing source pixels', () => {
-    expect(component).toMatch(/naturalWidth: w, naturalHeight: h/);
-    expect(component).toMatch(/data-photo-shape=/);
+  it('keeps source-image metadata out of hero sizing decisions', () => {
+    expect(component).not.toMatch(/naturalWidth|naturalHeight|data-photo-shape|--kk-ratio/);
     expect(css).toMatch(/object-fit: contain/);
   });
 });
@@ -81,12 +80,12 @@ describe('PremiumHero option-2 final refinement', () => {
     expect(css).toMatch(/@media \(min-width: 720px\) and \(max-width: 899\.98px\)[\s\S]*?grid-template-areas: 'copy' 'trust' 'stage' 'actions'/);
     expect(css).toMatch(/@media \(min-width: 900px\)[\s\S]*?grid-template-areas: 'copy stage' 'trust stage' 'actions actions'/);
   });
-  it('uses the measured source-photo shape to balance the stage while preserving contain sizing', () => {
-    expect(css).toMatch(/data-photo-shape='wide'[\s\S]*?--kk-photo-h/);
-    expect(css).toMatch(/data-photo-shape='tall'[\s\S]*?--kk-photo-h/);
+  it('uses one fixed responsive frame for landscape, portrait and standard source images', () => {
+    expect(css).not.toMatch(/data-photo-shape/);
+    expect(css).toMatch(/grid-template-rows: var\(--kk-photo-h\) auto/);
+    expect(css).toMatch(/max-height: var\(--kk-photo-h\)/);
     expect(css).toMatch(/object-fit: contain !important/);
-    expect(component).toMatch(/data-photo-shape=/);
-    expect(component).toMatch(/naturalWidth: w, naturalHeight: h/);
+    expect(component).not.toMatch(/naturalWidth|naturalHeight|data-photo-shape/);
   });
   it('keeps the listing information as a compact rail below the photograph, not a second image card', () => {
     expect(css).toMatch(/\.kk-hero--showcase \.kk-hero__panel\s*\{[\s\S]*?grid-template-columns: minmax\(0, 1fr\) auto auto/);
@@ -109,6 +108,16 @@ describe('Approved compact feathered hero refinement (2026-12-08)', () => {
     expect(css).toMatch(/@media \(min-width: 900px\)[\s\S]*?--kk-photo-h:\s*clamp\(224px, 19vw, 276px\)/);
     expect(css).toMatch(/@media \(min-width: 1440px\)[\s\S]*?--kk-photo-h:\s*286px/);
     expect(css).toMatch(/\.kk-hero--showcase \.kk-hero__inner\s*\{[\s\S]*?padding-bottom:\s*10px/);
+  });
+  it('reserves a bounded image frame before loading and prevents intrinsic image sizing from expanding it', () => {
+    const frame = css.slice(css.lastIndexOf('.kk-hero--showcase .kk-hero__frame {'));
+    const stage = css.slice(css.lastIndexOf('.kk-hero--showcase .kk-hero__stage {'));
+    expect(frame).toMatch(/height:\s*var\(--kk-photo-h\)/);
+    expect(frame).toMatch(/max-height:\s*var\(--kk-photo-h\)/);
+    expect(frame).toMatch(/overflow:\s*hidden/);
+    expect(stage).toMatch(/min-height:\s*0/);
+    expect(stage).toMatch(/grid-template-rows:\s*var\(--kk-photo-h\) auto/);
+    expect(css).not.toMatch(/data-photo-shape/);
   });
   it('keeps the image complete and untouched while feathering only a narrow frame-edge layer', () => {
     expect(css).toMatch(/\.kk-hero--showcase \.kk-hero__frame::after\s*\{[\s\S]*?width:\s*clamp\(18px, 4\.5%, 54px\)/);

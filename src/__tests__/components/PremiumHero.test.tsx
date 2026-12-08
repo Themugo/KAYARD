@@ -28,6 +28,26 @@ describe('PremiumHero (presentation only)', () => {
     const img = screen.getByTestId('hero-vehicle').querySelector('img')!;
     expect(img.getAttribute('loading')).toBe('eager'); expect(img.getAttribute('width')).toBeTruthy(); expect(img.getAttribute('height')).toBeTruthy(); expect(img.getAttribute('alt')).toBe('2021 Toyota Prado');
   });
+  it('does not let loaded landscape or portrait image metadata change the hero sizing state', () => {
+    const { rerender } = render(<PremiumHero {...props({ shortcuts: [1, 2, 3, 4].map((n) => ({ label: `S${n}`, ariaLabel: `S${n}`, icon: 'x' as never, onClick: vi.fn() })) as never })} />);
+    const hero = screen.getByTestId('premium-hero');
+    const frame = screen.getByTestId('hero-image-frame');
+    const img = screen.getByTestId('hero-vehicle').querySelector('img')!;
+    expect(frame.getAttribute('style')).toBeNull();
+    expect(hero.hasAttribute('data-photo-shape')).toBe(false);
+    Object.defineProperty(img, 'naturalWidth', { configurable: true, value: 2400 });
+    Object.defineProperty(img, 'naturalHeight', { configurable: true, value: 600 });
+    fireEvent.load(img);
+    expect(frame.getAttribute('style')).toBeNull();
+    expect(hero.hasAttribute('data-photo-shape')).toBe(false);
+    rerender(<PremiumHero {...props({ shortcuts: [1, 2, 3, 4].map((n) => ({ label: `S${n}`, ariaLabel: `S${n}`, icon: 'x' as never, onClick: vi.fn() })) as never, vehicle: { ...vehicle, key: 'portrait', imageSrc: '/img/portrait.png' } })} />);
+    const portrait = screen.getByTestId('hero-vehicle').querySelector('img')!;
+    Object.defineProperty(portrait, 'naturalWidth', { configurable: true, value: 600 });
+    Object.defineProperty(portrait, 'naturalHeight', { configurable: true, value: 1200 });
+    fireEvent.load(portrait);
+    expect(screen.getByTestId('hero-image-frame').getAttribute('style')).toBeNull();
+    expect(screen.getByTestId('premium-hero').hasAttribute('data-photo-shape')).toBe(false);
+  });
   it('shows controls only for more than one slide and wires them', () => {
     const p = props(); const { rerender } = render(<PremiumHero {...p} />);
     const group = screen.getByRole('group', { name: /featured vehicle controls/i });
@@ -116,13 +136,14 @@ describe('PremiumHero (presentation only)', () => {
 
 describe('hero two-segment composition', () => {
   const shortcuts = [1, 2, 3, 4].map((n) => ({ key: `s${n}`, label: `S${n}`, ariaLabel: `S${n}`, onClick: vi.fn(), icon: 'x' as never }));
-  it('renders no curve veil and no blurred environment; the photograph is the only image and the details sit beside it (not over it)', () => {
+  it('renders no curve veil or blurred environment; the photo is separate from the details rail directly beneath it', () => {
     render(<PremiumHero {...props({ shortcuts: shortcuts as never })} />);
     expect(document.querySelector('[data-testid="hero-veil"]')).toBeNull();
     expect(document.querySelector('[data-testid="hero-env"]')).toBeNull();
     const frame = document.querySelector('.kk-hero__frame')!;
     expect(frame.querySelectorAll('img')).toHaveLength(1);
     expect(frame.contains(screen.getByTestId('hero-caption'))).toBe(false);
+    expect(frame.nextElementSibling).toBe(screen.getByTestId('hero-caption'));
     expect(document.querySelector('[data-testid="premium-hero"]')!.contains(screen.getByTestId('hero-caption'))).toBe(true);
   });
   it('shows a branded promotional fallback (never an empty or broken area) when no vehicle is available', () => {

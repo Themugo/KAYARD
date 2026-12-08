@@ -1,4 +1,4 @@
-import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import React from 'react';
 import { ArrowRight, ChevronLeft, ChevronRight, Car, Pause, Play, ShieldCheck, Handshake, Lock, Star } from 'lucide-react';
 import './premium-hero.css';
 import './premium-hero-showcase.css';
@@ -8,9 +8,9 @@ import './premium-hero-showcase.css';
  * marketplace, which already owns the admin hero configuration, the eligible-vehicle policy and the carousel state. This component
  * never fetches anything and never decides which vehicle is shown, so there is exactly one featured-vehicle system.
  *
- * Marketplace composition (shortcuts supplied): copy, a framed ORIGINAL photograph of the selected featured vehicle, a featured-vehicle
- * information panel, the four shortcut actions and the carousel controls. The photograph is never cropped, stretched, scaled or masked:
- * it is fitted with object-fit: contain inside a fixed-proportion frame, and the image, title, detail, price and destination always come
+ * Marketplace composition (shortcuts supplied): copy, the complete ORIGINAL photograph of the selected featured vehicle, a compact information rail
+ * directly beneath it, the four shortcut actions and the carousel controls. The photograph is never cropped, stretched, masked or flipped:
+ * it is proportionally scaled with object-fit: contain inside a stable photo stage, and the image, title, detail, price and destination always come
  * from the same `vehicle` record (one slide index), so they cannot drift apart.
  */
 export type PremiumHeroVehicle = {
@@ -110,36 +110,18 @@ function FallbackVisual() {
 
 export default function PremiumHero(p: PremiumHeroProps) {
   const v = p.vehicle;
-  // Natural aspect ratio of the CURRENT photograph (measured on load, reset per vehicle). The contained image is wrapped at exactly this ratio so
-  // there are no bars to blend; until it loads a typical 3:2 is assumed (the layer is absolutely positioned, so nothing shifts).
-  const [ratio, setRatio] = useState<{ key: string; value: number } | undefined>(undefined);
-  const photoRatio = v && ratio?.key === v.key ? ratio.value : undefined;
-  // Layout stability: the frame keeps the TALLEST photograph height seen at the current viewport width (no visible box - it only reserves room and
-  // centres the photograph), so rotating between a van, a sedan and a lorry never moves the quick-action tiles or the page below.
-  const frameRef = useRef<HTMLDivElement>(null);
-  const [reserve, setReserve] = useState({ w: 0, h: 0 });
-  useLayoutEffect(() => {
-    const el = frameRef.current?.firstElementChild as HTMLElement | null | undefined;
-    if (!el) return;
-    const w = window.innerWidth; const h = Math.ceil(el.getBoundingClientRect().height);
-    setReserve((r) => (r.w !== w ? { w, h } : h > r.h ? { w, h } : r));
-  }, [photoRatio, v?.key]);
-  useEffect(() => {
-    const onResize = () => setReserve({ w: window.innerWidth, h: 0 });
-    window.addEventListener('resize', onResize);
-    return () => window.removeEventListener('resize', onResize);
-  }, []);
+  // The responsive photo frame owns its dimensions. Source-image metadata must never resize the hero.
   const multi = p.slideCount > 1;
   const showControls = multi && (p.showArrows || p.showDots || p.autoplay);
   const showcase = Boolean(p.shortcuts?.length);
   const detailId = v ? `kk-hero-detail-${v.key}` : undefined;
-  const prevBtn = <button type="button" onClick={p.onPrev} className="kk-hero__ctl" aria-label="Previous featured vehicle"><ChevronLeft className="h-5 w-5" aria-hidden="true" /></button>;
-  const nextBtn = <button type="button" onClick={p.onNext} className="kk-hero__ctl" aria-label="Next featured vehicle"><ChevronRight className="h-5 w-5" aria-hidden="true" /></button>;
+  const prevBtn = <button type="button" onClick={p.onPrev} className="kk-hero__ctl kk-hero__ctl--prev" aria-label="Previous featured vehicle"><ChevronLeft className="h-5 w-5" aria-hidden="true" /></button>;
+  const nextBtn = <button type="button" onClick={p.onNext} className="kk-hero__ctl kk-hero__ctl--next" aria-label="Next featured vehicle"><ChevronRight className="h-5 w-5" aria-hidden="true" /></button>;
   const controls = showControls ? (
     <div className="kk-hero__controls" role="group" aria-label="Featured vehicle controls">
       {p.showArrows && prevBtn}
       {showcase && <span className="kk-hero__count" aria-hidden="true">{p.slideIndex + 1} / {p.slideCount}</span>}
-      {p.autoplay && <button type="button" onClick={p.onTogglePause} aria-pressed={p.paused} className="kk-hero__ctl" aria-label={p.paused ? 'Resume automatic vehicle rotation' : 'Pause automatic vehicle rotation'}>{p.paused ? <Play className="h-4 w-4" aria-hidden="true" /> : <Pause className="h-4 w-4" aria-hidden="true" />}</button>}
+      {p.autoplay && <button type="button" onClick={p.onTogglePause} aria-pressed={p.paused} className="kk-hero__ctl kk-hero__ctl--pause" aria-label={p.paused ? 'Resume automatic vehicle rotation' : 'Pause automatic vehicle rotation'}>{p.paused ? <Play className="h-4 w-4" aria-hidden="true" /> : <Pause className="h-4 w-4" aria-hidden="true" />}</button>}
       {p.showDots && <div className="kk-hero__dots" data-many={p.slideCount > 5 ? 'true' : undefined} data-huge={p.slideCount > 12 ? 'true' : undefined} role="group" aria-label="Choose featured vehicle">{Array.from({ length: p.slideCount }).map((_, i) => <button key={i} type="button" onClick={() => p.onGo(i)} aria-label={`Show featured vehicle ${i + 1} of ${p.slideCount}`} aria-current={i === p.slideIndex ? 'true' : undefined} className="kk-hero__dot"><span /></button>)}</div>}
       {p.showArrows && nextBtn}
     </div>
@@ -151,7 +133,6 @@ export default function PremiumHero(p: PremiumHeroProps) {
       aria-roledescription="carousel"
       aria-label="Featured vehicles"
       data-hero-environment={p.environment}
-      data-photo-shape={photoRatio === undefined ? undefined : photoRatio >= 2 ? 'wide' : photoRatio < 1 ? 'tall' : 'standard'}
       data-testid="premium-hero"
     >
       <div className="kk-hero__bg" aria-hidden="true" />
@@ -187,10 +168,10 @@ export default function PremiumHero(p: PremiumHeroProps) {
           </ul>
         )}
 
-        {/* In the marketplace composition the stage is layout-transparent (display: contents) so the photo frame, the information panel
-            and the controls each take their own grid area while still sharing one hover/focus region for pause-on-interaction. */}
+        {/* The featured vehicle stage is one visual unit: full, uncropped source photo first; compact details rail directly beneath it;
+            carousel navigation stays attached to this stage and never changes the admin-owned slide data or order. */}
         <div className="kk-hero__stage" data-testid="hero-stage" {...p.stageHandlers}>
-          <div className="kk-hero__frame" ref={frameRef} style={{ ...(photoRatio ? { ['--kk-ratio' as string]: String(photoRatio) } : null), ...(reserve.h > 0 ? { minHeight: reserve.h } : null) } as React.CSSProperties}>
+          <div className="kk-hero__frame" data-testid="hero-image-frame">
             {v ? (
               <button type="button" onClick={p.onVehicleSelect} className="kk-hero__vehicle group" aria-label={v.ariaLabel} aria-describedby={p.showVehicleInfo && v.detail ? detailId : undefined} data-testid="hero-vehicle" data-illustrative={v.illustrative ? 'true' : undefined} key={v.key}>
                 {v.broken ? (
@@ -208,7 +189,6 @@ export default function PremiumHero(p: PremiumHeroProps) {
                       loading="eager"
                       decoding="async"
                       fetchPriority="high"
-                      onLoad={(e) => { const { naturalWidth: w, naturalHeight: h } = e.currentTarget; if (w > 0 && h > 0 && v) setRatio({ key: v.key, value: Math.min(4, Math.max(0.4, w / h)) }); }}
                       onError={p.onVehicleBroken}
                     />
                   </picture>
