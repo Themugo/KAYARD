@@ -574,25 +574,44 @@
   }
 }
 
-/* Let source proportions guide the photo stage without ever cropping or stretching the source image. */
-@media (max-width: 599.98px) {
-  .kk-hero--showcase[data-photo-shape='wide'] { --kk-photo-h: clamp(164px, 46vw, 206px); }
-  .kk-hero--showcase[data-photo-shape='tall'] { --kk-photo-h: clamp(220px, 62vw, 270px); }
-  .kk-hero--showcase[data-photo-shape='standard'] { --kk-photo-h: clamp(190px, 52vw, 232px); }
-  .kk-hero--showcase .kk-hero__panel {
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: 4px 10px;
-    border-radius: 13px;
-  }
-  .kk-hero--showcase .kk-hero__panel-rule { display: none; }
+/* Vehicle source dimensions never influence the hero. The responsive frame is the sole sizing authority. */
+.kk-hero--showcase .kk-hero__stage {
+  min-width: 0;
+  min-height: 0;
+  align-content: start;
+  grid-template-rows: var(--kk-photo-h) auto;
 }
-@media (min-width: 600px) and (max-width: 899.98px) {
-  .kk-hero--showcase[data-photo-shape='wide'] { --kk-photo-h: clamp(220px, 28vw, 270px); }
-  .kk-hero--showcase[data-photo-shape='tall'] { --kk-photo-h: clamp(270px, 38vw, 330px); }
+.kk-hero--showcase .kk-hero__frame {
+  width: 100%;
+  height: var(--kk-photo-h);
+  min-width: 0;
+  min-height: 0;
+  max-height: var(--kk-photo-h);
+  overflow: hidden;
 }
-@media (min-width: 900px) {
-  .kk-hero--showcase[data-photo-shape='wide'] { --kk-photo-h: clamp(250px, 22vw, 320px); }
-  .kk-hero--showcase[data-photo-shape='tall'] { --kk-photo-h: clamp(300px, 27vw, 370px); }
+.kk-hero--showcase .kk-hero__vehicle,
+.kk-hero--showcase .kk-hero__vehicle picture {
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  max-width: 100%;
+  max-height: 100%;
+}
+.kk-hero--showcase .kk-hero__img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain !important;
+  object-position: center;
+  filter: none !important;
+  transform: none !important;
+  -webkit-mask-image: none !important;
+  mask-image: none !important;
 }
 
 @media (max-width: 374.98px) {
@@ -644,7 +663,9 @@
 }
 .kk-hero--showcase .kk-hero__frame {
   height: var(--kk-photo-h);
-  overflow: visible;
+  min-height: 0;
+  max-height: var(--kk-photo-h);
+  overflow: hidden;
   isolation: isolate;
 }
 .kk-hero--showcase .kk-hero__frame::after {
