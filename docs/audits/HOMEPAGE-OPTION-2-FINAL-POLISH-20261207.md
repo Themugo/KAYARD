@@ -1,7 +1,7 @@
 # KAYARD KE — Approved compact, feathered homepage hero
 
-**Date:** 2026-12-08  
-**Baseline:** KAYARD KE full source snapshot with Homepage Option 2 final polish.  
+**Date:** 2026-12-08
+**Baseline:** KAYARD KE full source snapshot with Homepage Option 2 final polish.
 **Scope:** presentation-only refinement of the existing `PremiumHero` showcase.
 
 ## Approved visual target
