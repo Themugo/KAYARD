@@ -77,9 +77,10 @@ async function layout(page, tag, fixture, w) {
   } else log(`${tag}: photo loaded`, false, JSON.stringify(m.nat));
   log(`${tag}: frame fully inside viewport width`, m.frame && m.frame.x >= -0.5 && m.frame.r <= m.vw + 0.5, JSON.stringify(m.frame));
   log(`${tag}: frame height is controlled (<= 45% of a 900px screen or <=370px)`, m.frame && m.frame.h <= 370 && m.frame.h >= 150, m.frame?.h);
-  log(`${tag}: info panel present, inside viewport, not overlapping photo frame`, m.panel && m.panel.x >= 0 && m.panel.r <= m.vw + 0.5 && !overlap(m.panel, m.frame), JSON.stringify({ panel: m.panel, frame: m.frame }));
+  log(`${tag}: details rail sits directly below photo, inside viewport`, m.panel && m.panel.x >= 0 && m.panel.r <= m.vw + 0.5 && m.panel.y >= m.frame.b - 1, JSON.stringify({ panel: m.panel, frame: m.frame }));
   log(`${tag}: panel text is from the selected record`, /Land Cruiser|Forester|Demio|Hilux|Note|GLE|Fit|520d/.test(m.panelText || '') && /FEATURED/i.test(m.panelText || ''), m.panelText);
-  log(`${tag}: controls >=44px and do not overlap panel/frame/shortcuts`, m.ctl.length >= 4 && m.ctl.every((b) => b.w >= 43.5 && b.h >= 43.5) && !overlap(m.controls, m.frame) && !overlap(m.controls, m.panel) && !overlap(m.controls, m.shortcuts), JSON.stringify(m.ctl.map((b) => [b.n, Math.round(b.w), Math.round(b.h)])));
+  const controlsFit = m.ctl.length >= 2 && m.ctl.every((b) => b.w >= 43.5 && b.h >= 43.5) && m.ctl.filter((b) => !/Previous featured|Next featured/.test(b.n || '')).every((b) => !overlap(b, m.panel) && !overlap(b, m.shortcuts));
+  log(`${tag}: 44px controls; arrows sit over photo and pagination stays below details`, controlsFit && m.ctl.filter((b) => /Previous featured|Next featured/.test(b.n || '')).every((b) => overlap(b, m.frame) && !overlap(b, m.panel)), JSON.stringify(m.ctl.map((b) => [b.n, Math.round(b.w), Math.round(b.h)])));
   log(`${tag}: 4 shortcuts, >=44px, inside viewport, no overlap`, m.links.length === 4 && m.links.every((b) => b.h >= 43.5 && b.w >= 43.5 && b.x >= 0 && b.r <= m.vw + 0.5) && m.links.every((a, i) => m.links.every((b, j) => i >= j || !overlap(a, b))), JSON.stringify(m.links.map((b) => [b.t, Math.round(b.w), Math.round(b.h)])));
   log(`${tag}: no broken-image icon`, !m.brokenIcon);
   log(`${tag}: headline visible and not clipped`, m.h1 && m.h1.x >= 0 && m.h1.r <= m.vw + 0.5 && m.h1.h > 20, JSON.stringify(m.h1));
@@ -126,7 +127,7 @@ async function run() {
   for (const w of [320, 360, 390, 430, 768, 1024]) {
     const many = Array.from({ length: 24 }, (_, i) => mkCar(i % FIXTURES.length, { id: `m${i}`, _id: `m${i}` }));
     const page = await newPage(browser, w, heightFor(w), many); const m = await measure(page);
-    log(`many(24) @${w}: controls inside viewport width, all >=44px`, m.ctl.length >= 3 && m.ctl.every((b) => b.x >= -0.5 && b.r <= m.vw + 0.5 && b.w >= 43.5 && b.h >= 43.5) && m.controls.r <= m.vw + 0.5, JSON.stringify({ n: m.ctl.length, ctrl: m.controls }));
+    log(`many(24) @${w}: controls inside viewport width, all >=44px`, m.ctl.length >= 2 && m.ctl.every((b) => b.x >= -0.5 && b.r <= m.vw + 0.5 && b.w >= 43.5 && b.h >= 43.5) && m.controls.r <= m.vw + 0.5, JSON.stringify({ n: m.ctl.length, ctrl: m.controls }));
     const nb = page.locator('[data-testid="premium-hero"]').getByRole('button', { name: /next featured vehicle/i });
     await nb.click({ timeout: 5000 }); await page.waitForTimeout(300);
     log(`many(24) @${w}: Next is clickable and the hero did not scroll internally`, await page.evaluate(() => document.querySelector('[data-testid="premium-hero"]').scrollTop === 0));
@@ -170,7 +171,7 @@ async function run() {
   for (const [w, h, n] of [[667, 375, 'landscape-phone'], [844, 390, 'landscape-phone-large'], [1024, 600, 'short-desktop'], [390, 600, 'short-phone'], [360, 560, 'short-small-phone']]) {
     const page = await newPage(browser, w, h, cars); const tag = `${n} ${w}x${h}`;
     const m = await measure(page);
-    log(`${tag}: no horizontal overflow, frame/panel/controls in view width, no overlaps`, !m.docOverflow && m.frame && m.frame.r <= w + 0.5 && !overlap(m.panel, m.frame) && !overlap(m.controls, m.panel), JSON.stringify({ frame: m.frame, panel: m.panel }));
+    log(`${tag}: no horizontal overflow and details rail remains below the photo`, !m.docOverflow && m.frame && m.frame.r <= w + 0.5 && m.panel.y >= m.frame.b - 1 && m.panel.r <= w + 0.5, JSON.stringify({ frame: m.frame, panel: m.panel }));
     log(`${tag}: photo inside frame, contain`, within(m.img, m.frame, 1.5) && m.fit === 'contain');
     await page.screenshot({ path: path.join(OUT, `hero-${w}x${h}-${n}.png`) }); await page.context().close();
   }

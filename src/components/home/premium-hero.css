@@ -1,656 +1,249 @@
-/* KAYARD KE signature hero. Self-contained: the composition never depends on the vehicle image.
-   Palette: #082B40 deep navy, #0A3545 dark navy, #11B8A6 teal, #12D6CB bright teal. */
-.kk-hero { isolation: isolate; background: #082B40; }
-.kk-hero__bg {
-  position: absolute; inset: 0; z-index: -4;
-  background:
-    radial-gradient(120% 140% at 82% 55%, rgba(17,184,166,.55) 0%, rgba(13,118,111,.35) 32%, rgba(10,53,69,0) 62%),
-    linear-gradient(100deg, #082B40 0%, #0A3545 36%, #0B4A57 62%, #0D766F 100%);
-}
-.kk-hero__custom-bg { position: absolute; inset: 0; z-index: -3; opacity: .38; mix-blend-mode: luminosity; }
-/* Sweeping road/arc: restrained brand device, separating copy from the vehicle stage. */
-.kk-hero__arc {
-  position: absolute; z-index: -2; pointer-events: none;
-  top: -34%; bottom: -34%; left: 41%; width: 62%;
-  border-radius: 50%; border-left: 3px solid rgba(18,214,203,.62);
-  background: radial-gradient(100% 100% at 100% 50%, rgba(18,214,203,.12), rgba(18,214,203,0) 70%);
-  box-shadow: -14px 0 40px -18px rgba(18,214,203,.45);
-}
-.kk-hero__arc--2 { left: 38%; width: 62%; border-left-width: 1px; border-left-color: rgba(255,255,255,.28); background: none; box-shadow: none; }
-/* Controlled fade between the text column and the stage; keeps the copy area dark for contrast. */
-.kk-hero__fade { position: absolute; inset: 0; z-index: -1; pointer-events: none; background: linear-gradient(90deg, rgba(8,43,64,.92) 0%, rgba(8,43,64,.72) 34%, rgba(8,43,64,0) 58%); }
-
-.kk-hero__inner { position: relative; margin: 0 auto; width: 100%; max-width: 1380px; display: grid; grid-template-columns: 1fr; gap: 6px; padding: 22px 16px 16px; }
-.kk-hero__copy { position: relative; z-index: 2; max-width: 640px; }
-.kk-hero__eyebrow { margin: 0; font-size: 11px; font-weight: 800; letter-spacing: .22em; text-transform: uppercase; color: rgba(255,255,255,.86); }
-.kk-hero__title {
-  margin: 10px 0 0; font-family: var(--font-display, 'Outfit', 'Plus Jakarta Sans', system-ui, sans-serif);
-  font-size: clamp(2.15rem, 9.4vw, 3rem); font-weight: 800; line-height: 1.02; letter-spacing: -.035em; text-wrap: balance; max-width: 11.5em; color: #fff;
-}
-.kk-hero__lead { margin: 12px 0 0; max-width: 34em; font-size: 15px; line-height: 1.55; font-weight: 500; color: rgba(255,255,255,.84); }
-.kk-hero__ctas { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
-.kk-hero__cta { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 48px; padding: 0 20px; border-radius: 999px; font-size: 15px; font-weight: 800; line-height: 1.1; max-width: 100%; transition: transform .18s ease, background-color .18s ease, border-color .18s ease; }
-.kk-hero__cta--primary { background: #12D6CB; color: #062A36; box-shadow: 0 10px 26px -10px rgba(18,214,203,.7); }
-.kk-hero__cta--primary:hover { background: #3FE4DA; transform: translateY(-1px); }
-.kk-hero__cta--secondary { background: rgba(8,43,64,.32); color: #fff; border: 2px solid rgba(255,255,255,.88); backdrop-filter: blur(4px); }
-.kk-hero__cta--secondary:hover { background: rgba(255,255,255,.12); transform: translateY(-1px); }
-.kk-hero__cta:focus-visible, .kk-hero__ctl:focus-visible, .kk-hero__vehicle:focus-visible, .kk-hero__dot:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
-.kk-hero__trust { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 18px 0 0; padding: 0; list-style: none; font-size: 13px; font-weight: 700; color: rgba(255,255,255,.9); }
-.kk-hero__trust li { display: inline-flex; align-items: center; gap: 8px; }
-
-.kk-hero__stage { position: relative; z-index: 1; height: 210px; margin-top: 4px; }
-.kk-hero__vehicle { position: absolute; inset: 0 0 26px; display: flex; align-items: flex-end; justify-content: center; cursor: pointer; animation: kk-hero-in .55s ease both; }
-.kk-hero__vehicle--empty { cursor: default; }
-.kk-hero__shadow { position: absolute; left: 10%; right: 10%; bottom: 0; height: 12%; border-radius: 50%; background: radial-gradient(closest-side, rgba(3,24,33,.62), rgba(3,24,33,0)); filter: blur(3px); }
-.kk-hero__img { position: relative; max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; object-position: center bottom; }
-.kk-hero__img--cutout { filter: drop-shadow(0 18px 22px rgba(3,24,33,.45)); }
-/* Real listing photos are rectangular: dissolve every edge into the hero instead of showing a hard box. */
-.kk-hero__img--photo {
-  border-radius: 18px;
-  -webkit-mask-image: radial-gradient(ellipse 78% 74% at 50% 52%, #000 58%, transparent 100%);
-          mask-image: radial-gradient(ellipse 78% 74% at 50% 52%, #000 58%, transparent 100%);
-}
-.kk-hero__fallback { width: min(92%, 520px); height: auto; opacity: .95; }
-.kk-hero__broken { display: grid; place-items: center; width: 100%; height: 100%; }
-.kk-hero__caption { position: absolute; left: 0; bottom: 30px; display: none; flex-direction: column; align-items: flex-start; gap: 2px; max-width: 280px; padding: 10px 14px; border-radius: 12px; text-align: left; color: #fff; background: rgba(6,32,44,.62); border: 1px solid rgba(255,255,255,.16); backdrop-filter: blur(10px); }
-.kk-hero__caption-eyebrow { font-size: 10px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: #12D6CB; }
-.kk-hero__caption-title { font-size: 14px; font-weight: 800; }
-.kk-hero__caption-detail { font-size: 12px; color: rgba(255,255,255,.78); }
-.kk-hero__empty-note { position: absolute; left: 0; right: 0; bottom: 0; margin: 0; text-align: center; font-size: 12px; font-weight: 600; color: rgba(255,255,255,.85); }
-.kk-hero__controls { position: absolute; right: 0; bottom: 0; display: flex; align-items: center; gap: 8px; padding: 4px 6px; border-radius: 999px; background: rgba(6,32,44,.55); border: 1px solid rgba(255,255,255,.16); backdrop-filter: blur(8px); }
-.kk-hero__ctl { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 999px; color: #fff; background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.28); transition: background-color .18s ease; }
-.kk-hero__ctl:hover { background: rgba(255,255,255,.22); }
-.kk-hero__dots { display: flex; align-items: center; }
-.kk-hero__dot { display: grid; place-items: center; width: 24px; height: 44px; }
-.kk-hero__dot span { display: block; width: 7px; height: 7px; border-radius: 999px; background: rgba(255,255,255,.5); transition: width .2s ease, background-color .2s ease; }
-.kk-hero__dot[aria-current='true'] span { width: 22px; background: #12D6CB; }
-
-@keyframes kk-hero-in { from { opacity: 0; transform: translateX(14px); } to { opacity: 1; transform: none; } }
-@media (prefers-reduced-motion: reduce) { .kk-hero__vehicle { animation: none; } .kk-hero__cta, .kk-hero__ctl, .kk-hero__dot span { transition: none; } .kk-hero__cta:hover { transform: none; } }
-
-@media (min-width: 480px) { .kk-hero__stage { height: 250px; } .kk-hero__lead { font-size: 16px; } }
-@media (min-width: 768px) {
-  .kk-hero__inner { padding: 30px 32px 20px; }
-  .kk-hero__title { font-size: clamp(2.6rem, 6vw, 3.4rem); }
-  .kk-hero__stage { height: 340px; }
-  .kk-hero__caption { display: flex; }
-}
-@media (min-width: 1024px) {
-  .kk-hero__inner { grid-template-columns: minmax(0, 46%) minmax(0, 54%); align-items: center; gap: 0; min-height: 420px; padding: 34px 40px 34px; }
-  .kk-hero__copy { padding-right: 16px; }
-  .kk-hero__title { font-size: clamp(2.75rem, 4.4vw, 3.6rem); max-width: 9.5em; }
-  .kk-hero__stage { height: 380px; margin-top: 0; margin-right: -12px; }
-  .kk-hero__vehicle { inset: 0 0 34px; }
-  .kk-hero__eyebrow { font-size: 12px; letter-spacing: .26em; }
-  .kk-hero__arc { left: 44%; }
-  .kk-hero__arc--2 { left: 41%; }
-}
-@media (min-width: 1440px) { .kk-hero__inner { min-height: 450px; } .kk-hero__stage { height: 410px; } }
-@media (max-width: 359.98px) { .kk-hero__cta { padding: 0 14px; font-size: 14px; } .kk-hero__title { font-size: 2rem; } }
-
-.kk-hero__vehicle picture { display: flex; width: 100%; height: 100%; align-items: flex-end; justify-content: center; }
-.kk-hero__img { width: 100%; height: 100%; }
-.kk-hero__img--photo { max-width: 680px; }
-.kayad-homepage .kk-hero .kk-hero__cta--primary { background: #12D6CB; color: #062A36; font-size: 15px; }
-.kayad-homepage .kk-hero .kk-hero__cta--secondary { background: rgba(8,43,64,.32); color: #fff; font-size: 15px; }
-.kk-hero__img--photo { object-fit: cover; object-position: center; border-radius: 0;
-  -webkit-mask-image: radial-gradient(ellipse 70% 68% at 50% 50%, #000 52%, transparent 100%);
-          mask-image: radial-gradient(ellipse 70% 68% at 50% 50%, #000 52%, transparent 100%); }
-
-
-/* KAYARD KE homepage compact composition — reduce vertical travel while preserving
-   the approved text/vehicle split, admin-driven slides, CTA actions and controls. */
-@media (max-width: 767.98px) {
-  .kk-hero__inner {
-    padding: 15px 16px 12px;
-    gap: 0;
-  }
-  .kk-hero__eyebrow {
-    font-size: 9px;
-    letter-spacing: .17em;
-  }
-  .kk-hero__title {
-    margin-top: 7px;
-    font-size: clamp(1.9rem, 7.4vw, 2.55rem);
-    line-height: .99;
-    max-width: 12em;
-  }
-  .kk-hero__lead {
-    margin-top: 8px;
-    max-width: 36em;
-    font-size: 14px;
-    line-height: 1.4;
-  }
-  .kk-hero__ctas {
-    gap: 8px;
-    margin-top: 12px;
-  }
-  .kk-hero__cta {
-    min-height: 43px;
-    padding: 0 16px;
-    font-size: 13px;
-  }
-  .kk-hero__trust {
-    gap: 6px 13px;
-    margin-top: 11px;
-    font-size: 10px;
-    line-height: 1.25;
-  }
-  .kk-hero__trust li { gap: 5px; }
-  .kk-hero__trust li svg { width: 15px; height: 15px; }
-  .kk-hero__stage {
-    height: 164px;
-    margin-top: 0;
-  }
-  .kk-hero__vehicle { inset: 0 0 24px; }
-  .kk-hero__controls { right: 0; bottom: 0; gap: 5px; padding: 3px 5px; }
-  .kk-hero__ctl { width: 36px; height: 36px; }
-  .kk-hero__dot { width: 20px; height: 36px; }
-  .kk-hero__caption { display: none; }
-}
-
-@media (min-width: 480px) and (max-width: 767.98px) {
-  .kk-hero__inner { padding: 18px 22px 14px; }
-  .kk-hero__stage { height: 184px; }
-  .kk-hero__lead { font-size: 15px; }
-}
-
-@media (min-width: 768px) and (max-width: 1023.98px) {
-  .kk-hero__inner {
-    grid-template-columns: minmax(0, 47%) minmax(0, 53%);
-    align-items: center;
-    min-height: 360px;
-    padding: 22px 26px;
-    gap: 0;
-  }
-  .kk-hero__copy { padding-right: 12px; }
-  .kk-hero__title { font-size: clamp(2.2rem, 4.3vw, 2.8rem); }
-  .kk-hero__lead { margin-top: 9px; font-size: 14px; }
-  .kk-hero__ctas { margin-top: 13px; gap: 8px; }
-  .kk-hero__cta { min-height: 44px; padding: 0 14px; font-size: 13px; }
-  .kk-hero__trust { margin-top: 12px; gap: 7px 12px; font-size: 11px; }
-  .kk-hero__stage { height: 300px; margin-top: 0; }
-  .kk-hero__caption { display: none; }
-}
-
-@media (min-width: 1024px) {
-  .kk-hero__inner {
-    min-height: 392px;
-    padding-top: 22px;
-    padding-bottom: 22px;
-  }
-  .kk-hero__stage { height: 344px; }
-  .kk-hero__vehicle { inset: 0 0 28px; }
-  .kk-hero__caption { bottom: 24px; }
-}
-
-@media (min-width: 1440px) {
-  .kk-hero__inner { min-height: 414px; }
-  .kk-hero__stage { height: 366px; }
-}
-
-@media (max-width: 359.98px) {
-  .kk-hero__inner { padding-left: 13px; padding-right: 13px; }
-  .kk-hero__title { font-size: 1.82rem; }
-  .kk-hero__cta { padding: 0 12px; font-size: 12px; }
-  .kk-hero__trust { gap: 5px 9px; font-size: 9px; }
-  .kk-hero__stage { height: 150px; }
-}
-
-
-/* KAYARD KE — 04B compact hero composition.
-   Hero-only overrides: keep copy and the live featured vehicle in one compact frame.
-   Images use contain sizing so real featured-car photos retain their source aspect ratio. */
+/* Shared KAYARD KE hero primitives. Responsive homepage geometry lives in premium-hero-showcase.css. */
 .kk-hero {
+  position: relative;
+  isolation: isolate;
   width: 100vw;
   max-width: 100vw;
+  color: #fff;
+  background: #031a23;
 }
+.kk-hero__bg,
+.kk-hero__custom-bg,
+.kk-hero__arc,
+.kk-hero__fade {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.kk-hero__bg { z-index: 0; }
+.kk-hero__custom-bg {
+  z-index: 1;
+  background-repeat: no-repeat;
+  mix-blend-mode: normal;
+}
+.kk-hero__arc { display: none; }
+.kk-hero__fade { z-index: 2; }
 .kk-hero__inner {
+  position: relative;
+  z-index: 3;
+  box-sizing: border-box;
   width: 100%;
   max-width: 1440px;
-  height: clamp(232px, 17vw, 258px);
-  min-height: 0;
-  grid-template-columns: minmax(0, 46%) minmax(0, 54%);
-  align-items: center;
-  gap: 0;
-  padding: 14px clamp(18px, 3vw, 42px);
+  margin-inline: auto;
 }
-.kk-hero__copy {
-  min-width: 0;
-  max-width: 620px;
-  padding-right: clamp(8px, 1.5vw, 22px);
-}
+.kk-hero__copy { min-width: 0; }
 .kk-hero__eyebrow {
-  font-size: clamp(9px, .75vw, 11px);
-  letter-spacing: .2em;
+  display: inline-flex;
+  align-items: center;
+  min-height: 30px;
+  margin: 0;
+  padding: 5px 14px;
+  border: 1px solid rgba(18, 214, 203, .9);
+  border-radius: 999px;
+  color: #12d6cb;
+  font-size: 12px;
+  font-weight: 850;
+  letter-spacing: .02em;
+  line-height: 1;
+  text-transform: uppercase;
 }
 .kk-hero__title {
-  margin-top: 7px;
-  font-size: clamp(2rem, 3.25vw, 3rem);
+  margin: 11px 0 0;
+  color: #fff;
+  font-family: var(--font-display, 'Outfit', 'Plus Jakarta Sans', system-ui, sans-serif);
+  font-size: clamp(2.2rem, 4.1vw, 3.75rem);
+  font-weight: 850;
+  letter-spacing: -.045em;
   line-height: .98;
-  max-width: 10.5em;
+  text-wrap: balance;
 }
+.kk-hero__accent { color: #12d6cb; }
 .kk-hero__lead {
-  margin-top: 8px;
-  max-width: 36em;
-  font-size: clamp(12px, 1.05vw, 15px);
-  line-height: 1.38;
-}
-.kk-hero__ctas {
-  gap: 9px;
-  margin-top: 12px;
-}
-.kk-hero__cta {
-  min-height: 40px;
-  padding: 0 17px;
-  gap: 8px;
-  font-size: 13px;
+  max-width: 30em;
+  margin: 13px 0 0;
+  color: rgba(255, 255, 255, .92);
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 1.4;
 }
 .kk-hero__trust {
-  gap: 6px 15px;
-  margin-top: 12px;
-  font-size: 11px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 9px 14px;
+  margin: 0;
+  padding: 0;
+  color: rgba(255, 255, 255, .96);
+  font-size: 13px;
+  font-weight: 750;
+  list-style: none;
 }
-.kk-hero__trust li { gap: 6px; }
-.kk-hero__trust li svg { width: 16px; height: 16px; }
-.kk-hero__stage {
-  width: 100%;
-  height: 100%;
+.kk-hero__trust li {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.kk-hero__trust svg { flex: 0 0 auto; color: #12d6cb; }
+.kk-hero__stage { position: relative; min-width: 0; }
+.kk-hero__frame {
+  position: relative;
+  min-width: 0;
+  overflow: hidden;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.kk-hero__image-canvas {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  background: transparent;
+}
+.kk-hero__vehicle {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   min-width: 0;
   min-height: 0;
   margin: 0;
-  align-self: stretch;
-}
-.kk-hero__vehicle {
-  inset: 0 0 28px;
-  align-items: center;
-  justify-content: center;
+  padding: 0;
+  overflow: visible;
+  border: 0;
+  color: inherit;
+  background: transparent;
+  box-shadow: none;
+  cursor: pointer;
 }
 .kk-hero__vehicle picture {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
   width: 100%;
   height: 100%;
-  align-items: center;
-  justify-content: center;
+  min-width: 0;
+  min-height: 0;
 }
 .kk-hero__img {
   display: block;
-  width: 100%;
-  height: 100%;
+  width: auto;
+  height: auto;
   max-width: 100%;
   max-height: 100%;
   object-fit: contain;
   object-position: center;
-}
-.kk-hero__img--photo {
-  max-width: 100%;
+  border: 0;
   border-radius: 0;
-  object-fit: contain;
-  object-position: center;
-  -webkit-mask-image: radial-gradient(ellipse 78% 78% at 50% 50%, #000 62%, transparent 100%);
-          mask-image: radial-gradient(ellipse 78% 78% at 50% 50%, #000 62%, transparent 100%);
+  background: transparent;
 }
-.kk-hero__img--cutout {
-  object-fit: contain;
-  object-position: center bottom;
+.kk-hero__img--cutout { filter: drop-shadow(0 14px 20px rgba(0, 12, 18, .34)); }
+.kk-hero__broken { display: grid; place-items: center; width: 100%; height: 100%; }
+.kk-hero__fallback { display: block; width: min(92%, 520px); height: auto; }
+.kk-hero__vehicle--empty { cursor: default; }
+.kk-hero__panel {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  color: #fff;
 }
-.kk-hero__caption {
-  left: 2%;
-  bottom: 22px;
-  max-width: min(260px, 48%);
-  padding: 8px 11px;
+.kk-hero__panel-text { min-width: 0; }
+.kk-hero__panel-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #12d6cb;
+  font-size: 12px;
+  font-weight: 850;
+  text-transform: uppercase;
 }
+.kk-hero__panel-title { color: #fff; font-weight: 850; }
+.kk-hero__panel-detail { color: rgba(255, 255, 255, .86); }
+.kk-hero__panel-price { color: #fff; font-weight: 900; }
+.kk-hero__panel-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-width: 0;
+  border: 0;
+  border-radius: 999px;
+  color: #032b35;
+  background: #12d6cb;
+  font-weight: 850;
+  text-decoration: none;
+  cursor: pointer;
+}
+.kk-hero__panel-cta svg { width: 16px; height: 16px; flex: 0 0 auto; }
 .kk-hero__controls {
-  right: 0;
-  bottom: 0;
-  gap: 5px;
-  padding: 3px 5px;
+  position: absolute;
+  z-index: 6;
+  inset: 0;
+  pointer-events: none;
 }
-.kk-hero__ctl { width: 36px; height: 36px; }
-.kk-hero__dot { width: 20px; height: 36px; }
-
-@media (min-width: 1024px) {
-  .kk-hero__inner {
-    height: clamp(232px, 17vw, 258px);
-    min-height: 0;
-    padding-top: 12px;
-    padding-bottom: 12px;
-  }
-  .kk-hero__stage { height: 100%; }
-  .kk-hero__vehicle { inset: 0 0 26px; }
-  .kk-hero__arc { left: 43%; }
-  .kk-hero__arc--2 { left: 40%; }
+.kk-hero__ctl {
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(255, 255, 255, .85);
+  border-radius: 50%;
+  color: #fff;
+  background: rgba(3, 26, 35, .58);
+  cursor: pointer;
 }
-
-@media (min-width: 768px) and (max-width: 1023.98px) {
-  .kk-hero__inner {
-    height: 244px;
-    min-height: 0;
-    grid-template-columns: minmax(0, 48%) minmax(0, 52%);
-    padding: 12px 22px;
-  }
-  .kk-hero__title { font-size: clamp(1.9rem, 3.4vw, 2.45rem); }
-  .kk-hero__lead { font-size: 12px; }
-  .kk-hero__ctas { margin-top: 10px; gap: 7px; }
-  .kk-hero__cta { min-height: 36px; padding: 0 12px; font-size: 12px; }
-  .kk-hero__trust { margin-top: 9px; gap: 5px 9px; font-size: 10px; }
-  .kk-hero__stage { height: 100%; }
-  .kk-hero__caption { display: none; }
+.kk-hero__dots {
+  position: absolute;
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  transform: translateX(-50%);
+  pointer-events: auto;
 }
-
-@media (max-width: 767.98px) {
-  .kk-hero__inner {
-    height: 232px;
-    min-height: 0;
-    grid-template-columns: minmax(0, 1.08fr) minmax(0, .92fr);
-    align-items: center;
-    gap: 0;
-    padding: 12px 12px 11px 15px;
-  }
-  .kk-hero__copy {
-    max-width: none;
-    padding: 0 5px 0 0;
-  }
-  .kk-hero__eyebrow {
-    font-size: 8px;
-    letter-spacing: .14em;
-    line-height: 1.2;
-  }
-  .kk-hero__title {
-    margin-top: 6px;
-    max-width: 9em;
-    font-size: clamp(1.42rem, 5.8vw, 1.95rem);
-    line-height: .98;
-    letter-spacing: -.04em;
-  }
-  .kk-hero__lead {
-    margin-top: 7px;
-    max-width: 22em;
-    font-size: clamp(10px, 2.8vw, 12px);
-    line-height: 1.3;
-  }
-  .kk-hero__ctas {
-    display: flex;
-    flex-direction: column;
-    align-items: stretch;
-    gap: 6px;
-    margin-top: 9px;
-  }
-  .kk-hero__cta {
-    width: 100%;
-    min-height: 32px;
-    justify-content: center;
-    gap: 6px;
-    padding: 0 8px;
-    border-width: 1px;
-    font-size: 10px;
-    line-height: 1;
-  }
-  .kk-hero__cta svg { width: 14px; height: 14px; }
-  .kk-hero__trust { display: none; }
-  .kk-hero__stage {
-    width: 100%;
-    height: 100%;
-    min-height: 0;
-    margin: 0;
-    align-self: stretch;
-  }
-  .kk-hero__vehicle { inset: 0 0 25px; }
-  .kk-hero__vehicle picture { align-items: center; }
-  .kk-hero__img {
-    width: 100%;
-    height: 100%;
-    max-width: 100%;
-    max-height: 100%;
-    object-fit: contain;
-    object-position: center;
-  }
-  .kk-hero__img--photo {
-    object-fit: contain;
-    border-radius: 0;
-    -webkit-mask-image: radial-gradient(ellipse 82% 76% at 50% 50%, #000 62%, transparent 100%);
-            mask-image: radial-gradient(ellipse 82% 76% at 50% 50%, #000 62%, transparent 100%);
-  }
-  .kk-hero__caption { display: none; }
-  .kk-hero__controls {
-    right: 0;
-    bottom: 0;
-    gap: 2px;
-    padding: 2px 3px;
-  }
-  .kk-hero__ctl { width: 27px; height: 27px; }
-  .kk-hero__ctl svg { width: 14px; height: 14px; }
-  .kk-hero__dot { width: 15px; height: 27px; }
-  .kk-hero__dot span { width: 5px; height: 5px; }
-  .kk-hero__dot[aria-current='true'] span { width: 13px; }
-  .kk-hero__arc { left: 48%; width: 65%; }
-  .kk-hero__arc--2 { left: 44%; width: 65%; }
+.kk-hero__dot {
+  display: grid;
+  place-items: center;
+  width: 25px;
+  height: 28px;
+  cursor: pointer;
 }
-
-@media (min-width: 480px) and (max-width: 767.98px) {
-  .kk-hero__inner { height: 238px; padding-left: 18px; padding-right: 16px; }
-  .kk-hero__title { font-size: clamp(1.65rem, 4.9vw, 2.05rem); }
-  .kk-hero__lead { font-size: 12px; }
-  .kk-hero__cta { min-height: 34px; font-size: 11px; }
+.kk-hero__dot span {
+  display: block;
+  width: 23px;
+  height: 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .38);
 }
-
-@media (max-width: 389.98px) {
-  .kk-hero__inner { height: 224px; padding-left: 12px; padding-right: 9px; }
-  .kk-hero__title { font-size: clamp(1.34rem, 5.7vw, 1.55rem); }
-  .kk-hero__lead { font-size: 10px; }
-  .kk-hero__cta { min-height: 30px; font-size: 9px; }
-  .kk-hero__controls { transform: scale(.92); transform-origin: right bottom; }
+.kk-hero__dot[aria-current='true'] span { background: #12d6cb; }
+.kk-hero__shortcuts { min-width: 0; }
+.kk-hero__shortcut {
+  min-width: 0;
+  color: #071b22;
+  text-align: left;
+  cursor: pointer;
 }
-
-@media (max-width: 359.98px) {
-  .kk-hero__inner { height: 220px; grid-template-columns: minmax(0, 1.12fr) minmax(0, .88fr); }
-  .kk-hero__title { font-size: 1.3rem; }
-  .kk-hero__lead { font-size: 9px; }
-  .kk-hero__cta { min-height: 29px; padding: 0 6px; }
+.kk-hero__shortcut-icon { display: flex; align-items: center; justify-content: center; }
+.kk-hero__shortcut-arrow { display: grid; place-items: center; }
+.kk-hero__shortcut-arrow svg { width: 18px; height: 18px; }
+.kk-hero__promo { display: grid; gap: 8px; }
+.kk-hero__promo-eyebrow { display: inline-flex; align-items: center; gap: 6px; color: #12d6cb; font-weight: 850; }
+.kk-hero__promo-title { color: #fff; font-weight: 900; }
+.kk-hero__promo-body { color: rgba(255, 255, 255, .86); }
+.kk-hero__cta:focus-visible,
+.kk-hero__ctl:focus-visible,
+.kk-hero__vehicle:focus-visible,
+.kk-hero__dot:focus-visible,
+.kk-hero__shortcut:focus-visible,
+.kk-hero__panel-cta:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
 }
-
-
-/* KAYARD KE — 04C mobile-only hero refinement.
-   Desktop and tablet compositions from 04B are intentionally untouched.
-   Keep copy, both actions and the admin-fed vehicle visible in one shorter frame. */
-@media (max-width: 767.98px) {
-  .kk-hero__inner {
-    height: 206px;
-    min-height: 0;
-    grid-template-columns: minmax(0, 1.12fr) minmax(0, .88fr);
-    padding: 9px 10px 9px 13px;
-    align-items: center;
-  }
-
-  .kk-hero__copy {
-    min-width: 0;
-    padding-right: 4px;
-  }
-
-  .kk-hero__eyebrow {
-    font-size: 7.5px;
-    line-height: 1.15;
-    letter-spacing: .12em;
-  }
-
-  .kk-hero__title {
-    margin-top: 5px;
-    max-width: 9.5em;
-    font-size: clamp(1.32rem, 5.2vw, 1.7rem);
-    line-height: .96;
-    letter-spacing: -.045em;
-  }
-
-  .kk-hero__lead {
-    margin-top: 5px;
-    max-width: 24em;
-    font-size: clamp(9px, 2.55vw, 10.5px);
-    line-height: 1.24;
-  }
-
-  .kk-hero__ctas {
-    display: flex;
-    flex-direction: column;
-    align-items: stretch;
-    gap: 5px;
-    margin-top: 7px;
-  }
-
-  .kk-hero__cta {
-    width: 100%;
-    min-width: 0;
-    min-height: 29px;
-    max-height: 29px;
-    justify-content: center;
-    gap: 5px;
-    padding: 0 6px;
-    border-width: 1px;
-    font-size: 9.5px;
-    line-height: 1;
-    white-space: nowrap;
-  }
-
-  .kk-hero__cta svg {
-    width: 13px;
-    height: 13px;
-  }
-
-  .kk-hero__trust { display: none; }
-
-  .kk-hero__stage {
-    width: 100%;
-    height: 100%;
-    min-width: 0;
-    min-height: 0;
-    margin: 0;
-    align-self: stretch;
-  }
-
-  .kk-hero__vehicle {
-    inset: 0 0 21px;
-    align-items: center;
-    justify-content: center;
-  }
-
-  .kk-hero__vehicle picture {
-    width: 100%;
-    height: 100%;
-    align-items: center;
-    justify-content: center;
-  }
-
-  .kk-hero__img {
-    display: block;
-    width: 100%;
-    height: 100%;
-    max-width: 100%;
-    max-height: 100%;
-    object-fit: contain;
-    object-position: center;
-  }
-
-  .kk-hero__img--photo {
-    object-fit: contain;
-    object-position: center;
-    border-radius: 0;
-    -webkit-mask-image: radial-gradient(ellipse 88% 82% at 50% 50%, #000 72%, transparent 100%);
-            mask-image: radial-gradient(ellipse 88% 82% at 50% 50%, #000 72%, transparent 100%);
-  }
-
-  .kk-hero__caption { display: none; }
-
-  .kk-hero__controls {
-    right: 0;
-    bottom: 0;
-    gap: 1px;
-    padding: 1px 2px;
-  }
-
-  .kk-hero__ctl {
-    width: 22px;
-    height: 22px;
-    border-width: 1px;
-  }
-
-  .kk-hero__ctl svg {
-    width: 12px;
-    height: 12px;
-  }
-
-  .kk-hero__dot {
-    width: 12px;
-    height: 22px;
-  }
-
-  .kk-hero__dot span {
-    width: 4px;
-    height: 4px;
-  }
-
-  .kk-hero__dot[aria-current='true'] span {
-    width: 10px;
-  }
-
-  .kk-hero__arc { left: 49%; width: 62%; }
-  .kk-hero__arc--2 { left: 45%; width: 62%; }
+@media (prefers-reduced-motion: reduce) {
+  .kk-hero__vehicle,
+  .kk-hero__shortcut,
+  .kk-hero__panel-cta { animation: none !important; transition: none !important; }
 }
-
-@media (min-width: 480px) and (max-width: 767.98px) {
-  .kk-hero__inner {
-    height: 214px;
-    padding: 10px 14px 10px 17px;
-  }
-
-  .kk-hero__title {
-    font-size: clamp(1.55rem, 4.5vw, 1.9rem);
-  }
-
-  .kk-hero__lead { font-size: 11px; }
-
-  .kk-hero__cta {
-    min-height: 31px;
-    max-height: 31px;
-    font-size: 10px;
-  }
-}
-
-@media (min-width: 390px) and (max-width: 479.98px) {
-  .kk-hero__inner { height: 198px; }
-  .kk-hero__title { font-size: clamp(1.42rem, 5.2vw, 1.62rem); }
-  .kk-hero__lead { font-size: 9.5px; }
-}
-
-@media (min-width: 360px) and (max-width: 389.98px) {
-  .kk-hero__inner {
-    height: 194px;
-    grid-template-columns: minmax(0, 1.14fr) minmax(0, .86fr);
-    padding-left: 11px;
-    padding-right: 8px;
-  }
-
-  .kk-hero__title { font-size: 1.34rem; }
-  .kk-hero__lead { font-size: 9px; }
-  .kk-hero__cta { font-size: 9px; padding-inline: 4px; }
-}
-
-@media (max-width: 359.98px) {
-  .kk-hero__inner {
-    height: 204px;
-    grid-template-columns: minmax(0, 1.16fr) minmax(0, .84fr);
-    padding-left: 10px;
-    padding-right: 7px;
-  }
-
-  .kk-hero__title { font-size: 1.27rem; }
-  .kk-hero__lead { font-size: 8.5px; }
-  .kk-hero__cta {
-    min-height: 28px;
-    max-height: 28px;
-    font-size: 8.5px;
-    padding-inline: 3px;
-  }
-
-  .kk-hero__ctl { width: 20px; height: 20px; }
-  .kk-hero__dot { width: 10px; height: 20px; }
-}
-
-/* The shortcut-rail (marketplace) composition lives in premium-hero-showcase.css (single source, scoped to .kk-hero--showcase). */

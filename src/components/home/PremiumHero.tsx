@@ -2,16 +2,16 @@ import React from 'react';
 import { ArrowRight, ChevronLeft, ChevronRight, Car, Pause, Play, ShieldCheck, Handshake, Lock, Star } from 'lucide-react';
 import './premium-hero.css';
 import './premium-hero-showcase.css';
-import './vehicle-presentation-compliance.css';
 
 /**
  * KAYARD KE signature hero. Presentation only: every piece of content (copy, CTA labels, vehicle, slide state) is supplied by the
  * marketplace, which already owns the admin hero configuration, the eligible-vehicle policy and the carousel state. This component
  * never fetches anything and never decides which vehicle is shown, so there is exactly one featured-vehicle system.
  *
- * Marketplace composition (shortcuts supplied): copy, the complete ORIGINAL photograph of the selected featured vehicle, a compact information rail
- * directly beneath it, the four shortcut actions and the carousel controls. The photograph is never cropped, stretched, masked or flipped:
- * it is proportionally scaled with object-fit: contain inside a stable photo stage, and the image, title, detail, price and destination always come
+ * Marketplace composition (shortcuts supplied): copy, the complete original photograph of the selected featured vehicle, a compact information rail
+ * directly beneath it, the four shortcut actions and the carousel controls. The photograph is never cropped, stretched or flipped: it is
+ * proportionally scaled with object-fit: contain inside a stable photo stage. CSS feathers only its outer image boundaries into the environment;
+ * the central vehicle remains sharp. The image, title, detail, price and destination always come
  * from the same `vehicle` record (one slide index), so they cannot drift apart.
  */
 export type PremiumHeroVehicle = {
@@ -179,7 +179,7 @@ export default function PremiumHero(p: PremiumHeroProps) {
           </ul>
         )}
 
-        {/* The featured vehicle stage is one visual unit: full, uncropped source photo first; compact details rail directly beneath it;
+        {/* The featured vehicle stage is one visual unit: proportional source photo first; compact details rail directly beneath it;
             carousel navigation stays attached to this stage and never changes the admin-owned slide data or order. */}
         <div className="kk-hero__stage" data-testid="hero-stage" {...p.stageHandlers}>
           <div className="kk-hero__frame" data-testid="hero-image-frame" data-vehicle-kind={v ? (v.isPhoto ? 'photograph' : 'cutout') : 'placeholder'}>

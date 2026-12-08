@@ -12,6 +12,7 @@ const hero = read('src/features/VehicleMarketplace/components/VehicleMarketplace
 const shell = read('src/components/auth/PremiumAuthShell.jsx');
 const login = read('src/pages/LoginPage.jsx');
 const css = read('src/index.css');
+const heroLayout = read('src/components/home/premium-hero-showcase.css');
 const loginTest = read('src/__tests__/pages/LoginPage.test.jsx');
 
 pass('Router location drives auth surface', app.includes("const location = useLocation();") && app.includes("const path = location.pathname;"));
@@ -25,7 +26,7 @@ pass('Registration is reachable: combined header entry -> /login -> /register CT
 // change, not a regression (the "KAYAD mobile hero" aria-label section and
 // its card inside both still render correctly; see VehicleMarketplace.test.tsx).
 // Updated the literal match to the current className rather than reverting it.
-pass('Hero keeps stable mobile/desktop footprint', fs.readFileSync('src/components/home/premium-hero.css','utf8').includes('min-height: 420px') && fs.readFileSync('src/components/home/premium-hero.css','utf8').includes('height: 210px'));
+pass('Hero keeps stable mobile/desktop footprint', heroLayout.includes('--kk-vpcs-hero-height: 424px') && heroLayout.includes('--kk-vpcs-frame-height: 286px') && heroLayout.includes('clamp(158px, 43vw, 202px)'));
 pass('Hero keeps real vehicle source', hero.includes('heroSourceVehicles') && hero.includes('heroImageForVehicle'));
 pass('Hero retains existing actions', hero.includes('Explore Vehicles') && hero.includes('Sell Your Vehicle'));
 pass('Hero retains carousel controls', fs.readFileSync('src/components/home/PremiumHero.tsx','utf8').includes('Previous featured vehicle') && fs.readFileSync('src/components/home/PremiumHero.tsx','utf8').includes('Next featured vehicle') && fs.readFileSync('src/components/home/PremiumHero.tsx','utf8').includes('Show featured vehicle ${i + 1} of ${p.slideCount}'));
