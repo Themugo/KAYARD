@@ -23,6 +23,37 @@ describe('PremiumHero (presentation only)', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Explore Vehicles' })); fireEvent.click(screen.getByRole('button', { name: 'Sell Your Vehicle' })); fireEvent.click(screen.getByTestId('hero-vehicle'));
     expect(p.onPrimary).toHaveBeenCalled(); expect(p.onSecondary).toHaveBeenCalled(); expect(p.onVehicleSelect).toHaveBeenCalled();
   });
+  it('uses a dedicated fixed presentation canvas and classifies mobile alternates as real photos', () => {
+    render(<PremiumHero {...props({ vehicle: { ...vehicle, mobileSrc: '/img/a-mobile.webp', isPhoto: true } })} />);
+    const frame = screen.getByTestId('hero-image-frame');
+    const canvas = screen.getByTestId('vehicle-presentation-canvas');
+    const image = screen.getByTestId('hero-vehicle').querySelector('img')!;
+    expect(frame.getAttribute('data-vehicle-kind')).toBe('photograph');
+    expect(canvas.getAttribute('data-image-kind')).toBe('photograph');
+    expect(image.classList.contains('kk-hero__img--photo')).toBe(true);
+    expect(image.classList.contains('kk-hero__img--cutout')).toBe(false);
+    expect(frame.contains(canvas)).toBe(true);
+  });
+  it('records source orientation for photo handling without changing the reserved frame', () => {
+    render(<PremiumHero {...props({ shortcuts: [1, 2, 3, 4].map((n) => ({ label: `S${n}`, ariaLabel: `S${n}`, icon: 'x' as never, onClick: vi.fn() })) as never })} />);
+    const frame = screen.getByTestId('hero-image-frame');
+    const canvas = screen.getByTestId('vehicle-presentation-canvas');
+    const image = screen.getByTestId('hero-vehicle').querySelector('img')!;
+    Object.defineProperty(image, 'naturalWidth', { configurable: true, value: 600 });
+    Object.defineProperty(image, 'naturalHeight', { configurable: true, value: 1200 });
+    fireEvent.load(image);
+    expect(canvas.getAttribute('data-source-shape')).toBe('portrait');
+    expect(image.getAttribute('data-source-shape')).toBe('portrait');
+    expect(frame.getAttribute('style')).toBeNull();
+    expect(frame.getAttribute('data-vehicle-kind')).toBe('photograph');
+  });
+  it('keeps long vehicle titles and dealer details inside the information rail content region', () => {
+    render(<PremiumHero {...props({ vehicle: { ...vehicle, title: '2026 Mercedes-Benz GLE 450 4MATIC AMG Line Premium Executive Edition', detail: 'Premium Motors and Commercial Vehicle Specialists, Nairobi Kenya' } })} />);
+    const rail = screen.getByTestId('hero-caption');
+    expect(rail.contains(screen.getByTestId('vehicle-information-content'))).toBe(true);
+    expect(rail.querySelector('.kk-hero__panel-title')?.getAttribute('title')).toContain('Mercedes-Benz');
+    expect(rail.querySelector('.kk-hero__panel-detail')?.textContent).toContain('Nairobi Kenya');
+  });
   it('loads the hero image eagerly (priority) with intrinsic size to avoid layout shift', () => {
     render(<PremiumHero {...props()} />);
     const img = screen.getByTestId('hero-vehicle').querySelector('img')!;
@@ -136,6 +167,24 @@ describe('PremiumHero (presentation only)', () => {
 
 describe('hero two-segment composition', () => {
   const shortcuts = [1, 2, 3, 4].map((n) => ({ key: `s${n}`, label: `S${n}`, ariaLabel: `S${n}`, onClick: vi.fn(), icon: 'x' as never }));
+  it('renders the approved shortcut descriptions and directional affordances without changing the original actions', () => {
+    const onFind = vi.fn();
+    const items = [
+      { label: 'Find a Car', ariaLabel: 'Find a car', icon: 'x' as never, onClick: onFind },
+      { label: 'Sell a Car', ariaLabel: 'Sell a car', icon: 'x' as never, onClick: vi.fn() },
+      { label: 'Auctions', ariaLabel: 'Auctions', icon: 'x' as never, onClick: vi.fn() },
+      { label: 'Verified', ariaLabel: 'Verified', icon: 'x' as never, onClick: vi.fn() },
+    ];
+    render(<PremiumHero {...props({ shortcuts: items })} />);
+    expect(screen.getByText('Discover your next vehicle')).toBeTruthy();
+    expect(screen.getByText('List and reach more buyers')).toBeTruthy();
+    expect(screen.getByText('Bid on great deals')).toBeTruthy();
+    expect(screen.getByText('Buy with confidence')).toBeTruthy();
+    const findButton = screen.getByRole('button', { name: 'Find a car' });
+    expect(findButton.querySelector('.kk-hero__shortcut-arrow')).toBeTruthy();
+    fireEvent.click(findButton);
+    expect(onFind).toHaveBeenCalledTimes(1);
+  });
   it('renders no curve veil or blurred environment; the photo is separate from the details rail directly beneath it', () => {
     render(<PremiumHero {...props({ shortcuts: shortcuts as never })} />);
     expect(document.querySelector('[data-testid="hero-veil"]')).toBeNull();

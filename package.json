@@ -211,7 +211,8 @@
     "validate:phase4-personal-activity": "node scripts/validate-phase4-personal-activity-lifecycle.mjs",
     "validate:homepage-compact-layout": "node scripts/validate-homepage-compact-layout.mjs",
     "validate:dealer-workspace-navigation": "node scripts/validate-dealer-workspace-navigation.mjs",
-    "verify:dist": "node scripts/verify-dist-integrity.mjs dist"
+    "verify:dist": "node scripts/verify-dist-integrity.mjs dist",
+    "validate:vehicle-presentation-compliance": "node scripts/validate-vehicle-presentation-compliance.mjs"
   },
   "dependencies": {
     "@sentry/react": "10.69.0",

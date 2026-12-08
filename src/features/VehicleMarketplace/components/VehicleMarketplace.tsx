@@ -1186,7 +1186,7 @@ export const VehicleMarketplace: React.FC<VehicleMarketplaceProps> = ({
               alt: showcase ? `Illustrative KAYARD KE showroom artwork: ${v.make} ${v.model}` : `${v.year} ${v.make} ${v.model}`,
               imageSrc: heroImageForVehicle(v),
               mobileSrc: heroMobileImageForVehicle(v),
-              isPhoto: !showcase && !v.heroMobileImage,
+              isPhoto: !showcase, // A mobile alternate is still a real listing photograph, not transparent cutout artwork.
               illustrative: showcase,
               eyebrow: heroVehicleEyebrow(v),
               detail: heroVehicleDetailText(v),
