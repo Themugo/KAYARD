@@ -4,34 +4,33 @@ import path from 'node:path';
 const root = process.cwd();
 const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
 const component = read('src/components/home/PremiumHero.tsx');
-const compliance = read('src/components/home/vehicle-presentation-compliance.css');
+const css = read('src/components/home/premium-hero-showcase.css');
 const marketplace = read('src/features/VehicleMarketplace/components/VehicleMarketplace.tsx');
-const tests = read('src/__tests__/components/PremiumHero.test.tsx');
+const base = read('src/components/home/premium-hero.css');
+const background = path.join(root, 'public/hero/kayard-estate-environment-20261208.png');
 const checks = [
-  ['dedicated compliance stylesheet is imported after legacy showcase styles', component.indexOf("import './vehicle-presentation-compliance.css'") > component.indexOf("import './premium-hero-showcase.css'")],
-  ['fixed frame uses a bounded responsive height token', /--kk-vpcs-frame-height:\s*clamp\(/.test(compliance)],
-  ['desktop vehicle frame never exceeds the approved 286px cap', /--kk-vpcs-frame-height:\s*clamp\(240px,\s*20vw,\s*286px\)/.test(compliance) && !/--kk-vpcs-frame-height:\s*[^;]*(?:3[0-9]{2}|[4-9][0-9]{2})px/.test(compliance)],
-  ['mobile vehicle frame stays within the approved 158–202px range', /max-width:\s*599\.98px[\s\S]*?--kk-vpcs-frame-height:\s*clamp\(158px,\s*43vw,\s*202px\)/.test(compliance)],
-  ['stage reserves fixed image and information-rail rows', /grid-template-rows:\s*var\(--kk-vpcs-frame-height\)\s+var\(--kk-vpcs-rail-height\)/.test(compliance)],
-  ['frame uses layout, paint and size containment', /contain:\s*layout paint size/.test(compliance)],
-  ['all image types use contain without transforms or filters', /object-fit:\s*contain\s*!important/.test(compliance) && /transform:\s*none\s*!important/.test(compliance) && /filter:\s*none\s*!important/.test(compliance)],
-  ['source image masks are explicitly disabled', /-webkit-mask-image:\s*none\s*!important/.test(compliance) && /mask-image:\s*none\s*!important/.test(compliance)],
-  ['photograph feathering is a separate canvas pseudo-element', /\[data-image-kind='photograph'\]::after/.test(compliance)],
-  ['cutout artwork is treated separately from listing photographs', /\[data-image-kind='cutout'\]/.test(compliance)],
-  ['information rail has fixed height and bounded overflow', /height:\s*var\(--kk-vpcs-rail-height\)\s*!important/.test(compliance) && /overflow:\s*hidden/.test(compliance)],
-  ['title and detail fields are single-line constrained', /\.kk-hero__panel-title[\s\S]*?white-space:\s*nowrap/.test(compliance) && /\.kk-hero__panel-detail[\s\S]*?white-space:\s*nowrap/.test(compliance)],
-  ['desktop, tablet and mobile frame breakpoints are defined', /max-width:\s*599\.98px/.test(compliance) && /min-width:\s*600px/.test(compliance) && /min-width:\s*900px/.test(compliance) && /min-width:\s*1200px/.test(compliance)],
-  ['desktop action rail uses four cards and mobile uses a two-by-two grid', /grid-template-columns:\s*repeat\(4,\s*minmax\(0,\s*1fr\)\)/.test(compliance) && /max-width:\s*599\.98px[\s\S]*?grid-template-columns:\s*repeat\(2,\s*minmax\(0,\s*1fr\)\)/.test(compliance)],
-  ['hero data, admin selection and carousel ownership remain in the existing marketplace component', /heroLeftVehicle/.test(marketplace) && /changeHeroPair/.test(marketplace) && /heroPresentation/.test(marketplace) && /onPrev=/.test(marketplace) && /onNext=/.test(marketplace)],
-  ['mobile alternate images do not reclassify real listings as cutout art', /isPhoto:\s*!showcase/.test(marketplace)],
-  ['component exposes the dedicated presentation canvas and image-kind semantics', /data-testid="vehicle-presentation-canvas"/.test(component) && /data-image-kind=/.test(component)],
-  ['source orientation is classified for diagnostics without controlling frame geometry', /naturalWidth/.test(component) && /naturalHeight/.test(component) && /data-source-shape/.test(component) && /frame\.getAttribute\('style'\)/.test(tests)],
-  ['regression tests cover mobile alternates and long information-rail content', /classifies mobile alternates as real photos/.test(tests) && /source orientation for photo handling/.test(tests) && /long vehicle titles and dealer details/.test(tests)],
+  ['marketplace hero uses one base stylesheet and one responsive presentation authority', component.includes("import './premium-hero.css'") && component.includes("import './premium-hero-showcase.css'") && !component.includes('vehicle-presentation-compliance.css')],
+  ['desktop hero remains fixed and compact', /--kk-vpcs-hero-height:\s*424px/.test(css) && /--kk-vpcs-frame-height:\s*286px/.test(css)],
+  ['vehicle frame never expands beyond 286px on desktop', /height:\s*var\(--kk-vpcs-frame-height\)/.test(css) && !/--kk-vpcs-frame-height:\s*[^;]*(?:3[0-9]{2}|[4-9][0-9]{2})px/.test(css)],
+  ['phone frame stays within 158–202px and tablet frame is fixed at 210px', /--kk-vpcs-frame-height:\s*clamp\(158px,\s*43vw,\s*202px\)/.test(css) && /--kk-vpcs-frame-height:\s*210px/.test(css)],
+  ['photos and cutout artwork fit proportionally in a stable stage', /object-fit:\s*contain/.test(css) && /max-width:\s*100%/.test(css) && /max-height:\s*100%/.test(css)],
+  ['photo boundaries use four-edge CSS feathering with WebKit and standard mask support', /-webkit-mask-image:\s*[\s\S]*?linear-gradient\(90deg/.test(css) && /mask-image:\s*[\s\S]*?linear-gradient\(180deg/.test(css) && /mask-composite:\s*intersect/.test(css)],
+  ['no later declaration disables the photograph mask', !/\.kk-hero--showcase \.kk-hero__img--photo\s*\{[^}]*mask-image:\s*none\s*!important/.test(css)],
+  ['mask fallback avoids a rectangular photo panel', /@supports not[\s\S]*?clip-path:\s*inset/.test(css)],
+  ['landscape is an independent, car-free background asset', css.includes('/hero/kayard-estate-environment-20261208.png') && !css.includes('kayard-red-mazda-cx5-landscaped-reference.png') && fs.existsSync(background)],
+  ['photo frame and information rail have no panel surface or exposed shadow', /background:\s*transparent/.test(css) && /border:\s*0/.test(css) && /box-shadow:\s*none/.test(css)],
+  ['featured rail and controls stay bounded independently of source image dimensions', /--kk-vpcs-rail-height:\s*64px/.test(css) && /grid-template-rows:\s*14px 24px 15px/.test(css) && /top:\s*calc\(var\(--kk-vpcs-frame-height\) \/ 2/.test(css)],
+  ['four desktop action cards switch to a two-column phone layout', /grid-template-columns:\s*repeat\(4,\s*minmax\(0,\s*1fr\)\)/.test(css) && /max-width:\s*599\.98px[\s\S]*?grid-template-columns:\s*repeat\(2,\s*minmax\(0,\s*1fr\)\)/.test(css)],
+  ['desktop cards overlap the mint inventory transition', /--kk-vpcs-card-bottom:\s*61px/.test(css) && /padding-top:\s*86px/.test(css) && /background:\s*var\(--kk-vpcs-mint\)/.test(css)],
+  ['hero selection, image source, and carousel remain owned by VehicleMarketplace', /heroLeftVehicle/.test(marketplace) && /heroImageForVehicle/.test(marketplace) && /changeHeroPair/.test(marketplace) && /onPrev=/.test(marketplace) && /onNext=/.test(marketplace) && /heroPresentation/.test(marketplace)],
+  ['all photo classes inherit fixed stage sizing without hardcoded image ratios', !/data-photo-shape|--kk-ratio|naturalWidth|naturalHeight/.test(css)],
+  ['shared styles no longer contain accumulated showcase layout overrides', !/--kk-vpcs-frame-height|\.kk-hero--showcase/.test(base)],
 ];
+
 let failed = 0;
 for (const [label, ok] of checks) {
-  console.log(`${ok ? 'PASS' : 'FAIL'} ${label}`);
+  console.log((ok ? 'PASS ' : 'FAIL ') + label);
   if (!ok) failed++;
 }
-console.log(`\nVehicle Presentation Compliance: ${checks.length - failed}/${checks.length} ${failed ? 'FAILED' : 'PASS'}`);
+console.log('\nVehicle Presentation Compliance: ' + (checks.length - failed) + '/' + checks.length + (failed ? ' FAILED' : ' PASS'));
 process.exitCode = failed ? 1 : 0;

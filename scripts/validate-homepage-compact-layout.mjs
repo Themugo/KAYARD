@@ -3,20 +3,21 @@ const read = (file) => fs.readFileSync(file, 'utf8');
 const app = read('src/App.tsx');
 const marketplace = read('src/features/VehicleMarketplace/components/VehicleMarketplace.tsx');
 const hero = read('src/components/home/PremiumHero.tsx');
-const heroCss = read('src/components/home/premium-hero-showcase.css');   // single source for the marketplace (shortcut-rail) hero composition
+const heroCss = read('src/components/home/premium-hero-showcase.css');
 const checks = [
   ['Page journey navigation is suppressed only on public marketplace home', app.includes("{activeNav !== 'marketplace' && activeNav !== 'dealer-dashboard' && <PageJourneyNavigation ")],
   ['Internal routes retain PageJourneyNavigation', app.includes('<PageJourneyNavigation fallbackHref=')],
-  ['Approved functional shortcut rail is wired from existing marketplace callbacks', marketplace.includes('shortcuts={[') && hero.includes('onClick={item.onClick}')],
-  ['Duplicate standalone quick-action panel is removed', !marketplace.includes('kayad-home-quick-actions')],
-  ['Unrepresented marketplace context strip above hero is removed', !marketplace.includes('id="market-journey"')],
-  ['Shortcut rail: 2×2 touch tiles on phones, four columns from 600px', heroCss.includes('grid-template-columns: repeat(4, minmax(0, 1fr))') && /\.kk-hero__shortcut \{[^}]*min-height:\s*var\(--kk-tile-h\)/.test(heroCss) && [...heroCss.matchAll(/--kk-tile-h:\s*(\d+)px/g)].every((m) => Number(m[1]) >= 70 && Number(m[1]) <= 135)],
-  ['Phone hero stays a compact stacked composition with the photograph at its own aspect ratio', /grid-template-areas:\s*'copy' 'trust' 'stage' 'actions'/.test(heroCss) && /aspect-ratio:\s*var\(--kk-ratio, 1\.5\)/.test(heroCss) && /--kk-pic-maxh:\s*62vh/.test(heroCss)],
-  ['Tablet and desktop hero is a two-zone band (promo | details + original photograph) with no curve or divider', heroCss.includes('@media (min-width: 1024px)') && heroCss.includes('@media (min-width: 768px) and (max-width: 899.98px)') && /grid-template-areas:\s*'panel frame' 'ctl frame'/.test(heroCss) && !heroCss.includes('kk-hero__veil')],
-  ['Carousel controls and parent-owned state remain wired', hero.includes('onClick={p.onPrev}') && hero.includes('onClick={p.onNext}') && hero.includes('onTogglePause')],
-  ['Single admin-configured featured vehicle source remains canonical', marketplace.includes('heroLeftVehicle') && marketplace.includes('changeHeroPair(heroPairIndex + 1)')],
+  ['Four functional marketplace shortcuts keep their existing callbacks', marketplace.includes('shortcuts={[') && hero.includes('onClick={item.onClick}')],
+  ['No duplicate standalone quick-action panel is rendered', !marketplace.includes('kayad-home-quick-actions')],
+  ['No extra marketplace context strip is placed above the hero', !marketplace.includes('id=\"market-journey\"')],
+  ['Desktop uses four action cards with the approved card overlap', /grid-template-columns:\s*repeat\(4,\s*minmax\(0,\s*1fr\)\)/.test(heroCss) && heroCss.includes('--kk-vpcs-card-bottom: 61px')],
+  ['Phone and tablet layouts retain a fixed 158–210px vehicle stage and two-column actions', /--kk-vpcs-frame-height:\s*clamp\(158px,\s*43vw,\s*202px\)/.test(heroCss) && /--kk-vpcs-frame-height:\s*210px/.test(heroCss) && /grid-template-columns:\s*repeat\(2,\s*minmax\(0,\s*1fr\)\)/.test(heroCss)],
+  ['The actual selected image remains fully proportional and progressively feathered', /object-fit:\s*contain/.test(heroCss) && /mask-image:\s*[\s\S]*linear-gradient\(180deg/.test(heroCss) && /mask-composite:\s*intersect/.test(heroCss)],
+  ['Hero background is environmental and independent from the vehicle photo', heroCss.includes('/hero/kayard-estate-environment-20261208.png') && !heroCss.includes('kayard-red-mazda-cx5-landscaped-reference.png')],
+  ['Carousel actions remain connected to the marketplace-owned state', hero.includes('onClick={p.onPrev}') && hero.includes('onClick={p.onNext}') && hero.includes('p.onGo(i)') && marketplace.includes('changeHeroPair(heroPairIndex + 1)')],
+  ['Admin-selected featured vehicle stays the sole source for rail data and destination', marketplace.includes('heroLeftVehicle') && marketplace.includes('heroImageForVehicle(v)') && marketplace.includes('showVehicleInfo={heroPresentation.showVehicleInfoCards}')],
 ];
 let failed = 0;
-for (const [label, pass] of checks) { console.log(`${pass ? 'PASS' : 'FAIL'} ${label}`); if (!pass) failed++; }
-console.log(`\n${checks.length - failed}/${checks.length} homepage compact-layout checks passed.`);
+for (const [label, pass] of checks) { console.log((pass ? 'PASS ' : 'FAIL ') + label); if (!pass) failed++; }
+console.log('\n' + (checks.length - failed) + '/' + checks.length + ' homepage compact-layout checks passed.');
 if (failed) process.exit(1);

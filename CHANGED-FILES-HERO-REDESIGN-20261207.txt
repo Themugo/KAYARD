@@ -1,0 +1,20 @@
+KAYARD KE — HOMEPAGE HERO REDESIGN
+Reference: user-approved desktop mockup supplied 2026-12-07
+Baseline archive: KAYARD-KE-FULL-HERO-AUDITED-20261208.zip
+
+MODIFIED
+src/components/home/PremiumHero.tsx
+src/components/home/premium-hero-showcase.css
+src/__tests__/components/PremiumHero.test.tsx
+src/__tests__/home/PremiumHeroMobileLayout.test.ts
+scripts/validate-homepage-compact-layout.mjs
+scripts/validate-home-hero-premium.mjs
+scripts/validate-stage35-home-hero-pair.mjs
+scripts/browser-certify-hero-20261201.mjs
+
+ADDED
+CHANGED-FILES-HERO-REDESIGN-20261207.txt
+docs/audits/HOMEPAGE-HERO-REDESIGN-IMPLEMENTATION-20261207.md
+
+NO CHANGES to marketplace admin configuration, featured campaign APIs, rotation logic, database migrations, inventory, search, or homepage sections below the hero.
+No commit, push, deployment, or hosted database operation performed.

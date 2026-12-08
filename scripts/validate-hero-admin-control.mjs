@@ -12,6 +12,7 @@ const panel = read('src/features/VehicleMarketplace/components/HomePageAdminPane
 const hero = read('src/features/VehicleMarketplace/components/VehicleMarketplace.tsx');
 const ph = fs.readFileSync('src/components/home/PremiumHero.tsx', 'utf8');
 const css = read('src/index.css');
+const heroCss = read('src/components/home/premium-hero-showcase.css');
 const adminRoutes = read('backend/routes/adminRoutes.js');
 
 const interfaceKeys = (name) => {
@@ -51,7 +52,7 @@ const checks = [
   ['admin headline is never rewritten (no includes() hack)', !/heroHeadline\.includes\(/.test(hero)],
   ['no literal 6500ms rotation timer', !/\b6500\b/.test(hero)],
   ['rotation timers use admin rotationSeconds', (hero.match(/heroRotationMs/g) || []).length >= 6],
-  ['hero height is responsive CSS (legacy mobile stage min/max controls are retired and labelled inert in the admin panel)', /@media \(min-width: 1024px\)/.test(fs.readFileSync('src/components/home/premium-hero.css','utf8'))],
+  ['hero height and vehicle stage are responsive CSS with fixed media-independent geometry', heroCss.includes('--kk-vpcs-hero-height: 424px') && heroCss.includes('--kk-vpcs-frame-height: 286px') && heroCss.includes('clamp(158px, 43vw, 202px)')],
   ['single stage serves desktop and mobile', /data-testid="hero-stage"/.test(ph)],
   ['hero CTA colors come from admin config', /heroPresentation\.primaryButtonColor/.test(hero) && /heroPresentation\.secondaryButtonBorderColor/.test(hero)],
 ];
