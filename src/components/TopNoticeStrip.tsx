@@ -99,17 +99,20 @@ export const TopNoticeStrip: React.FC = () => {
 
   if (!loaded || slots.length === 0) {
     const fallback = heroTickerConfig.fallbackText.split(' · ').filter(Boolean);
-    const items = [...fallback, ...fallback];
     return (
       <div className="kayad-top-ticker w-full overflow-hidden border-b border-white/10 relative" style={{ height: heroTickerConfig.heightPx, backgroundColor: heroTickerConfig.backgroundColor, ['--kayad-ticker-height' as any]: `${heroTickerConfig.heightPx}px` }} role="region" aria-label="KAYARD KE notices">
         {pauseControl}
-        <div className="flex min-w-max h-full animate-marquee whitespace-nowrap" style={{ animationDuration: `${heroTickerConfig.scrollSeconds}s`, animationDirection: heroTickerConfig.direction === 'right' ? 'reverse' : 'normal', animationPlayState: paused ? 'paused' : 'running' }}>
-          {items.map((item, index) => (
-            <span key={`${item}-${index}`} aria-hidden={index >= fallback.length ? true : undefined} className="flex items-center gap-6 px-8 py-2 text-[11px] sm:text-xs font-semibold tracking-[0.01em]" style={{ color: heroTickerConfig.textColor }}>
-              <span className="h-1.5 w-1.5 rounded-full bg-[#13B8A6]" aria-hidden="true" />
-              {item}
-              <span className="text-white/25" aria-hidden="true">|</span>
-            </span>
+        <div className="flex min-w-0 h-full animate-marquee whitespace-nowrap pr-28" style={{ animationDuration: `${heroTickerConfig.scrollSeconds}s`, animationDirection: heroTickerConfig.direction === 'right' ? 'reverse' : 'normal', animationPlayState: paused ? 'paused' : 'running' }}>
+          {[0, 1].map((copy) => (
+            <div key={`fallback-track-${copy}`} className="flex h-full min-w-full shrink-0 items-center justify-around" aria-hidden={copy === 1 ? true : undefined}>
+              {fallback.map((item, index) => (
+                <span key={`${item}-${index}`} className="flex shrink-0 items-center gap-6 px-5 py-2 text-[11px] sm:text-xs font-semibold tracking-[0.01em]" style={{ color: heroTickerConfig.textColor }}>
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#13B8A6]" aria-hidden="true" />
+                  {item}
+                  <span className="text-white/25" aria-hidden="true">|</span>
+                </span>
+              ))}
+            </div>
           ))}
         </div>
       </div>
@@ -157,7 +160,6 @@ export const TopNoticeStrip: React.FC = () => {
     );
   }
 
-  const loopItems = [...slots, ...slots];
   return (
     <div
       className="kayad-top-ticker w-full overflow-hidden border-b border-white/10 relative" style={{ height: heroTickerConfig.heightPx, backgroundColor: heroTickerConfig.backgroundColor, ['--kayad-ticker-height' as any]: `${heroTickerConfig.heightPx}px` }}
@@ -166,21 +168,17 @@ export const TopNoticeStrip: React.FC = () => {
     >
       {pauseControl}
       <div
-        className="flex min-w-max h-full animate-marquee whitespace-nowrap"
+        className="flex min-w-0 h-full animate-marquee whitespace-nowrap pr-28"
         style={{ animationDuration: `${Math.max(10, heroTickerConfig.scrollSeconds || scrollDuration)}s`, animationDirection: heroTickerConfig.direction === 'right' ? 'reverse' : 'normal', animationPlayState: paused ? 'paused' : 'running', transform: heroTickerConfig.transition === 'slide' ? 'translateZ(0)' : undefined }}
       >
-        {loopItems.map((slot, index) => (
-          <span
-            key={`${slot.id}-${index}`}
-            aria-hidden={index >= slots.length ? true : undefined}
-            style={{
-              backgroundColor: slot.backgroundColor || '#0A3340',
-              color: slot.textColor || '#FFFFFF',
-              opacity: slot.opacity / 100,
-            }}
-          >
-            {renderSlot(slot)}
-          </span>
+        {[0, 1].map((copy) => (
+          <div key={`ad-track-${copy}`} className="flex h-full min-w-full shrink-0 items-center justify-around" aria-hidden={copy === 1 ? true : undefined} inert={copy === 1}>
+            {slots.map((slot) => (
+              <span key={`${slot.id}-${copy}`} style={{ backgroundColor: slot.backgroundColor || '#0A3340', color: slot.textColor || '#FFFFFF', opacity: slot.opacity / 100 }}>
+                {renderSlot(slot)}
+              </span>
+            ))}
+          </div>
         ))}
       </div>
     </div>
