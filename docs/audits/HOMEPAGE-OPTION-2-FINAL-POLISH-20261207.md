@@ -1,62 +1,34 @@
-# KAYARD KE — Homepage Option 2 final polish
+# KAYARD KE — Approved compact, feathered homepage hero
 
-**Date:** 2026-12-07  
-**Baseline:** `KAYARD-KE-FULL-UPDATED-HOMEPAGE-VISUAL-POLISH-20261207.zip`  
-**Scope:** presentation-only refinement of the existing `PremiumHero` showcase composition.
+**Date:** 2026-12-08
+**Baseline:** KAYARD KE full source snapshot with Homepage Option 2 final polish.
+**Scope:** presentation-only refinement of the existing `PremiumHero` showcase.
 
-## Approved composition retained
+## Approved visual target
 
-- Promotional message and trust indicators remain on the left on wide tablet/desktop.
-- The complete original vehicle photograph remains the dominant visual on the right.
-- Vehicle label, title, dealer, price and listing action remain grouped in one compact rail directly beneath the photograph.
-- The existing four marketplace shortcuts remain below the hero.
-- Phones retain the compact stacked flow.
-- No second image card, photo frame, crop, flip, stretch, mask or overlay has been introduced.
+- Reduce the hero's vertical footprint so the homepage no longer opens with an oversized, near-full-screen vehicle image.
+- Retain the approved composition: promotional copy and trust cues on the left at wide desktop sizes; complete vehicle photograph on the right; listing details in a slim row immediately below the photograph.
+- Use a narrow, subtle feather transition at the image frame's left edge to blend the photo into the deep navy hero background. The source image itself remains `object-fit: contain`, unmasked, unfiltered, untransformed and uncropped.
+- Remove the boxed featured-vehicle panel appearance. Details use a transparent caption rail with a restrained top divider.
+- Keep phones compact and stacked, with a two-by-two shortcut grid. Tablet portrait widths remain stacked; the desktop split remains reserved for wide screens.
 
-## Refinements made
+## Files changed — exactly four
 
-1. Increased the usable photo share on wide tablet and desktop while keeping the information rail attached beneath it.
-2. Kept 720–899px tablet widths stacked to prevent the message and vehicle from being squeezed into narrow columns. The two-zone split now begins at 900px.
-3. Used the already-measured source image ratio (`data-photo-shape`) to tune the photo-stage height for wide, standard and tall images. The actual image continues to use `object-fit: contain` and retains its original file/background.
-4. Refined the information rail: reduced visual weight, removed its shadow, retained restrained teal separation, preserved a two-line vehicle title, and kept price numerals aligned.
-5. Tightened small-phone controls and preserved space for carousel controls below/around the image without overlaying listing details.
-6. Left the four existing shortcut callbacks and all content below the hero intact.
+1. `src/components/home/premium-hero-showcase.css` — compact stage sizing, edge-feather layer, unboxed details rail, tighter carousel controls and responsive shortcut sizing.
+2. `src/__tests__/home/PremiumHeroMobileLayout.test.ts` — regression coverage for desktop height, source-image integrity, feather layer separation, unboxed details, compact mobile layout and carousel ownership.
+3. `docs/audits/HOMEPAGE-OPTION-2-FINAL-POLISH-20261207.md` — updated implementation and verification report.
+4. `CHANGED-FILES-HOMEPAGE-OPTION-2-FINAL-POLISH-20261207.txt` — updated changed-file manifest.
 
-## Source files changed
+## Preserved boundaries
 
-- `src/components/home/premium-hero-showcase.css`
-- `src/__tests__/home/PremiumHeroMobileLayout.test.ts`
-- `docs/audits/HOMEPAGE-OPTION-2-FINAL-POLISH-20261207.md`
-- `CHANGED-FILES-HOMEPAGE-OPTION-2-FINAL-POLISH-20261207.txt`
+No changes were made to `PremiumHero.tsx`, marketplace data ownership, featured vehicle selection, campaign eligibility/order, rotation timing, pause/resume, admin save/publish controls, APIs, backend services, database schema/migrations, authentication, inventory, search, category filters, saved vehicles, auctions, messaging, or homepage sections below the hero.
 
-`PremiumHero.tsx` was inspected but not changed. It remains presentation-only and receives the featured vehicle, slide state, carousel callbacks, shortcut actions and listing action from the existing marketplace owner.
+## Verification status
 
-## Administration and business-flow boundary
+- CSS brace balance and required selector/invariant checks: performed in this packaging pass.
+- Vitest: **not run**; this source snapshot has no installed `node_modules` / Vitest executable.
+- TypeScript check and production build: **not run**; dependencies are not installed in this environment and Node here is 22.16.0 while the project requires 22.22.2 or newer.
+- Browser screenshots and real viewport certification: **not run**.
+- No commit, push, deployment, hosted API call, hosted database write or migration was performed.
 
-No changes were made to:
-
-- admin featured-vehicle selection, campaign eligibility or campaign ordering;
-- admin save/publish, pause/resume or rotation-frequency/time configuration;
-- featured vehicle APIs, backend services, database schema or migrations;
-- inventory, search, category filters, authentication, permissions or homepage sections below the hero.
-
-No commit, push, deployment, hosted API call, hosted database write or migration was performed.
-
-## Checks performed in this environment
-
-- `scripts/validate-homepage-compact-layout.mjs`: **10/10 passed**
-- `scripts/validate-home-hero-premium.mjs`: **13/13 passed**
-- `scripts/validate-stage35-home-hero-pair.mjs`: **12/12 passed**
-- `scripts/validate-hero-admin-control.mjs`: **passed**
-- `scripts/validate-hero-mobile-assets.mjs`: **passed**
-- CSS structural balance and six Option 2 layout invariants: **passed**
-
-## Checks not completed
-
-- Vitest was not executable because `node_modules/.bin/vitest` is absent.
-- TypeScript and production build were not run because `tsc` and `vite` executables are absent.
-- Runtime Node is `22.16.0`; the repository requires `22.22.2`.
-- No real-browser screenshot, device viewport, keyboard, screen-reader, image-loading or live carousel/admin save round-trip certification was performed.
-- Real bus, lorry and portrait vehicle photos were not browser-tested in this pass; their stage sizing is covered by the source-ratio CSS contract only.
-
-This is an updated source snapshot and visual refinement, not a production-certified release.
+This ZIP is a source handoff for review and testing, not a production-certified release. Apply the four changed files to the matching project baseline, install dependencies with the required Node version, run the focused Vitest suite and browser checks at 320, 360, 390, 430, 768, 820, 900, 1024, 1440 and 1920px before merging or deploying.

@@ -102,3 +102,41 @@ describe('PremiumHero option-2 final refinement', () => {
     expect(component).toMatch(/onTogglePause: \(\) => void/);
   });
 });
+
+
+describe('Approved compact feathered hero refinement (2026-12-08)', () => {
+  it('caps the desktop photo stage so the hero does not dominate the first viewport', () => {
+    expect(css).toMatch(/@media \(min-width: 900px\)[\s\S]*?--kk-photo-h:\s*clamp\(224px, 19vw, 276px\)/);
+    expect(css).toMatch(/@media \(min-width: 1440px\)[\s\S]*?--kk-photo-h:\s*286px/);
+    expect(css).toMatch(/\.kk-hero--showcase \.kk-hero__inner\s*\{[\s\S]*?padding-bottom:\s*10px/);
+  });
+  it('keeps the image complete and untouched while feathering only a narrow frame-edge layer', () => {
+    expect(css).toMatch(/\.kk-hero--showcase \.kk-hero__frame::after\s*\{[\s\S]*?width:\s*clamp\(18px, 4\.5%, 54px\)/);
+    expect(css).toMatch(/\.kk-hero--showcase \.kk-hero__frame::after\s*\{[\s\S]*?pointer-events:\s*none/);
+    const lastImageRule = css.slice(css.lastIndexOf('.kk-hero--showcase .kk-hero__img {'));
+    expect(lastImageRule).toMatch(/object-fit:\s*contain\s*!important/);
+    expect(lastImageRule).toMatch(/filter:\s*none\s*!important/);
+    expect(lastImageRule).toMatch(/mask-image:\s*none\s*!important/);
+    expect(lastImageRule).toMatch(/transform:\s*none\s*!important/);
+  });
+  it('removes the boxed featured-vehicle card treatment and keeps details in a slim caption rail below the photo', () => {
+    const finalPanel = css.slice(css.lastIndexOf('.kk-hero--showcase .kk-hero__panel {'));
+    expect(finalPanel).toMatch(/border:\s*0/);
+    expect(finalPanel).toMatch(/border-top:\s*1px solid/);
+    expect(finalPanel).toMatch(/background:\s*transparent/);
+    expect(finalPanel).toMatch(/box-shadow:\s*none/);
+    expect(finalPanel).toMatch(/backdrop-filter:\s*none/);
+    expect(css).toMatch(/grid-template-areas:\s*'frame' 'panel'/);
+  });
+  it('keeps phone layouts compact with two-by-two marketplace shortcuts', () => {
+    expect(css).toMatch(/@media \(max-width: 599\.98px\)[\s\S]*?grid-template-columns:\s*repeat\(2, minmax\(0,1fr\)\)/);
+    expect(css).toMatch(/@media \(max-width: 599\.98px\)[\s\S]*?--kk-photo-h:\s*clamp\(158px, 47vw, 202px\)/);
+  });
+  it('retains marketplace ownership of featured selection, carousel controls and administration', () => {
+    expect(component).toMatch(/never fetches anything and never decides which vehicle is shown/);
+    expect(component).toMatch(/onPrev: \(\) => void/);
+    expect(component).toMatch(/onNext: \(\) => void/);
+    expect(component).toMatch(/onGo: \(index: number\) => void/);
+    expect(component).toMatch(/onTogglePause: \(\) => void/);
+  });
+});
