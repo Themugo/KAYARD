@@ -2,6 +2,7 @@ import React from 'react';
 import { ArrowRight, ChevronLeft, ChevronRight, Car, Pause, Play, ShieldCheck, Handshake, Lock, Star } from 'lucide-react';
 import './premium-hero.css';
 import './premium-hero-showcase.css';
+import './vehicle-presentation-compliance.css';
 
 /**
  * KAYARD KE signature hero. Presentation only: every piece of content (copy, CTA labels, vehicle, slide state) is supplied by the
@@ -35,6 +36,7 @@ export type PremiumHeroShortcut = {
   label: string;
   ariaLabel: string;
   icon: React.ReactNode;
+  description?: string;
   onClick: () => void;
 };
 
@@ -110,6 +112,15 @@ function FallbackVisual() {
 
 export default function PremiumHero(p: PremiumHeroProps) {
   const v = p.vehicle;
+  // Record source orientation for presentation diagnostics only. This never changes
+  // the reserved frame dimensions or the source image's proportions.
+  const onVehicleImageLoad = (event: React.SyntheticEvent<HTMLImageElement>) => {
+    const image = event.currentTarget;
+    const ratio = image.naturalWidth > 0 && image.naturalHeight > 0 ? image.naturalWidth / image.naturalHeight : 0;
+    const shape = ratio > 1.35 ? 'landscape' : ratio > 0 && ratio < 0.85 ? 'portrait' : 'square';
+    image.dataset.sourceShape = shape;
+    image.closest('.kk-hero__image-canvas')?.setAttribute('data-source-shape', shape);
+  };
   // The responsive photo frame owns its dimensions. Source-image metadata must never resize the hero.
   const multi = p.slideCount > 1;
   const showControls = multi && (p.showArrows || p.showDots || p.autoplay);
@@ -171,7 +182,8 @@ export default function PremiumHero(p: PremiumHeroProps) {
         {/* The featured vehicle stage is one visual unit: full, uncropped source photo first; compact details rail directly beneath it;
             carousel navigation stays attached to this stage and never changes the admin-owned slide data or order. */}
         <div className="kk-hero__stage" data-testid="hero-stage" {...p.stageHandlers}>
-          <div className="kk-hero__frame" data-testid="hero-image-frame">
+          <div className="kk-hero__frame" data-testid="hero-image-frame" data-vehicle-kind={v ? (v.isPhoto ? 'photograph' : 'cutout') : 'placeholder'}>
+            <div className="kk-hero__image-canvas" data-testid="vehicle-presentation-canvas" data-image-kind={v ? (v.isPhoto ? 'photograph' : 'cutout') : 'placeholder'}>
             {v ? (
               <button type="button" onClick={p.onVehicleSelect} className="kk-hero__vehicle group" aria-label={v.ariaLabel} aria-describedby={p.showVehicleInfo && v.detail ? detailId : undefined} data-testid="hero-vehicle" data-illustrative={v.illustrative ? 'true' : undefined} key={v.key}>
                 {v.broken ? (
@@ -189,6 +201,7 @@ export default function PremiumHero(p: PremiumHeroProps) {
                       loading="eager"
                       decoding="async"
                       fetchPriority="high"
+                      onLoad={onVehicleImageLoad}
                       onError={p.onVehicleBroken}
                     />
                   </picture>
@@ -197,6 +210,7 @@ export default function PremiumHero(p: PremiumHeroProps) {
             ) : (
               <div className="kk-hero__vehicle kk-hero__vehicle--empty" data-testid="hero-empty-visual"><FallbackVisual /></div>
             )}
+            </div>
             {!v && showcase && (
               <div className="kk-hero__promo" data-testid="hero-promo">
                 <span className="kk-hero__promo-eyebrow"><Star aria-hidden="true" />{(p.promo ?? DEFAULT_PROMO).eyebrow ?? DEFAULT_PROMO.eyebrow}</span>
@@ -210,9 +224,9 @@ export default function PremiumHero(p: PremiumHeroProps) {
 
           {v && p.showVehicleInfo && (
             <div className="kk-hero__panel" data-testid="hero-caption">
-              <span className="kk-hero__panel-text">
+              <span className="kk-hero__panel-text" data-testid="vehicle-information-content">
                 <span className="kk-hero__panel-eyebrow"><Star aria-hidden="true" />{v.eyebrow}</span>
-                <span className="kk-hero__panel-title">{v.title}</span>
+                <span className="kk-hero__panel-title" title={v.title}>{v.title}</span>
                 {v.detail && <span className="kk-hero__panel-detail" id={detailId}>{v.detail}</span>}
                 {v.price && <span className="kk-hero__panel-price">{v.price}</span>}
               </span>
@@ -231,12 +245,22 @@ export default function PremiumHero(p: PremiumHeroProps) {
 
         {showcase && (
           <nav className="kk-hero__shortcuts" aria-label="Marketplace shortcuts">
-            {p.shortcuts!.map((item) => (
-              <button key={item.label} type="button" onClick={item.onClick} aria-label={item.ariaLabel} className="kk-hero__shortcut">
-                <span className="kk-hero__shortcut-icon" aria-hidden="true">{item.icon}</span>
-                <span className="kk-hero__shortcut-label">{item.label}</span>
-              </button>
-            ))}
+            {p.shortcuts!.map((item) => {
+              const descriptions: Record<string, string> = {
+                'Find a Car': 'Discover your next vehicle',
+                'Sell a Car': 'List and reach more buyers',
+                Auctions: 'Bid on great deals',
+                Verified: 'Buy with confidence',
+              };
+              return (
+                <button key={item.label} type="button" onClick={item.onClick} aria-label={item.ariaLabel} className="kk-hero__shortcut">
+                  <span className="kk-hero__shortcut-icon" aria-hidden="true">{item.icon}</span>
+                  <span className="kk-hero__shortcut-label">{item.label}</span>
+                  <span className="kk-hero__shortcut-description">{item.description ?? descriptions[item.label] ?? item.ariaLabel}</span>
+                  <span className="kk-hero__shortcut-arrow" aria-hidden="true"><ArrowRight /></span>
+                </button>
+              );
+            })}
           </nav>
         )}
       </div>
