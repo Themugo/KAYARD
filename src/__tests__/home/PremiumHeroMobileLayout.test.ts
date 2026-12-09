@@ -6,12 +6,13 @@ const home = resolve(__dirname, '../../components/home');
 const css = readFileSync(resolve(home, 'premium-hero-showcase.css'), 'utf8');
 const component = readFileSync(resolve(home, 'PremiumHero.tsx'), 'utf8');
 const marketplace = readFileSync(resolve(__dirname, '../../features/VehicleMarketplace/components/VehicleMarketplace.tsx'), 'utf8');
-const background = resolve(__dirname, '../../../public/hero/kayard-estate-environment-20261208.png');
-
 describe('PremiumHero responsive composition', () => {
-  it('uses one fixed compact desktop stage and the approved 286px image cap', () => {
-    expect(css).toContain('--kk-vpcs-hero-height: 424px');
+  it('uses one fixed desktop composition with distinct left and right content columns', () => {
+    expect(css).toContain('--kk-vpcs-hero-height: 456px');
     expect(css).toContain('--kk-vpcs-frame-height: 286px');
+    expect(css).toMatch(/\.kk-hero--showcase \.kk-hero__inner\s*\{[^}]*grid-template-columns:\s*minmax\(0, 47%\) minmax\(0, 53%\)/);
+    expect(css).toMatch(/\.kk-hero--showcase \.kk-hero__trust\s*\{[^}]*grid-column:\s*1;[^}]*grid-row:\s*2/);
+    expect(css).toMatch(/\.kk-hero--showcase \.kk-hero__stage\s*\{[^}]*grid-column:\s*2;[^}]*grid-row:\s*1 \/ 3/);
     expect(css).toMatch(/\.kk-hero--showcase \.kk-hero__frame\s*\{[^}]*height:\s*var\(--kk-vpcs-frame-height\)/);
     expect(css).not.toMatch(/data-source-shape|data-photo-shape|naturalWidth|naturalHeight/);
   });
@@ -23,12 +24,15 @@ describe('PremiumHero responsive composition', () => {
     expect(css).not.toMatch(/\.kk-hero--showcase \.kk-hero__img\s*\{[^}]*object-fit:\s*cover/);
   });
 
-  it('keeps the complete listing photograph intact without masking, clipping or fading any edge', () => {
+  it('keeps the complete listing photograph intact and blends only its presentation boundary', () => {
     const imageRule = css.match(/\.kk-hero--showcase \.kk-hero__img\s*\{[^}]*\}/)?.[0] ?? '';
     expect(imageRule).toMatch(/-webkit-mask-image:\s*none/);
     expect(imageRule).toMatch(/mask-image:\s*none/);
     expect(imageRule).toMatch(/clip-path:\s*none/);
-    expect(css).not.toMatch(/mask-image:\s*linear-gradient|clip-path:\s*inset|\[data-image-kind='photograph'\]::after/);
+    expect(component).toContain('className="kk-hero__photo-shell" data-image-kind=');
+    expect(css).toMatch(/\.kk-hero--showcase \.kk-hero__photo-shell\[data-image-kind='photograph'\]::after\s*\{[^}]*background:\s*linear-gradient/);
+    expect(css).not.toMatch(/\.kk-hero--showcase \[data-image-kind='photograph'\]::after/);
+    expect(css).not.toMatch(/\.kk-hero--showcase \.kk-hero__img\s*\{[^}]*mask-image:\s*linear-gradient/);
   });
 
   it('keeps the photo stage transparent and removes the frame, card and rectangular shadow', () => {
@@ -40,10 +44,12 @@ describe('PremiumHero responsive composition', () => {
     expect(css).toMatch(/\.kk-hero--showcase \.kk-hero__panel\s*\{[\s\S]*?box-shadow:\s*none/);
   });
 
-  it('preserves the KAYARD landscaped environment and never uses the composite Mazda reference as runtime artwork', () => {
-    expect(css).toContain('/hero/kayard-estate-environment-20261208.png');
+  it('uses one continuous navy and teal gradient with no permanent landscape background', () => {
+    const backgroundRule = css.match(/\.kk-hero--showcase \.kk-hero__bg\s*\{[^}]*\}/)?.[0] ?? '';
+    expect(backgroundRule).toContain('radial-gradient');
+    expect(backgroundRule).toContain('linear-gradient');
+    expect(backgroundRule).not.toContain('url(');
     expect(css).not.toContain('kayard-red-mazda-cx5-landscaped-reference.png');
-    expect(existsSync(background)).toBe(true);
   });
 
   it('renders a bounded empty, loading and error board inside the same fixed presentation frame', () => {
@@ -86,6 +92,9 @@ describe('PremiumHero responsive composition', () => {
   it('keeps the phone stage between 158px and 202px and tablet stage at 210px', () => {
     expect(css).toMatch(/@media \(max-width: 599\.98px\)[\s\S]*?--kk-vpcs-frame-height:\s*clamp\(158px, 43vw, 202px\)/);
     expect(css).toMatch(/@media \(min-width: 600px\) and \(max-width: 899\.98px\)[\s\S]*?--kk-vpcs-frame-height:\s*210px/);
+    expect(css).toMatch(/@media \(max-width: 599\.98px\)[\s\S]*?grid-template-areas: 'copy' 'trust' 'stage' 'actions'/);
+    expect(css).toMatch(/@media \(max-width: 599\.98px\)[\s\S]*?\.kk-hero--showcase \.kk-hero__trust\s*\{[^}]*display:\s*flex/);
+    expect(css).not.toMatch(/\.kk-hero--showcase \.kk-hero__trust\s*\{\s*display:\s*none/);
   });
 
   it('keeps the market-selected listing, admin presentation, and carousel as the only data source', () => {

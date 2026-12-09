@@ -173,22 +173,24 @@ export default function PremiumHero(p: PremiumHeroProps) {
             <div className="kk-hero__image-canvas" data-testid="vehicle-presentation-canvas" data-image-kind={v ? (v.isPhoto ? 'photograph' : 'cutout') : 'placeholder'}>
             {v && (
               <button type="button" onClick={p.onVehicleSelect} className="kk-hero__vehicle group" aria-label={v.ariaLabel} aria-describedby={p.showVehicleInfo && v.detail ? detailId : undefined} data-testid="hero-vehicle" data-illustrative={v.illustrative ? 'true' : undefined} key={v.key}>
-                <picture>
-                  {v.mobileSrc && v.mobileSrc !== v.imageSrc && <source media="(max-width: 1023.98px)" srcSet={v.mobileSrc} type={v.mobileSrc.toLowerCase().endsWith('.webp') ? 'image/webp' : undefined} />}
-                  <img
-                    src={v.imageSrc}
-                    alt={v.alt}
-                    width={1200}
-                    height={720}
-                    className={`kk-hero__img ${v.isPhoto ? 'kk-hero__img--photo' : 'kk-hero__img--cutout'}`}
-                    // The visible hero vehicle is the page's largest image: load it first and never lazily.
-                    loading="eager"
-                    decoding="async"
-                    fetchPriority="high"
-                    onLoad={onVehicleImageLoad}
-                    onError={p.onVehicleBroken}
-                  />
-                </picture>
+                <span className="kk-hero__photo-shell" data-image-kind={v.isPhoto ? 'photograph' : 'cutout'}>
+                  <picture>
+                    {v.mobileSrc && v.mobileSrc !== v.imageSrc && <source media="(max-width: 1023.98px)" srcSet={v.mobileSrc} type={v.mobileSrc.toLowerCase().endsWith('.webp') ? 'image/webp' : undefined} />}
+                    <img
+                      src={v.imageSrc}
+                      alt={v.alt}
+                      width={1200}
+                      height={720}
+                      className={`kk-hero__img ${v.isPhoto ? 'kk-hero__img--photo' : 'kk-hero__img--cutout'}`}
+                      // The visible hero vehicle is the page's largest image: load it first and never lazily.
+                      loading="eager"
+                      decoding="async"
+                      fetchPriority="high"
+                      onLoad={onVehicleImageLoad}
+                      onError={p.onVehicleBroken}
+                    />
+                  </picture>
+                </span>
               </button>
             )}
             </div>
