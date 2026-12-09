@@ -23,13 +23,12 @@ describe('PremiumHero responsive composition', () => {
     expect(css).not.toMatch(/\.kk-hero--showcase \.kk-hero__img\s*\{[^}]*object-fit:\s*cover/);
   });
 
-  it('feathers the photo boundary on each edge without masking the cutout variant', () => {
-    const photoRule = css.slice(css.indexOf('.kk-hero--showcase .kk-hero__img--photo {'));
-    expect(photoRule).toMatch(/-webkit-mask-image:\s*[\s\S]*?linear-gradient\(90deg/);
-    expect(photoRule).toMatch(/mask-image:\s*[\s\S]*?linear-gradient\(180deg/);
-    expect(photoRule).toMatch(/mask-composite:\s*intersect/);
-    expect(css).toMatch(/\[data-image-kind='cutout'\][\s\S]*?mask-image:\s*none/);
-    expect(css).not.toMatch(/\.kk-hero--showcase \.kk-hero__img--photo\s*\{[^}]*mask-image:\s*none\s*!important/);
+  it('keeps the complete listing photograph intact without masking, clipping or fading any edge', () => {
+    const imageRule = css.match(/\.kk-hero--showcase \.kk-hero__img\s*\{[^}]*\}/)?.[0] ?? '';
+    expect(imageRule).toMatch(/-webkit-mask-image:\s*none/);
+    expect(imageRule).toMatch(/mask-image:\s*none/);
+    expect(imageRule).toMatch(/clip-path:\s*none/);
+    expect(css).not.toMatch(/mask-image:\s*linear-gradient|clip-path:\s*inset|\[data-image-kind='photograph'\]::after/);
   });
 
   it('keeps the photo stage transparent and removes the frame, card and rectangular shadow', () => {
@@ -41,15 +40,19 @@ describe('PremiumHero responsive composition', () => {
     expect(css).toMatch(/\.kk-hero--showcase \.kk-hero__panel\s*\{[\s\S]*?box-shadow:\s*none/);
   });
 
-  it('uses a separate car-free landscaped background asset', () => {
+  it('preserves the KAYARD landscaped environment and never uses the composite Mazda reference as runtime artwork', () => {
     expect(css).toContain('/hero/kayard-estate-environment-20261208.png');
     expect(css).not.toContain('kayard-red-mazda-cx5-landscaped-reference.png');
     expect(existsSync(background)).toBe(true);
   });
 
-  it('has a non-rectangular fallback for browsers without CSS masks', () => {
-    expect(css).toMatch(/@supports not[\s\S]*?\.kk-hero__img--photo[\s\S]*?clip-path:\s*inset/);
-    expect(css).toMatch(/@supports not[\s\S]*?\[data-image-kind='photograph'\]::after/);
+  it('renders a bounded empty, loading and error board inside the same fixed presentation frame', () => {
+    expect(component).toContain('NO FEATURED VEHICLE AT THE MOMENT');
+    expect(component).toContain('Loading featured vehicles');
+    expect(component).toContain('FEATURED VEHICLES TEMPORARILY UNAVAILABLE');
+    expect(css).toMatch(/\.kk-hero--showcase \.kk-hero__promo\s*\{[^}]*position:\s*absolute/);
+    expect(css).toMatch(/@media \(max-width: 599\.98px\)[\s\S]*?\.kk-hero--showcase \.kk-hero__promo\s*\{[^}]*inset:\s*5px/);
+    expect(css).toMatch(/\.kk-hero--showcase \.kk-hero__state-action--primary[\s\S]*?background:\s*var\(--kk-vpcs-cyan\)/);
   });
 
   it('keeps the featured-information rail fixed and bounded below the image', () => {
@@ -92,6 +95,9 @@ describe('PremiumHero responsive composition', () => {
     expect(marketplace).toContain('changeHeroPair(heroPairIndex + 1)');
     expect(marketplace).toContain('onNext={() => changeHeroPair(heroPairIndex + 1)}');
     expect(marketplace).toMatch(/isPhoto:\s*!showcase/);
+    expect(marketplace).toContain("setFeaturedFeedStatus('error')");
+    expect(marketplace).toContain("setCampaignFeedStatus((status) => status === 'loading' ? 'error' : status)");
+    expect(marketplace).toContain('presentationState={heroPresentationState}');
   });
 
   it('retains intrinsic dimensions and eager loading to avoid stage shifts', () => {

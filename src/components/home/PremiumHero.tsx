@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowRight, ChevronLeft, ChevronRight, Car, Pause, Play, ShieldCheck, Handshake, Lock, Star } from 'lucide-react';
+import { ArrowRight, ChevronLeft, ChevronRight, Car, CarFront, Pause, Play, ShieldCheck, Handshake, Lock, Star } from 'lucide-react';
 import './premium-hero.css';
 import './premium-hero-showcase.css';
 
@@ -9,9 +9,8 @@ import './premium-hero-showcase.css';
  * never fetches anything and never decides which vehicle is shown, so there is exactly one featured-vehicle system.
  *
  * Marketplace composition (shortcuts supplied): copy, the complete original photograph of the selected featured vehicle, a compact information rail
- * directly beneath it, the four shortcut actions and the carousel controls. The photograph is never cropped, stretched or flipped: it is
- * proportionally scaled with object-fit: contain inside a stable photo stage. CSS feathers only its outer image boundaries into the environment;
- * the central vehicle remains sharp. The image, title, detail, price and destination always come
+ * directly beneath it, the four shortcut actions and the carousel controls. The photograph is never cropped, stretched, flipped or masked: it is
+ * proportionally scaled with object-fit: contain inside a stable photo stage. The image, title, detail, price and destination always come
  * from the same `vehicle` record (one slide index), so they cannot drift apart.
  */
 export type PremiumHeroVehicle = {
@@ -28,6 +27,7 @@ export type PremiumHeroVehicle = {
   detail: string;
   /** Pre-formatted price of the SAME record; supplied only when the record carries a valid price. */
   price?: string;
+  /** True only when the selected listing's photograph has failed; the empty state then replaces the photo and details rail. */
   broken: boolean;
   ariaLabel: string;
 };
@@ -40,11 +40,15 @@ export type PremiumHeroShortcut = {
   onClick: () => void;
 };
 
+export type PremiumHeroPresentationState = 'loading' | 'featured' | 'empty' | 'error';
+
 export interface PremiumHeroProps {
   eyebrow: string;
   headline: React.ReactNode;
   /** SEO: a vehicle deep link owns the page's single <h1>; the hero headline is then rendered as a paragraph. */
   titleTag?: 'h1' | 'p';
+  /** Explicitly separates a real empty result and feed failure from the initial loading state. */
+  presentationState?: PremiumHeroPresentationState;
   supportCopy: string;
   primaryLabel: string;
   primaryAria: string;
@@ -70,8 +74,6 @@ export interface PremiumHeroProps {
   backgroundStyle?: React.CSSProperties;
   primaryColor?: string;
   secondaryBorderColor?: string;
-  /** Message shown (and announced) when no vehicle is configured / eligible yet. */
-  emptyNote?: string;
   floating?: React.ReactNode;
   stageHandlers?: React.HTMLAttributes<HTMLDivElement>;
   environment: 'custom' | 'brand';
@@ -79,11 +81,7 @@ export interface PremiumHeroProps {
   shortcuts?: PremiumHeroShortcut[];
   /** Label of the panel's listing action (rendered only for a real, non-illustrative listing). */
   listingLabel?: string;
-  /** Branded promotional message shown in the right hero layer when no featured vehicle is available (marketplace composition only). */
-  promo?: { eyebrow?: string; title: string; body?: string; ctaLabel?: string; onCta?: () => void };
 }
-
-const DEFAULT_PROMO = { eyebrow: 'KAYARD KE', title: 'Find your next vehicle on KAYARD', body: 'Discover quality vehicles from trusted sellers across Kenya.', ctaLabel: 'Browse vehicles' };
 
 /** CSS url() for the blurred environment fill. JSON quoting keeps any quote, space or bracket in a stored image URL inert. */
 const cssUrl = (src: string) => `url(${JSON.stringify(src)})`;
@@ -94,24 +92,11 @@ const TRUST = [
   { icon: Lock, label: 'Secure Transactions' },
 ];
 
-/** Neutral automotive silhouette for the "nothing configured" state: never a broken image, never a fake listing. */
-function FallbackVisual() {
-  return (
-    <svg className="kk-hero__fallback" viewBox="0 0 640 300" role="img" aria-label="Vehicle illustration placeholder" data-testid="hero-fallback-visual">
-      <defs>
-        <linearGradient id="kk-fb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#12D6CB" stopOpacity=".55" /><stop offset="1" stopColor="#0A3545" stopOpacity=".15" /></linearGradient>
-      </defs>
-      <ellipse cx="320" cy="262" rx="250" ry="14" fill="#031821" opacity=".45" />
-      <path d="M92 214c-4-30 6-52 30-60l78-26c18-18 44-34 82-38h86c38 2 70 18 96 44l52 14c26 8 34 24 34 46v20c0 8-6 14-14 14h-24a42 42 0 0 0-84 0H224a42 42 0 0 0-84 0h-34c-8 0-14-6-14-14z" fill="url(#kk-fb)" stroke="#12D6CB" strokeOpacity=".55" strokeWidth="2" />
-      <path d="M214 132l24-30c10-6 24-8 40-8h62c20 2 38 14 52 38z" fill="#082B40" opacity=".55" stroke="#12D6CB" strokeOpacity=".35" />
-      <circle cx="182" cy="226" r="34" fill="#031821" stroke="#12D6CB" strokeOpacity=".6" strokeWidth="3" /><circle cx="182" cy="226" r="14" fill="#0A3545" />
-      <circle cx="458" cy="226" r="34" fill="#031821" stroke="#12D6CB" strokeOpacity=".6" strokeWidth="3" /><circle cx="458" cy="226" r="14" fill="#0A3545" />
-    </svg>
-  );
-}
-
 export default function PremiumHero(p: PremiumHeroProps) {
-  const v = p.vehicle;
+  const requestedVehicle = p.vehicle;
+  const requestedState = p.presentationState ?? (requestedVehicle && !requestedVehicle.broken ? 'featured' : 'empty');
+  const state: PremiumHeroPresentationState = requestedState === 'featured' && (!requestedVehicle || requestedVehicle.broken) ? 'empty' : requestedState;
+  const v = state === 'featured' ? requestedVehicle : undefined;
   // Record source orientation for presentation diagnostics only. This never changes
   // the reserved frame dimensions or the source image's proportions.
   const onVehicleImageLoad = (event: React.SyntheticEvent<HTMLImageElement>) => {
@@ -126,6 +111,8 @@ export default function PremiumHero(p: PremiumHeroProps) {
   const showControls = multi && (p.showArrows || p.showDots || p.autoplay);
   const showcase = Boolean(p.shortcuts?.length);
   const detailId = v ? `kk-hero-detail-${v.key}` : undefined;
+  const browseAction = p.shortcuts?.find((item) => item.label === 'Find a Car')?.onClick ?? p.onPrimary;
+  const sellAction = p.shortcuts?.find((item) => item.label === 'Sell a Car')?.onClick ?? p.onSecondary;
   const prevBtn = <button type="button" onClick={p.onPrev} className="kk-hero__ctl kk-hero__ctl--prev" aria-label="Previous featured vehicle"><ChevronLeft className="h-5 w-5" aria-hidden="true" /></button>;
   const nextBtn = <button type="button" onClick={p.onNext} className="kk-hero__ctl kk-hero__ctl--next" aria-label="Next featured vehicle"><ChevronRight className="h-5 w-5" aria-hidden="true" /></button>;
   const controls = showControls ? (
@@ -184,42 +171,58 @@ export default function PremiumHero(p: PremiumHeroProps) {
         <div className="kk-hero__stage" data-testid="hero-stage" {...p.stageHandlers}>
           <div className="kk-hero__frame" data-testid="hero-image-frame" data-vehicle-kind={v ? (v.isPhoto ? 'photograph' : 'cutout') : 'placeholder'}>
             <div className="kk-hero__image-canvas" data-testid="vehicle-presentation-canvas" data-image-kind={v ? (v.isPhoto ? 'photograph' : 'cutout') : 'placeholder'}>
-            {v ? (
+            {v && (
               <button type="button" onClick={p.onVehicleSelect} className="kk-hero__vehicle group" aria-label={v.ariaLabel} aria-describedby={p.showVehicleInfo && v.detail ? detailId : undefined} data-testid="hero-vehicle" data-illustrative={v.illustrative ? 'true' : undefined} key={v.key}>
-                {v.broken ? (
-                  <span className="kk-hero__broken" role="img" aria-label={`Photo of ${v.title} is unavailable`} data-testid="hero-desktop-image-fallback"><FallbackVisual /></span>
-                ) : (
-                  <picture>
-                    {v.mobileSrc && v.mobileSrc !== v.imageSrc && <source media="(max-width: 1023.98px)" srcSet={v.mobileSrc} type={v.mobileSrc.toLowerCase().endsWith('.webp') ? 'image/webp' : undefined} />}
-                    <img
-                      src={v.imageSrc}
-                      alt={v.alt}
-                      width={1200}
-                      height={720}
-                      className={`kk-hero__img ${v.isPhoto ? 'kk-hero__img--photo' : 'kk-hero__img--cutout'}`}
-                      // The visible hero vehicle is the page's largest image: load it first and never lazily.
-                      loading="eager"
-                      decoding="async"
-                      fetchPriority="high"
-                      onLoad={onVehicleImageLoad}
-                      onError={p.onVehicleBroken}
-                    />
-                  </picture>
-                )}
+                <picture>
+                  {v.mobileSrc && v.mobileSrc !== v.imageSrc && <source media="(max-width: 1023.98px)" srcSet={v.mobileSrc} type={v.mobileSrc.toLowerCase().endsWith('.webp') ? 'image/webp' : undefined} />}
+                  <img
+                    src={v.imageSrc}
+                    alt={v.alt}
+                    width={1200}
+                    height={720}
+                    className={`kk-hero__img ${v.isPhoto ? 'kk-hero__img--photo' : 'kk-hero__img--cutout'}`}
+                    // The visible hero vehicle is the page's largest image: load it first and never lazily.
+                    loading="eager"
+                    decoding="async"
+                    fetchPriority="high"
+                    onLoad={onVehicleImageLoad}
+                    onError={p.onVehicleBroken}
+                  />
+                </picture>
               </button>
-            ) : (
-              <div className="kk-hero__vehicle kk-hero__vehicle--empty" data-testid="hero-empty-visual"><FallbackVisual /></div>
             )}
             </div>
-            {!v && showcase && (
-              <div className="kk-hero__promo" data-testid="hero-promo">
-                <span className="kk-hero__promo-eyebrow"><Star aria-hidden="true" />{(p.promo ?? DEFAULT_PROMO).eyebrow ?? DEFAULT_PROMO.eyebrow}</span>
-                <span className="kk-hero__promo-title">{(p.promo ?? DEFAULT_PROMO).title}</span>
-                {(p.promo ?? DEFAULT_PROMO).body && <span className="kk-hero__promo-body">{(p.promo ?? DEFAULT_PROMO).body}</span>}
-                <button type="button" className="kk-hero__panel-cta" onClick={p.promo?.onCta ?? p.onPrimary} data-testid="hero-promo-cta">{(p.promo ?? DEFAULT_PROMO).ctaLabel ?? DEFAULT_PROMO.ctaLabel}<ArrowRight aria-hidden="true" /></button>
+            {!v && (
+              <div className={`kk-hero__promo kk-hero__promo--${state}`} data-testid={`hero-${state}-state`} role={state === 'error' ? 'alert' : 'status'} aria-live={state === 'error' ? 'assertive' : 'polite'}>
+                <CarFront className="kk-hero__promo-icon" aria-hidden="true" />
+                {state === 'loading' ? (
+                  <>
+                    <span className="kk-hero__promo-title">Loading featured vehicles…</span>
+                    <span className="kk-hero__promo-loader" aria-hidden="true" />
+                  </>
+                ) : state === 'error' ? (
+                  <>
+                    <span className="kk-hero__promo-title">FEATURED VEHICLES TEMPORARILY UNAVAILABLE</span>
+                    <span className="kk-hero__promo-body">We're having trouble loading featured listings right now.</span>
+                    <span className="kk-hero__promo-description">Browse the marketplace or add your vehicle today.</span>
+                    <span className="kk-hero__promo-actions">
+                      <button type="button" className="kk-hero__state-action kk-hero__state-action--primary" onClick={browseAction}>Browse Vehicles <ArrowRight aria-hidden="true" /></button>
+                      <button type="button" className="kk-hero__state-action kk-hero__state-action--secondary" onClick={sellAction}>Sell Your Vehicle</button>
+                    </span>
+                  </>
+                ) : (
+                  <>
+                    <span className="kk-hero__promo-title">NO FEATURED VEHICLE AT THE MOMENT</span>
+                    <span className="kk-hero__promo-body">We're updating our featured listings.</span>
+                    <span className="kk-hero__promo-description">Browse our latest vehicles, auctions or add your vehicle today.</span>
+                    <span className="kk-hero__promo-actions">
+                      <button type="button" className="kk-hero__state-action kk-hero__state-action--primary" onClick={browseAction}>Browse Vehicles <ArrowRight aria-hidden="true" /></button>
+                      <button type="button" className="kk-hero__state-action kk-hero__state-action--secondary" onClick={sellAction}>Sell Your Vehicle</button>
+                    </span>
+                  </>
+                )}
               </div>
             )}
-            {!v && p.emptyNote && <p className="kk-hero__empty-note" data-testid="hero-empty-note">{p.emptyNote}</p>}
           </div>
 
           {v && p.showVehicleInfo && (
@@ -264,7 +267,7 @@ export default function PremiumHero(p: PremiumHeroProps) {
           </nav>
         )}
       </div>
-      <p className="sr-only" aria-live={p.paused || !p.autoplay ? 'polite' : 'off'} aria-atomic="true">{v ? `Featured vehicle ${p.slideIndex + 1} of ${Math.max(1, p.slideCount)}: ${v.title}` : ''}</p>
+      <p className="sr-only" aria-live={p.paused || !p.autoplay ? 'polite' : 'off'} aria-atomic="true">{v ? `Featured vehicle ${p.slideIndex + 1} of ${Math.max(1, p.slideCount)}: ${v.title}` : state === 'empty' ? 'No featured vehicle at the moment.' : state === 'error' ? 'Featured vehicles are temporarily unavailable.' : state === 'loading' ? 'Loading featured vehicles.' : ''}</p>
     </section>
   );
 }

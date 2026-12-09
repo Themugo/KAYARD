@@ -29,7 +29,7 @@ import PremiumHero from '../../../components/home/PremiumHero';
 import type { HeroPresentationConfig, HeroShowcaseVehicle } from '../types/heroPresentation';
 import { HERO_EXTRAS_DEFAULTS, normalizeHeroExtras } from '../types/heroPresentation';
 import { sanitizeHeroPresentation } from '../utils/heroPresentationSafety';
-import { selectHeroVehicles, heroComposition, safeHeroCtaLabel, heroImageFor } from '../utils/heroSelection';
+import { selectHeroVehicles, safeHeroCtaLabel, heroImageFor } from '../utils/heroSelection';
 import { Pause, Play } from 'lucide-react';
 
 const kenyaOnlyCopy = (value: string) => value.replace(/East Africa/gi, 'Kenya');
@@ -139,9 +139,10 @@ export const VehicleMarketplace: React.FC<VehicleMarketplaceProps> = ({
   const [heroFeaturedMode, setHeroFeaturedMode] = useState<'all' | 'selected'>('all');
   const [heroFeaturedIds, setHeroFeaturedIds] = useState<string[]>([]);
   const [featuredVehicles, setFeaturedVehicles] = useState<Vehicle[]>([]);
-  // Showcase artwork is only ever considered once real inventory has finished loading, so it can never flash in before (or replace) real vehicles.
-  const [featuredResolved, setFeaturedResolved] = useState(false);
-  const [campaignResolved, setCampaignResolved] = useState(false);
+  // Keep empty, loading and request-failure states distinct for the hero only.
+  const [featuredFeedStatus, setFeaturedFeedStatus] = useState<'loading' | 'success' | 'error'>('loading');
+  const [campaignFeedStatus, setCampaignFeedStatus] = useState<'loading' | 'success' | 'error'>('loading');
+  const [heroConfigResolved, setHeroConfigResolved] = useState(false);
   const DEFAULT_HERO_PRESENTATION: HeroPresentationConfig = {
     stageHeightPct: 100, stageMaxWidthPct: 100, cardScalePct: 100, cardWidthPct: 38, cardOffsetXPct: 0, cardOffsetYPct: 0,
     cardBgOpacityPct: 95, cardBlurPx: 18, cardBorderColor: '#FFFFFF', cardTextColor: 'var(--color-navy-900)',
@@ -679,39 +680,51 @@ export const VehicleMarketplace: React.FC<VehicleMarketplaceProps> = ({
   useEffect(() => {
     if (savedOnly) {
       setFeaturedVehicles([]);
-      setFeaturedResolved(true);
+      setFeaturedFeedStatus('success');
       return;
     }
     let cancelled = false;
     getCars({ page: 1, limit: 24, featured: true, sort: 'newest' })
       .then((res) => {
-        if (!cancelled) setFeaturedVehicles((res.data || res.cars || []).map(mapBackendCarToVehicle));
+        if (!cancelled) {
+          setFeaturedVehicles((res.data || res.cars || []).map(mapBackendCarToVehicle));
+          setFeaturedFeedStatus('success');
+        }
       })
       .catch(() => {
-        if (!cancelled) setFeaturedVehicles([]);
-      })
-      .finally(() => { if (!cancelled) setFeaturedResolved(true); });
+        if (!cancelled) {
+          setFeaturedVehicles([]);
+          setFeaturedFeedStatus('error');
+        }
+      });
     return () => { cancelled = true; };
   }, [savedOnly]);
 
   // Super Admin featured campaigns: vehicles scheduled to be featured right now (empty when none or unavailable).
   const [campaignVehicles, setCampaignVehicles] = useState<Vehicle[]>([]);
   useEffect(() => {
-    if (savedOnly) { setCampaignVehicles([]); setCampaignResolved(true); return; }
+    if (savedOnly) { setCampaignVehicles([]); setCampaignFeedStatus('success'); return; }
     let cancelled = false;
     const refresh = async () => {
       try {
         const ids = await getCurrentFeaturedCampaignCarIds();
-        if (!ids.length) { if (!cancelled) setCampaignVehicles([]); return; }
+        if (!ids.length) {
+          if (!cancelled) {
+            setCampaignVehicles([]);
+            setCampaignFeedStatus('success');
+          }
+          return;
+        }
         const cars = await Promise.all(ids.slice(0, 12).map((id) => getCarById(id).catch(() => null)));
         if (cancelled) return;
         setCampaignVehicles(cars.filter((c): c is NonNullable<typeof c> => !!c).map(mapBackendCarToVehicle).filter((v) => v.status !== 'sold'));
-      } finally {
-        if (!cancelled) setCampaignResolved(true);
+        setCampaignFeedStatus('success');
+      } catch {
+        if (!cancelled) setCampaignFeedStatus((status) => status === 'loading' ? 'error' : status);
       }
     };
-    refresh().catch(() => {});
-    const timer = window.setInterval(() => { refresh().catch(() => {}); }, 5 * 60 * 1000);
+    void refresh();
+    const timer = window.setInterval(() => { void refresh(); }, 5 * 60 * 1000);
     return () => { cancelled = true; window.clearInterval(timer); };
   }, [savedOnly]);
 
@@ -754,7 +767,7 @@ export const VehicleMarketplace: React.FC<VehicleMarketplaceProps> = ({
       .catch(() => {
         // Default to all real featured vehicles if public config is unavailable.
       })
-      .finally(() => {});
+      .finally(() => { if (!cancelled) setHeroConfigResolved(true); });
     return () => { cancelled = true; };
   }, []);
 
@@ -794,21 +807,23 @@ export const VehicleMarketplace: React.FC<VehicleMarketplaceProps> = ({
   // no real eligible vehicle, clearly-labelled illustrative artwork. A vehicle is never repeated and showcase art never replaces real stock.
   const heroSelection = useMemo(() => selectHeroVehicles<Vehicle>({
     campaign: campaignVehicles,
-    inventory: heroPresentation.vehicleSource === 'selected' ? heroVehicles.filter((vehicle) => heroFeaturedIds.includes(vehicle.id)) : heroVehicles,
-    // Illustrative artwork is withheld until real inventory has resolved, so it cannot flash in ahead of real vehicles.
-    showcase: featuredResolved && campaignResolved ? heroShowcaseVehicles : [],
+    // Wait for the admin's public selection and campaign order before exposing ordinary featured inventory.
+    inventory: heroConfigResolved && campaignFeedStatus !== 'loading'
+      ? heroPresentation.vehicleSource === 'selected' ? heroVehicles.filter((vehicle) => heroFeaturedIds.includes(vehicle.id)) : heroVehicles
+      : [],
+    // Do not show configured artwork while either authoritative feed is loading or failed.
+    showcase: heroConfigResolved && featuredFeedStatus === 'success' && campaignFeedStatus === 'success' ? heroShowcaseVehicles : [],
     // A legacy 'showcase' source now means "use the artwork when there is nothing real"; it can no longer displace real stock.
     showcaseFallbackEnabled: heroPresentation.showcaseFallbackEnabled || heroPresentation.vehicleSource === 'showcase',
-  }), [campaignVehicles, heroVehicles, heroFeaturedIds, heroShowcaseVehicles, heroPresentation.vehicleSource, heroPresentation.showcaseFallbackEnabled, featuredResolved, campaignResolved]);
+  }), [campaignVehicles, campaignFeedStatus, featuredFeedStatus, heroVehicles, heroFeaturedIds, heroShowcaseVehicles, heroConfigResolved, heroPresentation.vehicleSource, heroPresentation.showcaseFallbackEnabled]);
   // 'single' mode shows only the first eligible vehicle (campaign display order); the server still decides eligibility and order.
   const heroSourceVehicles = heroPresentation.rotationMode === 'single' ? heroSelection.vehicles.slice(0, 1) : heroSelection.vehicles;
-  const heroIllustrative = heroSelection.illustrative;
   // Single-vehicle hero rotation: each campaign/inventory/showcase vehicle gets its own slide.
   // Source precedence and ordering are still owned by selectHeroVehicles().
   const heroPairs = useMemo(() => heroSourceVehicles.map((vehicle) => [vehicle]), [heroSourceVehicles]);
   const heroPairCount = Math.max(1, heroPairs.length);
   const [heroPairIndex, setHeroPairIndex] = useState(0);
-  /** Hero images that failed to load; the card keeps its truthful label over a neutral placeholder instead of a broken-image icon. */
+  /** Failed hero photos are suppressed so the selected slide shows the truthful no-photo board, never a broken icon or fabricated vehicle. */
   const [brokenHeroImages, setBrokenHeroImages] = useState<Record<string, boolean>>({});
   const [heroTransitioning, setHeroTransitioning] = useState(false);
   const [heroIncomingVisible, setHeroIncomingVisible] = useState(true);
@@ -857,7 +872,6 @@ export const VehicleMarketplace: React.FC<VehicleMarketplaceProps> = ({
   }, [heroAutoplayAllowed, heroPaused, heroPairCount, heroPairIndex, heroRotationMs]);
 
   const heroCurrentPair = heroPairs[Math.min(heroPairIndex, heroPairCount - 1)] || [];
-  const heroComp = heroComposition(heroCurrentPair);
   const heroLeftVehicle: Vehicle | undefined = heroCurrentPair[0];
 
   const heroVehicleNarration = (vehicle?: Vehicle) => {
@@ -979,6 +993,18 @@ export const VehicleMarketplace: React.FC<VehicleMarketplaceProps> = ({
       ? heroAuctionMeta(vehicle)
       : heroCardContent[vehicle.id]?.detail || vehicle.description || 'Premium vehicle showcase';
   };
+
+  const heroCandidateImage = heroImageForVehicle(heroLeftVehicle);
+  const heroHasUsablePhoto = Boolean(heroLeftVehicle && heroCandidateImage && !brokenHeroImages[heroLeftVehicle.id]);
+  const heroSourcesPending = !heroConfigResolved || featuredFeedStatus === 'loading' || campaignFeedStatus === 'loading';
+  const heroSourcesFailed = featuredFeedStatus === 'error' || campaignFeedStatus === 'error';
+  const heroPresentationState: 'loading' | 'featured' | 'empty' | 'error' = heroHasUsablePhoto
+    ? 'featured'
+    : heroSourcesPending
+      ? 'loading'
+      : heroLeftVehicle
+        ? 'empty'
+        : heroSourcesFailed ? 'error' : 'empty';
 
   const isShowcaseHeroVehicle = (vehicle?: Vehicle) => Boolean((vehicle as (Vehicle & { isShowcaseHeroVehicle?: boolean }) | undefined)?.isShowcaseHeroVehicle);
   const handleHeroVehicleSelect = (vehicle: Vehicle) => {
@@ -1170,6 +1196,7 @@ export const VehicleMarketplace: React.FC<VehicleMarketplaceProps> = ({
           eyebrow={heroEyebrowDisplay}
           headline={heroHeadlineNode}
           titleTag={typeof window !== 'undefined' && /[?&]vehicleId=/.test(window.location.search) ? 'p' : 'h1'}
+          presentationState={heroPresentationState}
           supportCopy={heroSupportCopy}
           primaryLabel={heroPrimaryLabelSafe}
           primaryAria={`${heroPrimaryLabel} — browse KAYARD KE inventory`}
@@ -1177,14 +1204,14 @@ export const VehicleMarketplace: React.FC<VehicleMarketplaceProps> = ({
           secondaryAria={`${heroSecondaryLabel} — KAYARD KE`}
           onPrimary={() => activeHeroSlide?.ctaPrimaryLink ? onNavigate(activeHeroSlide.ctaPrimaryLink) : document.getElementById('market-results')?.scrollIntoView({ behavior: 'smooth' })}
           onSecondary={() => onNavigate(activeHeroSlide?.ctaSecondaryLink || 'dashboard:create-listing')}
-          vehicle={heroLeftVehicle && heroImageForVehicle(heroLeftVehicle) ? (() => {
+          vehicle={heroPresentationState === 'featured' && heroLeftVehicle && heroCandidateImage ? (() => {
             const v = heroLeftVehicle;
             const showcase = isShowcaseHeroVehicle(v);
             return {
               key: v.id,
               title: `${v.year ? `${v.year} ` : ''}${v.make} ${v.model}`.trim(),
               alt: showcase ? `Illustrative KAYARD KE showroom artwork: ${v.make} ${v.model}` : `${v.year} ${v.make} ${v.model}`,
-              imageSrc: heroImageForVehicle(v),
+              imageSrc: heroCandidateImage,
               mobileSrc: heroMobileImageForVehicle(v),
               isPhoto: !showcase, // A mobile alternate is still a real listing photograph, not transparent cutout artwork.
               illustrative: showcase,
@@ -1192,7 +1219,7 @@ export const VehicleMarketplace: React.FC<VehicleMarketplaceProps> = ({
               detail: heroVehicleDetailText(v),
               // Price of the same record, shown only when it carries a valid one; auctions show their bid state in the detail line instead.
               price: !showcase && !v.isAuction && v.price > 0 ? formatPriceM(v.price) : undefined,
-              broken: Boolean(brokenHeroImages[v.id]),
+              broken: false,
               ariaLabel: showcase ? `Browse vehicles. ${v.make} ${v.model} is illustrative artwork, not a listing` : `View ${v.year} ${v.make} ${v.model}`,
             };
           })() : undefined}
@@ -1213,7 +1240,6 @@ export const VehicleMarketplace: React.FC<VehicleMarketplaceProps> = ({
           backgroundStyle={heroBackgroundStyle}
           primaryColor={heroPresentation.primaryButtonColor}
           secondaryBorderColor={heroPresentation.secondaryButtonBorderColor}
-          emptyNote={heroComp === 'empty' && heroSelection.kind === 'none' && featuredResolved && campaignResolved ? 'Featured vehicles appear here as soon as verified sellers list them.' : undefined}
           stageHandlers={{
             onMouseEnter: () => setHeroPointerInside(true),
             onMouseLeave: () => setHeroPointerInside(false),

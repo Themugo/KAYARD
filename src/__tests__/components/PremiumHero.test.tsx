@@ -88,14 +88,22 @@ describe('PremiumHero (presentation only)', () => {
     rerender(<PremiumHero {...props({ slideCount: 1 })} />);
     expect(screen.queryByRole('group', { name: /featured vehicle controls/i })).toBeNull();
   });
-  it('with no vehicle keeps the full design with a neutral placeholder and no <img>', () => {
-    render(<PremiumHero {...props({ vehicle: undefined, slideCount: 0, emptyNote: 'Featured vehicles appear here as soon as verified sellers list them.' })} />);
-    expect(screen.getByTestId('hero-fallback-visual')).toBeTruthy(); expect(screen.getByTestId('hero-empty-note')).toBeTruthy();
-    expect(document.querySelector('[data-testid="premium-hero"] img')).toBeNull(); expect(screen.getByRole('button', { name: 'Explore Vehicles' })).toBeTruthy();
+  it('shows the designed empty state without a fake vehicle or photo frame', () => {
+    render(<PremiumHero {...props({ vehicle: undefined, presentationState: 'empty', slideCount: 0 })} />);
+    expect(screen.getByTestId('hero-empty-state').textContent).toContain('NO FEATURED VEHICLE AT THE MOMENT');
+    expect(screen.getByText("We're updating our featured listings.")).toBeTruthy();
+    expect(screen.getByText('Browse our latest vehicles, auctions or add your vehicle today.')).toBeTruthy();
+    expect(document.querySelector('[data-testid="premium-hero"] img')).toBeNull();
+    const emptyState = screen.getByTestId('hero-empty-state');
+    expect(within(emptyState).getByRole('button', { name: 'Browse Vehicles' })).toBeTruthy();
+    expect(within(emptyState).getByRole('button', { name: 'Sell Your Vehicle' })).toBeTruthy();
   });
-  it('a failed image degrades to the placeholder and keeps the label', () => {
+  it('does not show a broken image or listing information when the selected photograph fails', () => {
     render(<PremiumHero {...props({ vehicle: { ...vehicle, broken: true } })} />);
-    expect(screen.getByTestId('hero-desktop-image-fallback')).toBeTruthy(); expect(screen.getByRole('img', { name: /is unavailable/ })).toBeTruthy();
+    expect(screen.getByTestId('hero-empty-state')).toBeTruthy();
+    expect(screen.queryByTestId('hero-vehicle')).toBeNull();
+    expect(screen.queryByTestId('hero-caption')).toBeNull();
+    expect(document.querySelector('[data-testid="premium-hero"] img')).toBeNull();
   });
   it('reports an image error to the owner', () => {
     const p = props(); render(<PremiumHero {...p} />); fireEvent.error(screen.getByTestId('hero-vehicle').querySelector('img')!); expect(p.onVehicleBroken).toHaveBeenCalled();
@@ -195,21 +203,30 @@ describe('hero two-segment composition', () => {
     expect(frame.nextElementSibling).toBe(screen.getByTestId('hero-caption'));
     expect(document.querySelector('[data-testid="premium-hero"]')!.contains(screen.getByTestId('hero-caption'))).toBe(true);
   });
-  it('shows a branded promotional fallback (never an empty or broken area) when no vehicle is available', () => {
-    render(<PremiumHero {...props({ shortcuts: shortcuts as never, vehicle: undefined })} />);
-    expect(screen.getByTestId('hero-promo').textContent).toContain('Find your next vehicle on KAYARD');
-    expect(document.querySelector('[data-testid="premium-hero"] img')).toBeNull();
-    expect(screen.getByTestId('hero-promo-cta')).toBeTruthy();
+  it('keeps loading distinct from a genuine empty feed and from a request failure', () => {
+    const { rerender } = render(<PremiumHero {...props({ shortcuts: shortcuts as never, vehicle: undefined, presentationState: 'loading' })} />);
+    expect(screen.getByTestId('hero-loading-state').textContent).toContain('Loading featured vehicles');
+    expect(screen.queryByText('NO FEATURED VEHICLE AT THE MOMENT')).toBeNull();
+    rerender(<PremiumHero {...props({ shortcuts: shortcuts as never, vehicle: undefined, presentationState: 'error' })} />);
+    expect(screen.getByTestId('hero-error-state').textContent).toContain('FEATURED VEHICLES TEMPORARILY UNAVAILABLE');
+    expect(screen.queryByText('NO FEATURED VEHICLE AT THE MOMENT')).toBeNull();
   });
-  it('lets the marketplace supply approved promo copy and its action', () => {
-    const onCta = vi.fn();
-    render(<PremiumHero {...props({ shortcuts: shortcuts as never, vehicle: undefined, promo: { title: 'Discover live vehicle auctions', ctaLabel: 'See auctions', onCta } })} />);
-    fireEvent.click(screen.getByTestId('hero-promo-cta')); expect(onCta).toHaveBeenCalledTimes(1);
-    expect(screen.getByTestId('hero-promo').textContent).toContain('Discover live vehicle auctions');
+  it('uses the existing Find and Sell shortcut destinations for empty-state actions', () => {
+    const onBrowse = vi.fn(); const onSell = vi.fn();
+    const items = [
+      { label: 'Find a Car', ariaLabel: 'Find a car', icon: 'x' as never, onClick: onBrowse },
+      { label: 'Sell a Car', ariaLabel: 'Sell a car', icon: 'x' as never, onClick: onSell },
+    ];
+    render(<PremiumHero {...props({ shortcuts: items, vehicle: undefined, presentationState: 'empty' })} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Browse Vehicles' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Sell Your Vehicle' }));
+    expect(onBrowse).toHaveBeenCalledTimes(1);
+    expect(onSell).toHaveBeenCalledTimes(1);
   });
-  it('does not render the blurred environment for a broken photograph', () => {
+  it('does not render a fake image for a broken photograph', () => {
     render(<PremiumHero {...props({ shortcuts: shortcuts as never, vehicle: { ...vehicle, broken: true } as never })} />);
     expect(screen.queryByTestId('hero-env')).toBeNull();
-    expect(screen.getByTestId('hero-desktop-image-fallback')).toBeTruthy();
+    expect(screen.queryByTestId('hero-vehicle')).toBeNull();
+    expect(screen.getByTestId('hero-empty-state')).toBeTruthy();
   });
 });
