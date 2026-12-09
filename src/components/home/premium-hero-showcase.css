@@ -79,7 +79,7 @@
   z-index: 3;
   bottom: 82px;
   left: clamp(36px, 5.2vw, 76px);
-  width: min(40%, 530px);
+  width: min(46%, 620px);
   gap: 8px 0;
   font-size: clamp(11px, .92vw, 14px);
 }
@@ -139,23 +139,14 @@
   object-position: center right;
   filter: none;
   transform: none;
-}
-.kk-hero--showcase .kk-hero__img--photo {
-  /* Fade the photograph itself on all four edges; keep the vehicle pixels sharp in its central area. */
-  -webkit-mask-image:
-    linear-gradient(90deg, transparent 0%, rgba(0, 0, 0, .24) 5%, rgba(0, 0, 0, .74) 13%, #000 25%, #000 94%, rgba(0, 0, 0, .72) 98%, transparent 100%),
-    linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, .56) 4%, #000 12%, #000 92%, rgba(0, 0, 0, .74) 98%, transparent 100%);
-  -webkit-mask-composite: source-in;
-  mask-image:
-    linear-gradient(90deg, transparent 0%, rgba(0, 0, 0, .24) 5%, rgba(0, 0, 0, .74) 13%, #000 25%, #000 94%, rgba(0, 0, 0, .72) 98%, transparent 100%),
-    linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, .56) 4%, #000 12%, #000 92%, rgba(0, 0, 0, .74) 98%, transparent 100%);
-  mask-composite: intersect;
+  -webkit-mask-image: none;
+  mask-image: none;
+  clip-path: none;
 }
 .kk-hero--showcase [data-image-kind='cutout'] .kk-hero__img {
   -webkit-mask-image: none;
   mask-image: none;
 }
-.kk-hero--showcase .kk-hero__fallback { width: min(92%, 600px); max-height: 100%; object-fit: contain; }
 .kk-hero--showcase .kk-hero__panel {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 1px auto;
@@ -305,13 +296,61 @@
 .kk-hero--showcase .kk-hero__promo {
   position: absolute;
   z-index: 4;
-  top: 18%;
-  right: 18px;
-  width: min(44%, 360px);
-  padding: 18px;
+  top: 50%;
+  left: 50%;
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  width: min(76%, 492px);
+  max-width: 100%;
+  padding: 12px 18px;
+  color: #fff;
+  text-align: center;
+  transform: translate(-50%, -50%);
+  border: 1px solid rgba(255, 255, 255, .42);
   border-radius: 18px;
-  background: rgba(3, 26, 35, .75);
-  backdrop-filter: blur(12px);
+  background: rgba(3, 26, 35, .60);
+  backdrop-filter: blur(5px);
+}
+.kk-hero--showcase .kk-hero__promo-icon { width: 36px; height: 36px; color: var(--kk-vpcs-cyan); }
+.kk-hero--showcase .kk-hero__promo-title { color: #fff; font-size: clamp(13px, 1.45vw, 20px); font-weight: 900; line-height: 1.08; }
+.kk-hero--showcase .kk-hero__promo-body,
+.kk-hero--showcase .kk-hero__promo-description { color: rgba(255, 255, 255, .94); font-size: clamp(11px, 1vw, 14px); line-height: 1.25; }
+.kk-hero--showcase .kk-hero__promo-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; width: 100%; margin-top: 2px; }
+.kk-hero--showcase .kk-hero__state-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 0 14px;
+  border: 1px solid rgba(255, 255, 255, .75);
+  border-radius: 999px;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 850;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.kk-hero--showcase .kk-hero__state-action--primary { border-color: var(--kk-vpcs-cyan); color: #032b35; background: var(--kk-vpcs-cyan); }
+.kk-hero--showcase .kk-hero__state-action--secondary { background: rgba(3, 26, 35, .18); }
+.kk-hero--showcase .kk-hero__state-action:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+.kk-hero--showcase .kk-hero__promo-loader {
+  width: 22px;
+  height: 22px;
+  border: 2px solid rgba(255, 255, 255, .32);
+  border-top-color: var(--kk-vpcs-cyan);
+  border-radius: 50%;
+  animation: kk-hero-state-spin .8s linear infinite;
+}
+@keyframes kk-hero-state-spin { to { transform: rotate(360deg); } }
+.kk-hero--showcase .kk-hero__promo--loading { min-height: 104px; align-content: center; }
+.kk-hero--showcase .kk-hero__promo--loading .kk-hero__promo-icon { width: 28px; height: 28px; }
+.kk-hero--showcase .kk-hero__promo--loading .kk-hero__promo-title { font-size: 14px; }
+.kk-hero--showcase .kk-hero__promo--error { border-color: rgba(18, 214, 203, .44); }
+.kk-hero--showcase .kk-hero__state-action:hover { filter: brightness(1.08); }
+@media (prefers-reduced-motion: reduce) {
+  .kk-hero--showcase .kk-hero__promo-loader { animation: none; }
 }
 
 /* Tablet portrait: keep every row bounded and move the stage below the copy. */
@@ -454,7 +493,23 @@
   .kk-hero--showcase .kk-hero__shortcut-description { font-size: 9px; }
   .kk-hero--showcase .kk-hero__shortcut-arrow { width: 20px; height: 20px; }
   .kk-hero--showcase .kk-hero__shortcut-arrow svg { width: 14px; height: 14px; }
-  .kk-hero--showcase .kk-hero__promo { position: relative; inset: auto; width: auto; max-width: none; margin: 10px 0; }
+  .kk-hero--showcase .kk-hero__promo {
+    inset: 5px;
+    width: auto;
+    max-width: none;
+    padding: 6px 8px;
+    gap: 3px;
+    transform: none;
+    border-radius: 13px;
+  }
+  .kk-hero--showcase .kk-hero__promo-icon { width: 22px; height: 22px; }
+  .kk-hero--showcase .kk-hero__promo-title { font-size: 11px; }
+  .kk-hero--showcase .kk-hero__promo-body,
+  .kk-hero--showcase .kk-hero__promo-description { font-size: 9px; line-height: 1.12; }
+  .kk-hero--showcase .kk-hero__promo-actions { gap: 5px; margin-top: 1px; }
+  .kk-hero--showcase .kk-hero__state-action { min-height: 25px; padding-inline: 8px; font-size: 9px; }
+  .kk-hero--showcase .kk-hero__state-action svg { width: 12px; height: 12px; }
+  .kk-hero--showcase .kk-hero__promo--loading { min-height: 90px; }
 }
 @media (max-width: 374.98px) {
   .kk-hero--showcase .kk-hero__inner { padding-inline: 11px; }
@@ -477,24 +532,6 @@
 }
 @media (max-width: 899.98px) {
   .kk-hero--showcase + .kayad-home-category-strip { padding-top: 14px !important; }
-}
-@supports not ((mask-image: linear-gradient(#000, transparent)) and (-webkit-mask-image: linear-gradient(#000, transparent))) {
-  .kk-hero--showcase .kk-hero__img--photo {
-    -webkit-mask-image: none;
-    mask-image: none;
-    clip-path: inset(2% 1% round 3rem 2rem 2rem 3rem);
-  }
-  .kk-hero--showcase [data-image-kind='photograph']::after {
-    position: absolute;
-    z-index: 2;
-    inset: 0;
-    background:
-      linear-gradient(90deg, var(--kk-vpcs-navy) 0%, rgba(3, 26, 35, .4) 12%, transparent 31%),
-      linear-gradient(270deg, rgba(7, 83, 90, .45) 0%, transparent 18%),
-      linear-gradient(180deg, rgba(3, 26, 35, .25) 0%, transparent 16%, transparent 83%, rgba(3, 26, 35, .35) 100%);
-    content: '';
-    pointer-events: none;
-  }
 }
 @media (prefers-reduced-motion: reduce) {
   .kk-hero--showcase .kk-hero__shortcut { transition: none; }

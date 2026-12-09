@@ -9,8 +9,9 @@ const BASE = process.argv[2] || 'http://127.0.0.1:4173';
 const OUT = path.resolve(process.argv[3] || 'docs/handover/HOMEPAGE-HERO-REDESIGN-20261201/screenshots');
 const FIX = path.resolve('scripts/fixtures/hero');
 fs.mkdirSync(OUT, { recursive: true });
-const SHOT_W = new Set([390, 430, 1024, 1440, 1750]);
-const WIDTHS = [320, 360, 375, 390, 414, 430, 768, 820, 900, 1024, 1280, 1440, 1750];
+const SHOT_W = new Set([375, 390, 430, 768, 1024, 1366, 1440, 1750]);
+const WIDTHS = [320, 360, 375, 390, 414, 430, 768, 820, 900, 1024, 1280, 1366, 1440, 1750];
+const MATRIX_WIDTHS = process.argv.find((a) => a.startsWith('--widths='))?.slice(9).split(',').map(Number) || WIDTHS;
 const heightFor = (w) => (w < 600 ? 844 : w < 1000 ? 1024 : 900);
 const FIXTURES = ['wide-landscape-busy', 'portrait-plain', 'square-plain', 'landscape-busy-pickup', 'small-subject', 'large-subject', 'hatchback-4x3', 'sedan-21x9'];
 const MAKES = [['Toyota', 'Land Cruiser V8', 'SUV'], ['Subaru', 'Forester', 'SUV'], ['Mazda', 'Demio', 'Hatchback'], ['Toyota', 'Hilux Double Cab', 'Pickup'], ['Nissan', 'Note', 'Hatchback'], ['Mercedes-Benz', 'GLE 350', 'SUV'], ['Honda', 'Fit', 'Hatchback'], ['BMW', '520d', 'Sedan']];
@@ -29,8 +30,18 @@ async function newPage(browser, w, h, cars, opts = {}) {
     const json = (status, body) => route.fulfill({ status, contentType: 'application/json', body: JSON.stringify(body) });
     if (/auth\/csrf$/.test(p)) return json(200, { success: true, csrfToken: 'x'.repeat(48) });
     if (/\/auth\/me$/.test(p)) return json(401, { success: false, message: 'Not signed in' });
-    if (/featured-campaigns/.test(p)) return json(200, { success: true, carIds: [] });
-    if (/\/api\/cars/.test(p)) return json(200, { success: true, data: cars, items: cars, cars, pagination: { page: 1, limit: 24, total: cars.length, pages: 1 } });
+    if (/admin\/public\/config/.test(p)) return json(200, { success: true, config: opts.config || { heroFeaturedMode: 'all', heroCarIds: [], heroPresentation: { showcaseFallbackEnabled: false } } });
+    if (/featured-campaigns/.test(p)) {
+      if (opts.failCampaign) return json(503, { success: false, message: 'Campaign feed unavailable' });
+      if (opts.pendingCampaign) return new Promise(() => {});
+      return json(200, { success: true, carIds: [] });
+    }
+    if (/\/api\/cars/.test(p)) {
+      const isFeaturedFeed = new URL(route.request().url()).searchParams.get('featured') === 'true';
+      if (opts.failFeatured && isFeaturedFeed) return json(503, { success: false, message: 'Featured feed unavailable' });
+      if (opts.pendingFeatured && isFeaturedFeed) return new Promise(() => {});
+      return json(200, { success: true, data: cars, items: cars, cars, pagination: { page: 1, limit: 24, total: cars.length, pages: 1 } });
+    }
     return json(200, { success: true, data: [], items: [], cars: [], notifications: [], unreadCount: 0, pagination: { page: 1, limit: 24, total: 0, pages: 1 } });
   });
   await page.goto(BASE + '/', { waitUntil: 'domcontentloaded' });
@@ -91,7 +102,7 @@ async function run() {
   const browser = await chromium.launch();
   const cars = FIXTURES.map((_, i) => mkCar(i));
   // 1. every viewport x every fixture as the first (and only) featured vehicle
-  for (const w of (process.env.SKIP_MATRIX ? [] : WIDTHS)) {
+  for (const w of (process.env.SKIP_MATRIX ? [] : MATRIX_WIDTHS)) {
     for (let i = 0; i < FIXTURES.length; i++) {
       const page = await newPage(browser, w, heightFor(w), [mkCar(i), mkCar((i + 1) % FIXTURES.length)], { dsf: SHOT_W.has(w) && i < 2 ? 2 : 1 });
       const tag = `@${w} ${FIXTURES[i]}`;
@@ -149,14 +160,44 @@ async function run() {
   {
     const page = await newPage(browser, 390, 844, [mkCar(0, { images: [{ url: '/fixtures/hero/does-not-exist.svg' }] }), mkCar(1)]);
     await page.waitForTimeout(800); const m = await measure(page);
-    log('image error: no broken-image icon, branded fallback shown, panel still present', !m.brokenIcon && !!m.panel && (await page.locator('[data-testid="premium-hero"] .kk-hero__broken, [data-testid="hero-desktop-image-fallback"], [data-testid="hero-fallback-visual"]').count()) >= 1, JSON.stringify({ broken: m.brokenIcon, panel: !!m.panel }));
+    const emptyState = page.getByTestId('hero-empty-state');
+    log('image error: no broken icon, no stale listing rail, truthful no-photo board shown', !m.brokenIcon && !m.panel && (await emptyState.count()) === 1 && /NO FEATURED VEHICLE AT THE MOMENT/.test(await emptyState.innerText()), JSON.stringify({ broken: m.brokenIcon, panel: !!m.panel }));
     await page.screenshot({ path: path.join(OUT, 'hero-390-image-error.png') }); await page.context().close();
   }
   {
     const page = await newPage(browser, 390, 844, []);
     const m = await measure(page);
-    log('no featured inventory: hero renders without overflow and with no fabricated vehicle claims', !m.docOverflow && !!m.hero, JSON.stringify({ title: m.panelText }));
+    const emptyState = page.getByTestId('hero-empty-state');
+    log('genuine empty feed: exact information board and actions appear without a vehicle image', !m.docOverflow && !!m.hero && (await emptyState.count()) === 1 && (await page.getByRole('button', { name: 'Browse Vehicles' }).count()) === 1 && (await page.getByRole('button', { name: 'Sell Your Vehicle' }).count()) === 1 && (await page.locator('[data-testid="premium-hero"] img').count()) === 0, JSON.stringify({ title: await emptyState.innerText().catch(() => '') }));
     await page.screenshot({ path: path.join(OUT, 'hero-390-no-inventory.png') }); await page.context().close();
+  }
+  {
+    const page = await newPage(browser, 390, 844, [], { failFeatured: true });
+    const errorState = page.getByTestId('hero-error-state');
+    log('featured feed failure: distinct error board, never a false no-featured claim', (await errorState.count()) === 1 && /FEATURED VEHICLES TEMPORARILY UNAVAILABLE/.test(await errorState.innerText()) && (await page.getByText('NO FEATURED VEHICLE AT THE MOMENT').count()) === 0);
+    await page.screenshot({ path: path.join(OUT, 'hero-390-feed-error.png') }); await page.context().close();
+  }
+  {
+    const page = await newPage(browser, 390, 844, [], { pendingFeatured: true });
+    const loadingState = page.getByTestId('hero-loading-state');
+    log('featured feed loading: deliberate loading board, no false no-featured claim', (await loadingState.count()) === 1 && /Loading featured vehicles/.test(await loadingState.innerText()) && (await page.getByText('NO FEATURED VEHICLE AT THE MOMENT').count()) === 0);
+    await page.screenshot({ path: path.join(OUT, 'hero-390-feed-loading.png') }); await page.context().close();
+  }
+  // Approved reference viewport captures for both supported presentation states.
+  for (const [w, h] of [[1440, 900], [1366, 768], [768, 1024], [390, 844], [375, 812]]) {
+    const featuredPage = await newPage(browser, w, h, [mkCar(0), mkCar(1)]);
+    await featuredPage.screenshot({ path: path.join(OUT, `featured-${w}x${h}.png`) });
+    await featuredPage.context().close();
+    const emptyPage = await newPage(browser, w, h, []);
+    await emptyPage.getByTestId('hero-empty-state').waitFor({ timeout: 5000 });
+    await emptyPage.screenshot({ path: path.join(OUT, `empty-${w}x${h}.png`) });
+    await emptyPage.context().close();
+  }
+  {
+    const page = await newPage(browser, 1280, 900, [mkCar(0), mkCar(1)], { config: { heroFeaturedMode: 'selected', heroCarIds: ['h1'], heroPresentation: { showcaseFallbackEnabled: false } } });
+    const text = await page.getByTestId('hero-caption').innerText();
+    log('admin selection: the configured featured ID remains the visible hero vehicle', /Forester/.test(text) && !/Land Cruiser V8/.test(text));
+    await page.context().close();
   }
   // 4b. real raster assets shipped in the repo (not inventory photographs): proves object-fit behaviour on real PNG/WebP/JPEG files
   for (const [asset, i] of [['/hero/kayad-nairobi-kicc.jpg', 0], ['/hero/kayad-land-cruiser-cutout.png', 1], ['/hero/kayad-mercedes-gle-mobile.webp', 5]]) {

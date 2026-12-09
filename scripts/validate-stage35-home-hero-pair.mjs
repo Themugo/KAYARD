@@ -8,7 +8,7 @@ const migration = fs.readFileSync('supabase/migrations/20261012103000_home_hero_
 const tests = fs.readFileSync('src/__tests__/components/VehicleMarketplace.test.tsx', 'utf8');
 const presentation = fs.readFileSync('src/components/home/premium-hero-showcase.css', 'utf8');
 pass('hero renders one featured vehicle per slide through the single PremiumHero stage', hero.includes('heroSourceVehicles.map((vehicle) => [vehicle])') && hero.includes('<PremiumHero'));
-pass('listing photos are proportional and feather into the independent environment', presentation.includes('object-fit: contain') && presentation.includes('mask-composite: intersect') && presentation.includes('linear-gradient(180deg') && !/object-fit:\s*cover/.test(presentation));
+pass('listing photos remain proportional and unmasked over the preserved environment', presentation.includes('object-fit: contain') && presentation.includes('mask-image: none') && presentation.includes('clip-path: none') && !/mask-image:\s*linear-gradient|clip-path:\s*inset|object-fit:\s*cover/.test(presentation));
 pass('vehicle image has an accessible label distinguishing illustrative artwork', hero.includes('Illustrative KAYARD KE showroom artwork:') && hero.includes('ariaLabel: showcase'));
 pass('hero uses compact desktop geometry and a bounded mobile stage', presentation.includes('--kk-vpcs-hero-height: 424px') && presentation.includes('--kk-vpcs-frame-height: 286px') && presentation.includes('clamp(158px, 43vw, 202px)'));
 pass('showcase art is not priced or opened as a listing', hero.includes('ILLUSTRATIVE · NOT A LISTING') && hero.includes('if (isShowcaseHeroVehicle(vehicle))'));
