@@ -1,7 +1,7 @@
 /* Single responsive presentation authority for the live marketplace hero.
    Vehicle data and carousel ownership stay in VehicleMarketplace. */
 .kk-hero--showcase {
-  --kk-vpcs-hero-height: 424px;
+  --kk-vpcs-hero-height: 456px;
   --kk-vpcs-frame-height: 286px;
   --kk-vpcs-rail-height: 64px;
   --kk-vpcs-control-space: 24px;
@@ -19,15 +19,13 @@
 .kk-hero.kk-hero--showcase { overflow: visible; }
 .kk-hero--showcase .kk-hero__bg {
   background:
-    linear-gradient(90deg, rgba(3, 26, 35, .96) 0%, rgba(3, 26, 35, .86) 24%, rgba(3, 26, 35, .64) 43%, rgba(3, 26, 35, .18) 67%, rgba(3, 26, 35, .10) 100%),
-    linear-gradient(0deg, rgba(3, 26, 35, .72) 0%, transparent 44%),
-    url('/hero/kayard-estate-environment-20261208.png') center 53% / cover no-repeat,
-    linear-gradient(105deg, #031a23 0%, #042b36 52%, #07535a 100%);
+    radial-gradient(ellipse at 76% 34%, rgba(16, 112, 135, .36) 0%, rgba(7, 78, 97, .18) 31%, transparent 65%),
+    linear-gradient(105deg, #031a23 0%, #042b36 48%, #07535a 100%);
 }
 .kk-hero--showcase .kk-hero__custom-bg { background-size: cover; opacity: .96; }
 .kk-hero--showcase .kk-hero__arc { display: none; }
 .kk-hero--showcase .kk-hero__fade {
-  background: linear-gradient(90deg, rgba(3, 26, 35, .46) 0%, rgba(3, 26, 35, .18) 35%, transparent 59%);
+  background: linear-gradient(90deg, rgba(3, 26, 35, .22) 0%, rgba(3, 26, 35, .08) 32%, transparent 58%);
 }
 .kk-hero--showcase::after {
   position: absolute;
@@ -41,17 +39,24 @@
   pointer-events: none;
 }
 .kk-hero--showcase .kk-hero__inner {
+  display: grid;
+  grid-template-columns: minmax(0, 47%) minmax(0, 53%);
+  grid-template-rows: minmax(0, 1fr) 100px;
   height: var(--kk-vpcs-hero-height);
   min-height: var(--kk-vpcs-hero-height);
+  max-width: 1704px;
   padding: 0;
 }
 .kk-hero--showcase .kk-hero__copy {
-  position: absolute;
+  position: relative;
+  grid-column: 1;
+  grid-row: 1;
   z-index: 3;
-  top: 30px;
-  left: clamp(36px, 5.2vw, 76px);
-  width: min(38%, 510px);
+  align-self: start;
+  width: min(510px, calc(100% - clamp(28px, 5.2vw, 76px)));
   max-width: 510px;
+  margin-top: 38px;
+  margin-left: clamp(28px, 5.2vw, 76px);
 }
 .kk-hero--showcase .kk-hero__eyebrow { min-height: 31px; padding-inline: 17px; }
 .kk-hero--showcase .kk-hero__title {
@@ -75,16 +80,21 @@
   -webkit-line-clamp: 2;
 }
 .kk-hero--showcase .kk-hero__trust {
-  position: absolute;
+  position: relative;
+  grid-column: 1;
+  grid-row: 2;
   z-index: 3;
-  bottom: 82px;
-  left: clamp(36px, 5.2vw, 76px);
-  width: min(46%, 620px);
-  gap: 8px 0;
+  align-self: start;
+  width: calc(100% - clamp(28px, 5.2vw, 76px) - 16px);
+  margin-top: 14px;
+  margin-left: clamp(28px, 5.2vw, 76px);
+  gap: 0;
+  flex-wrap: nowrap;
   font-size: clamp(11px, .92vw, 14px);
 }
 .kk-hero--showcase .kk-hero__trust li {
   min-height: 34px;
+  white-space: nowrap;
   gap: 8px;
   padding-right: clamp(9px, 1.2vw, 18px);
 }
@@ -94,20 +104,23 @@
 }
 .kk-hero--showcase .kk-hero__trust svg { width: 28px; height: 28px; }
 .kk-hero--showcase .kk-hero__stage {
-  position: absolute;
+  position: relative;
+  display: grid;
+  grid-column: 2;
+  grid-row: 1 / 3;
+  grid-template-rows: var(--kk-vpcs-frame-height) var(--kk-vpcs-rail-height);
   z-index: 3;
-  top: 50%;
-  right: clamp(26px, 3vw, 44px);
-  width: min(65%, 900px);
+  align-self: center;
+  width: auto;
   height: calc(var(--kk-vpcs-frame-height) + var(--kk-vpcs-rail-height) + var(--kk-vpcs-control-space));
   padding-bottom: var(--kk-vpcs-control-space);
-  transform: translateY(-50%);
+  margin-right: clamp(22px, 2.4vw, 40px);
 }
 .kk-hero--showcase .kk-hero__frame {
   width: 100%;
   height: var(--kk-vpcs-frame-height);
   max-height: var(--kk-vpcs-frame-height);
-  overflow: hidden;
+  overflow: visible;
   border: 0;
   contain: layout paint size;
   background: transparent;
@@ -115,19 +128,49 @@
 }
 .kk-hero--showcase .kk-hero__image-canvas {
   place-items: center;
-  overflow: hidden;
+  overflow: visible;
   isolation: isolate;
   background: transparent;
 }
 .kk-hero--showcase .kk-hero__vehicle {
+  z-index: 0;
   overflow: visible;
   border: 0;
   border-radius: 0;
   background: transparent;
   box-shadow: none;
 }
-.kk-hero--showcase .kk-hero__vehicle picture {
+.kk-hero--showcase .kk-hero__photo-shell {
+  position: relative;
+  display: flex;
+  flex: 0 1 auto;
+  align-items: center;
   justify-content: flex-end;
+  width: auto;
+  height: 100%;
+  max-width: 100%;
+  max-height: 100%;
+  isolation: isolate;
+}
+.kk-hero--showcase .kk-hero__photo-shell[data-image-kind='photograph']::after {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  background:
+    linear-gradient(90deg, rgba(3, 26, 35, .34) 0%, rgba(3, 26, 35, .08) 4%, transparent 12%, transparent 88%, rgba(7, 83, 90, .08) 96%, rgba(7, 83, 90, .28) 100%),
+    linear-gradient(0deg, rgba(3, 26, 35, .28) 0%, rgba(3, 26, 35, .06) 5%, transparent 14%, transparent 86%, rgba(7, 83, 90, .05) 95%, rgba(7, 83, 90, .22) 100%);
+  content: '';
+  pointer-events: none;
+}
+.kk-hero--showcase .kk-hero__vehicle picture {
+  display: flex;
+  flex: 0 1 auto;
+  align-items: center;
+  justify-content: flex-end;
+  width: auto;
+  height: 100%;
+  max-width: 100%;
+  max-height: 100%;
 }
 .kk-hero--showcase .kk-hero__img {
   flex: 0 1 auto;
@@ -205,8 +248,15 @@
   white-space: nowrap;
 }
 @media (min-width: 900px) {
-  /* Keep the listing rail beside the trust row, with a clear gutter between them. */
-  .kk-hero--showcase .kk-hero__panel { padding-left: clamp(94px, calc(860px - 53vw), 138px); }
+  /* The right-side rail starts after the independent left trust column. */
+  .kk-hero--showcase .kk-hero__panel { padding-left: clamp(94px, calc(25vw - 314px), 140px); }
+}
+@media (min-width: 900px) and (max-width: 1199.98px) {
+  .kk-hero--showcase .kk-hero__trust { font-size: 11px; }
+  .kk-hero--showcase .kk-hero__trust svg { width: 22px; height: 22px; }
+  .kk-hero--showcase .kk-hero__trust li { gap: 6px; padding-right: 7px; }
+  .kk-hero--showcase .kk-hero__trust li + li { padding-left: 7px; }
+  .kk-hero--showcase .kk-hero__panel { padding-left: 94px; }
 }
 .kk-hero--showcase .kk-hero__controls { pointer-events: none; }
 .kk-hero--showcase .kk-hero__ctl {
@@ -367,6 +417,7 @@
   .kk-hero--showcase .kk-hero__inner {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
     grid-template-areas: 'copy' 'trust' 'stage' 'actions';
     gap: 0;
     height: auto;
@@ -413,7 +464,7 @@
   }
   .kk-hero--showcase::after { display: none; }
   .kk-hero--showcase .kk-hero__bg {
-    background-position: center, center, 60% center, center;
+    background-position: center;
   }
   .kk-hero--showcase .kk-hero__fade {
     background: linear-gradient(90deg, rgba(3, 26, 35, .44), rgba(3, 26, 35, .08) 72%);
@@ -421,13 +472,15 @@
   .kk-hero--showcase .kk-hero__inner {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: 'copy' 'stage' 'actions';
+    grid-template-rows: none;
+    grid-template-areas: 'copy' 'trust' 'stage' 'actions';
     gap: 0;
     height: auto;
     min-height: 0;
     padding: 14px 14px 16px;
   }
   .kk-hero--showcase .kk-hero__copy,
+  .kk-hero--showcase .kk-hero__trust,
   .kk-hero--showcase .kk-hero__stage,
   .kk-hero--showcase .kk-hero__shortcuts {
     position: relative;
@@ -447,7 +500,26 @@
   }
   .kk-hero--showcase .kk-hero__title > .kk-hero__accent { display: block; }
   .kk-hero--showcase .kk-hero__lead { max-width: 30em; margin-top: 5px; font-size: 12px; line-height: 1.34; }
-  .kk-hero--showcase .kk-hero__trust { display: none; }
+  .kk-hero--showcase .kk-hero__trust {
+    grid-area: trust;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 27px;
+    margin: 0 0 5px;
+    gap: 0;
+    font-size: 10px;
+  }
+  .kk-hero--showcase .kk-hero__trust li {
+    min-width: 0;
+    gap: 5px;
+    padding-right: 6px;
+    white-space: normal;
+    line-height: 1.05;
+  }
+  .kk-hero--showcase .kk-hero__trust li + li { padding-left: 6px; }
+  .kk-hero--showcase .kk-hero__trust li span { max-width: 64px; white-space: normal; }
+  .kk-hero--showcase .kk-hero__trust svg { width: 18px; height: 18px; }
   .kk-hero--showcase .kk-hero__stage {
     grid-area: stage;
     display: grid;

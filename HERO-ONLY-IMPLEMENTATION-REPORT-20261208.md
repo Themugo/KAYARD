@@ -1,35 +1,38 @@
-# KAYARD KE — Hero-only implementation report
+# KAYARD KE homepage hero reconstruction
 
-## Scope
-Applied the homepage hero visual corrections only. The following source files were changed:
+Updated 9 December 2026 to match the approved continuous navy/teal hero reference.
 
-1. `src/components/home/vehicle-presentation-compliance.css`
-   - Replaced conflicting accumulated compliance overrides with one final responsive presentation authority.
-   - Desktop vehicle frame capped at 286px.
-   - Mobile vehicle frame constrained to 158–202px.
-   - Tablet frame fixed at 210px (600–899px) and 240px (900–1199px).
-   - Vehicle photographs and cutout artwork fit proportionally with `object-fit: contain`, centered, without transforms, filters or source-image masks.
-   - Independent environmental feather layer; original image pixels are not masked or filtered.
-   - Fixed-height featured information rail with bounded/truncated text.
-   - Four-column desktop action cards and two-column mobile action cards, with explicit icon/title/description/arrow grid areas to prevent overlap.
-   - Carousel controls remain absolutely positioned relative to the reserved frame and do not participate in sizing.
+## Implementation
 
-2. `scripts/validate-vehicle-presentation-compliance.mjs`
-   - Added checks for the 286px desktop cap, 158–202px mobile range, responsive action-card columns and preservation of marketplace-owned featured selection/admin/carousel integration.
+- Replaced the default estate-scene background with one full-width navy-to-teal gradient. Admin-selected custom backgrounds remain supported by the existing configuration.
+- Kept the featured vehicle as the complete image selected from the existing listing record. A wrapper sized to the rendered image now blends only the photo's outer presentation boundary; the entire photo stage no longer receives that gradient.
+- Arranged the desktop hero with coordinated 47/53 content columns. The trust indicators remain on the left, the selected photo and detail rail stay on the right, and browser measurements show at least 110px between the trust row and detail text at desktop widths from 1024px through 1600px.
+- Retained the existing selected listing's title, dealer, price, destination, empty/loading/error states, carousel controls, rotation settings, admin selection, header, shortcuts, and categories. The trust indicators also remain visible in a compact horizontal group on mobile.
 
-## Explicitly untouched
-- `src/features/VehicleMarketplace/components/VehicleMarketplace.tsx`
-- Featured inventory selection and data feeds
-- Admin hero configuration and campaign controls
-- Carousel state, timing, slide ordering and callbacks
-- Navigation, catalogues, inventory search, filters and listing cards
-- Database, API and backend files
+No inventory service, API contract, database, admin workflow, catalogue, or business logic was changed. No commit, push, or deployment was performed.
+
+## Files changed
+
+- `src/components/home/PremiumHero.tsx`
+- `src/components/home/premium-hero-showcase.css`
+- `src/__tests__/home/PremiumHeroMobileLayout.test.ts`
+- `scripts/validate-home-hero-premium.mjs`
+- `scripts/validate-homepage-compact-layout.mjs`
+- `scripts/validate-stage35-home-hero-pair.mjs`
+- `scripts/validate-stage4-single-vehicle-hero.mjs`
+- `scripts/validate-vehicle-presentation-compliance.mjs`
 
 ## Verification
-- `npm run validate:vehicle-presentation-compliance`: **19/19 PASS**.
-- CSS structural checks: **5/5 PASS** (balanced braces, target frame limits, contain fitting, stable rows).
-- `npm ci --ignore-scripts --no-audit --no-fund`: blocked by the source project's engine requirement (`node >=22.22.2`; available runtime `22.16.0`). Therefore TypeScript, Vitest and production build were not run in this environment.
-- Browser screenshots were not captured. Visual browser QA remains required in the user's supported Node environment.
 
-## Asset note
-The supplied `kayard-red-mazda-cx5-landscaped-reference.png` contains both the landscaped environment and the Mazda itself. It was not blindly installed as a persistent background behind the live featured listing, because that would duplicate the Mazda or show an unrelated static car when the real featured vehicle changes. The live hero continues to use the selected listing image and existing administrator-controlled background setting.
+- TypeScript: `npm run typecheck` passed.
+- Production build: `npm run build` passed. Vite reported its existing advisory that the main JavaScript chunk exceeds 500 kB.
+- Focused tests: PremiumHero component and responsive suites passed, 35/35 tests.
+- Hero validators: 65/65 checks passed across the five hero and presentation validators.
+- Real-browser layout check: the built app was opened in Chromium with a local fixture API. The browser matrix passed at 1920, 1600, 1440, 1366, 1280, 1024, 768, 375, 390, 414, and 430 CSS pixels. It confirmed no horizontal document overflow, loaded photo bounds, the detail CTA inside the viewport, four action shortcuts, desktop trust/detail separation, and the visible mobile trust row.
+- Browser screenshots were captured at 1440×900, 1024×900, and 390×844, along with a 1440×900 no-inventory view. They are separate output files and are not inside the project ZIP.
+
+The browser checks used the repository's synthetic SVG QA inventory fixtures with a local API stub, not live inventory or original production listing photos. The fixture intentionally draws a red edge guide to reveal crop or clipping. Live backend photo selection and navigation were preserved in code but were not exercised against production data.
+
+## Clean ZIP
+
+The updated ZIP is based on the supplied clean project archive and contains the source, tests, scripts, documentation, and required runtime assets. It excludes `.git`, `node_modules`, build output, and the browser screenshots captured for this review. The estate asset remains in the archive for compatibility, but the default hero CSS no longer references it.
