@@ -25,6 +25,8 @@ const checks = [
   ['desktop cards overlap the mint inventory transition', /--kk-vpcs-card-bottom:\s*61px/.test(css) && /padding-top:\s*86px/.test(css) && /background:\s*var\(--kk-vpcs-mint\)/.test(css)],
   ['hero selection, image source, and carousel remain owned by VehicleMarketplace', /heroLeftVehicle/.test(marketplace) && /heroImageForVehicle/.test(marketplace) && /changeHeroPair/.test(marketplace) && /onPrev=/.test(marketplace) && /onNext=/.test(marketplace) && /heroPresentation/.test(marketplace)],
   ['all photo classes inherit fixed stage sizing without hardcoded image ratios', !/data-photo-shape|--kk-ratio|naturalWidth|naturalHeight/.test(css)],
+  ['every vehicle image fills the same responsive viewport and uses contain without source-ratio sizing', /\.kk-hero__photo-shell,\s*\.kk-hero--showcase \.kk-hero__vehicle picture\s*\{[^}]*width:\s*100%[^}]*height:\s*100%/s.test(css) && /\.kk-hero--showcase \.kk-hero__img\s*\{[^}]*width:\s*100%[^}]*height:\s*100%[^}]*object-fit:\s*contain/s.test(css)],
+  ['photograph and matching details rail transition together while respecting reduced motion', /key=\{`photo-\$\{v\.key\}`\}/.test(component) && /key=\{`details-\$\{v\.key\}`\}/.test(component) && /kk-hero-showcase-slide-in/.test(css) && /prefers-reduced-motion:\s*reduce[\s\S]*?animation:\s*none/.test(css)],
   ['shared styles no longer contain accumulated showcase layout overrides', !/--kk-vpcs-frame-height|\.kk-hero--showcase/.test(base)],
 ];
 

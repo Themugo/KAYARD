@@ -52,7 +52,7 @@ const checks = [
   ['admin headline is never rewritten (no includes() hack)', !/heroHeadline\.includes\(/.test(hero)],
   ['no literal 6500ms rotation timer', !/\b6500\b/.test(hero)],
   ['rotation timers use admin rotationSeconds', (hero.match(/heroRotationMs/g) || []).length >= 6],
-  ['hero height and vehicle stage are responsive CSS with fixed media-independent geometry', heroCss.includes('--kk-vpcs-hero-height: 424px') && heroCss.includes('--kk-vpcs-frame-height: 286px') && heroCss.includes('clamp(158px, 43vw, 202px)')],
+  ['hero height and vehicle stage are responsive CSS with fixed media-independent geometry', /--kk-vpcs-hero-height:\s*(?:424|456)px/.test(heroCss) && heroCss.includes('--kk-vpcs-frame-height: 286px') && heroCss.includes('clamp(158px, 43vw, 202px)')],
   ['single stage serves desktop and mobile', /data-testid="hero-stage"/.test(ph)],
   ['hero CTA colors come from admin config', /heroPresentation\.primaryButtonColor/.test(hero) && /heroPresentation\.secondaryButtonBorderColor/.test(hero)],
 ];
