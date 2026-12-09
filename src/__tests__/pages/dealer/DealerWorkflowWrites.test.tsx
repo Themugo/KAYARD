@@ -225,7 +225,7 @@ describe('Dealer team write path (Phase 14.4, mocked)', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Send invitation' }));
     expect((await screen.findByRole('alert')).textContent).toContain('do not have permission');
     fireEvent.click(screen.getByRole('button', { name: 'Send invitation' }));
-    expect(await screen.findByText('Invitation sent to new@amani.test.')).toBeTruthy();
+    expect(await screen.findByText('Invitation e-mail sent to new@amani.test.')).toBeTruthy();
     expect(api.inviteTeamMember).toHaveBeenLastCalledWith({ email: 'new@amani.test' });
     await waitFor(() => expect(api.getTeamMembers).toHaveBeenCalledTimes(2));
   });
@@ -239,8 +239,12 @@ describe('Dealer team write path (Phase 14.4, mocked)', () => {
     fireEvent.change(await screen.findByLabelText('Operational role'), { target: { value: 'manager' } });
     fireEvent.click(screen.getByRole('button', { name: 'Apply role' }));
     await waitFor(() => expect(api.updateTeamMember).toHaveBeenCalledWith('m1', { role: 'manager' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Suspend access' }));
-    await waitFor(() => expect(api.applyEmploymentAction).toHaveBeenCalledWith('m1', { action: 'suspend' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Suspend access…' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Confirm suspension' }));
+    expect(api.applyEmploymentAction).not.toHaveBeenCalled(); // suspension, like ending employment, needs a reason first
+    fireEvent.change(screen.getByLabelText(/^Reason/), { target: { value: 'Under review' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Confirm suspension' }));
+    await waitFor(() => expect(api.applyEmploymentAction).toHaveBeenCalledWith('m1', { action: 'suspend', reason: 'Under review' }));
     fireEvent.click(screen.getByRole('button', { name: 'End employment…' }));
     fireEvent.click(screen.getByRole('button', { name: 'Confirm end of employment' }));
     expect(api.applyEmploymentAction).toHaveBeenCalledTimes(1); // only the suspension so far: ending employment without a reason sends nothing

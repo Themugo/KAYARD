@@ -173,7 +173,7 @@ export default function PremiumHero(p: PremiumHeroProps) {
             <div className="kk-hero__image-canvas" data-testid="vehicle-presentation-canvas" data-image-kind={v ? (v.isPhoto ? 'photograph' : 'cutout') : 'placeholder'}>
             {v && (
               <button type="button" onClick={p.onVehicleSelect} className="kk-hero__vehicle group" aria-label={v.ariaLabel} aria-describedby={p.showVehicleInfo && v.detail ? detailId : undefined} data-testid="hero-vehicle" data-illustrative={v.illustrative ? 'true' : undefined} key={v.key}>
-                <span className="kk-hero__photo-shell" data-image-kind={v.isPhoto ? 'photograph' : 'cutout'}>
+                <span key={`photo-${v.key}`} className="kk-hero__photo-shell" data-image-kind={v.isPhoto ? 'photograph' : 'cutout'}>
                   <picture>
                     {v.mobileSrc && v.mobileSrc !== v.imageSrc && <source media="(max-width: 1023.98px)" srcSet={v.mobileSrc} type={v.mobileSrc.toLowerCase().endsWith('.webp') ? 'image/webp' : undefined} />}
                     <img
@@ -228,7 +228,7 @@ export default function PremiumHero(p: PremiumHeroProps) {
           </div>
 
           {v && p.showVehicleInfo && (
-            <div className="kk-hero__panel" data-testid="hero-caption">
+            <div key={`details-${v.key}`} className="kk-hero__panel" data-testid="hero-caption">
               <span className="kk-hero__panel-text" data-testid="vehicle-information-content">
                 <span className="kk-hero__panel-eyebrow"><Star aria-hidden="true" />{v.eyebrow}</span>
                 <span className="kk-hero__panel-title" title={v.title}>{v.title}</span>
