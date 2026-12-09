@@ -63,8 +63,11 @@ describe('StaffDetail', () => {
   it('shows a server refusal (protected owner) as an alert', async () => {
     api.applyEmploymentAction.mockRejectedValue({ response: { status: 403, data: { message: 'The owner is protected and cannot change.' } } });
     render(<StaffDetail member={member} roles={roles} employmentAvailable onClose={onClose} onChanged={onChanged} />);
-    await userEvent.click(screen.getByRole('button', { name: 'Suspend access' }));
-    expect(await screen.findByRole('alert')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Suspend access…' }));
+    await userEvent.type(screen.getByLabelText(/Reason/), 'Pending review');
+    await userEvent.click(screen.getByRole('button', { name: 'Confirm suspension' }));
+    await waitFor(() => expect(api.applyEmploymentAction).toHaveBeenCalledWith('m1', { action: 'suspend', reason: 'Pending review' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('The owner is protected and cannot change.');
   });
 });
 

@@ -27,7 +27,7 @@ describe('Team: invitations and e-mail honesty', () => {
     await userEvent.type(screen.getByLabelText(/Employee name/), 'Jane');
     await userEvent.click(screen.getByRole('button', { name: 'Send invitation' }));
     await waitFor(() => expect(api.inviteTeamMember).toHaveBeenCalledWith({ email: 'jane@x.test', employeeName: 'Jane' }));
-    expect(await screen.findByText('Invitation sent to jane@x.test.')).toBeInTheDocument();
+    expect(await screen.findByText('Invitation e-mail sent to jane@x.test.')).toBeInTheDocument();
   });
   it('shows unavailable data as a dash with an explanation, not as zero', async () => {
     render(<DealerTeamPanel team={[]} employmentAvailable={false} onChanged={onChanged} />);
@@ -55,9 +55,9 @@ describe('Team: invitations and e-mail honesty', () => {
     await openInvitations();
     await userEvent.type(await screen.findByLabelText('Email'), 'new@x.test');
     await userEvent.click(screen.getByRole('button', { name: 'Send invitation' }));
-    expect(await screen.findByText('Invitation saved for new@x.test.')).toBeInTheDocument();
+    expect(await screen.findByText(/The invitation for new@x\.test was created but NOT e-mailed\./)).toBeInTheDocument();
     expect(screen.getByText(/could not be sent.*not configured/i)).toBeInTheDocument();
-    expect(screen.queryByText(/Invitation sent to/)).toBeNull();
+    expect(screen.queryByText(/Invitation e-mail sent to/)).toBeNull();
     expect(onChanged).toHaveBeenCalled();
   });
   it('a pending invitation can be re-sent', async () => {
@@ -66,7 +66,7 @@ describe('Team: invitations and e-mail honesty', () => {
     await openInvitations();
     await userEvent.click(await screen.findByRole('button', { name: 'Resend invitation' }));
     await waitFor(() => expect(api.resendTeamInvite).toHaveBeenCalledWith('m1'));
-    expect(await screen.findByText('Invitation re-sent to a@x.test.')).toBeInTheDocument();
+    expect(await screen.findByText('Invitation e-mail re-sent to a@x.test.')).toBeInTheDocument();
   });
 });
 
