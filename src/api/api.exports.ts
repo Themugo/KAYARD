@@ -205,7 +205,6 @@ export const dealerAPI = {
   cancelSubscription: () => api.post('/subscriptions/cancel').then(unwrap),
   reactivateSubscription: () => api.post('/subscriptions/reactivate').then(unwrap),
   getVerificationStatus: () => api.get('/dealer/verification').then(unwrap),
-  submitVerification: (stepId: string, body: any) => api.post(`/dealer/verification/${stepId}`, body).then(unwrap),
   leads:           (params?: any) => api.get('/leads', { params }).then(unwrap),
   updateLeadStage: (leadId: string, body: any) => api.put(`/leads/${leadId}/stage`, body).then(unwrap),
   archiveLead:     (leadId: string) => api.put(`/leads/${leadId}/archive`).then(unwrap),
