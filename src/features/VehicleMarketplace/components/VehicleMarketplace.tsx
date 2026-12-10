@@ -27,7 +27,7 @@ import AdManagerPanel from '../../AdManager/AdManagerPanel';
 import HeroEditorPanel from '../../HeroEditor/HeroEditorPanel';
 import PremiumHero from '../../../components/home/PremiumHero';
 import type { HeroPresentationConfig, HeroShowcaseVehicle } from '../types/heroPresentation';
-import { HERO_EXTRAS_DEFAULTS, normalizeHeroExtras } from '../types/heroPresentation';
+import { HERO_EXTRAS_DEFAULTS, normalizeHeroExtras, resolveHeroVehicleDwellMs } from '../types/heroPresentation';
 import { sanitizeHeroPresentation } from '../utils/heroPresentationSafety';
 import { selectHeroVehicles, safeHeroCtaLabel, heroImageFor } from '../utils/heroSelection';
 import { Pause, Play } from 'lucide-react';
@@ -166,7 +166,7 @@ export const VehicleMarketplace: React.FC<VehicleMarketplaceProps> = ({
   const [heroPresentation, setHeroPresentation] = useState<HeroPresentationConfig>(DEFAULT_HERO_PRESENTATION);
   // Rotation is timed only in 'auto' mode and only while the admin switch is on; the stored duration is never lost by switching it off.
   const heroRotationMs = heroPresentation.rotationEnabled && heroPresentation.rotationMode === 'auto' && heroPresentation.rotationSeconds > 0 ? Math.round(heroPresentation.rotationSeconds * 1000) : 0;
-  const [heroCardContent, setHeroCardContent] = useState<Record<string, { eyebrow?: string; message?: string; detail?: string; ctaLabel?: string; ctaLink?: string; heroImage?: string }>>({});
+  const [heroCardContent, setHeroCardContent] = useState<Record<string, { eyebrow?: string; message?: string; detail?: string; ctaLabel?: string; ctaLink?: string; heroImage?: string; displaySeconds?: number }>>({});
 
   const accent = ACCENT_THEME_CLASSES[homeConfig.accentTheme];
 
@@ -809,7 +809,7 @@ export const VehicleMarketplace: React.FC<VehicleMarketplaceProps> = ({
     campaign: campaignVehicles,
     // Wait for the admin's public selection and campaign order before exposing ordinary featured inventory.
     inventory: heroConfigResolved && campaignFeedStatus !== 'loading'
-      ? heroPresentation.vehicleSource === 'selected' ? heroVehicles.filter((vehicle) => heroFeaturedIds.includes(vehicle.id)) : heroVehicles
+      ? (heroPresentation.vehicleSource === 'selected' || heroFeaturedMode === 'selected') ? heroVehicles.filter((vehicle) => heroFeaturedIds.includes(vehicle.id)) : heroVehicles
       : [],
     // Do not show configured artwork while either authoritative feed is loading or failed.
     showcase: heroConfigResolved && featuredFeedStatus === 'success' && campaignFeedStatus === 'success' ? heroShowcaseVehicles : [],
@@ -831,8 +831,6 @@ export const VehicleMarketplace: React.FC<VehicleMarketplaceProps> = ({
   const [heroUserPaused, setHeroUserPaused] = useState(false);
   const [heroPointerInside, setHeroPointerInside] = useState(false);
   const [heroFocusInside, setHeroFocusInside] = useState(false);
-  const heroInteractedAt = useRef(0);
-  const markHeroInteraction = () => { heroInteractedAt.current = Date.now(); };
   const heroAutoplayAllowed = !prefersReducedMotion && heroRotationMs > 0 && heroPairCount > 1;
   const heroPaused = heroUserPaused || heroPointerInside || heroFocusInside;
 
@@ -861,18 +859,25 @@ export const VehicleMarketplace: React.FC<VehicleMarketplaceProps> = ({
     };
   }, [heroTransitioning]);
 
-  useEffect(() => {
-    // Rotation timing is admin-controlled (0 = no automatic rotation). It never advances while paused or just after an interaction.
-    if (!heroAutoplayAllowed || heroPaused) return;
-    const timer = window.setInterval(() => {
-      if (Date.now() - heroInteractedAt.current < 8000) return;
-      changeHeroPair((heroPairIndex + 1) % heroPairCount);
-    }, heroRotationMs);
-    return () => window.clearInterval(timer);
-  }, [heroAutoplayAllowed, heroPaused, heroPairCount, heroPairIndex, heroRotationMs]);
-
   const heroCurrentPair = heroPairs[Math.min(heroPairIndex, heroPairCount - 1)] || [];
   const heroLeftVehicle: Vehicle | undefined = heroCurrentPair[0];
+  const heroCurrentDwellMs = resolveHeroVehicleDwellMs(
+    heroLeftVehicle ? heroCardContent[heroLeftVehicle.id]?.displaySeconds : undefined,
+    heroRotationMs / 1000,
+  );
+
+  useEffect(() => {
+    // One timer owns the active vehicle slide. A one-shot timer uses the
+    // current vehicle's persisted dwell time, then starts a fresh dwell for
+    // the next vehicle. Pausing cancels the pending transition cleanly.
+    if (!heroAutoplayAllowed || heroPaused || heroCurrentDwellMs <= 0 || heroPairCount < 2) return;
+    const timer = window.setTimeout(() => {
+      setHeroPairIndex((current) => (current + 1) % heroPairCount);
+      setHeroIncomingVisible(false);
+      setHeroTransitioning(true);
+    }, heroCurrentDwellMs);
+    return () => window.clearTimeout(timer);
+  }, [heroAutoplayAllowed, heroPaused, heroPairCount, heroPairIndex, heroCurrentDwellMs]);
 
   const heroVehicleNarration = (vehicle?: Vehicle) => {
     if (!vehicle) return '';
@@ -901,11 +906,16 @@ export const VehicleMarketplace: React.FC<VehicleMarketplaceProps> = ({
       .catch(() => { if (!cancelled) setHeroSlides([]); });
     return () => { cancelled = true; };
   }, []);
+  // Legacy marketing copy is synchronized to the active vehicle instead of
+  // running a second independent timer. This prevents a vehicle with a custom
+  // dwell duration from displaying unrelated copy from another hero slide.
   useEffect(() => {
-    if (prefersReducedMotion || heroSlides.length < 2 || !heroRotationMs || heroPaused) return;
-    const timer = setInterval(() => setHeroSlideIndex((index) => (index + 1) % heroSlides.length), heroRotationMs);
-    return () => clearInterval(timer);
-  }, [heroSlides.length, heroRotationMs, prefersReducedMotion, heroPaused]);
+    if (!heroSlides.length) {
+      setHeroSlideIndex(0);
+      return;
+    }
+    setHeroSlideIndex(heroPairIndex % heroSlides.length);
+  }, [heroPairIndex, heroSlides.length]);
   const activeHeroSlide = heroSlides[heroSlideIndex % Math.max(heroSlides.length, 1)];
 
   const heroEyebrow = activeHeroSlide?.eyebrowText?.trim() || "KENYA'S VEHICLE MARKETPLACE";
@@ -1245,7 +1255,6 @@ export const VehicleMarketplace: React.FC<VehicleMarketplaceProps> = ({
             onMouseLeave: () => setHeroPointerInside(false),
             onFocusCapture: () => setHeroFocusInside(true),
             onBlurCapture: (event) => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setHeroFocusInside(false); },
-            onPointerDownCapture: markHeroInteraction,
           }}
         />
       )}

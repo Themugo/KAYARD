@@ -122,12 +122,13 @@ function describeError(err: unknown): string {
   if (err instanceof VehicleApiError) {
     if (err.status === 401) return 'Your session has expired. Please sign in again.';
     if (err.code === 'SUBSCRIPTION_REQUIRED') return 'Your dealer account is approved, but it needs an active listing plan before you can publish vehicles. Contact KAYARD KE support to have a plan activated.';
+    if (err.code === 'MEDIA_STORAGE_UNAVAILABLE') return 'Vehicle photo storage is not ready on the server. Your listing was not submitted and your entries are kept. Please contact KAYARD KE support to restore photo storage before trying again.';
     if (err.code === 'SUBSCRIPTION_EXPIRED' || err.code === 'LISTING_LIMIT_REACHED') return err.message;
     if (err.status && err.status >= 400 && err.status < 500 && err.message) return err.message; // validation / duplicate VIN / required field: the server's text is actionable
     if (err.status && err.status >= 500) return 'KAYARD KE could not save this listing because of a server problem. Your entries are kept, please try again in a moment. If it keeps happening, contact support.';
     if (err.status === 403) return err.message || 'You do not have permission to do this.';
     if (err.kind === 'not_found') return 'This listing no longer exists.';
-    if (err.kind === 'network') return 'Unable to reach KAYARD KE. Check your connection and try again.';
+    if (err.kind === 'network') return 'We could not confirm that the listing was saved because the connection dropped or the photo upload took too long. Your entries and photos are kept: check your connection and press the button again. Retrying will not create a duplicate.';
     return err.message || 'The listing could not be saved. Please try again.';
   }
   return 'The listing could not be saved. Please try again.';
@@ -139,6 +140,8 @@ export interface DealerListingFormProps {
   onSaved: (car?: BackendCar) => void;
   onCancel: () => void;
   onPhotosChanged?: () => void;
+  /** The dealer is not yet approved to publish: a new vehicle is saved as a private draft, and the button says so. */
+  draftOnly?: boolean;
 }
 
 const inputCls = 'w-full px-3 py-2 border border-[#B9D3CF] rounded-lg text-sm text-[#0A3340] bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#0A3340]';
@@ -154,7 +157,7 @@ const Field: React.FC<{ id: string; label: string; required?: boolean; error?: s
   </div>
 );
 
-const DealerListingForm: React.FC<DealerListingFormProps> = ({ mode, car, onSaved, onCancel, onPhotosChanged }) => {
+const DealerListingForm: React.FC<DealerListingFormProps> = ({ mode, car, onSaved, onCancel, onPhotosChanged, draftOnly = false }) => {
   const initial = useMemo(() => (mode === 'edit' && car ? fromCar(car) : EMPTY), [mode, car]);
   const [form, setForm] = useState<FormState>(initial);
   const [images, setImages] = useState<File[]>([]);
@@ -328,7 +331,7 @@ const DealerListingForm: React.FC<DealerListingFormProps> = ({ mode, car, onSave
         <button type="button" onClick={cancel} disabled={submitting} className="px-4 py-2 rounded-xl border border-[#B9D3CF] text-[#0A3340] font-medium hover:bg-[#F3FAF9] disabled:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0A3340]">Cancel</button>
         <button type="submit" disabled={submitting} aria-busy={submitting} className="px-4 py-2 rounded-xl bg-[#176B87] text-white font-medium hover:bg-[#12576D] disabled:opacity-60 flex items-center justify-center gap-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0A3340]">
           {submitting && <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />}
-          {submitting ? 'Saving…' : mode === 'create' ? 'Publish vehicle' : 'Save changes'}
+          {submitting ? 'Saving…' : mode === 'create' ? (draftOnly ? 'Save private draft' : 'Publish vehicle') : 'Save changes'}
         </button>
       </div>
     </form>

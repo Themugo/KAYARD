@@ -59,6 +59,16 @@ describe("hero presentation validation (R-04 / R-08)", () => {
     expect(ok.value.v1.eyebrow.length).toBe(60);
   });
 
+  it("validates and clamps an independent per-vehicle display duration", () => {
+    const normal = validateHeroCardContent({ vehicleA: { displaySeconds: 8.5 } });
+    expect(normal.errors).toEqual([]);
+    expect(normal.value.vehicleA.displaySeconds).toBe(8.5);
+
+    expect(validateHeroCardContent({ vehicleA: { displaySeconds: 1 } }).value.vehicleA.displaySeconds).toBe(3);
+    expect(validateHeroCardContent({ vehicleA: { displaySeconds: 90 } }).value.vehicleA.displaySeconds).toBe(60);
+    expect(validateHeroCardContent({ vehicleA: { displaySeconds: "invalid" } }).value.vehicleA).not.toHaveProperty("displaySeconds");
+  });
+
   it("R-10: accepts only safe hero photo URLs per vehicle (the listing record is never touched)", () => {
     expect(validateHeroCardContent({ v1: { heroImage: "https://cdn.example.test/car-2.jpg" } }).errors).toEqual([]);
     expect(validateHeroCardContent({ v1: { heroImage: "javascript:x" } }).errors.length).toBe(1);

@@ -95,7 +95,16 @@ export function validateHeroCardContent(input) {
     if (!c || typeof c !== "object") continue;
     if (c.ctaLink && !isSafeHeroLink(c.ctaLink)) errors.push(`heroCardContent.${id}.ctaLink must be an in-app path or https link`);
     if (c.heroImage && !isSafeHeroImageUrl(c.heroImage)) errors.push(`heroCardContent.${id}.heroImage is not an allowed image URL`);
-    out[id] = { eyebrow: text(c.eyebrow, 60), message: text(c.message, 160), detail: text(c.detail, 160), ctaLabel: text(c.ctaLabel, HERO_CTA_MAX_CHARS * 2), ctaLink: c.ctaLink || "", heroImage: c.heroImage || "" };
+    const dwell = finite(c.displaySeconds);
+    out[id] = {
+      eyebrow: text(c.eyebrow, 60),
+      message: text(c.message, 160),
+      detail: text(c.detail, 160),
+      ctaLabel: text(c.ctaLabel, HERO_CTA_MAX_CHARS * 2),
+      ctaLink: c.ctaLink || "",
+      heroImage: c.heroImage || "",
+      ...(Number.isFinite(dwell) && dwell > 0 ? { displaySeconds: clamp(dwell, 3, 60) } : {}),
+    };
   }
   return { value: out, errors };
 }

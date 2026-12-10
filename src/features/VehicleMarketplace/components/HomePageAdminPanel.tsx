@@ -26,9 +26,9 @@ interface HomePageAdminPanelProps {
   heroFeaturedMode: 'all' | 'selected';
   heroFeaturedIds: string[];
   heroPresentation: HeroPresentationConfig;
-  heroCardContent: Record<string, { eyebrow?: string; message?: string; detail?: string; ctaLabel?: string; ctaLink?: string; heroImage?: string }>;
+  heroCardContent: Record<string, { eyebrow?: string; message?: string; detail?: string; ctaLabel?: string; ctaLink?: string; heroImage?: string; displaySeconds?: number }>;
   onSaveHeroVehicleSelection: (mode: 'all' | 'selected', ids: string[]) => Promise<void>;
-  onSaveHeroPresentation: (presentation: HeroPresentationConfig, cardContent: Record<string, { eyebrow?: string; message?: string; detail?: string; ctaLabel?: string; ctaLink?: string; heroImage?: string }>) => Promise<void>;
+  onSaveHeroPresentation: (presentation: HeroPresentationConfig, cardContent: Record<string, { eyebrow?: string; message?: string; detail?: string; ctaLabel?: string; ctaLink?: string; heroImage?: string; displaySeconds?: number }>) => Promise<void>;
 }
 
 const SECTION_LABELS: Record<keyof HomePageConfig['sectionVisibility'], string> = {
@@ -378,6 +378,30 @@ export const HomePageAdminPanel: React.FC<HomePageAdminPanelProps> = ({
                 {featuredVehicles.map((vehicle) => <option key={vehicle.id} value={vehicle.id}>{vehicle.year} {vehicle.make} {vehicle.model}{vehicle.isAuction ? ' · Auction' : ''}</option>)}
               </select>
               {heroCopyVehicleId && <div className="space-y-2">
+                <label className="block rounded-lg border border-[#D7E7E4] bg-[#F6FAF9] p-2.5">
+                  <span className="block text-[10px] font-black uppercase tracking-wide text-[#176B87]">This vehicle's screen time (seconds)</span>
+                  <input
+                    aria-label="Vehicle display duration in seconds"
+                    data-testid="hero-vehicle-display-seconds"
+                    type="number"
+                    min={3}
+                    max={60}
+                    step={0.5}
+                    value={activeCopy.displaySeconds ?? heroLayout.rotationSeconds}
+                    onChange={(e) => {
+                      const raw = e.target.value;
+                      setHeroCopy((prev) => ({
+                        ...prev,
+                        [heroCopyVehicleId]: {
+                          ...(prev[heroCopyVehicleId] || {}),
+                          displaySeconds: raw === '' ? undefined : Math.max(3, Math.min(60, Number(raw) || 3)),
+                        },
+                      }));
+                    }}
+                    className="mt-1 w-full rounded-lg border border-[#D7E7E4] px-2.5 py-2 text-xs font-bold"
+                  />
+                  <span className="mt-1 block text-[9px] text-[#64748B]">Saved separately for this vehicle. Leave at the global default to use the general rotation duration.</span>
+                </label>
                 <input value={activeCopy.eyebrow || ''} onChange={(e) => updateActiveCopy('eyebrow', e.target.value)} placeholder="Eyebrow / campaign label" className="w-full rounded-lg border border-[#D7E7E4] px-2.5 py-2 text-xs" />
                 <textarea value={activeCopy.message || ''} onChange={(e) => updateActiveCopy('message', e.target.value)} placeholder="Hero message shown with this vehicle" rows={3} className="w-full rounded-lg border border-[#D7E7E4] px-2.5 py-2 text-xs resize-none" />
                 <input value={activeCopy.detail || ''} onChange={(e) => updateActiveCopy('detail', e.target.value)} placeholder="Supporting detail / promotion" className="w-full rounded-lg border border-[#D7E7E4] px-2.5 py-2 text-xs" />
