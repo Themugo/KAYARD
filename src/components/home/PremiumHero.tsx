@@ -97,88 +97,14 @@ export default function PremiumHero(p: PremiumHeroProps) {
   const requestedState = p.presentationState ?? (requestedVehicle && !requestedVehicle.broken ? 'featured' : 'empty');
   const state: PremiumHeroPresentationState = requestedState === 'featured' && (!requestedVehicle || requestedVehicle.broken) ? 'empty' : requestedState;
   const v = state === 'featured' ? requestedVehicle : undefined;
-  // Inspect only the photograph's outer border bands. Feathering is enabled per edge
-  // only when that band is visually quiet; detailed/contrasting edges remain untouched.
-  // Canvas read failures (e.g. a non-CORS remote image) fail closed: show the full photo.
+  // Record source orientation for diagnostics only. The fixed right-side viewport
+  // owns its dimensions; source metadata never resizes the window or hero.
   const onVehicleImageLoad = (event: React.SyntheticEvent<HTMLImageElement>) => {
     const image = event.currentTarget;
     const ratio = image.naturalWidth > 0 && image.naturalHeight > 0 ? image.naturalWidth / image.naturalHeight : 0;
     const shape = ratio > 1.35 ? 'landscape' : ratio > 0 && ratio < 0.85 ? 'portrait' : 'square';
     image.dataset.sourceShape = shape;
-    const canvasHost = image.closest('.kk-hero__image-canvas');
-    canvasHost?.setAttribute('data-source-shape', shape);
-    const shell = image.closest('.kk-hero__photo-shell') as HTMLElement | null;
-    if (!shell || !ratio) return;
-
-    shell.style.setProperty('--kk-photo-fit', ratio.toFixed(4));
-    const disableFeather = () => {
-      shell.dataset.featherReady = 'false';
-      for (const edge of ['top', 'right', 'bottom', 'left']) shell.style.setProperty(`--kk-feather-${edge}`, '0px');
-    };
-    try {
-      const sampleWidth = ratio >= 1 ? 128 : Math.max(32, Math.round(128 * ratio));
-      const sampleHeight = ratio >= 1 ? Math.max(32, Math.round(128 / ratio)) : 128;
-      const canvas = document.createElement('canvas');
-      canvas.width = sampleWidth;
-      canvas.height = sampleHeight;
-      const context = canvas.getContext('2d', { willReadFrequently: true });
-      if (!context) { disableFeather(); return; }
-      context.drawImage(image, 0, 0, sampleWidth, sampleHeight);
-      const pixels = context.getImageData(0, 0, sampleWidth, sampleHeight).data;
-      const luminance = (x: number, y: number) => {
-        const offset = (y * sampleWidth + x) * 4;
-        return .2126 * pixels[offset] + .7152 * pixels[offset + 1] + .0722 * pixels[offset + 2];
-      };
-      const analyseEdge = (edge: 'top' | 'right' | 'bottom' | 'left') => {
-        const horizontal = edge === 'top' || edge === 'bottom';
-        const length = horizontal ? sampleWidth : sampleHeight;
-        const depth = horizontal ? sampleHeight : sampleWidth;
-        const band = Math.max(3, Math.round(depth * .09));
-        const values: number[] = [];
-        let gradientTotal = 0;
-        let gradientCount = 0;
-        let outerTotal = 0;
-        let innerTotal = 0;
-        for (let along = 2; along < length - 2; along += 2) {
-          for (let inward = 0; inward < band; inward++) {
-            const x = edge === 'left' ? inward : edge === 'right' ? sampleWidth - 1 - inward : along;
-            const y = edge === 'top' ? inward : edge === 'bottom' ? sampleHeight - 1 - inward : along;
-            const lx = luminance(x, y);
-            values.push(lx);
-            const nx = edge === 'left' ? Math.min(sampleWidth - 1, x + 1) : edge === 'right' ? Math.max(0, x - 1) : x;
-            const ny = edge === 'top' ? Math.min(sampleHeight - 1, y + 1) : edge === 'bottom' ? Math.max(0, y - 1) : y;
-            gradientTotal += Math.abs(lx - luminance(nx, ny));
-            gradientCount++;
-          }
-          const ox = edge === 'left' ? 0 : edge === 'right' ? sampleWidth - 1 : along;
-          const oy = edge === 'top' ? 0 : edge === 'bottom' ? sampleHeight - 1 : along;
-          const ix = edge === 'left' ? Math.min(sampleWidth - 1, band) : edge === 'right' ? Math.max(0, sampleWidth - 1 - band) : along;
-          const iy = edge === 'top' ? Math.min(sampleHeight - 1, band) : edge === 'bottom' ? Math.max(0, sampleHeight - 1 - band) : along;
-          outerTotal += luminance(ox, oy);
-          innerTotal += luminance(ix, iy);
-        }
-        const mean = values.reduce((sum, value) => sum + value, 0) / Math.max(1, values.length);
-        const variance = values.reduce((sum, value) => sum + (value - mean) ** 2, 0) / Math.max(1, values.length);
-        const gradient = gradientTotal / Math.max(1, gradientCount);
-        const boundaryDelta = Math.abs(outerTotal - innerTotal) / Math.max(1, Math.ceil((length - 4) / 2));
-        // Conservative thresholds: if the edge contains texture, a strong silhouette,
-        // or a colour boundary, preserve it rather than risk fading a vehicle detail.
-        const safe = gradient < 9 && Math.sqrt(variance) < 22 && boundaryDelta < 18;
-        if (!safe) return 0;
-        const confidence = 1 - Math.min(1, (gradient / 9 + Math.sqrt(variance) / 22 + boundaryDelta / 18) / 3);
-        return Math.round(10 + confidence * 22);
-      };
-      const widths = {
-        top: analyseEdge('top'),
-        right: analyseEdge('right'),
-        bottom: analyseEdge('bottom'),
-        left: analyseEdge('left'),
-      };
-      shell.dataset.featherReady = Object.values(widths).some(Boolean) ? 'true' : 'false';
-      for (const [edge, width] of Object.entries(widths)) shell.style.setProperty(`--kk-feather-${edge}`, `${width}px`);
-    } catch {
-      disableFeather();
-    }
+    image.closest('.kk-hero__image-canvas')?.setAttribute('data-source-shape', shape);
   };
   // The responsive photo frame owns its dimensions. Source-image metadata must never resize the hero.
   const multi = p.slideCount > 1;

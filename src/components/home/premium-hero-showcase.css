@@ -2,8 +2,8 @@
    Vehicle data and carousel ownership stay in VehicleMarketplace. */
 .kk-hero--showcase {
   --kk-vpcs-hero-height: 456px;
-  --kk-vpcs-frame-height: 286px;
-  --kk-vpcs-rail-height: 64px;
+  --kk-vpcs-frame-height: 318px;
+  --kk-vpcs-rail-height: 72px;
   --kk-vpcs-control-space: 24px;
   --kk-vpcs-card-height: 86px;
   --kk-vpcs-card-bottom: 61px;
@@ -117,37 +117,99 @@
   margin-right: clamp(22px, 2.4vw, 40px);
 }
 .kk-hero--showcase .kk-hero__frame {
+  position: relative;
   width: 100%;
   height: var(--kk-vpcs-frame-height);
   max-height: var(--kk-vpcs-frame-height);
-  overflow: visible;
-  border: 0;
+  min-width: 0;
+  overflow: hidden;
   contain: layout paint size;
-  background: transparent;
-  box-shadow: none;
+  border: 1px solid rgba(18, 214, 203, .22);
+  border-radius: 26px;
+  background:
+    radial-gradient(ellipse at 50% 52%, rgba(7, 83, 90, .14) 0%, rgba(3, 26, 35, .02) 72%, rgba(3, 26, 35, .16) 100%);
+  box-shadow: inset 0 0 28px rgba(3, 26, 35, .10), 0 0 0 1px rgba(18, 214, 203, .035);
 }
 .kk-hero--showcase .kk-hero__image-canvas {
+  position: absolute;
+  inset: 0;
+  display: grid;
   place-items: center;
-  overflow: visible;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
   isolation: isolate;
+  border-radius: inherit;
   background: transparent;
 }
 .kk-hero--showcase .kk-hero__vehicle {
-  z-index: 0;
-  overflow: visible;
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
   border: 0;
-  border-radius: 0;
+  border-radius: inherit;
   background: transparent;
   box-shadow: none;
 }
 .kk-hero--showcase .kk-hero__photo-shell {
   position: relative;
   display: flex;
+  flex: 1 1 100%;
   align-items: center;
   justify-content: center;
+  width: 100%;
+  height: 100%;
   min-width: 0;
   min-height: 0;
+  max-width: 100%;
+  max-height: 100%;
   isolation: isolate;
+}
+.kk-hero--showcase .kk-hero__photo-shell picture {
+  display: flex;
+  flex: 1 1 100%;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+}
+.kk-hero--showcase .kk-hero__img--photo {
+  display: block;
+  flex: 0 1 auto;
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  object-position: center;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  filter: none;
+  transform: none;
+  /* Softly dissolve the photograph into the fixed rectangular window.
+     The fade is intentionally shallow so vehicle details remain crisp. */
+  -webkit-mask-image:
+    linear-gradient(90deg, transparent 0, rgba(0,0,0,.32) 2.2%, #000 7%, #000 93%, rgba(0,0,0,.32) 97.8%, transparent 100%),
+    linear-gradient(180deg, transparent 0, rgba(0,0,0,.32) 3%, #000 11%, #000 89%, rgba(0,0,0,.32) 97%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(90deg, transparent 0, rgba(0,0,0,.32) 2.2%, #000 7%, #000 93%, rgba(0,0,0,.32) 97.8%, transparent 100%),
+    linear-gradient(180deg, transparent 0, rgba(0,0,0,.32) 3%, #000 11%, #000 89%, rgba(0,0,0,.32) 97%, transparent 100%);
+  mask-composite: intersect;
+}
+.kk-hero--showcase .kk-hero__img--cutout {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
 }
 .kk-hero--showcase [data-image-kind='cutout'] .kk-hero__img {
   -webkit-mask-image: none;
@@ -211,15 +273,15 @@
   white-space: nowrap;
 }
 @media (min-width: 900px) {
-  /* The right-side rail starts after the independent left trust column. */
-  .kk-hero--showcase .kk-hero__panel { padding-left: clamp(94px, calc(25vw - 314px), 140px); }
+  /* Details sit directly beneath the window, not halfway across a second invisible column. */
+  .kk-hero--showcase .kk-hero__panel { padding-left: clamp(24px, 2.5vw, 42px); }
 }
 @media (min-width: 900px) and (max-width: 1199.98px) {
   .kk-hero--showcase .kk-hero__trust { font-size: 11px; }
   .kk-hero--showcase .kk-hero__trust svg { width: 22px; height: 22px; }
   .kk-hero--showcase .kk-hero__trust li { gap: 6px; padding-right: 7px; }
   .kk-hero--showcase .kk-hero__trust li + li { padding-left: 7px; }
-  .kk-hero--showcase .kk-hero__panel { padding-left: 94px; }
+  .kk-hero--showcase .kk-hero__panel { padding-left: 24px; }
 }
 .kk-hero--showcase .kk-hero__controls { pointer-events: none; }
 .kk-hero--showcase .kk-hero__ctl {
@@ -572,129 +634,13 @@
   .kk-hero--showcase .kk-hero__shortcut { transition: none; }
 }
 
-/* One authoritative photo-fit and edge-safety system.
-   The frame/rail geometry above remains fixed. Each original photograph is fitted
-   proportionally inside the same viewport; only independently verified quiet
-   perimeter bands receive a subtle alpha fade. Unsafe/unknown edges stay intact. */
+/* The fixed rectangular viewport is the visual window; the photo never defines its size.
+   The foreground information rail remains a separate grid row beneath it. */
 .kk-hero--showcase .kk-hero__frame,
-.kk-hero--showcase .kk-hero__image-canvas {
-  min-width: 0;
-  min-height: 0;
-}
-.kk-hero--showcase .kk-hero__image-canvas {
-  container-type: size;
-}
-.kk-hero--showcase .kk-hero__vehicle {
-  width: 100%;
-  height: 100%;
-}
-.kk-hero--showcase .kk-hero__photo-shell,
-.kk-hero--showcase .kk-hero__vehicle picture {
-  display: flex;
-  flex: 1 1 100%;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  height: 100%;
-  min-width: 0;
-  min-height: 0;
-  max-width: 100%;
-  max-height: 100%;
-}
-.kk-hero--showcase .kk-hero__photo-shell[data-image-kind='photograph'] {
-  flex: 0 0 auto;
-  width: min(100cqw, calc(100cqh * var(--kk-photo-fit, 1.6667)));
-  height: auto;
-  aspect-ratio: var(--kk-photo-fit, 1.6667);
-  max-width: 100%;
-  max-height: 100%;
-  --kk-feather-top: 0px;
-  --kk-feather-right: 0px;
-  --kk-feather-bottom: 0px;
-  --kk-feather-left: 0px;
-}
-.kk-hero--showcase .kk-hero__img {
-  display: block;
-  flex: 0 1 100%;
-  width: 100%;
-  height: 100%;
-  min-width: 0;
-  min-height: 0;
-  max-width: 100%;
-  max-height: 100%;
-  object-fit: contain;
-  object-position: center;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  filter: none;
-  transform: none;
-  -webkit-mask-image: none;
-  mask-image: none;
-  clip-path: none;
-}
-/* Apply a four-edge mask to the photo wrapper only when the edge analyser has
-   positively identified safe background margins. Car pixels are never retouched. */
-.kk-hero--showcase .kk-hero__photo-shell[data-image-kind='photograph'][data-feather-ready='true'] {
-  -webkit-mask-image:
-    linear-gradient(90deg,
-      transparent 0,
-      rgba(0, 0, 0, .45) calc(var(--kk-feather-left) * .5),
-      #000 var(--kk-feather-left),
-      #000 calc(100% - var(--kk-feather-right)),
-      rgba(0, 0, 0, .45) calc(100% - var(--kk-feather-right) * .5),
-      transparent 100%),
-    linear-gradient(180deg,
-      transparent 0,
-      rgba(0, 0, 0, .45) calc(var(--kk-feather-top) * .5),
-      #000 var(--kk-feather-top),
-      #000 calc(100% - var(--kk-feather-bottom)),
-      rgba(0, 0, 0, .45) calc(100% - var(--kk-feather-bottom) * .5),
-      transparent 100%);
-  mask-image:
-    linear-gradient(90deg,
-      transparent 0,
-      rgba(0, 0, 0, .45) calc(var(--kk-feather-left) * .5),
-      #000 var(--kk-feather-left),
-      #000 calc(100% - var(--kk-feather-right)),
-      rgba(0, 0, 0, .45) calc(100% - var(--kk-feather-right) * .5),
-      transparent 100%),
-    linear-gradient(180deg,
-      transparent 0,
-      rgba(0, 0, 0, .45) calc(var(--kk-feather-top) * .5),
-      #000 var(--kk-feather-top),
-      #000 calc(100% - var(--kk-feather-bottom)),
-      rgba(0, 0, 0, .45) calc(100% - var(--kk-feather-bottom) * .5),
-      transparent 100%);
-  -webkit-mask-composite: source-in;
-  mask-composite: intersect;
-}
-.kk-hero--showcase .kk-hero__photo-shell[data-image-kind='photograph']:not([data-feather-ready='true']) {
-  -webkit-mask-image: none;
-  mask-image: none;
-}
-.kk-hero--showcase .kk-hero__panel {
-  min-width: 0;
-  box-sizing: border-box;
-  grid-template-columns: minmax(0, 1fr) 1px auto;
-  grid-template-rows: minmax(0, 1fr);
-}
-.kk-hero--showcase .kk-hero__panel-text {
-  min-width: 0;
-  max-width: 100%;
-}
-.kk-hero--showcase .kk-hero__photo-shell,
-.kk-hero--showcase .kk-hero__panel {
-  animation: kk-hero-showcase-slide-in 520ms cubic-bezier(.2, .72, .25, 1) both;
-}
-@keyframes kk-hero-showcase-slide-in {
-  from { opacity: 0; transform: translateX(9px); }
-  to { opacity: 1; transform: translateX(0); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .kk-hero--showcase .kk-hero__photo-shell,
-  .kk-hero--showcase .kk-hero__panel { animation: none; }
-}
+.kk-hero--showcase .kk-hero__image-canvas,
+.kk-hero--showcase .kk-hero__vehicle,
+.kk-hero--showcase .kk-hero__photo-shell { min-width: 0; min-height: 0; }
+.kk-hero--showcase .kk-hero__panel { position: relative; z-index: 4; }
 @media (max-width: 599.98px) {
   .kk-hero--showcase .kk-hero__panel {
     grid-template-columns: minmax(0, 1fr) auto;
