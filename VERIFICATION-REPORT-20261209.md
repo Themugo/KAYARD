@@ -8,3 +8,23 @@ validators hero-admin-control, vehicle-presentation-compliance, homepage-compact
 homepage-convergence, hero-mobile-assets, supabase-migrations, migration-hygiene, code-splitting all exit 0;
 backend jest (dealer employment/team/invitation/isolation suites): 11 suites, 391 tests passed.
 Not run: full backend suite (killed by sandbox), browser/e2e, live DB migrations, Git merge (no .git in archive).
+
+## 2026-12-10 addition: hero photo fit and edge feather
+Changed: src/components/home/PremiumHero.tsx (sets --kk-photo-fit on the photo wrapper at image load),
+src/components/home/premium-hero-showcase.css (wrapper takes the photo's own ratio inside the unchanged stage; perimeter-only mask feather).
+Re-verified: tsc OK, vitest 255/255 files (2258 passed, 1 skipped), build OK, 4 hero validators exit 0.
+
+## 2026-12-10 audit: registration, dealer approval, listing, featuring
+- Backend suites (registration, dealer application/approval, personal+dealer listings, featured campaigns, auth): 28 suites, 504 tests passed.
+- Frontend/backend contract validators (9) exit 0. All 250 migrations replay cleanly on a fresh Postgres 16.
+- Local DB checks: featured campaigns accept valid periods, reject overlaps and end<start, allow paused overlaps; dealer approval RPC approves/rejects,
+  refuses undecided drafts (APPLICATION_NOT_SUBMITTED) and refuses non-admins.
+- Fixed: removed unused submitVerification client helper (pointed at a route that does not exist).
+- Added: runbooks/FEATURED_CAMPAIGNS_{1_PREFLIGHT_READONLY,2_APPLY_NEEDS_AUTHORIZATION,3_POSTVERIFY_READONLY}.sql (tested on a hosted-like DB, idempotent).
+- NOT applied to hosted. Hosted still needs the two featuring migrations (owner authorisation).
+- Not run: live API journeys (PostgREST unavailable in the sandbox), browser tests, email delivery.
+
+## 2026-12-10 (later): first-dealer readiness
+- runbooks/FIRST_DEALER_READINESS_READONLY.sql: 39/39 rows true on a fully migrated local DB; negative test flags exactly the broken items.
+- ONBOARDING_V2_3 postverify 35/35; ONBOARDING_V3_3 postverify 39/40 locally (the user_auth grant row reflects Supabase default grants in the local bootstrap; RLS blocks rows; judge on hosted).
+- Hosted database NOT inspected or changed. Readiness on hosted is confirmed only when the script is run there.
