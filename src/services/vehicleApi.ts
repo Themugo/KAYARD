@@ -608,6 +608,9 @@ export function listingSubmissionKey(nonce: string, payload: object, files: Read
   return `lst-${nonce}-${(h1 >>> 0).toString(36)}${(h2 >>> 0).toString(36)}`.slice(0, 200);
 }
 
+/** Photo uploads need longer than ordinary API calls (3 minutes). */
+export const LISTING_UPLOAD_TIMEOUT_MS = 180_000;
+
 export async function createCar(payload: CreateCarPayload, options: { idempotencyKey?: string } = {}): Promise<CreateCarResponse> {
   const formData = new FormData();
   const { images, ...scalarFields } = payload;
@@ -627,14 +630,18 @@ export async function createCar(payload: CreateCarPayload, options: { idempotenc
     // The shared client defaults to Content-Type: application/json, and axios
     // serialises FormData to JSON (dropping the files) under that header.
     // Declaring multipart lets the browser set the boundary itself.
+    // A listing is one multipart upload of up to ten photos (5 MB each). The shared 30 s default is far too short on a mobile connection,
+    // so the upload is given a realistic window; the Idempotency-Key makes a retry after any failure safe (no duplicate listing).
     return await request<CreateCarResponse>('/api/cars', {
       method: 'POST',
       body: formData,
+      timeout: LISTING_UPLOAD_TIMEOUT_MS,
       headers: { 'Content-Type': 'multipart/form-data', ...(options.idempotencyKey ? { 'Idempotency-Key': options.idempotencyKey } : {}) },
     });
   } catch (err) {
     const error = err instanceof HttpRequestError ? err : new HttpRequestError('Request failed.');
-    throw new VehicleApiError(serverMessageFrom(error.responseData, error.message), error.status === 404 ? 'not_found' : 'server', error.status, errorDetailsFrom(error.responseData));
+    // No HTTP status means the request never got an answer (offline, dropped or timed out): that is a connection problem, not a server verdict.
+    throw new VehicleApiError(serverMessageFrom(error.responseData, error.message), error.status === 404 ? 'not_found' : error.status ? 'server' : 'network', error.status, errorDetailsFrom(error.responseData));
   } finally { clearCarsCache(); }
 }
 
@@ -686,7 +693,7 @@ export async function addCarImages(id: string, files: File[], onProgress?: (perc
   try {
     clearCarsCache();
     return await request<ListingImagesResponse>(`/api/cars/${encodeURIComponent(id)}/images`, {
-      method: 'POST', body: formData, headers: { 'Content-Type': 'multipart/form-data' }, onUploadProgress: onProgress,
+      method: 'POST', body: formData, headers: { 'Content-Type': 'multipart/form-data' }, timeout: LISTING_UPLOAD_TIMEOUT_MS, onUploadProgress: onProgress,
     });
   } catch (err) { throw toVehicleError(err); } finally { clearCarsCache(); }
 }
