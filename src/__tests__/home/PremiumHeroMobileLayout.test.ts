@@ -30,9 +30,14 @@ describe('PremiumHero responsive composition', () => {
     expect(imageRule).toMatch(/mask-image:\s*none/);
     expect(imageRule).toMatch(/clip-path:\s*none/);
     expect(component).toContain('className="kk-hero__photo-shell" data-image-kind=');
-    expect(css).toMatch(/\.kk-hero--showcase \.kk-hero__photo-shell\[data-image-kind='photograph'\]::after\s*\{[^}]*background:\s*linear-gradient/);
-    expect(css).not.toMatch(/\.kk-hero--showcase \[data-image-kind='photograph'\]::after/);
-    expect(css).not.toMatch(/\.kk-hero--showcase \.kk-hero__img\s*\{[^}]*mask-image:\s*linear-gradient/);
+    expect(css).toMatch(/\.kk-hero--showcase \.kk-hero__photo-shell\[data-image-kind='photograph'\]\[data-feather-ready='true'\]\s*\{[^}]*mask-image:\s*linear-gradient/s);
+    expect(css).toContain('--kk-feather-top');
+    expect(css).toContain('--kk-feather-right');
+    expect(css).toContain('--kk-feather-bottom');
+    expect(css).toContain('--kk-feather-left');
+    expect(component).toContain('analyseEdge');
+    expect(component).toContain('disableFeather');
+    expect(css).not.toMatch(/\.kk-hero--showcase \.kk-hero__img\s*\{[^}]*mask-image:\s*linear-gradient/s);
   });
 
   it('keeps the photo stage transparent and removes the frame, card and rectangular shadow', () => {

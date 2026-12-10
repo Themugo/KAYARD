@@ -47,6 +47,23 @@ describe('PremiumHero (presentation only)', () => {
     expect(frame.getAttribute('style')).toBeNull();
     expect(frame.getAttribute('data-vehicle-kind')).toBe('photograph');
   });
+  it('fails closed and preserves the full photograph when edge analysis is unavailable', () => {
+    const original = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = vi.fn(() => null) as never;
+    try {
+      render(<PremiumHero {...props({ shortcuts: [1, 2, 3, 4].map((n) => ({ label: `S${n}`, ariaLabel: `S${n}`, icon: 'x' as never, onClick: vi.fn() })) as never })} />);
+      const image = screen.getByTestId('hero-vehicle').querySelector('img')!;
+      Object.defineProperty(image, 'naturalWidth', { configurable: true, value: 1600 });
+      Object.defineProperty(image, 'naturalHeight', { configurable: true, value: 900 });
+      fireEvent.load(image);
+      const shell = image.closest('.kk-hero__photo-shell') as HTMLElement;
+      expect(shell.dataset.featherReady).toBe('false');
+      expect(shell.style.getPropertyValue('--kk-feather-left')).toBe('0px');
+      expect(shell.style.getPropertyValue('--kk-photo-fit')).toBe('1.7778');
+    } finally {
+      HTMLCanvasElement.prototype.getContext = original;
+    }
+  });
   it('keeps long vehicle titles and dealer details inside the information rail content region', () => {
     render(<PremiumHero {...props({ vehicle: { ...vehicle, title: '2026 Mercedes-Benz GLE 450 4MATIC AMG Line Premium Executive Edition', detail: 'Premium Motors and Commercial Vehicle Specialists, Nairobi Kenya' } })} />);
     const rail = screen.getByTestId('hero-caption');
