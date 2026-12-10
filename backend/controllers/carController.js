@@ -644,9 +644,10 @@ export const createCar = async (req, res) => {
       process.env.CLOUDINARY_CLOUD_NAME && process.env.CLOUDINARY_API_KEY && process.env.CLOUDINARY_API_SECRET;
 
     if (!cloudinaryConfigured && req.files && req.files.length > 0) {
-      return res.status(500).json({
+      return res.status(503).json({
         success: false,
-        message: "Cloud storage not configured. Please set CLOUDINARY credentials.",
+        code: "MEDIA_STORAGE_UNAVAILABLE",
+        message: "Vehicle photo storage is temporarily unavailable. Please contact KAYARD KE support before retrying.",
       });
     }
 

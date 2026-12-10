@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { HERO_EXTRAS_DEFAULTS, normalizeHeroExtras } from '../features/VehicleMarketplace/types/heroPresentation';
+import { HERO_EXTRAS_DEFAULTS, normalizeHeroExtras, resolveHeroVehicleDwellMs } from '../features/VehicleMarketplace/types/heroPresentation';
 
 describe('normalizeHeroExtras (shared by the public hero and the admin save path)', () => {
   it('returns the approved visual-foundation defaults when nothing is stored', () => {
@@ -42,5 +42,21 @@ describe('rotation enable + mode (admin-controlled, persisted with the hero pres
     expect(normalizeHeroExtras({ rotationMode: 'single' }).rotationMode).toBe('single');
     expect(normalizeHeroExtras({ rotationMode: 'rapid-fire' }).rotationMode).toBe('auto');
     expect(normalizeHeroExtras({ rotationMode: 7 }).rotationMode).toBe('auto');
+  });
+});
+
+
+describe('per-vehicle hero dwell time', () => {
+  it('uses each vehicle override independently and falls back to the global duration', () => {
+    expect(resolveHeroVehicleDwellMs(8.5, 6.5)).toBe(8500);
+    expect(resolveHeroVehicleDwellMs(undefined, 6.5)).toBe(6500);
+    expect(resolveHeroVehicleDwellMs('', 6.5)).toBe(6500);
+  });
+
+  it('clamps each configured duration and respects a disabled global rotation', () => {
+    expect(resolveHeroVehicleDwellMs(1, 6.5)).toBe(3000);
+    expect(resolveHeroVehicleDwellMs(90, 6.5)).toBe(60000);
+    expect(resolveHeroVehicleDwellMs(undefined, 0)).toBe(0);
+    expect(resolveHeroVehicleDwellMs('invalid', 0)).toBe(0);
   });
 });

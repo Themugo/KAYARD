@@ -97,6 +97,17 @@ export const HERO_EXTRAS_DEFAULTS = {
   rotationMode: 'auto' as 'auto' | 'manual' | 'single',
 } as const;
 
+
+/** Resolve a slide's dwell time in milliseconds. A valid per-vehicle value
+ * overrides the global default; invalid/blank values inherit the default. */
+export const resolveHeroVehicleDwellMs = (vehicleSeconds: unknown, fallbackSeconds: unknown): number => {
+  const configured = typeof vehicleSeconds === 'string' && vehicleSeconds.trim() === '' ? NaN : Number(vehicleSeconds);
+  const fallback = typeof fallbackSeconds === 'string' && fallbackSeconds.trim() === '' ? NaN : Number(fallbackSeconds);
+  if (Number.isFinite(configured) && configured > 0) return Math.round(clamp(configured, 3, 60) * 1000);
+  if (Number.isFinite(fallback) && fallback > 0) return Math.round(clamp(fallback, 3, 60) * 1000);
+  return 0;
+};
+
 type HeroExtras = Pick<HeroPresentationConfig, 'mobileStageMinPx' | 'mobileStageMaxPx' | 'mobileTransitionMs' | 'rotationSeconds' | 'rotationEnabled' | 'rotationMode'>;
 
 const finiteOr = (value: unknown, fallback: number) => {
