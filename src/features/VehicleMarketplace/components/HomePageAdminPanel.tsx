@@ -272,6 +272,28 @@ export const HomePageAdminPanel: React.FC<HomePageAdminPanelProps> = ({
               </div>
             )}
 
+            <div className="space-y-1.5 rounded-xl border border-[#D7E7E4] bg-white p-2.5" data-testid="hero-per-car-timing">
+              <div className="text-[10px] font-black uppercase tracking-wide text-[#176B87]">Screen time per car (seconds)</div>
+              <p className="text-[10px] leading-relaxed text-[#64748B]">Each car stays on the hero for its own time. Leave a box empty to use the default ({heroLayout.rotationSeconds > 0 ? `${heroLayout.rotationSeconds}s` : '6.5s'}). Saved with “Save hero presentation” below. Rotation only runs when automatic rotation is on and two or more cars are shown.</p>
+              {(heroMode === 'selected' ? featuredVehicles.filter((v) => heroIds.includes(v.id)) : featuredVehicles).map((vehicle) => (
+                <label key={vehicle.id} className="flex items-center gap-2 rounded-lg bg-[#F6FAF9] p-1.5">
+                  <span className="min-w-0 flex-1 truncate text-[11px] font-bold text-[#0A3340]">{vehicle.year} {vehicle.make} {vehicle.model}</span>
+                  <input
+                    type="number" min={3} max={60} step={0.5} inputMode="decimal"
+                    aria-label={`Screen time in seconds for ${vehicle.year} ${vehicle.make} ${vehicle.model}`}
+                    data-testid={`hero-seconds-${vehicle.id}`}
+                    placeholder="default"
+                    value={heroCopy[vehicle.id]?.displaySeconds ?? ''}
+                    onChange={(e) => {
+                      const raw = e.target.value;
+                      setHeroCopy((prev) => ({ ...prev, [vehicle.id]: { ...(prev[vehicle.id] || {}), displaySeconds: raw === '' ? undefined : Math.max(3, Math.min(60, Number(raw) || 3)) } }));
+                    }}
+                    className="w-20 rounded-md border border-[#D7E7E4] bg-white px-2 py-1 text-xs font-bold"
+                  />
+                </label>
+              ))}
+            </div>
+
             <button type="button" disabled={savingHeroSelection || (heroMode === 'selected' && heroIds.length === 0)} onClick={() => void saveHeroSelection()} className="w-full rounded-xl bg-[#176B87] px-3 py-2.5 text-xs font-black text-white disabled:cursor-not-allowed disabled:opacity-50">
               {savingHeroSelection ? 'Saving hero selection…' : 'Save hero vehicle selection'}
             </button>

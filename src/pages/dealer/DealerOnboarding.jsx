@@ -37,27 +37,37 @@ export default function DealerOnboarding() {
   const [withdrawOpen, setWithdrawOpen] = useState(false); // owner-controlled withdrawal of a submitted application
   const [withdrawReason, setWithdrawReason] = useState('');
   const [needsStart, setNeedsStart] = useState(false); // a buyer who has not started a dealer application yet
+  const [savedApplication, setSavedApplication] = useState({ loaded: false, dealer: null, current: null });
 
   useEffect(() => {
     if (!user) return;
     let cancelled = false;
-    dealerAPI.getOnboarding().then(({ dealer }) => {
-      if (cancelled) return;
-      setForm({
-        businessName: dealer?.businessName || user.businessName || '',
-        location: dealer?.location || user.location || '',
-        bio: dealer?.bio || user.bio || '',
-        idType: 'national_id',
-        idNumber: '',
-        kraPin: '',
-        businessRegNumber: '',
-        address: '',
+    // Completion is durable server state, not the one-time ?complete=1 URL flag.
+    // Load the dealer record and the owner's application history independently:
+    // older deployments may not expose both fields on the same response.
+    Promise.allSettled([dealerAPI.getOnboarding(), typeof dealerAPI.applicationHistory === 'function' ? dealerAPI.applicationHistory() : Promise.resolve({ current: null })])
+      .then(([dealerResult, historyResult]) => {
+        if (cancelled) return;
+        const dealer = dealerResult.status === 'fulfilled' ? dealerResult.value?.dealer : null;
+        const current = historyResult.status === 'fulfilled' ? historyResult.value?.current : null;
+        setSavedApplication({ loaded: true, dealer, current });
+        if (dealerResult.status === 'fulfilled') {
+          setForm({
+            businessName: dealer?.businessName || user.businessName || '',
+            location: dealer?.location || user.location || '',
+            bio: dealer?.bio || user.bio || '',
+            idType: 'national_id',
+            idNumber: '',
+            kraPin: '',
+            businessRegNumber: '',
+            address: '',
+          });
+        } else {
+          const err = dealerResult.reason;
+          if (err?.response?.data?.code === 'DEALER_APPLICATION_NOT_STARTED' || err?.code === 'DEALER_APPLICATION_NOT_STARTED') setNeedsStart(true);
+          setForm((currentForm) => ({ ...currentForm, businessName: user.businessName || '', location: user.location || '', bio: user.bio || '' }));
+        }
       });
-    }).catch((err) => {
-      if (cancelled) return;
-      if (err?.response?.data?.code === 'DEALER_APPLICATION_NOT_STARTED' || err?.code === 'DEALER_APPLICATION_NOT_STARTED') setNeedsStart(true);
-      setForm((current) => ({ ...current, businessName: user.businessName || '', location: user.location || '', bio: user.bio || '' }));
-    });
     return () => { cancelled = true; };
   }, [user]);
 
@@ -172,20 +182,28 @@ export default function DealerOnboarding() {
 
   if (!user) return <div className="page loading-center"><div className="spinner" /></div>;
 
-  const completed = new URLSearchParams(window.location.search).get('complete') === '1';
+  const applicationStatus = String(savedApplication.current?.state || savedApplication.current?.status || '').toLowerCase();
+  const verificationStatus = String(savedApplication.dealer?.verificationStatus || '').toLowerCase();
+  const durableSubmission = savedApplication.dealer?.onboardingComplete === true
+    || !!savedApplication.current?.submittedAt
+    || ['pending_review', 'approved', 'rejected'].includes(applicationStatus)
+    || ['pending', 'approved', 'rejected'].includes(verificationStatus);
+  const completed = new URLSearchParams(window.location.search).get('complete') === '1' || durableSubmission;
 
   if (completed) {
-    // The `complete` query flag only chooses which screen to show; it is not proof of anything.
-    // What the account may do is decided by the approval status the server reports for it.
-    const approved = user.status === 'approved';
-    const blocked = user.status === 'rejected' || user.status === 'suspended';
+    // The URL flag is only a post-submit convenience. Saved dealer/application
+    // state remains authoritative after logout, refresh, or a fresh login.
+    const approved = user.status === 'approved' || applicationStatus === 'approved' || verificationStatus === 'approved' || savedApplication.dealer?.approved === true;
+    const rejected = user.status === 'rejected' || applicationStatus === 'rejected' || verificationStatus === 'rejected';
+    const suspended = user.status === 'suspended' || savedApplication.dealer?.isSuspended === true;
+    const blocked = rejected || suspended;
     if (blocked) {
       return (
         <div className="page">
           <div className="container" style={{ paddingTop: 60, paddingBottom: 60, maxWidth: 600, textAlign: 'center' }} role="status">
-            <h2>{user.status === 'suspended' ? 'Your dealer account is suspended' : 'Your dealer application was not approved'}</h2>
+            <h2>{suspended ? 'Your dealer account is suspended' : 'Your dealer application was not approved'}</h2>
             <p style={{ color: 'rgba(10, 51, 64, 0.72)', marginBottom: 24 }}>
-              {user.status === 'suspended'
+              {suspended
                 ? 'You cannot list vehicles until KAYARD KE reinstates the account. Contact support if you need help.'
                 : 'Review the details you submitted and contact support if you would like the decision reviewed.'}
             </p>
@@ -226,6 +244,10 @@ export default function DealerOnboarding() {
         </div>
       </div>
     );
+  }
+
+  if (!savedApplication.loaded && !completed) {
+    return <div className="page loading-center" role="status" aria-label="Checking dealer application status"><div className="spinner" /></div>;
   }
 
   if (needsStart) {

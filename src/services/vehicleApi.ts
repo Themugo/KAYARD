@@ -176,6 +176,7 @@ export interface VehicleApiErrorDetails {
   code?: string;
   maintenance?: boolean;
   scope?: string;
+  reference?: string;
 }
 
 export class VehicleApiError extends Error {
@@ -184,6 +185,8 @@ export class VehicleApiError extends Error {
   code?: string;
   maintenance?: boolean;
   scope?: string;
+  /** Support reference for a server fault; matches the backend log line. */
+  reference?: string;
   constructor(message: string, kind: VehicleApiErrorKind, status?: number, details?: VehicleApiErrorDetails) {
     super(message);
     this.kind = kind;
@@ -191,6 +194,7 @@ export class VehicleApiError extends Error {
     this.code = details?.code;
     this.maintenance = details?.maintenance;
     this.scope = details?.scope;
+    this.reference = details?.reference;
   }
 }
 
@@ -207,6 +211,7 @@ function errorDetailsFrom(body: unknown): VehicleApiErrorDetails | undefined {
   if (typeof b.code === 'string') details.code = b.code;
   if (typeof b.maintenance === 'boolean') details.maintenance = b.maintenance;
   if (typeof b.scope === 'string') details.scope = b.scope;
+  if (typeof b.reference === 'string') details.reference = b.reference;
   return Object.keys(details).length ? details : undefined;
 }
 
@@ -636,6 +641,9 @@ export async function createCar(payload: CreateCarPayload, options: { idempotenc
       method: 'POST',
       body: formData,
       timeout: LISTING_UPLOAD_TIMEOUT_MS,
+      // Do not set Content-Type for browser FormData. Axios/the browser must
+      // generate the multipart boundary and include it in the header; a bare
+      // `multipart/form-data` header makes Multer/Busboy unable to parse files.
       headers: { 'Content-Type': 'multipart/form-data', ...(options.idempotencyKey ? { 'Idempotency-Key': options.idempotencyKey } : {}) },
     });
   } catch (err) {
@@ -693,7 +701,7 @@ export async function addCarImages(id: string, files: File[], onProgress?: (perc
   try {
     clearCarsCache();
     return await request<ListingImagesResponse>(`/api/cars/${encodeURIComponent(id)}/images`, {
-      method: 'POST', body: formData, headers: { 'Content-Type': 'multipart/form-data' }, timeout: LISTING_UPLOAD_TIMEOUT_MS, onUploadProgress: onProgress,
+      method: 'POST', body: formData, timeout: LISTING_UPLOAD_TIMEOUT_MS, onUploadProgress: onProgress, headers: { 'Content-Type': 'multipart/form-data' },
     });
   } catch (err) { throw toVehicleError(err); } finally { clearCarsCache(); }
 }

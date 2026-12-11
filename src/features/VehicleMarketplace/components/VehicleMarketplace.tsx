@@ -165,7 +165,10 @@ export const VehicleMarketplace: React.FC<VehicleMarketplaceProps> = ({
   };
   const [heroPresentation, setHeroPresentation] = useState<HeroPresentationConfig>(DEFAULT_HERO_PRESENTATION);
   // Rotation is timed only in 'auto' mode and only while the admin switch is on; the stored duration is never lost by switching it off.
-  const heroRotationMs = heroPresentation.rotationEnabled && heroPresentation.rotationMode === 'auto' && heroPresentation.rotationSeconds > 0 ? Math.round(heroPresentation.rotationSeconds * 1000) : 0;
+  // The admin ON/OFF + mode decide whether the hero rotates at all. HOW LONG each car stays is decided per car (heroCardContent[id].displaySeconds),
+  // falling back to the global default, and finally to the built-in default so a car can never get stuck on screen with no timer.
+  const heroRotationSwitchOn = heroPresentation.rotationEnabled && heroPresentation.rotationMode === 'auto';
+  const heroRotationMs = heroPresentation.rotationSeconds > 0 ? Math.round(heroPresentation.rotationSeconds * 1000) : 0;
   const [heroCardContent, setHeroCardContent] = useState<Record<string, { eyebrow?: string; message?: string; detail?: string; ctaLabel?: string; ctaLink?: string; heroImage?: string; displaySeconds?: number }>>({});
 
   const accent = ACCENT_THEME_CLASSES[homeConfig.accentTheme];
@@ -831,7 +834,11 @@ export const VehicleMarketplace: React.FC<VehicleMarketplaceProps> = ({
   const [heroUserPaused, setHeroUserPaused] = useState(false);
   const [heroPointerInside, setHeroPointerInside] = useState(false);
   const [heroFocusInside, setHeroFocusInside] = useState(false);
-  const heroAutoplayAllowed = !prefersReducedMotion && heroRotationMs > 0 && heroPairCount > 1;
+  // Reduced-motion visitors still get rotation (the slide change itself is instant and the pause control is always shown, WCAG 2.2.2);
+  // switching rotation off for them silently made the carousel look broken.
+  // Global duration 0 = "no automatic rotation" unless an administrator has given at least one car its own screen time.
+  const heroAnyCarTiming = heroSourceVehicles.some((vehicle) => resolveHeroVehicleDwellMs(heroCardContent[vehicle.id]?.displaySeconds, 0) > 0);
+  const heroAutoplayAllowed = heroRotationSwitchOn && (heroRotationMs > 0 || heroAnyCarTiming) && heroPairCount > 1;
   const heroPaused = heroUserPaused || heroPointerInside || heroFocusInside;
 
   useEffect(() => {
@@ -863,7 +870,7 @@ export const VehicleMarketplace: React.FC<VehicleMarketplaceProps> = ({
   const heroLeftVehicle: Vehicle | undefined = heroCurrentPair[0];
   const heroCurrentDwellMs = resolveHeroVehicleDwellMs(
     heroLeftVehicle ? heroCardContent[heroLeftVehicle.id]?.displaySeconds : undefined,
-    heroRotationMs / 1000,
+    heroRotationMs > 0 ? heroRotationMs / 1000 : HERO_EXTRAS_DEFAULTS.rotationSeconds,
   );
 
   useEffect(() => {
@@ -1253,7 +1260,7 @@ export const VehicleMarketplace: React.FC<VehicleMarketplaceProps> = ({
           stageHandlers={{
             onMouseEnter: () => setHeroPointerInside(true),
             onMouseLeave: () => setHeroPointerInside(false),
-            onFocusCapture: () => setHeroFocusInside(true),
+            onFocusCapture: (event) => { const t = event.target as HTMLElement; let kb = true; try { kb = t.matches(':focus-visible'); } catch { kb = true; } if (kb) setHeroFocusInside(true); },
             onBlurCapture: (event) => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setHeroFocusInside(false); },
           }}
         />

@@ -5,7 +5,7 @@ import { MemoryRouter } from 'react-router-dom';
 let mockUser = { id: 'd1', role: 'dealer', status: 'pending' };
 vi.mock('../../context/AuthContext', () => ({ useAuth: () => ({ user: mockUser, setUser: () => {} }) }));
 vi.mock('../../context/ToastContext', () => ({ useToast: () => ({ toast: vi.fn() }) }));
-vi.mock('../../api/api', () => ({ dealerAPI: { getOnboarding: vi.fn().mockResolvedValue({ dealer: null }), completeOnboarding: vi.fn(), paperworkRequirements: vi.fn().mockResolvedValue({ checklist: [] }) } }));
+vi.mock('../../api/api', () => ({ dealerAPI: { getOnboarding: vi.fn().mockResolvedValue({ dealer: null }), applicationHistory: vi.fn().mockResolvedValue({ current: null }), completeOnboarding: vi.fn(), paperworkRequirements: vi.fn().mockResolvedValue({ checklist: [] }) } }));
 
 import DealerOnboarding from '../../pages/dealer/DealerOnboarding';
 
@@ -40,5 +40,15 @@ describe('DealerOnboarding completion screen', () => {
     mockUser = { id: 'd1', role: 'dealer', status: 'approved' };
     show();
     expect(screen.getByText('Your dealer account is approved')).toBeInTheDocument();
+  });
+  it('restores the submitted state from saved server data without requiring ?complete=1', async () => {
+    mockUser = { id: 'd1', role: 'dealer', status: 'pending' };
+    window.history.pushState({}, '', '/dealer/onboarding');
+    const { dealerAPI } = await import('../../api/api');
+    dealerAPI.getOnboarding.mockResolvedValue({ dealer: { onboardingComplete: true, businessName: 'Frameworks', location: 'Nairobi' } });
+    dealerAPI.applicationHistory.mockResolvedValue({ current: { state: 'pending_review', submittedAt: '2026-12-10T10:00:00.000Z' } });
+    render(<MemoryRouter><DealerOnboarding /></MemoryRouter>);
+    expect(await screen.findByText('Business verification submitted')).toBeInTheDocument();
+    expect(screen.queryByText('Business Profile')).toBeNull();
   });
 });

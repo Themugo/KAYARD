@@ -47,9 +47,10 @@ describe('PremiumHero (presentation only)', () => {
     expect(frame.getAttribute('style')).toBeNull();
     expect(frame.getAttribute('data-vehicle-kind')).toBe('photograph');
   });
-  it('fails closed and preserves the full photograph when edge analysis is unavailable', () => {
+  it('preserves the full photograph and never resizes the window from source metadata or canvas support', () => {
     const original = HTMLCanvasElement.prototype.getContext;
-    HTMLCanvasElement.prototype.getContext = vi.fn(() => null) as never;
+    const getContext = vi.fn(() => null);
+    HTMLCanvasElement.prototype.getContext = getContext as never;
     try {
       render(<PremiumHero {...props({ shortcuts: [1, 2, 3, 4].map((n) => ({ label: `S${n}`, ariaLabel: `S${n}`, icon: 'x' as never, onClick: vi.fn() })) as never })} />);
       const image = screen.getByTestId('hero-vehicle').querySelector('img')!;
@@ -57,9 +58,11 @@ describe('PremiumHero (presentation only)', () => {
       Object.defineProperty(image, 'naturalHeight', { configurable: true, value: 900 });
       fireEvent.load(image);
       const shell = image.closest('.kk-hero__photo-shell') as HTMLElement;
-      expect(shell.dataset.featherReady).toBe('false');
-      expect(shell.style.getPropertyValue('--kk-feather-left')).toBe('0px');
-      expect(shell.style.getPropertyValue('--kk-photo-fit')).toBe('1.7778');
+      // Source shape is recorded for diagnostics only; no canvas is ever used and the window gets no inline sizing.
+      expect(image.dataset.sourceShape).toBe('landscape');
+      expect(getContext).not.toHaveBeenCalled();
+      expect(shell.getAttribute('style') || '').toBe('');
+      expect(shell.dataset.featherReady).toBeUndefined();
     } finally {
       HTMLCanvasElement.prototype.getContext = original;
     }

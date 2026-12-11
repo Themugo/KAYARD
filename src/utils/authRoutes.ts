@@ -97,9 +97,7 @@ export function getPostAuthPath(user: User | undefined, fallback = '/'): string 
   if (isStaffRole(user?.role)) return '/admin';
   // /dealer is a dealer-only route (RequireDealer). Only a dealer account may be sent there; sending any other role would
   // bounce it straight back to the homepage right after sign-in.
-  if (user?.role === 'dealer') {
-    return user?.status === 'approved' ? '/dealer' : '/dealer/onboarding';
-  }
+  if (user?.role === 'dealer') return '/dealer';
   if (user?.role === 'broker') return '/?nav=dashboard&section=my-vehicles';
   // One personal account: "user" and the legacy "individual_seller" land on the same dashboard, behind the same email check.
   if (user?.role === 'user' || user?.role === 'individual_seller') {

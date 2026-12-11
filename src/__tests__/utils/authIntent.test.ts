@@ -78,7 +78,7 @@ describe('getPostAuthPath', () => {
       expect(getPostAuthPath(u({ role: 'broker', status, emailVerified: true }), '/')).not.toBe('/dealer');
     }
     expect(getPostAuthPath(u({ role: 'dealer', status: 'approved' }), '/')).toBe('/dealer');
-    expect(getPostAuthPath(u({ role: 'dealer', status: 'pending' }), '/')).toBe('/dealer/onboarding');
+    expect(getPostAuthPath(u({ role: 'dealer', status: 'pending' }), '/')).toBe('/dealer');
   });
 
   describe('role-aware landing (Super Admin -> My Account defect)', () => {

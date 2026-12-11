@@ -1,8 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import { walletAPI } from '../../../api/api';
+import FormCancelButton from './FormCancelButton';
 
 /** Dealer's own paybill/till used for auction bid commitments. Pending until KAYAD verifies it; credentials are write-only. */
-export default function DealerCollectionAccountPanel() {
+export default function DealerCollectionAccountPanel({ onCancel }: { onCancel?: () => void } = {}) {
   const [account, setAccount] = useState<any>(null);
   const [loaded, setLoaded] = useState(false);
   const [form, setForm] = useState({ kind: 'paybill', shortcode: '', tillNumber: '', consumerKey: '', consumerSecret: '', passkey: '' });
@@ -28,7 +29,7 @@ export default function DealerCollectionAccountPanel() {
         <label className="text-sm">Daraja consumer key<input className={cls} type="password" autoComplete="off" value={form.consumerKey} onChange={set('consumerKey')} required /></label>
         <label className="text-sm">Daraja consumer secret<input className={cls} type="password" autoComplete="off" value={form.consumerSecret} onChange={set('consumerSecret')} required /></label>
         <label className="text-sm">Daraja passkey<input className={cls} type="password" autoComplete="off" value={form.passkey} onChange={set('passkey')} required /></label>
-        <div className="sm:col-span-2"><button type="submit" disabled={saving} className="min-h-11 rounded-lg bg-[#176B87] px-4 text-sm font-semibold text-white disabled:opacity-50">{saving ? 'Saving…' : 'Save for verification'}</button></div>
+        <div className="sm:col-span-2 flex flex-wrap items-center gap-3"><button type="submit" disabled={saving} className="min-h-11 rounded-lg bg-[#176B87] px-4 text-sm font-semibold text-white disabled:opacity-50">{saving ? 'Saving…' : 'Save for verification'}</button>{onCancel && <FormCancelButton onClick={onCancel} disabled={saving} />}</div>
       </form>
       {msg && <p role="status" className="text-sm">{msg}</p>}
     </section>
