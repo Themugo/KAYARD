@@ -1,4 +1,4 @@
-// KAYAD Mobile Components
+// KAYARD Mobile Components
 // Premium mobile-first UI components for automotive marketplace
 
 // Layout components

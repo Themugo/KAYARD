@@ -1,5 +1,5 @@
 // ============================================================
-// KAYAD MEDIA EVENT ENGINE - REPLAY ENGINE
+// KAYARD MEDIA EVENT ENGINE - REPLAY ENGINE
 // ============================================================
 
 import { v4 as uuidv4 } from 'uuid';

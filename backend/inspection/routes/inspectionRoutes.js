@@ -1,5 +1,5 @@
 // ============================================================
-// KAYAD INSPECTION MARKETPLACE - ROUTES
+// KAYARD INSPECTION MARKETPLACE - ROUTES
 // ============================================================
 
 import express from 'express';

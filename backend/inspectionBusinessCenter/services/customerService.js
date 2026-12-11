@@ -1,5 +1,5 @@
 // ============================================================
-// KAYAD INSPECTION BUSINESS CENTER - CUSTOMER & FINANCE SERVICE
+// KAYARD INSPECTION BUSINESS CENTER - CUSTOMER & FINANCE SERVICE
 // ============================================================
 
 import db from '../../db/index.js';

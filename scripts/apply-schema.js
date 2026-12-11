@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/** KAYAD database deployment guard. The versioned Supabase migration chain is the sole schema source of truth. */
+/** KAYARD database deployment guard. The versioned Supabase migration chain is the sole schema source of truth. */
 import { existsSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { resolve } from "node:path";

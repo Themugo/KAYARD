@@ -1,4 +1,4 @@
-// KAYAD Escrow Operations Center — projection/control layer only.
+// KAYARD Escrow Operations Center — projection/control layer only.
 // Reuses the canonical escrow, reconciliation, anomaly and audit services.
 import Escrow from "../models/Escrow.js";
 import EscrowAnomaly from "../models/EscrowAnomaly.js";

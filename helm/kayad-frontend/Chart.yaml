@@ -1,14 +1,14 @@
 apiVersion: v2
 name: kayad-frontend
-description: A Helm chart for KAYAD frontend application
+description: A Helm chart for KAYARD frontend application
 type: application
 version: 1.0.0
 appVersion: "1.0.0"
 keywords:
-  - kayad
+  - kayard
   - frontend
   - web
   - car-marketplace
 maintainers:
-  - name: KAYAD Team
+  - name: KAYARD Team
     email: dev@kayard.co.ke

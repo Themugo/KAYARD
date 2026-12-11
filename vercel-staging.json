@@ -36,11 +36,11 @@
   "env": {
     "BASE_PATH": "/",
     "NODE_ENV": "staging",
-    "VITE_PLATFORM_NAME": "KAYAD Staging",
+    "VITE_PLATFORM_NAME": "KAYARD Staging",
     "VITE_DOMAIN": "staging.kayard.co.ke",
     "VITE_WEBHOST_EMAIL": "staging@kayard.co.ke",
     "VITE_SOCKET_URL": "wss://kayad-backend-staging.onrender.com",
-    "VITE_APP_NAME": "Kayad Staging",
+    "VITE_APP_NAME": "KAYARD Staging",
     "VITE_APP_VERSION": "2.0.0-staging",
     "VITE_ENABLE_CHAT": "true",
     "VITE_ENABLE_ESCROW": "true",

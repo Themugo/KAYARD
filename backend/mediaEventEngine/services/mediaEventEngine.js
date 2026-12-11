@@ -1,5 +1,5 @@
 // ============================================================
-// KAYAD MEDIA EVENT ENGINE - CORE EVENT BUS
+// KAYARD MEDIA EVENT ENGINE - CORE EVENT BUS
 // ============================================================
 
 import { v4 as uuidv4 } from 'uuid';

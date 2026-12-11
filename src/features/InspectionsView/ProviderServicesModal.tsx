@@ -16,7 +16,7 @@ type MyProvider = NonNullable<Awaited<ReturnType<typeof automotiveApi.getMyProvi
 
 /**
  * "My business" and "My affiliations". One place for a business owner to see where the application is,
- * declare services (verified later by KAYAD), submit evidence and manage the team; and for any signed-in
+ * declare services (verified later by KAYARD), submit evidence and manage the team; and for any signed-in
  * person to accept an invitation or leave a business. Nothing here can verify anything.
  */
 export const ProviderServicesModal: React.FC<Props> = ({ isOpen, onClose, onOpenWorkspace }) => {

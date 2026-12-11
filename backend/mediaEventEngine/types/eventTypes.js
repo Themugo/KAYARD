@@ -1,9 +1,9 @@
 // ============================================================
-// KAYAD MEDIA EVENT ENGINE - STANDARDIZED EVENT TYPES
+// KAYARD MEDIA EVENT ENGINE - STANDARDIZED EVENT TYPES
 // ============================================================
 
 /**
- * Standardized auction event types for the KAYAD Media Event Engine.
+ * Standardized auction event types for the KAYARD Media Event Engine.
  * All auction events should use these types for consistency.
  */
 export const AuctionEventType = {

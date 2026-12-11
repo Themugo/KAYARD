@@ -129,7 +129,7 @@ export const protect = async (req, res, next) => {
     // Security state is deliberately read fresh on every protected request. The
     // lightweight user cache may serve non-security profile fields, but must not
     // allow a banned/deactivated/role-revoked identity to remain authorized.
-    const securityUser = await User.findById(decoded.id).select("_id,email,role,status,isBanned,deactivatedAt,deletedAt,emailVerified,grantedPermissions,revokedPermissions").lean();
+    const securityUser = await User.findById(decoded.id).select("_id,email,role,status,accessState,isBanned,deactivatedAt,deletedAt,emailVerified,grantedPermissions,revokedPermissions").lean();
     const userAuth = await UserAuth.findOne({ user: decoded.id }).select("+tokenVersion +mustChangePassword").lean();
     if (!securityUser || !userAuth) {
       return res.status(401).json({ success: false, code: "AUTH_SESSION_EXPIRED", message: "Session invalid" });
@@ -150,10 +150,11 @@ export const protect = async (req, res, next) => {
     }
 
     // 🚫 BLOCK BANNED USERS (OWNER EXEMPT)
-    if (user.isBanned && !isOwnerUser(user)) {
+    const accountStatus = String(user.status || "").toLowerCase();
+    if ((user.isBanned || accountStatus === "banned") && !isOwnerUser(user)) {
       return res.status(403).json({ success: false, code: "AUTH_FORBIDDEN", message: "Account suspended" });
     }
-    if (user.deactivatedAt && !isOwnerUser(user)) {
+    if ((user.deactivatedAt || accountStatus === "deactivated") && !isOwnerUser(user)) {
       return res.status(403).json({ success: false, code: "AUTH_FORBIDDEN", message: "Account deactivated" });
     }
     // CORE PLATFORM (Stage E, E3/SE-17): the status workflow (kayad_identity_set_status) and the dealer suspension workflow set
@@ -162,8 +163,15 @@ export const protect = async (req, res, next) => {
     if (user.status === "suspended" && !isOwnerUser(user) && !isSuspendedAccountAllowedPath(req)) {
       return res.status(403).json({ success: false, code: "ACCOUNT_SUSPENDED", message: "Your account is suspended. Contact support to restore access." });
     }
+    // Governance access_state is the canonical restriction projection. Check it fresh on every protected request so
+    // a stale `status=approved` or JWT cannot retain access after a suspension, ban or deactivation transition.
+    const accessState = String(user.accessState || user.access_state || "active").toLowerCase();
+    if (accessState !== "active" && !isOwnerUser(user) && !isSuspendedAccountAllowedPath(req)) {
+      const code = accessState === "suspended" ? "ACCOUNT_SUSPENDED" : accessState === "banned" ? "ACCOUNT_BANNED" : "ACCOUNT_RESTRICTED";
+      return res.status(403).json({ success: false, code, accessState, message: "Your account is restricted. Contact KAYARD KE support for assistance." });
+    }
     // Phase 14.9: soft-deleted accounts (staff deletion) have no valid session.
-    if (user.deletedAt && !isOwnerUser(user)) {
+    if ((user.deletedAt || accountStatus === "deleted") && !isOwnerUser(user)) {
       return res.status(401).json({ success: false, code: "AUTH_SESSION_EXPIRED", message: "Session invalid" });
     }
 
@@ -201,6 +209,7 @@ export const protect = async (req, res, next) => {
       name: profileName,
       email: user.email,
       status: user.status || "approved",
+      accessState: String(user.accessState || user.access_state || "active").toLowerCase(),
       emailVerified: user.emailVerified === true, // STAGE 5: strict boolean; never inferred
       grantedPermissions: user.grantedPermissions || [],
       revokedPermissions: user.revokedPermissions || [],
@@ -292,7 +301,7 @@ export const allowRoles = (...roles) => {
 
 // =============================
 // RETIRED: `privateSellerOnly` and `buyerOnly`.
-// KAYAD has ONE personal account (role `user`) that buys and sells; a role gate that admits only a "buyer" or only a "private
+// KAYARD has ONE personal account (role `user`) that buys and sells; a role gate that admits only a "buyer" or only a "private
 // seller" cannot be correct. Selling is gated by `sellerListingAccess` (policy/capability), dealers by `dealerOnly` /
 // `dealerBusinessOnly`. A guard test (unifiedPersonalAccountParity) fails if these are reintroduced.
 // =============================
@@ -344,7 +353,7 @@ export const optionalAuth = async (req, res, next) => {
     const user = await User.findById(decoded.id).lean();
 
     // 🚫 Don't attach banned/deactivated users on public routes
-    if (user && !user.isBanned && !user.deactivatedAt && !user.deletedAt) {
+    if (user && !["suspended", "banned", "deactivated", "deleted"].includes(String(user.status || "").toLowerCase()) && !user.isBanned && !user.deactivatedAt && !user.deletedAt && String(user.accessState || user.access_state || "active").toLowerCase() === "active") {
       // A token that protect() would reject as revoked (logout, password
       // change, session revocation → tokenVersion/session mismatch) must not
       // still identify the caller — or their staff role, which unlocks

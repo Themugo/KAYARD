@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * KAYAD release gate.
+ * KAYARD release gate.
  * Runs the maintained production-contract validators and a repository hygiene
  * scan. Historical phase validators are intentionally not part of this gate;
  * they remain archival evidence of earlier migrations.

@@ -1,4 +1,4 @@
-/* Canonical KAYAD admin design tokens. Scoped to authenticated admin surfaces so
+/* Canonical KAYARD admin design tokens. Scoped to authenticated admin surfaces so
    the public marketplace keeps its established theme and information architecture. */
 .kayad-admin-shell {
   /* Brand and shell */
@@ -498,7 +498,7 @@
 .kayad-admin-shell [class~="shadow-md"] { box-shadow: var(--admin-shadow-card) !important; }
 .kayad-admin-shell [class~="shadow-lg"] { box-shadow: var(--admin-shadow-hover) !important; }
 
-/* KAYAD admin sidebar polish — preserves the existing navigation and route map. */
+/* KAYARD admin sidebar polish — preserves the existing navigation and route map. */
 .kayad-admin-shell .admin-sidebar {
   background: linear-gradient(180deg, #0A3541 0%, var(--admin-sidebar-bg) 42%, #082B36 100%);
   border-right-color: rgba(156, 207, 216, 0.2);

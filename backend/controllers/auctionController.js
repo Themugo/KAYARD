@@ -20,7 +20,7 @@ const sendGateError = (res, err) => {
   throw err;
 };
 
-// KAYAD canonical auction model: auction lifecycle state is stored on the
+// KAYARD canonical auction model: auction lifecycle state is stored on the
 // cars row (auctionStatus, auctionStartTime, auctionEnd, currentBid, etc.).
 // There is intentionally no separate `auctions` table in the authoritative
 // Supabase migration chain. Public auction endpoints therefore expose a

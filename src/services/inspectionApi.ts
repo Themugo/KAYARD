@@ -71,7 +71,7 @@ export interface BackendInspectionOrder {
   car?: BackendInspectionCar;
   /** An inspector summary, or just the inspector's id when it could not be resolved. */
   inspector?: BackendInspector | string | null;
-  /** Quoted fee recorded on the order. A KAYAD vehicle inspection request does not charge it. */
+  /** Quoted fee recorded on the order. A KAYARD vehicle inspection request does not charge it. */
   fee?: number;
   location?: string | null;
   scheduledAt?: string;

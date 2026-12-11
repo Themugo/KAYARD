@@ -1,6 +1,6 @@
 import { request, HttpRequestError } from '../api/httpRequest';
 /**
- * Real backend authentication API client. Built for KAYAD Fusion Phase 3
+ * Real backend authentication API client. Built for KAYARD Fusion Phase 3
  * Authentication uses the backend as the single source of truth.
  * authentication system backed by the existing backend").
  *
@@ -68,7 +68,7 @@ export class AuthApiError extends Error {
   kind: AuthErrorKind;
   status?: number;
   /** Machine code from the backend's JSON body, when the API itself answered.
-   * Its presence proves the request reached KAYAD's application (not a proxy,
+   * Its presence proves the request reached KAYARD's application (not a proxy,
    * gateway or dropped connection), so the outcome is known. */
   code?: string;
   constructor(message: string, kind: AuthErrorKind, status?: number, code?: string) {

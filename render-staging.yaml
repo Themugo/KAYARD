@@ -1,4 +1,4 @@
-# render-staging.yaml — Kayad Backend Staging Environment
+# render-staging.yaml — KAYARD Backend Staging Environment
 # Deploy on Render: Create separate service for staging
 
 services:
@@ -82,7 +82,7 @@ services:
       - key: BREVO_FROM_EMAIL
         value: staging@kayard.co.ke
       - key: BREVO_FROM_NAME
-        value: KAYAD Staging
+        value: KAYARD Staging
       - key: BREVO_WEBHOOK_TOKEN
         sync: false
       - key: TWILIO_ACCOUNT_SID
@@ -104,7 +104,7 @@ services:
       - key: APP_VERSION
         value: 2.0.0-staging
       - key: APP_NAME
-        value: Kayad Staging
+        value: KAYARD Staging
 
 # Background queue workers are started by the backend worker manager when Redis is configured.
 # A separate worker service is intentionally not declared here to avoid launching a nonexistent

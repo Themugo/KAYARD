@@ -1,5 +1,5 @@
 // ============================================================
-// KAYAD MEDIA EVENT ENGINE - ROUTES
+// KAYARD MEDIA EVENT ENGINE - ROUTES
 // ============================================================
 
 import express from 'express';

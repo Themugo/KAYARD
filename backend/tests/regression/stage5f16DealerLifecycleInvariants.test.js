@@ -52,7 +52,7 @@ const { __setOnboardingPolicyForTests } = await import("../../services/onboardin
 const mkRes = () => { const r = { code: 200, body: null }; r.status = (c) => { r.code = c; return r; }; r.json = (b) => { r.body = b; return r; }; return r; };
 const guard = async (req = {}) => {
   const r = mkRes(); const next = jest.fn();
-  await requireDealerVerification({ user: { id: U, role: "dealer" }, method: "POST", baseUrl: "/api/auction", path: "/start", ...req }, r, next);
+  await requireDealerVerification({ user: { id: U, role: "dealer", status: "pending", accessState: "active" }, method: "POST", baseUrl: "/api/auction", path: "/start", ...req }, r, next);
   return { r, next };
 };
 
@@ -110,13 +110,13 @@ describe("I1 — a stale legacy approval flag never overrides a current suspensi
   test("an approved dealer with an approved verification record passes", async () => {
     dealerModel.findOne.mockResolvedValue({ approved: true });
     verificationModel.findOne.mockResolvedValue({ verificationStatus: "approved" });
-    expect((await guard()).next).toHaveBeenCalled();
+    expect((await guard({ user: { id: U, role: "dealer", status: "approved", accessState: "active" } })).next).toHaveBeenCalled();
   });
 
   test("legacy-approved dealer with NO verification record still passes (grandfathered)", async () => {
     dealerModel.findOne.mockResolvedValue({ approved: true });
     verificationModel.findOne.mockResolvedValue(null);
-    expect((await guard()).next).toHaveBeenCalled();
+    expect((await guard({ user: { id: U, role: "dealer", status: "approved", accessState: "active" } })).next).toHaveBeenCalled();
   });
 
   test("OWNER DECISION OD-17 pinned: legacy-approved + a PENDING verification is not treated as approved", async () => {

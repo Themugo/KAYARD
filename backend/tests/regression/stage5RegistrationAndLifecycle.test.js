@@ -186,7 +186,8 @@ describe("dealer verification status is distinct from immediate seller-owned lis
     const r = await reg({ role: "dealer", businessName: "Bravo Motors Ltd", location: "L" });
     expect(r.body.message).toMatch(/application received/i);
     expect(r.body.message).toMatch(/complete business verification/i);
-    expect(r.body.message).toMatch(/publish and manage your own vehicle listings while verification is processed/i);
+    expect(r.body.message).toMatch(/administrator must approve your dealership before you can publish listings/i);
+    expect(r.body.message).toMatch(/private vehicle drafts that only your business can see/i);
     expect(r.body.message).toMatch(/sensitive dealer features remain restricted/i);
     expect(r.body.message).not.toMatch(/ready/i);
   });

@@ -1,5 +1,5 @@
 // ============================================================
-// KAYAD INSPECTION MARKETPLACE - TYPES
+// KAYARD INSPECTION MARKETPLACE - TYPES
 // ============================================================
 
 export interface InspectionProvider {

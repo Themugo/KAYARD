@@ -22,19 +22,19 @@ export const isListingCreationRequest = (req) => {
   return /\/(cars|add-car|inventory)$/.test(full);
 };
 
-// KAYARD account rule: a dealer needs ONE initial onboarding approval. Until it is granted, a pending dealer may look at their own
-// workspace and maintain their business profile, but may NOT publish, create or change inventory (nothing publicly visible).
-// Once approved they operate independently with no further approval. This allowlist is therefore read-only plus profile.
+// KAYARD account rule: a dealer needs ONE initial administrator approval before any listing can become public. Until it is granted,
+// a pending dealer may review their own workspace, maintain the business profile and prepare private drafts owned by that dealership.
+// Publishing, auctions, payouts and other approval-sensitive features stay locked. Once approved, they operate independently.
 export const isDealerSelfServiceRequest = (req) => {
   const method = String(req.method || "").toUpperCase();
   const full = String(`${req.baseUrl || ""}${req.path || ""}` || req.originalUrl || "")
     .split("?")[0]
     .replace(/\/+$/, "") || "/";
   const patterns = [
-    ["GET", /^\/api\/dealer\/cars$/],
-    ["GET", /^\/api\/dealer\/(summary|quick-stats|analytics|profile)$/],
+    ["GET", /^\/api\/dealer\/profile$/],
     ["PUT", /^\/api\/dealer\/profile$/],
-    ["GET", /^\/api\/dealer-platform\/inventory$/],
+    ["GET", /^\/api\/dealer-platform\/(inventory|command-centre)$/],
+    ["GET", /^\/api\/cars\/my-listings$/],
   ];
   return patterns.some(([verb, pattern]) => method === verb && pattern.test(full));
 };
@@ -46,20 +46,41 @@ export const isDealerSelfServiceRequest = (req) => {
 export const isDealerDraftInventoryRequest = (req) => {
   const method = String(req.method || "").toUpperCase();
   const full = String(`${req.baseUrl || ""}${req.path || ""}` || req.originalUrl || "").split("?")[0].replace(/\/+$/, "") || "/";
-  if (method === "POST") return /^\/api(\/v\d+)?\/(cars|dealer-platform\/inventory)$/.test(full);
-  if (method === "PUT" || method === "DELETE") return /^\/api(\/v\d+)?\/dealer-platform\/inventory\/[^/]+$/.test(full);
+  // New listing creation has no target id. Adding photos to an existing draft is a target-bound mutation.
+  if (method === "POST") {
+    if (/^\/api(\/v\d+)?\/(cars|dealer-platform\/inventory)$/.test(full)) return true;
+    return /^\/api(\/v\d+)?\/cars\/[^/]+\/images$/.test(full);
+  }
+  // The shared /api/cars API and the dealer workspace API must enforce identical rules. Pending dealers may
+  // edit/delete only their own private drafts, including photo management; every other listing stays locked.
+  if (method === "PUT" || method === "DELETE") {
+    return /^\/api(\/v\d+)?\/(?:dealer-platform\/inventory|cars)\/[^/]+$/.test(full)
+      || (method === "DELETE" && /^\/api(\/v\d+)?\/cars\/[^/]+\/images\/[^/]+$/.test(full));
+  }
+  if (method === "PATCH") {
+    return /^\/api(\/v\d+)?\/cars\/[^/]+\/images\/(?:order|cover)$/.test(full);
+  }
   return false;
 };
-// PUT/DELETE on one listing: allowed only while THAT listing is the dealer's own private draft (any other status stays refused until approval).
+// Every mutation against an existing listing is allowed to an unapproved dealer only while THAT listing is the dealer's own private draft.
 export const draftTargetAllowed = async (req) => {
   const method = String(req.method || "").toUpperCase();
-  if (method === "POST") return true;
   const full = String(`${req.baseUrl || ""}${req.path || ""}` || req.originalUrl || "").split("?")[0].replace(/\/+$/, "");
-  const id = /\/inventory\/([^/]+)$/.exec(full)?.[1];
+  if (method === "POST" && /^\/api(\/v\d+)?\/(cars|dealer-platform\/inventory)$/.test(full)) return true;
+  const id = /\/(?:inventory|cars)\/([^/]+)(?:\/images(?:\/[^/]+)?)?$/.exec(full)?.[1];
   if (!id || !/^[0-9a-fA-F-]{36}$/.test(id)) return false;
-  const { getSupabase } = await import("../utils/supabase.js");
-  const { data } = await getSupabase().from("cars").select("id,status,dealer_id,deleted_at").eq("id", id).maybeSingle();
-  return Boolean(data && !data.deleted_at && data.status === "draft" && String(data.dealer_id) === String(req.user.id));
+  try {
+    const { getSupabase } = await import("../utils/supabase.js");
+    const { data, error } = await getSupabase().from("cars").select("id,status,dealer_id,deleted_at").eq("id", id).maybeSingle();
+    if (error) throw error;
+    return Boolean(data && !data.deleted_at && data.status === "draft" && String(data.dealer_id) === String(req.user.id));
+  } catch (cause) {
+    const error = new Error("We could not confirm that this is your private draft. Please retry shortly.");
+    error.status = 503;
+    error.code = "DEALER_DRAFT_ACCESS_UNAVAILABLE";
+    error.cause = cause;
+    throw error;
+  }
 };
 const DRAFT_BLOCKED_USER_STATUSES = new Set(["suspended", "rejected", "banned", "deactivated", "deleted"]);
 export const draftInventoryAllowed = (user, verification) => {
@@ -112,6 +133,11 @@ export const requireDealerVerification = async (req, res, next) => {
       return next();
     }
 
+    const accessState = String(req.user.accessState || req.user.access_state || "active").toLowerCase();
+    if (accessState !== "active" || ["suspended", "banned", "deactivated", "deleted"].includes(String(req.user.status || "").toLowerCase()) || req.user.isBanned === true || req.user.deactivatedAt || req.user.deletedAt || dealer.isSuspended === true) {
+      return res.status(403).json({ success: false, code: "DEALER_ACCOUNT_RESTRICTED", message: "This account is restricted and cannot manage dealer inventory or customers." });
+    }
+
     // A legacy approved flag must never override a current suspension or rejection.
     // Resolve the verification record before applying backward-compatible approval.
     const verification = await DealerVerification.findOne({ user: userId });
@@ -145,13 +171,31 @@ export const requireDealerVerification = async (req, res, next) => {
       return next();
     }
 
-    // Backward compatibility applies only when there is no newer blocking decision.
-    if (dealer.approved === true && (!verification || verification.verificationStatus === "approved")) {
+    // The administrator's verification decision and the KAYARD account status are separate persisted projections.
+    // Do not grant dealer privileges if one says approved while the other still says pending/restricted. The canonical
+    // approval transaction must reconcile both before the business can publish or mutate non-draft inventory.
+    if (verification?.verificationStatus === "approved" && String(req.user.status || "").toLowerCase() !== "approved") {
+      return res.status(403).json({
+        success: false,
+        code: "DEALER_APPROVAL_SYNC_REQUIRED",
+        message: "Your business verification decision is approved, but the account approval has not finished syncing. Please refresh shortly or contact KAYARD KE support if this continues.",
+        verificationStatus: verification.verificationStatus,
+      });
+    }
+
+    // Backward compatibility applies only when there is no newer blocking decision and the account projection is approved too.
+    if (dealer.approved === true && String(req.user.status || "").toLowerCase() === "approved" && (!verification || verification.verificationStatus === "approved")) {
       req.dealer = dealer;
       req.verification = verification || null;
       return next();
     }
 
+    if (!verification && isDealerSelfServiceRequest(req)) {
+      req.dealer = dealer;
+      req.verification = null;
+      req.progressiveAccess = true;
+      return next();
+    }
     if (!verification && isDealerDraftInventoryRequest(req) && draftInventoryAllowed(req.user, null) && await draftTargetAllowed(req)) {
       req.dealer = dealer; req.verification = null; req.draftOnly = true;
       return next();
@@ -178,8 +222,8 @@ export const requireDealerVerification = async (req, res, next) => {
         // submitted verification may continue managing inventory while the review is pending.
         progressiveAllowed = onboarding.source === "default" || onboarding.source === "database";
       }
-      // Pending dealers get read-only workspace access and profile maintenance only (see isDealerSelfServiceRequest);
-      // creating or changing inventory is refused until the one-time onboarding approval is granted.
+      // Pending dealers may use the read/profile allowlist above and may prepare or maintain ONLY their own private drafts;
+      // public listings and all non-draft inventory mutations remain refused until one-time administrator approval.
       if (progressiveAllowed) {
         req.dealer = dealer;
         req.verification = verification;
@@ -213,10 +257,10 @@ export const requireDealerVerification = async (req, res, next) => {
     next();
   } catch (err) {
     logError("Dealer verification middleware error", err);
-    return res.status(500).json({
-      success: false,
-      message: "Verification check failed",
-    });
+    if (err?.status === 503 && err?.code === "DEALER_DRAFT_ACCESS_UNAVAILABLE") {
+      return res.status(503).json({ success: false, code: err.code, message: err.message, retryable: true });
+    }
+    return res.status(500).json({ success: false, code: "DEALER_VERIFICATION_CHECK_FAILED", message: "We could not complete the dealer verification check. Please retry shortly." });
   }
 };
 

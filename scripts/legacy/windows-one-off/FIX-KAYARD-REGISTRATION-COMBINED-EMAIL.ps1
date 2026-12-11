@@ -125,7 +125,7 @@ $updated[$files[0]] = Replace-Once `
 
 $payload = @'
 const buildRegistrationVerificationPayload = async (user, verifyToken) => {
-  const verifyUrl = `${process.env.FRONTEND_URL || "https://www.kayad.space"}/verify-email?token=${encodeURIComponent(verifyToken)}`;
+  const verifyUrl = `${process.env.FRONTEND_URL || "https://kayard.co.ke"}/verify-email?token=${encodeURIComponent(verifyToken)}`;
   return {
     userId: user.id,
     channel: "email",

@@ -120,16 +120,15 @@ export const sendWelcomeEmail = (user) =>
     html: layout(
       `
       ${heading(`Welcome, ${esc(user.name)}!`)}
-      ${para("Your account is ready. You can now browse premium cars, place live bids, and buy with M-Pesa escrow protection — your dream car is waiting.")}
-      ${user.role === "dealer" ? para("<strong style='color:#13B8A6'>Your dealer application has been received.</strong> Verify your email and submit the required business-verification details. Once submitted, you can publish and manage your own vehicle listings while verification is processed. Auction, payout and other sensitive dealer features unlock after verification approval.") : ""}
+      ${user.role === "dealer"
+        ? para("<strong style='color:#13B8A6'>Your dealer account has been created.</strong> Verify your email and submit the required business-verification details. An authorised KAYARD KE administrator must approve your dealership before you can publish listings, synchronize inventory or use approval-sensitive business features. While the application is reviewed, you may prepare private vehicle drafts that only your business can see. Approval does not publish drafts automatically.")
+        : para("Your Personal Account lets you browse and buy vehicles and also sell privately from the same account. Verify your email before signing in; personal accounts do not require dealer approval.")}
       ${btn("Start Browsing →", `${APP_URL}/showroom`)}
       ${divider()}
       ${para(`<strong style='color:#F6FAF9'>What you can do now:</strong><br/>
-        • Browse verified vehicles<br/>
-        ${user.role === "dealer" ? "• Submit business verification, then publish and manage your own inventory<br/>" : ""}
-        • Join live auctions with real-time bidding<br/>
-        • Chat directly with sellers<br/>
-        • Secure payments with M-Pesa escrow`)}
+        ${user.role === "dealer"
+          ? "• Verify your email and submit business verification<br/>• Prepare private vehicle drafts while your application is reviewed<br/>• Publish and manage customer enquiries after administrator approval<br/>"
+          : "• Browse and save vehicles<br/>• Buy, bid, chat with sellers and sell privately from this same personal account<br/>• Use secure payment and escrow flows where eligible"}`)}
       ${para(`Questions? Visit <a href="${APP_URL}" style="color:#176B87;">${APP_URL}</a>`)}
     `,
       `Welcome to ${APP_NAME}`,
@@ -448,13 +447,13 @@ export const buildRegistrationEmail = ({ name, role, verifyUrl }) => {
   const subject = `Welcome to ${APP_NAME} — Verify Your Email`;
 
   const text = isDealer
-    ? `Welcome to ${APP_NAME}, ${displayName}. We have received your dealer application. Please verify your email. Email verification does not mean dealer approval; your business application must still be reviewed. We will notify you when a decision is made. Verification link: ${verifyUrl} (expires in 24 hours). If you did not create an account, ignore this email.`
+    ? `Welcome to ${APP_NAME}, ${displayName}. Please verify your email and submit your business-verification details. An authorised KAYARD KE administrator must approve your dealership before you can publish listings or synchronize inventory. While the application is reviewed, you may prepare private vehicle drafts visible only to your business. Approval does not publish drafts automatically. Verification link: ${verifyUrl} (expires in 24 hours). If you did not create an account, ignore this email.`
     : `Welcome to ${APP_NAME}, ${displayName}. Your Personal Account lets you browse and buy vehicles and also sell privately from the same account. Verify your email to activate your account. Verification link: ${verifyUrl} (expires in 24 hours). If you did not create an account, ignore this email.`;
 
   const html = layout(`
     ${heading(`Welcome, ${esc(displayName)}!`)}
     ${para(isDealer
-      ? "We have received your dealer application. Please verify your email. Email verification does not mean dealer approval; your business application must still be reviewed. We will notify you when a decision is made."
+      ? "Please verify your email and submit your business-verification details. An authorised KAYARD KE administrator must approve your dealership before you can publish listings or synchronize inventory. While the application is reviewed, you may prepare private vehicle drafts visible only to your business. Approval does not publish drafts automatically."
       : "Your Personal Account lets you browse and buy vehicles and also sell privately from the same account. Verify your email to activate your account."
     )}
     ${btn("Verify My Email →", verifyUrl)}

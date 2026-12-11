@@ -1,5 +1,5 @@
 // ============================================================
-// KAYAD ENTERPRISE IDENTITY & ACCESS MANAGEMENT
+// KAYARD ENTERPRISE IDENTITY & ACCESS MANAGEMENT
 // IDENTITY SERVICE
 // ============================================================
 
@@ -10,7 +10,7 @@ import crypto from 'crypto';
 
 /**
  * Identity Service
- * Security backbone for KAYAD ecosystem
+ * Security backbone for KAYARD ecosystem
  */
 class IdentityService {
 

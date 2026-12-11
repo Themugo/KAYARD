@@ -1,5 +1,5 @@
 // ============================================================
-// KAYAD MULTI-COUNTRY FRAMEWORK - INDEX
+// KAYARD MULTI-COUNTRY FRAMEWORK - INDEX
 // ============================================================
 
 export { default as RegionalDashboard } from './pages/RegionalDashboard';

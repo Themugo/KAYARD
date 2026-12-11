@@ -1,5 +1,5 @@
 // ============================================================
-//  KAYAD — Centralized Role Definitions & Permissions
+//  KAYARD — Centralized Role Definitions & Permissions
 //  Single source of truth. All middleware imports from here.
 //  ============================================================
 

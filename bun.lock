@@ -3,7 +3,7 @@
   "configVersion": 1,
   "workspaces": {
     "": {
-      "name": "kayad",
+      "name": "kayard",
       "dependencies": {
         "@google/genai": "^2.4.0",
         "@supabase/supabase-js": "^2.110.8",

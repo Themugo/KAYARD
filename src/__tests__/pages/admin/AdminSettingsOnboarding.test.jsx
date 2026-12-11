@@ -24,6 +24,8 @@ describe('AdminSettingsOnboarding', () => {
     expect(await screen.findByLabelText(/Personal account packages/i)).toHaveValue('free');
     expect(screen.queryByLabelText(/Private seller approval/i)).toBeNull();
     expect(screen.getByLabelText(/Dealer onboarding/i)).toHaveValue('self_onboarding');
+    expect(screen.getByText(/private drafts visible only to the business owner/i)).toBeInTheDocument();
+    expect(screen.getByText(/administrator approves the dealership/i)).toBeInTheDocument();
     expect(screen.queryByLabelText(/Listing approval/i)).toBeNull();
     expect(screen.getByText(/cannot be switched off/i)).toBeInTheDocument();
     expect(screen.getByText(/launch defaults/i)).toBeInTheDocument();

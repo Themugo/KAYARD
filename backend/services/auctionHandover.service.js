@@ -6,7 +6,7 @@ const fail = (status, message) => Object.assign(new Error(message), { status });
 
 /**
  * Winner-only "what happens next". Once the winner's payment is confirmed, a DEALER's contact is released so the buyer and dealer
- * arrange collection and paperwork directly. Private sellers' contact details are never released (KAYAD coordinates), which keeps
+ * arrange collection and paperwork directly. Private sellers' contact details are never released (KAYARD coordinates), which keeps
  * scammers from moving private sellers' buyers off-platform.
  */
 export async function getWinnerHandover({ auctionId, userId }) {

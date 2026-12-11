@@ -1,5 +1,5 @@
 // ============================================================
-// KAYAD ENTERPRISE RELIABILITY PLATFORM - SERVICES INDEX
+// KAYARD ENTERPRISE RELIABILITY PLATFORM - SERVICES INDEX
 // ============================================================
 
 export { performanceService } from './performanceService.js';

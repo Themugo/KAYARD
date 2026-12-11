@@ -161,7 +161,7 @@ export async function markAuctionPaymentReceived({ outcomeId, paymentId, receipt
   const updated = await findById("auction_outcomes", outcome.id);
 
   // Direct auction settlement still needs an auditable seller payable because
-  // KAYAD's M-Pesa collection rail receives the buyer payment first. The
+  // KAYARD's M-Pesa collection rail receives the buyer payment first. The
   // existing seller-payout/ledger infrastructure remains the authority for
   // subsequent disbursement.
   if (outcome.settlementMode === "direct") {

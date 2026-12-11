@@ -9,7 +9,7 @@ interface AuthModalProps {
 }
 
 /**
- * Compatibility shim. KAYAD has one canonical sign-in surface: `/login`
+ * Compatibility shim. KAYARD has one canonical sign-in surface: `/login`
  * (and `/register`). This component used to host a second, divergent sign-in
  * form; it now only forwards to the canonical page, preserving the current
  * location as the validated return destination. It renders nothing.

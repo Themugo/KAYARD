@@ -279,6 +279,10 @@ const DEALER_NAV_GROUPS: NavGroup[] = [
   ] },
 ];
 
+const PENDING_DEALER_ALLOWED_SECTIONS = new Set(['overview', 'inventory', 'settings']);
+const PENDING_DEALER_NAV_GROUPS: NavGroup[] = DEALER_NAV_GROUPS
+  .map((group) => ({ ...group, items: group.items.filter((item) => PENDING_DEALER_ALLOWED_SECTIONS.has(item.id)) }))
+  .filter((group) => group.items.length > 0);
 const DEALER_SECTION_IDS = new Set(DEALER_NAV_GROUPS.flatMap((g) => g.items.map((i) => i.id)));
 
 /** Reads the active section from `?section=`; anything unknown falls back to the overview. */
@@ -344,7 +348,14 @@ const writeListingFormToUrl = (state: ListingFormState) => {
 // ============================================================
 
 export default function DealerDashboard({ user, onOpenAuth, onNavigate }) {
-  const { signOut } = useAuth();
+  const dealerApprovalStatus = user?.dealerApprovalStatus || (user?.status === 'approved' && (user?.accessState || 'active') === 'active' ? 'approved' : user?.status === 'rejected' ? 'rejected' : user?.status === 'suspended' ? 'suspended' : user?.status === 'banned' || user?.status === 'deactivated' || user?.status === 'deleted' ? 'restricted' : 'pending');
+  const dealerAccessRestricted = user?.role === 'dealer' && ((user?.accessState || 'active') !== 'active' || ['restricted', 'suspended'].includes(dealerApprovalStatus));
+  const dealerApplicationRejected = user?.role === 'dealer' && dealerApprovalStatus === 'rejected';
+  const dealerApprovalGranted = user?.role !== 'dealer' || dealerApprovalStatus === 'approved';
+  const dealerApprovalPending = user?.role === 'dealer' && !dealerApprovalGranted && !dealerAccessRestricted && !dealerApplicationRejected;
+  const dealerAccessBlocked = dealerAccessRestricted || dealerApplicationRejected;
+  const visibleDealerNavGroups = dealerApprovalGranted ? DEALER_NAV_GROUPS : PENDING_DEALER_NAV_GROUPS;
+  const { signOut, retrySession } = useAuth();
   const branding = useBrandingSafe();
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   // Desktop sidebar can collapse to icons; remembered per browser as a convenience only (storage may be unavailable).
@@ -412,6 +423,7 @@ export default function DealerDashboard({ user, onOpenAuth, onNavigate }) {
   };
   const setActiveSection = (section: string) => {
     if (!DEALER_SECTION_IDS.has(section)) return;
+    if (!dealerApprovalGranted && !PENDING_DEALER_ALLOWED_SECTIONS.has(section)) section = 'overview';
     setListingFormState(null);
     setActiveSectionState(section);
     writeDealerSectionToUrl(section);
@@ -581,29 +593,38 @@ export default function DealerDashboard({ user, onOpenAuth, onNavigate }) {
   };
 
   useEffect(() => {
+    if (dealerAccessBlocked) { setLoading(false); return; }
     if (user) loadDashboard();
     else setLoading(false);
-  }, [user]);
+  }, [user, dealerAccessBlocked]);
 
   // Changing the period re-reads only the command centre (the server computes the selected window); first render is loadDashboard.
   const periodFirstRun = useRef(true);
   useEffect(() => {
     if (periodFirstRun.current) { periodFirstRun.current = false; return; }
-    if (!user) return;
+    if (!user || dealerAccessBlocked) return;
     let cancelled = false;
     setPeriodLoading(true);
     fetchCommandCentre(period).then((cc) => { if (cancelled) return; if (cc.data) { setCommandCentre(cc.data); setCommandCentreFailed(false); } else setCommandCentreFailed(cc.failed); }).finally(() => { if (!cancelled) setPeriodLoading(false); });
     return () => { cancelled = true; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [period]);
+  }, [period, dealerAccessBlocked]);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k' && searchInputRef.current && searchInputRef.current.offsetParent !== null) { e.preventDefault(); searchInputRef.current.focus(); } };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, []);
 
+  // A server-confirmed approval/suspension change changes which inventory rows this user may see. Drop the old projection
+  // and refetch against the new authorization state; do not keep a pending-dealer draft-only result after approval.
   useEffect(() => {
-    if ((activeSection === 'inventory' || activeSection === 'overview') && user && !listingsLoaded) {
+    setListingsLoaded(false);
+    setMyListings([]);
+    setListingsError(null);
+  }, [user?.status, user?.accessState]);
+
+  useEffect(() => {
+    if ((activeSection === 'inventory' || activeSection === 'overview') && user && !dealerAccessBlocked && !listingsLoaded) {
       setListingsLoading(true);
       setListingsError(null);
       Promise.resolve(getMyListings())
@@ -611,7 +632,7 @@ export default function DealerDashboard({ user, onOpenAuth, onNavigate }) {
         .catch((err) => setListingsError(sectionLoadMessage(err, 'inventory')))
         .finally(() => setListingsLoading(false));
     }
-  }, [activeSection, user, listingsLoaded, listingsRetry]);
+  }, [activeSection, user, dealerAccessBlocked, listingsLoaded, listingsRetry]);
 
   // Fixed: both Leads and Pipeline previously showed entirely
   // hardcoded, invented leads (fake emails, a fake "lead score" with
@@ -637,10 +658,10 @@ export default function DealerDashboard({ user, onOpenAuth, onNavigate }) {
   };
 
   useEffect(() => {
-    if ((activeSection === 'leads' || activeSection === 'pipeline' || (activeSection === 'overview' && !!commandCentre?.leads)) && user && !leadsLoaded) {
+    if ((activeSection === 'leads' || activeSection === 'pipeline' || (activeSection === 'overview' && !!commandCentre?.leads)) && user && dealerApprovalGranted && !dealerAccessRestricted && !leadsLoaded) {
       loadLeads();
     }
-  }, [activeSection, user, leadsLoaded, commandCentre]);
+  }, [activeSection, user, leadsLoaded, commandCentre, dealerApprovalGranted, dealerAccessRestricted]);
 
   const advanceLeadStage = async (leadId, nextStage) => {
     setLeadUpdating(leadId);
@@ -666,7 +687,7 @@ export default function DealerDashboard({ user, onOpenAuth, onNavigate }) {
   const [customersRetry, setCustomersRetry] = useState(0);
 
   useEffect(() => {
-    if (activeSection === 'customers' && user && !customersLoaded) {
+    if (activeSection === 'customers' && user && dealerApprovalGranted && !dealerAccessRestricted && !customersLoaded) {
       setCustomersLoading(true);
       setCustomersError(null);
       dealerApi.getCustomers()
@@ -674,7 +695,7 @@ export default function DealerDashboard({ user, onOpenAuth, onNavigate }) {
         .catch((err) => setCustomersError(sectionLoadMessage(err, 'customers')))
         .finally(() => setCustomersLoading(false));
     }
-  }, [activeSection, user, customersLoaded, customersRetry]);
+  }, [activeSection, user, customersLoaded, customersRetry, dealerApprovalGranted, dealerAccessRestricted]);
 
   // Fixed: Marketing previously showed 4 fully invented campaigns with
   // fabricated impressions/clicks/ROI numbers, and its own real
@@ -702,14 +723,14 @@ export default function DealerDashboard({ user, onOpenAuth, onNavigate }) {
       finance: dealerApi.getFinanceApplications,
     };
     const loader = loaders[activeSection];
-    if (!loader || !user || operations[activeSection]) return;
+    if (!loader || !user || !dealerApprovalGranted || dealerAccessRestricted || operations[activeSection]) return;
     setOperationsLoading(true);
     setOperationsError(null);
     loader()
       .then((response) => setOperations((prev) => ({ ...prev, [activeSection]: response.data })))
       .catch(() => setOperationsError(`Could not load ${activeSection}. Please try again.`))
       .finally(() => setOperationsLoading(false));
-  }, [activeSection, user, operations]);
+  }, [activeSection, user, operations, dealerApprovalGranted, dealerAccessRestricted]);
 
   // Phase 12 fix (R4/R5): Team and Reputation both had real, safe,
   // dealer-scoped backend endpoints with zero dashboard entry point.
@@ -723,7 +744,7 @@ export default function DealerDashboard({ user, onOpenAuth, onNavigate }) {
   const [employmentAvailable, setEmploymentAvailable] = useState(true);
 
   useEffect(() => {
-    if (activeSection === 'team' && user && !teamLoaded) {
+    if (activeSection === 'team' && user && dealerApprovalGranted && !dealerAccessRestricted && !teamLoaded) {
       setTeamLoading(true);
       setTeamError(null);
       dealerApi.getTeamMembers()
@@ -731,7 +752,7 @@ export default function DealerDashboard({ user, onOpenAuth, onNavigate }) {
         .catch((err) => setTeamError(sectionLoadMessage(err, 'team')))
         .finally(() => setTeamLoading(false));
     }
-  }, [activeSection, user, teamLoaded, teamRetry]);
+  }, [activeSection, user, teamLoaded, teamRetry, dealerApprovalGranted, dealerAccessRestricted]);
 
   const [reputation, setReputation] = useState(null);
   const [reputationLoading, setReputationLoading] = useState(false);
@@ -740,7 +761,7 @@ export default function DealerDashboard({ user, onOpenAuth, onNavigate }) {
   const [reputationRetry, setReputationRetry] = useState(0);
 
   useEffect(() => {
-    if (activeSection === 'reputation' && user && !reputationLoaded) {
+    if (activeSection === 'reputation' && user && dealerApprovalGranted && !dealerAccessRestricted && !reputationLoaded) {
       setReputationLoading(true);
       setReputationError(null);
       dealerApi.getReputation()
@@ -748,7 +769,7 @@ export default function DealerDashboard({ user, onOpenAuth, onNavigate }) {
         .catch((err) => setReputationError(sectionLoadMessage(err, 'reputation')))
         .finally(() => setReputationLoading(false));
     }
-  }, [activeSection, user, reputationLoaded, reputationRetry]);
+  }, [activeSection, user, reputationLoaded, reputationRetry, dealerApprovalGranted, dealerAccessRestricted]);
 
   const [campaigns, setCampaigns] = useState([]);
   const [campaignsLoading, setCampaignsLoading] = useState(false);
@@ -756,6 +777,17 @@ export default function DealerDashboard({ user, onOpenAuth, onNavigate }) {
   const [campaignsLoaded, setCampaignsLoaded] = useState(false);
   const [newCampaignName, setNewCampaignName] = useState('');
   const [creatingCampaign, setCreatingCampaign] = useState(false);
+
+  // Approval/restriction transitions invalidate every cached operational projection. A later re-approval must fetch fresh
+  // leads, customers, team, marketing and analytics rather than reviving data from an earlier session state.
+  useEffect(() => {
+    setLeads([]); setLeadsLoaded(false); setLeadsError(null);
+    setCustomers([]); setCustomersLoaded(false); setCustomersError(null);
+    setTeam([]); setTeamLoaded(false); setTeamError(null);
+    setReputation(null); setReputationLoaded(false); setReputationError(null);
+    setCampaigns([]); setCampaignsLoaded(false); setCampaignsError(null);
+    setOperations({}); setOperationsError(null);
+  }, [user?.status, user?.accessState]);
 
   const loadCampaigns = () => {
     setCampaignsLoading(true);
@@ -767,10 +799,10 @@ export default function DealerDashboard({ user, onOpenAuth, onNavigate }) {
   };
 
   useEffect(() => {
-    if (activeSection === 'marketing' && user && !campaignsLoaded) {
+    if (activeSection === 'marketing' && user && dealerApprovalGranted && !dealerAccessRestricted && !campaignsLoaded) {
       loadCampaigns();
     }
-  }, [activeSection, user, campaignsLoaded]);
+  }, [activeSection, user, dealerApprovalGranted, dealerAccessRestricted, campaignsLoaded]);
 
   const handleCreateCampaign = async () => {
     if (!newCampaignName.trim()) return;
@@ -843,7 +875,47 @@ export default function DealerDashboard({ user, onOpenAuth, onNavigate }) {
   // Each group opens and closes on its own. The group holding the active page is always opened when you navigate to it.
   const [closedGroups, setClosedGroups] = useState<string[]>(() => { try { const v = JSON.parse(window.localStorage.getItem('kayad.dealer.navClosed') || '[]'); return Array.isArray(v) ? v.filter((x) => typeof x === 'string') : []; } catch { return []; } });
   const toggleNavGroup = (id: string) => setClosedGroups((prev) => { const next = prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]; try { window.localStorage.setItem('kayad.dealer.navClosed', JSON.stringify(next)); } catch { /* optional convenience */ } return next; });
-  useEffect(() => { const g = DEALER_NAV_GROUPS.find((x) => x.items.some((i) => i.id === activeSection)); if (g) setClosedGroups((prev) => (prev.includes(g.id) ? prev.filter((x) => x !== g.id) : prev)); }, [activeSection]);
+  useEffect(() => {
+    if (!dealerApprovalGranted && !PENDING_DEALER_ALLOWED_SECTIONS.has(activeSection)) {
+      setActiveSectionState('overview');
+      setListingFormState(null);
+      writeDealerSectionToUrl('overview');
+      return;
+    }
+    const g = visibleDealerNavGroups.find((x) => x.items.some((i) => i.id === activeSection));
+    if (g) setClosedGroups((prev) => (prev.includes(g.id) ? prev.filter((x) => x !== g.id) : prev));
+  }, [activeSection, dealerApprovalGranted, visibleDealerNavGroups]);
+  if (dealerApplicationRejected) {
+    return (
+      <div className="min-h-screen bg-[#F6FAF9] flex items-center justify-center px-4">
+        <div className="w-full max-w-md rounded-2xl border border-[#F0D8B8] bg-white p-6 text-center shadow-sm">
+          <Shield className="mx-auto mb-3 h-9 w-9 text-[#9A3412]" aria-hidden="true" />
+          <h1 className="text-lg font-bold text-[#0A3340]">Dealer application needs attention</h1>
+          <p className="mt-2 text-sm text-[#475569]">Your dealership is not approved for customer or publishing operations. Review the application status and any administrator feedback before resubmitting.</p>
+          <div className="mt-5 flex flex-wrap justify-center gap-2">
+            <a href="/dealer/onboarding" className="inline-flex min-h-10 items-center rounded-lg bg-[#0A3340] px-4 text-sm font-semibold text-white">Review application</a>
+            <button type="button" onClick={retrySession} className="min-h-10 rounded-lg border border-[#D7E7E4] px-4 text-sm font-semibold text-[#0A3340]">Refresh status</button>
+            <button type="button" onClick={() => { void signOut(); }} className="min-h-10 rounded-lg border border-[#D7E7E4] px-4 text-sm font-semibold text-[#0A3340]">Sign out</button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+  if (dealerAccessRestricted) {
+    return (
+      <div className="min-h-screen bg-[#F6FAF9] flex items-center justify-center px-4">
+        <div className="w-full max-w-md rounded-2xl border border-[#D7E7E4] bg-white p-6 text-center shadow-sm">
+          <Shield className="mx-auto mb-3 h-9 w-9 text-[#9A3412]" aria-hidden="true" />
+          <h1 className="text-lg font-bold text-[#0A3340]">Dealership access is restricted</h1>
+          <p className="mt-2 text-sm text-[#475569]">Your dealership cannot access business operations at the moment. Contact KAYARD KE support if you believe this is a mistake.</p>
+          <div className="mt-5 flex flex-wrap justify-center gap-2">
+            <button type="button" onClick={retrySession} className="min-h-10 rounded-lg border border-[#D7E7E4] px-4 text-sm font-semibold text-[#0A3340]">Refresh account status</button>
+            <button type="button" onClick={() => { void signOut(); }} className="min-h-10 rounded-lg bg-[#0A3340] px-4 text-sm font-semibold text-white">Sign out</button>
+          </div>
+        </div>
+      </div>
+    );
+  }
   if (!user) {
     return (
       <div className="min-h-screen bg-[#F6FAF9] flex items-center justify-center">
@@ -857,7 +929,7 @@ export default function DealerDashboard({ user, onOpenAuth, onNavigate }) {
     );
   }
 
-  const currentGroup = DEALER_NAV_GROUPS.find((g) => g.items.some((i) => i.id === activeSection)) || DEALER_NAV_GROUPS[0];
+  const currentGroup = visibleDealerNavGroups.find((g) => g.items.some((i) => i.id === activeSection)) || visibleDealerNavGroups[0];
   const currentItem = currentGroup.items.find((i) => i.id === activeSection) || currentGroup.items[0];
   const leadBadge = dashboard?.overview?.leads?.new;
   const invBadge = commandCentre?.listings?.total;
@@ -901,7 +973,7 @@ export default function DealerDashboard({ user, onOpenAuth, onNavigate }) {
         <div className={`shrink-0 ${compact ? 'px-2 pt-3' : 'px-5 pt-4'}`}><button type="button" aria-label="Add a vehicle" title="Add a vehicle" data-testid="dealer-sidebar-add-vehicle" onClick={() => { setMobileNavOpen(false); setActiveSection('inventory'); openListingForm({ mode: 'create' }); }} className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#12D6CB] px-4 text-[15px] font-extrabold text-[#04282F] shadow-sm hover:bg-[#2BE3D8] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"><Plus className="h-5 w-5" aria-hidden="true" />{compact ? <span className="sr-only">Add a vehicle</span> : 'Add a vehicle'}</button></div>
 
         <nav aria-label="Dealer workspace" className={`relative shrink-0 ${compact ? 'p-2' : 'px-4 py-3'}`}>
-          {DEALER_NAV_GROUPS.map((group, index) => (
+          {visibleDealerNavGroups.map((group, index) => (
             <div
               key={group.id}
               role="group"
@@ -986,12 +1058,18 @@ export default function DealerDashboard({ user, onOpenAuth, onNavigate }) {
           </div>
         </div>
         <div className="p-3 sm:px-6 sm:py-5 lg:px-6 lg:py-4 xl:px-8">
-      {user?.role === 'dealer' && user?.status === 'pending' && (
+      {dealerApprovalPending && (
         <div role="status" className="mb-4 rounded-xl border border-[#D7E7E4] bg-[#EAF7F4] px-4 py-3 text-sm text-[#0A3340]">
-          <strong>Business verification is in progress.</strong>
+          <strong>{user?.dealerVerificationStatus === 'not_submitted' ? 'Complete your dealer application.' : 'Business verification is in progress.'}</strong>
           <p className="mb-0 mt-1 text-xs text-[#315B63]">
-            You can add and edit vehicles now: they are saved as private drafts that only you can see. Publishing opens once KAYARD KE approves your business, and approval never publishes a draft by itself. Auction, payout and other sensitive dealer features remain restricted until verification is approved.
+            You can add and edit vehicles now: they are saved as private drafts that only you can see. Publishing opens once KAYARD KE approves your business, and approval never publishes a draft by itself. Customer enquiries, auctions, payouts and other business operations unlock after approval.
           </p>
+          <div className="mt-2 flex flex-wrap gap-2">
+            <a href="/dealer/onboarding" className="inline-flex min-h-9 items-center rounded-lg bg-white px-3 text-xs font-bold text-[#0A3340] border border-[#9BCFC5]">{user?.dealerVerificationStatus === 'not_submitted' ? 'Complete application' : 'View application status'}</a>
+            <button type="button" onClick={retrySession} className="inline-flex min-h-9 items-center rounded-lg border border-[#9BCFC5] bg-white px-3 text-xs font-bold text-[#0A3340] hover:bg-[#F6FAF9] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#176B87]">
+              Refresh approval status
+            </button>
+          </div>
         </div>
       )}
 
@@ -1014,10 +1092,10 @@ export default function DealerDashboard({ user, onOpenAuth, onNavigate }) {
                 )}
               </nav>
               <h2 className="text-2xl font-extrabold leading-tight text-[#0A3340] sm:text-[28px]">{currentItem.title}</h2>
-              <p className="text-sm text-[#44566A] sm:text-[15px]">{activeSection === 'overview' ? `Welcome back, ${user?.name || 'dealer'} — manage your inventory, leads, sales and business in one place.` : currentItem.description}</p>
-              {activeSection === 'overview' && ((user?.role === 'dealer' && user?.status === 'approved') || user?.city || user?.location) && (
+              <p className="text-sm text-[#44566A] sm:text-[15px]">{activeSection === 'overview' ? `Welcome back, ${user?.name || 'dealer'} — ${dealerApprovalGranted ? 'manage your inventory, customers, sales and business in one place.' : 'complete onboarding and prepare private vehicle drafts while your application is reviewed.'}` : currentItem.description}</p>
+              {activeSection === 'overview' && ((user?.role === 'dealer' && dealerApprovalGranted) || user?.city || user?.location) && (
                 <p className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[#475569]" data-testid="dealer-header-meta">
-                  {user?.role === 'dealer' && user?.status === 'approved' && <span className="inline-flex items-center gap-1 rounded-full bg-[#DDF5F1] px-2.5 py-1 font-bold text-[#0E6F68]" data-testid="dealer-verified-chip"><BadgeCheck className="h-3.5 w-3.5" aria-hidden="true" />Verified Dealer</span>}
+                  {user?.role === 'dealer' && dealerApprovalGranted && <span className="inline-flex items-center gap-1 rounded-full bg-[#DDF5F1] px-2.5 py-1 font-bold text-[#0E6F68]" data-testid="dealer-verified-chip"><BadgeCheck className="h-3.5 w-3.5" aria-hidden="true" />Verified Dealer</span>}
                   {(user?.city || user?.location) && <span className="inline-flex items-center gap-1"><MapPin className="h-3.5 w-3.5" aria-hidden="true" />{user?.city || user?.location}</span>}
                 </p>
               )}

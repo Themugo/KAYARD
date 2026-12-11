@@ -530,7 +530,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                   ref={userButtonRef}
                   onClick={() => {
                     // Account identity is a destination, not a second navigation menu.
-                    // All account/workspace actions live in the canonical KAYAD drawer.
+                    // All account/workspace actions live in the canonical KAYARD drawer.
                     handleNavSelect('profile');
                   }}
                   className="flex items-center gap-2 p-1.5 pr-2.5 min-h-10 rounded-xl hover:bg-[#F0FAF8] border border-[#D7E7E4] transition-all focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#13B8A6]"

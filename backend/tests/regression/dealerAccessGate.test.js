@@ -10,27 +10,34 @@ jest.unstable_mockModule("../../models/DealerVerification.js", () => ({ default:
 jest.unstable_mockModule("../../models/User.js", () => ({ default: { findById: jest.fn(async () => null) } }));
 jest.unstable_mockModule("../../models/Car.js", () => ({ default: { countDocuments: jest.fn(async () => 0) } }));
 jest.unstable_mockModule("../../models/Referral.js", () => ({ default: { findOne: jest.fn(async () => null) } }));
-let carRow = null;
-jest.unstable_mockModule("../../utils/supabase.js", () => ({ getSupabase: () => ({ from: () => ({ select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: carRow }) }) }) }) }) }));
+let carRow = null; let carRowError = null;
+jest.unstable_mockModule("../../utils/supabase.js", () => ({ getSupabase: () => ({ from: () => ({ select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: carRow, error: carRowError }) }) }) }) }) }));
 jest.unstable_mockModule("../../utils/logger.js", () => ({ logInfo: jest.fn(), logWarn: jest.fn(), logError: jest.fn(), logDebug: jest.fn() }));
-const { requireDealerVerification, isDealerSelfServiceRequest } = await import("../../middleware/dealerVerification.js");
+const { requireDealerVerification, isDealerSelfServiceRequest, isDealerDraftInventoryRequest } = await import("../../middleware/dealerVerification.js");
 const { __setOnboardingPolicyForTests } = await import("../../services/onboardingPolicy.service.js");
 
 const run = async (req = {}) => {
   const res = { code: 200, status(c) { this.code = c; return this; }, json(b) { this.body = b; return this; } };
   let allowed = false;
-  await requireDealerVerification({ method: "GET", baseUrl: "/api/dealer", path: "/inventory-stats", user: { id: "d1", role: "dealer" }, ...req }, res, () => { allowed = true; });
-  return { allowed, res, req: { method: "GET", baseUrl: "/api/dealer", path: "/inventory-stats", user: { id: "d1", role: "dealer" }, ...req } };
+  await requireDealerVerification({ method: "GET", baseUrl: "/api/dealer", path: "/inventory-stats", user: { id: "d1", role: "dealer", status: "pending", accessState: "active" }, ...req }, res, () => { allowed = true; });
+  return { allowed, res, req: { method: "GET", baseUrl: "/api/dealer", path: "/inventory-stats", user: { id: "d1", role: "dealer", status: "pending", accessState: "active" }, ...req } };
 };
-beforeEach(() => { dealer = null; verification = null; __setOnboardingPolicyForTests({ dealerOnboardingMode: "self_onboarding" }); });
+beforeEach(() => { dealer = null; verification = null; carRow = null; carRowError = null; __setOnboardingPolicyForTests({ dealerOnboardingMode: "self_onboarding" }); });
 
 describe("pending dealer self-service allowlist", () => {
   test.each([
-    ["GET", "/api/dealer", "/cars"],
-    ["GET", "/api/dealer-platform", "/inventory"],
+    ["GET", "/api/dealer", "/profile"],
     ["PUT", "/api/dealer", "/profile"],
+    ["GET", "/api/dealer-platform", "/inventory"],
+    ["GET", "/api/dealer-platform", "/command-centre"],
+    ["GET", "/api/cars", "/my-listings"],
   ])("allows pending dealer read/profile action %s %s%s", (method, baseUrl, path) => {
     expect(isDealerSelfServiceRequest({ method, baseUrl, path })).toBe(true);
+  });
+  test("does not expose the legacy all-inventory, analytics or revenue endpoints before approval", () => {
+    for (const [method, baseUrl, path] of [["GET", "/api/dealer", "/cars"], ["GET", "/api/dealer", "/analytics"], ["GET", "/api/dealer", "/earnings"], ["GET", "/api/dealer", "/summary"]]) {
+      expect(isDealerSelfServiceRequest({ method, baseUrl, path })).toBe(false);
+    }
   });
   // KAYARD rule: one initial approval; nothing publicly visible before it.
   test.each([
@@ -89,6 +96,14 @@ describe("approval-only dealer features", () => {
     const { allowed } = await run({ method: "POST", baseUrl: "/api/cars", path: "/", user: { id: "d1", role: "dealer", status: st } });
     expect(allowed).toBe(false);
   });
+  test("a stale approved dealer with restricted access_state is refused", async () => {
+    dealer = { user: "d1", approved: true };
+    verification = { user: "d1", verificationStatus: "approved" };
+    const { allowed, res } = await run({ user: { id: "d1", role: "dealer", status: "approved", accessState: "suspended" } });
+    expect(allowed).toBe(false);
+    expect(res.code).toBe(403);
+    expect(res.body.code).toBe("DEALER_ACCOUNT_RESTRICTED");
+  });
   test.each([
     ["PATCH", "/api/dealer", "/cars/c1/publish"],
     ["PATCH", "/api/dealer", "/cars/bulk-status"],
@@ -100,6 +115,38 @@ describe("approval-only dealer features", () => {
     expect(allowed).toBe(false); expect(res.code).toBe(403);
   });
   const UUID = "11111111-2222-3333-4444-555555555555";
+  test.each([
+    ["PUT", "/api/cars", `/${UUID}`],
+    ["DELETE", "/api/cars", `/${UUID}`],
+    ["POST", "/api/cars", `/${UUID}/images`],
+    ["DELETE", "/api/cars", `/${UUID}/images/0`],
+    ["PATCH", "/api/cars", `/${UUID}/images/order`],
+    ["PATCH", "/api/cars", `/${UUID}/images/cover`],
+  ])("recognises shared listing draft mutation %s %s%s", (method, baseUrl, path) => {
+    expect(isDealerDraftInventoryRequest({ method, baseUrl, path })).toBe(true);
+  });
+  test("shared /api/cars mutations are admitted only for the dealer's OWN private draft", async () => {
+    dealer = { user: "d1", approved: false }; verification = { user: "d1", verificationStatus: "pending" };
+    for (const [method, path] of [["PUT", `/${UUID}`], ["DELETE", `/${UUID}`], ["POST", `/${UUID}/images`], ["DELETE", `/${UUID}/images/0`], ["PATCH", `/${UUID}/images/order`], ["PATCH", `/${UUID}/images/cover`]]) {
+      carRow = { id: UUID, status: "draft", dealer_id: "d1", deleted_at: null };
+      const out = await run({ method, baseUrl: "/api/cars", path });
+      expect(out.allowed).toBe(true);
+      for (const row of [{ ...carRow, status: "available" }, { ...carRow, status: "hidden" }, { ...carRow, dealer_id: "other" }, { ...carRow, deleted_at: "2026-01-01" }, null]) {
+        carRow = row;
+        const denied = await run({ method, baseUrl: "/api/cars", path });
+        expect(denied.allowed).toBe(false);
+        expect(denied.res.code).toBe(403);
+      }
+    }
+  });
+  test("a database outage during draft ownership verification fails closed with a retryable 503", async () => {
+    dealer = { user: "d1", approved: false }; verification = { user: "d1", verificationStatus: "pending" };
+    carRowError = { code: "08006", message: "connection lost" };
+    const out = await run({ method: "PUT", baseUrl: "/api/cars", path: `/${UUID}` });
+    expect(out.allowed).toBe(false);
+    expect(out.res.code).toBe(503);
+    expect(out.res.body.code).toBe("DEALER_DRAFT_ACCESS_UNAVAILABLE");
+  });
   test("edit/delete is admitted only while the target is the dealer's OWN private draft", async () => {
     dealer = { user: "d1", approved: false }; verification = { user: "d1", verificationStatus: "pending" };
     for (const method of ["PUT", "DELETE"]) {
@@ -121,9 +168,17 @@ describe("approval-only dealer features", () => {
   test("an approved + verified dealer is allowed and the request carries the dealer", async () => {
     dealer = { user: "d1", approved: true };
     verification = { user: "d1", verificationStatus: "approved" };
-    const req = {};
+    const req = { user: { id: "d1", role: "dealer", status: "approved", accessState: "active" } };
     const { allowed } = await run(req);
     expect(allowed).toBe(true);
+  });
+  test("verification approval without the approved KAYARD account projection fails closed", async () => {
+    dealer = { user: "d1", approved: true };
+    verification = { user: "d1", verificationStatus: "approved" };
+    const { allowed, res } = await run({ user: { id: "d1", role: "dealer", status: "pending", accessState: "active" } });
+    expect(allowed).toBe(false);
+    expect(res.code).toBe(403);
+    expect(res.body.code).toBe("DEALER_APPROVAL_SYNC_REQUIRED");
   });
   test.each(["suspended", "rejected"])("a %s verification is refused even if a legacy approved flag is still set", async (status) => {
     dealer = { user: "d1", approved: true };
@@ -131,6 +186,14 @@ describe("approval-only dealer features", () => {
     const { allowed, res } = await run();
     expect(allowed).toBe(false);
     expect(res.code).toBe(403);
+  });
+  test("a personal account with its own approved seller capability is not forced into dealer approval", async () => {
+    const res = { code: 200, status(c) { this.code = c; return this; }, json(b) { this.body = b; return this; } };
+    let allowed = false;
+    dealer = null; verification = null;
+    await requireDealerVerification({ method: "PUT", baseUrl: "/api/cars", path: `/${UUID}`, user: { id: "p1", role: "user", status: "approved" }, sellerCapability: { status: "approved" } }, res, () => { allowed = true; });
+    expect(allowed).toBe(true);
+    expect(res.code).toBe(200);
   });
   test("no dealer profile and not a private seller ⇒ refused", async () => {
     const { allowed, res } = await run();

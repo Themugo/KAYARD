@@ -23,9 +23,9 @@ const FIELDS = [
   {
     key: 'dealerOnboardingMode',
     label: 'Dealer onboarding',
-    help: 'Self-onboarding lets a dealer register, submit verification documents and publish/manage their own listings while verification is pending. Rejected or suspended accounts remain blocked; sensitive auction and finance actions still require verification.',
+    help: 'Self-onboarding lets a dealer create an account and submit a business-verification application. While it is pending, the dealer may prepare private drafts visible only to the business owner. Publishing and approval-sensitive features remain locked until an authorised administrator approves the dealership. Approval never publishes drafts automatically. Rejected or suspended accounts remain blocked.',
     options: {
-      self_onboarding: 'Self-onboarding — publish your own inventory after submitting verification',
+      self_onboarding: 'Self-onboarding — prepare private drafts; publish after administrator approval',
       closed: 'Closed — no new dealer registrations',
     },
   },

@@ -1,5 +1,5 @@
 // ============================================================
-// KAYAD MEDIA EVENT ENGINE - AUDIT LOGGER
+// KAYARD MEDIA EVENT ENGINE - AUDIT LOGGER
 // ============================================================
 
 import { v4 as uuidv4 } from 'uuid';

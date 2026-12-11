@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Maintained KAYAD handover gate.
+ * Maintained KAYARD handover gate.
  * Runs the current architecture/source-contract checks that are relevant to
  * the shipping application. Historical validators remain archived and are
  * intentionally not treated as current release gates.

@@ -1,5 +1,5 @@
 // ============================================================
-// KAYAD AI INTELLIGENCE & DECISION ENGINE
+// KAYARD AI INTELLIGENCE & DECISION ENGINE
 // AI INTELLIGENCE SERVICE
 // ============================================================
 
@@ -10,7 +10,7 @@ import crypto from 'crypto';
 
 /**
  * AI Intelligence Service
- * Intelligence layer for KAYAD ecosystem
+ * Intelligence layer for KAYARD ecosystem
  */
 class AIIntelligenceService {
 

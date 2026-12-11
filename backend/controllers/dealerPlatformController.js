@@ -1,6 +1,6 @@
 // ============================================================
 // DEALER PLATFORM - COMPLETE DEALERSHIP MANAGEMENT SYSTEM
-// Digital Operating System for KAYAD Dealers
+// Digital Operating System for KAYARD Dealers
 // ============================================================
 
 import { invalidatePublicListingCaches } from "../utils/publicListingCache.js";
@@ -15,6 +15,7 @@ import Escrow from "../models/Escrow.js";
 import MarketingCampaign from "../models/MarketingCampaign.js";
 import { listDealerReviews } from '../services/review.service.js';
 import { loadCommandCentre } from "../services/dealerCommandCentre.service.js";
+import { isDealerApprovedForOperations, buildPendingDealerCommandCentre } from "../services/dealerApprovalGate.service.js";
 import { listingStatusBreakdown, buildTopPerformers, buildRecentActivity } from "../services/dealerDashboardSummary.js";
 
 import { createCar, updateCar, deleteCar } from "./carController.js";
@@ -106,9 +107,20 @@ export async function getCommandCentre(req, res) {
     const dealerId = req.dealerId || req.user.id;
     // Delegated members carry their membership (permissions); the owner and staff keep the existing full behaviour.
     const org = req.actingMember && req.dealerOrg ? req.dealerOrg : { isOwner: true, permissions: {} };
-    // `actorId` is the authenticated member (never a request value): it only scopes the member's OWN recent activity.
+    // A pending dealer may see only a count of its own private drafts. Never expose leads, customers, finance, auctions or team data
+    // before the administrator approval has been synchronized across the KAYARD account and verification projections.
+    const dealerApproved = isDealerApprovedForOperations({ user: req.user, verification: req.verification, dealer: req.dealer, progressiveAccess: req.progressiveAccess });
     const requestedDays = Number(req.query?.days);
-    const data = await loadCommandCentre({ dealerId, org, actorId: req.actingMember ? req.actingMember.id : null, days: [7, 30, 90].includes(requestedDays) ? requestedDays : 30 });
+    const days = [7, 30, 90].includes(requestedDays) ? requestedDays : 30;
+    let data;
+    if (!dealerApproved) {
+      const draftFilter = { dealer: dealerId, status: "draft", deletedAt: { $exists: false } };
+      const draftCount = await Car.countDocuments(draftFilter);
+      data = buildPendingDealerCommandCentre({ draftCount, days, owner: !req.actingMember });
+    } else {
+      // `actorId` is the authenticated member (never a request value): it only scopes the member's OWN recent activity.
+      data = await loadCommandCentre({ dealerId, org, actorId: req.actingMember ? req.actingMember.id : null, days });
+    }
     res.set("Cache-Control", "private, no-store");
     res.json({ success: true, data });
   } catch (err) {
@@ -341,7 +353,9 @@ export async function updateDealerProfile(req, res) {
 export async function getInventory(req, res) {
   try {
     const { pageNum, limitNum } = parseInventoryPaging(req.query);
-    const data = await loadInventoryPage(Car, { dealerId: req.user.id, status: req.query.status, page: pageNum, limit: limitNum });
+    const dealerMayPublish = isDealerApprovedForOperations({ user: req.user, verification: req.verification, dealer: req.dealer, progressiveAccess: req.progressiveAccess });
+    const requestedStatus = dealerMayPublish ? req.query.status : "draft";
+    const data = await loadInventoryPage(Car, { dealerId: req.user.id, status: requestedStatus, page: pageNum, limit: limitNum });
     res.json({ success: true, data });
   } catch (err) {
     logError("Error fetching dealer inventory:", err);

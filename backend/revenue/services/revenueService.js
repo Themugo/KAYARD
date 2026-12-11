@@ -1,5 +1,5 @@
 // ============================================================
-// KAYAD REVENUE & COMMERCIAL PLATFORM
+// KAYARD REVENUE & COMMERCIAL PLATFORM
 // REVENUE SERVICE
 // ============================================================
 

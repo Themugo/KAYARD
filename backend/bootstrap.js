@@ -1,4 +1,4 @@
-// KAYAD backend bootstrap.
+// KAYARD backend bootstrap.
 // Load environment configuration before importing server.js so modules that
 // validate secrets at import time see the same environment as the HTTP server.
 import crypto from "node:crypto";

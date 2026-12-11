@@ -1,4 +1,4 @@
-// A KAYAD dealer is a BUSINESS. Its identity is the company name, which is always different from the personal name of the people
+// A KAYARD dealer is a BUSINESS. Its identity is the company name, which is always different from the personal name of the people
 // behind it (they use personal accounts, joined to the dealership as team members). These helpers are the single rule used by
 // registration, dealer onboarding and profile edits.
 

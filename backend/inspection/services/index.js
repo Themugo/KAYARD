@@ -1,5 +1,5 @@
 // ============================================================
-// KAYAD INSPECTION MARKETPLACE - SERVICES INDEX
+// KAYARD INSPECTION MARKETPLACE - SERVICES INDEX
 // ============================================================
 
 export { providerService } from './providerService.js';

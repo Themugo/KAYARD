@@ -1,5 +1,5 @@
 // ============================================================
-// KAYAD MEDIA EVENT ENGINE - CHANNEL MANAGER
+// KAYARD MEDIA EVENT ENGINE - CHANNEL MANAGER
 // ============================================================
 
 import { getIO } from '../../utils/io.js';

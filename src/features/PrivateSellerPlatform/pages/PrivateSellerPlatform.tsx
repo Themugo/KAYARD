@@ -1,7 +1,7 @@
 // ============================================================
 // @deprecated Legacy, unmounted seller workspace retained for compatibility tests only.
 // Production personal selling is mounted exclusively through PersonalSellingModule inside DashboardHub.
-// KAYAD PRIVATE SELLER PLATFORM - legacy guided selling experience
+// KAYARD PRIVATE SELLER PLATFORM - legacy guided selling experience
 // ============================================================
 
 import BrandMark from '../../../components/BrandMark';

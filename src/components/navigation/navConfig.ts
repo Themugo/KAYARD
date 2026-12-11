@@ -17,7 +17,7 @@ import {
 } from 'lucide-react';
 
 /**
- * Canonical KAYAD primary-navigation data.
+ * Canonical KAYARD primary-navigation data.
  *
  * This is PRESENTATION structure only. It names destinations that already
  * exist in App.tsx's `activeNav` switch (and, for the Auction / Escrow tabs,

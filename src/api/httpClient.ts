@@ -45,7 +45,7 @@ const ensureCsrfToken = async (): Promise<void> => {
         if (typeof token === 'string' && token.length >= 32) {
           // Keep a memory copy as well as the readable cookie. This matters
           // when the API is on api.kayard.co.ke and the UI is on a separate
-          // KAYAD subdomain, or when a browser privacy mode hides a cookie
+          // KAYARD subdomain, or when a browser privacy mode hides a cookie
           // from document.cookie even though it is still sent to the API.
           setCSRFToken(token);
           return;

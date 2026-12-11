@@ -1,5 +1,5 @@
 // ============================================================
-// KAYAD PLATFORM ECOSYSTEM - SERVICES INDEX
+// KAYARD PLATFORM ECOSYSTEM - SERVICES INDEX
 // ============================================================
 
 export { developerPortalService } from './developerPortalService.js';

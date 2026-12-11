@@ -19,9 +19,27 @@ DO $$ BEGIN
 END $$;
 
 CREATE OR REPLACE FUNCTION public.gov__dealer_may_publish(p_user uuid) RETURNS boolean LANGUAGE sql STABLE SET search_path = public, pg_temp AS $$
-  -- Same authority as the application (sellerMayPublishDirectly): the dealer account is approved (users.status, the governance-synchronised
-  -- projection of the registration lifecycle) and its access is active (not suspended / banned / deactivated).
-  SELECT EXISTS (SELECT 1 FROM users u WHERE u.id = p_user AND u.role = 'dealer' AND u.access_state = 'active' AND u.status = 'approved')
+  -- One approval authority across the API, webhook and database: the KAYARD account must be approved and active, the dealer profile
+  -- must exist and not be suspended, and an existing verification record must be approved. A legacy account without a verification
+  -- row is accepted only when its dealer profile is explicitly approved; users.status=approved alone is never sufficient.
+  SELECT EXISTS (
+    SELECT 1
+    FROM users u
+    JOIN dealers d ON d."user" = u.id
+    LEFT JOIN dealer_verifications v ON v."user" = u.id
+    WHERE u.id = p_user
+      AND u.role = 'dealer'
+      AND u.access_state = 'active'
+      AND u.status = 'approved'
+      AND COALESCE(u.is_banned, false) = false
+      AND u.deactivated_at IS NULL
+      AND u.deleted_at IS NULL
+      AND COALESCE(d.is_suspended, false) = false
+      AND (
+        v.verification_status = 'approved'
+        OR (v."user" IS NULL AND COALESCE(d.approved, false) = true)
+      )
+  )
 $$;
 
 CREATE OR REPLACE FUNCTION public.gov__cars_publish_guard() RETURNS trigger LANGUAGE plpgsql SET search_path = public, pg_temp AS $$
@@ -80,7 +98,7 @@ BEGIN
   END IF;
 
   PERFORM set_config('gov.publish', 'on', true);
-  UPDATE cars SET status = 'available', updated_at = now() WHERE id = c.id;
+  UPDATE cars SET status = 'available', is_verified_dealer = true, updated_at = now() WHERE id = c.id;
   PERFORM set_config('gov.publish', 'off', true);   -- scoped to this single write, never the rest of the transaction
 
   INSERT INTO audit_logs(actor_id, action, entity_type, entity_id, details, actor_role, actor_name, created_at)
@@ -89,4 +107,8 @@ BEGIN
 END $$;
 REVOKE ALL ON FUNCTION public.gov_publish_listing(uuid, uuid, uuid) FROM PUBLIC, anon, authenticated;
 REVOKE ALL ON FUNCTION public.gov__dealer_may_publish(uuid) FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION public.gov__cars_publish_guard() FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.gov_publish_listing(uuid, uuid, uuid) TO service_role;
+GRANT EXECUTE ON FUNCTION public.gov__dealer_may_publish(uuid) TO service_role;
+GRANT EXECUTE ON FUNCTION public.gov__cars_publish_guard() TO service_role;
 NOTIFY pgrst, 'reload schema';

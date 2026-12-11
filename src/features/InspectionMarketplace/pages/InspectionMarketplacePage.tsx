@@ -1,7 +1,7 @@
 // ============================================================
-// KAYAD AUTOMOTIVE SERVICES - FINDER (inspection marketplace route)
+// KAYARD AUTOMOTIVE SERVICES - FINDER (inspection marketplace route)
 //
-// One canonical provider network. KAYAD is the technology platform: independent
+// One canonical provider network. KAYARD is the technology platform: independent
 // businesses perform the work. This page only DISCOVERS businesses; the single
 // service with a booking + payment + report path is the pre-purchase inspection.
 // Nothing here fabricates ratings, distances, ETAs, coverage or availability.

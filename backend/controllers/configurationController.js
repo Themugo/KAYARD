@@ -1,5 +1,5 @@
 // ============================================================
-// KAYAD CONFIGURATION CENTER CONTROLLER
+// KAYARD CONFIGURATION CENTER CONTROLLER
 // Master Data Management & Platform Configuration
 // ============================================================
 

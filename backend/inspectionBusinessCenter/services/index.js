@@ -1,5 +1,5 @@
 // ============================================================
-// KAYAD INSPECTION BUSINESS CENTER - SERVICES INDEX
+// KAYARD INSPECTION BUSINESS CENTER - SERVICES INDEX
 // ============================================================
 
 export { dashboardService } from './dashboardService.js';

@@ -11,6 +11,7 @@
 //  and are never reachable through delegation. Ambiguous membership (several dealerships) fails closed.
 // ============================================================
 import User from "../models/User.js";
+import Dealer from "../models/Dealer.js";
 import { resolveDealerOrg } from "./dealerOrgAccess.js";
 import { dealerBusinessOnly } from "./dealerIsolation.js";
 import { dealerPublicName } from "../utils/companyName.js";
@@ -33,9 +34,12 @@ export function dealerWorkspaceAccess(permissions) {
         return deny(res, 403, "DEALER_PERMISSION_REQUIRED", `Missing dealer permission: ${needed.join(" or ")}`, { requiredPermission: needed });
       }
 
-      const dealer = await User.findById(org.dealerId);
-      if (!dealer || dealer.role !== "dealer") return deny(res, 403, "DEALER_ORG_ACCESS_REQUIRED", "Active dealer organization access required");
-      if (["suspended", "banned", "rejected", "deleted"].includes(String(dealer.status || ""))) {
+      const [dealer, dealerProfile] = await Promise.all([
+        User.findById(org.dealerId),
+        Dealer.findOne({ user: org.dealerId }),
+      ]);
+      if (!dealer || dealer.role !== "dealer" || !dealerProfile) return deny(res, 403, "DEALER_ORG_ACCESS_REQUIRED", "Active dealer organization access required");
+      if (["suspended", "banned", "rejected", "deleted"].includes(String(dealer.status || "")) || String(dealer.accessState || dealer.access_state || "active").toLowerCase() !== "active" || dealer.isBanned === true || dealer.deactivatedAt || dealer.deletedAt || dealerProfile.isSuspended === true) {
         return deny(res, 403, "DEALER_NOT_ACTIVE", "This dealership is not active.");
       }
 
@@ -49,6 +53,10 @@ export function dealerWorkspaceAccess(permissions) {
         name: dealer.name,
         email: dealer.email,
         status: dealer.status || "approved",
+        accessState: String(dealer.accessState || dealer.access_state || "active").toLowerCase(),
+        isBanned: dealer.isBanned === true,
+        deactivatedAt: dealer.deactivatedAt || null,
+        deletedAt: dealer.deletedAt || null,
         emailVerified: dealer.emailVerified === true,
         grantedPermissions: [],
         revokedPermissions: [],
@@ -78,8 +86,11 @@ export async function myWorkspaceHandler(req, res) {
       return res.json({ success: true, data: { membership: null, ambiguous: true, choices } });
     }
     if (!org || org.isOwner || !org.membershipId) return res.json({ success: true, data: { membership: null, ambiguous: false } });
-    const dealer = await User.findById(org.dealerId);
-    if (!dealer || dealer.role !== "dealer" || ["suspended", "banned", "rejected", "deleted"].includes(String(dealer.status || ""))) {
+    const [dealer, dealerProfile] = await Promise.all([
+      User.findById(org.dealerId),
+      Dealer.findOne({ user: org.dealerId }),
+    ]);
+    if (!dealer || dealer.role !== "dealer" || !dealerProfile || ["suspended", "banned", "rejected", "deleted"].includes(String(dealer.status || "")) || String(dealer.accessState || dealer.access_state || "active").toLowerCase() !== "active" || dealer.isBanned === true || dealer.deactivatedAt || dealer.deletedAt || dealerProfile.isSuspended === true) {
       return res.json({ success: true, data: { membership: null, ambiguous: false } });
     }
     const granted = Object.entries(org.permissions || {}).filter(([, v]) => v === true).map(([k]) => k);

@@ -259,7 +259,7 @@ describe("pending dealers do NOT publish before the one-time onboarding approval
     // Stage 5F.16: set the verification state explicitly. The check used to inherit whatever verification mock the
     // previous test left behind (a leaked "pending"), which Stage 5F.12 correctly stopped treating as approved.
     verificationModel.findOne.mockResolvedValue(mode === "closed" ? { verificationStatus: "approved" } : null);
-    const { next } = await run({ id: U, role: "dealer" });
+    const { next } = await run({ id: U, role: "dealer", status: "approved", accessState: "active" });
     expect(next).toHaveBeenCalled();
   });
   test("a rejected dealer is blocked in every mode and told to resubmit", async () => {

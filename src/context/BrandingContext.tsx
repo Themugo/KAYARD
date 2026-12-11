@@ -223,7 +223,7 @@ function normalizeBrandingConfig(config: Partial<Branding> | null | undefined): 
     const value = merged[field];
     if (typeof value === 'string') merged[field] = normalizeLegacyBrandColor(value, field) as never;
   }
-  // Migrate only built-in legacy KAYAD marks and defaults; explicitly uploaded admin logos remain untouched.
+  // Migrate only built-in legacy Kayad marks and defaults; explicitly uploaded admin logos remain untouched.
   if (['/branding/kayad-road-mark.svg', '/branding/kayad-road-mark-light.svg', '/branding/kayad-symbol.svg', '/branding/kayad-mark.png', '/branding/kayard-k-mark.png'].includes(merged.logoUrl)) merged.logoUrl = DEFAULT_LOGO_URL;
   if (merged.logoText?.trim().toUpperCase() === 'KAYAD') merged.logoText = 'KAYARD KE';
   // Also repairs the other stored spellings ("KAYARD ", "kayad ke", doubled spaces) that the exact check above misses (DA-05).

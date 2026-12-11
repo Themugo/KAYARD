@@ -1,5 +1,5 @@
 // ============================================================
-// KAYAD PROVIDER GOVERNANCE
+// KAYARD PROVIDER GOVERNANCE
 //
 // Backend authority for: business verification decisions, credential review,
 // capability (declared -> verified -> revoked) decisions, and two-sided staff

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// KAYAD — which database tables / RPC functions does the DEPLOYED backend actually reference, and do they exist?
+// KAYARD — which database tables / RPC functions does the DEPLOYED backend actually reference, and do they exist?
 //
 // Method (static, read-only):
 //   1. Build the ESM import graph from backend/server.js (static imports, `export … from`, and literal dynamic imports).

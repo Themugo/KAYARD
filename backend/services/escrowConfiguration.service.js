@@ -1,7 +1,7 @@
-// KAYAD escrow custody configuration.
+// KAYARD escrow custody configuration.
 // Vehicle purchase funds are NOT collected through M-Pesa STK. Until a future
-// KAYAD e-wallet/custody rail exists, escrow funding is by bank transfer into
-// an admin-configured KAYAD escrow account.
+// KAYARD e-wallet/custody rail exists, escrow funding is by bank transfer into
+// an admin-configured KAYARD escrow account.
 
 import { findById, findOne, findAll, create, update, remove } from "../db/index.js";
 import { emitToUsers, COMMUNICATION_EVENTS } from "./communicationEvents.service.js";

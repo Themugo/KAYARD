@@ -1,5 +1,5 @@
 
-/* KAYAD home page: premium automotive hierarchy, preserving existing data and route contracts. */
+/* KAYARD home page: premium automotive hierarchy, preserving existing data and route contracts. */
 .kayad-public-hero { isolation: isolate; }
 .kayad-public-hero__mobile-card {
   border-color: rgba(255,255,255,.88) !important;
@@ -893,7 +893,7 @@
   }
 }
 
-/* KAYAD visual alignment pass — reference-led presentation only.
+/* KAYARD visual alignment pass — reference-led presentation only.
    All live inventory, filter state, hero feeds and card actions remain owned
    by their existing components and API contracts. */
 .kayad-public-hero {

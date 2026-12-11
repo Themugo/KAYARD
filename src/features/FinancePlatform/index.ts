@@ -1,5 +1,5 @@
 // ============================================================
-// KAYAD FINANCE MARKETPLACE - INDEX
+// KAYARD FINANCE MARKETPLACE - INDEX
 // ============================================================
 
 export { default as FinanceMarketplace } from './pages/FinanceMarketplace';

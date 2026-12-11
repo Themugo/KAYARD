@@ -13,7 +13,7 @@ export function capabilityScope(cap: ProviderCapability): string {
 }
 
 /**
- * One badge per capability. "Verified by KAYAD" is shown only for capabilities an
+ * One badge per capability. "Verified by KAYARD" is shown only for capabilities an
  * administrator verified; everything else is plainly "Declared by the business".
  */
 export default function CapabilityBadges({ capabilities, taxonomy, max }: { capabilities?: ProviderCapability[]; taxonomy: ServiceTaxonomy | null; max?: number }) {

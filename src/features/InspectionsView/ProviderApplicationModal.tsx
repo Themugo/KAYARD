@@ -23,7 +23,7 @@ const fieldClass =
 const INSPECTION_ONLY = ['pre_purchase_inspection'];
 const allowedForModel = (model: string, code: string) => (model === 'inspection_company' ? INSPECTION_ONLY.includes(code) : !INSPECTION_ONLY.includes(code));
 
-/** Provider application: authenticated, reviewed by KAYAD, grants no access by itself. */
+/** Provider application: authenticated, reviewed by KAYARD, grants no access by itself. */
 export const ProviderApplicationModal: React.FC<Props> = ({ isOpen, signedIn, onClose, onOpenAuth, onOpenRegister }) => {
   const uid = useId();
   const [form, setForm] = useState({ companyName: '', phone: '', county: '', town: '', address: '' });

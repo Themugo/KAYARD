@@ -9,7 +9,7 @@ import { InspectionRecord, isPlausiblePhone, kayadOrderToRecord } from './inspec
 interface RequestInspectionModalProps {
   isOpen: boolean;
   onClose: () => void;
-  /** Vehicles currently loaded from the KAYAD marketplace. */
+  /** Vehicles currently loaded from the KAYARD marketplace. */
   vehicles: Vehicle[];
   /** The vehicle the customer came from (vehicle details page). Never replaced by a default. */
   initialVehicle?: Vehicle | null;

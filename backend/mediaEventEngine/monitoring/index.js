@@ -1,5 +1,5 @@
 // ============================================================
-// KAYAD MEDIA EVENT ENGINE - MONITORING INDEX
+// KAYARD MEDIA EVENT ENGINE - MONITORING INDEX
 // ============================================================
 
 export {

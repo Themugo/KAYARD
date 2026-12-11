@@ -1,6 +1,6 @@
 @echo off
 setlocal
 cd /d "%~dp0"
-echo Starting KAYAD Frontend...
+echo Starting KAYARD Frontend...
 call npm run dev
 endlocal

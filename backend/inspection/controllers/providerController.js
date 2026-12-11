@@ -1,5 +1,5 @@
 // ============================================================
-// KAYAD INSPECTION MARKETPLACE - CONTROLLERS
+// KAYARD INSPECTION MARKETPLACE - CONTROLLERS
 // ============================================================
 
 import asyncHandler from '../../middleware/asyncHandler.js';

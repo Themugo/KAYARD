@@ -36,7 +36,7 @@ export async function reviewDealerPaymentAccount({ accountId, adminId, decision 
   return publicView(await update("dealer_payment_accounts", accountId, { status: decision, verified_by: adminId, verified_at: decision === "verified" ? new Date().toISOString() : null }));
 }
 
-/** STK overrides for dealer-direct collection, or null (=> KAYAD collects). Never returns credentials to callers outside payment initiation. */
+/** STK overrides for dealer-direct collection, or null (=> KAYARD collects). Never returns credentials to callers outside payment initiation. */
 export async function resolveDealerCollection(dealerUserId) {
   if (!dealerUserId) return null;
   const row = await findOne("dealer_payment_accounts", { user_id: dealerUserId, status: "verified" });

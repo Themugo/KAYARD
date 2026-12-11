@@ -1,5 +1,5 @@
 // ============================================================
-// KAYAD GARAGE ORGANIZATION ROUTES — mounted at /api/inspections/org   (Stage 5F.16)
+// KAYARD GARAGE ORGANIZATION ROUTES — mounted at /api/inspections/org   (Stage 5F.16)
 //
 //   /me/*                          the signed-in person's own memberships, invitations and inspector worklist
 //   /:providerId/...               organization-scoped, capability-gated by requireOrgAccess (standing recomputed per request)

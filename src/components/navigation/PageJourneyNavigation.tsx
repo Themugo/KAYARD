@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigate, useNavigationType } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, Home, LayoutDashboard, ShieldCheck } from 'lucide-react';
-import { titleForRoute } from '../../utils/pageTitle';
+import { DEFAULT_TITLE, titleForRoute } from '../../utils/pageTitle';
 
 type JourneyTab = { key: string; href: string; label: string };
 
@@ -14,7 +14,7 @@ const isAdminHref = (href: string | undefined) => !!href && /^\/admin(\/|\?|#|$)
 
 function labelForLocation(pathname: string, search: string): string {
   const title = titleForRoute(pathname, search).replace(/\s*\|\s*KAYARD KE\s*$/, '');
-  if (title !== "KAYAD | Kenya's Verified Automotive Marketplace & Escrow Vault") return title;
+  if (title !== DEFAULT_TITLE) return title;
   const segment = pathname.split('/').filter(Boolean).pop();
   if (!segment) return 'Home';
   return segment.replace(/[-_]/g, ' ').replace(/\b\w/g, (letter) => letter.toUpperCase());

@@ -3,6 +3,8 @@ import * as ownerMfa from "../services/ownerMfa.service.js";
 import User from "../models/User.js";
 import UserAuth from "../models/UserAuth.js";
 import Dealer from "../models/Dealer.js";
+import DealerVerification from "../models/DealerVerification.js";
+import { getDealerApprovalProjection } from "../services/dealerApprovalGate.service.js";
 import RefreshToken from "../models/RefreshToken.js";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
@@ -69,8 +71,8 @@ const assertEmailDeliverySucceeded = (delivery, purpose) => {
 // Without this, bankAccount, mpesaBusiness, paymentDetails, phoneOTP, emailVerifyToken,
 // password reset tokens, and internal flags leak to the client.
 const SAFE_USER_FIELDS = [
-  "_id", "id", "name", "email", "role", "phone", "avatar", "status",
-  "isBanned", "approved", "location", "dealerRating", "bio",
+  "_id", "id", "name", "email", "role", "phone", "avatar", "status", "accessState",
+  "dealerApprovalStatus", "dealerVerificationStatus", "dealerCanPublish", "isBanned", "approved", "location", "dealerRating", "bio",
   "businessName", "businessType", "createdAt", "updatedAt",
   "lastLogin", "lastLoginAt", "referralCode", "credits",
   "emailVerified", "phoneVerified", "verificationStatus",
@@ -97,6 +99,31 @@ export const serializeUser = (user, authState = null) => {
   // Display hint only (the server re-checks on every maintenance-control request): this account holds the explicit, owner-granted platform_recovery permission.
   if (!safe.isOwner && hasTechnicalRecovery(raw)) safe.platformRecovery = true;
   return safe;
+};
+
+export const serializeAuthUser = async (user, authState = null) => {
+  const raw = typeof user?.toObject === "function" ? user.toObject() : { ...user };
+  if (String(raw.role || "").toLowerCase() === "dealer") {
+    const userId = raw._id || raw.id;
+    try {
+      // Isolated unit-test harnesses may intentionally mock only the legacy Dealer model. In that case fail closed for the
+      // UI projection (pending; never publishable) without making valid credential login depend on an unavailable test double.
+      if (typeof Dealer.findOne !== "function" || typeof DealerVerification.findOne !== "function") {
+        Object.assign(raw, { dealerApprovalStatus: "pending", dealerVerificationStatus: "unknown", dealerCanPublish: false });
+      } else {
+        const dealerQuery = Dealer.findOne({ user: userId });
+        const verificationQuery = DealerVerification.findOne({ user: userId });
+        const [dealer, verification] = await Promise.all([
+          dealerQuery?.select ? dealerQuery.select("approved isSuspended") : dealerQuery,
+          verificationQuery?.select ? verificationQuery.select("verificationStatus") : verificationQuery,
+        ]);
+        Object.assign(raw, getDealerApprovalProjection({ user: raw, dealer, verification }));
+      }
+    } catch {
+      Object.assign(raw, { dealerApprovalStatus: "pending", dealerVerificationStatus: "unknown", dealerCanPublish: false });
+    }
+  }
+  return serializeUser(raw, authState);
 };
 
 // =============================
@@ -134,7 +161,7 @@ const sendAccessToken = (res, token) => {
 // 🧾 RESPONSE FORMAT
 // =============================
 const sendAuthResponse = async (res, user, oldRefreshToken = null, req = null, tokenVersion = 0, authState = null) => {
-  const safeUser = serializeUser(user, authState);
+  const safeUser = await serializeAuthUser(user, authState);
   const refreshTokenExpiresAt = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000);
   let sessionId = null;
   let familyId = null;
@@ -232,7 +259,7 @@ const deriveRegistrationVerifyToken = ({ key, email, role, password }) => {
     .digest("hex");
 };
 const registrationMessage = (role, legacySellerRole) => role === "dealer"
-        ? "Dealer application received. Please verify your email and complete business verification. Once your documents are submitted, you can publish and manage your own vehicle listings while verification is processed; sensitive dealer features remain restricted until verification is approved."
+        ? "Dealer account created. Please verify your email and complete business verification. Your dealership must be approved by an authorised administrator before you can publish listings or use approval-sensitive business features. While your application is reviewed, you may prepare private vehicle drafts that only your business can see. Approval does not publish drafts automatically."
         : legacySellerRole
           ? "Personal account created. KAYARD KE no longer has a separate private-seller account: selling is part of your personal account. Please verify your email before signing in."
           : "Account created successfully. Please verify your email before signing in.";
@@ -324,7 +351,7 @@ export const register = async (req, res) => {
 
     const requestedRole = req.body.role;
     // RETIRED ROLE (owner decision, 11 Nov 2026): `individual_seller` is no longer created by self-registration.
-    // KAYAD has ONE personal identity (`user`); private selling is a capability of that account, governed by the
+    // KAYARD has ONE personal identity (`user`); private selling is a capability of that account, governed by the
     // onboarding policy and enforced when a listing is created (sellerListingAccess), not by a second identity.
     // Old API clients that still send it receive a personal account, a Deprecation signal and a compatibility note.
     // Existing legacy `individual_seller` rows are untouched and continue to resolve through the compatibility
@@ -772,7 +799,7 @@ export const getProfile = async (req, res) => {
       return R.notFound(res, "User not found");
     }
 
-    res.json({ success: true, user: serializeUser(user) });
+    res.json({ success: true, user: await serializeAuthUser(user) });
   } catch (err) {
     logError("❌ PROFILE ERROR", err);
     R.error(res, "Failed to fetch profile", 500);
@@ -929,7 +956,7 @@ export const updateProfile = async (req, res) => {
     // lets a pending dealer self-approve and bypass requireDealerVerification's
     // legacy-approval grandfather clause.
 
-    res.json({ success: true, user: serializeUser(user) });
+    res.json({ success: true, user: await serializeAuthUser(user) });
   } catch (err) {
     R.error(res, process.env.NODE_ENV === "production" ? "An error occurred" : err.message, 500);
   }

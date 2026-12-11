@@ -21,7 +21,7 @@ export default defineConfig(() => {
         type: 'asset',
         fileName: 'release.json',
         // No secrets: only public build identity.
-        source: JSON.stringify({ application: 'KAYAD', releaseId, commit: releaseCommit, source: releaseSource, generatedAt: builtAt, entryAssets: entries }, null, 2),
+        source: JSON.stringify({ application: 'KAYARD KE', releaseId, commit: releaseCommit, source: releaseSource, generatedAt: builtAt, entryAssets: entries }, null, 2),
       });
     },
   };

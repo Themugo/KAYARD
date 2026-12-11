@@ -184,18 +184,30 @@ export default function DealerOnboarding() {
 
   const applicationStatus = String(savedApplication.current?.state || savedApplication.current?.status || '').toLowerCase();
   const verificationStatus = String(savedApplication.dealer?.verificationStatus || '').toLowerCase();
+  const hasServerApprovalProjection = typeof user.dealerApprovalStatus === 'string';
+  const approvalStateProof = hasServerApprovalProjection
+    ? ['approved', 'rejected', 'suspended', 'restricted'].includes(user.dealerApprovalStatus)
+    : ['approved', 'rejected', 'suspended'].includes(String(user.status || '').toLowerCase());
   const durableSubmission = savedApplication.dealer?.onboardingComplete === true
     || !!savedApplication.current?.submittedAt
     || ['pending_review', 'approved', 'rejected'].includes(applicationStatus)
-    || ['pending', 'approved', 'rejected'].includes(verificationStatus);
-  const completed = new URLSearchParams(window.location.search).get('complete') === '1' || durableSubmission;
+    || ['pending', 'approved', 'rejected', 'suspended'].includes(verificationStatus)
+    || approvalStateProof;
+  // The URL flag is never proof of submission or approval. Only server-persisted application/verification state can complete this screen.
+  const completed = durableSubmission;
 
   if (completed) {
     // The URL flag is only a post-submit convenience. Saved dealer/application
     // state remains authoritative after logout, refresh, or a fresh login.
-    const approved = user.status === 'approved' || applicationStatus === 'approved' || verificationStatus === 'approved' || savedApplication.dealer?.approved === true;
-    const rejected = user.status === 'rejected' || applicationStatus === 'rejected' || verificationStatus === 'rejected';
-    const suspended = user.status === 'suspended' || savedApplication.dealer?.isSuspended === true;
+    const approved = hasServerApprovalProjection
+      ? user.dealerApprovalStatus === 'approved'
+      : user.status === 'approved' || applicationStatus === 'approved' || verificationStatus === 'approved' || savedApplication.dealer?.approved === true;
+    const rejected = hasServerApprovalProjection
+      ? user.dealerApprovalStatus === 'rejected'
+      : user.status === 'rejected' || applicationStatus === 'rejected' || verificationStatus === 'rejected';
+    const suspended = hasServerApprovalProjection
+      ? ['suspended', 'restricted'].includes(user.dealerApprovalStatus)
+      : user.status === 'suspended' || savedApplication.dealer?.isSuspended === true;
     const blocked = rejected || suspended;
     if (blocked) {
       return (
@@ -219,7 +231,7 @@ export default function DealerOnboarding() {
           <p style={{ color: 'rgba(10, 51, 64, 0.72)', marginBottom: 24 }}>
             {approved
               ? 'You can now list vehicles and manage your inventory.'
-              : 'Thanks. Your documents are being reviewed. You can publish and manage your own vehicle listings now; auction, payout and other sensitive dealer features remain restricted until verification is approved. We will email you when the review is complete.'}
+              : 'Thanks. Your business application is awaiting administrator review. You can prepare and manage private vehicle drafts that only you can see; publishing, auctions, payouts and other approval-sensitive dealer features unlock only after KAYARD KE approves your business. Approval does not publish drafts automatically. We will email you when the review is complete.'}
           </p>
           <button onClick={() => navigate('/dealer')} className="btn btn-gold">
             Go to dealer dashboard

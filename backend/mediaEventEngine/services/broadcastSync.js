@@ -1,5 +1,5 @@
 // ============================================================
-// KAYAD MEDIA EVENT ENGINE - BROADCAST SYNCHRONIZATION
+// KAYARD MEDIA EVENT ENGINE - BROADCAST SYNCHRONIZATION
 // ============================================================
 
 import { getIO } from '../../utils/io.js';

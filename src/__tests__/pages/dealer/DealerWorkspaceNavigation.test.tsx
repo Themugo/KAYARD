@@ -1,9 +1,10 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, cleanup, waitFor, within, fireEvent, act } from '@testing-library/react';
 
-vi.mock('../../../context/AuthContext', () => ({ useAuth: () => ({ signOut: vi.fn() }) }));
+vi.mock('../../../context/AuthContext', () => ({ useAuth: () => ({ signOut: vi.fn(), retrySession: vi.fn() }) }));
 vi.mock('../../../services/dealerPlatformApi', () => ({
   getDealerDashboard: vi.fn().mockResolvedValue({ success: true, data: { overview: { totalListings: 4, totalViews: 1200, leads: { total: 6, new: 3 }, revenue: { total: 0 } } } }),
+  getCommandCentre: vi.fn().mockResolvedValue({ success: true, data: { listings: { total: 4, active: 3, pendingApproval: 0, draft: 1, sold: 0, hidden: 0, reserved: 0 }, leads: { totalLeads: 6, newEnquiries: 3, unansweredLeads: 0, offersAwaitingDecision: 0 }, financial: { releasedRevenue: { amount: 0, count: 0 } } } }),
   getLeads: vi.fn().mockResolvedValue({ success: true, data: { items: [{ id: 'l1', buyer: { name: 'Wanjiru K', email: 'wk@example.test' }, vehicle: { title: 'Toyota Prado' }, stage: 'new', status: 'new' }] } }),
   getCustomers: vi.fn().mockResolvedValue({ success: true, data: { items: [{ id: 'u9', name: 'Wanjiru K', email: 'w@example.test' }] } }),
   getAuctionInventory: vi.fn().mockResolvedValue({ data: { items: [] } }),
@@ -21,7 +22,7 @@ vi.mock('../../../features/escrow/ParticipantEscrowDesk', () => ({ ParticipantEs
 
 import DealerDashboard from '../../../pages/dealer/dashboard/DealerDashboard';
 
-const user = { id: 'd1', name: 'Amani Motors', role: 'dealer' };
+const user = { id: 'd1', name: 'Amani Motors', role: 'dealer', status: 'approved', accessState: 'active', dealerApprovalStatus: 'approved', dealerCanPublish: true };
 const renderIt = () => render(<DealerDashboard user={user} onOpenAuth={vi.fn()} onNavigate={vi.fn()} />);
 const nav = () => screen.findByRole('navigation', { name: 'Dealer workspace' });
 
@@ -38,6 +39,52 @@ describe('Dealer workspace navigation (Phase 14.2)', () => {
     expect(names('Overview')).toEqual(['Dashboard']);
     expect(names('Sales operations')).toEqual(['Inventory', 'Leads', 'Pipeline', 'Customers', 'Auctions', 'Payouts', 'Inspections', 'Escrow', 'Finance']);
     expect(names('Business management')).toEqual(['Team & Permissions', 'Reports & Analytics', 'Reputation', 'Marketing', 'Settings']);
+  });
+
+  it('limits a pending dealer to the dashboard, private inventory and profile settings until administrator approval', async () => {
+    const api = await import('../../../services/dealerPlatformApi');
+    const { getCommandCentre, getDealerDashboard, getLeads } = api as any;
+    getCommandCentre.mockClear(); getDealerDashboard.mockClear(); getLeads.mockClear();
+    getDealerDashboard.mockRejectedValueOnce(Object.assign(new Error('approval required'), { status: 403 }));
+    getCommandCentre.mockResolvedValueOnce({ success: true, data: {
+      listings: { total: 2, active: 0, pendingApproval: 0, draft: 2, sold: 0, hidden: 0, reserved: 0 },
+      leads: null, financial: null, auctions: null, team: null, attention: [],
+    } });
+    render(<DealerDashboard user={{ ...user, status: 'pending', accessState: 'active' }} onOpenAuth={vi.fn()} onNavigate={vi.fn()} />);
+    const n = await nav();
+    const names = within(n).getAllByRole('button').map((b) => b.querySelector('span.font-medium')?.textContent).filter(Boolean);
+    expect(names).toEqual(['Dashboard', 'Inventory', 'Settings']);
+    expect(within(n).queryByRole('button', { name: /^Leads/ })).toBeNull();
+    expect(within(n).queryByRole('button', { name: /^Customers/ })).toBeNull();
+    expect(within(n).queryByRole('button', { name: /^Auctions/ })).toBeNull();
+    expect(await screen.findByText(/private drafts that only you can see/i)).toBeTruthy();
+    expect(screen.getByRole('button', { name: /refresh approval status/i })).toBeTruthy();
+    expect(getCommandCentre).toHaveBeenCalled();
+    expect(getLeads).not.toHaveBeenCalled();
+  });
+
+  it('treats a stale approved user row as pending when the server-derived dealer approval projection is not approved', async () => {
+    const api = await import('../../../services/dealerPlatformApi');
+    (api as any).getCommandCentre.mockClear(); (api as any).getDealerDashboard.mockClear();
+    (api as any).getDealerDashboard.mockRejectedValueOnce(Object.assign(new Error('approval required'), { status: 403 }));
+    (api as any).getCommandCentre.mockResolvedValueOnce({ success: true, data: { listings: { total: 0, active: 0, pendingApproval: 0, draft: 0, sold: 0, hidden: 0, reserved: 0 }, leads: null, financial: null } });
+    render(<DealerDashboard user={{ ...user, status: 'approved', dealerApprovalStatus: 'pending', dealerVerificationStatus: 'not_submitted' }} onOpenAuth={vi.fn()} onNavigate={vi.fn()} />);
+    const n = await nav();
+    const names = within(n).getAllByRole('button').map((b) => b.querySelector('span.font-medium')?.textContent).filter(Boolean);
+    expect(names).toEqual(['Dashboard', 'Inventory', 'Settings']);
+    expect(await screen.findByText(/complete your dealer application/i)).toBeTruthy();
+    expect(screen.getByRole('link', { name: /complete application/i })).toHaveAttribute('href', '/dealer/onboarding');
+  });
+
+  it('redirects a pending dealer away from a direct link to an approval-gated section', async () => {
+    window.history.replaceState({}, '', '/?nav=dealer-dashboard&section=leads');
+    const api = await import('../../../services/dealerPlatformApi');
+    (api as any).getCommandCentre.mockClear(); (api as any).getDealerDashboard.mockClear();
+    (api as any).getDealerDashboard.mockRejectedValueOnce(Object.assign(new Error('approval required'), { status: 403 }));
+    (api as any).getCommandCentre.mockResolvedValueOnce({ success: true, data: { listings: { total: 0, active: 0, pendingApproval: 0, draft: 0, sold: 0, hidden: 0, reserved: 0 }, leads: null } });
+    render(<DealerDashboard user={{ ...user, status: 'pending', accessState: 'active' }} onOpenAuth={vi.fn()} onNavigate={vi.fn()} />);
+    expect(await screen.findByRole('heading', { level: 2, name: 'Dealer Command Centre' })).toBeTruthy();
+    expect(window.location.search).not.toContain('section=leads');
   });
 
   it('keeps all 14 original sections reachable plus the new Banking item (none removed)', async () => {

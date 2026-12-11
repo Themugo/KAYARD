@@ -11,7 +11,7 @@ export default function ReferralStats() {
     referralCode: 'KAYARD-JM2024',
   };
 
-  const referralLink = `https://kayad.co.ke/ref/${stats.referralCode}`;
+  const referralLink = `https://kayard.co.ke/ref/${stats.referralCode}`;
 
   const handleCopy = () => {
     navigator.clipboard.writeText(referralLink);

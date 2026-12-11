@@ -85,13 +85,11 @@ import {
 
 const router = express.Router();
 
-// Approved dealers and staff retain the existing workspace behaviour. Only a pending
-// dealer identity (including a delegated team member resolved to that dealer) must pass
-// the submitted-verification self-service allowlist before inventory access.
-const verifyPendingDealerWorkspace = (req, res, next) => {
-  if (req.user?.role === "dealer" && String(req.user.status || "").toLowerCase() === "pending") {
-    return requireDealerVerification(req, res, next);
-  }
+// Every dealer-business surface checks the same current verification/access-state authority. Pending dealers may reach only
+// the explicit onboarding/profile/private-draft allowlist inside requireDealerVerification; customer CRM, auctions, finance,
+// marketing, analytics and other operational modules remain unavailable until the administrator approval is fully synchronized.
+const requireDealerWorkspaceEligibility = (req, res, next) => {
+  if (req.user?.role === "dealer") return requireDealerVerification(req, res, next);
   return next();
 };
 
@@ -99,45 +97,45 @@ const verifyPendingDealerWorkspace = (req, res, next) => {
 router.get("/my-workspace", protect, asyncHandler(myWorkspaceHandler));
 
 // Command centre: any member holding at least one permission that unlocks a section; each section is filtered server-side.
-router.get("/command-centre", protect, dealerWorkspaceAccess(["canListCars", "canEditCars", "canChatBuyers", "canViewEarnings", "canManageTeam"]), asyncHandler(getCommandCentre));
+router.get("/command-centre", protect, dealerWorkspaceAccess(["canListCars", "canEditCars", "canChatBuyers", "canViewEarnings", "canManageTeam"]), requireDealerWorkspaceEligibility, asyncHandler(getCommandCentre));
 
 // Dashboard
-router.get("/dashboard", protect, dealerWorkspaceAccess(["canViewEarnings"]), asyncHandler(getDealerDashboard));
+router.get("/dashboard", protect, dealerWorkspaceAccess(["canViewEarnings"]), requireDealerWorkspaceEligibility, asyncHandler(getDealerDashboard));
 
 // Profile
 router.get("/profile/:dealerId", optionalAuth, asyncHandler(getDealerProfile));
 router.put("/profile/:dealerId", protect, createLimiter, stepUpLimiter, asyncHandler(updateDealerProfile));
 
 // Inventory
-router.get("/inventory", protect, dealerWorkspaceAccess(["canListCars","canEditCars","canDeleteCars"]), verifyPendingDealerWorkspace, asyncHandler(getInventory));
+router.get("/inventory", protect, dealerWorkspaceAccess(["canListCars","canEditCars","canDeleteCars"]), requireDealerWorkspaceEligibility, asyncHandler(getInventory));
 router.post("/inventory", protect, dealerWorkspaceAccess(["canListCars"]), requireDealerVerification, uploadLimiter, cleanupUploadsOnError, upload.array("images", 10), handleUploadError, validateCar, createLimiter, asyncHandler(createListing));
-router.put("/inventory/:listingId", protect, dealerWorkspaceAccess(["canEditCars"]), verifyPendingDealerWorkspace, validateCar, createLimiter, asyncHandler(updateListing));
-router.delete("/inventory/:listingId", protect, dealerWorkspaceAccess(["canDeleteCars"]), verifyPendingDealerWorkspace, createLimiter, asyncHandler(deleteListing));
-router.post("/inventory/bulk-delete", protect, dealerWorkspaceAccess(["canDeleteCars"]), verifyPendingDealerWorkspace, createLimiter, asyncHandler(bulkDeleteListings));
-router.post("/inventory/bulk", protect, dealerWorkspaceAccess(["canEditCars","canDeleteCars"]), verifyPendingDealerWorkspace, createLimiter, asyncHandler(bulkUpdateListings));
+router.put("/inventory/:listingId", protect, dealerWorkspaceAccess(["canEditCars"]), requireDealerWorkspaceEligibility, validateCar, createLimiter, asyncHandler(updateListing));
+router.delete("/inventory/:listingId", protect, dealerWorkspaceAccess(["canDeleteCars"]), requireDealerWorkspaceEligibility, createLimiter, asyncHandler(deleteListing));
+router.post("/inventory/bulk-delete", protect, dealerWorkspaceAccess(["canDeleteCars"]), requireDealerWorkspaceEligibility, createLimiter, asyncHandler(bulkDeleteListings));
+router.post("/inventory/bulk", protect, dealerWorkspaceAccess(["canEditCars","canDeleteCars"]), requireDealerWorkspaceEligibility, createLimiter, asyncHandler(bulkUpdateListings));
 
 // Leads (CRM)
-router.get("/leads", protect, dealerWorkspaceAccess(["canChatBuyers"]), asyncHandler(getLeads));
-router.put("/leads/:leadId", protect, dealerWorkspaceAccess(["canChatBuyers"]), asyncHandler(updateLead));
-router.get("/leads/:leadId/activities", protect, dealerWorkspaceAccess(["canChatBuyers"]), asyncHandler(getLeadActivities));
-router.post("/leads/:leadId/notes", protect, dealerWorkspaceAccess(["canChatBuyers"]), createLimiter, asyncHandler(addLeadNote));
-router.get("/leads/:leadId/messages", protect, dealerWorkspaceAccess(["canChatBuyers"]), asyncHandler(getLeadMessages));
-router.post("/leads/:leadId/messages", protect, dealerWorkspaceAccess(["canChatBuyers"]), chatLimiter, asyncHandler(sendLeadMessage));
-router.get("/vehicle-requests", protect, dealerWorkspaceAccess(["canListCars","canEditCars"]), asyncHandler(listVehicleRequests));
-router.post("/vehicle-requests", protect, dealerWorkspaceAccess(["canListCars","canEditCars"]), createLimiter, asyncHandler(createVehicleRequest));
-router.post("/leads/:leadId/tasks", protect, dealerWorkspaceAccess(["canChatBuyers"]), asyncHandler(createTask));
+router.get("/leads", protect, dealerWorkspaceAccess(["canChatBuyers"]), requireDealerWorkspaceEligibility, asyncHandler(getLeads));
+router.put("/leads/:leadId", protect, dealerWorkspaceAccess(["canChatBuyers"]), requireDealerWorkspaceEligibility, asyncHandler(updateLead));
+router.get("/leads/:leadId/activities", protect, dealerWorkspaceAccess(["canChatBuyers"]), requireDealerWorkspaceEligibility, asyncHandler(getLeadActivities));
+router.post("/leads/:leadId/notes", protect, dealerWorkspaceAccess(["canChatBuyers"]), requireDealerWorkspaceEligibility, createLimiter, asyncHandler(addLeadNote));
+router.get("/leads/:leadId/messages", protect, dealerWorkspaceAccess(["canChatBuyers"]), requireDealerWorkspaceEligibility, asyncHandler(getLeadMessages));
+router.post("/leads/:leadId/messages", protect, dealerWorkspaceAccess(["canChatBuyers"]), requireDealerWorkspaceEligibility, chatLimiter, asyncHandler(sendLeadMessage));
+router.get("/vehicle-requests", protect, dealerWorkspaceAccess(["canListCars","canEditCars"]), requireDealerWorkspaceEligibility, asyncHandler(listVehicleRequests));
+router.post("/vehicle-requests", protect, dealerWorkspaceAccess(["canListCars","canEditCars"]), requireDealerWorkspaceEligibility, createLimiter, asyncHandler(createVehicleRequest));
+router.post("/leads/:leadId/tasks", protect, dealerWorkspaceAccess(["canChatBuyers"]), requireDealerWorkspaceEligibility, asyncHandler(createTask));
 
 // Sales Pipeline
-router.get("/pipeline", protect, dealerWorkspaceAccess(["canChatBuyers"]), asyncHandler(getSalesPipeline));
+router.get("/pipeline", protect, dealerWorkspaceAccess(["canChatBuyers"]), requireDealerWorkspaceEligibility, asyncHandler(getSalesPipeline));
 
 // Marketing
-router.get("/marketing", protect, dealerBusinessOnly, asyncHandler(getMarketingCampaigns));
-router.post("/marketing", protect, dealerBusinessOnly, createLimiter, asyncHandler(createCampaign));
-router.put("/marketing/:campaignId", protect, dealerBusinessOnly, createLimiter, asyncHandler(updateCampaign));
+router.get("/marketing", protect, dealerBusinessOnly, requireDealerWorkspaceEligibility, asyncHandler(getMarketingCampaigns));
+router.post("/marketing", protect, dealerBusinessOnly, requireDealerWorkspaceEligibility, createLimiter, asyncHandler(createCampaign));
+router.put("/marketing/:campaignId", protect, dealerBusinessOnly, requireDealerWorkspaceEligibility, createLimiter, asyncHandler(updateCampaign));
 
 // Analytics
-router.get("/analytics", protect, dealerWorkspaceAccess(["canViewEarnings"]), asyncHandler(getDealerAnalytics));
-router.get("/analytics/recommendations", protect, dealerBusinessOnly, asyncHandler(getAIRecommendations));
+router.get("/analytics", protect, dealerWorkspaceAccess(["canViewEarnings"]), requireDealerWorkspaceEligibility, asyncHandler(getDealerAnalytics));
+router.get("/analytics/recommendations", protect, dealerBusinessOnly, requireDealerWorkspaceEligibility, asyncHandler(getAIRecommendations));
 
 // Team
 // Phase 14.7: the roster exposes member names/emails, so listing needs the same permission as managing the team.
@@ -173,22 +171,22 @@ router.post("/team/accept", protect, invitationLimiter, asyncHandler(acceptTeamI
 router.get("/subscription", protect, dealerBusinessOnly, asyncHandler(getSubscription));
 
 // AI Copilot
-router.post("/copilot", protect, dealerBusinessOnly, asyncHandler(askDealerCopilot));
+router.post("/copilot", protect, dealerBusinessOnly, requireDealerWorkspaceEligibility, asyncHandler(askDealerCopilot));
 
 // Customers
-router.get("/customers", protect, dealerWorkspaceAccess(["canChatBuyers"]), asyncHandler(getCustomers));
-router.get("/customers/:customerId/timeline", protect, dealerWorkspaceAccess(["canChatBuyers"]), asyncHandler(getCustomerTimeline));
+router.get("/customers", protect, dealerWorkspaceAccess(["canChatBuyers"]), requireDealerWorkspaceEligibility, asyncHandler(getCustomers));
+router.get("/customers/:customerId/timeline", protect, dealerWorkspaceAccess(["canChatBuyers"]), requireDealerWorkspaceEligibility, asyncHandler(getCustomerTimeline));
 
 // Auctions
-router.get("/auctions", protect, dealerWorkspaceAccess(["canListCars","canEditCars"]), asyncHandler(getAuctionInventory));
+router.get("/auctions", protect, dealerWorkspaceAccess(["canListCars","canEditCars"]), requireDealerWorkspaceEligibility, asyncHandler(getAuctionInventory));
 
 // Finance
-router.get("/finance", protect, dealerBusinessOnly, asyncHandler(getFinanceApplications));
+router.get("/finance", protect, dealerBusinessOnly, requireDealerWorkspaceEligibility, asyncHandler(getFinanceApplications));
 
 // Inspections
-router.get("/inspections", protect, dealerWorkspaceAccess(["canListCars","canEditCars"]), asyncHandler(getInspectionOrders));
+router.get("/inspections", protect, dealerWorkspaceAccess(["canListCars","canEditCars"]), requireDealerWorkspaceEligibility, asyncHandler(getInspectionOrders));
 
 // Reputation
-router.get("/reputation", protect, dealerBusinessOnly, asyncHandler(getReputation));
+router.get("/reputation", protect, dealerBusinessOnly, requireDealerWorkspaceEligibility, asyncHandler(getReputation));
 
 export default router;

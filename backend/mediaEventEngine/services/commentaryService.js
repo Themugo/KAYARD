@@ -1,5 +1,5 @@
 // ============================================================
-// KAYAD MEDIA EVENT ENGINE - COMMENTARY INTEGRATION
+// KAYARD MEDIA EVENT ENGINE - COMMENTARY INTEGRATION
 // ============================================================
 
 import { getIO } from '../../utils/io.js';

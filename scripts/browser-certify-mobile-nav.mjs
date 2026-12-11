@@ -1,4 +1,4 @@
-// Real-browser certification for KAYAD mobile navigation and layout.
+// Real-browser certification for KAYARD mobile navigation and layout.
 // Runs against `vite preview` of the production build. Network boundary only: /api/** is answered by this
 // harness (no app code is mocked) because no backend/database is available in the certification sandbox.
 // Usage: node scripts/browser-certify-mobile-nav.mjs [baseUrl]

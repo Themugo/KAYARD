@@ -45,12 +45,12 @@ describe('service worker', () => {
   it('serves the last good shell only when offline', async () => {
     const w = boot({ '/': { type: 'text/html' } });
     await w.run(w.req('/', 'navigate'));
-    const cache = await w.caches.open('kayad-shell-v3'); expect(await cache.match('/index.html')).toBeTruthy();
+    const cache = await w.caches.open('kayard-shell-v4'); expect(await cache.match('/index.html')).toBeTruthy();
   });
   it('does not cache an HTML response served for a missing hashed asset', async () => {
     const w = boot({ '/assets/gone-abc.js': { type: 'text/html' } });
     await w.run(w.req('/assets/gone-abc.js', 'no-cors', { destination: 'script' }));
-    const cache = await w.caches.open('kayad-assets-v3'); expect(await cache.match('https://x.test/assets/gone-abc.js')).toBeUndefined();
+    const cache = await w.caches.open('kayard-assets-v4'); expect(await cache.match('https://x.test/assets/gone-abc.js')).toBeUndefined();
   });
   it('caches a real hashed asset and serves it from cache next time', async () => {
     const w = boot({ '/assets/app-1.js': { type: 'text/javascript' } });
@@ -65,10 +65,16 @@ describe('service worker', () => {
     await expect(w.run(w.req('/dealer', 'navigate'))).rejects.toThrow('offline');
     expect(Date.now() - t).toBeLessThan(3000);
   });
+  it('uses the KAYARD v4 cache namespace so activation retires the Kayad cache namespace', async () => {
+    expect(src).toContain("const SHELL_CACHE = 'kayard-shell-v4'");
+    expect(src).toContain("const ASSET_CACHE = 'kayard-assets-v4'");
+    expect(src).toContain("const IMAGE_CACHE = 'kayard-images-v4'");
+    expect(src).not.toContain("const SHELL_CACHE = 'kayad-shell-v3'");
+  });
   it('activation deletes caches it does not own (old releases/legacy names) and keeps its own', async () => {
     const w = boot({});
-    await w.caches.open('kayad-static-v2'); await w.caches.open('kayad-mobile-v2'); await w.caches.open('kayad-shell-rel-OLD'); await w.caches.open('kayad-assets-v3');
+    await w.caches.open('kayad-static-v2'); await w.caches.open('kayad-mobile-v2'); await w.caches.open('kayad-shell-rel-OLD'); await w.caches.open('kayad-shell-v3'); await w.caches.open('kayad-assets-v3'); await w.caches.open('kayad-images-v3'); await w.caches.open('kayard-assets-v4');
     let done: Promise<unknown> = Promise.resolve(); w.handlers.activate({ waitUntil: (p: Promise<unknown>) => { done = p; } }); await done;
-    expect(await w.caches.keys()).toEqual(['kayad-assets-v3']);
+    expect(await w.caches.keys()).toEqual(['kayard-assets-v4']);
   });
 });

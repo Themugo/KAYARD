@@ -16,7 +16,7 @@ const { protect } = await import("../../middleware/auth.js");
 const mkRes = () => { const r = { code: 200 }; r.status = (c) => { r.code = c; return r; }; r.json = (b) => { r.body = b; return r; }; return r; };
 const sign = (claims, opts = {}) => jwt.sign({ tokenVersion: 0, ...claims }, process.env.JWT_SECRET, { algorithm: "HS256", ...opts });
 const run = async (token, extra = {}) => { const req = { headers: { authorization: `Bearer ${token}` }, cookies: {}, ...extra }; const res = mkRes(); const next = jest.fn(); await protect(req, res, next); return { req, res, next }; };
-beforeEach(() => { process.env.REQUIRE_EMAIL_VERIFICATION = "false"; rows["u-A"].email = "mugo.james27@gmail.com"; });
+beforeEach(() => { process.env.REQUIRE_EMAIL_VERIFICATION = "false"; rows["u-A"].email = "mugo.james27@gmail.com"; rows["u-A"].accessState = "active"; });
 
 describe("backend identity = fresh users.email of the token's user id", () => {
   test("a forged/stale e-mail claim inside the token is ignored", async () => {
@@ -39,6 +39,21 @@ describe("backend identity = fresh users.email of the token's user id", () => {
     await run(sign({ id: "u-A" }));
     rows["u-A"].email = "renamed@example.com";
     expect((await run(sign({ id: "u-A" }))).req.user.email).toBe("renamed@example.com");
+  });
+  test.each([["suspended", "ACCOUNT_SUSPENDED"], ["banned", "ACCOUNT_BANNED"], ["deactivated", "ACCOUNT_RESTRICTED"]])("fresh governance access_state=%s blocks a stale approved session", async (accessState, code) => {
+    rows["u-A"].accessState = accessState;
+    const { res, next } = await run(sign({ id: "u-A" }));
+    expect(res.code).toBe(403);
+    expect(res.body.code).toBe(code);
+    expect(next).not.toHaveBeenCalled();
+  });
+  test("a restricted account can still load its own session state and sign out", async () => {
+    rows["u-A"].accessState = "suspended";
+    const me = await run(sign({ id: "u-A" }), { method: "GET", originalUrl: "/api/auth/me" });
+    expect(me.next).toHaveBeenCalled();
+    expect(me.req.user.accessState).toBe("suspended");
+    const logout = await run(sign({ id: "u-A" }), { method: "POST", originalUrl: "/api/auth/logout" });
+    expect(logout.next).toHaveBeenCalled();
   });
   test("expired access token is refused with a session-expired answer (the client then refreshes and retries)", async () => {
     const expired = sign({ id: "u-A" }, { expiresIn: -10 });

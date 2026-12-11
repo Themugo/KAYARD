@@ -1,5 +1,5 @@
 // ============================================================
-// KAYAD AUTOMOTIVE SERVICES - FINDER FILTERS
+// KAYARD AUTOMOTIVE SERVICES - FINDER FILTERS
 // Driven by the canonical taxonomy served by the backend. No local specialty lists.
 // ============================================================
 

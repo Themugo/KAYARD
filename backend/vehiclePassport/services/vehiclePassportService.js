@@ -1,5 +1,5 @@
 // ============================================================
-// KAYAD DIGITAL VEHICLE PASSPORT™ - PASSPORT SERVICE
+// KAYARD DIGITAL VEHICLE PASSPORT™ - PASSPORT SERVICE
 // ============================================================
 
 import db from '../../db/index.js';

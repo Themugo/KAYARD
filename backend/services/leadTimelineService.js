@@ -1,4 +1,4 @@
-// KAYAD canonical lead timeline service.
+// KAYARD canonical lead timeline service.
 // Persistence is exclusively through the Supabase DB adapter.
 import { logInfo, logError } from "../utils/logger.js";
 import { findAll, findById, update, create } from "../db/index.js";

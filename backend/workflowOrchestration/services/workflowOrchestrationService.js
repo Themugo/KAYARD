@@ -1,5 +1,5 @@
 // ============================================================
-// KAYAD WORKFLOW ORCHESTRATION ENGINE
+// KAYARD WORKFLOW ORCHESTRATION ENGINE
 // UNIFIED ORCHESTRATION SERVICE
 // ============================================================
 
@@ -10,7 +10,7 @@ import crypto from 'crypto';
 
 /**
  * Workflow Orchestration Service
- * The backbone that unifies every KAYAD business module
+ * The backbone that unifies every KAYARD business module
  */
 class WorkflowOrchestrationService {
 

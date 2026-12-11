@@ -1,5 +1,5 @@
 // ============================================================
-// KAYAD EXPERIENCE ORCHESTRATION PLATFORM (XOS) CONTROLLER
+// KAYARD EXPERIENCE ORCHESTRATION PLATFORM (XOS) CONTROLLER
 // Intelligent Experience Control for All Users
 // ============================================================
 

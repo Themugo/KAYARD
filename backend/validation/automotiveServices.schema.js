@@ -42,7 +42,7 @@ export const adminCapabilityDecisionSchema = z.object({
   notes: note.optional(),
 }).strict();
 
-// Evidence documents must be a KAYAD upload path or an https URL: never javascript:, data: or protocol-relative.
+// Evidence documents must be a KAYARD upload path or an https URL: never javascript:, data: or protocol-relative.
 const safeDocUrl = z.string().trim().max(2048).refine((u) => /^https:\/\//i.test(u) || (/^\/(?!\/)/.test(u) && !/\s/.test(u)), 'documentUrl must be an https URL or an upload path');
 const isoDate = z.string().trim().regex(/^\d{4}-\d{2}-\d{2}(T[\d:.]+Z?)?$/, 'Use a YYYY-MM-DD date');
 

@@ -10,7 +10,7 @@ const safeNumber = (value) => {
 };
 
 /**
- * Explainable KAYAD decision-support engine.
+ * Explainable KAYARD decision-support engine.
  *
  * This is intentionally not presented as a trained ML model. It scores live
  * marketplace records using explicit, auditable rules and returns the data

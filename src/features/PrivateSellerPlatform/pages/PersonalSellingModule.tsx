@@ -1,5 +1,5 @@
 // ============================================================
-// KAYAD PERSONAL SELLING MODULE
+// KAYARD PERSONAL SELLING MODULE
 // Listing creation and management rendered inside the canonical DashboardHub
 // ============================================================
 

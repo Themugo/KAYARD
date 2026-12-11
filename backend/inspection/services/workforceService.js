@@ -1,4 +1,4 @@
-// KAYAD INSPECTION WORKFORCE - canonical inspector authorization and lifecycle helpers
+// KAYARD INSPECTION WORKFORCE - canonical inspector authorization and lifecycle helpers
 import db from './dbAdapter.js';
 import { AppError } from '../../utils/AppError.js';
 import { standingFor, isCurrent, assertValidProfessional } from '../../professionals/standing.js';

@@ -1,9 +1,9 @@
 /**
  * Pure presentation model for the public Pre-Purchase Inspection journey.
  *
- * KAYAD has two inspection products that live in two canonical records
+ * KAYARD has two inspection products that live in two canonical records
  * (see INSPECTION_PRODUCT_DISCOVERY.md):
- *   - "kayad":    a KAYAD vehicle inspection (vehicle_inspections, /api/inspections/order|my)
+ *   - "kayad":    a KAYARD vehicle inspection (vehicle_inspections, /api/inspections/order|my)
  *   - "provider": a booking with a verified provider (inspection_bookings, /api/inspection/bookings)
  *
  * This module only PROJECTS what the server returned into one customer-facing
@@ -40,7 +40,7 @@ export interface InspectionRecord {
   packageName?: string;
   /** Provider bookings only: the slot the customer chose. */
   schedule?: string;
-  /** Provider bookings: total price. KAYAD requests: the quoted fee recorded on the order (not charged). */
+  /** Provider bookings: total price. KAYARD requests: the quoted fee recorded on the order (not charged). */
   priceText?: string;
   paymentText?: string;
   /** True only for a provider booking that still needs payment and can accept it. */
@@ -55,7 +55,7 @@ export interface InspectionRecord {
 
 const KAYAD_STATUS: Record<string, InspectionStatusView> = {
   // The backend keeps the historical value `pending_payment` for a freshly
-  // requested order. A KAYAD vehicle inspection request does not take payment,
+  // requested order. A KAYARD vehicle inspection request does not take payment,
   // so the customer-facing meaning is simply "requested".
   pending_payment: { label: 'Request received', detail: 'Waiting for KAYARD KE to assign an inspector.', tone: 'neutral', stage: 0 },
   requested: { label: 'Request received', detail: 'Waiting for KAYARD KE to assign an inspector.', tone: 'neutral', stage: 0 },
@@ -185,7 +185,7 @@ export function sortRecords(records: InspectionRecord[]): InspectionRecord[] {
 }
 
 // ---------------------------------------------------------------------------
-// Report projection for a KAYAD vehicle inspection (vehicle_inspections row).
+// Report projection for a KAYARD vehicle inspection (vehicle_inspections row).
 // The backend stores a numeric score, a free-text condition rating, the
 // inspector's notes, a schemaless checklist array and evidence images. There
 // is NO verdict, VIN/logbook check or category score - none is shown.

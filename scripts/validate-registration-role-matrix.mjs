@@ -39,7 +39,7 @@ const checks = [
   ['registration creates credential record', /INSERT INTO public\.user_auth/.test(read('supabase/migrations/20261001090000_registration_onboarding_integrity.sql'))],
   ['registration identity writes are transactionally atomic', /RETURNS JSONB[\s\S]*INSERT INTO public\.users[\s\S]*INSERT INTO public\.user_auth/.test(read('supabase/migrations/20261001090000_registration_onboarding_integrity.sql'))],
   ['verification delivery is non-blocking after atomic registration', controller.includes('void deliver(verificationPayload).catch') && !controller.includes('await deliver(verificationPayload)') && !controller.includes('User.findByIdAndDelete(user.id)')],
-  ['welcome delivery is non-blocking', /void deliver\(\{[\s\S]*COMMUNICATION_EVENTS\.REGISTRATION/.test(controller)],
+  ['registration returns a truthful role-specific onboarding message', /const registrationMessage = \(role, legacySellerRole\)/.test(controller) && /administrator before you can publish listings/.test(controller) && /verify your email before signing in/.test(controller)],
   ['registration returns 201', /return res\.status\(201\)\.json\(\{/.test(controller)],
   ['registration uses atomic database identity function', /kayad_register_identity_atomic/.test(controller)],
   ['dealer registration provisions dealer domain record', /sync_dealer_profile_from_user/.test(read('supabase/migrations/20261001090000_registration_onboarding_integrity.sql'))],
@@ -56,7 +56,7 @@ const checks = [
   ['CSRF endpoint remains canonical', /CSRF_BOOTSTRAP_PATH = '\/v1\/auth\/csrf'/.test(httpClient)],
   ['auth response contract accepts created user', /user: z\.object\(\{[\s\S]*_id: z\.string\(\)/.test(responseSchema)],
   ['personal account explains free immediate private selling', /sell your own vehicle for free/.test(flow) && /No package selection, seller application or administrator approval is required/.test(flow)],
-  ['dealer completion messaging explains self-service listings during verification', /complete business verification/.test(flow) && /publish and manage your own vehicle listings while verification is processed/.test(flow)],
+  ['dealer completion messaging explains private drafts and administrator approval', /complete and submit business verification/.test(flow) && /private vehicle drafts/.test(flow) && /administrator approval/.test(flow)],
 ];
 
 let passed = 0;

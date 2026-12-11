@@ -27,9 +27,9 @@ export async function initiateBidSecurity({ auctionId, userId, phone, amount, re
   const securityAmount = Number(amount || auction.bidSecurityAmount);
   if (!Number.isFinite(securityAmount) || securityAmount <= 0) return { success: false, message: "Commitment amount is not configured for this auction" };
 
-  // Private sellers never control where commitment money goes (anti-scam): KAYAD collects and holds it,
+  // Private sellers never control where commitment money goes (anti-scam): KAYARD collects and holds it,
   // and any seller-supplied recipient account is ignored. Only dealers' configured recipient is recorded.
-  // Safe default if the seller type cannot be verified: treat as private (KAYAD-held).
+  // Safe default if the seller type cannot be verified: treat as private (KAYARD-held).
   let privateSeller = true;
   try { privateSeller = (await evaluatePrivateSellerAuctionEligibility(auction)).scope !== "not_private_seller"; } catch (_) { privateSeller = true; }
   const recipient = privateSeller ? "platform" : (setupConfig.commitment?.recipient || "organizer");

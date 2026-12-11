@@ -1,5 +1,5 @@
 // ============================================================
-// KAYAD LOW-CODE PLATFORM CONTROLLER
+// KAYARD LOW-CODE PLATFORM CONTROLLER
 // Dynamic Business Object Creation & Management
 // ============================================================
 
@@ -799,7 +799,7 @@ function mapFieldTypeToSql(fieldType) {
 
 function generateSdkCode(object, fields) {
   return `
-// KAYAD SDK for ${object.name}
+// KAYARD SDK for ${object.name}
 // Generated automatically
 
 import { api } from './api';

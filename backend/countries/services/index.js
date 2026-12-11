@@ -1,5 +1,5 @@
 // ============================================================
-// KAYAD MULTI-COUNTRY FRAMEWORK - SERVICES INDEX
+// KAYARD MULTI-COUNTRY FRAMEWORK - SERVICES INDEX
 // ============================================================
 
 export { countryService } from './countryService.js';

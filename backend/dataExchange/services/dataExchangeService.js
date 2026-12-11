@@ -1,5 +1,5 @@
 // ============================================================
-// KAYAD AUTOMOTIVE DATA EXCHANGE
+// KAYARD AUTOMOTIVE DATA EXCHANGE
 // DATA INTELLIGENCE SERVICE
 // ============================================================
 
@@ -126,7 +126,7 @@ class DataExchangeService {
   // ============================================================
 
   /**
-   * Get KAYAD Market Price Index
+   * Get KAYARD Market Price Index
    */
   async getMarketPriceIndex(countryCode = 'KE') {
     return {
@@ -704,7 +704,7 @@ class DataExchangeService {
           access: 'partner',
         },
       ],
-      documentation: 'https://api.kayad.co.ke/docs/data-exchange',
+      documentation: 'https://api.kayard.co.ke/docs/data-exchange',
     };
   }
 }

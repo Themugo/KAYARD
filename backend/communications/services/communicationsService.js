@@ -1,5 +1,5 @@
 // ============================================================
-// KAYAD COMMUNICATIONS & COLLABORATION HUB
+// KAYARD COMMUNICATIONS & COLLABORATION HUB
 // UNIFIED COMMUNICATIONS SERVICE
 // ============================================================
 
@@ -10,7 +10,7 @@ import crypto from 'crypto';
 
 /**
  * Communications Service
- * Unified communication layer for the KAYAD ecosystem
+ * Unified communication layer for the KAYARD ecosystem
  */
 class CommunicationsService {
 

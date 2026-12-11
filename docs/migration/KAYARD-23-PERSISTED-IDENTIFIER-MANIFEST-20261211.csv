@@ -1,0 +1,679 @@
+legacy_identifier,migration_file_count,migration_occurrences,runtime_file_count,runtime_occurrences,migration_files,runtime_files
+kayad_13f_check,0,0,1,1,,scripts/validate-phase13f-db.sh
+kayad_16b_base,0,0,0,0,,
+kayad_16b_hostshape,0,0,0,0,,
+kayad__garage_assignable,3,10,3,6,supabase/migrations/20261201110000_garage_service_operations.sql; supabase/migrations/20261202100000_professional_assignment_gate.sql; supabase/migrations/20261203100000_provider_capacity_and_nearby_reconciliation.sql,ci/db-journeys/51_r16b_professional_assignment_gate.mjs; supabase/rollback/20261201110000_garage_service_operations.rollback.sql; supabase/rollback/20261202100000_professional_assignment_gate.rollback.sql
+kayad__garage_event,3,40,3,19,supabase/migrations/20261201110000_garage_service_operations.sql; supabase/migrations/20261202100000_professional_assignment_gate.sql; supabase/migrations/20261203100000_provider_capacity_and_nearby_reconciliation.sql,supabase/rollback/20261201110000_garage_service_operations.rollback.sql; supabase/rollback/20261202100000_professional_assignment_gate.rollback.sql; supabase/rollback/20261203100000_provider_capacity_and_nearby_reconciliation.rollback.sql
+kayad__garage_fail,3,135,3,61,supabase/migrations/20261201110000_garage_service_operations.sql; supabase/migrations/20261202100000_professional_assignment_gate.sql; supabase/migrations/20261203100000_provider_capacity_and_nearby_reconciliation.sql,supabase/rollback/20261201110000_garage_service_operations.rollback.sql; supabase/rollback/20261202100000_professional_assignment_gate.rollback.sql; supabase/rollback/20261203100000_provider_capacity_and_nearby_reconciliation.rollback.sql
+kayad__org_,0,0,0,0,,
+kayad__org_actor,1,10,0,0,supabase/migrations/20261020180000_garage_organization_branch_membership.sql,
+kayad__org_audit,2,19,1,1,supabase/migrations/20261020180000_garage_organization_branch_membership.sql; supabase/migrations/20261202100000_professional_assignment_gate.sql,supabase/rollback/20261202100000_professional_assignment_gate.rollback.sql
+kayad__org_can_manage_member,2,8,1,1,supabase/migrations/20261020180000_garage_organization_branch_membership.sql; supabase/migrations/20261201100000_garage_roles_and_professional_profiles.sql,supabase/rollback/20261201100000_garage_roles_and_professional_profiles.rollback.sql
+kayad__org_fail,4,108,2,16,supabase/migrations/20261020180000_garage_organization_branch_membership.sql; supabase/migrations/20261201100000_garage_roles_and_professional_profiles.sql; supabase/migrations/20261202100000_professional_assignment_gate.sql; supabase/migrations/20261203100000_provider_capacity_and_nearby_reconciliation.sql,supabase/rollback/20261201100000_garage_roles_and_professional_profiles.rollback.sql; supabase/rollback/20261202100000_professional_assignment_gate.rollback.sql
+kayad__org_release_assignments,1,5,0,0,supabase/migrations/20261020180000_garage_organization_branch_membership.sql,
+kayad__org_valid_scope,2,6,1,1,supabase/migrations/20261020180000_garage_organization_branch_membership.sql; supabase/migrations/20261201100000_garage_roles_and_professional_profiles.sql,supabase/rollback/20261201100000_garage_roles_and_professional_profiles.rollback.sql
+kayad__prof_fail,2,18,1,1,supabase/migrations/20261201100000_garage_roles_and_professional_profiles.sql; supabase/migrations/20261202100000_professional_assignment_gate.sql,supabase/rollback/20261201100000_garage_roles_and_professional_profiles.rollback.sql
+kayad_ac,0,0,0,0,,
+kayad_activate,0,0,0,0,,
+kayad_activate_dealer_subscription_atomic,2,5,6,18,supabase/migrations/20260907230000_dealer_subscription_commercial_controls.sql; supabase/migrations/20261207120000_stage_e_subscription_activation.sql,backend/services/dealerSubscription.service.js; scripts/validate-dealer-commercial-controls.mjs; scripts/validate-dealer-subscription-initiative.mjs; scripts/validate-subscription-domain-e2e.mjs; supabase/stage-e/e4_sub_conc.sh; supabase/stage-e/e4_sub_test.sql
+kayad_add_inspection_dispute_evidence_atomic,0,0,2,2,,backend/inspection/services/phase22Service.js; scripts/validate-phase22-application-reconciliation.mjs
+kayad_add_service_job_dispute_evidence_atomic,0,0,2,2,,backend/inspection/services/phase22Service.js; scripts/validate-phase22-application-reconciliation.mjs
+kayad_admin_,0,0,0,0,,
+kayad_admin_approve_action,0,0,0,0,,
+kayad_admin_audit_log_v1,0,0,1,1,,src/features/Admin/hooks/adminAuditLog.ts
+kayad_admin_authorize_capability,0,0,0,0,,
+kayad_admin_correct_sold_listing,1,4,2,4,supabase/migrations/20261121160000_dealer_listing_lifecycle_and_numbers.sql,backend/services/personalListingMutationGuard.service.js; ci/db-journeys/09_dealer_listing_lifecycle.mjs
+kayad_admin_dashboard_20261027_change_ledger,0,0,0,0,,
+kayad_admin_dashboard_20261027_data_sources_and_causes,0,0,0,0,,
+kayad_admin_dashboard_20261027_known_gaps_and_next_actions,0,0,0,0,,
+kayad_admin_dashboard_20261027_readme_and_decision,0,0,0,0,,
+kayad_admin_dashboard_20261027_rollback,0,0,0,0,,
+kayad_admin_dashboard_20261027_source_manifest,0,0,0,0,,
+kayad_admin_dashboard_20261027_test_evidence,0,0,0,0,,
+kayad_admin_execute_,0,0,0,0,,
+kayad_admin_execute_auction_action,0,0,0,0,,
+kayad_admin_execute_escrow_action,0,0,0,0,,
+kayad_admin_execute_identity_action,1,1,0,0,supabase/migrations/20261207150000_stage_e_identity_status_workflow.sql,
+kayad_admin_execute_listing_action,0,0,0,0,,
+kayad_admin_execute_payment_action,0,0,0,0,,
+kayad_admin_get_control_plane,0,0,0,0,,
+kayad_admin_request_action,0,0,0,0,,
+kayad_admin_resolve_inspection_dispute_atomic,0,0,1,1,,backend/inspection/services/phase22Service.js
+kayad_admin_resolve_service_job_dispute_atomic,1,2,3,6,supabase/migrations/20261207130000_stage_e_service_job_refund_integrity.sql,backend/inspection/services/phase22Service.js; scripts/validate-phase22-application-reconciliation.mjs; supabase/stage-e/e4_sj_test.sql
+kayad_admin_set_control_state,1,1,0,0,supabase/migrations/20261207110000_stage_e_financial_controls.sql,
+kayad_admin_set_provider_st,0,0,0,0,,
+kayad_admin_set_provider_status,0,0,0,0,,
+kayad_all_areas_,0,0,0,0,,
+kayad_allocate_staff_number,1,5,3,3,supabase/migrations/20261123200000_dealer_employment_and_staff_identity.sql,backend/services/dealerEmployment.service.js; backend/tests/regression/dealerEmploymentLifecycle.test.js; ci/db-journeys/22_employment_lifecycle.mjs
+kayad_analytics_optout,0,0,1,1,,src/services/analyticsTracker.ts
+kayad_api_base_url,0,0,1,2,,scripts/validate-canonical-csrf-route.mjs
+kayad_api_origin,0,0,1,2,,scripts/diagnose-public-auction-api.mjs
+kayad_api_url,0,0,1,2,,scripts/certify-v14-live-api.mjs
+kayad_append_chat_messa,0,0,0,0,,
+kayad_append_chat_message,1,3,5,7,supabase/migrations/20260907173000_chat_concurrency_integrity.sql,scripts/validate-communications-support-lifecycle.mjs; scripts/validate-inspection-chat-realtime-e2e.mjs; scripts/validate-messaging-delivery-safety-20261010.mjs; scripts/validate-messaging-idempotency-20261010.mjs; scripts/validate-messaging-next-priorities-20261010.mjs
+kayad_append_chat_message_idempotent,3,10,3,8,supabase/migrations/20261010193000_chat_message_idempotency.sql; supabase/migrations/20261011091000_chat_idempotent_append_ordering_and_replay.sql; supabase/migrations/20261011100000_chat_message_outbox.sql,backend/controllers/chatController.js; backend/tests/integration/chat-message-integrity.integration.test.js; scripts/validate-messaging-idempotency-20261010.mjs
+kayad_append_dispute_evidence_atomic,1,3,1,1,supabase/migrations/20260909084443_dispute_canonical_escrow_lifecycle.sql,backend/controllers/disputeController.js
+kayad_append_only_guard,3,4,1,1,supabase/migrations/20261201100000_garage_roles_and_professional_profiles.sql; supabase/migrations/20261209095000_kayad_append_only_guard_prerequisite.sql; supabase/migrations/20261209100000_gov_lifecycle_core.sql,supabase/rollbacks/20261209095000_kayad_append_only_guard_prerequisite.down.sql
+kayad_append_support_message,2,6,1,1,supabase/migrations/20260908113000_communications_support_lifecycle_hardening.sql; supabase/migrations/20261009150000_support_resolution_hardening.sql,scripts/validate-communications-support-lifecycle.mjs
+kayad_apply_dealer_verification_atomic,2,4,14,20,supabase/migrations/20260909091703_dealer_commercial_payout_lifecycle.sql; supabase/migrations/20261012140100_dealer_verification_suspended_status_r14.sql,backend/services/dealerApproval.service.js; backend/services/dealerOnboardingReadiness.service.js; backend/tests/regression/accountCapabilities.test.js; backend/tests/regression/dealerApplicationRoutes.test.js; backend/tests/regression/dealerApprovalWorkflow.test.js; backend/tests/regression/dealerIndependentApproval.test.js; backend/tests/regression/dealerPaperworkConvergence.test.js; backend/tests/regression/settingsConfigContract.test.js; backend/tests/regression/siteDesignEditor.test.js; backend/tests/regression/stage5aRealSchemaPins.test.js; backend/tests/regression/visitorAnalytics.test.js; scripts/validate-business-command-centre-phase04.mjs; scripts/validate-dealer-subscription-initiative.mjs; supabase/tests/gov_slice2_application_revisions.test.sql
+kayad_approved_readonly_database_url,0,0,0,0,,
+kayad_assignments_needing_atte,0,0,0,0,,
+kayad_assignments_needing_attention,1,4,6,9,supabase/migrations/20261203100000_provider_capacity_and_nearby_reconciliation.sql,backend/professionals/professionalService.js; backend/tests/inspection/r17Notifications.test.js; ci/db-journeys/52_r17_capacity_nearby_and_isolation.mjs; ci/db-journeys/r16_full_rehearsal.sh; ci/db-journeys/r17_snapshot_rehearsal.sh; supabase/rollback/20261203100000_provider_capacity_and_nearby_reconciliation.rollback.sql
+kayad_auction_engagement_counts,2,6,1,1,supabase/migrations/20261104150000_auction_engagement.sql; supabase/migrations/20261208150000_core_revoke_client_execute_on_aggregate_and_trigger_functions.sql,backend/services/auctionEngagement.service.js
+kayad_auction_engagement_insights,2,4,1,1,supabase/migrations/20261104150000_auction_engagement.sql; supabase/migrations/20261208150000_core_revoke_client_execute_on_aggregate_and_trigger_functions.sql,backend/services/auctionEngagement.service.js
+kayad_auction_refund_to_wallet_atomic,2,4,2,3,supabase/migrations/20261104120000_auction_wallet_refunds_dealer_custody.sql; supabase/migrations/20261208130000_core_revoke_client_execute_on_privileged_functions.sql,backend/services/auctionWallet.service.js; backend/tests/regression/auctionWalletAndDealerAccount.test.js
+kayad_auction_request_refund_atomic,2,4,1,1,supabase/migrations/20261129100000_auction_flow_completion.sql; supabase/migrations/20261208130000_core_revoke_client_execute_on_privileged_functions.sql,backend/services/auctionDealerRefund.service.js
+kayad_auction_setups_private_seller_backstop,2,3,0,0,supabase/migrations/20261020170000_private_seller_auction_gate_enforcement.sql; supabase/migrations/20261208150000_core_revoke_client_execute_on_aggregate_and_trigger_functions.sql,
+kayad_audit_logs_append_only,0,0,0,0,,
+kayad_auto_bid_atomic,3,9,5,6,supabase/migrations/20260905060000_transaction_lifecycle_integrity.sql; supabase/migrations/20261007120000_auction_rule_authority_convergence.sql; supabase/migrations/20261020170000_private_seller_auction_gate_enforcement.sql,backend/tests/transactions/transactionLifecycleIntegrity.test.js; backend/utils/atomicTransactions.js; scripts/validate-stage5f10-private-seller-gate.mjs; scripts/validate-stage5f9-eligibility.mjs; scripts/validate-transaction-integrity.mjs
+kayad_backend,0,0,2,9,,nginx.conf; nginx.docker.conf
+kayad_backup_,0,0,2,2,,scripts/backup-database.bat; scripts/backup-database.sh
+kayad_booking_assignee_guard,1,3,1,1,supabase/migrations/20261203100000_provider_capacity_and_nearby_reconciliation.sql,supabase/rollback/20261203100000_provider_capacity_and_nearby_reconciliation.rollback.sql
+kayad_bot_events_append_only,1,2,0,0,supabase/migrations/20261208110000_core_business_ownership_transfer.sql,
+kayad_branch_sync_active,1,2,0,0,supabase/migrations/20261020180000_garage_organization_branch_membership.sql,
+kayad_branding_cache_v1,0,0,1,1,,src/context/BrandingContext.tsx
+kayad_bridge_inspection_execution,1,3,4,4,supabase/migrations/20260909083431_inspection_chat_realtime_bridge.sql,backend/inspection/controllers/legacyCompatibilityController.js; backend/tests/inspection/legacyInspectionListCreate.test.js; scripts/validate-inspection-chat-realtime-e2e.mjs; supabase/preflight/PREFLIGHT_CANONICAL_INSPECTION.sql
+kayad_build_id,0,0,1,1,,backend/server.js
+kayad_c1_disposable,0,0,0,0,,
+kayad_c1_pristine,0,0,0,0,,
+kayad_cancel,0,0,0,0,,
+kayad_cancel_dealer_subscription,0,0,0,0,,
+kayad_cancel_dealer_subscription_atom,0,0,0,0,,
+kayad_cancel_dealer_subscription_atomic,1,2,3,3,supabase/migrations/20260907233100_subscription_entitlement_lifecycle.sql,backend/services/dealerSubscription.service.js; scripts/validate-dealer-commercial-controls.mjs; scripts/validate-subscription-domain-e2e.mjs
+kayad_cars_assign_listing_number,2,3,0,0,supabase/migrations/20261121160000_dealer_listing_lifecycle_and_numbers.sql; supabase/migrations/20261208150000_core_revoke_client_execute_on_aggregate_and_trigger_functions.sql,
+kayad_cars_creation_key_immutable,1,4,0,0,supabase/migrations/20261122120000_listing_creation_idempotency.sql,
+kayad_cars_listing_number_immutable,1,2,0,0,supabase/migrations/20261121160000_dealer_listing_lifecycle_and_numbers.sql,
+kayad_cars_private_seller_backstop,2,3,0,0,supabase/migrations/20261020170000_private_seller_auction_gate_enforcement.sql; supabase/migrations/20261208150000_core_revoke_client_execute_on_aggregate_and_trigger_functions.sql,
+kayad_cars_sold_read_only,1,2,0,0,supabase/migrations/20261121160000_dealer_listing_lifecycle_and_numbers.sql,
+kayad_cert_admin_email,0,0,1,3,,scripts/certify-v14-live-api.mjs
+kayad_cert_admin_password,0,0,1,3,,scripts/certify-v14-live-api.mjs
+kayad_cert_dealer_email,0,0,1,3,,scripts/certify-v14-live-api.mjs
+kayad_cert_dealer_password,0,0,1,3,,scripts/certify-v14-live-api.mjs
+kayad_cert_email,0,0,3,7,,scripts/certify-v14-live-api.mjs; scripts/certify-v14-production-runtime.mjs; scripts/validate-v14-next-phase.mjs
+kayad_cert_password,0,0,3,7,,scripts/certify-v14-live-api.mjs; scripts/certify-v14-production-runtime.mjs; scripts/validate-v14-next-phase.mjs
+kayad_cert_timeout_ms,0,0,1,1,,scripts/certify-v14-live-api.mjs
+kayad_change_improvement_status_atomic,1,2,2,2,supabase/migrations/20260908003000_continuous_improvement_domain.sql,backend/services/improvementService.js; scripts/validate-continuous-improvement-domain.mjs
+kayad_chat_notification_exists,1,4,1,1,supabase/migrations/20261011100000_chat_message_outbox.sql,backend/services/chatOutbox.service.js
+kayad_chat_outbox_stats,1,4,2,3,supabase/migrations/20261011100000_chat_message_outbox.sql,backend/services/chatOutbox.service.js; supabase/preflight/PREFLIGHT_FINANCIAL_AND_ROLE_STATE.sql
+kayad_chat_test_chat_id,0,0,1,3,,backend/tests/integration/chat-message-integrity.integration.test.js
+kayad_chat_test_user_a_id,0,0,1,3,,backend/tests/integration/chat-message-integrity.integration.test.js
+kayad_chat_test_user_b_id,0,0,1,3,,backend/tests/integration/chat-message-integrity.integration.test.js
+kayad_chunk_reload,0,0,1,1,,src/utils/releaseWatcher.ts
+kayad_ci,0,0,10,12,,ci/browser/command-centre.mjs; ci/browser/convergence.mjs; ci/browser/dealer-launch.mjs; ci/browser/launch-storefront-bell.mjs; ci/browser/team-employment.mjs; ci/browser/team-invitation.mjs; ci/db-journeys/r16_full_rehearsal.sh; ci/db-journeys/r16_migration_rehearsal.sh; ci/db-journeys/r17_snapshot_rehearsal.sh; ci/db-journeys/run.sh
+kayad_ci_,0,0,0,0,,
+kayad_ci_adm,0,0,2,2,,ci/browser/dealer-dashboard-upgrade.mjs; ci/browser/dealer-inventory-team.mjs
+kayad_ci_block_verify,0,0,1,5,,ci/db-journeys/20_registration_email_lifecycle.mjs
+kayad_ci_browser,0,0,1,2,,ci/db-journeys/run.sh
+kayad_ci_db,0,0,1,1,,ci/db-journeys/run.sh
+kayad_ci_dev,0,0,0,0,,
+kayad_ci_fin2,0,0,0,0,,
+kayad_ci_isolate_limiters,0,0,1,1,,ci/db-journeys/run.sh
+kayad_ci_keep_db,0,0,1,2,,ci/db-journeys/run.sh
+kayad_ci_out,0,0,21,34,,ci/db-journeys/17_team_invitation_lifecycle.mjs; ci/db-journeys/20_registration_email_lifecycle.mjs; ci/db-journeys/21_invitation_first_onboarding.mjs; ci/db-journeys/22_employment_lifecycle.mjs; ci/db-journeys/32_route_api_authorization.mjs; ci/db-journeys/35_write_endpoint_authorization.mjs; ci/db-journeys/39_auction_comms_delivery.mjs; ci/db-journeys/40_payment_receipts.mjs; ci/db-journeys/42_admin_delivery_ops.mjs; ci/db-journeys/43_browser_ui.mjs; ci/db-journeys/44_auto_services_two_models.mjs; ci/db-journeys/45_auto_services_registration_browser.mjs; ci/db-journeys/46_r15_legacy_inspector_and_tenant_isolation.mjs; ci/db-journeys/47_r15_migration_rehearsal.mjs; ci/db-journeys/48_inspection_discovery_browser.mjs; ci/db-journeys/50_r16_portals_browser.mjs; ci/db-journeys/r16_full_rehearsal.sh; ci/db-journeys/r16_migration_rehearsal.sh; ci/db-journeys/r17_snapshot_mechanism_test.sh; ci/db-journeys/r17_snapshot_rehearsal.sh; ci/db-journeys/run.sh
+kayad_ci_rehearsal,0,0,0,0,,
+kayad_ci_rehearsal16,0,0,1,1,,ci/db-journeys/r16_migration_rehearsal.sh
+kayad_ci_rehearsal16b,0,0,1,1,,ci/db-journeys/r16_full_rehearsal.sh
+kayad_ci_rehearsal17,0,0,1,1,,ci/db-journeys/r17_snapshot_rehearsal.sh
+kayad_ci_restore,0,0,0,0,,
+kayad_ci_standin,0,0,1,1,,ci/db-journeys/r17_snapshot_mechanism_test.sh
+kayad_claim_chat_outbox,1,4,2,6,supabase/migrations/20261011100000_chat_message_outbox.sql,backend/services/chatOutbox.service.js; supabase/stage-e/e5_chat_ext.sh
+kayad_close,0,0,0,0,,
+kayad_close_auction_atomic,2,6,3,4,supabase/migrations/20260905060000_transaction_lifecycle_integrity.sql; supabase/migrations/20260907143000_auction_settlement_reserve_rules.sql,backend/tests/transactions/transactionLifecycleIntegrity.test.js; backend/utils/atomicTransactions.js; scripts/validate-transaction-integrity.mjs
+kayad_colors,0,0,5,350,,src/features/InspectionMarketplace/components/ProviderCard.tsx; src/features/InspectionMarketplace/pages/BookingFlow.tsx; src/features/InspectionMarketplace/pages/ProviderBusinessCenter.tsx; src/features/Reliability/pages/ReliabilityDashboard.tsx; src/features/WorkflowOrchestration/pages/WorkflowOrchestrationDashboard.tsx
+kayad_commission_rate,0,0,1,1,,backend/inspectionBusinessCenter/README.md
+kayad_compare_ids,0,0,2,3,,src/__tests__/context/CompareContext.test.jsx; src/context/CompareContext.tsx
+kayad_complete_escrow_refund_atomic,1,3,4,4,supabase/migrations/20261002150000_escrow_business_integrity_sweep.sql,backend/controllers/escrowController.js; scripts/validate-customer-transaction-lifecycle.mjs; scripts/validate-escrow-business-integrity.mjs; scripts/validate-escrow-live-operations-scenarios.mjs
+kayad_complete_media_upload_atomic,1,3,2,2,supabase/migrations/20260918100000_wave2_transaction_invariants.sql,backend/services/mediaRecovery.service.js; scripts/validate-wave2-invariants.mjs
+kayad_confirm,0,0,0,0,,
+kayad_confirm_bid_payment_atomic,4,11,2,2,supabase/migrations/20260901210000_phase8_transaction_atomicity.sql; supabase/migrations/20260905050000_phase14_refund_reconciliation_integrity.sql; supabase/migrations/20261007120000_auction_rule_authority_convergence.sql; supabase/migrations/20261007180000_auction_financial_integrity_phase_a.sql,backend/tests/transactions/atomicTransactions.test.js; backend/utils/atomicTransactions.js
+kayad_create_dealer_listing_a,0,0,0,0,,
+kayad_create_dealer_listing_atomic,3,9,9,9,supabase/migrations/20260918100000_wave2_transaction_invariants.sql; supabase/migrations/20261122120000_listing_creation_idempotency.sql; supabase/migrations/20261208130000_core_revoke_client_execute_on_privileged_functions.sql,backend/controllers/carController.js; backend/tests/journeys/rlsAudit.sh; backend/tests/regression/listingCreationIdempotency.test.js; backend/tests/rehearsal/listingRealSchema.test.js; backend/utils/atomicTransactions.js; backend/utils/listingIdempotency.js; ci/db-journeys/15_listing_creation_idempotency.mjs; scripts/rehearse-listing-local.sh; scripts/validate-wave2-invariants.mjs
+kayad_create_inspection_provider_application,2,4,3,3,supabase/migrations/20260920220000_phase22_reconciliation.sql; supabase/migrations/20261009120000_automotive_services_governance.sql,backend/inspection/services/phase22Service.js; backend/inspection/services/providerService.js; scripts/validate-phase22-application-reconciliation.mjs
+kayad_create_lead_atomic,3,3,8,24,supabase/migrations/20260907200100_lead_crm_domain_end_to_end.sql; supabase/migrations/20261011093000_revoke_client_execute_on_kayad_rpcs.sql; supabase/migrations/20261123210000_lead_create_find_before_insert.sql,backend/services/leadService.js; backend/tests/regression/leadManualCreateAuthorization.test.js; backend/tests/regression/stage3CandidateRunbooks.test.js; scripts/rehearse-stage2-extended-local.sh; scripts/rehearse-stage3-lead-privileges-local.sh; scripts/validate-customer-transaction-lifecycle.mjs; scripts/validate-lead-crm-domain-end-to-end.mjs; scripts/validate-v14-holistic.mjs
+kayad_create_private_listing_atomic,0,0,0,0,,
+kayad_create_support_ticket_atomic,0,0,0,0,,
+kayad_dealer,0,0,1,1,,backend/tests/node/dealerLifecycleUnits.test.js
+kayad_dealer_capability_wiring_matrix,0,0,1,1,,src/pages/dealer/dashboard/DealerDashboard.tsx
+kayad_dealer_gap_and_risk_register,2,2,1,2,supabase/migrations/20261012140000_dealer_onboarding_columns_r12.sql; supabase/migrations/20261012140100_dealer_verification_suspended_status_r14.sql,src/pages/dealer/dashboard/DealerDashboard.tsx
+kayad_dealer_listing_lifecycle_atomic,1,3,6,9,supabase/migrations/20261121160000_dealer_listing_lifecycle_and_numbers.sql,backend/services/dealerListingSale.service.js; backend/tests/node/dealerLifecycleUnits.test.js; backend/tests/regression/dealerMarkSold.test.js; backend/tests/regression/privateDraftInventory.test.js; backend/tests/regression/stage5aSellerSelfPublication.test.js; ci/db-journeys/09_dealer_listing_lifecycle.mjs
+kayad_dealer_mark_hold_refunded_atomic,2,4,1,1,supabase/migrations/20261129100000_auction_flow_completion.sql; supabase/migrations/20261208130000_core_revoke_client_execute_on_privileged_functions.sql,backend/services/auctionDealerRefund.service.js
+kayad_dealer_org,0,0,2,2,,src/api/httpClient.ts; src/features/DealershipWorkspace/useMyDealership.ts
+kayad_dealer_teams_employment_sync,1,2,0,0,supabase/migrations/20261123200000_dealer_employment_and_staff_identity.sql,
+kayad_default_auction_winner_atomic,1,4,3,3,supabase/migrations/20261007190000_auction_winner_payment_deadline_lock.sql,backend/services/auctionSettlement.service.js; backend/tests/auction/winnerPaymentDeadlineRace.test.js; backend/utils/atomicTransactions.js
+kayad_demo_user,0,0,1,1,,CHANGES.md
+kayad_design_draft_,0,0,1,1,,src/pages/admin/AdminSiteDesigns.jsx
+kayad_design_draft_d1,0,0,1,2,,src/__tests__/pages/admin/AdminSiteDesigns.test.jsx
+kayad_design_preview,0,0,1,1,,src/services/designPreview.ts
+kayad_design_theme,0,0,1,1,,src/theme/DesignThemeProvider.tsx
+kayad_disposable_db,0,0,2,5,,backend/tests/integration/soft-delete-integrity.integration.test.js; scripts/local-db/README.md
+kayad_employment_events_immutable,1,2,0,0,supabase/migrations/20261123200000_dealer_employment_and_staff_identity.sql,
+kayad_ensure_dispute_refund_settlement_record,1,5,0,0,supabase/migrations/20261006240000_escrow_marketplace_reconciliation_hardening.sql,
+kayad_ensure_escrow_refund_payable,1,3,1,2,supabase/migrations/20261006230000_escrow_live_settlement_completion_hardening.sql,scripts/validate-escrow-live-operations-scenarios.mjs
+kayad_escrow_audit_immutable,1,2,1,1,supabase/migrations/20261002180000_escrow_live_operations_hardening.sql,scripts/validate-escrow-live-operations-scenarios.mjs
+kayad_escrow_eligibility,0,0,0,0,,
+kayad_escrow_listing_sale_guard,2,3,0,0,supabase/migrations/20261121160000_dealer_listing_lifecycle_and_numbers.sql; supabase/migrations/20261208150000_core_revoke_client_execute_on_aggregate_and_trigger_functions.sql,
+kayad_escrow_rules_config_v1,0,0,1,1,,src/features/Admin/hooks/escrowRulesConfig.ts
+kayad_expire_dealer_subscriptions_atomic,1,3,2,2,supabase/migrations/20260909091703_dealer_commercial_payout_lifecycle.sql,backend/services/dealerSubscriptionExpiryCron.js; scripts/validate-dealer-subscription-initiative.mjs
+kayad_extend_auction_atomic,2,6,3,4,supabase/migrations/20260907140000_auction_lifecycle_atomicity.sql; supabase/migrations/20261007120000_auction_rule_authority_convergence.sql,backend/utils/atomicTransactions.js; scripts/validate-auction-domain-integrity.mjs; scripts/validate-backend-runtime-contracts.mjs
+kayad_fin_assert_open,2,5,3,9,supabase/migrations/20261207100000_stage_e_ledger_foundation.sql; supabase/migrations/20261207110000_stage_e_financial_controls.sql,supabase/stage-e/e12_conc.sh; supabase/stage-e/e12_test.sql; supabase/stage-e/e4_sj_test.sql
+kayad_fin_control_selftest,0,0,0,0,,
+kayad_fin_emergency_authorize,1,3,1,3,supabase/migrations/20261207110000_stage_e_financial_controls.sql,supabase/stage-e/e12_test.sql
+kayad_fin_events_immutable,1,4,0,0,supabase/migrations/20261207110000_stage_e_financial_controls.sql,
+kayad_fin_is_active_superadmin,1,7,0,0,supabase/migrations/20261207110000_stage_e_financial_controls.sql,
+kayad_fin_lines_guard,1,4,0,0,supabase/migrations/20261207100000_stage_e_ledger_foundation.sql,
+kayad_fin_pos,0,0,0,0,,
+kayad_fin_post,4,10,4,45,supabase/migrations/20261207100000_stage_e_ledger_foundation.sql; supabase/migrations/20261207110000_stage_e_financial_controls.sql; supabase/migrations/20261207120000_stage_e_subscription_activation.sql; supabase/migrations/20261207140000_stage_e_report_download_payment_integrity.sql,supabase/stage-e/e12_conc.sh; supabase/stage-e/e12_results.txt; supabase/stage-e/e12_test.sql; supabase/stage-e/e4_sj_test.sql
+kayad_fin_reverse,2,5,1,4,supabase/migrations/20261207100000_stage_e_ledger_foundation.sql; supabase/migrations/20261207110000_stage_e_financial_controls.sql,supabase/stage-e/e12_test.sql
+kayad_fin_set_control,1,3,4,18,supabase/migrations/20261207110000_stage_e_financial_controls.sql,supabase/stage-e/e12_conc.sh; supabase/stage-e/e12_test.sql; supabase/stage-e/e4_rd_test.sql; supabase/stage-e/e4_sub_test.sql
+kayad_fin_txn_guard,1,4,0,0,supabase/migrations/20261207100000_stage_e_ledger_foundation.sql,
+kayad_fin_txn_insert_guard,1,3,0,0,supabase/migrations/20261207100000_stage_e_ledger_foundation.sql,
+kayad_find_nearby_inspection_prov,0,0,0,0,,
+kayad_find_nearby_inspection_providers,1,4,5,21,supabase/migrations/20261203100000_provider_capacity_and_nearby_reconciliation.sql,backend/inspection/services/phase22Service.js; ci/db-journeys/52_r17_capacity_nearby_and_isolation.mjs; ci/db-journeys/r17_snapshot_rehearsal.sh; scripts/validate-phase22-application-reconciliation.mjs; supabase/rollback/20261203100000_provider_capacity_and_nearby_reconciliation.rollback.sql
+kayad_finish_chat_outbox,1,4,2,5,supabase/migrations/20261011100000_chat_message_outbox.sql,backend/services/chatOutbox.service.js; supabase/stage-e/e5_chat_ext.sh
+kayad_fo,0,0,0,0,,
+kayad_forfeit_auction_w,0,0,0,0,,
+kayad_forfeit_auction_winner_security_holds_atomic,2,6,2,2,supabase/migrations/20261007180000_auction_financial_integrity_phase_a.sql; supabase/migrations/20261115120000_auction_financial_reaward_integrity.sql,backend/services/auctionFinancialIntegrity.service.js; scripts/validate-auction-phase-a-financial-integrity.mjs
+kayad_full,0,0,0,0,,
+kayad_funcs,0,0,0,0,,
+kayad_g_full,0,0,1,1,,scripts/validate-phase13g-db.sh
+kayad_gara,0,0,0,0,,
+kayad_garage_,0,0,0,0,,
+kayad_garage_assignee_guard,1,3,1,1,supabase/migrations/20261203100000_provider_capacity_and_nearby_reconciliation.sql,supabase/rollback/20261203100000_provider_capacity_and_nearby_reconciliation.rollback.sql
+kayad_garage_estimate_save,1,3,3,3,supabase/migrations/20261201110000_garage_service_operations.sql,backend/garage/garageService.js; ci/db-journeys/r16_migration_rehearsal.sh; supabase/rollback/20261201110000_garage_service_operations.rollback.sql
+kayad_garage_job_act,3,6,6,7,supabase/migrations/20261201110000_garage_service_operations.sql; supabase/migrations/20261202100000_professional_assignment_gate.sql; supabase/migrations/20261203100000_provider_capacity_and_nearby_reconciliation.sql,backend/garage/garageService.js; ci/db-journeys/52_r17_capacity_nearby_and_isolation.mjs; ci/db-journeys/r16_migration_rehearsal.sh; ci/db-journeys/r17_snapshot_rehearsal.sh; supabase/rollback/20261201110000_garage_service_operations.rollback.sql; supabase/rollback/20261202100000_professional_assignment_gate.rollback.sql
+kayad_garage_request_create,2,7,5,9,supabase/migrations/20261201110000_garage_service_operations.sql; supabase/migrations/20261203100000_provider_capacity_and_nearby_reconciliation.sql,backend/garage/garageService.js; ci/db-journeys/52_r17_capacity_nearby_and_isolation.mjs; ci/db-journeys/r16_migration_rehearsal.sh; supabase/rollback/20261201110000_garage_service_operations.rollback.sql; supabase/rollback/20261203100000_provider_capacity_and_nearby_reconciliation.rollback.sql
+kayad_garage_role_model_guard,1,2,1,1,supabase/migrations/20261201100000_garage_roles_and_professional_profiles.sql,supabase/rollback/20261201100000_garage_roles_and_professional_profiles.rollback.sql
+kayad_generate,0,0,0,0,,
+kayad_generate_inspection_settlement_atomic,1,3,1,1,supabase/migrations/20260918144230_inspection_financial_workflow_completion.sql,backend/inspection/services/settlementService.js
+kayad_get_inspection_quote,0,0,0,0,,
+kayad_get_inspection_report_acce,0,0,0,0,,
+kayad_get_inspection_report_access,0,0,2,2,,backend/inspection/services/phase22Service.js; scripts/validate-phase22-application-reconciliation.mjs
+kayad_get_or_create_inspection_chat,1,3,3,3,supabase/migrations/20260909083431_inspection_chat_realtime_bridge.sql,backend/inspection/controllers/legacyCompatibilityController.js; scripts/validate-inspection-chat-realtime-e2e.mjs; supabase/preflight/PREFLIGHT_CANONICAL_INSPECTION.sql
+kayad_grant_dealer_subs,0,0,0,0,,
+kayad_grant_dealer_subscription,0,0,0,0,,
+kayad_grant_dealer_subscription_atomic,2,4,4,7,supabase/migrations/20260907233100_subscription_entitlement_lifecycle.sql; supabase/migrations/20260908060000_dealer_commercial_entitlement_hardening.sql,backend/routes/adminRoutes.js; scripts/validate-dealer-commercial-controls.mjs; scripts/validate-dealer-subscription-initiative.mjs; scripts/validate-subscription-domain-e2e.mjs
+kayad_home_page_config_v1,0,0,2,4,,src/__tests__/components/VehicleMarketplace.test.tsx; src/features/VehicleMarketplace/hooks/useHomePageConfig.ts
+kayad_idem_,0,0,1,1,,ci/db-journeys/15_listing_creation_idempotency.mjs
+kayad_identity_set_status,2,5,4,27,supabase/migrations/20261207150000_stage_e_identity_status_workflow.sql; supabase/migrations/20261209120000_gov_transition_functions.sql,backend/middleware/auth.js; backend/tests/journeys/coreJourney.live.mjs; supabase/stage-e/e3_id_conc.sh; supabase/stage-e/e3_id_test.sql
+kayad_incident_20261027_change_ledger,0,0,0,0,,
+kayad_incident_20261027_hosted_recovery_plan,0,0,0,0,,
+kayad_incident_20261027_readme,0,0,0,0,,
+kayad_incident_20261027_regression_evidence,0,0,0,0,,
+kayad_incident_20261027_root_cause_report,0,0,0,0,,
+kayad_incident_20261027_source_manifest,0,0,0,0,,
+kayad_inspection_provider_model_lock,1,2,0,0,supabase/migrations/20261129140000_auto_services_two_canonical_models.sql,
+kayad_inspection_report_immutabi,0,0,0,0,,
+kayad_inspection_report_immutability_guard,2,5,0,0,supabase/migrations/20260920220000_phase22_reconciliation.sql; supabase/migrations/20260921061403_harden_inspection_report_immutability_guard.sql,
+kayad_isolated_runtime,0,0,2,2,,backend/server.js; scripts/validate-local-runtime.mjs
+kayad_journey_base,0,0,17,22,,ci/browser/convergence.mjs; ci/browser/dealer-dashboard-upgrade.mjs; ci/browser/dealer-inventory-team.mjs; ci/browser/dealer-launch.mjs; ci/browser/launch-storefront-bell.mjs; ci/browser/team-employment.mjs; ci/browser/team-invitation.mjs; ci/db-journeys/11_dealer_publish_pause.mjs; ci/db-journeys/12_dealer_named_journeys.mjs; ci/db-journeys/23_dealer_launch_flows.mjs; ci/db-journeys/24_scope_correction.mjs; ci/db-journeys/27_customer_care.mjs; ci/db-journeys/36_first_dealer_lifecycle.mjs; ci/db-journeys/37_storefront_isolation_notifications.mjs; ci/db-journeys/38_auction_money_flow.mjs; ci/db-journeys/lib.mjs; ci/db-journeys/run.sh
+kayad_journey_db,0,0,14,14,,ci/browser/convergence.mjs; ci/browser/dealer-dashboard-upgrade.mjs; ci/browser/dealer-inventory-team.mjs; ci/browser/dealer-launch.mjs; ci/browser/launch-storefront-bell.mjs; ci/browser/team-employment.mjs; ci/browser/team-invitation.mjs; ci/db-journeys/13_listing_number_stress.mjs; ci/db-journeys/15_listing_creation_idempotency.mjs; ci/db-journeys/20_registration_email_lifecycle.mjs; ci/db-journeys/44_auto_services_two_models.mjs; ci/db-journeys/47_r15_migration_rehearsal.mjs; ci/db-journeys/lib.mjs; ci/db-journeys/run.sh
+kayad_ledger_entries_immutable,2,3,0,0,supabase/migrations/20260901210000_phase8_transaction_atomicity.sql; supabase/migrations/20260909071751_security_function_search_path_hardening.sql,
+kayad_listing_manually_sold,1,3,0,0,supabase/migrations/20261121160000_dealer_listing_lifecycle_and_numbers.sql,
+kayad_local,0,0,1,1,,scripts/validate-personal-lifecycle-db.sh
+kayad_local_disposable,0,0,1,5,,scripts/local-db/README.md
+kayad_local_pristine,0,0,2,3,,scripts/local-db/README.md; scripts/validate-phase13f-db.sh
+kayad_lock_published_auction_setup,1,3,0,0,supabase/migrations/20261002190000_auction_setup_publication_contract.sql,
+kayad_maintenance_policy_matrix,0,0,1,1,,backend/config/maintenancePolicy.js
+kayad_maintenance_scopes_20261027_change_ledger,0,0,0,0,,
+kayad_maintenance_scopes_20261027_deployment_plan_and_rollback,0,0,0,0,,
+kayad_maintenance_scopes_20261027_policy_matrix,0,0,0,0,,
+kayad_maintenance_scopes_20261027_readme,0,0,0,0,,
+kayad_maintenance_scopes_20261027_remaining_risks_and_decision,0,0,0,0,,
+kayad_maintenance_scopes_20261027_source_manifest,0,0,0,0,,
+kayad_maintenance_scopes_20261027_test_evidence,0,0,0,0,,
+kayad_mark_chat_seen,1,3,6,6,supabase/migrations/20260907173000_chat_concurrency_integrity.sql,backend/controllers/chatController.js; backend/tests/integration/chat-message-integrity.integration.test.js; scripts/validate-communications-support-lifecycle.mjs; scripts/validate-inspection-chat-realtime-e2e.mjs; scripts/validate-messaging-idempotency-20261010.mjs; scripts/validate-messaging-next-priorities-20261010.mjs
+kayad_mark_dealer_payout_atomic,2,6,4,7,supabase/migrations/20260909091703_dealer_commercial_payout_lifecycle.sql; supabase/migrations/20261002150000_escrow_business_integrity_sweep.sql,backend/controllers/paymentController.js; backend/services/mpesaB2C.service.js; ci/db-journeys/19_dealer_ledger_reconciliation.mjs; scripts/validate-dealer-subscription-initiative.mjs
+kayad_mark_inspection_settlement_paid_atomic,5,15,2,2,supabase/migrations/20260907190200_inspection_settlement_ledger_integrity.sql; supabase/migrations/20260918100000_wave2_transaction_invariants.sql; supabase/migrations/20260918144230_inspection_financial_workflow_completion.sql; supabase/migrations/20260920220000_phase22_reconciliation.sql; supabase/migrations/20260921134954_v14_holistic_financial_corrections.sql,backend/inspection/services/settlementService.js; scripts/validate-wave2-invariants.mjs
+kayad_master_convergence_phase_c1_certification_report,0,0,0,0,,
+kayad_master_paybill,0,0,2,2,,backend/tests/resilience/failureModes.test.js; scripts/validate-recovery-repair.mjs
+kayad_master_polish_audit,0,0,1,1,,src/__tests__/features/escrowDeepLink.test.tsx
+kayad_migration_drift_acknowledged,0,0,3,6,,backend/tests/regression/stage3CandidateRunbooks.test.js; scripts/apply-schema.sh; scripts/bootstrap-supabase-production.mjs
+kayad_normalize_business_name,1,6,2,3,supabase/migrations/20261112090000_dealer_business_name_uniqueness.sql,backend/tests/regression/companyNameUniquenessMigration.test.js; scripts/audit/legacy-account-review.sql
+kayad_oauth_,0,0,2,2,,backend/controllers/eipController.js; backend/partnerPlatform/services/partnerPlatformService.js
+kayad_of,0,0,0,0,,
+kayad_offer,0,0,0,0,,
+kayad_offer_action,3,13,6,11,supabase/migrations/20261110120000_canonical_offer_negotiation_workflow.sql; supabase/migrations/20261121090000_offer_action_replay_lookup_fix.sql; supabase/migrations/20261121110000_offer_settlement_binding.sql,backend/services/offerNegotiation.service.js; ci/db-journeys/05_offer_payment.mjs; scripts/validate-canonical-offer-negotiation.mjs; scripts/validate-customer-transaction-lifecycle.mjs; scripts/validate-offer-action-function-columns.mjs; scripts/validate-offer-settlement-binding.mjs
+kayad_offer_settleme,0,0,0,0,,
+kayad_offer_settlement_,0,0,0,0,,
+kayad_offer_settlement_begin_payment,1,4,2,2,supabase/migrations/20261121110000_offer_settlement_binding.sql,backend/services/offerSettlement.service.js; ci/db-journeys/05_offer_payment.mjs
+kayad_offer_settlement_cancel,1,4,2,3,supabase/migrations/20261121110000_offer_settlement_binding.sql,backend/services/offerSettlement.service.js; ci/db-journeys/05_offer_payment.mjs
+kayad_offer_settlement_immutable,1,3,0,0,supabase/migrations/20261121110000_offer_settlement_binding.sql,
+kayad_offer_settlement_log,1,14,0,0,supabase/migrations/20261121110000_offer_settlement_binding.sql,
+kayad_offer_settlement_open,1,4,1,1,supabase/migrations/20261121110000_offer_settlement_binding.sql,scripts/validate-offer-settlement-binding.mjs
+kayad_offer_settlement_outcome,2,3,0,0,supabase/migrations/20261121110000_offer_settlement_binding.sql; supabase/migrations/20261208130000_core_revoke_client_execute_on_privileged_functions.sql,
+kayad_offer_settlement_paym,0,0,0,0,,
+kayad_offer_settlement_payment_guard,2,3,1,1,supabase/migrations/20261121110000_offer_settlement_binding.sql; supabase/migrations/20261208150000_core_revoke_client_execute_on_aggregate_and_trigger_functions.sql,ci/db-journeys/08_personal_listing_hosted_schema.mjs
+kayad_offer_settlement_payment_status,2,3,1,1,supabase/migrations/20261121110000_offer_settlement_binding.sql; supabase/migrations/20261208130000_core_revoke_client_execute_on_privileged_functions.sql,ci/db-journeys/08_personal_listing_hosted_schema.mjs
+kayad_offer_settlement_sweep,1,4,1,1,supabase/migrations/20261121110000_offer_settlement_binding.sql,ci/db-journeys/05_offer_payment.mjs
+kayad_open,0,0,0,0,,
+kayad_open_dispute_atomic,3,9,1,1,supabase/migrations/20260909084443_dispute_canonical_escrow_lifecycle.sql; supabase/migrations/20260909084559_dispute_chat_inspection_linkage.sql; supabase/migrations/20260909084850_dispute_link_function_case_fix.sql,backend/controllers/disputeController.js
+kayad_open_inspection_dispute_atomic,0,0,2,2,,backend/inspection/services/phase22Service.js; scripts/validate-phase22-application-reconciliation.mjs
+kayad_open_service_job_dispute_atomic,0,0,2,2,,backend/inspection/services/phase22Service.js; scripts/validate-phase22-application-reconciliation.mjs
+kayad_org_,0,0,2,2,,backend/inspection/routes/organizationRoutes.js; backend/inspection/services/organizationService.js
+kayad_org_booking_access,3,10,5,21,supabase/migrations/20261020180000_garage_organization_branch_membership.sql; supabase/migrations/20261202100000_professional_assignment_gate.sql; supabase/migrations/20261203100000_provider_capacity_and_nearby_reconciliation.sql,ci/db-journeys/51_r16b_professional_assignment_gate.mjs; ci/db-journeys/52_r17_capacity_nearby_and_isolation.mjs; ci/db-journeys/r16_full_rehearsal.sh; ci/db-journeys/r17_snapshot_rehearsal.sh; supabase/rollback/20261202100000_professional_assignment_gate.rollback.sql
+kayad_org_booking_assign,3,5,7,9,supabase/migrations/20261020180000_garage_organization_branch_membership.sql; supabase/migrations/20261202100000_professional_assignment_gate.sql; supabase/migrations/20261203100000_provider_capacity_and_nearby_reconciliation.sql,backend/inspection/services/bookingService.js; backend/inspection/services/organizationService.js; ci/db-journeys/51_r16b_professional_assignment_gate.mjs; ci/db-journeys/52_r17_capacity_nearby_and_isolation.mjs; ci/db-journeys/r16_full_rehearsal.sh; ci/db-journeys/r17_snapshot_rehearsal.sh; supabase/rollback/20261202100000_professional_assignment_gate.rollback.sql
+kayad_org_booking_route,1,2,1,1,supabase/migrations/20261020180000_garage_organization_branch_membership.sql,backend/inspection/services/organizationService.js
+kayad_org_booking_transition,1,2,1,1,supabase/migrations/20261020180000_garage_organization_branch_membership.sql,backend/inspection/services/organizationService.js
+kayad_org_branch_create,1,2,1,1,supabase/migrations/20261020180000_garage_organization_branch_membership.sql,backend/inspection/services/organizationService.js
+kayad_org_branch_set_status,1,2,1,1,supabase/migrations/20261020180000_garage_organization_branch_membership.sql,backend/inspection/services/organizationService.js
+kayad_org_branch_update,1,2,1,1,supabase/migrations/20261020180000_garage_organization_branch_membership.sql,backend/inspection/services/organizationService.js
+kayad_org_co,0,0,0,0,,
+kayad_org_context,3,12,6,8,supabase/migrations/20261020180000_garage_organization_branch_membership.sql; supabase/migrations/20261201110000_garage_service_operations.sql; supabase/migrations/20261202100000_professional_assignment_gate.sql,backend/inspection/services/organizationService.js; backend/tests/regression/stage5f16OrganizationBackend.test.js; ci/db-journeys/51_r16b_professional_assignment_gate.mjs; ci/db-journeys/52_r17_capacity_nearby_and_isolation.mjs; ci/db-journeys/r17_snapshot_rehearsal.sh; supabase/rollback/20261202100000_professional_assignment_gate.rollback.sql
+kayad_org_member_accept,1,2,3,3,supabase/migrations/20261020180000_garage_organization_branch_membership.sql,backend/inspection/services/organizationService.js; backend/inspection/services/providerGovernanceService.js; backend/tests/inspection/automotiveServices.test.js
+kayad_org_member_change,1,2,1,1,supabase/migrations/20261020180000_garage_organization_branch_membership.sql,backend/inspection/services/organizationService.js
+kayad_org_member_confirm,1,2,2,2,supabase/migrations/20261020180000_garage_organization_branch_membership.sql,backend/inspection/services/organizationService.js; backend/tests/inspection/automotiveServices.test.js
+kayad_org_member_invite,1,2,2,2,supabase/migrations/20261020180000_garage_organization_branch_membership.sql,backend/inspection/services/organizationService.js; backend/tests/regression/stage5f16OrganizationBackend.test.js
+kayad_org_member_set_status,1,2,2,2,supabase/migrations/20261020180000_garage_organization_branch_membership.sql,backend/inspection/services/organizationService.js; backend/tests/inspection/automotiveServices.test.js
+kayad_org_report,1,2,1,1,supabase/migrations/20261020180000_garage_organization_branch_membership.sql,backend/inspection/services/organizationService.js
+kayad_org_role_rank,2,8,1,3,supabase/migrations/20261020180000_garage_organization_branch_membership.sql; supabase/migrations/20261201100000_garage_roles_and_professional_profiles.sql,supabase/rollback/20261201100000_garage_roles_and_professional_profiles.rollback.sql
+kayad_owner,0,0,0,0,,
+kayad_owner_,0,0,0,0,,
+kayad_owner_accept_invitation_atomic,0,0,2,8,,backend/services/ownerGovernance.service.js; supabase/stage-e/own_retest.sql
+kayad_owner_bootstrap_close,0,0,2,2,,backend/services/ownerGovernance.service.js; supabase/stage-e/own_retest.sql
+kayad_owner_event,0,0,0,0,,
+kayad_owner_events_immutable,0,0,0,0,,
+kayad_owner_issue_invitation,0,0,2,15,,backend/services/ownerGovernance.service.js; supabase/stage-e/own_retest.sql
+kayad_owner_log_event,0,0,3,3,,backend/services/ownerGovernance.service.js; backend/services/ownerMfa.service.js; backend/tests/regression/phase16aPrimaryOwnerProtection.test.js
+kayad_owner_resend_invitation,0,0,1,3,,backend/services/ownerGovernance.service.js
+kayad_owner_revo,0,0,0,0,,
+kayad_owner_revoke_invitation,0,0,1,1,,backend/services/ownerGovernance.service.js
+kayad_owner_revoke_membership_atomic,0,0,3,6,,backend/services/ownerGovernance.service.js; backend/tests/regression/phase16aPrimaryOwnerProtection.test.js; supabase/stage-e/own_retest.sql
+kayad_owner_snapshot,0,0,5,10,,backend/services/ownerGovernance.service.js; backend/services/ownerRegistry.service.js; backend/tests/regression/maintenanceRecoveryRealChain.test.js; backend/tests/regression/stage5bClosureDefects.test.js; backend/tests/regression/stage5bOwnerRegistry.test.js
+kayad_owner_usable,0,0,1,3,,supabase/stage-e/own_retest.sql
+kayad_owner_usable_count,0,0,1,3,,supabase/stage-e/own_retest.sql
+kayad_ownership_transfer_close,1,3,1,2,supabase/migrations/20261208110000_core_business_ownership_transfer.sql,backend/services/businessOwnershipTransfer.service.js
+kayad_ownership_transfer_complete,1,3,2,2,supabase/migrations/20261208110000_core_business_ownership_transfer.sql,backend/services/businessOwnershipTransfer.service.js; backend/tests/journeys/rlsAudit.sh
+kayad_ownership_transfer_initiate,1,3,1,1,supabase/migrations/20261208110000_core_business_ownership_transfer.sql,backend/services/businessOwnershipTransfer.service.js
+kayad_personal_listing_lifecycle_atomic,3,9,8,12,supabase/migrations/20261116120000_personal_listing_lifecycle_atomic.sql; supabase/migrations/20261117090000_personal_listing_lifecycle_role_gate.sql; supabase/migrations/20261121140000_personal_listing_lifecycle_offer_settlement_lock.sql,backend/services/personalListingLifecycle.service.js; backend/services/personalListingMutationGuard.service.js; backend/tests/regression/personalListingLifecycleAtomic.test.js; backend/tests/regression/personalListingLifecycleServiceUnavailable.test.js; ci/db-journeys/08_personal_listing_hosted_schema.mjs; scripts/validate-my-vehicles-implementation-03b.mjs; scripts/validate-personal-lifecycle-db.sh; supabase/tests/personal_listing_lifecycle_atomic.sql
+kayad_phase13d_affected_route_inventory,0,0,0,0,,
+kayad_phase13d_caller_and_ownership_map,0,0,0,0,,
+kayad_phase13d_dealer_isolation_regression_report,0,0,0,0,,
+kayad_phase13d_defect_reproduction,0,0,0,0,,
+kayad_phase13d_file_change_manifest,0,0,0,0,,
+kayad_phase13d_implementation_approval_gate,0,0,0,0,,
+kayad_phase13d_implementation_change_ledger,0,0,0,0,,
+kayad_phase13d_remaining_risks_and_staging_gaps,0,0,1,1,,backend/tests/regression/phase13dDealerIsolation.test.js
+kayad_phase13d_rollback_plan,0,0,0,0,,
+kayad_phase13d_sha256_manifest,0,0,0,0,,
+kayad_phase13d_validation_results,0,0,0,0,,
+kayad_phase13e_approval_gate,0,0,0,0,,
+kayad_phase13e_buyer_seller_authorization_matrix,0,0,0,0,,
+kayad_phase13e_capability_model_implementation,0,0,0,0,,
+kayad_phase13e_change_ledger,0,0,0,0,,
+kayad_phase13e_completion_followup_20261025,0,0,0,0,,
+kayad_phase13e_completion_followup_change_manifest,0,0,0,0,,
+kayad_phase13e_data_compatibility_and_rollback_plan,0,0,0,0,,
+kayad_phase13e_end_to_end_workflow_report,0,0,0,0,,
+kayad_phase13e_executive_completion_report,0,0,0,0,,
+kayad_phase13e_followup_validation_results,0,0,0,0,,
+kayad_phase13e_package_manifest,0,0,0,0,,
+kayad_phase13e_regression_and_validation_report,0,0,0,0,,
+kayad_phase13e_remaining_risks_and_staging_gaps,0,0,0,0,,
+kayad_phase13e_route_compatibility_report,0,0,0,0,,
+kayad_phase13e_schema_and_migration_review,0,0,0,0,,
+kayad_phase13e_sha256_manifest,0,0,0,0,,
+kayad_phase13e_unified_dashboard_change_report,0,0,0,0,,
+kayad_phase13f_admin_review_workflow_report,0,0,0,0,,
+kayad_phase13f_buyer_seller_compatibility_matrix,0,0,0,0,,
+kayad_phase13f_capability_lifecycle_certification,0,0,0,0,,
+kayad_phase13f_database_migration_rls_report,0,0,0,0,,
+kayad_phase13f_dealer_isolation_regression_report,0,0,0,0,,
+kayad_phase13f_executive_completion_report,0,0,0,0,,
+kayad_phase13f_final_approval_gate,0,0,0,0,,
+kayad_phase13f_foundation_and_change_audit,0,0,0,0,,
+kayad_phase13f_listing_visibility_lifecycle_report,0,0,0,0,,
+kayad_phase13f_package_manifest,0,0,0,0,,
+kayad_phase13f_remaining_defects_and_blockers,0,0,0,0,,
+kayad_phase13f_rollback_and_recovery_plan,0,0,0,0,,
+kayad_phase13f_route_and_browser_workflow_report,0,0,0,0,,
+kayad_phase13f_source_change_ledger,0,0,0,0,,
+kayad_phase13f_staging_certification_checklist,0,0,0,0,,
+kayad_phase13f_test_results_and_baseline_comparison,0,0,0,0,,
+kayad_phase13g_browser_journey_evidence,0,0,0,0,,
+kayad_phase13g_defect_register,0,0,0,0,,
+kayad_phase13g_eslint_baseline_comparison,0,0,0,0,,
+kayad_phase13g_file_change_ledger,0,0,0,0,,
+kayad_phase13g_final_execution_report,0,0,0,0,,
+kayad_phase13g_migration_and_rollback_safety_report,0,0,0,0,,
+kayad_phase13g_package_manifest,0,0,0,0,,
+kayad_phase13g_protected_domain_change_audit,0,0,0,0,,
+kayad_phase13g_schema_reconciliation_matrix,0,0,0,0,,
+kayad_phase13g_schema_reconciliation_report,0,0,0,0,,
+kayad_phase13g_staging_readiness_checklist_and_runbook,0,0,0,0,,
+kayad_phase13g_test_results_matrix,0,0,0,0,,
+kayad_phase13h_accessibility_findings,0,0,0,0,,
+kayad_phase13h_alert_display_defect_report,0,0,0,0,,
+kayad_phase13h_eslint_scope_comparison,0,0,0,0,,
+kayad_phase13h_file_change_ledger,0,0,0,0,,
+kayad_phase13h_final_go_no_go_report,0,0,0,0,,
+kayad_phase13h_foundation_verification,0,0,0,0,,
+kayad_phase13h_manifest_verification,0,0,0,0,,
+kayad_phase13h_migration_rollback_safety_assessment,0,0,0,0,,
+kayad_phase13h_package_manifest,0,0,0,0,,
+kayad_phase13h_production_only_schema_matrix,0,0,0,0,,
+kayad_phase13h_production_schema_discovery_report,0,0,0,0,,
+kayad_phase13h_protected_domain_change_audit,0,0,0,0,,
+kayad_phase13h_remaining_route_failure_register,0,0,0,0,,
+kayad_phase13h_route_failure_analysis,0,0,0,0,,
+kayad_phase13h_staging_preflight_runbook,0,0,0,0,,
+kayad_phase13h_test_matrix,0,0,0,0,,
+kayad_phase13h_validator_investigation,0,0,0,0,,
+kayad_phase13i_accessibility_and_browser_evidence,0,0,0,0,,
+kayad_phase13i_eslint_baseline_comparison,0,0,0,0,,
+kayad_phase13i_file_change_ledger,0,0,0,0,,
+kayad_phase13i_final_go_no_go_report,0,0,0,0,,
+kayad_phase13i_findings_for_later_workstreams,0,0,0,0,,
+kayad_phase13i_foundation_verification,0,0,0,0,,
+kayad_phase13i_lifecycle_and_authorization_test_report,0,0,0,0,,
+kayad_phase13i_listing_visibility_and_ownership_regression_report,0,0,0,0,,
+kayad_phase13i_manifest_verification,0,0,0,0,,
+kayad_phase13i_open_security_blocker_auction_registration,0,0,0,0,,
+kayad_phase13i_package_manifest,0,0,0,0,,
+kayad_phase13i_protected_domain_change_audit,0,0,0,0,,
+kayad_phase13i_remaining_defect_register,0,0,0,0,,
+kayad_phase13i_route_failure_disposition,0,0,0,0,,
+kayad_phase13i_route_failure_disposition_register,0,0,0,0,,
+kayad_phase13i_saved_search_and_notification_safety_report,0,0,0,0,,
+kayad_phase13i_schema_blockers_and_owner_evidence_request,0,0,0,0,,
+kayad_phase13i_state_to_behavior_matrix,0,0,0,0,,
+kayad_phase13i_test_matrix,0,0,0,0,,
+kayad_phase13j_authorization_and_field_exposure_test_matrix,0,0,0,0,,
+kayad_phase13j_change_ledger,0,0,0,0,,
+kayad_phase13j_endpoint_before_after_comparison,0,0,0,0,,
+kayad_phase13j_final_security_decision_report,0,0,0,0,,
+kayad_phase13j_package_manifest,0,0,0,0,,
+kayad_phase13j_protected_domain_change_audit,0,0,0,0,,
+kayad_phase13j_root_cause_analysis,0,0,0,0,,
+kayad_phase13j_verification_report,0,0,0,0,,
+kayad_phase13k_before_after_response_comparison,0,0,0,0,,
+kayad_phase13k_change_ledger,0,0,0,0,,
+kayad_phase13k_combined_13i_13j_regression_results,0,0,0,0,,
+kayad_phase13k_field_allowlist_and_api_contract,0,0,0,0,,
+kayad_phase13k_final_security_decision_report,0,0,0,0,,
+kayad_phase13k_package_manifest,0,0,0,0,,
+kayad_phase13k_protected_domain_audit,0,0,0,0,,
+kayad_phase13k_root_cause_analysis,0,0,0,0,,
+kayad_phase13k_security_regression_test_matrix,0,0,0,0,,
+kayad_phase13k_verification_report,0,0,0,0,,
+kayad_phase14_1_archive_integrity_report,0,0,0,0,,
+kayad_phase14_1_change_ledger,0,0,0,0,,
+kayad_phase14_1_dealer_metric_source_audit,0,0,0,0,,
+kayad_phase14_1_design_convergence_report,0,0,0,0,,
+kayad_phase14_1_known_defects_and_release_handoff,0,0,0,0,,
+kayad_phase14_1_protected_domain_change_audit,0,0,0,0,,
+kayad_phase14_1_route_workflow_inventory,0,0,0,0,,
+kayad_phase14_1_test_execution_log,0,0,0,0,,
+kayad_phase14_1_workflow_test_matrix,0,0,0,0,,
+kayad_phase14_2_approval_gate,0,0,0,0,,
+kayad_phase14_2_card_data_source_map,0,0,0,0,,
+kayad_phase14_2_change_ledger,0,0,0,0,,
+kayad_phase14_2_end_to_end_workflow_results,0,0,0,0,,
+kayad_phase14_2_executive_completion_report,0,0,0,0,,
+kayad_phase14_2_route_page_acceptance_matrix,0,0,0,0,,
+kayad_phase14_2_sha256_manifest,0,0,0,0,,
+kayad_phase14_2_sidebar_header_and_navigation_report,0,0,0,0,,
+kayad_phase14_2_unresolved_defect_register,0,0,0,0,,
+kayad_phase14_2_validation_and_test_matrix,0,0,0,0,,
+kayad_phase14_2_visual_convergence_and_accessibility_report,0,0,0,0,,
+kayad_phase14_3_change_ledger,0,0,0,0,,
+kayad_phase14_3_defect_register,0,0,0,0,,
+kayad_phase14_3_final_decision_and_handoff,0,0,0,0,,
+kayad_phase14_3_foundation_verification,0,0,0,0,,
+kayad_phase14_3_header_profile_logout_audit,0,0,0,0,,
+kayad_phase14_3_protected_domain_and_security_report,0,0,0,0,,
+kayad_phase14_3_route_page_acceptance_matrix,0,0,0,0,,
+kayad_phase14_3_sha256_manifest,0,0,0,0,,
+kayad_phase14_3_test_matrix_and_certification,0,0,0,0,,
+kayad_phase14_4_listing_capability_report,0,0,0,0,,
+kayad_phase14_4_live_session_certification,0,0,0,0,,
+kayad_phase14_4_missing_route_and_backend_gap_register,0,0,0,0,,
+kayad_phase14_4_settings_report,0,0,0,0,,
+kayad_phase14_4_sha256_manifest,0,0,0,0,,
+kayad_phase14_4_team_capability_and_authorization_report,0,0,0,0,,
+kayad_phase14_4_test_matrix_and_change_ledger,0,0,0,0,,
+kayad_phase14_5_source_manifest,0,0,0,0,,
+kayad_phase14_6_source_manifest,0,0,0,0,,
+kayad_phase14_7_source_manifest,0,0,0,0,,
+kayad_phase14_8_source_manifest,0,0,0,0,,
+kayad_phase14_9_source_manifest,0,0,0,0,,
+kayad_phase14_initial_baseline_audit,0,0,0,0,,
+kayad_phase14_initial_change_ledger,0,0,0,0,,
+kayad_phase14_source_manifest,0,0,0,0,,
+kayad_phase15_account_and_dealer_lifecycle_regression_report,0,0,0,0,,
+kayad_phase15_auction_setup_operational_audit,0,0,0,0,,
+kayad_phase15_browser_and_accessibility_evidence,0,0,0,0,,
+kayad_phase15_change_ledger,0,0,0,0,,
+kayad_phase15_payment_operations_and_blocker_register,0,0,0,0,,
+kayad_phase15_readme,0,0,0,0,,
+kayad_phase15_release_decision_staging_checklist_and_known_gaps,0,0,0,0,,
+kayad_phase15_source_manifest,0,0,0,0,,
+kayad_phase15_super_admin_route_permission_matrix,0,0,0,0,,
+kayad_phase16_account_identity_findings_and_approval_gate,0,0,0,0,,
+kayad_phase16_change_ledger,0,0,0,0,,
+kayad_phase16_http_500_classification,0,0,0,0,,
+kayad_phase16_http_500_classification_report,0,0,0,0,,
+kayad_phase16_known_gaps_and_staging_checklist,0,0,0,0,,
+kayad_phase16_migration_and_rollback_instructions,0,0,0,0,,
+kayad_phase16_owner_invitation_and_role_permission_matrix,0,0,0,0,,
+kayad_phase16_owner_mfa_status_threat_model_and_configuration,0,0,0,0,,
+kayad_phase16_readme,0,0,0,0,,
+kayad_phase16_role_route_probe_matrix,0,0,0,0,,
+kayad_phase16_source_manifest,0,0,0,0,,
+kayad_phase16_test_commands_results_and_evidence,0,0,0,0,,
+kayad_phase16a_approval_report,0,0,0,0,,
+kayad_phase16a_change_ledger,0,0,0,0,,
+kayad_phase16a_migration_and_rollback_instructions,0,0,0,0,,
+kayad_phase16a_owner_resolution_audit,0,0,0,0,,
+kayad_phase16a_readme,0,0,0,0,,
+kayad_phase16a_source_manifest,0,0,0,0,,
+kayad_phase16a_staging_checklist,0,0,0,0,,
+kayad_phase16a_test_commands_results_and_evidence,0,0,0,0,,
+kayad_phase16a_test_dealer_preservation_and_activation,0,0,0,0,,
+kayad_phase16b_change_ledger,0,0,0,0,,
+kayad_phase16b_defect_ledger,0,0,0,0,,
+kayad_phase16b_fixed_and_deferred,0,0,0,0,,
+kayad_phase16b_http_500_defect_ledger,0,0,0,0,,
+kayad_phase16b_mfa_and_multi_owner_verification_evidence,0,0,0,0,,
+kayad_phase16b_owner_dealer_authorization_matrix,0,0,0,0,,
+kayad_phase16b_package_integrity,0,0,0,0,,
+kayad_phase16b_readme,0,0,0,0,,
+kayad_phase16b_registration_and_dealer_onboarding_migration_proposal,0,0,0,0,,
+kayad_phase16b_source_audit_and_evidence_matrix,0,0,0,0,,
+kayad_phase16b_source_manifest,0,0,0,0,,
+kayad_phase16b_staging_checklist_and_account_approval_gate,0,0,0,0,,
+kayad_phase16b_test_commands_results_and_evidence,0,0,0,0,,
+kayad_phase16c_change_ledger,0,0,0,0,,
+kayad_phase16c_dealer_activation_staging_procedure,0,0,0,0,,
+kayad_phase16c_http_500_route_exception_report,0,0,0,0,,
+kayad_phase16c_mfa_and_second_owner_readiness,0,0,0,0,,
+kayad_phase16c_migration_and_rollback_certification,0,0,0,0,,
+kayad_phase16c_owner_activation_operation_sequence,0,0,0,0,,
+kayad_phase16c_owner_dealer_separation_proof,0,0,0,0,,
+kayad_phase16c_package_integrity,0,0,0,0,,
+kayad_phase16c_readme,0,0,0,0,,
+kayad_phase16c_source_and_claims_verification,0,0,0,0,,
+kayad_phase16c_source_manifest,0,0,0,0,,
+kayad_phase16c_staging_approval_checklist,0,0,0,0,,
+kayad_phase16c_test_evidence,0,0,0,0,,
+kayad_phase16d_change_ledger,0,0,0,0,,
+kayad_phase16d_operation_a_flag_off,0,0,0,0,,
+kayad_phase16d_operation_b_deploy,0,0,0,0,,
+kayad_phase16d_panic_room_scope_control_verification,0,0,0,0,,
+kayad_phase16d_report_and_decision,0,0,0,0,,
+kayad_phase16d_source_manifest,0,0,0,0,,
+kayad_phase16d_test_evidence,0,0,0,0,,
+kayad_phase17_change_ledger,0,0,0,0,,
+kayad_phase17_inventory_state_investigation,0,0,0,0,,
+kayad_phase17_report_and_decision,0,0,0,0,,
+kayad_phase17_responsive_test_results,0,0,0,0,,
+kayad_phase17_source_manifest,0,0,0,0,,
+kayad_phase17_test_evidence,0,0,0,0,,
+kayad_phase38_gap_and_risk_register,0,0,3,3,,helm/kayad-backend/templates/deployment.yaml; helm/kayad-backend/values.yaml; k8s/backend/configmap.yaml
+kayad_place_bid_atomic,4,11,4,4,supabase/migrations/20260901210000_phase8_transaction_atomicity.sql; supabase/migrations/20260905050000_phase14_refund_reconciliation_integrity.sql; supabase/migrations/20261007120000_auction_rule_authority_convergence.sql; supabase/migrations/20261020170000_private_seller_auction_gate_enforcement.sql,backend/tests/transactions/atomicTransactions.test.js; backend/utils/atomicTransactions.js; scripts/validate-stage5f10-private-seller-gate.mjs; scripts/validate-stage5f9-eligibility.mjs
+kayad_policy_,2,2,0,0,supabase/migrations/20261208130000_core_revoke_client_execute_on_privileged_functions.sql; supabase/migrations/20261208150000_core_revoke_client_execute_on_aggregate_and_trigger_functions.sql,
+kayad_policy_can_view_booking,1,6,0,0,supabase/migrations/20261020180000_garage_organization_branch_membership.sql,
+kayad_policy_can_view_branch,1,4,0,0,supabase/migrations/20261020180000_garage_organization_branch_membership.sql,
+kayad_policy_can_view_member,1,4,0,0,supabase/migrations/20261020180000_garage_organization_branch_membership.sql,
+kayad_policy_org_role,1,5,0,0,supabase/migrations/20261020180000_garage_organization_branch_membership.sql,
+kayad_post_,0,0,0,0,,
+kayad_post_ledger_entry_atomic,17,59,9,10,supabase/migrations/20260901210000_phase8_transaction_atomicity.sql; supabase/migrations/20260902090000_phase10_operational_data_contract.sql; supabase/migrations/20260907190200_inspection_settlement_ledger_integrity.sql; supabase/migrations/20260918100000_wave2_transaction_invariants.sql; supabase/migrations/20260918144230_inspection_financial_workflow_completion.sql; supabase/migrations/20260920220000_phase22_reconciliation.sql; supabase/migrations/20260921134954_v14_holistic_financial_corrections.sql; supabase/migrations/20261002130000_runtime_convergence_financial_locks.sql; supabase/migrations/20261002150000_escrow_business_integrity_sweep.sql; supabase/migrations/20261002180000_escrow_live_operations_hardening.sql; supabase/migrations/20261007180000_auction_financial_integrity_phase_a.sql; supabase/migrations/20261009130000_escrow_custody_binding_and_purchase_eligibility.sql; supabase/migrations/20261020170000_private_seller_auction_gate_enforcement.sql; supabase/migrations/20261104120000_auction_wallet_refunds_dealer_custody.sql; supabase/migrations/20261110130000_inspection_payment_reject_cancelled_bookings.sql; supabase/migrations/20261115120000_auction_financial_reaward_integrity.sql; supabase/migrations/20261207100000_stage_e_ledger_foundation.sql,backend/services/auctionSettlement.service.js; backend/services/ledgerService.js; backend/tests/auction/winnerPaymentDeadlineRace.test.js; backend/tests/inspection/paymentCancellationGuardMigration.test.js; scripts/validate-escrow-business-integrity.mjs; scripts/validate-escrow-live-operations-scenarios.mjs; scripts/validate-escrow-next-hardening.mjs; scripts/validate-financial-ledger-reconciliation-domain.mjs; scripts/validate-wave2-invariants.mjs
+kayad_prepare_dealer_payout_atomic,1,3,5,6,supabase/migrations/20260909091703_dealer_commercial_payout_lifecycle.sql,backend/controllers/escrowOperationsController.js; backend/routes/dealerRoutes.js; ci/db-journeys/19_dealer_ledger_reconciliation.mjs; scripts/validate-dealer-subscription-initiative.mjs; scripts/validate-escrow-live-operations-scenarios.mjs
+kayad_private_seller_,0,0,1,2,,scripts/validate-stage5f10-private-seller-gate.mjs
+kayad_private_seller_assert_eligible,2,7,0,0,supabase/migrations/20261020170000_private_seller_auction_gate_enforcement.sql; supabase/migrations/20261208130000_core_revoke_client_execute_on_privileged_functions.sql,
+kayad_private_seller_gate,2,11,3,6,supabase/migrations/20261020170000_private_seller_auction_gate_enforcement.sql; supabase/migrations/20261208130000_core_revoke_client_execute_on_privileged_functions.sql,backend/services/privateSellerAuctionEligibility.service.js; backend/tests/auction/privateSellerEligibilityService.test.js; scripts/validate-stage5f10-private-seller-gate.mjs
+kayad_private_seller_gate_batch,2,4,2,2,supabase/migrations/20261020170000_private_seller_auction_gate_enforcement.sql; supabase/migrations/20261208130000_core_revoke_client_execute_on_privileged_functions.sql,backend/services/privateSellerAuctionEligibility.service.js; scripts/validate-stage5f10-private-seller-gate.mjs
+kayad_process_i,0,0,0,0,,
+kayad_process_inspection_pa,0,0,0,0,,
+kayad_process_inspection_payment_atomic,4,10,6,8,supabase/migrations/20260907190200_inspection_settlement_ledger_integrity.sql; supabase/migrations/20260918144230_inspection_financial_workflow_completion.sql; supabase/migrations/20261020170000_private_seller_auction_gate_enforcement.sql; supabase/migrations/20261110130000_inspection_payment_reject_cancelled_bookings.sql,backend/inspection/controllers/legacyCompatibilityController.js; backend/inspection/services/settlementService.js; backend/services/paymentCallback.service.js; backend/tests/inspection/paymentCancellationGuardMigration.test.js; scripts/validate-inspection-marketplace-activation.mjs; scripts/validate-inspection-settlement-ledger.mjs
+kayad_process_inspection_refund_atom,0,0,0,0,,
+kayad_process_inspection_refund_atomic,1,3,1,1,supabase/migrations/20260907190200_inspection_settlement_ledger_integrity.sql,scripts/validate-inspection-settlement-ledger.mjs
+kayad_production_baseline,0,0,0,0,,
+kayad_professional_decide,1,3,3,3,supabase/migrations/20261201100000_garage_roles_and_professional_profiles.sql,backend/professionals/professionalService.js; ci/db-journeys/r16_migration_rehearsal.sh; supabase/rollback/20261201100000_garage_roles_and_professional_profiles.rollback.sql
+kayad_professional_grant_from_application,1,2,5,6,supabase/migrations/20261202100000_professional_assignment_gate.sql,backend/controllers/inspectorApplicationController.js; backend/tests/stage5c/inspectorApprovalHardening.test.js; ci/db-journeys/51_r16b_professional_assignment_gate.mjs; ci/db-journeys/r16_full_rehearsal.sh; supabase/rollback/20261202100000_professional_assignment_gate.rollback.sql
+kayad_professional_qualification_decide,1,3,3,3,supabase/migrations/20261201100000_garage_roles_and_professional_profiles.sql,backend/professionals/professionalService.js; ci/db-journeys/r16_migration_rehearsal.sh; supabase/rollback/20261201100000_garage_roles_and_professional_profiles.rollback.sql
+kayad_professional_submit,1,3,3,3,supabase/migrations/20261201100000_garage_roles_and_professional_profiles.sql,backend/professionals/professionalService.js; ci/db-journeys/r16_migration_rehearsal.sh; supabase/rollback/20261201100000_garage_roles_and_professional_profiles.rollback.sql
+kayad_professional_valid,2,13,4,7,supabase/migrations/20261202100000_professional_assignment_gate.sql; supabase/migrations/20261203100000_provider_capacity_and_nearby_reconciliation.sql,backend/professionals/standing.js; ci/db-journeys/r16_full_rehearsal.sh; ci/db-journeys/r17_snapshot_rehearsal.sh; supabase/rollback/20261202100000_professional_assignment_gate.rollback.sql
+kayad_provider,0,0,0,0,,
+kayad_provider_capac,0,0,0,0,,
+kayad_provider_capacit,0,0,0,0,,
+kayad_provider_capacities,1,3,6,9,supabase/migrations/20261203100000_provider_capacity_and_nearby_reconciliation.sql,backend/professionals/capacity.js; backend/tests/inspection/r17CapacityAndPrivacy.test.js; ci/db-journeys/52_r17_capacity_nearby_and_isolation.mjs; ci/db-journeys/r16_full_rehearsal.sh; ci/db-journeys/r17_snapshot_rehearsal.sh; supabase/rollback/20261203100000_provider_capacity_and_nearby_reconciliation.rollback.sql
+kayad_provider_capacity,1,7,5,8,supabase/migrations/20261203100000_provider_capacity_and_nearby_reconciliation.sql,backend/professionals/capacity.js; ci/db-journeys/52_r17_capacity_nearby_and_isolation.mjs; ci/db-journeys/r16_full_rehearsal.sh; ci/db-journeys/r17_snapshot_rehearsal.sh; supabase/rollback/20261203100000_provider_capacity_and_nearby_reconciliation.rollback.sql
+kayad_psap_append_only,1,5,1,1,supabase/migrations/20261020170000_private_seller_auction_gate_enforcement.sql,scripts/validate-stage5f8-contract.mjs
+kayad_psap_apply_event,2,5,2,3,supabase/migrations/20261020170000_private_seller_auction_gate_enforcement.sql; supabase/migrations/20261208130000_core_revoke_client_execute_on_privileged_functions.sql,backend/services/privateSellerAuctionProposal.service.js; backend/tests/auction/privateSellerAuctionProposalService.test.js
+kayad_psap_create,2,4,1,2,supabase/migrations/20261020170000_private_seller_auction_gate_enforcement.sql; supabase/migrations/20261208130000_core_revoke_client_execute_on_privileged_functions.sql,backend/services/privateSellerAuctionProposal.service.js
+kayad_psap_event,2,7,0,0,supabase/migrations/20261020170000_private_seller_auction_gate_enforcement.sql; supabase/migrations/20261208130000_core_revoke_client_execute_on_privileged_functions.sql,
+kayad_psap_guard_writes,1,5,1,1,supabase/migrations/20261020170000_private_seller_auction_gate_enforcement.sql,scripts/validate-stage5f8-contract.mjs
+kayad_psap_partner_in_good_standing,2,8,0,0,supabase/migrations/20261020170000_private_seller_auction_gate_enforcement.sql; supabase/migrations/20261208130000_core_revoke_client_execute_on_privileged_functions.sql,
+kayad_psap_provider_,0,0,0,0,,
+kayad_psap_provider_ids,2,12,1,1,supabase/migrations/20261020170000_private_seller_auction_gate_enforcement.sql; supabase/migrations/20261208130000_core_revoke_client_execute_on_privileged_functions.sql,backend/services/privateSellerAuctionProposal.service.js
+kayad_psap_touch_updated_at,1,3,0,0,supabase/migrations/20261020170000_private_seller_auction_gate_enforcement.sql,
+kayad_purchase_inspection_report_download,1,2,3,12,supabase/migrations/20261207140000_stage_e_report_download_payment_integrity.sql,backend/inspection/services/phase22Service.js; scripts/validate-phase22-application-reconciliation.mjs; supabase/stage-e/e4_rd_test.sql
+kayad_purge_chat_outbox,1,4,1,1,supabase/migrations/20261011100000_chat_message_outbox.sql,backend/services/chatOutbox.service.js
+kayad_r,0,0,1,1,,scripts/rehearse-stage3-lead-privileges-local.sh
+kayad_reactivate_dealer_subscription_atomic,1,2,3,3,supabase/migrations/20260907233100_subscription_entitlement_lifecycle.sql,backend/services/dealerSubscription.service.js; scripts/validate-dealer-commercial-controls.mjs; scripts/validate-subscription-domain-e2e.mjs
+kayad_reaward_,0,0,0,0,,
+kayad_reaward_auction_outcome_atomic,3,8,5,5,supabase/migrations/20261114130000_auction_atomic_reaward.sql; supabase/migrations/20261115120000_auction_financial_reaward_integrity.sql; supabase/migrations/20261208130000_core_revoke_client_execute_on_privileged_functions.sql,backend/services/auctionFulfilment.service.js; backend/tests/auction/financialReawardIntegrity.test.js; backend/tests/auction/reawardAtomicity.test.js; scripts/validate-auction-atomic-reaward.mjs; scripts/validate-auction-phase10.mjs
+kayad_rebuild_ledger_balances,2,8,1,3,supabase/migrations/20260902090000_phase10_operational_data_contract.sql; supabase/migrations/20261011220000_ledger_signed_balance_rebuild.sql,scripts/validate-financial-ledger-sign-convergence.mjs
+kayad_recent_searches,0,0,1,1,,src/hooks/useRecentSearches.ts
+kayad_recently_viewed,0,0,1,1,,src/features/VehicleMarketplace/components/VehicleMarketplace.tsx
+kayad_reconcile_auction_security_holds_atomic,3,9,2,2,supabase/migrations/20261007180000_auction_financial_integrity_phase_a.sql; supabase/migrations/20261104120000_auction_wallet_refunds_dealer_custody.sql; supabase/migrations/20261115120000_auction_financial_reaward_integrity.sql,backend/services/auctionFinancialIntegrity.service.js; scripts/validate-auction-phase-a-financial-integrity.mjs
+kayad_reconciliation_issue_rows,1,5,3,5,supabase/migrations/20261121100000_reconciliation_issue_rows.sql,CLAUDE.md; backend/tests/escrow/escrowOperationsDashboard.test.js; backend/utils/reconciliationIssues.js
+kayad_record_auction_visit,2,4,2,2,supabase/migrations/20261104150000_auction_engagement.sql; supabase/migrations/20261208130000_core_revoke_client_execute_on_privileged_functions.sql,backend/services/auctionEngagement.service.js; backend/tests/regression/auctionEngagement.test.js
+kayad_record_auction_watch_peak,2,4,1,1,supabase/migrations/20261104150000_auction_engagement.sql; supabase/migrations/20261208130000_core_revoke_client_execute_on_privileged_functions.sql,backend/services/auctionEngagement.service.js
+kayad_record_financial_workflow_event_atomic,3,8,0,0,supabase/migrations/20260918100000_wave2_transaction_invariants.sql; supabase/migrations/20261002150000_escrow_business_integrity_sweep.sql; supabase/migrations/20261002180000_escrow_live_operations_hardening.sql,
+kayad_ref,0,0,0,0,,
+kayad_register_identi,0,0,0,0,,
+kayad_register_identity_,0,0,0,0,,
+kayad_register_identity_at,0,0,0,0,,
+kayad_register_identity_atomic,5,24,22,54,supabase/migrations/20261001090000_registration_onboarding_integrity.sql; supabase/migrations/20261001220000_database_contract_alignment.sql; supabase/migrations/20261110140000_private_seller_free_access_defaults.sql; supabase/migrations/20261122200000_restore_register_identity_atomic.sql; supabase/migrations/20261206090000_register_identity_retire_individual_seller.sql,backend/controllers/authController.js; backend/services/dealerOnboardingReadiness.service.js; backend/tests/helpers/fakePostgrest.js; backend/tests/registrationFlow.e2e.test.js; backend/tests/registrationRemediation/registrationRemediation.test.js; backend/tests/regression/dealerOnboardingReadiness.test.js; backend/tests/regression/dealerRegistrationPending.e2e.test.js; backend/tests/regression/onboardingV3CandidateRunbook.test.js; backend/tests/regression/privateSellerFreeAccessMigration.test.js; backend/tests/regression/registrationRepair.e2e.test.js; backend/tests/regression/stage3CandidateRunbooks.test.js; backend/tests/regression/stage4IdentityLifecycle.test.js; backend/tests/security/securityCertification.test.js; ci/db-journeys/20_registration_email_lifecycle.mjs; scripts/rehearsal/onboarding_assertions.sql; scripts/rehearse-stage2-extended-local.sh; scripts/rehearse-stage3-lead-privileges-local.sh; scripts/validate-database-contract-alignment.mjs; scripts/validate-email-only-launch.mjs; scripts/validate-email-reliability.mjs; scripts/validate-registration-onboarding-e2e-contract.mjs; scripts/validate-registration-role-matrix.mjs
+kayad_register_media_upload_failure_atomic,1,3,2,2,supabase/migrations/20260918100000_wave2_transaction_invariants.sql,backend/services/mediaRecovery.service.js; scripts/validate-wave2-invariants.mjs
+kayad_register_media_upload_job_atomic,1,3,2,2,supabase/migrations/20260918100000_wave2_transaction_invariants.sql,backend/services/mediaRecovery.service.js; scripts/validate-wave2-invariants.mjs
+kayad_release_commit,0,0,1,1,,vite.config.ts
+kayad_release_lock,1,3,1,1,supabase/migrations/20260901210000_phase8_transaction_atomicity.sql,backend/middleware/distributedLock.js
+kayad_release_manifest,0,0,0,0,,
+kayad_require_exactly_once,0,0,0,0,,
+kayad_require_live_certification,0,0,1,1,,scripts/certify-v14-production-runtime.mjs
+kayad_resolve_dispute_ato,0,0,0,0,,
+kayad_resolve_dispute_atomic,6,16,7,7,supabase/migrations/20260907190100_dispute_escrow_consolidation.sql; supabase/migrations/20260909084443_dispute_canonical_escrow_lifecycle.sql; supabase/migrations/20260918100000_wave2_transaction_invariants.sql; supabase/migrations/20261002150000_escrow_business_integrity_sweep.sql; supabase/migrations/20261002180000_escrow_live_operations_hardening.sql; supabase/migrations/20261011093000_revoke_client_execute_on_kayad_rpcs.sql,backend/controllers/disputeController.js; backend/tests/regression/stage2EntryCorrections.test.js; backend/utils/atomicTransactions.js; scripts/validate-dispute-canonical-lifecycle.mjs; scripts/validate-dispute-integrity.mjs; scripts/validate-marketplace-auction-escrow-db-integration.mjs; scripts/validate-wave2-invariants.mjs
+kayad_reverse_ledger_entry_atomic,1,3,2,2,supabase/migrations/20260901210000_phase8_transaction_atomicity.sql,backend/services/ledgerService.js; scripts/validate-financial-ledger-reconciliation-domain.mjs
+kayad_revoke_deale,0,0,0,0,,
+kayad_revoke_dealer_subscription_atomic,2,4,4,6,supabase/migrations/20260907233100_subscription_entitlement_lifecycle.sql; supabase/migrations/20260908060000_dealer_commercial_entitlement_hardening.sql,backend/routes/adminRoutes.js; backend/tests/regression/stage5f5AdminGovernance.test.js; scripts/validate-dealer-commercial-controls.mjs; scripts/validate-subscription-domain-e2e.mjs
+kayad_root,0,0,0,0,,
+kayad_rotate_refresh_token,1,3,10,20,supabase/migrations/20260930110000_advanced_identity_session_hardening.sql,backend/models/RefreshToken.js; backend/tests/auth/logoutRevocationBehaviour.test.js; backend/tests/auth/refreshRotationContract.test.js; backend/tests/regression/onboardingV3CandidateRunbook.test.js; backend/tests/regression/stage3CandidateRunbooks.test.js; scripts/rehearsal/onboarding_assertions.sql; scripts/rehearse-stage2-extended-local.sh; scripts/rehearse-stage3-lead-privileges-local.sh; scripts/validate-advanced-auth-sweep.mjs; scripts/validate-refresh-reuse-integrity.mjs
+kayad_se,0,0,0,0,,
+kayad_service_job_refunded_guard,1,3,0,0,supabase/migrations/20261207130000_stage_e_service_job_refund_integrity.sql,
+kayad_session_hint,0,0,11,15,,scripts/browser-accessibility-audit.mjs; scripts/browser-audit-dealer-states.mjs; scripts/browser-audit-dock-clearance.mjs; scripts/browser-audit-pages.mjs; scripts/browser-audit-width-sweep.mjs; scripts/browser-certify-homepage-reference-20261201.mjs; scripts/browser-certify-mobile-menu-20261201.mjs; scripts/browser-certify-mobile-nav.mjs; scripts/browser-journeys-phase1-4.mjs; src/__tests__/components/Navbar.test.jsx; src/utils/sessionHint.ts
+kayad_set_staff_code,1,4,2,2,supabase/migrations/20261123200000_dealer_employment_and_staff_identity.sql,backend/services/dealerEmployment.service.js; backend/tests/regression/dealerEmploymentLifecycle.test.js
+kayad_settle_,0,0,0,0,,
+kayad_settle_auction_,0,0,0,0,,
+kayad_settle_auction_security_h,0,0,0,0,,
+kayad_settle_auction_security_hold_atomic,3,9,4,6,supabase/migrations/20261007180000_auction_financial_integrity_phase_a.sql; supabase/migrations/20261104120000_auction_wallet_refunds_dealer_custody.sql; supabase/migrations/20261115120000_auction_financial_reaward_integrity.sql,backend/services/auctionFinancialIntegrity.service.js; backend/services/bidSecurityService.js; backend/tests/auction/financialReawardIntegrity.test.js; scripts/validate-auction-phase-a-financial-integrity.mjs
+kayad_settle_auction_winner_payment_atomic,1,4,3,3,supabase/migrations/20261007190000_auction_winner_payment_deadline_lock.sql,backend/services/auctionSettlement.service.js; backend/tests/auction/winnerPaymentDeadlineRace.test.js; backend/utils/atomicTransactions.js
+kayad_settle_bid_payment_atomic,4,13,3,3,supabase/migrations/20260902090000_phase10_operational_data_contract.sql; supabase/migrations/20260918100000_wave2_transaction_invariants.sql; supabase/migrations/20261007180000_auction_financial_integrity_phase_a.sql; supabase/migrations/20261020170000_private_seller_auction_gate_enforcement.sql,backend/utils/atomicTransactions.js; scripts/validate-stage5f10-private-seller-gate.mjs; scripts/validate-wave2-invariants.mjs
+kayad_settle_purchase_payment_atomic,4,10,6,11,supabase/migrations/20260902090000_phase10_operational_data_contract.sql; supabase/migrations/20261002240000_marketplace_purchase_fulfilment_convergence.sql; supabase/migrations/20261002240100_marketplace_purchase_settlement_mode_correction.sql; supabase/migrations/20261009130000_escrow_custody_binding_and_purchase_eligibility.sql,backend/services/paymentService.js; backend/utils/atomicTransactions.js; ci/db-journeys/05_offer_payment.mjs; scripts/validate-customer-transaction-lifecycle.mjs; scripts/validate-marketplace-auction-escrow-db-integration.mjs; scripts/validate-marketplace-convergence.mjs
+kayad_settlement_listing_sale_guard,2,3,0,0,supabase/migrations/20261121160000_dealer_listing_lifecycle_and_numbers.sql; supabase/migrations/20261208150000_core_revoke_client_execute_on_aggregate_and_trigger_functions.sql,
+kayad_shortcode,0,0,1,1,,backend/services/bidSecurityService.js
+kayad_sid,0,0,1,1,,src/services/analyticsTracker.ts
+kayad_sid_ts,0,0,1,1,,src/services/analyticsTracker.ts
+kayad_stage20_staging_runbook_20261012,0,0,1,2,,scripts/certify-buyer-portal-staging-isolation-20261012.mjs
+kayad_stage21_sell_auth_public_sweep_audit_20261012,0,0,1,1,,scripts/validate-final-system-surface-guard.mjs
+kayad_stage24_theme_sweep_audit_20261012,0,0,0,0,,
+kayad_stage24_theme_sweep_change_ledger_20261012,0,0,0,0,,
+kayad_stage24_theme_sweep_execution_log_20261012,0,0,0,0,,
+kayad_stage24_theme_sweep_sha256_manifest_20261012,0,0,0,0,,
+kayad_stage24_theme_sweep_validation_matrix_20261012,0,0,0,0,,
+kayad_stage36_showroom_canonical_search_mobile_polish_20261012,0,0,1,1,,scripts/validate-final-system-surface-guard.mjs
+kayad_stage3_change_ledger_20261013,0,0,0,0,,
+kayad_stage3_schema_rehearsal,0,0,0,0,,
+kayad_stage3_sha256_manifest_20261013,0,0,0,0,,
+kayad_stage5a,0,0,1,1,,backend/tests/regression/stage5aOwnerIdentityBootstrap.test.js
+kayad_stage5d_sha256_manifest_20261019,0,0,0,0,,
+kayad_stage5e1_brevo_first_report_20261020,0,0,0,0,,
+kayad_stage5e_readiness_report_20261019,0,0,0,0,,
+kayad_stage5f7_api_authorization_matrix,0,0,1,2,,scripts/retired/validate-stage5f7-private-auction-contract.mjs
+kayad_stage5f7_phase_a_contract_freeze,0,0,1,2,,scripts/retired/validate-stage5f7-private-auction-contract.mjs
+kayad_stage5f7_threat_model,0,0,1,2,,scripts/retired/validate-stage5f7-private-auction-contract.mjs
+kayad_stage5f8_execution_report,0,0,1,1,,scripts/validate-stage5f8-contract.mjs
+kayad_start_auction_atomic,2,6,5,6,supabase/migrations/20260907140000_auction_lifecycle_atomicity.sql; supabase/migrations/20261020170000_private_seller_auction_gate_enforcement.sql,backend/utils/atomicTransactions.js; scripts/validate-auction-domain-integrity.mjs; scripts/validate-backend-runtime-contracts.mjs; scripts/validate-stage5f10-private-seller-gate.mjs; scripts/validate-stage5f9-eligibility.mjs
+kayad_start_scheduled_auction_atomic,2,6,4,4,supabase/migrations/20261007120000_auction_rule_authority_convergence.sql; supabase/migrations/20261020170000_private_seller_auction_gate_enforcement.sql,backend/utils/atomicTransactions.js; scripts/validate-auction-360-hardening-20261007.mjs; scripts/validate-stage5f10-private-seller-gate.mjs; scripts/validate-stage5f9-eligibility.mjs
+kayad_status,0,0,1,2,,src/features/InspectionsView/inspectionJourney.ts
+kayad_stress_,0,0,1,1,,ci/db-journeys/13_listing_number_stress.mjs
+kayad_submit_inspection_review_atomic,1,3,2,2,supabase/migrations/20260920220000_phase22_reconciliation.sql,backend/inspection/services/phase22Service.js; scripts/validate-phase22-application-reconciliation.mjs
+kayad_supabase_project_ref,0,0,2,3,,scripts/bootstrap-supabase-production.mjs; scripts/bootstrap-supabase-staging.mjs
+kayad_super_admin_baseline_validation,0,0,0,0,,
+kayad_super_admin_change_ledger,0,0,0,0,,
+kayad_super_admin_data_provenance_matrix,0,0,0,0,,
+kayad_super_admin_feature_data_source_map,0,0,0,0,,
+kayad_super_admin_final_completion_report,0,0,0,0,,
+kayad_super_admin_final_sha256,0,0,0,0,,
+kayad_super_admin_full_sidebar_audit,0,0,0,0,,
+kayad_super_admin_functional_test_report,0,0,0,0,,
+kayad_super_admin_initial_defect_register,0,0,0,0,,
+kayad_super_admin_remaining_blockers,0,0,0,0,,
+kayad_super_admin_responsive_accessibility_report,0,0,0,0,,
+kayad_super_admin_route_component_map,0,0,0,0,,
+kayad_super_admin_runtime_certification_report,0,0,0,0,,
+kayad_super_admin_screenshot_comparison,0,0,0,0,,
+kayad_super_admin_visual_convergence_report,0,0,0,0,,
+kayad_support_,1,1,2,2,supabase/migrations/20261009150000_support_resolution_hardening.sql,backend/services/support/supportCase.service.js; backend/tests/support/supportRouteSurface.test.js
+kayad_support_append_message,1,3,5,9,supabase/migrations/20261009150000_support_resolution_hardening.sql,backend/services/support/supportCase.service.js; backend/tests/support/supportCase.test.js; scripts/validate-admin-support-tickets-end-to-end.mjs; scripts/validate-communications-support-lifecycle.mjs; scripts/validate-support-case-management-domain.mjs
+kayad_support_assign_ticket_number,1,3,0,0,supabase/migrations/20261009150000_support_resolution_hardening.sql,
+kayad_support_create_case,1,3,3,7,supabase/migrations/20261009150000_support_resolution_hardening.sql,backend/services/support/supportCase.service.js; backend/tests/support/supportCase.test.js; scripts/validate-support-case-management-domain.mjs
+kayad_support_is_staff_user,1,4,0,0,supabase/migrations/20261009150000_support_resolution_hardening.sql,
+kayad_support_metrics,1,2,2,2,supabase/migrations/20261009150000_support_resolution_hardening.sql,backend/services/support/supportCase.service.js; scripts/validate-admin-support-tickets-end-to-end.mjs
+kayad_support_rate_case,1,2,2,2,supabase/migrations/20261009150000_support_resolution_hardening.sql,backend/services/support/supportCase.service.js; scripts/validate-support-case-management-domain.mjs
+kayad_support_transition_allowed,1,3,1,1,supabase/migrations/20261009150000_support_resolution_hardening.sql,scripts/validate-support-case-management-domain.mjs
+kayad_support_update_case,1,2,4,6,supabase/migrations/20261009150000_support_resolution_hardening.sql,backend/services/support/supportCase.service.js; backend/tests/support/supportCase.test.js; scripts/validate-admin-support-tickets-end-to-end.mjs; scripts/validate-support-case-management-domain.mjs
+kayad_sync_cms_page_name,2,3,1,1,supabase/migrations/20260907200000_cms_website_builder_domain.sql; supabase/migrations/20260909071751_security_function_search_path_hardening.sql,scripts/validate-cms-schema.mjs
+kayad_sync_purchase_outcome_from_escrow,1,5,2,2,supabase/migrations/20261006240000_escrow_marketplace_reconciliation_hardening.sql,ci/db-journeys/08_personal_listing_hosted_schema.mjs; scripts/validate-escrow-next-hardening.mjs
+kayad_system,0,0,1,1,,backend/db/vehiclePassport.schema.sql
+kayad_t,0,0,3,4,,ci/db-journeys/13_listing_number_stress.mjs; ci/db-journeys/15_listing_creation_idempotency.mjs; ci/db-journeys/lib.mjs
+kayad_test_,0,0,0,0,,
+kayad_test_jwt_secret,0,0,2,4,,backend/tests/integration/soft-delete-integrity.integration.test.js; scripts/local-db/README.md
+kayad_test_redis_url,0,0,2,4,,backend/tests/integration/cache-invalidation.integration.test.js; scripts/local-db/README.md
+kayad_test_rehearse,0,0,0,0,,
+kayad_test_replica,0,0,0,0,,
+kayad_test_reporef,0,0,0,0,,
+kayad_theme,0,0,3,35,,src/features/PrivateSellerPlatform/pages/PersonalSellingModule.tsx; src/features/PrivateSellerPlatform/pages/PrivateSellerPlatform.tsx; src/theme/ThemeProvider.tsx
+kayad_theme_mode,0,0,1,2,,src/theme/ThemeProvider.tsx
+kayad_token,0,0,1,1,,CHANGES.md
+kayad_touch_dealer_team_updated_at,2,3,0,0,supabase/migrations/20260907220000_dealer_workforce_access_control.sql; supabase/migrations/20260909071751_security_function_search_path_hardening.sql,
+kayad_touch_reconciliation_report,2,3,0,0,supabase/migrations/20260907233000_financial_ledger_reconciliation_domain.sql; supabase/migrations/20260909071751_security_function_search_path_hardening.sql,
+kayad_transition_dispute_atomic,1,3,3,7,supabase/migrations/20260909084443_dispute_canonical_escrow_lifecycle.sql,backend/controllers/disputeController.js; backend/tests/regression/stage2EntryCorrections.test.js; scripts/validate-dispute-integrity.mjs
+kayad_transition_escrow_atomic,4,13,6,6,supabase/migrations/20260901210000_phase8_transaction_atomicity.sql; supabase/migrations/20260905050000_phase14_refund_reconciliation_integrity.sql; supabase/migrations/20261002150000_escrow_business_integrity_sweep.sql; supabase/migrations/20261002180000_escrow_live_operations_hardening.sql,backend/tests/security/escrowIdempotencyKeys.test.js; backend/tests/transactions/atomicTransactions.test.js; backend/utils/atomicTransactions.js; backend/utils/escrowAccess.js; scripts/validate-marketplace-auction-escrow-db-integration.mjs; src/features/escrow/escrowModel.ts
+kayad_transition_lead_atomic,2,2,5,11,supabase/migrations/20260907200100_lead_crm_domain_end_to_end.sql; supabase/migrations/20261011093000_revoke_client_execute_on_kayad_rpcs.sql,backend/services/leadService.js; scripts/rehearse-stage2-extended-local.sh; scripts/rehearse-stage3-lead-privileges-local.sh; scripts/validate-lead-crm-domain-end-to-end.mjs; scripts/validate-v14-holistic.mjs
+kayad_transition_purchase_outcome_atomic,2,3,3,3,supabase/migrations/20261002240000_marketplace_purchase_fulfilment_convergence.sql; supabase/migrations/20261011093000_revoke_client_execute_on_kayad_rpcs.sql,backend/utils/atomicTransactions.js; scripts/validate-marketplace-auction-escrow-db-integration.mjs; scripts/validate-marketplace-convergence.mjs
+kayad_transition_service_job_atomic,0,0,2,2,,backend/inspection/services/phase22Service.js; scripts/validate-phase22-application-reconciliation.mjs
+kayad_try_acquire_lock,1,3,1,1,supabase/migrations/20260901210000_phase8_transaction_atomicity.sql,backend/middleware/distributedLock.js
+kayad_upload_queue,0,0,1,1,,src/services/uploadService.js
+kayad_validate_inspection_booking_transition,1,2,0,0,supabase/migrations/20260908070000_inspection_workforce_digital_lifecycle_hardening.sql,
+kayad_validate_owner_vehicle_passport,1,2,1,1,supabase/migrations/20261002120000_high_risk_boundary_hardening.sql,scripts/validate-high-risk-boundaries.mjs
+kayad_validate_wave2_invariants,1,3,1,1,supabase/migrations/20260918100000_wave2_transaction_invariants.sql,scripts/validate-wave2-invariants.mjs
+kayad_validation_matrix,0,0,1,1,,scripts/validate-stage-master-polish-regression-20261012.mjs
+kayad_vcc_apply,2,4,2,3,supabase/migrations/20261020170000_private_seller_auction_gate_enforcement.sql; supabase/migrations/20261208130000_core_revoke_client_execute_on_privileged_functions.sql,backend/services/privateSellerAuctionProposal.service.js; backend/tests/journeys/rlsAudit.sh
+kayad_verify_escrow_funding_atomic,4,11,4,5,supabase/migrations/20260907150000_escrow_custody_admin_configuration.sql; supabase/migrations/20260909080841_auction_payment_escrow_e2e.sql; supabase/migrations/20261002150000_escrow_business_integrity_sweep.sql; supabase/migrations/20261009130000_escrow_custody_binding_and_purchase_eligibility.sql,backend/services/escrowConfiguration.service.js; backend/utils/atomicTransactions.js; scripts/validate-escrow-custody-domain.mjs; scripts/validate-phase4-transaction-certification.mjs
+kayad_vid,0,0,2,2,,src/__tests__/services/analyticsTracker.test.ts; src/services/analyticsTracker.ts
+kayad_vote_innovation_idea_atomic,1,2,2,2,supabase/migrations/20260908003000_continuous_improvement_domain.sql,backend/services/improvementService.js; scripts/validate-continuous-improvement-domain.mjs
+kayad_wallet_,0,0,0,0,,
+kayad_wallet_request_withdrawal_atomic,2,4,3,3,supabase/migrations/20261104120000_auction_wallet_refunds_dealer_custody.sql; supabase/migrations/20261208130000_core_revoke_client_execute_on_privileged_functions.sql,backend/services/auctionWallet.service.js; backend/tests/journeys/rlsAudit.sh; backend/tests/regression/auctionWalletAndDealerAccount.test.js
+kayad_wallet_withdrawal_result_atomic,2,4,2,5,supabase/migrations/20261104120000_auction_wallet_refunds_dealer_custody.sql; supabase/migrations/20261208130000_core_revoke_client_execute_on_privileged_functions.sql,backend/services/auctionWallet.service.js; backend/tests/regression/auctionWalletAndDealerAccount.test.js

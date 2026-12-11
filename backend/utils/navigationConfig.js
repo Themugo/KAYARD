@@ -1,5 +1,5 @@
 // ============================================================
-// KAYAD navigation authority (Stage 14A).
+// KAYARD navigation authority (Stage 14A).
 //
 // The navigation DESIGN and DESTINATIONS are code-owned
 // (src/components/navigation/navConfig.ts). The admin controls only

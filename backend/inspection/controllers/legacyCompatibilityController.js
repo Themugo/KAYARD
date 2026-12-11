@@ -204,9 +204,9 @@ export const createOrder = asyncHandler(async (req, res) => {
   // settlement RPC kayad_process_inspection_payment_atomic only operates on
   // inspection_bookings, not vehicle_inspections. The result of initiatePayment
   // was also never checked, so an invalid phone number or an in-flight payment
-  // still created the inspection. A request must not take money KAYAD cannot
+  // still created the inspection. A request must not take money KAYARD cannot
   // attribute, so this request records the order and the quoted fee only; it
-  // does NOT charge. Payment for a KAYAD vehicle inspection needs a
+  // does NOT charge. Payment for a KAYARD vehicle inspection needs a
   // vehicle_inspections settlement path (RPC + callback branch) before it can
   // be re-enabled - see INSPECTION_EXPERIENCE_CONVERGENCE_REPORT.md.
   const notes = JSON.stringify({ fee, payment: null, checkoutRequestID: null, phone, location });
@@ -320,7 +320,7 @@ export const submit = asyncHandler(async (req, res) => {
   res.json({ success: true, order: legacyOrder(data) });
 });
 
-// Assignable inspectors for the admin who assigns a KAYAD inspection (Product A). Built from the single
+// Assignable inspectors for the admin who assigns a KAYARD inspection (Product A). Built from the single
 // provider network: only users who own an ACTIVE, verified provider are returned, so a suspended or
 // unverified inspector can never be offered here (and assign() re-checks the same rule server-side).
 export const availableInspectors = asyncHandler(async (req, res) => {
@@ -356,7 +356,7 @@ export const confirmPayment = asyncHandler(async (req, res) => {
   // call this endpoint, admin or not. Two compounding problems: (1) no
   // isAdmin/isOwner check at all -- any signed-in user who learned or
   // guessed another buyer's checkoutRequestID (Safaricom's own ID, not a
-  // KAYAD secret) could read that buyer's complete inspection record; (2)
+  // KAYARD secret) could read that buyer's complete inspection record; (2)
   // `.like()` treats '%' and '_' in the client-supplied value as SQL LIKE
   // wildcards, so a value of just '%' matches every row in the table,
   // handing back an arbitrary stranger's inspection with no checkoutRequestID

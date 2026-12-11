@@ -1,5 +1,5 @@
 // ============================================================
-// KAYAD MEDIA EVENT ENGINE - MONITORING DASHBOARD
+// KAYARD MEDIA EVENT ENGINE - MONITORING DASHBOARD
 // ============================================================
 
 import { getSystemHealth, getSystemMetrics, mediaEventEngine } from '../index.js';

@@ -1,6 +1,6 @@
-// Customer-facing brand scan. The brand is "KAYARD KE" (short form "KAYARD"); "KAYAD" is incorrect in anything a customer can read.
+// Customer-facing brand scan. The brand is "KAYARD KE" (short form "KAYARD"); "KAYARD" is incorrect in anything a customer can read.
 // Deliberately NOT a blind search: technical identifiers (CSS classes kayad-*, storage keys, DB names, env vars, API paths, persisted
-// reference-code prefixes such as KAYAD-IR-) are legacy compatibility and are allowed. Comments are not customer-facing.
+// reference-code prefixes such as KAYARD-IR-) are legacy compatibility and are allowed. Comments are not customer-facing.
 import fs from 'node:fs';
 import path from 'node:path';
 

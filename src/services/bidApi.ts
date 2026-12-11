@@ -1,6 +1,6 @@
 import { request, HttpRequestError } from '../api/httpRequest';
 /**
- * Real backend bid-placement API client. KAYAD Final Integration
+ * Real backend bid-placement API client. KAYARD Final Integration
  * Phase 3 (real auction & bidding integration) - the last item in the
  * "eliminate mock/demo dependencies" priority list this project's own
  * hardening work has worked through: marketplace vehicles, user/

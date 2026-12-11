@@ -193,7 +193,7 @@ export const FinancingView: React.FC<FinancingViewProps> = ({
     setApplicationError('Document upload is not connected yet. No document was marked as verified.');
   };
 
-  // No active API currently exposes vehicles actually financed through KAYAD.
+  // No active API currently exposes vehicles actually financed through KAYARD.
   // Never relabel ordinary marketplace inventory as funded/partner-bank vehicles.
   const financedVehicles = useMemo(() => [], []);
 

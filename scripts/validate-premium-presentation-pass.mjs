@@ -18,12 +18,12 @@ const loginTest = read('src/__tests__/pages/LoginPage.test.jsx');
 pass('Router location drives auth surface', app.includes("const location = useLocation();") && app.includes("const path = location.pathname;"));
 pass('Navbar uses canonical /login navigation', nav.includes("handleAuthNavigation('/login')") && nav.includes("navigate(path)"));
 // Approved contract: ONE combined "Sign In / Sign Up" header entry opens the standalone /login surface,
-// and that surface carries the "Create your KAYAD account" link to /register (see Navbar.test.jsx, LoginPage.test.jsx).
+// and that surface carries the "Create your KAYARD account" link to /register (see Navbar.test.jsx, LoginPage.test.jsx).
 pass('Registration is reachable: combined header entry -> /login -> /register CTA', nav.includes("handleAuthNavigation('/login')") && /Sign In \/ Sign Up/.test(nav) && login.includes("buildAuthPath('register', ctx)") && !/handleAuthNavigation\('\/register'\)/.test(nav));
 // The mobile hero wrapper's literal className later gained horizontal edge
 // padding and a tightened top offset (px-3 pb-4 pt-3, was pb-4 pt-4) as part
 // of the mobile spacing polish - a strictly cosmetic, more-refined layout
-// change, not a regression (the "KAYAD mobile hero" aria-label section and
+// change, not a regression (the "KAYARD mobile hero" aria-label section and
 // its card inside both still render correctly; see VehicleMarketplace.test.tsx).
 // Updated the literal match to the current className rather than reverting it.
 pass('Hero keeps stable mobile/desktop footprint', heroLayout.includes('--kk-vpcs-hero-height: 424px') && heroLayout.includes('--kk-vpcs-frame-height: 286px') && heroLayout.includes('clamp(158px, 43vw, 202px)'));

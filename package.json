@@ -1,5 +1,5 @@
 {
-  "name": "kayad",
+  "name": "kayard",
   "private": true,
   "version": "0.0.0",
   "type": "module",
@@ -98,6 +98,7 @@
     "validate:premium-presentation-pass": "node scripts/validate-premium-presentation-pass.mjs",
     "validate:brand-palette-convergence": "node scripts/validate-brand-palette-convergence.mjs",
     "validate:database-contract-alignment": "node scripts/validate-database-contract-alignment.mjs",
+    "validate:database-migration-integrity": "node scripts/verify-migration-integrity.mjs",
     "validate:domain-lifecycle-integrity": "node scripts/validate-domain-lifecycle-integrity.mjs",
     "validate:refresh-reuse-integrity": "node scripts/validate-refresh-reuse-integrity.mjs",
     "validate:passport-authorization": "node scripts/validate-passport-authorization.mjs",
@@ -191,6 +192,7 @@
     "validate:offer-negotiation-ui": "node scripts/validate-offer-negotiation-ui.mjs",
     "validate:business-ownership-and-mobile-nav": "node scripts/validate-business-ownership-and-mobile-nav.mjs",
     "validate:listing-self-publication": "node scripts/validate-listing-self-publication.mjs",
+    "validate:dealer-approval-business-access": "node scripts/validate-dealer-approval-business-access.mjs",
     "validate:homepage-responsive-polish": "node scripts/validate-homepage-responsive-polish-20261114.mjs",
     "validate:dealer-onboarding-readonly-draft": "node scripts/validate-dealer-onboarding-readonly-draft.mjs",
     "validate:chat-active-thread-realtime": "node scripts/validate-chat-active-thread-realtime.mjs",
@@ -213,7 +215,8 @@
     "validate:dealer-workspace-navigation": "node scripts/validate-dealer-workspace-navigation.mjs",
     "verify:dist": "node scripts/verify-dist-integrity.mjs dist",
     "validate:vehicle-presentation-compliance": "node scripts/validate-vehicle-presentation-compliance.mjs",
-    "validate:approved-hero-window": "node scripts/validate-approved-hero-window.mjs"
+    "validate:approved-hero-window": "node scripts/validate-approved-hero-window.mjs",
+    "preflight:database-contract": "node scripts/verify-migration-integrity.mjs && node scripts/validate-supabase-migrations.mjs && node scripts/validate-database-contract-alignment.mjs && node scripts/validate-migration-hygiene.mjs"
   },
   "dependencies": {
     "@sentry/react": "10.69.0",

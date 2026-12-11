@@ -1,11 +1,11 @@
 // ============================================================
-// KAYAD AUTOMOTIVE SERVICE TAXONOMY - single source of truth
+// KAYARD AUTOMOTIVE SERVICE TAXONOMY - single source of truth
 //
 // Served to the browser by GET /api/inspection/service-taxonomy and used by
 // provider capability declaration, admin review and provider matching. No other
 // list of specialties may be maintained in registration, admin, search or UI code.
 //
-// `highRisk` categories can only be PRESENTED/MATCHED as capable when a KAYAD
+// `highRisk` categories can only be PRESENTED/MATCHED as capable when a KAYARD
 // administrator has verified the capability against evidence.
 // `requestable` (R16): true for every garage category. A customer can send a service request to a verified garage
 // (/api/garage/requests): garage review -> versioned estimate -> customer decision -> job card -> completion. No payment is taken.

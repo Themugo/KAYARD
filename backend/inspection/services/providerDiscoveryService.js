@@ -1,5 +1,5 @@
 // ============================================================
-// KAYAD PROVIDER DISCOVERY - eligibility-enforcing, capability-aware search
+// KAYARD PROVIDER DISCOVERY - eligibility-enforcing, capability-aware search
 //
 // Rules (all enforced here, on the server, regardless of what the client sends):
 //  * Only providers with status 'active' AND verification_status 'verified' AND

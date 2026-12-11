@@ -1,4 +1,4 @@
-// KAYAD Dealer Platform Components
+// KAYARD Dealer Platform Components
 // Premium components for the dealer dashboard and management
 
 export { default as DealerHub } from './DealerHub';

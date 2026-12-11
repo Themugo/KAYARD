@@ -1,5 +1,5 @@
 // ============================================================
-// KAYAD REVENUE & COMMERCIAL PLATFORM - SERVICES INDEX
+// KAYARD REVENUE & COMMERCIAL PLATFORM - SERVICES INDEX
 // ============================================================
 
 export { revenueService } from './revenueService.js';

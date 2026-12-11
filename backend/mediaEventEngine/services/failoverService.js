@@ -1,5 +1,5 @@
 // ============================================================
-// KAYAD MEDIA EVENT ENGINE - FAILOVER & RESILIENCE
+// KAYARD MEDIA EVENT ENGINE - FAILOVER & RESILIENCE
 // ============================================================
 
 import { incrementCounter, recordMetric } from '../../config/metrics.js';

@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 /**
- * Supabase Setup Script for KAYAD
+ * Supabase Setup Script for KAYARD
  *
- * This script helps set up Supabase for the KAYAD project:
+ * This script helps set up Supabase for the KAYARD project:
  * 1. Verifies Supabase connectivity
  * 2. Applies the versioned migration chain
  * 3. Optionally sets up storage (only when explicitly requested)

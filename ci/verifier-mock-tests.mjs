@@ -4,7 +4,7 @@ const SHA = 'c'.repeat(40), OLD = 'b'.repeat(40);
 const mock = (handler) => new Promise((resolve) => { const s = http.createServer(handler); s.listen(0, '127.0.0.1', () => resolve({ s, url: `http://127.0.0.1:${s.address().port}` })); });
 const json = (obj, type = 'application/json') => (q, r) => { r.writeHead(200, { 'content-type': type }); r.end(typeof obj === 'string' ? obj : JSON.stringify(obj)); };
 const html = (q, r) => { r.writeHead(200, { 'content-type': 'text/html' }); r.end('<!doctype html><html><body><div id="root"></div></body></html>'); };
-const rel = (commit, releaseId = 'r-1') => json({ application: 'KAYAD', commit, releaseId });
+const rel = (commit, releaseId = 'r-1') => json({ application: 'KAYARD KE', commit, releaseId });
 const hang = () => {}; // never answers
 async function verify({ dep, pub, env = {} }) {
   const d = await mock(dep), p = pub ? await mock(pub) : { s: null, url: 'http://127.0.0.1:1' }; // :1 = connection refused
@@ -46,7 +46,7 @@ test('FAIL: JSON content type but invalid body', async () => {
   assert.equal(o.code, 1); assert.match(o.text, /invalid JSON body/);
 });
 test('FAIL: release.json without a usable commit on both sides (two empty identities are not "equal")', async () => {
-  const o = await verify({ dep: route(json({ application: 'KAYAD' })), pub: route(json({ application: 'KAYAD' })) });
+  const o = await verify({ dep: route(json({ application: 'KAYARD KE' })), pub: route(json({ application: 'KAYARD KE' })) });
   assert.equal(o.code, 1); assert.match(o.text, /no usable commit/);
 });
 test('FAIL: commit "unknown" is rejected', async () => {

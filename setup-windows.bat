@@ -1,19 +1,19 @@
 @echo off
 setlocal
 :: =====================================================================
-::  KAYAD — Windows Development Setup
-::  Run once from the KAYAD-main root folder in CMD
+::  KAYARD — Windows Development Setup
+::  Run once from the KAYARD-main root folder in CMD
 ::  Usage: setup-windows.bat
 :: =====================================================================
 
 echo.
 echo ================================================
-echo   KAYAD — Windows Development Setup
+echo   KAYARD — Windows Development Setup
 echo ================================================
 echo.
 
 if not exist package.json (
-    echo ERROR: Run this script from the KAYAD-main repository root.
+    echo ERROR: Run this script from the KAYARD-main repository root.
     exit /b 1
 )
 if not exist backend\package.json (
@@ -34,15 +34,15 @@ for /f "tokens=1-3 delims=." %%A in ("%NODE_VERSION%") do (
     set NODE_PATCH=%%C
 )
 if %NODE_MAJOR% LSS 22 (
-    echo ERROR: KAYAD requires Node.js 22.22.2 or newer. Detected %NODE_VERSION%.
+    echo ERROR: KAYARD requires Node.js 22.22.2 or newer. Detected %NODE_VERSION%.
     exit /b 1
 )
 if %NODE_MAJOR% EQU 22 if %NODE_MINOR% LSS 22 (
-    echo ERROR: KAYAD requires Node.js 22.22.2 or newer. Detected %NODE_VERSION%.
+    echo ERROR: KAYARD requires Node.js 22.22.2 or newer. Detected %NODE_VERSION%.
     exit /b 1
 )
 if %NODE_MAJOR% EQU 22 if %NODE_MINOR% EQU 22 if %NODE_PATCH% LSS 2 (
-    echo ERROR: KAYAD requires Node.js 22.22.2 or newer. Detected %NODE_VERSION%.
+    echo ERROR: KAYARD requires Node.js 22.22.2 or newer. Detected %NODE_VERSION%.
     exit /b 1
 )
 

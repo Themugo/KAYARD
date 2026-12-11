@@ -11,9 +11,9 @@
 
 // Deliberately NOT stamped per release: sw.js stays byte-identical between releases, so browsers do not reinstall the worker on every deploy.
 // The shell cache is overwritten by each successful navigation, so it can never outlive the release that wrote it by more than one visit.
-const SHELL_CACHE = 'kayad-shell-v3';
-const ASSET_CACHE = 'kayad-assets-v3';
-const IMAGE_CACHE = 'kayad-images-v3';
+const SHELL_CACHE = 'kayard-shell-v4';
+const ASSET_CACHE = 'kayard-assets-v4';
+const IMAGE_CACHE = 'kayard-images-v4';
 const OWNED_CACHES = [SHELL_CACHE, ASSET_CACHE, IMAGE_CACHE];
 const MAX_ASSET_ENTRIES = 150;
 const MAX_IMAGE_ENTRIES = 120;

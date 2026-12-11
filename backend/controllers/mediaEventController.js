@@ -1,5 +1,5 @@
 // ============================================================
-// KAYAD MEDIA EVENT ENGINE - CONTROLLER
+// KAYARD MEDIA EVENT ENGINE - CONTROLLER
 // ============================================================
 
 import asyncHandler from '../middleware/asyncHandler.js';

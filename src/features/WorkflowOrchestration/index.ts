@@ -1,5 +1,5 @@
 // ============================================================
-// KAYAD WORKFLOW ORCHESTRATION ENGINE - INDEX
+// KAYARD WORKFLOW ORCHESTRATION ENGINE - INDEX
 // ============================================================
 
 export { default as WorkflowOrchestrationDashboard } from './pages/WorkflowOrchestrationDashboard';

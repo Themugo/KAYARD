@@ -1,5 +1,5 @@
 // ============================================================
-//  KAYAD — Centralized maintenance policy (pure, dependency-free)
+//  KAYARD — Centralized maintenance policy (pure, dependency-free)
 //
 //  ONE place decides who may do what while maintenance is active. It is consumed by:
 //    - middleware/systemCheck.js          (pre-authentication gate: anonymous traffic, global shutdown)

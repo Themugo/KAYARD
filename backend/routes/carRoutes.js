@@ -154,7 +154,7 @@ router.get(
 // 📋 GET MY LISTINGS (real, signed-in seller's own inventory, every
 // status) - placed before the public "/" route; no /:id pattern
 // exists in this file that would otherwise capture "/my-listings".
-router.get("/my-listings", protect, asyncHandler(getMyListings));
+router.get("/my-listings", protect, sellerListingAccess({ write: false }), requireDealerVerification, asyncHandler(getMyListings));
 
 router.get("/my-listing-performance", protect, sellerListingAccess({ write: false }), asyncHandler(async (req, res) => {
   if (!["user", "individual_seller"].includes(String(req.user?.role || "").toLowerCase())) {
@@ -324,6 +324,7 @@ router.put(
   "/:id",
   protect,
   sellerListingAccess({ write: true }),
+  requireDealerVerification,
   createLimiter,
   validateObjectId,
   validateCar,
@@ -336,6 +337,7 @@ router.delete(
   "/:id",
   protect,
   sellerListingAccess({ write: true }),
+  requireDealerVerification,
   createLimiter,
   validateObjectId,
   invalidateCache("cache:*"),
@@ -384,6 +386,7 @@ router.delete(
   "/:id/images/:imageIndex",
   protect,
   sellerListingAccess({ write: true }),
+  requireDealerVerification,
   validateObjectId,
   invalidateCache("cache:*"),
   asyncHandler(deleteCarImage),
@@ -394,6 +397,7 @@ router.patch(
   "/:id/images/order",
   protect,
   sellerListingAccess({ write: true }),
+  requireDealerVerification,
   validateObjectId,
   invalidateCache("cache:*"),
   asyncHandler(reorderCarImages),
@@ -404,6 +408,7 @@ router.patch(
   "/:id/images/cover",
   protect,
   sellerListingAccess({ write: true }),
+  requireDealerVerification,
   validateObjectId,
   invalidateCache("cache:*"),
   asyncHandler(setCoverImage),
@@ -414,6 +419,7 @@ router.post(
   "/:id/images",
   protect,
   sellerListingAccess({ write: true }),
+  requireDealerVerification,
   uploadLimiter,
   cleanupUploadsOnError,
   upload.array("images", MAX_LISTING_IMAGES_PER_REQUEST),

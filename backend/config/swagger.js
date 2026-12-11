@@ -9,7 +9,7 @@ const options = {
       description: "KAYARD KE Car Marketplace — Live Auctions, M-Pesa Payments, Escrow, Dealer Management",
       contact: {
         name: "KAYARD KE API Support",
-        email: "api@kayad.co.ke",
+        email: "api@kayard.co.ke",
       },
       license: {
         name: "MIT",
@@ -22,12 +22,8 @@ const options = {
         description: "API v1 - Current stable version"
       },
       {
-        url: "https://api.kayad.co.ke/api/v1",
+        url: "https://api.kayard.co.ke/api/v1",
         description: "Production API v1"
-      },
-      {
-        url: "https://staging-api.kayad.co.ke/api/v1",
-        description: "Staging API v1"
       },
     ],
     components: {

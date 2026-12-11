@@ -1,5 +1,5 @@
 // ============================================================
-// KAYAD ENTERPRISE QUALITY ENGINEERING PLATFORM
+// KAYARD ENTERPRISE QUALITY ENGINEERING PLATFORM
 // QUALITY MANAGEMENT SERVICE
 // ============================================================
 

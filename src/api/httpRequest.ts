@@ -22,7 +22,7 @@ export interface HttpRequestOptions {
   onUploadProgress?: (percent: number) => void;
 }
 
-/** Fetch-shaped adapter over KAYAD's single Axios transport. Service modules
+/** Fetch-shaped adapter over KAYARD's single Axios transport. Service modules
  * use this only to preserve their existing request/response contracts while
  * inheriting the canonical credentials, timeout, CSRF and auth-expiry rules. */
 // Identical GETs that are in flight at the same moment (the header, the page and a context all asking for

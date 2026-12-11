@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { walletAPI } from '../../../api/api';
 import FormCancelButton from './FormCancelButton';
 
-/** Dealer's own paybill/till used for auction bid commitments. Pending until KAYAD verifies it; credentials are write-only. */
+/** Dealer's own paybill/till used for auction bid commitments. Pending until KAYARD verifies it; credentials are write-only. */
 export default function DealerCollectionAccountPanel({ onCancel }: { onCancel?: () => void } = {}) {
   const [account, setAccount] = useState<any>(null);
   const [loaded, setLoaded] = useState(false);

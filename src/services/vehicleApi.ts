@@ -1,6 +1,6 @@
 import { request, HttpRequestError } from '../api/httpRequest';
 /**
- * Real backend vehicle/car API client. KAYAD Fusion Phase 4/5.
+ * Real backend vehicle/car API client. KAYARD Fusion Phase 4/5.
  *
  * MAJOR CORRECTION (Phase 5): the original version of this file was
  * built against the retired legacy schema artifact, which turned out to be a

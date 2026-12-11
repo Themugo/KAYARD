@@ -14,7 +14,7 @@ import {
   getSessions,
   revokeSession,
   revokeAllSessions,
-  serializeUser,
+  serializeAuthUser,
 } from "../controllers/authController.js";
 
 import { protect, optionalAuth } from "../middleware/auth.js";
@@ -269,7 +269,7 @@ router.get(
     if (!user) return res.status(403).json({ success: false, message: "Invalid session" });
     // Use the same field allowlist and owner-role normalization as login/profile
     // responses. Returning the raw row here can expose internal account fields.
-    res.json({ success: true, user: serializeUser(user) });
+    res.json({ success: true, user: await serializeAuthUser(user) });
   }),
 );
 

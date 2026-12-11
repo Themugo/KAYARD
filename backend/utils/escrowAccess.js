@@ -16,7 +16,7 @@ const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 
 /**
  * Normalize an id or a populated record to a lowercase UUID string, or null.
- * KAYAD identities are Postgres UUIDs (see utils/validateId.js), so anything
+ * KAYARD identities are Postgres UUIDs (see utils/validateId.js), so anything
  * that is not a UUID after unwrapping is treated as unusable and fails closed.
  * Objects are only unwrapped through their `id` / `_id` fields; their
  * toString() is never trusted.

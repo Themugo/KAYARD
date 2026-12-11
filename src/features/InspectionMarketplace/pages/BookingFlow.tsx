@@ -1,5 +1,5 @@
 // ============================================================
-// KAYAD INSPECTION MARKETPLACE - BOOKING FLOW
+// KAYARD INSPECTION MARKETPLACE - BOOKING FLOW
 // ============================================================
 
 import { useState, useEffect, useRef } from 'react';

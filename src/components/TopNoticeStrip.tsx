@@ -3,7 +3,7 @@ import { getVisibleAdSlots, AdDisplayMode, AdSlot } from '../services/adApi';
 import { adminAPI } from '../api/api';
 
 /**
- * KAYAD's broadcast notice board. Content, ordering, colors, visibility and
+ * KAYARD's broadcast notice board. Content, ordering, colors, visibility and
  * animation behavior are persisted through the admin Ad Manager.
  */
 const kenyaOnlyTickerCopy = (value?: string | null) => (value || '').replace(/East Africa/gi, 'Kenya');

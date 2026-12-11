@@ -1,5 +1,5 @@
 // ============================================================
-// KAYAD ENTERPRISE PARTNER PLATFORM
+// KAYARD ENTERPRISE PARTNER PLATFORM
 // PARTNER PLATFORM SERVICE
 // ============================================================
 
@@ -10,7 +10,7 @@ import crypto from 'crypto';
 
 /**
  * Partner Platform Service
- * Partner integration infrastructure for KAYAD
+ * Partner integration infrastructure for KAYARD
  */
 class PartnerPlatformService {
 

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Read-only KAYAD public auction endpoint diagnostic.
+ * Read-only KAYARD public auction endpoint diagnostic.
  * Usage: KAYAD_API_ORIGIN=https://api.kayard.co.ke node scripts/diagnose-public-auction-api.mjs
  * Emits only response metadata and safe envelope summaries, never raw payloads or credentials.
  */

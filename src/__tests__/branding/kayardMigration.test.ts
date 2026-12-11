@@ -20,6 +20,17 @@ describe('KAYARD KE brand migration (user-visible surfaces)', () => {
     expect(read('backend/services/emailProvider.service.js')).toMatch(/BREVO_FROM_NAME \|\| "KAYARD KE"/);
     expect(read('backend/services/email.service.js')).toMatch(/KAYARD KE/);
   });
+  it('active SEO, referral and API documentation surfaces use canonical KAYARD domains', () => {
+    expect(read('src/pages/admin/cms/components/SEOManager.jsx')).toContain('https://kayard.co.ke');
+    expect(read('src/pages/admin/cms/components/SEOManager.jsx')).not.toContain('kayad.co.ke');
+    expect(read('src/components/features/common/ReferralStats.tsx')).toContain('https://kayard.co.ke/ref/');
+    expect(read('src/components/features/common/ReferralStats.tsx')).not.toContain('kayad.co.ke');
+    expect(read('backend/config/swagger.js')).toContain('https://api.kayard.co.ke/api/v1');
+    expect(read('backend/config/swagger.js')).toContain('api@kayard.co.ke');
+    expect(read('backend/config/swagger.js')).not.toContain('api.kayad.co.ke');
+    expect(read('backend/config/swagger.js')).not.toContain('staging-api.kayad.co.ke');
+    expect(read('backend/dataExchange/services/dataExchangeService.js')).toContain('https://api.kayard.co.ke/docs/data-exchange');
+  });
   it('brand mark PNG and the social card are real images', () => {
     expect(fs.readFileSync(path.join(repo, 'public/branding/kayard-k-mark.png')).subarray(1, 4).toString()).toBe('PNG');
     const og = fs.readFileSync(path.join(repo, 'public/opengraph.jpg')); expect(og[0]).toBe(0xff); expect(og[1]).toBe(0xd8);

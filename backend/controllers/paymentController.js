@@ -44,7 +44,7 @@ export const initiatePayment = async (req, res) => {
     }
 
     // Settlement mode is selected by the published auction/dealer configuration.
-    // KAYAD does not silently convert direct settlement into escrow.
+    // KAYARD does not silently convert direct settlement into escrow.
     const normalizedType = type === "buy" || type === "direct" ? "purchase" : type;
 
     // Vehicle escrow is funded into the administrator-configured custody
@@ -363,7 +363,7 @@ export const b2cCallback = async (req, res) => {
         // Unknown provider callbacks are not silently discarded. Persist the
         // raw provider event for reconciliation/manual investigation. This
         // table is service-role controlled and is already the canonical raw
-        // webhook boundary used elsewhere in KAYAD.
+        // webhook boundary used elsewhere in KAYARD.
         const rawPayload = req.body || {};
         const dedupeKey = `mpesa_b2c:${conversationId}:${result.transactionId || "none"}:${crypto
           .createHash("sha256")

@@ -1,4 +1,4 @@
-// Admin dashboard widgets for the Webhoist overview, drawn with the KAYAD admin tokens so they read on the
+// Admin dashboard widgets for the Webhoist overview, drawn with the KAYARD admin tokens so they read on the
 // light admin canvas. The marketplace/buyer dashboards keep their own dark widgets in components/features/admin.
 // A missing figure is shown as "Unavailable" — never as 0.
 

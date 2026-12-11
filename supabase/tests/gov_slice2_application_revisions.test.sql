@@ -103,6 +103,13 @@ INSERT INTO dealers("user",business_name) VALUES ('e2000000-0000-0000-0000-00000
 INSERT INTO dealer_verifications(dealer,"user",verification_status) SELECT d.id,d."user",'pending' FROM dealers d WHERE d."user"='e2000000-0000-0000-0000-000000000005';
 SELECT pg_temp.chk('S2-26 approving a draft (never submitted) is refused by the database', pg_temp.err($q$UPDATE dealer_verifications SET verification_status='approved' WHERE "user"='e2000000-0000-0000-0000-000000000005'$q$) LIKE 'APPLICATION_NOT_SUBMITTED%');
 
+SELECT pg_temp.chk('S2-27 owner withdrawal is not executable by anon',
+  NOT COALESCE(has_function_privilege('anon','public.gov_owner_withdraw_application(uuid,text,uuid)','execute'), false));
+SELECT pg_temp.chk('S2-28 owner withdrawal is not executable by authenticated',
+  NOT COALESCE(has_function_privilege('authenticated','public.gov_owner_withdraw_application(uuid,text,uuid)','execute'), false));
+SELECT pg_temp.chk('S2-29 service_role can execute the owner withdrawal RPC',
+  COALESCE(has_function_privilege('service_role','public.gov_owner_withdraw_application(uuid,text,uuid)','execute'), false));
+
 SELECT n || ' : ' || CASE WHEN ok THEN 'PASS' ELSE 'FAIL ' || info END AS result FROM _r ORDER BY n;
 SELECT format('TOTAL %s  PASS %s  FAIL %s', count(*), count(*) FILTER (WHERE ok), count(*) FILTER (WHERE NOT ok)) FROM _r;
 ROLLBACK;

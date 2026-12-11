@@ -29,6 +29,10 @@ export interface User {
   mustChangePassword?: boolean;
   role?: UserRole;
   status?: string;
+  accessState?: string;
+  dealerApprovalStatus?: 'approved' | 'pending' | 'rejected' | 'suspended' | 'restricted';
+  dealerVerificationStatus?: string;
+  dealerCanPublish?: boolean;
   emailVerified?: boolean;
   // Added (Final Integration - real data integration): both are real
   // fields the backend actually returns (confirmed directly against

@@ -1,4 +1,5 @@
 import { getSupabase } from "../utils/supabase.js";
+import { isDealerApprovedForOperations } from "../services/dealerApprovalGate.service.js";
 import { isOwnerUser } from "../config/owners.js";
 import { activeDutyPermissions } from "../services/dealerTemporaryDuties.service.js";
 
@@ -84,13 +85,26 @@ export async function requireApprovedDealer(req, res, next) {
     if (STAFF_BYPASS.has(req.user?.role) || isOwnerUser(req.user)) return next();
     const dealerId = req.dealerId || req.user?.id;
     const sb = getSupabase();
-    const { data, error } = await sb.from("users").select("id,status,role").eq("id", dealerId).limit(1);
+    const [{ data, error }, { data: profileRows, error: profileError }, { data: verificationRows, error: verificationError }] = await Promise.all([
+      sb.from("users").select("id,status,role,access_state,is_banned,deactivated_at,deleted_at").eq("id", dealerId).limit(1),
+      sb.from("dealers").select("approved,is_suspended").eq("user", dealerId).limit(1),
+      sb.from("dealer_verifications").select("verification_status").eq("user", dealerId).limit(1),
+    ]);
     if (error) throw error;
+    if (profileError) throw profileError;
+    if (verificationError) throw verificationError;
     const dealer = (data || [])[0];
-    if (!dealer) return res.status(403).json({ success: false, code: "DEALER_NOT_ELIGIBLE", message: "This dealership account could not be verified." });
-    if (dealer.status !== "approved") {
+    const dealerProfile = (profileRows || [])[0];
+    const verification = (verificationRows || [])[0] || null;
+    if (!dealer || !dealerProfile) return res.status(403).json({ success: false, code: "DEALER_NOT_ELIGIBLE", message: "This dealership account could not be verified." });
+    const approvedForOperations = isDealerApprovedForOperations({
+      user: dealer,
+      verification,
+      dealer: { approved: dealerProfile.approved === true, is_suspended: dealerProfile.is_suspended === true },
+    });
+    if (!approvedForOperations) {
       const why = dealer.status === "pending" ? "Your dealership has not been approved yet. Team management opens once KAYARD KE approves it."
-        : DEALER_BLOCK_STATES.has(dealer.status) ? "This dealership is restricted, so its team cannot be managed." : "This dealership is not approved to manage a team.";
+        : DEALER_BLOCK_STATES.has(dealer.status) || String(dealer.access_state || "active").toLowerCase() !== "active" || dealer.is_banned === true || dealer.deactivated_at || dealer.deleted_at || dealerProfile.is_suspended === true ? "This dealership is restricted, so its team cannot be managed." : "This dealership is not approved to manage a team.";
       return res.status(403).json({ success: false, code: "DEALER_NOT_APPROVED", dealerStatus: dealer.status, message: why });
     }
     next();

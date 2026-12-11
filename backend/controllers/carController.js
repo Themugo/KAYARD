@@ -30,7 +30,8 @@ import { atomicCreateDealerListing } from "../utils/atomicTransactions.js";
 import { evaluateEligibilityBatch } from "../services/privateSellerAuctionEligibility.service.js";
 import { randomUUID } from "node:crypto";
 import { registerMediaUploadJob, registerMediaUploadFailure, completeMediaUpload } from "../services/mediaRecovery.service.js";
-import { sellerMayPublishDirectly } from "../services/onboardingPolicy.service.js"; // STAGE 5
+import { sellerMayPublishDirectly } from "../services/onboardingPolicy.service.js";
+import { isDealerApprovedForOperations } from "../services/dealerApprovalGate.service.js"; // STAGE 5
 import { getEscrowEnabledForNewOrEditedCar, getEffectiveEscrowForCar } from "../services/escrowCapability.service.js";
 import { listingDeletionBlock, DELETE_BLOCK_CODES } from "../utils/carDeletionGuard.js";
 import { getPersonalListingActionEligibility, assertPersonalListingMutationAllowed, buildPersonalListingMutationFilter } from "../services/personalListingMutationGuard.service.js";
@@ -442,7 +443,13 @@ async function addPersonalListingPermissions(cars, owner) {
 export const getMyListings = async (req, res) => {
   try {
     const filter = { dealer: req.user.id, deletedAt: { $exists: false } }; // 14.8: soft-deleted listings are not inventory
-    // Backward compatible: without paging, every listing is still returned. Eligibility is an additive read-only projection.
+    if (String(req.user.role || "").toLowerCase() === "dealer") {
+      const mayPublish = await sellerMayPublishDirectly({ ...req.user, dealerVerificationStatus: req.verification?.verificationStatus });
+      const approved = isDealerApprovedForOperations({ user: req.user, verification: req.verification, dealer: req.dealer, progressiveAccess: req.progressiveAccess });
+      if (!mayPublish || !approved) filter.status = "draft";
+    }
+    // Pending or inconsistently-projected dealers see only private drafts; approved owners retain the complete inventory view.
+    // Backward compatible: without paging, every eligible listing is still returned. Eligibility is an additive read-only projection.
     const paged = req.query?.page !== undefined || req.query?.limit !== undefined;
     if (paged) {
       const limit = Math.min(100, Math.max(1, Number.parseInt(req.query.limit, 10) || 20));
@@ -557,8 +564,21 @@ export const createCar = async (req, res) => {
     // Slice 3: a dealer who is not approved to publish (req.draftOnly, set by requireDealerVerification) can only create PRIVATE drafts;
     // an approved dealer may also choose to save one as a draft (saveAsDraft). A draft consumes no plan capacity and no listing count:
     // those are enforced when the owner publishes it (services/dealerListingSale.service.js -> gov_publish_listing).
-    const dbBlocksPublish = isDealer && req.draftOnly !== true && (await dealerMayPublishInDatabase(req.user.id)) === false;
-    const draftMode = isDealer && (req.draftOnly === true || dbBlocksPublish || [true, "true", "1", 1].includes(req.body?.saveAsDraft));
+    const databaseApproval = isDealer && req.draftOnly !== true ? await dealerMayPublishInDatabase(req.user.id) : null;
+    const applicationApproval = isDealer ? await sellerMayPublishDirectly({
+      ...req.user,
+      ...seller,
+      id: req.user.id,
+      role: seller.role,
+      status: seller.status,
+      progressiveAccess: req.progressiveAccess === true,
+      dealerVerificationStatus: req.verification?.verificationStatus,
+    }) : null;
+    // Both independent approval projections must positively agree. If either is pending, restricted or unavailable,
+    // the dealer may prepare a private draft but cannot create a public/pending inventory row as a workaround.
+    const dbBlocksPublish = isDealer && databaseApproval !== true;
+    const policyBlocksPublish = isDealer && applicationApproval !== true;
+    const draftMode = isDealer && (req.draftOnly === true || dbBlocksPublish || policyBlocksPublish || [true, "true", "1", 1].includes(req.body?.saveAsDraft));
     if (draftMode) {
       freeDealerListing = true; // use the plain insert path: no subscription capacity is consumed by a draft
       shouldIncrementListingCount = false;
@@ -618,14 +638,15 @@ export const createCar = async (req, res) => {
     // Listing-by-listing administrator approval is retired. The server always derives the initial
     // status from the seller's eligibility: personal sellers need verified email and no suspension;
     // dealers must have an approved business account. Client-supplied status is never trusted.
-    const publishNow = await sellerMayPublishDirectly({
-      ...req.user,
-      id: req.user.id,
-      role: seller.role,
-      status: seller.status,
-      progressiveAccess: req.progressiveAccess === true,
-      dealerVerificationStatus: req.verification?.verificationStatus,
-    });
+    const publishNow = isDealer ? !draftMode && databaseApproval === true && applicationApproval === true
+      : await sellerMayPublishDirectly({
+        ...req.user,
+        id: req.user.id,
+        role: seller.role,
+        status: seller.status,
+        progressiveAccess: req.progressiveAccess === true,
+        dealerVerificationStatus: req.verification?.verificationStatus,
+      });
     const body = {
       ...req.body,
       dealer: req.user.id,
@@ -636,7 +657,7 @@ export const createCar = async (req, res) => {
       // sellerListingAccess already resolved, never users.status (the buyer-account state). A private seller is also
       // never labelled a verified dealer: that flag is dealer identity and a seller capability grants none.
       status: publishNow ? "available" : "pending",
-      isVerifiedDealer: seller.role === "user" ? false : seller.status === "approved",
+      isVerifiedDealer: isDealer && publishNow,
     };
     delete body.saveAsDraft; // control flag, not a column
     // Slice 3: a draft is always private, whatever the seller's publication eligibility says.

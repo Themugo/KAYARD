@@ -1,13 +1,13 @@
 import { Link } from 'react-router-dom';
 
 // ============================================================
-// KAYAD UNIFIED DESIGN SYSTEM
+// KAYARD UNIFIED DESIGN SYSTEM
 // Premium Light Theme for Enterprise Dashboards
 // ============================================================
 
 // Design Tokens - Unified across all enterprise components
 export const EnterpriseTokens = {
-  // Brand Colors (KAYAD Design System)
+  // Brand Colors (KAYARD Design System)
   navy: '#0A3340',
   navyLight: '#12576D',
   navyDark: '#0f1833',

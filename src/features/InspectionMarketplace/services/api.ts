@@ -1,5 +1,5 @@
 // ============================================================
-// KAYAD INSPECTION MARKETPLACE - API SERVICE
+// KAYARD INSPECTION MARKETPLACE - API SERVICE
 // ============================================================
 
 import type { AxiosRequestConfig } from 'axios';
@@ -54,7 +54,7 @@ export interface SearchProvidersParams {
   powertrain?: string;
   /** The vehicle is somewhere else and the provider must come to it (roadside / mobile). */
   atVehicleLocation?: boolean;
-  /** Only providers whose matching capability has been verified by KAYAD. */
+  /** Only providers whose matching capability has been verified by KAYARD. */
   verifiedOnly?: boolean;
   /** A point the customer chose to share. Used only to compute straight-line distance. */
   nearLat?: number;

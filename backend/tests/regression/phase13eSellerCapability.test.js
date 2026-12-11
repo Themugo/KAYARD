@@ -404,6 +404,9 @@ describe("direct publication is approval-free for eligible personal sellers", ()
     })).toBe(false);
     expect(await onboardingPolicy.sellerMayPublishDirectly({
       ...users[DEALER], status: "pending", dealerVerificationStatus: "approved",
+    })).toBe(false);
+    expect(await onboardingPolicy.sellerMayPublishDirectly({
+      ...users[DEALER], status: "approved", dealerVerificationStatus: "approved",
     })).toBe(true);
     expect(await onboardingPolicy.sellerMayPublishDirectly({
       ...users[DEALER], status: "pending", progressiveAccess: true, dealerVerificationStatus: "suspended",

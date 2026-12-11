@@ -22,8 +22,16 @@ const must = ({ data, error }) => { if (error) throw error; return data; };
 const norm = (v) => String(v ?? "").trim().toLowerCase();
 
 /** dealer_verifications.verification_status + info flag + whether a verification row exists -> one display status. */
-export function dealerDisplayStatus({ userStatus, verification }) {
-  if (!verification) return userStatus === "suspended" ? "suspended" : userStatus === "rejected" ? "rejected" : userStatus === "approved" ? "approved" : "registered";
+export function dealerDisplayStatus({ userStatus, userAccessState, isBanned, deactivatedAt, deletedAt, verification, dealerProfile }) {
+  if (["suspended", "banned", "deactivated", "deleted"].includes(String(userStatus || "").toLowerCase()) || String(userAccessState || "active").toLowerCase() !== "active" || isBanned === true || deactivatedAt || deletedAt || dealerProfile?.is_suspended === true) return "suspended";
+  if (!verification) {
+    if (userStatus === "rejected") return "rejected";
+    // Do not display a legacy `users.status=approved` projection as approved when the actual dealer profile is not approved.
+    // This makes legacy/incomplete accounts visible to administrators as registered and prevents an approval-state mismatch.
+    if (userStatus === "approved" && dealerProfile?.approved === true) return "approved";
+    return "registered";
+  }
+  if (dealerProfile?.is_suspended === true || verification.verification_status === "suspended") return "suspended";
   if (verification.verification_status === "pending") return verification.info_requested_at ? "info_requested" : "pending";
   return verification.verification_status; // approved | rejected | suspended
 }
@@ -69,7 +77,7 @@ export function allowedActionsFor({ kind, status, caller, policy, hasVerificatio
 
 async function loadDealers() {
   const users = must(await sb().from("users")
-    .select("id,name,email,phone,status,email_verified,created_at,business_name,location")
+    .select("id,name,email,phone,status,access_state,is_banned,deactivated_at,deleted_at,email_verified,created_at,business_name,location")
     .eq("role", "dealer").order("created_at", { ascending: false }).limit(SCAN_LIMIT));
   if (!users.length) return { rows: [], truncated: false };
   const ids = users.map((u) => u.id);
@@ -87,7 +95,7 @@ async function loadDealers() {
         kind: "dealer", id: String(u.id), verificationId: v?.id || null, applicantUserId: u.id,
         applicantName: u.name, email: u.email, phone: u.phone || null, emailVerified: u.email_verified === true,
         businessName: d?.business_name || u.business_name || null, location: d?.location || u.location || null,
-        status: dealerDisplayStatus({ userStatus: u.status, verification: v }),
+        status: dealerDisplayStatus({ userStatus: u.status, userAccessState: u.access_state, isBanned: u.is_banned, deactivatedAt: u.deactivated_at, deletedAt: u.deleted_at, verification: v, dealerProfile: d }),
         registeredAt: u.created_at, submittedAt: v?.submitted_at || null,
         documentsSubmitted: Boolean(v),
         outstanding: [!v && "Application not submitted", u.email_verified !== true && "Email not verified"].filter(Boolean),

@@ -1,5 +1,5 @@
 // ============================================================
-// KAYAD INSPECTION MARKETPLACE - PROVIDER BUSINESS CENTER
+// KAYARD INSPECTION MARKETPLACE - PROVIDER BUSINESS CENTER
 // ============================================================
 
 import { useState, useEffect } from 'react';

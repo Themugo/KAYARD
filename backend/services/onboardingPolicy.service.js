@@ -52,13 +52,13 @@ export const POLICY_FIELDS = Object.freeze({
   listingDecisionAuthority: Object.freeze(["owner_only", "admins"]),
 });
 
-/** Deliberate initial configuration: dealers may self-onboard and publish after submitting verification; sensitive features remain verified. */
+/** Deliberate initial configuration: dealers may self-onboard and prepare private drafts; public publishing requires administrator approval. */
 export const INITIAL_DEFAULTS = Object.freeze({
   privateSellerRegistration: "enabled",
   privateSellerApprovalMode: "disabled",
   privateSellerPackageMode: "free",
   dealerOnboardingMode: "self_onboarding",
-  // Every eligible personal seller and dealer with submitted verification self-publishes; platform moderation remains available after publication.
+  // Eligible personal sellers and administrator-approved dealers self-publish; platform safety moderation remains available after publication.
   listingModeration: "auto_publish",
   dealerDecisionAuthority: "owner_only",
   listingDecisionAuthority: "owner_only",
@@ -331,8 +331,10 @@ export async function sellerMayPublishDirectly(user) {
   const role = String(user.role || "");
   const personalSeller = role === "user" || role === "individual_seller";
   const accountStatus = String(user.status || "").toLowerCase();
-  const blockedIdentityStatuses = ["suspended", "revoked", "deactivated", "banned"];
+  const blockedIdentityStatuses = ["suspended", "revoked", "deactivated", "banned", "deleted", "anonymised"];
   if (blockedIdentityStatuses.includes(accountStatus)) return false;
+  const accessState = String(user.accessState || user.access_state || "active").toLowerCase();
+  if (accessState !== "active") return false;
 
   // Seller actions always require verified email. Keep this check here as well as
   // in route middleware so direct callers cannot accidentally bypass the rule.
@@ -341,10 +343,12 @@ export async function sellerMayPublishDirectly(user) {
   // Dealers are separate business accounts. A fully approved account publishes normally;
   // a pending/under-review dealer does not publish until the one-time onboarding approval.
   if (role === "dealer") {
-    if (accountStatus === "approved") return true;
     const verificationStatus = String(user.dealerVerificationStatus || "").toLowerCase();
-    // One-time onboarding approval: a pending dealer never publishes (no progressive access to publishing).
-    return accountStatus === "pending" && verificationStatus === "approved";
+    // One-time onboarding approval: the business decision AND the KAYARD account projection must both be approved.
+    // This deliberately matches the database publish guard (role=dealer, users.status=approved, access_state=active).
+    // If the two records temporarily disagree after an interrupted decision, fail closed until the canonical approval
+    // transaction has reconciled them; never infer approval from a stale verification flag alone.
+    return accountStatus === "approved" && (!verificationStatus || verificationStatus === "approved");
   }
   if (!personalSeller) return false;
   // This package switch applies only to private/personal sellers; dealer plans are governed by

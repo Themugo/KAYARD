@@ -7,7 +7,7 @@ const backend = path.join(root, 'backend');
 const failures = [];
 const walk = (dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
   const full = path.join(dir, entry.name);
-  // Phase C.1: third-party code is not KAYAD backend source (with dependencies installed this scanned ~14k files).
+  // Phase C.1: third-party code is not KAYARD backend source (with dependencies installed this scanned ~14k files).
   if (entry.isDirectory()) return entry.name === 'node_modules' ? [] : walk(full);
   return entry.isFile() && entry.name.endsWith('.js') ? [full] : [];
 });

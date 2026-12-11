@@ -1,4 +1,4 @@
-// PM2 Ecosystem Configuration for KAYAD Backend
+// PM2 Ecosystem Configuration for KAYARD Backend
 // Usage: pm2 start ecosystem.config.cjs
 //        pm2 reload ecosystem.config.cjs --update-env
 

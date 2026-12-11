@@ -1,5 +1,5 @@
 // ============================================================
-// KAYAD OPERATIONS COMMAND CENTER
+// KAYARD OPERATIONS COMMAND CENTER
 // OPERATIONS SERVICE
 // ============================================================
 
@@ -10,7 +10,7 @@ import crypto from 'crypto';
 
 /**
  * Operations Service
- * Operational heartbeat for KAYAD ecosystem
+ * Operational heartbeat for KAYARD ecosystem
  */
 class OperationsService {
 

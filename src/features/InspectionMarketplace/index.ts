@@ -1,5 +1,5 @@
 // ============================================================
-// KAYAD INSPECTION MARKETPLACE - INDEX
+// KAYARD INSPECTION MARKETPLACE - INDEX
 // ============================================================
 
 export { default as InspectionMarketplacePage } from './pages/InspectionMarketplacePage';

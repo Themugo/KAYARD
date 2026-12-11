@@ -1,5 +1,5 @@
 // ============================================================
-//  KAYAD — Frontend Permission Mirror
+//  KAYARD — Frontend Permission Mirror
 //  Mirrors backend/config/roles.js so the UI can compute the
 //  same effective permissions the API enforces. The backend
 //  remains the source of truth; this only controls what the UI

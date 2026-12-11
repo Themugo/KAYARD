@@ -1,5 +1,5 @@
 // ============================================================
-// KAYAD MEDIA EVENT ENGINE - CHANNEL DEFINITIONS
+// KAYARD MEDIA EVENT ENGINE - CHANNEL DEFINITIONS
 // ============================================================
 
 /**

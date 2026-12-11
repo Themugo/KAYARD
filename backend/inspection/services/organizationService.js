@@ -1,5 +1,5 @@
 // ============================================================
-// KAYAD GARAGE ORGANIZATION SERVICE — organization → branches → staff memberships (Stage 5F.16)
+// KAYARD GARAGE ORGANIZATION SERVICE — organization → branches → staff memberships (Stage 5F.16)
 //
 // Every mutation and every authority decision is made INSIDE PostgreSQL by the `kayad_org_*` functions
 // (migration 20261020180000). This module only:

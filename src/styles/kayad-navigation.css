@@ -1,4 +1,4 @@
-/* KAYAD global header — brand field | navigation field | utility field.
+/* KAYARD global header — brand field | navigation field | utility field.
    Colours reuse the established KAYAD teal/navy tokens already used by the
    existing Navbar (#0A3340 deep navy, #12576D, #13B8A6 teal accent,
    #D7E7E4 line). Presentation only. */
@@ -242,7 +242,7 @@
 
 /* Destination groups */
 
-/* Your KAYAD shortcuts */
+/* Your KAYARD shortcuts */
 
 /* Primary call to action */
 
@@ -257,12 +257,12 @@
 }
 @media (max-width:359px){ .kayad-country-badge{display:none} }
 
-/* KAYAD mobile menu — clean editorial navigation pass (Frameworks reference).
+/* KAYARD mobile menu — clean editorial navigation pass (Frameworks reference).
    Keep the canonical nav config, role-aware destinations, handlers and focus model;
    this layer changes presentation only. */
 
 
-/* KAYAD premium public-home refinement — single shared navigation, no duplicate shell. */
+/* KAYARD premium public-home refinement — single shared navigation, no duplicate shell. */
 @media (max-width: 639px) {
   .kayad-header { box-shadow: 0 4px 18px rgba(6, 46, 58, .07); }
   .kayad-header__bar { min-height: 76px; padding: 8px 14px; gap: 8px; }
@@ -281,7 +281,7 @@
 }
 
 
-/* KAYAD-KE header refinement — compact mark, separate wordmark and descriptor,
+/* KAYARD-KE header refinement — compact mark, separate wordmark and descriptor,
    balanced primary action, and a single clear mobile menu control. */
 .kayad-header {
   --kn-ink: #0A3340;
@@ -474,7 +474,7 @@
 }
 
 
-/* KAYAD-KE national identity lockup: the flag sits directly beneath the KE suffix. */
+/* KAYARD-KE national identity lockup: the flag sits directly beneath the KE suffix. */
 .kayad-brand__word { align-items: center; }
 .kayad-brand__word-ke {
   display: inline-flex;
@@ -501,7 +501,7 @@
 }
 
 
-/* Final mobile lockup balance: keep mark, KAYAD-KE + flag, descriptor,
+/* Final mobile lockup balance: keep mark, KAYARD-KE + flag, descriptor,
    Sell Vehicle and menu distinct without overlap at narrow widths. */
 .kayad-brand__text { flex: 1 1 auto; min-width: 0; }
 .kayad-brand__tag--reserved {
@@ -541,7 +541,7 @@
 }
 
 
-/* KAYAD unified mobile menu — one continuous page, one readable list.
+/* KAYARD unified mobile menu — one continuous page, one readable list.
    This final layer supersedes legacy two-column drawer experiments while
    retaining the canonical route data, role gates and action handlers. */
 

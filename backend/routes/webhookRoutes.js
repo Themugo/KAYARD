@@ -3,6 +3,8 @@ import { validateWritePayload } from "../middleware/validateWritePayload.js";
 import Car from "../models/Car.js";
 import User from "../models/User.js";
 import DealerVerification from "../models/DealerVerification.js";
+import { isDealerApprovedForOperations } from "../services/dealerApprovalGate.service.js";
+import Dealer from "../models/Dealer.js";
 import { logInfo, logError } from "../utils/logger.js";
 import crypto from "crypto";
 import { findOne, create, update } from "../db/index.js";
@@ -38,6 +40,20 @@ export const safeEqual = (a, b) => {
   return ba.length === bb.length && crypto.timingSafeEqual(ba, bb);
 };
 
+/** External inventory sync is a publication capability, not a registration shortcut. */
+export const dealerInventorySyncEligibility = ({ dealer, verification, dealerProfile }) => {
+  if (!dealer || dealer.role !== "dealer" || dealer.emailVerified !== true
+    || String(dealer.status || "").toLowerCase() !== "approved"
+    || String(dealer.accessState || dealer.access_state || "active").toLowerCase() !== "active"
+    || dealer.isBanned === true || dealer.deactivatedAt || dealer.deletedAt) {
+    return { allowed: false, status: 403, code: "DEALER_ACCOUNT_NOT_APPROVED", message: "Your dealership must be approved and active before it can synchronize or publish inventory." };
+  }
+  if (!isDealerApprovedForOperations({ user: dealer, verification, dealer: dealerProfile })) {
+    return { allowed: false, status: 403, code: "DEALER_VERIFICATION_REQUIRED", message: "An authorised KAYARD KE administrator must approve your dealership before inventory synchronization is enabled." };
+  }
+  return { allowed: true };
+};
+
 router.post("/inventory", validateWritePayload, async (req, res) => {
   try {
     const apiKey = req.headers["x-api-key"];
@@ -49,17 +65,16 @@ router.post("/inventory", validateWritePayload, async (req, res) => {
       return res.status(400).json({ success: false, message: "Maximum 500 listings per request" });
     }
 
-    const dealer = await User.findOne({ apiKey }).select("_id role apiKey status isBanned emailVerified");
+    const dealer = await User.findOne({ apiKey }).select("_id role apiKey status accessState isBanned deactivatedAt deletedAt emailVerified");
     if (!dealer || dealer.role !== "dealer" || !safeEqual(dealer.apiKey, apiKey)) {
       return res.status(401).json({ success: false, message: "Invalid API key" });
     }
-    if (dealer.isBanned || dealer.emailVerified !== true || !["pending", "approved"].includes(String(dealer.status || "").toLowerCase())) {
-      return res.status(403).json({ success: false, code: "DEALER_ACCOUNT_NOT_ACTIVE", message: "This dealer account is not eligible to synchronize inventory." });
-    }
-    const verification = await DealerVerification.findOne({ user: dealer._id });
-    if (!verification || !["pending", "under_review", "approved"].includes(String(verification.verificationStatus || "").toLowerCase())) {
-      return res.status(403).json({ success: false, code: "DEALER_VERIFICATION_REQUIRED", message: "Submit dealer verification before synchronizing inventory. Rejected or suspended accounts cannot publish." });
-    }
+    const [verification, dealerProfile] = await Promise.all([
+      DealerVerification.findOne({ user: dealer._id }),
+      Dealer.findOne({ user: dealer._id }).select("approved isSuspended"),
+    ]);
+    const eligibility = dealerInventorySyncEligibility({ dealer, verification, dealerProfile });
+    if (!eligibility.allowed) return res.status(eligibility.status).json({ success: false, code: eligibility.code, message: eligibility.message });
 
     // Inventory providers do not reliably send a standard idempotency header.
     // Prefer their event/request identity, otherwise hash the canonical

@@ -1,5 +1,5 @@
 // ============================================================
-// KAYAD VEHICLE INTELLIGENCE NETWORK
+// KAYARD VEHICLE INTELLIGENCE NETWORK
 // INTELLIGENCE SERVICE
 // ============================================================
 

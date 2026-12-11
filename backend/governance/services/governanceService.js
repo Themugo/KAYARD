@@ -1,5 +1,5 @@
 // ============================================================
-// KAYAD TRUST, COMPLIANCE & GOVERNANCE CENTER
+// KAYARD TRUST, COMPLIANCE & GOVERNANCE CENTER
 // GOVERNANCE SERVICE
 // ============================================================
 
@@ -10,7 +10,7 @@ import crypto from 'crypto';
 
 /**
  * Governance Service
- * Manages trust, compliance, and governance for the KAYAD ecosystem
+ * Manages trust, compliance, and governance for the KAYARD ecosystem
  */
 class GovernanceService {
   // ============================================================

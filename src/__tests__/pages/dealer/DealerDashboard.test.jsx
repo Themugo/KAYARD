@@ -1,15 +1,11 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { render, screen, cleanup, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
-import DealerDashboard from '../../../pages/dealer/DealerDashboard';
+const authMock = vi.hoisted(() => ({ user: { _id: 'u1', name: 'Test Dealer', role: 'dealer', approved: true } }));
+vi.mock('../../../context/AuthContext', () => ({ useAuth: () => ({ user: authMock.user, isAuth: true }) }));
 
 // Mock lucide-react before importing components
-vi.mock('../../../context/AuthContext', () => ({
-  useAuth: () => ({
-    user: { _id: 'u1', name: 'Test Dealer', role: 'dealer', approved: true },
-    isAuth: true,
-  }),
-}));
+import DealerDashboard from '../../../pages/dealer/DealerDashboard';
 
 vi.mock('../../../context/ToastContext', () => ({
   useToast: () => ({ toast: vi.fn() }),
@@ -40,7 +36,7 @@ vi.mock('../../../api/api', () => ({
   },
 }));
 
-vi.mock('../../../components/dealer', () => ({
+vi.mock('../../../components/features/dealer', () => ({
   DealerHub: ({ children }) => <div data-testid="dealer-hub">{children}</div>,
   DealerMetric: () => null,
   DealerAction: () => null,
@@ -52,7 +48,8 @@ vi.mock('../../../components/dealer', () => ({
 describe('DealerDashboard', () => {
   afterEach(() => { cleanup(); vi.clearAllMocks(); });
 
-  it('loads data from API', async () => {
+  it('loads data from API for an approved dealer', async () => {
+    authMock.user = { _id: 'u1', name: 'Test Dealer', role: 'dealer', status: 'approved', dealerApprovalStatus: 'approved', dealerCanPublish: true };
     const { dealerAPI } = await import('../../../api/api');
 
     render(
@@ -66,7 +63,19 @@ describe('DealerDashboard', () => {
     });
   });
 
+  it('does not request CRM/dashboard data for a pending dealer and offers onboarding plus private drafts', async () => {
+    authMock.user = { _id: 'u1', name: 'Test Dealer', role: 'dealer', status: 'approved', dealerApprovalStatus: 'pending', dealerCanPublish: false };
+    const { dealerAPI } = await import('../../../api/api');
+    render(<MemoryRouter><DealerDashboard /></MemoryRouter>);
+    expect(await screen.findByText(/business verification is in progress/i)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /complete application/i })).toHaveAttribute('href', '/dealer/onboarding');
+    expect(screen.getByRole('link', { name: /manage private drafts/i })).toHaveAttribute('href', '/?nav=dealer-dashboard&section=inventory');
+    expect(dealerAPI.summary).not.toHaveBeenCalled();
+    expect(dealerAPI.analytics).not.toHaveBeenCalled();
+  });
+
   it('handles API failure gracefully', async () => {
+    authMock.user = { _id: 'u1', name: 'Test Dealer', role: 'dealer', status: 'approved', dealerApprovalStatus: 'approved', dealerCanPublish: true };
     const { dealerAPI } = await import('../../../api/api');
     dealerAPI.summary.mockRejectedValueOnce(new Error('API Error'));
 

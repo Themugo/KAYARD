@@ -2,7 +2,7 @@
 // that is the owner-controlled saved configuration (services/dealerPaperwork.service.js). This file only defines what each item is
 // and how an entry of that kind is validated, so the catalogue is the single list of supported document types.
 //
-// In KAYAD, dealer paperwork is a set of STRUCTURED ENTRIES (ID type + number, KRA PIN, registration number, address, phone
+// In KAYARD, dealer paperwork is a set of STRUCTURED ENTRIES (ID type + number, KRA PIN, registration number, address, phone
 // verification), recorded on dealer_verifications.documents and reviewed by an admin. There is no dealer document FILE upload in
 // the product, so none was added; file-type/size/storage rules therefore do not apply to these items.
 import { z } from "zod";

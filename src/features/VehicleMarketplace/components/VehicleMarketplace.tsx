@@ -41,7 +41,7 @@ const getInventoryPageItems = (currentPage: number, totalPages: number): Array<n
   if (currentPage >= totalPages - 3) return [1, 'ellipsis', totalPages - 4, totalPages - 3, totalPages - 2, totalPages - 1, totalPages];
   return [1, 'ellipsis', currentPage - 1, currentPage, currentPage + 1, 'ellipsis', totalPages];
 };
-// Empty = the built-in procedural KAYAD showroom environment (see homepage-redesign.css). An administrator may still choose an allow-listed custom image.
+// Empty = the built-in procedural KAYARD showroom environment (see homepage-redesign.css). An administrator may still choose an allow-listed custom image.
 const KENYA_ROAD_HERO_BACKGROUND = '';
 const LEGACY_HERO_BACKGROUNDS = ['/hero/kayad-nairobi-kicc.jpg', 'https://commons.wikimedia.org/wiki/Special:FilePath/Nairobi%20skyline%20from%20Uhuru%20Park.jpg?width=2400', '/hero/kayad-kenyan-highlands-road.svg', '/hero/kayad-thika-expressway-no-signs.svg'];
 
@@ -929,7 +929,7 @@ export const VehicleMarketplace: React.FC<VehicleMarketplaceProps> = ({
   const heroHeadline = kenyaOnlyCopy(activeHeroSlide?.headline?.trim() || 'Drive Your Dream Today');
   // Single source of truth for hero copy: desktop AND mobile render these, so every admin edit
   // (hero slide eyebrow / headline / subheadline / CTA text, vehicle card content) shows on both.
-  // Brand is KAYAD KE (not KAYAD EA): a previously saved hero slide that still carries the legacy default is normalised too.
+  // Brand is KAYARD KE (not KAYARD EA): a previously saved hero slide that still carries the legacy default is normalised too.
   const heroEyebrowDisplay = kenyaOnlyCopy(/^KAYA?RD? (KE|EA) · PREMIUM AUTOMOTIVE MARKETPLACE$/i.test(heroEyebrow) ? "KENYA'S VEHICLE MARKETPLACE" : heroEyebrow);
   // Only the canonical default headline gets the designed line break; any admin-authored headline renders exactly as written.
   const heroHeadlineNode: React.ReactNode = heroHeadline === 'Drive Your Dream Today' ? <>Drive Your <span className="kk-hero__accent">Dream Today</span></> : heroHeadline;

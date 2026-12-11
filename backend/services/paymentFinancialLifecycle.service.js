@@ -1,4 +1,4 @@
-// KAYAD Transactions & Money initiative: financial lifecycle audit helpers.
+// KAYARD Transactions & Money initiative: financial lifecycle audit helpers.
 // These helpers persist provider attempts/events without inventing business state.
 import crypto from "crypto";
 import { create, findOne, update } from "../db/index.js";

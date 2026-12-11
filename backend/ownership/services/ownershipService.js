@@ -1,5 +1,5 @@
 // ============================================================
-// KAYAD VEHICLE OWNERSHIP PLATFORM
+// KAYARD VEHICLE OWNERSHIP PLATFORM
 // OWNERSHIP SERVICE
 // ============================================================
 

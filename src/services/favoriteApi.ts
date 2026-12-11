@@ -1,6 +1,6 @@
 import { request, HttpRequestError } from '../api/httpRequest';
 /**
- * Real backend favorites API client. KAYAD Phase 2 (eliminate mock
+ * Real backend favorites API client. KAYARD Phase 2 (eliminate mock
  * business state) - "Saved vehicles" priority item.
  *
  * Follows the exact pattern established in services/authApi.ts and

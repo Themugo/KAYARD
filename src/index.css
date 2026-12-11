@@ -5,7 +5,7 @@
 @custom-variant dark (&:where([data-theme="dark"][data-dark-ready="true"], [data-theme="dark"][data-dark-ready="true"] *));
 
 :root {
-  /* KAYAD Slate Teal — single shared brand contract */
+  /* KAYARD Slate Teal — single shared brand contract */
   --kayad-brand-deep: #0A3340;
   --kayad-brand-dark: #12576D;
   --kayad-brand: #176B87;
@@ -155,7 +155,7 @@
 }
 
 
-/* KAYAD homepage typography system: larger, clearer, consistent type across
+/* KAYARD homepage typography system: larger, clearer, consistent type across
    hero, search, inventory controls, filters, vehicle cards and supporting cards. */
 .kayad-homepage {
   font-family: var(--font-sans);
@@ -215,7 +215,7 @@
   min-height: 40px;
 }
 
-/* KAYAD Slate Teal visual system: softer than the previous electric-blue treatment. */
+/* KAYARD Slate Teal visual system: softer than the previous electric-blue treatment. */
 .kayad-homepage {
   --kayad-navy: #0A3340;
   --kayad-blue: #176B87;
@@ -261,7 +261,7 @@
   .kayad-homepage .kayad-vehicle-card { min-height: 100%; }
 }
 
-/* KAYAD marketplace inventory grid contract.
+/* KAYARD marketplace inventory grid contract.
  * IMPORTANT: container queries must be evaluated from a PARENT container.
  * The previous implementation named the grid itself, so the grid could
  * never reliably respond to its own container query. The result surface
@@ -502,7 +502,7 @@
   }
 }
 
-/* KAYAD broadcast ticker: preserve admin height on desktop, compact the same canonical strip on phones. */
+/* KAYARD broadcast ticker: preserve admin height on desktop, compact the same canonical strip on phones. */
 @media (max-width: 639px) {
   .kayad-top-ticker { height: min(var(--kayad-ticker-height, 36px), 30px) !important; }
   .kayad-top-ticker .animate-marquee span { padding-top: 4px; padding-bottom: 4px; font-size: 9px; }
@@ -812,7 +812,7 @@
 }
 
 
-/* KAYAD identity and homepage polish — presentation-only, preserving existing routes and state. */
+/* KAYARD identity and homepage polish — presentation-only, preserving existing routes and state. */
 .kayad-brand__image {
   object-fit: contain;
   flex: 0 0 auto;
@@ -1113,7 +1113,7 @@
 }
 
 
-/* KAYAD private-seller workspace: one shell, one navigation system, responsive containment. */
+/* KAYARD private-seller workspace: one shell, one navigation system, responsive containment. */
 .kayad-portal--seller {
   width: 100%;
   min-width: 0;

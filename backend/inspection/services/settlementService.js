@@ -1,5 +1,5 @@
 // ============================================================
-// KAYAD INSPECTION MARKETPLACE - SETTLEMENT SERVICE
+// KAYARD INSPECTION MARKETPLACE - SETTLEMENT SERVICE
 // ============================================================
 
 import db from './dbAdapter.js';

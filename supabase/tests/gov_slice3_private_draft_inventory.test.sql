@@ -6,20 +6,28 @@ CREATE TEMP TABLE _r(n text, ok boolean, info text);
 CREATE FUNCTION pg_temp.chk(p_name text, p_ok boolean, p_info text DEFAULT '') RETURNS void LANGUAGE sql AS $$ INSERT INTO _r VALUES (p_name, COALESCE(p_ok,false), p_info) $$;
 CREATE FUNCTION pg_temp.err(p_sql text) RETURNS text LANGUAGE plpgsql AS $$ BEGIN EXECUTE p_sql; RETURN 'NO_ERROR'; EXCEPTION WHEN OTHERS THEN RETURN SQLERRM; END $$;
 
--- U = unapproved dealer, A = approved dealer, B = another approved dealer, S = approved dealer that gets suspended, P = personal account
+-- U = unapproved dealer, A = legacy approved dealer, B = verified dealer, S = approved dealer that gets suspended,
+-- L = stale users.status=approved but unapproved dealer profile, P = personal account.
 INSERT INTO users(id,name,email,role,status) VALUES
  ('e3000000-0000-0000-0000-0000000000a1','S3 Admin','s3-admin@t.test','admin','approved'),
  ('e3000000-0000-0000-0000-00000000000a','S3 Unapproved','s3-u@t.test','dealer','pending'),
  ('e3000000-0000-0000-0000-00000000000b','S3 Approved A','s3-a@t.test','dealer','approved'),
  ('e3000000-0000-0000-0000-00000000000c','S3 Approved B','s3-b@t.test','dealer','approved'),
  ('e3000000-0000-0000-0000-00000000000d','S3 Suspended','s3-s@t.test','dealer','approved'),
+ ('e3000000-0000-0000-0000-00000000000f','S3 Legacy mismatch','s3-l@t.test','dealer','approved'),
  ('e3000000-0000-0000-0000-00000000000e','S3 Personal','s3-p@t.test','user','approved');
 INSERT INTO dealers("user",business_name,location) VALUES
  ('e3000000-0000-0000-0000-00000000000a','S3 U Motors','Nairobi'),('e3000000-0000-0000-0000-00000000000b','S3 A Motors','Nairobi'),
- ('e3000000-0000-0000-0000-00000000000c','S3 B Motors','Nairobi'),('e3000000-0000-0000-0000-00000000000d','S3 S Motors','Nairobi')
+ ('e3000000-0000-0000-0000-00000000000c','S3 B Motors','Nairobi'),('e3000000-0000-0000-0000-00000000000d','S3 S Motors','Nairobi'),
+ ('e3000000-0000-0000-0000-00000000000f','S3 Legacy Motors','Nairobi')
  ON CONFLICT ("user") DO UPDATE SET business_name = EXCLUDED.business_name;
 UPDATE dealers SET approved = true WHERE "user" IN ('e3000000-0000-0000-0000-00000000000b','e3000000-0000-0000-0000-00000000000c','e3000000-0000-0000-0000-00000000000d');
-UPDATE dealers SET approved = false WHERE "user" = 'e3000000-0000-0000-0000-00000000000a';
+UPDATE dealers SET approved = false WHERE "user" IN ('e3000000-0000-0000-0000-00000000000a','e3000000-0000-0000-0000-00000000000f');
+-- A has no verification row and is explicitly approved (legacy compatibility). B and S have current verification rows.
+INSERT INTO dealer_verifications("user",dealer,verification_status,submitted_at)
+SELECT d."user",d.id,'approved',now() FROM dealers d WHERE d."user" IN ('e3000000-0000-0000-0000-00000000000b','e3000000-0000-0000-0000-00000000000d');
+INSERT INTO dealer_verifications("user",dealer,verification_status,submitted_at)
+SELECT d."user",d.id,'pending',now() FROM dealers d WHERE d."user" = 'e3000000-0000-0000-0000-00000000000c';
 
 CREATE FUNCTION pg_temp.car(p_id text, p_owner text, p_status text, p_images jsonb DEFAULT '[{"url":"/u/a.jpg"}]'::jsonb) RETURNS void LANGUAGE sql AS $$
   INSERT INTO cars(id,dealer_id,title,brand,model,year,price,status,images) VALUES (p_id::uuid, p_owner::uuid, 'S3 '||p_id, 'Toyota','Axio',2015,1000000,p_status,p_images) $$;
@@ -62,7 +70,8 @@ SELECT pg_temp.chk('S3-11 a draft without photos cannot be published (incomplete
   AND pg_temp.err($q$SELECT gov_publish_listing('e3000000-0000-0000-0000-00000000000a','e3100000-0000-0000-0000-000000000005')$q$) LIKE 'GOV_LISTING_INCOMPLETE%images%');
 CREATE TEMP TABLE _p AS SELECT gov_publish_listing('e3000000-0000-0000-0000-00000000000a','e3100000-0000-0000-0000-000000000001') AS j;
 SELECT pg_temp.chk('S3-12 the approved owner publishes a complete draft (changed, now available)',
-  (SELECT (j->>'changed')::boolean AND j->>'status'='available' FROM _p) AND (SELECT status FROM cars WHERE id='e3100000-0000-0000-0000-000000000001')='available');
+  (SELECT (j->>'changed')::boolean AND j->>'status'='available' FROM _p) AND (SELECT status FROM cars WHERE id='e3100000-0000-0000-0000-000000000001')='available'
+  AND (SELECT is_verified_dealer FROM cars WHERE id='e3100000-0000-0000-0000-000000000001')=true);
 SELECT pg_temp.chk('S3-13 publishing is audited exactly once with the owner as actor',
   (SELECT count(*)=1 FROM audit_logs WHERE action='listing_published' AND entity_id='e3100000-0000-0000-0000-000000000001' AND actor_id='e3000000-0000-0000-0000-00000000000a'));
 SELECT pg_temp.chk('S3-14 a repeat publish is idempotent (changed=false, no second audit row)',
@@ -97,11 +106,32 @@ SELECT pg_temp.chk('S3-21 a suspended dealer cannot publish a draft',
 SELECT pg_temp.chk('S3-22 a suspended dealer''s existing published car can still move available -> sold (not a publication)',
   pg_temp.err($q$UPDATE cars SET status='sold' WHERE id='e3100000-0000-0000-0000-00000000000b'$q$) = 'NO_ERROR');
 
+-- ===== the database uses the same approval authority as Express =====
+SELECT pg_temp.car('e3100000-0000-0000-0000-000000000020','e3000000-0000-0000-0000-00000000000c','draft');
+SELECT pg_temp.chk('S3-23 a pending verification blocks publishing even if users.status and dealers.approved are approved',
+  pg_temp.err($q$SELECT gov_publish_listing('e3000000-0000-0000-0000-00000000000c','e3100000-0000-0000-0000-000000000020')$q$) LIKE 'GOV_DEALER_NOT_APPROVED_FOR_PUBLISHING%');
+UPDATE dealer_verifications SET verification_status='approved' WHERE "user"='e3000000-0000-0000-0000-00000000000c';
+UPDATE dealers SET approved=false WHERE "user"='e3000000-0000-0000-0000-00000000000c';
+SELECT pg_temp.chk('S3-24 an approved verification plus approved active account is authoritative even if the legacy dealer.approved flag is stale',
+  pg_temp.err($q$SELECT pg_temp.car('e3100000-0000-0000-0000-000000000021','e3000000-0000-0000-0000-00000000000c','available')$q$) = 'NO_ERROR');
+SELECT pg_temp.car('e3100000-0000-0000-0000-000000000022','e3000000-0000-0000-0000-00000000000f','draft');
+SELECT pg_temp.chk('S3-25 a stale approved users.status without verification and without approved dealer profile cannot publish',
+  pg_temp.err($q$SELECT gov_publish_listing('e3000000-0000-0000-0000-00000000000f','e3100000-0000-0000-0000-000000000022')$q$) LIKE 'GOV_DEALER_NOT_APPROVED_FOR_PUBLISHING%');
+UPDATE users SET access_state='active',is_banned=true WHERE id='e3000000-0000-0000-0000-00000000000d';
+SELECT pg_temp.car('e3100000-0000-0000-0000-000000000023','e3000000-0000-0000-0000-00000000000d','draft');
+SELECT pg_temp.chk('S3-26 banned flag blocks publishing even if status, access_state and verification look approved',
+  pg_temp.err($q$SELECT gov_publish_listing('e3000000-0000-0000-0000-00000000000d','e3100000-0000-0000-0000-000000000023')$q$) LIKE 'GOV_DEALER_NOT_APPROVED_FOR_PUBLISHING%');
+
 -- ===== privileges =====
-SELECT pg_temp.chk('S3-23 gov_publish_listing is not executable by anon or authenticated',
+SELECT pg_temp.chk('S3-27 gov_publish_listing is not executable by anon or authenticated',
   NOT COALESCE(has_function_privilege('anon','public.gov_publish_listing(uuid,uuid,uuid)','execute'), false)
   AND NOT COALESCE(has_function_privilege('authenticated','public.gov_publish_listing(uuid,uuid,uuid)','execute'), false));
-SELECT pg_temp.chk('S3-24 the publish guard trigger exists on cars',
+SELECT pg_temp.chk('S3-28 backend service_role can execute the owner-checked publish RPC',
+  COALESCE(has_function_privilege('service_role','public.gov_publish_listing(uuid,uuid,uuid)','execute'), false));
+SELECT pg_temp.chk('S3-29 trigger function is not executable by browser roles',
+  NOT COALESCE(has_function_privilege('anon','public.gov__cars_publish_guard()','execute'), false)
+  AND NOT COALESCE(has_function_privilege('authenticated','public.gov__cars_publish_guard()','execute'), false));
+SELECT pg_temp.chk('S3-30 the publish guard trigger exists on cars',
   EXISTS (SELECT 1 FROM pg_trigger WHERE tgname='trg_gov_cars_publish_guard' AND tgrelid='public.cars'::regclass AND NOT tgisinternal));
 
 SELECT n || ' : ' || CASE WHEN ok THEN 'PASS' ELSE 'FAIL ' || info END AS result FROM _r ORDER BY n;

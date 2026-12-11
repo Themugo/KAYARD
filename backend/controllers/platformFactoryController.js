@@ -1,5 +1,5 @@
 // ============================================================
-// KAYAD PLATFORM FACTORY CONTROLLER
+// KAYARD PLATFORM FACTORY CONTROLLER
 // Digital Product Generation Engine
 // ============================================================
 
@@ -299,7 +299,7 @@ export async function getSharedServices(req, res) {
 
 export async function getBrands(req, res) {
   const brands = [
-    { id: '1', name: 'KAYARD KE Cars', primaryColor: '#176B87', accentColor: '#13B8A6', logo: 'kayad-logo.svg', status: 'active' },
+    { id: '1', name: 'KAYARD KE Cars', primaryColor: '#176B87', accentColor: '#13B8A6', logo: '/branding/kayard-ke-logo.png', status: 'active' },
     { id: '2', name: 'KAYARD KE Fleet', primaryColor: '#12576D', accentColor: '#13B8A6', logo: 'fleet-logo.svg', status: 'active' },
     { id: '3', name: 'KAYARD KE Rentals', primaryColor: '#176B87', accentColor: '#5AAFA4', logo: 'rentals-logo.svg', status: 'active' },
     { id: '4', name: 'Trucks Kenya', primaryColor: '#0A3340', accentColor: '#13B8A6', logo: 'trucks-logo.svg', status: 'staging' },
@@ -322,9 +322,9 @@ export async function getBrandDetails(req, res) {
       body: 'Inter',
       mono: 'JetBrains Mono',
     },
-    logo: 'kayad-logo.svg',
+    logo: '/branding/kayard-ke-logo.png',
     favicon: 'favicon.ico',
-    domain: 'kayad.co.ke',
+    domain: 'kayard.co.ke',
     emailTemplate: 'default',
     status: 'active',
     customizations: {
@@ -361,9 +361,9 @@ export async function getDeployments(req, res) {
   const { productId } = req.query;
 
   const deployments = [
-    { id: '1', productId, environment: 'development', status: 'active', url: 'dev.kayad.co.ke', lastDeploy: new Date().toISOString() },
-    { id: '2', productId, environment: 'staging', status: 'active', url: 'staging.kayad.co.ke', lastDeploy: new Date(Date.now() - 86400000).toISOString() },
-    { id: '3', productId, environment: 'production', status: 'active', url: 'kayad.co.ke', lastDeploy: new Date(Date.now() - 604800000).toISOString() },
+    { id: '1', productId, environment: 'development', status: 'active', url: 'dev.kayard.co.ke', lastDeploy: new Date().toISOString() },
+    { id: '2', productId, environment: 'staging', status: 'active', url: 'staging.kayard.co.ke', lastDeploy: new Date(Date.now() - 86400000).toISOString() },
+    { id: '3', productId, environment: 'production', status: 'active', url: 'kayard.co.ke', lastDeploy: new Date(Date.now() - 604800000).toISOString() },
   ];
 
   res.json({ success: true, data: deployments });
@@ -378,7 +378,7 @@ export async function deployProduct(req, res) {
     environment,
     status: 'deploying',
     startedAt: new Date().toISOString(),
-    url: `${environment}.kayad.co.ke`,
+    url: `${environment}.kayard.co.ke`,
   };
 
   res.status(202).json({ success: true, data: deployment });

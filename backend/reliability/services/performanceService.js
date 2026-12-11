@@ -1,5 +1,5 @@
 // ============================================================
-// KAYAD ENTERPRISE RELIABILITY PLATFORM
+// KAYARD ENTERPRISE RELIABILITY PLATFORM
 // PERFORMANCE OPTIMIZATION SERVICE
 // ============================================================
 

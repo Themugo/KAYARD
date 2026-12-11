@@ -1,5 +1,5 @@
 // ============================================================
-// KAYAD ENTERPRISE RELIABILITY PLATFORM
+// KAYARD ENTERPRISE RELIABILITY PLATFORM
 // DATABASE OPTIMIZATION UTILITIES
 // ============================================================
 
@@ -16,7 +16,7 @@ class DatabaseOptimizer {
   // ============================================================
 
   /**
-   * Recommended indexes for KAYAD tables
+   * Recommended indexes for KAYARD tables
    */
   RECOMMENDED_INDEXES = {
     // Vehicles

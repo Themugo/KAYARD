@@ -1,5 +1,5 @@
 // ============================================================
-// KAYAD DIGITAL VEHICLE PASSPORT - SERVICES INDEX
+// KAYARD DIGITAL VEHICLE PASSPORT - SERVICES INDEX
 // ============================================================
 
 export { vehiclePassportService } from './vehiclePassportService.js';

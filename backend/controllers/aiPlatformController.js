@@ -1,5 +1,5 @@
 // ============================================================
-// KAYAD AI PLATFORM BUILDER CONTROLLER
+// KAYARD AI PLATFORM BUILDER CONTROLLER
 // Intelligent AI Copilot for Platform Administration
 // ============================================================
 
@@ -81,7 +81,7 @@ export async function approveAICommand(req, res) {
     return res.status(400).json({ success: false, error: "Command is not pending approval" });
   }
 
-  // KAYAD AI is decision support, not an autonomous mutation engine.
+  // KAYARD AI is decision support, not an autonomous mutation engine.
   // Only read-only queries may be approved/executed by this surface.
   if (!['query', 'chat'].includes(command.action)) {
     return res.status(409).json({

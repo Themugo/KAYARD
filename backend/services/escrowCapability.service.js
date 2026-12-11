@@ -1,4 +1,4 @@
-// KAYAD AUCTION 360 — Stage 9: Escrow Capability Administration
+// KAYARD AUCTION 360 — Stage 9: Escrow Capability Administration
 //
 // Single canonical authority for "is escrow allowed for this seller /
 // this vehicle / this transaction right now". Consumed identically by:

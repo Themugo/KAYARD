@@ -27,7 +27,7 @@ check('PWA theme matches Slate Teal chrome', manifest.theme_color === '#0A3340' 
 check('notification panel is viewport-safe', ['src/components/NotificationCenter.tsx','src/components/features/common/NotificationCenter.tsx'].every(p => read(p).includes('w-[min(370px,calc(100vw-1.5rem))]')));
 check('service worker does not cache API responses', !sw.includes('API_CACHE') && !sw.includes("cache.put(request, networkResponse.clone())") || !/isApiRequest\(request\)[\s\S]*handleApiRequest/.test(sw));
 check('service worker never intercepts API (incl. auth), uploads, sw.js or JSON', sw.includes("startsWith('/api/')") && sw.includes("startsWith('/uploads/')") && sw.includes("=== '/sw.js'"));
-check('service worker uses current cache version', sw.includes('kayad-shell-v3') && sw.includes('kayad-assets-v3') && sw.includes('kayad-images-v3'));
+check('service worker uses current cache version', sw.includes('kayard-shell-v4') && sw.includes('kayard-assets-v4') && sw.includes('kayard-images-v4'));
 
 const failed = checks.filter(c => !c.ok);
 if (failed.length) process.exit(1);

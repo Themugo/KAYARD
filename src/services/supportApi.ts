@@ -34,7 +34,7 @@ export interface SupportCase extends SupportCaseSummary {
   canRate: boolean;
   /** Configured reopen window (days) after which a resolved case can no longer be reopened by replying. */
   reopenWindowDays?: number;
-  /** Present only when operations configured targets; null means KAYAD makes no timing promise. */
+  /** Present only when operations configured targets; null means KAYARD makes no timing promise. */
   expectations: { firstResponseMinutes: number | null; resolutionMinutes: number | null };
 }
 

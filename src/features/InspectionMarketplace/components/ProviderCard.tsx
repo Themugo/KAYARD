@@ -1,5 +1,5 @@
 // ============================================================
-// KAYAD INSPECTION MARKETPLACE - PROVIDER CARD
+// KAYARD INSPECTION MARKETPLACE - PROVIDER CARD
 // ============================================================
 
 import { motion } from 'framer-motion';

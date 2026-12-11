@@ -40,7 +40,7 @@ const emptyForm = {
 
 /** True when the request may or may not have reached the server.
  * A 503 that carries a backend machine code (e.g. DATABASE_MIGRATION_REQUIRED,
- * ONBOARDING_POLICY_UNAVAILABLE) was produced by the KAYAD API itself *before*
+ * ONBOARDING_POLICY_UNAVAILABLE) was produced by the KAYARD API itself *before*
  * anything was written, so that outcome is known: nothing was created. Only a
  * bare gateway/proxy 502/503/504, a 408, or no response at all is uncertain. */
 const outcomeUnknown = (err: unknown) => {
@@ -178,7 +178,7 @@ export default function OnboardingFlow({ onComplete, onClose }: Props) {
     const common = { mode: 'register' as const };
     if (outcome.kind === 'account') {
       const nextStep = role?.id === 'dealer'
-        ? 'After you sign in, complete business verification. Once you submit the required details, you can publish and manage your own vehicle listings while verification is processed; sensitive dealer features require approval.'
+        ? 'After you sign in, complete and submit business verification. While an administrator reviews the application, you can prepare private vehicle drafts that only your business can see. Publishing, auctions and payouts unlock only after administrator approval; approval does not publish drafts automatically.'
         : (role?.id === 'garage_business' || role?.id === 'inspection_company')
             ? 'After you sign in you will go straight to the provider application. KAYARD KE reviews it; nothing is published until it is approved.'
             : 'After email verification you can browse, save, bid and sell your own vehicle for free from this account. No package selection, seller application or administrator approval is required.';
@@ -270,7 +270,7 @@ export default function OnboardingFlow({ onComplete, onClose }: Props) {
     );
   }
 
-  /* ---------- step 1: choose how you will use KAYAD ---------- */
+  /* ---------- step 1: choose how you will use KAYARD ---------- */
   const rail = role ? { title: `What happens next: ${role.title.toLowerCase()}`, steps: role.steps, note: 'Staff and administrator accounts are provisioned by KAYARD KE and cannot be created here.' } : {
     title: 'How KAYARD KE accounts work',
     steps: [

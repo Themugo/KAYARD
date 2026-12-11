@@ -59,7 +59,7 @@ export async function handleWalletB2CResult({ conversationId, success, transacti
   if (!wd) return false;
   const mismatch = success && (amount == null || Math.round(Number(amount) * 100) !== Math.round(Number(wd.amount) * 100));
   if (mismatch) {
-    // Money may have left KAYAD: never reverse it to the wallet automatically (that would pay twice). Leave it for manual reconciliation.
+    // Money may have left KAYARD: never reverse it to the wallet automatically (that would pay twice). Leave it for manual reconciliation.
     logError("Wallet withdrawal amount mismatch - manual reconciliation required", new Error("amount mismatch"), { withdrawalId: wd.id, expected: wd.amount, received: amount });
     return true;
   }

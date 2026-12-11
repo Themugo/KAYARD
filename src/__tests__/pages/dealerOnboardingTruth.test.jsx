@@ -14,12 +14,19 @@ describe('DealerOnboarding completion screen', () => {
     window.history.pushState({}, '', '/dealer/onboarding?complete=1');
     render(<MemoryRouter><DealerOnboarding /></MemoryRouter>);
   };
-  it('says submitted for review, not "all set up", for a pending dealer', () => {
+  it('does not infer application submission from pending status or the URL flag alone', async () => {
     mockUser = { id: 'd1', role: 'dealer', status: 'pending' };
     show();
-    expect(screen.getByText('Business verification submitted')).toBeInTheDocument();
-    expect(screen.getByText(/you can publish and manage your own vehicle listings now/i)).toBeInTheDocument();
+    expect(await screen.findByText(/start dealer application/i)).toBeInTheDocument();
+    expect(screen.queryByText('Business verification submitted')).toBeNull();
     expect(screen.queryByText(/all set up/i)).toBeNull();
+  });
+  it('does not trust a stale approved user status when the server approval projection is pending', async () => {
+    mockUser = { id: 'd1', role: 'dealer', status: 'approved', dealerApprovalStatus: 'pending', dealerVerificationStatus: 'not_submitted' };
+    show();
+    expect(screen.queryByText('Your dealer account is approved')).toBeNull();
+    expect(screen.queryByText('Business verification submitted')).toBeNull();
+    expect(await screen.findByText(/start dealer application/i)).toBeInTheDocument();
   });
   it('the ?complete=1 flag alone never claims approval', () => {
     mockUser = { id: 'd1', role: 'dealer', status: 'rejected' };

@@ -1,5 +1,5 @@
 // ============================================================
-// KAYAD INSPECTION MARKETPLACE - REPORT SERVICE
+// KAYARD INSPECTION MARKETPLACE - REPORT SERVICE
 // ============================================================
 
 import db from './dbAdapter.js';

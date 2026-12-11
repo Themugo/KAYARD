@@ -78,7 +78,7 @@
 .kayad-public-shell[data-kayad-surface="marketplace"] :where(.kayad-toolbar-control, select, input) { border-color: var(--kayad-theme-border); }
 .kayad-public-shell[data-kayad-surface="marketplace"] :where(.kayad-toolbar-control, select, input):focus-visible { outline-color: var(--kayad-theme-focus); }
 
-/* Auction remains domain-specific, but its base surfaces now consume KAYAD tokens. */
+/* Auction remains domain-specific, but its base surfaces now consume KAYARD tokens. */
 .kayad-public-shell[data-kayad-surface="auctions"] .auction-premium-page {
   --ap-ink: var(--kayad-theme-ink);
   --ap-deep: var(--kayad-theme-hero);

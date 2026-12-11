@@ -1,5 +1,5 @@
 // ============================================================
-// KAYAD INSPECTION BUSINESS CENTER - ENGINEER SERVICE
+// KAYARD INSPECTION BUSINESS CENTER - ENGINEER SERVICE
 // ============================================================
 
 import db from '../../db/index.js';

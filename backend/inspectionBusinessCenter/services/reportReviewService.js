@@ -1,5 +1,5 @@
 // ============================================================
-// KAYAD INSPECTION BUSINESS CENTER - REPORT REVIEW SERVICE
+// KAYARD INSPECTION BUSINESS CENTER - REPORT REVIEW SERVICE
 // ============================================================
 
 import db from '../../db/index.js';

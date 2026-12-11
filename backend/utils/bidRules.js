@@ -1,4 +1,4 @@
-// Canonical bid-validation rules for the KAYAD auction engine.
+// Canonical bid-validation rules for the KAYARD auction engine.
 // Single source of truth for minimum-increment tiers — every bidding
 // entry point (REST, SMS, auto-bid) must use these, never local copies.
 

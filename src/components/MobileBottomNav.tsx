@@ -20,7 +20,7 @@ interface MobileBottomNavProps {
 }
 
 /**
- * One KAYAD personal-account dock for buying and selling.
+ * One KAYARD personal-account dock for buying and selling.
  * A person's account identity is not switched when they move between marketplace,
  * selling tools, messages or account management. Business tools remain capability-
  * and permission-gated inside the existing destinations, not by a second dock.

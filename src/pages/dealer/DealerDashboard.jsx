@@ -13,6 +13,10 @@ import '../../styles/dealer.css';
 export default function DealerDashboard() {
   const { user } = useAuth();
   const { toast } = useToast();
+  const approvalStatus = user?.dealerApprovalStatus || ((user?.status === 'approved' || user?.approved === true) && (user?.accessState || 'active') === 'active' ? 'approved' : user?.status === 'rejected' ? 'rejected' : user?.status === 'suspended' ? 'suspended' : 'pending');
+  const dealerApprovalGranted = user?.role !== 'dealer' || user?.dealerCanPublish === true || approvalStatus === 'approved';
+  const dealerAccountRestricted = user?.role === 'dealer' && (['restricted', 'suspended'].includes(approvalStatus) || (user?.accessState || 'active') !== 'active');
+  const dealerApplicationRejected = user?.role === 'dealer' && approvalStatus === 'rejected';
   const [summary, setSummary] = useState(null);
   const [cars, setCars] = useState([]);
   const [leads, setLeads] = useState([]);
@@ -36,7 +40,10 @@ export default function DealerDashboard() {
     setLoading(false);
   };
 
-  useEffect(() => { loadDashboard(); }, []);
+  useEffect(() => {
+    if (!dealerApprovalGranted || dealerAccountRestricted || dealerApplicationRejected) { setLoading(false); return; }
+    loadDashboard();
+  }, [dealerApprovalGranted, dealerAccountRestricted, dealerApplicationRejected]);
 
   const handleDelete = async (carId) => {
     if (!confirm('Delete this listing?')) return;
@@ -74,13 +81,35 @@ export default function DealerDashboard() {
     return `KES ${amount}`;
   };
 
+  if (dealerApplicationRejected || dealerAccountRestricted || (user?.role === 'dealer' && !dealerApprovalGranted)) {
+    const restricted = dealerAccountRestricted;
+    return (
+      <div className="page">
+        <div className="container" style={{ paddingTop: 60, paddingBottom: 60, maxWidth: 680 }} role="status">
+          <h1>{restricted ? 'Dealership access is restricted' : dealerApplicationRejected ? 'Dealer application needs attention' : 'Business verification is in progress'}</h1>
+          <p style={{ color: 'var(--dealer-text-muted)' }}>
+            {restricted
+              ? 'Your dealership cannot access business operations at the moment. Contact KAYARD KE support if you believe this is a mistake.'
+              : dealerApplicationRejected
+                ? 'Review the administrator feedback on your application before resubmitting. Customer, publishing and financial operations remain locked.'
+                : 'You can prepare private vehicle drafts while your application is reviewed. Customer enquiries, publishing, auctions and payouts unlock only after administrator approval.'}
+          </p>
+          <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
+            <Link to="/dealer/onboarding" className="dealer-btn dealer-btn--primary">{dealerApplicationRejected ? 'Review application' : 'Complete application'}</Link>
+            {!restricted && <Link to="/?nav=dealer-dashboard&section=inventory" className="dealer-btn dealer-btn--secondary">Manage private drafts</Link>}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <DealerHub user={user}>
-      {user?.role === 'dealer' && user?.status !== 'approved' && (
+      {user?.role === 'dealer' && !dealerApprovalGranted && (
         <div role="status" style={{ marginBottom: 20, padding: 16, borderRadius: 12, border: '1px solid var(--dealer-border)', background: 'var(--dealer-surface)' }}>
           <strong>Business verification is in progress.</strong>
           <p style={{ margin: '6px 0 0', color: 'var(--dealer-text-muted)' }}>
-            You can publish and manage your own listings after submitting the required verification details. Auction, payout and other sensitive dealer features remain restricted until verification is approved.
+            You can prepare and manage private vehicle drafts while your application is reviewed. Only an administrator can approve the dealership; publishing, auctions and payouts unlock after approval. Approval does not publish drafts automatically.
           </p>
         </div>
       )}

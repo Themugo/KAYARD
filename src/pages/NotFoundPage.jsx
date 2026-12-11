@@ -4,7 +4,7 @@ import { Compass, Gavel, LifeBuoy, Car } from 'lucide-react';
 import BrandMark from '../components/BrandMark';
 
 /**
- * Shown for any address KAYAD does not serve. It does not redirect on its own (an unexpected automatic redirect
+ * Shown for any address KAYARD does not serve. It does not redirect on its own (an unexpected automatic redirect
  * is disorienting and fails accessibility guidance); it offers clear ways back instead and asks search engines not to index it.
  */
 export default function NotFoundPage() {

@@ -1,5 +1,5 @@
 // ============================================================
-// KAYAD AUTOMOTIVE SERVICES - taxonomy, capability, affiliation and admin governance controllers
+// KAYARD AUTOMOTIVE SERVICES - taxonomy, capability, affiliation and admin governance controllers
 // ============================================================
 import asyncHandler from '../../middleware/asyncHandler.js';
 import { response } from '../../utils/response.js';

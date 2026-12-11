@@ -89,7 +89,7 @@ const startWorkers = (connection) => {
       const { to, subject, html, text } = job.data;
       logDebug("Sending email", { to, subject });
       // Route email work through the canonical Brevo communication gateway
-      // await sgMail.send({ to, from: 'noreply@kayad.co.ke', subject, html, text });
+      // await sgMail.send({ to, from: 'no-reply@kayard.co.ke', subject, html, text });
       return { success: true };
     },
     { connection },

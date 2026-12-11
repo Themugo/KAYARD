@@ -213,9 +213,10 @@ router.put("/onboarding", protect, allowRoles(...APPLICANT_ROLES), asyncHandler(
 // bulk-status/delete, mark-sold, bids, auctions, earnings, escrows, payouts). Dealer-BUSINESS routes (team, subscription
 // upgrade, wholesale/trade listings, pricing recommendations) carry the stricter per-route `dealerBusinessOnly` below.
 const requireDealerWorkspaceStatus = async (req, res, next) => {
-  if (req.user?.role === "dealer" && String(req.user.status || "").toLowerCase() === "pending") {
-    // The verification middleware has a strict self-service inventory allowlist; all other
-    // pending-dealer routes remain blocked until the business is approved.
+  if (req.user?.role === "dealer") {
+    // Apply the same current verification/access-state gate to every dealer-business route, not only users.status=pending.
+    // This also closes stale approved/pending projection mismatches. The middleware itself admits only profile, onboarding,
+    // application and private-draft self-service while approval is outstanding.
     return requireDealerVerification(req, res, next);
   }
   return requireApproved(req, res, next);

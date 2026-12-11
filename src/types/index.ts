@@ -1,5 +1,5 @@
 /**
- * KAYAD Type Definitions
+ * KAYARD Type Definitions
  * Central location for all shared TypeScript types
  */
 

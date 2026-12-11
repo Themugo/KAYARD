@@ -1,5 +1,5 @@
 // ============================================================
-// KAYAD ENTERPRISE DIGITAL TWIN PLATFORM CONTROLLER
+// KAYARD ENTERPRISE DIGITAL TWIN PLATFORM CONTROLLER
 // Business Simulation and Decision Support System
 // ============================================================
 

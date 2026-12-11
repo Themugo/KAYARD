@@ -1,5 +1,5 @@
 // ============================================================
-// KAYAD VISUAL EXPERIENCE PLATFORM (VXP) CONTROLLER
+// KAYARD VISUAL EXPERIENCE PLATFORM (VXP) CONTROLLER
 // No-Code Visual Operating System for Frontend
 // ============================================================
 
@@ -407,7 +407,7 @@ export async function getComponentLibrary(req, res) {
     { id: 'chart', name: 'Chart', category: 'data', icon: 'bar-chart', description: 'Chart visualization' },
     { id: 'stat', name: 'Stat', category: 'data', icon: 'hash', description: 'Statistics display' },
 
-    // KAYAD Specific
+    // KAYARD Specific
     { id: 'vehicle_card', name: 'Vehicle Card', category: 'kayad', icon: 'car', description: 'Vehicle listing card' },
     { id: 'dealer_card', name: 'Dealer Card', category: 'kayad', icon: 'building', description: 'Dealer profile card' },
     { id: 'auction_card', name: 'Auction Card', category: 'kayad', icon: 'gavel', description: 'Auction item card' },
@@ -502,7 +502,7 @@ export async function getDefaultTheme(req, res) {
   if (themes.length > 0) {
     res.json({ success: true, data: themes[0] });
   } else {
-    // Return default KAYAD theme
+    // Return default KAYARD theme
     res.json({
       success: true,
       data: {

@@ -1,5 +1,5 @@
 // ============================================================
-// KAYAD MEDIA EVENT ENGINE - OUTPUT ADAPTERS
+// KAYARD MEDIA EVENT ENGINE - OUTPUT ADAPTERS
 // ============================================================
 
 import { getIO } from '../../utils/io.js';

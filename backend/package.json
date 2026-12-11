@@ -1,7 +1,7 @@
 {
-  "name": "kayad-backend",
+  "name": "kayard-backend",
   "version": "2.0.0",
-  "description": "Kayad API \u2014 Live Auctions, M-Pesa, Escrow",
+  "description": "Kayad API — Live Auctions, M-Pesa, Escrow",
   "main": "bootstrap.js",
   "type": "module",
   "engines": {

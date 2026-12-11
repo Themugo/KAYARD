@@ -11,14 +11,14 @@ export interface AuctionDisclaimerProps {
 /**
  * Auction Disclaimer Component
  *
- * This component displays the official KAYAD auction disclaimer to ensure
+ * This component displays the official KAYARD auction disclaimer to ensure
  * complete transparency about the marketplace's role.
  *
  * Key points:
- * - KAYAD is a technology marketplace, not an auction organizer
+ * - KAYARD is a technology marketplace, not an auction organizer
  * - Auction organizers conduct auctions independently
  * - All payments go directly to the organizer
- * - KAYAD provides technology tools, not payment services
+ * - KAYARD provides technology tools, not payment services
  */
 export const AuctionDisclaimer: React.FC<AuctionDisclaimerProps> = ({
   variant = 'standard',

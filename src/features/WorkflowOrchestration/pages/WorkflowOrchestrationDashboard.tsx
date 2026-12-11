@@ -1,5 +1,5 @@
 // ============================================================
-// KAYAD WORKFLOW ORCHESTRATION ENGINE
+// KAYARD WORKFLOW ORCHESTRATION ENGINE
 // UNIFIED PLATFORM DASHBOARD
 // ============================================================
 

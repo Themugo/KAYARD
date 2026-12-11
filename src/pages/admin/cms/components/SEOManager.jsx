@@ -218,7 +218,7 @@ export default function SEOManager() {
                         {pages[0]?.metaTitle}
                       </div>
                       <div className="text-green-700 text-sm truncate">
-                        https://kayad.co.ke{pages[0]?.url}
+                        https://kayard.co.ke{pages[0]?.url}
                       </div>
                       <div className="text-[#64748B] text-sm mt-1 line-clamp-2">
                         {pages[0]?.metaDescription}
@@ -252,7 +252,7 @@ export default function SEOManager() {
                       </div>
                     )}
                     <div className="p-3">
-                      <div className="text-xs text-[#64748B] uppercase">kayad.co.ke</div>
+                      <div className="text-xs text-[#64748B] uppercase">kayard.co.ke</div>
                       <div className="font-semibold text-[#0A3340]">{pages[0]?.metaTitle || 'Page Title'}</div>
                       <div className="text-sm text-[#64748B] line-clamp-2">{pages[0]?.metaDescription}</div>
                     </div>
@@ -278,7 +278,7 @@ export default function SEOManager() {
                     <div className="p-3">
                       <div className="font-semibold text-[#0A3340]">{pages[0]?.metaTitle || 'Page Title'}</div>
                       <div className="text-sm text-[#64748B] line-clamp-2">{pages[0]?.metaDescription}</div>
-                      <div className="text-xs text-[#64748B] mt-1">kayad.co.ke</div>
+                      <div className="text-xs text-[#64748B] mt-1">kayard.co.ke</div>
                     </div>
                   </div>
                 </div>
@@ -378,19 +378,19 @@ export default function SEOManager() {
 {`<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>https://kayad.co.ke/</loc>
+    <loc>https://kayard.co.ke/</loc>
     <lastmod>2024-01-15</lastmod>
     <changefreq>daily</changefreq>
     <priority>1.0</priority>
   </url>
   <url>
-    <loc>https://kayad.co.ke/browse</loc>
+    <loc>https://kayard.co.ke/browse</loc>
     <lastmod>2024-01-15</lastmod>
     <changefreq>hourly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://kayad.co.ke/auctions</loc>
+    <loc>https://kayard.co.ke/auctions</loc>
     <lastmod>2024-01-15</lastmod>
     <changefreq>hourly</changefreq>
     <priority>0.9</priority>
@@ -429,7 +429,7 @@ Disallow: /*.json$
 Disallow: /checkout
 Disallow: /account
 
-Sitemap: https://kayad.co.ke/sitemap.xml
+Sitemap: https://kayard.co.ke/sitemap.xml
 
 # Crawl-delay for polite bots
 Crawl-delay: 10`}

@@ -100,7 +100,7 @@ export const DealerProfileModal: React.FC<DealerProfileModalProps> = ({
     return ['All', ...set];
   }, [dealerVehicles]);
 
-  // Years on KAYAD calculation
+  // Years on KAYARD calculation
   const yearsOnKayad = useMemo(() => {
     if (!dealer) return '';
     const startYear = Number.parseInt(dealer.verifiedSince, 10);

@@ -1,5 +1,5 @@
 // ============================================================
-// KAYAD MEDIA EVENT ENGINE - CHANNELS INDEX
+// KAYARD MEDIA EVENT ENGINE - CHANNELS INDEX
 // ============================================================
 
 export {

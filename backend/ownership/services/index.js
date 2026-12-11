@@ -1,5 +1,5 @@
 // ============================================================
-// KAYAD VEHICLE OWNERSHIP PLATFORM - SERVICES INDEX
+// KAYARD VEHICLE OWNERSHIP PLATFORM - SERVICES INDEX
 // ============================================================
 
 export { ownershipService } from './ownershipService.js';

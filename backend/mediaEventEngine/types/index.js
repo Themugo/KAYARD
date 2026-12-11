@@ -1,5 +1,5 @@
 // ============================================================
-// KAYAD MEDIA EVENT ENGINE - TYPES INDEX
+// KAYARD MEDIA EVENT ENGINE - TYPES INDEX
 // ============================================================
 
 export {

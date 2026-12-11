@@ -1,4 +1,4 @@
-// KAYAD canonical dealer verification controller.
+// KAYARD canonical dealer verification controller.
 // All persistence goes through dealerVerificationService + db adapter.
 import { findById, findAll, updateMany, count } from "../db/index.js";
 import {

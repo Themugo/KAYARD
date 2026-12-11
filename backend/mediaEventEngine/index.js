@@ -1,7 +1,7 @@
 // ============================================================
-// KAYAD MEDIA EVENT ENGINE - MAIN ENTRY POINT
+// KAYARD MEDIA EVENT ENGINE - MAIN ENTRY POINT
 // ============================================================
-// Central nervous system for KAYAD's live auction ecosystem
+// Central nervous system for KAYARD's live auction ecosystem
 
 // Types & Event Definitions
 export {

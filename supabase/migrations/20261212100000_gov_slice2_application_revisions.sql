@@ -139,6 +139,60 @@ DROP TRIGGER IF EXISTS trg_gov_project_dealer_verification ON public.dealer_veri
 CREATE TRIGGER trg_gov_project_dealer_verification AFTER INSERT OR UPDATE OF verification_status, submitted_at, info_requested_at ON public.dealer_verifications
   FOR EACH ROW EXECUTE FUNCTION public.gov__project_dealer_verification();
 
+-- 4b. one-time baseline backfill for dealer records that pre-date the projection table. This does not change users, dealers,
+-- dealer_verifications or listing rows; it creates an auditable current application snapshot so existing owners do not appear
+-- to have no application after the new history/withdrawal UI is enabled. Historical decisions that were never recorded cannot
+-- be reconstructed; the baseline is explicitly one revision of the current persisted verification state.
+INSERT INTO public.registration_applications (
+  user_id, business_id, kind, attempt_no, state, submitted_at, decided_by, decided_at, decision_reason, correlation_id, snapshot
+)
+SELECT
+  v."user", d.id, 'dealer', 1,
+  CASE
+    WHEN v.verification_status = 'approved' THEN 'approved'
+    WHEN v.verification_status = 'rejected' THEN 'rejected'
+    WHEN v.submitted_at IS NULL THEN 'draft'
+    WHEN v.info_requested_at IS NOT NULL THEN 'correction_required'
+    ELSE 'pending_review'
+  END,
+  v.submitted_at,
+  v.reviewed_by,
+  v.reviewed_at,
+  CASE WHEN v.verification_status = 'rejected' THEN v.rejection_reason WHEN v.verification_status = 'approved' THEN v.admin_notes ELSE NULL END,
+  gen_random_uuid(),
+  jsonb_build_object(
+    'businessName', d.business_name,
+    'location', d.location,
+    'bio', d.bio,
+    'documents', COALESCE(v.documents, '{}'::jsonb),
+    'verificationStatus', v.verification_status,
+    'submittedAt', v.submitted_at,
+    'baselineBackfill', true
+  )
+FROM public.dealer_verifications v
+JOIN public.dealers d ON d."user" = v."user"
+WHERE v.verification_status <> 'suspended'
+  AND NOT EXISTS (SELECT 1 FROM public.registration_applications a WHERE a.user_id = v."user" AND a.kind = 'dealer');
+
+-- Dealer profiles without a verification row are represented as a draft application, not silently omitted from owner history.
+INSERT INTO public.registration_applications (user_id, business_id, kind, attempt_no, state, snapshot)
+SELECT d."user", d.id, 'dealer', 1, 'draft',
+       jsonb_build_object('businessName', d.business_name, 'location', d.location, 'bio', d.bio, 'documents', '{}'::jsonb, 'baselineBackfill', true)
+FROM public.dealers d
+JOIN public.users u ON u.id = d."user" AND u.role = 'dealer'
+WHERE NOT EXISTS (SELECT 1 FROM public.dealer_verifications v WHERE v."user" = d."user")
+  AND NOT EXISTS (SELECT 1 FROM public.registration_applications a WHERE a.user_id = d."user" AND a.kind = 'dealer');
+
+-- The submission trigger creates revision 1 for pending_review rows. Backfill a baseline revision for older approved,
+-- rejected and correction_required applications as well, without duplicating any trigger-created revision.
+INSERT INTO public.registration_application_revisions (application_id, revision_no, submitted_at, snapshot)
+SELECT a.id, 1, a.submitted_at,
+       COALESCE(a.snapshot, '{}'::jsonb) || jsonb_build_object('baselineBackfill', true)
+FROM public.registration_applications a
+WHERE a.kind = 'dealer' AND a.submitted_at IS NOT NULL
+  AND NOT EXISTS (SELECT 1 FROM public.registration_application_revisions r WHERE r.application_id = a.id)
+ON CONFLICT (application_id, revision_no) DO NOTHING;
+
 -- 5. a draft or withdrawn application can never be decided, whatever code path asks (closes the approve-vs-withdraw race at the data layer)
 CREATE OR REPLACE FUNCTION public.gov__guard_decision_needs_submission() RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $$
 BEGIN
@@ -179,5 +233,18 @@ BEGIN
                       jsonb_build_object('applicationId', r.id, 'attemptNo', r.attempt_no));
   RETURN jsonb_build_object('changed', true, 'from', v_from, 'to', 'withdrawn', 'applicationId', r.id, 'eventId', v_ev, 'correlationId', v_corr);
 END $$;
+REVOKE ALL ON FUNCTION public.gov__derive_legacy_status(text, text, text) FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION public.gov__app_set_business() FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION public.gov__revision_guard() FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION public.gov__app_revision() FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION public.gov__project_dealer_verification() FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION public.gov__guard_decision_needs_submission() FROM PUBLIC, anon, authenticated;
 REVOKE ALL ON FUNCTION public.gov_owner_withdraw_application(uuid, text, uuid) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.gov__derive_legacy_status(text, text, text) TO service_role;
+GRANT EXECUTE ON FUNCTION public.gov__app_set_business() TO service_role;
+GRANT EXECUTE ON FUNCTION public.gov__revision_guard() TO service_role;
+GRANT EXECUTE ON FUNCTION public.gov__app_revision() TO service_role;
+GRANT EXECUTE ON FUNCTION public.gov__project_dealer_verification() TO service_role;
+GRANT EXECUTE ON FUNCTION public.gov__guard_decision_needs_submission() TO service_role;
+GRANT EXECUTE ON FUNCTION public.gov_owner_withdraw_application(uuid, text, uuid) TO service_role;
 NOTIFY pgrst, 'reload schema';

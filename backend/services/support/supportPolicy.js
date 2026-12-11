@@ -39,7 +39,7 @@ export const reopenWindowDays = () => {
   return Number.isFinite(n) && n >= 0 ? Math.floor(n) : 14;
 };
 
-// SLA targets exist only when operations configured them. Unset => KAYAD makes no timing promise.
+// SLA targets exist only when operations configured them. Unset => KAYARD makes no timing promise.
 const positiveMinutes = (raw) => {
   const n = Number(raw);
   return Number.isFinite(n) && n > 0 ? Math.floor(n) : null;

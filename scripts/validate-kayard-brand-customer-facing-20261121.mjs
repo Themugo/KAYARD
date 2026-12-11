@@ -1,4 +1,4 @@
-// Gate: no customer-facing "KAYAD" (the brand is KAYARD KE). See scripts/lib/brandScan.mjs for what is allowed and why.
+// Gate: no customer-facing "KAYARD" (the brand is KAYARD KE). See scripts/lib/brandScan.mjs for what is allowed and why.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';

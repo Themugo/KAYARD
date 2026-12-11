@@ -1,5 +1,5 @@
 // ============================================================
-// KAYAD PLATFORM ECOSYSTEM
+// KAYARD PLATFORM ECOSYSTEM
 // DEVELOPER PORTAL SERVICE
 // ============================================================
 

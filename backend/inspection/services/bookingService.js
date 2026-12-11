@@ -1,5 +1,5 @@
 // ============================================================
-// KAYAD INSPECTION MARKETPLACE - BOOKING SERVICE
+// KAYARD INSPECTION MARKETPLACE - BOOKING SERVICE
 // ============================================================
 
 import db from './dbAdapter.js';

@@ -1,5 +1,5 @@
 // ============================================================
-// KAYAD MEDIA EVENT ENGINE - SERVICES INDEX
+// KAYARD MEDIA EVENT ENGINE - SERVICES INDEX
 // ============================================================
 
 export { mediaEventEngine } from './mediaEventEngine.js';

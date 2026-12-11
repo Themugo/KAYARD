@@ -1,6 +1,6 @@
 /**
  * Real backend CMS FAQ client - public, read-only access to the
- * KAYAD help-centre questions via the real, already-existing CMS
+ * KAYARD help-centre questions via the real, already-existing CMS
  * system (backend/controllers/cmsController.js, mounted at
  * /api/cms/faqs; table public.cms_faqs, RLS public-read). Staff
  * edits land here without a frontend deploy. Following the same

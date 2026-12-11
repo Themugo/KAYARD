@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * KAYAD migration-chain guard.
+ * KAYARD migration-chain guard.
  *
  * This is a static preflight check. It does not replace:
  *   supabase db reset
@@ -87,7 +87,7 @@ if (!/foundational_tables/i.test(first)) {
   warnings.push(`First migration is ${first}; verify foundational schema ordering.`);
 }
 
-console.log(`KAYAD Supabase migration preflight: ${files.length} migration files, ${versions.size} unique versions`);
+console.log(`KAYARD Supabase migration preflight: ${files.length} migration files, ${versions.size} unique versions`);
 
 if (warnings.length) {
   console.log("\nWarnings:");

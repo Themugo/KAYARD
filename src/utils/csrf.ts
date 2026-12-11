@@ -1,5 +1,5 @@
 /**
- * KAYAD browser CSRF helper.
+ * KAYARD browser CSRF helper.
  *
  * The backend issues the readable XSRF-TOKEN cookie from its session
  * middleware. Cookie-authenticated state-changing requests must echo that
