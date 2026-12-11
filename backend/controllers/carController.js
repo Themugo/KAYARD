@@ -465,11 +465,29 @@ export const getMyListings = async (req, res) => {
   }
 };
 
+// The database publish guard (gov__dealer_may_publish) is stricter than the application check: it needs users.status = 'approved' AND
+// users.access_state = 'active'. Ask the same source before choosing a status so an account the guard would refuse is saved as a private
+// draft (allowed) instead of failing the whole save. Returns true / false, or null when the answer cannot be read (then the DB guard decides).
+async function dealerMayPublishInDatabase(userId) {
+  try {
+    if (!isSupabaseConnected()) return null;
+    const { data, error } = await getSupabase().from("users").select("status, access_state").eq("id", String(userId)).maybeSingle();
+    if (error || !data) return null;
+    return String(data.status || "").toLowerCase() === "approved" && String(data.access_state || "active").toLowerCase() === "active";
+  } catch { return null; }
+}
+
 // Translate a database/PostgREST error from a listing write into a user-facing 4xx, or null when it is not a known input problem.
 const FIELD_LABELS = { model: "Model", year: "Year", price: "Price", title: "Title", brand: "Brand", mileage: "Mileage" };
 export function describeListingDbError(err) {
   const code = String(err?.code || "");
   const text = String(err?.message || "");
+  // Governance guards in the database (trigger gov__cars_publish_guard) raise named errors. Each is a business rule, never a server fault.
+  if (/GOV_DEALER_NOT_APPROVED_FOR_PUBLISHING/.test(text)) return { status: 403, code: "DEALER_NOT_APPROVED_FOR_PUBLISHING", message: "Your dealership is not approved to publish yet. Save this vehicle as a private draft; it can be published once your account is approved." };
+  if (/GOV_PUBLISH_REQUIRES_EXPLICIT_ACTION/.test(text)) return { status: 409, code: "PUBLISH_REQUIRES_EXPLICIT_ACTION", message: "A draft is published with the Publish action on the listing." };
+  if (/GOV_DRAFT_CANNOT_BE_PROMOTED_OR_AUCTIONED/.test(text)) return { status: 400, code: "DRAFT_CANNOT_BE_PROMOTED", message: "A private draft cannot be featured or put to auction. Publish it first." };
+  if (code === "23514" || /violates check constraint/i.test(text)) return { status: 400, code: "LISTING_VALUE_INVALID", message: "A value in the listing is not allowed. Check the year, price, mileage and the dropdown choices, then try again." };
+  if (code === "42501") return { status: 403, code: "LISTING_NOT_PERMITTED", message: "Your account is not permitted to save this listing right now. Contact KAYARD KE support." };
   if (code === "23502" || /violates not-null constraint/i.test(text)) {
     const col = /column "?([a-z_]+)"?/i.exec(text)?.[1];
     const label = FIELD_LABELS[col] || (col ? col.replace(/_/g, " ") : "A required field");
@@ -539,7 +557,8 @@ export const createCar = async (req, res) => {
     // Slice 3: a dealer who is not approved to publish (req.draftOnly, set by requireDealerVerification) can only create PRIVATE drafts;
     // an approved dealer may also choose to save one as a draft (saveAsDraft). A draft consumes no plan capacity and no listing count:
     // those are enforced when the owner publishes it (services/dealerListingSale.service.js -> gov_publish_listing).
-    const draftMode = isDealer && (req.draftOnly === true || [true, "true", "1", 1].includes(req.body?.saveAsDraft));
+    const dbBlocksPublish = isDealer && req.draftOnly !== true && (await dealerMayPublishInDatabase(req.user.id)) === false;
+    const draftMode = isDealer && (req.draftOnly === true || dbBlocksPublish || [true, "true", "1", 1].includes(req.body?.saveAsDraft));
     if (draftMode) {
       freeDealerListing = true; // use the plain insert path: no subscription capacity is consumed by a draft
       shouldIncrementListingCount = false;
@@ -735,17 +754,31 @@ export const createCar = async (req, res) => {
       }
     }
 
-    // Listing changes refresh every public inventory cache (listing, search, facets, autocomplete). Phase C.1.
-    await invalidatePublicListingCaches();
-
-    await logActionFromReq(req, "create_car", {
-      target: car._id,
-      targetModel: "Car",
-      details: { title: car.title, price: car.price },
+    // The database write above is the commit point. Cache invalidation and
+    // audit/telemetry are post-commit effects: if an optional cache or audit
+    // sink is temporarily unavailable, do not report the already-persisted
+    // vehicle as a failed save (which encourages duplicate retries). Attempt
+    // each effect independently and retain a server-side diagnostic.
+    const postCommitEffects = [
+      ["public listing cache invalidation", () => invalidatePublicListingCaches()],
+      ["listing action audit", () => logActionFromReq(req, "create_car", {
+        target: car._id,
+        targetModel: "Car",
+        details: { title: car.title, price: car.price },
+      })],
+      ["vehicle creation audit", () => logVehicleCreated(car, req.user, req)],
+    ];
+    const postCommitResults = await Promise.allSettled(
+      postCommitEffects.map(([, run]) => Promise.resolve().then(run)),
+    );
+    postCommitResults.forEach((result, index) => {
+      if (result.status === "rejected") {
+        logWarn(`Post-commit ${postCommitEffects[index][0]} failed`, {
+          listingId: String(car._id),
+          error: result.reason?.message || String(result.reason),
+        });
+      }
     });
-
-    // Log vehicle creation to audit trail
-    await logVehicleCreated(car, req.user, req);
 
     // ── DUPLICATE DETECTION (Non-blocking) ──
     setImmediate(async () => {
@@ -773,7 +806,11 @@ export const createCar = async (req, res) => {
       }
     });
 
-    res.status(201).json({ success: true, data: car });
+    res.status(201).json({
+      success: true,
+      data: car,
+      ...(draftMode && isDealer ? { savedAsDraft: true, message: "Saved as a private draft. It will be publishable once your dealership is approved." } : {}),
+    });
 
     // ── BACKGROUND: Upload images to Cloudinary after response ──
     if (pendingFiles && cloudinaryConfigured) {
@@ -816,7 +853,8 @@ export const createCar = async (req, res) => {
       });
     }
   } catch (err) {
-    logError("CREATE ERROR", { error: err.message, code: err.code, details: err.details, hint: err.hint });
+    const failureRef = `L-${Date.now().toString(36)}-${String(err?.code || "ERR").slice(0, 12)}`;
+    logError("CREATE ERROR", { ref: failureRef, userId: req.user?.id, error: err.message, code: err.code, details: err.details, hint: err.hint });
     cleanupFiles(req.files);
     const isDev = process.env.NODE_ENV === "development";
     // The atomic listing function raises plain-text entitlement errors; surface them as a clear 402/403 instead of an opaque 500.
@@ -840,6 +878,8 @@ export const createCar = async (req, res) => {
         success: false,
         code: "LISTING_SAVE_FAILED",
         message: "Failed to create car",
+        // Non-sensitive reference so support can find the matching server log line (CREATE ERROR) for this attempt.
+        reference: failureRef,
         ...(isDev && { error: err.message }),
       });
     }

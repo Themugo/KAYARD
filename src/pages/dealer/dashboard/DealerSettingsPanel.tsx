@@ -5,6 +5,7 @@ import * as dealerApi from '../../../services/dealerPlatformApi';
 import { communicationsAPI, dealerAPI } from '../../../api/api';
 import { api as httpApi } from '../../../api/httpClient';
 import { Bell, Building2, Landmark, Users, CreditCard } from 'lucide-react';
+import FormCancelButton from './FormCancelButton';
 
 /**
  * Phase 14.4 dealer settings: organisation profile (existing
@@ -30,7 +31,7 @@ const STAGE_LABELS: Record<string, string> = {
 
 const inputCls = 'w-full px-3 py-2 border border-[#B9D3CF] rounded-lg text-sm text-[#0A3340] bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#0A3340]';
 
-function ProfileSection({ userId }: { userId: string }) {
+function ProfileSection({ userId, onCancel }: { userId: string; onCancel?: () => void }) {
   const [form, setForm] = useState<ProfileForm>(EMPTY);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<LoadFailure | null>(null);
@@ -248,6 +249,7 @@ function ProfileSection({ userId }: { userId: string }) {
               {saving && <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />}
               {saving ? 'Saving…' : 'Save changes'}
             </button>
+            {onCancel && <FormCancelButton onClick={() => { if (dirty && !window.confirm('Discard your unsaved changes?')) return; onCancel(); }} disabled={saving} />}
           </form>
         )}
       </section>
@@ -282,7 +284,7 @@ const writeTab = (tab: Tab) => {
 interface Prefs { emailTransactional?: boolean; smsTransactional?: boolean; whatsappTransactional?: boolean; emailMarketing?: boolean; smsMarketing?: boolean; whatsappMarketing?: boolean; quietHoursStart?: string | null; quietHoursEnd?: string | null; timezone?: string }
 const hhmm = (v?: string | null) => (v ? String(v).slice(0, 5) : '');
 
-function NotificationsSection() {
+function NotificationsSection({ onCancel }: { onCancel?: () => void } = {}) {
   const [prefs, setPrefs] = useState<Prefs | null>(null);
   const [draft, setDraft] = useState<Prefs>({});
   const [state, setState] = useState<'loading' | 'ready' | 'error'>('loading');
@@ -365,6 +367,7 @@ function NotificationsSection() {
       <button type="submit" disabled={saving || !dirty} className="px-4 py-2 rounded-xl bg-[#176B87] text-white font-medium hover:bg-[#12576D] disabled:opacity-60 flex items-center gap-2">
         {saving && <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />}{saving ? 'Saving…' : 'Save notification settings'}
       </button>
+      {onCancel && <FormCancelButton onClick={() => { if (dirty && !window.confirm('Discard your unsaved changes?')) return; onCancel(); }} disabled={saving} />}
     </form>
   );
 }
@@ -456,8 +459,8 @@ export default function DealerSettingsPanel({ userId, onOpenSection }: { userId:
         })}
       </div>
       <div id="settings-tabpanel" role="tabpanel" aria-labelledby={`settings-tab-${tab}`}>
-        {tab === 'profile' && <ProfileSection userId={userId} />}
-        {tab === 'notifications' && <NotificationsSection />}
+        {tab === 'profile' && <ProfileSection userId={userId} onCancel={onOpenSection ? () => onOpenSection('overview') : undefined} />}
+        {tab === 'notifications' && <NotificationsSection onCancel={onOpenSection ? () => onOpenSection('overview') : undefined} />}
         {tab === 'plan' && <PlanSection />}
       </div>
     </div>

@@ -495,6 +495,31 @@ describe('VehicleMarketplace - real inventory grid (redesigned layout)', () => {
         const view = within(mobileHero());
         expect(view.queryByRole('button', { name: /automatic vehicle rotation/i })).toBeNull();
       });
+
+      it('a per-car screen time keeps rotation running even when the global duration is 0', async () => {
+        const { adminAPI } = await import('../../api/api');
+        vi.spyOn(adminAPI, 'getPublicConfig').mockResolvedValueOnce({ config: { heroPresentation: { rotationSeconds: 0 }, heroCardContent: Object.fromEntries([...(baseProps.vehicles as Array<{ id: string }>).map((v) => v.id), 'showcase-land-cruiser', 'showcase-mercedes-gle'].map((id) => [id, { displaySeconds: 8 }])) } } as never);
+        await renderMarketplace({ ...baseProps });
+        const view = within(mobileHero());
+        await waitFor(() => expect(view.getByRole('button', { name: /automatic vehicle rotation/i })).toBeTruthy());
+      });
+
+      it('two cars actually advance, each after its own screen time', async () => {
+        const { adminAPI } = await import('../../api/api');
+        vi.spyOn(adminAPI, 'getPublicConfig').mockResolvedValueOnce({ config: { heroPresentation: { rotationSeconds: 0 }, heroCardContent: Object.fromEntries([...(baseProps.vehicles as Array<{ id: string }>).map((v) => v.id), 'showcase-land-cruiser', 'showcase-mercedes-gle'].map((id) => [id, { displaySeconds: 3 }])) } } as never);
+        await renderMarketplace({ ...baseProps });
+        const live = () => (document.body.textContent || '').match(/Featured vehicle (\d+) of (\d+)/)?.[1];
+        await waitFor(() => expect(live()).toBe('1'));
+        await waitFor(() => expect(live()).toBe('2'), { timeout: 6000 });
+      }, 15000);
+
+      it('the administrator switch still stops rotation even when cars have their own screen time', async () => {
+        const { adminAPI } = await import('../../api/api');
+        vi.spyOn(adminAPI, 'getPublicConfig').mockResolvedValueOnce({ config: { heroPresentation: { rotationEnabled: false }, heroCardContent: { 'showcase-land-cruiser': { displaySeconds: 8 } } } } as never);
+        await renderMarketplace({ ...baseProps });
+        const view = within(mobileHero());
+        expect(view.queryByRole('button', { name: /automatic vehicle rotation/i })).toBeNull();
+      });
     });
   });
 

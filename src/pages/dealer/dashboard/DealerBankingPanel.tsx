@@ -2,6 +2,7 @@ import { classifyLoadFailure, type LoadFailure } from '../../../utils/loadFailur
 import React, { useEffect, useRef, useState } from 'react';
 import { Loader2, AlertCircle, CheckCircle2 } from 'lucide-react';
 import { dealerAPI } from '../../../api/api';
+import FormCancelButton from './FormCancelButton';
 
 /**
  * Dealer Hub > System Management > Banking.
@@ -14,7 +15,7 @@ const KEYS = Object.keys(EMPTY) as (keyof BankingForm)[];
 
 const inputCls = 'w-full px-3 py-2 border border-[#B9D3CF] rounded-lg text-sm text-[#0A3340] bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#0A3340]';
 
-export default function DealerBankingPanel() {
+export default function DealerBankingPanel({ onCancel }: { onCancel?: () => void } = {}) {
   const [form, setForm] = useState<BankingForm>(EMPTY);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<LoadFailure | null>(null);
@@ -129,9 +130,12 @@ export default function DealerBankingPanel() {
       </fieldset>
       {saveError && <p role="alert" className="flex items-start gap-2 text-sm text-red-700"><AlertCircle className="w-4 h-4 mt-0.5 shrink-0" aria-hidden="true" />{saveError}</p>}
       {saved && <p role="status" className="flex items-center gap-2 text-sm text-green-700"><CheckCircle2 className="w-4 h-4" aria-hidden="true" />Banking details saved.</p>}
-      <button type="submit" disabled={saving} className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#176B87] px-5 text-sm font-medium text-white hover:bg-[#12576D] disabled:opacity-60">
-        {saving && <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />}Save banking details
-      </button>
+      <div className="flex flex-wrap items-center gap-3">
+        <button type="submit" disabled={saving} className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#176B87] px-5 text-sm font-medium text-white hover:bg-[#12576D] disabled:opacity-60">
+          {saving && <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />}Save banking details
+        </button>
+        {onCancel && <FormCancelButton onClick={onCancel} disabled={saving} />}
+      </div>
     </form>
   );
 }

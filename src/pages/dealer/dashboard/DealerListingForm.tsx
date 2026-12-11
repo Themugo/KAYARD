@@ -125,7 +125,7 @@ function describeError(err: unknown): string {
     if (err.code === 'MEDIA_STORAGE_UNAVAILABLE') return 'Vehicle photo storage is not ready on the server. Your listing was not submitted and your entries are kept. Please contact KAYARD KE support to restore photo storage before trying again.';
     if (err.code === 'SUBSCRIPTION_EXPIRED' || err.code === 'LISTING_LIMIT_REACHED') return err.message;
     if (err.status && err.status >= 400 && err.status < 500 && err.message) return err.message; // validation / duplicate VIN / required field: the server's text is actionable
-    if (err.status && err.status >= 500) return 'KAYARD KE could not save this listing because of a server problem. Your entries are kept, please try again in a moment. If it keeps happening, contact support.';
+    if (err.status && err.status >= 500) return 'KAYARD KE could not save this listing because of a server problem. Your entries are kept, please try again in a moment. If it keeps happening, contact support' + (err.reference ? ` and quote reference ${err.reference}.` : '.');
     if (err.status === 403) return err.message || 'You do not have permission to do this.';
     if (err.kind === 'not_found') return 'This listing no longer exists.';
     if (err.kind === 'network') return 'We could not confirm that the listing was saved because the connection dropped or the photo upload took too long. Your entries and photos are kept: check your connection and press the button again. Retrying will not create a duplicate.';
