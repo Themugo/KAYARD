@@ -64,7 +64,7 @@ describe('Dealer launch UI', () => {
     expect(toggle.getAttribute('aria-pressed')).toBe('true');
     expect(within(nav).getAllByRole('button')).toHaveLength(15);
     expect(within(nav).getByRole('button', { name: 'Team & Permissions' })).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Sign out' })).toBeTruthy();
+    expect(screen.getByTitle('Sign out')).toBeTruthy(); // sidebar entry; the header also has its own Sign out for small screens
     fireEvent.click(toggle);
     expect(toggle.getAttribute('aria-pressed')).toBe('false');
   });
@@ -149,7 +149,7 @@ describe('Dealer launch UI', () => {
     // Opening a page that lives in a closed group re-opens that group.
     fireEvent.click(screen.getAllByRole('button', { name: /Manage inventory/i })[0]);
     await waitFor(() => expect(within(nav).getByTestId('nav-group-sales').getAttribute('aria-expanded')).toBe('true'));
-    expect(screen.getByRole('button', { name: 'Sign out' })).toBeTruthy();
+    expect(screen.getByTitle('Sign out')).toBeTruthy(); // sidebar entry; the header also has its own Sign out for small screens
   });
 
   it('inventory multi-select: select all eligible, count, clear, confirm and report a partial result', async () => {

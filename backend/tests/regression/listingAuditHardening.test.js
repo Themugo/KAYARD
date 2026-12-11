@@ -58,6 +58,12 @@ describe("database rejections become clear 4xx answers", () => {
     expect(d).toMatchObject({ status, code });
     expect(d.message).toMatch(re);
   });
+  test("database governance guards become clear 4xx answers, never a server fault", () => {
+    expect(describeListingDbError({ code: "42501", message: "GOV_DEALER_NOT_APPROVED_FOR_PUBLISHING: this dealership may keep private drafts" })).toMatchObject({ status: 403, code: "DEALER_NOT_APPROVED_FOR_PUBLISHING" });
+    expect(describeListingDbError({ code: "23514", message: "GOV_DRAFT_CANNOT_BE_PROMOTED_OR_AUCTIONED: x" })).toMatchObject({ status: 400, code: "DRAFT_CANNOT_BE_PROMOTED" });
+    expect(describeListingDbError({ code: "23514", message: 'new row violates check constraint "cars_status_check"' })).toMatchObject({ status: 400 });
+    expect(describeListingDbError({ code: "42501", message: "permission denied" })).toMatchObject({ status: 403 });
+  });
   test("an unknown error is NOT disguised as user input", () => {
     expect(describeListingDbError(new Error("connection reset"))).toBeNull();
     expect(describeListingDbError({ code: "PGRST204", message: "Could not find the 'x' column" })).toBeNull();

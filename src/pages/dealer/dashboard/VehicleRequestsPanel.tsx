@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Loader2 } from 'lucide-react';
 import * as dealerApi from '../../../services/dealerPlatformApi';
+import FormCancelButton from './FormCancelButton';
 
 /**
  * Ask KAYARD KE about one specific vehicle (a feature, a change, a correction). It becomes a support case linked to the vehicle.
@@ -11,7 +12,7 @@ const STATUS_LABEL: Record<string, string> = { open: 'Received', in_progress: 'B
 const TYPES: Array<[string, string]> = [['feature', 'Feature request'], ['change', 'Change request'], ['correction', 'Listing correction'], ['other', 'Other']];
 const PREFIX = '[Vehicle request] ';
 
-export default function VehicleRequestsPanel({ vehicles }: { vehicles: Array<{ id: string; title?: string; brand?: string; model?: string; year?: number | string }> }) {
+export default function VehicleRequestsPanel({ vehicles, onCancel }: { vehicles: Array<{ id: string; title?: string; brand?: string; model?: string; year?: number | string }>; onCancel?: () => void }) {
   const [rows, setRows] = useState<Row[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadFailed, setLoadFailed] = useState(false);
@@ -65,6 +66,7 @@ export default function VehicleRequestsPanel({ vehicles }: { vehicles: Array<{ i
         </label>
         <div className="sm:col-span-2">
           <button type="submit" disabled={busy} className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#176B87] px-4 text-sm font-bold text-white disabled:opacity-50">{busy && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}Send request</button>
+          {onCancel && <span className="ml-3 inline-block"><FormCancelButton onClick={onCancel} disabled={busy} /></span>}
           <p className="mt-2 text-xs text-[#475569]">A request is not an approval. Nothing on your listing changes until KAYARD KE replies.</p>
           {msg && <p role={msg.ok ? 'status' : 'alert'} className={`mt-2 rounded-lg border p-2 text-sm ${msg.ok ? 'border-[#B8DDD8] bg-[#EEF8F6] text-[#0A3340]' : 'border-[#FDA29B] bg-[#FEF3F2] text-[#7A271A]'}`}>{msg.text}</p>}
         </div>

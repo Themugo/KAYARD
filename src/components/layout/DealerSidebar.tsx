@@ -25,8 +25,8 @@ const DEALER_LINKS: LinkItem[] = [
   { to: '/dealer/settings', icon: Settings, label: 'Settings' },
 ];
 
-// Only show onboarding link when the dealer hasn't completed onboarding
-const ONBOARDING_LINK: LinkItem = { to: '/dealer/onboarding', icon: Award, label: 'Onboarding' };
+// Pending dealers retain access to their application status/correction page; approval is a separate admin decision.
+const ONBOARDING_LINK: LinkItem = { to: '/dealer/onboarding', icon: Award, label: 'Application status' };
 
 const SELLER_ROLES = ['dealer', 'broker', 'individual_seller'];
 

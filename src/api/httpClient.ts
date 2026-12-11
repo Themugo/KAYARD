@@ -80,7 +80,11 @@ api.interceptors.request.use(async (config) => {
   // `{"logo":{}}` and no file. A multipart body must never be sent with the JSON default. Naming multipart here lets axios
   // (Node) / the browser (XHR) add the boundary; it applies to every FormData caller, not only the ones that remembered to ask.
   if (typeof FormData !== 'undefined' && config.data instanceof FormData) {
-    config.headers['Content-Type'] = 'multipart/form-data';
+    // Name multipart so the JSON default can never flatten the files. Axios >= 1.x clears this header again in real browsers and web
+    // workers (helpers/resolveConfig.js: headers.setContentType(undefined)) so the browser writes the boundary itself; Node/jsdom callers
+    // need the declaration to build one. Either way the boundary is generated, never hand-written.
+    if (typeof config.headers?.set === 'function') config.headers.set('Content-Type', 'multipart/form-data');
+    else config.headers['Content-Type'] = 'multipart/form-data';
   }
   return config;
 });

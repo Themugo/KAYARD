@@ -28,3 +28,11 @@ Re-verified: tsc OK, vitest 255/255 files (2258 passed, 1 skipped), build OK, 4 
 - runbooks/FIRST_DEALER_READINESS_READONLY.sql: 39/39 rows true on a fully migrated local DB; negative test flags exactly the broken items.
 - ONBOARDING_V2_3 postverify 35/35; ONBOARDING_V3_3 postverify 39/40 locally (the user_auth grant row reflects Supabase default grants in the local bootstrap; RLS blocks rows; judge on hosted).
 - Hosted database NOT inspected or changed. Readiness on hosted is confirmed only when the script is run there.
+
+## Listing completion and dashboard navigation fixes (2026-12-10)
+- Listing create/add-photos now allow 180 s for multipart upload (was the shared 30 s client default); timeouts and dropped connections show a plain retry message (retry is idempotent); 404 and network kinds are no longer all reported as "server".
+- Unapproved dealers' button reads "Save private draft" instead of "Publish vehicle".
+- Dealer: Back to overview and Sign out are visible in every section header (all screen sizes); Cancel added to Banking, Collection account, Vehicle requests, Profile and Notifications settings.
+- Personal: banner shows Back to overview (sections) and Sign out (with confirmation).
+- Checks run: tsc 0 errors; full vitest before the final test edit 2256/2258 (2 sidebar queries made ambiguous by the new header Sign out, adapted to the sidebar title); dealer/components/navigation suites 752/752 after; build OK; hero/contract validators exit 0.
+- Not run: live API/browser journeys, hosted DB. Likely remaining cause of a listing failure on Render: missing or invalid CLOUDINARY_* env (returns 500 "Cloud storage not configured").

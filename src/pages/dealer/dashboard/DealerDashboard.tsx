@@ -1033,10 +1033,14 @@ export default function DealerDashboard({ user, onOpenAuth, onNavigate }) {
                   </select>
                 </>
               )}
-              <div className={`${activeSection === 'overview' ? 'hidden max-md:inline-flex sm:max-md:inline-flex' : 'hidden sm:inline-flex'} items-center rounded-xl border border-[var(--dcc-border)] bg-white p-1`} aria-label="Page history">
+              <div className={`${activeSection === 'overview' ? 'hidden max-md:inline-flex sm:max-md:inline-flex' : 'inline-flex'} items-center rounded-xl border border-[var(--dcc-border)] bg-white p-1`} aria-label="Page history">
                 <button type="button" aria-label="Go to previous page" title="Previous page" onClick={() => window.history.back()} className="inline-flex min-h-8 min-w-8 shrink-0 items-center justify-center rounded-lg p-2 text-[#176B87] hover:bg-[#EEF7F5] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#176B87]"><ChevronLeft className="h-4 w-4" aria-hidden="true" /></button>
                 <button type="button" aria-label="Go to next page" title="Next page" onClick={() => window.history.forward()} className="inline-flex min-h-8 min-w-8 shrink-0 items-center justify-center rounded-lg p-2 text-[#176B87] hover:bg-[#EEF7F5] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#176B87]"><ChevronRight className="h-4 w-4" aria-hidden="true" /></button>
               </div>
+              {activeSection !== 'overview' && (
+                <button type="button" data-testid="dealer-section-back" onClick={() => setActiveSection('overview')} className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-[var(--dcc-border)] bg-white px-3 text-sm font-semibold text-[#176B87] hover:bg-[#EEF7F5] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#176B87]"><ChevronLeft className="h-4 w-4" aria-hidden="true" />Back to overview</button>
+              )}
+              <button type="button" data-testid="dealer-header-sign-out" onClick={handleDealerLogout} className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-[var(--dcc-border)] bg-white px-3 text-sm font-semibold text-[#334155] hover:bg-[#F1F5F8] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#176B87] lg:hidden"><LogOut className="h-4 w-4" aria-hidden="true" />Sign out</button>
               <button type="button" aria-label="Notifications" data-testid="dealer-header-bell" className="lg:hidden absolute right-0 top-0 flex h-11 w-11 items-center justify-center sm:static rounded-xl border border-[var(--dcc-border)] bg-white hover:bg-[#F6FAF9] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#176B87]" onClick={() => { window.location.assign('/notifications'); }}>
                 <Bell className="w-5 h-5 text-[#44566A]" aria-hidden="true" />
               </button>
@@ -1214,6 +1218,7 @@ export default function DealerDashboard({ user, onOpenAuth, onNavigate }) {
                     key={`${listingForm.mode}-${listingForm.id || 'new'}`}
                     mode={listingForm.mode}
                     car={listingForm.mode === 'edit' ? myListings.find((c) => String(c.id || c._id) === listingForm.id) : null}
+                    draftOnly={user?.role === 'dealer' && user?.status === 'pending'}
                     onPhotosChanged={() => { photosChangedRef.current = true; }}
                     onCancel={() => { if (photosChangedRef.current) { photosChangedRef.current = false; setListingsLoaded(false); } openListingForm(null); }}
                     onSaved={(saved) => {
@@ -1439,7 +1444,7 @@ export default function DealerDashboard({ user, onOpenAuth, onNavigate }) {
                   )}
                 </>
               )}
-              {!listingForm && <VehicleRequestsPanel vehicles={(myListings as any[]).filter((l) => l.status !== 'sold')} />}
+              {!listingForm && <VehicleRequestsPanel vehicles={(myListings as any[]).filter((l) => l.status !== 'sold')} onCancel={() => setActiveSection('overview')} />}
             </div>
           )}
 
@@ -1708,7 +1713,7 @@ export default function DealerDashboard({ user, onOpenAuth, onNavigate }) {
               {activeSection === 'settings' ? (
                 <DealerSettingsPanel userId={String(user?.id || user?._id || '')} onOpenSection={setActiveSection} />
               ) : activeSection === 'banking' ? (
-                <><DealerBankingPanel /><DealerCollectionAccountPanel /></>
+                <><DealerBankingPanel onCancel={() => setActiveSection('overview')} /><DealerCollectionAccountPanel onCancel={() => setActiveSection('overview')} /></>
               ) : operationsLoading || (!operations[activeSection] && !operationsError) ? (
                 <div className="flex items-center justify-center py-12"><Loader2 className="w-6 h-6 text-[#176B87] animate-spin" /></div>
               ) : operationsError ? (
