@@ -5,8 +5,13 @@ const client = read("../src/api/httpClient.ts");
 const controller = read("../backend/controllers/carController.js");
 const routes = read("../backend/routes/carRoutes.js");
 const checks = [
+<<<<<<< HEAD
   ["no FormData call hand-writes a multipart boundary", !/boundary\s*=/.test(api) && !/boundary\s*=/.test(client)],
   ["shared transport replaces the JSON default with multipart for FormData bodies", client.includes("config.headers.set('Content-Type', 'multipart/form-data')") && client.includes("config.data instanceof FormData")],
+=======
+  ["no browser FormData call manually sets multipart Content-Type", !api.includes("'Content-Type': 'multipart/form-data'")],
+  ["shared transport removes inherited JSON Content-Type for FormData", client.includes("config.headers.delete('Content-Type')")],
+>>>>>>> origin/main
   ["controller defines post-commit effects after listing persistence", controller.indexOf("const postCommitEffects") > controller.indexOf("car = await Car.create(body)")],
   ["post-commit effects use allSettled", controller.includes("Promise.allSettled(")],
   ["post-commit failures are logged with listing ID", controller.includes("Post-commit ${postCommitEffects[index][0]} failed")],
