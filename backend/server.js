@@ -387,10 +387,8 @@ const allowedOrigins = [
     .split(",")
     .map((v) => v.trim())
     .filter(Boolean),
-  // Add specific Vercel deployment URLs (not wildcard)
-  ...(!IS_DEVELOPMENT && !IS_TEST
-    ? ["https://kayad-space.vercel.app", "https://kayad-space-themugos-projects.vercel.app"]
-    : []),
+  // Production browser origins are the canonical KAYARD domain(s) configured above.
+  // Legacy Kayad Vercel deployment origins were removed during identity reconciliation.
   // Add custom domain if configured
   ...(process.env.CUSTOM_DOMAIN
     ? [process.env.CUSTOM_DOMAIN, `https://www.${process.env.CUSTOM_DOMAIN.replace(/^https?:\/\//, "")}`]
@@ -398,7 +396,7 @@ const allowedOrigins = [
 ];
 
 // Stricter Vercel regex - only allow specific known deployment patterns
-const vercelPattern = /^https:\/\/kayad-space(-themugos-projects)?\.vercel\.app$/;
+const vercelPattern = /^https:\/\/(?:www\.)?kayard\.co\.ke$/;
 
 app.use(
   cors({
@@ -417,7 +415,7 @@ app.use(
       // Check against explicit allowed origins list
       if (allowedOrigins.includes(origin)) return cb(null, true);
 
-      // Check against Vercel pattern (stricter than before)
+      // Canonical KAYARD production host only; never trust legacy deployment aliases.
       if (vercelPattern.test(origin)) return cb(null, true);
 
       // Allow localhost with specific ports only in non-production
@@ -585,7 +583,7 @@ const io = new Server(server, {
       // Check against explicit allowed origins list
       if (allowedOrigins.includes(origin)) return cb(null, true);
 
-      // Check against Vercel pattern (stricter than before)
+      // Canonical KAYARD production host only; never trust legacy deployment aliases.
       if (vercelPattern.test(origin)) return cb(null, true);
 
       // Allow localhost with specific ports only in non-production
