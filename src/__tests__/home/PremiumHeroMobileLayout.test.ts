@@ -9,7 +9,7 @@ const marketplace = readFileSync(resolve(__dirname, '../../features/VehicleMarke
 describe('PremiumHero responsive composition', () => {
   it('uses one fixed desktop composition with distinct left and right content columns', () => {
     expect(css).toContain('--kk-vpcs-hero-height: 456px');
-    expect(css).toContain('--kk-vpcs-frame-height: 286px');
+    expect(css).toContain('--kk-vpcs-frame-height: 318px'); // approved fixed rectangular window (20261210)
     expect(css).toMatch(/\.kk-hero--showcase \.kk-hero__inner\s*\{[^}]*grid-template-columns:\s*minmax\(0, 47%\) minmax\(0, 53%\)/);
     expect(css).toMatch(/\.kk-hero--showcase \.kk-hero__trust\s*\{[^}]*grid-column:\s*1;[^}]*grid-row:\s*2/);
     expect(css).toMatch(/\.kk-hero--showcase \.kk-hero__stage\s*\{[^}]*grid-column:\s*2;[^}]*grid-row:\s*1 \/ 3/);
@@ -18,33 +18,35 @@ describe('PremiumHero responsive composition', () => {
   });
 
   it('fits every source image proportionally inside its reserved stage', () => {
-    expect(css).toMatch(/\.kk-hero--showcase \.kk-hero__img\s*\{[^}]*object-fit:\s*contain/);
-    expect(css).toMatch(/\.kk-hero--showcase \.kk-hero__img\s*\{[^}]*max-width:\s*100%/);
-    expect(css).toMatch(/\.kk-hero--showcase \.kk-hero__img\s*\{[^}]*max-height:\s*100%/);
-    expect(css).not.toMatch(/\.kk-hero--showcase \.kk-hero__img\s*\{[^}]*object-fit:\s*cover/);
+    for (const kind of ['kk-hero__img--photo', 'kk-hero__img--cutout']) {
+      const rule = css.match(new RegExp(`\\.kk-hero--showcase \\.${kind}\\s*\\{[^}]*\\}`))?.[0] ?? '';
+      expect(rule).toMatch(/object-fit:\s*contain/);
+      expect(rule).toMatch(/max-width:\s*100%/);
+      expect(rule).toMatch(/max-height:\s*100%/);
+      expect(rule).not.toMatch(/object-fit:\s*cover/);
+    }
   });
 
-  it('keeps the complete listing photograph intact and blends only its presentation boundary', () => {
-    const imageRule = css.match(/\.kk-hero--showcase \.kk-hero__img\s*\{[^}]*\}/)?.[0] ?? '';
-    expect(imageRule).toMatch(/-webkit-mask-image:\s*none/);
-    expect(imageRule).toMatch(/mask-image:\s*none/);
-    expect(imageRule).toMatch(/clip-path:\s*none/);
+  it('keeps the complete listing photograph intact and blends only its edge into the fixed window', () => {
+    const photoRule = css.match(/\.kk-hero--showcase \.kk-hero__img--photo\s*\{[^}]*\}/)?.[0] ?? '';
+    // Shallow four-edge alpha fade on the photograph only; the centre stays fully opaque and nothing is cropped.
+    expect(photoRule).toMatch(/object-fit:\s*contain/);
+    expect(photoRule).toMatch(/mask-image:\s*[\s\S]*linear-gradient\(90deg[\s\S]*linear-gradient\(180deg/);
+    expect(photoRule).toMatch(/mask-composite:\s*intersect/);
+    expect(photoRule).not.toMatch(/clip-path/);
+    expect(css).toMatch(/\[data-image-kind='cutout'\] \.kk-hero__img\s*\{[^}]*mask-image:\s*none/);
     expect(component).toContain('className="kk-hero__photo-shell" data-image-kind=');
-    expect(css).toMatch(/\.kk-hero--showcase \.kk-hero__photo-shell\[data-image-kind='photograph'\]\[data-feather-ready='true'\]\s*\{[^}]*mask-image:\s*linear-gradient/s);
-    expect(css).toContain('--kk-feather-top');
-    expect(css).toContain('--kk-feather-right');
-    expect(css).toContain('--kk-feather-bottom');
-    expect(css).toContain('--kk-feather-left');
-    expect(component).toContain('analyseEdge');
-    expect(component).toContain('disableFeather');
-    expect(css).not.toMatch(/\.kk-hero--showcase \.kk-hero__img\s*\{[^}]*mask-image:\s*linear-gradient/s);
+    // The approved design has no per-image canvas edge sampling and never resizes the window from the photo.
+    expect(component).not.toContain('getImageData(');
+    expect(component).not.toContain('--kk-photo-fit');
+    expect(component).not.toContain('analyseEdge');
   });
 
-  it('keeps the photo stage transparent and removes the frame, card and rectangular shadow', () => {
+  it('draws the approved subtle window boundary and keeps the information rail card-free', () => {
     const frame = css.match(/\.kk-hero--showcase \.kk-hero__frame\s*\{[^}]*\}/)?.[0] ?? '';
-    expect(frame).toMatch(/background:\s*transparent/);
-    expect(frame).toMatch(/border:\s*0/);
-    expect(frame).toMatch(/box-shadow:\s*none/);
+    expect(frame).toMatch(/border:\s*1px solid rgba\(18, 214, 203, \.22\)/); // low-contrast teal outline
+    expect(frame).toMatch(/overflow:\s*hidden/);
+    expect(frame).toMatch(/height:\s*var\(--kk-vpcs-frame-height\)/);
     expect(css).toMatch(/\.kk-hero--showcase \.kk-hero__panel\s*\{[\s\S]*?background:\s*transparent/);
     expect(css).toMatch(/\.kk-hero--showcase \.kk-hero__panel\s*\{[\s\S]*?box-shadow:\s*none/);
   });
@@ -67,7 +69,7 @@ describe('PremiumHero responsive composition', () => {
   });
 
   it('keeps the featured-information rail fixed and bounded below the image', () => {
-    expect(css).toMatch(/--kk-vpcs-rail-height:\s*64px/);
+    expect(css).toMatch(/--kk-vpcs-rail-height:\s*72px/);
     expect(css).toMatch(/\.kk-hero--showcase \.kk-hero__panel\s*\{[^}]*height:\s*var\(--kk-vpcs-rail-height\)/);
     expect(css).toMatch(/\.kk-hero--showcase \.kk-hero__panel-title[\s\S]*?text-overflow:\s*ellipsis/);
     expect(css).toMatch(/\.kk-hero--showcase \.kk-hero__panel-detail[\s\S]*?white-space:\s*nowrap/);
