@@ -6,6 +6,8 @@ const api = fs.readFileSync('src/services/vehicleApi.ts', 'utf8');
 const helper = fs.readFileSync('src/utils/helpers.ts', 'utf8');
 const lazy = fs.readFileSync('src/components/LazyImage.tsx', 'utf8');
 const card = fs.readFileSync('src/components/gallery/VehicleCard.tsx', 'utf8');
+const detail = fs.readFileSync('src/components/VehicleDetailModal.tsx', 'utf8');
+const detailTest = fs.readFileSync('src/__tests__/components/VehicleDetailModal.test.tsx', 'utf8');
 const createStart = controller.indexOf('export const createCar = async');
 const createEnd = controller.indexOf('// =============================', controller.indexOf('  } catch (err) {', createStart));
 const create = controller.slice(createStart, createEnd > createStart ? createEnd : undefined);
@@ -20,4 +22,7 @@ assert.ok(api.includes('const FIRST_ATTEMPT_MS = 8_000') && api.includes('const 
 assert.ok(helper.includes('f_auto,q_auto:eco,w_${width},c_limit'), 'Cloudinary responsive width transformations must be used');
 assert.ok(lazy.includes('loading="eager"'), 'Intersection-observed LazyImage should not be deferred twice');
 assert.ok(card.includes('srcSet={getCloudinarySrcSet(activeImage)?.srcSet}'), 'Gallery cards must request responsive image variants');
-console.log('MEDIA DELIVERY / PERFORMANCE CONTRACT: 9/9 PASS');
+assert.ok(detail.includes('if (canonicalImages.length > 0) return Array.from(new Set(canonicalImages))'), 'Detail gallery must use canonical images without adding the optimized poster rendition');
+assert.ok(detail.includes('Legacy records without `images` retain their older image fields.'), 'Legacy image-only listings must retain a fallback');
+assert.ok(detailTest.includes('does not count the optimized poster rendition as an extra gallery photo'), 'Regression test must cover poster rendition count');
+console.log('MEDIA DELIVERY / PERFORMANCE + GALLERY COUNT CONTRACT: 12/12 PASS');

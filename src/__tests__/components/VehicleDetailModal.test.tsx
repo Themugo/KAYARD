@@ -440,6 +440,12 @@ describe('VehicleDetailModal gallery and status honesty', () => {
     render(<VehicleDetailModal vehicle={base} notFoundId={null} allVehicles={[]} onClose={() => {}} onStartEscrow={() => {}} onContactSeller={() => {}} isSaved={false} onToggleSave={() => {}} />);
     expect(document.body.textContent).toContain('1 / 3');
   });
+  it('does not count the optimized poster rendition as an extra gallery photo', () => {
+    const vehicle = { ...base, image: 'https://res.cloudinary.com/demo/image/upload/w_400, c_scale/poster.jpg', images: ['https://res.cloudinary.com/demo/image/upload/poster.jpg', 'https://res.cloudinary.com/demo/image/upload/side.jpg', 'https://res.cloudinary.com/demo/image/upload/rear.jpg'] };
+    render(<VehicleDetailModal vehicle={vehicle} notFoundId={null} allVehicles={[]} onClose={() => {}} onStartEscrow={() => {}} onContactSeller={() => {}} isSaved={false} onToggleSave={() => {}} />);
+    expect(document.body.textContent).toContain('1 / 3');
+    expect(document.body.textContent).not.toContain('1 / 4');
+  });
   it('makes no "Available Today / Ready for Viewing" claim and no dangling comma in the location', () => {
     render(<VehicleDetailModal vehicle={{ ...base, isAuction: false, sellerType: 'Verified Dealer' }} notFoundId={null} allVehicles={[]} onClose={() => {}} onStartEscrow={() => {}} onContactSeller={() => {}} isSaved={false} onToggleSave={() => {}} />);
     const text = document.body.textContent || '';

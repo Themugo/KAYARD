@@ -117,9 +117,18 @@ export const VehicleDetailModal: React.FC<VehicleDetailModalProps> = ({
   // Gallery State
   const allImages = useMemo(() => {
     if (!vehicle) return [];
-    // The API delivers every photo in `images`; older shapes use additionalImages.
-    const set = new Set([vehicle.image, ...(vehicle.additionalImages || []), ...(Array.isArray(vehicle.images) ? vehicle.images : [])].filter(Boolean) as string[]);
-    return Array.from(set);
+    // `images` is the canonical gallery and already includes the poster as
+    // its first item. `vehicle.image` is only the card-optimized rendition
+    // of that same poster, so merging it with `images` creates a false extra
+    // photo because its Cloudinary URL differs from the original URL.
+    const canonicalImages = Array.isArray(vehicle.images)
+      ? vehicle.images.filter((src): src is string => typeof src === 'string' && src.trim().length > 0)
+      : [];
+    if (canonicalImages.length > 0) return Array.from(new Set(canonicalImages));
+
+    // Legacy records without `images` retain their older image fields.
+    return Array.from(new Set([vehicle.image, ...(vehicle.additionalImages || [])]
+      .filter((src): src is string => typeof src === 'string' && src.trim().length > 0)));
   }, [vehicle]);
 
   const [activeImage, setActiveImage] = useState<string>(vehicle?.image || '');

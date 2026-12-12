@@ -2,8 +2,6 @@ import { isEmailVerificationRequired } from "../utils/emailVerificationPolicy.js
 import * as ownerMfa from "../services/ownerMfa.service.js";
 import User from "../models/User.js";
 import UserAuth from "../models/UserAuth.js";
-import Dealer from "../models/Dealer.js";
-import DealerVerification from "../models/DealerVerification.js";
 import { getDealerApprovalProjection } from "../services/dealerApprovalGate.service.js";
 import RefreshToken from "../models/RefreshToken.js";
 import bcrypt from "bcryptjs";
@@ -106,20 +104,28 @@ export const serializeAuthUser = async (user, authState = null) => {
   if (String(raw.role || "").toLowerCase() === "dealer") {
     const userId = raw._id || raw.id;
     try {
-      // Isolated unit-test harnesses may intentionally mock only the legacy Dealer model. In that case fail closed for the
-      // UI projection (pending; never publishable) without making valid credential login depend on an unavailable test double.
-      if (typeof Dealer.findOne !== "function" || typeof DealerVerification.findOne !== "function") {
-        Object.assign(raw, { dealerApprovalStatus: "pending", dealerVerificationStatus: "unknown", dealerCanPublish: false });
-      } else {
-        const dealerQuery = Dealer.findOne({ user: userId });
-        const verificationQuery = DealerVerification.findOne({ user: userId });
-        const [dealer, verification] = await Promise.all([
-          dealerQuery?.select ? dealerQuery.select("approved isSuspended") : dealerQuery,
-          verificationQuery?.select ? verificationQuery.select("verificationStatus") : verificationQuery,
-        ]);
-        Object.assign(raw, getDealerApprovalProjection({ user: raw, dealer, verification }));
-      }
-    } catch {
+      // Read the canonical approval columns directly from Supabase. This projection is deliberately
+      // independent of the legacy model field mapper: a mapper/schema mismatch must not silently turn
+      // an approved dealer into a pending UI state. Operational APIs still enforce their own DB-backed gates.
+      const supabase = getSupabase();
+      if (!userId || !supabase) throw new Error("Dealer approval projection is unavailable: missing user identity or database client");
+      const [dealerResult, verificationResult] = await Promise.all([
+        supabase.from("dealers").select("approved,is_suspended").eq("user", userId).maybeSingle(),
+        supabase.from("dealer_verifications").select("verification_status").eq("user", userId).order("updated_at", { ascending: false }).limit(1).maybeSingle(),
+      ]);
+      if (dealerResult.error) throw dealerResult.error;
+      if (verificationResult.error) throw verificationResult.error;
+      Object.assign(raw, getDealerApprovalProjection({
+        user: raw,
+        dealer: dealerResult.data ? { approved: dealerResult.data.approved, is_suspended: dealerResult.data.is_suspended } : null,
+        verification: verificationResult.data ? { verification_status: verificationResult.data.verification_status } : null,
+      }));
+    } catch (error) {
+      // Fail closed, but make projection failures observable instead of silently hiding the cause.
+      logWarn("Dealer approval projection lookup failed; keeping dealer UI restricted", {
+        userId: userId ? String(userId) : null,
+        reason: error?.message || "unknown projection error",
+      });
       Object.assign(raw, { dealerApprovalStatus: "pending", dealerVerificationStatus: "unknown", dealerCanPublish: false });
     }
   }

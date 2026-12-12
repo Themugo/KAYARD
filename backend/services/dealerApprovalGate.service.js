@@ -8,7 +8,12 @@ export function isDealerApprovedForOperations({ user, verification, dealer, prog
   if (String(user?.accessState || user?.access_state || "active").toLowerCase() !== "active") return false;
   if (["banned", "deactivated", "deleted"].includes(String(user?.status || "").toLowerCase()) || user?.isBanned === true || user?.is_banned === true || user?.deactivatedAt || user?.deactivated_at || user?.deletedAt || user?.deleted_at) return false;
   if (progressiveAccess === true || !dealer || dealer.isSuspended === true || dealer.is_suspended === true) return false;
-  if (verification) return String(verification.verificationStatus || verification.verification_status || "").toLowerCase() === "approved";
+  // Both persisted approval decisions must agree when a verification row exists.
+  // This prevents a stale/partial approval record from unlocking business operations.
+  if (verification) {
+    return dealer.approved === true &&
+      String(verification.verificationStatus || verification.verification_status || "").toLowerCase() === "approved";
+  }
   return dealer.approved === true;
 }
 
