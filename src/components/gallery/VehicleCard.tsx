@@ -16,6 +16,7 @@ import {
 import { Vehicle } from '../../types';
 import { useMarketplace } from '../../context/MarketplaceContext';
 import { Skeleton } from '../ui/Skeleton';
+import { getCloudinarySrcSet } from '../../utils/helpers';
 
 interface VehicleCardProps {
   vehicle: Vehicle;
@@ -93,7 +94,9 @@ export const VehicleCard: FC<VehicleCardProps> = ({ vehicle, viewMode = 'grid' }
           <>
             {isImgLoading && <Skeleton className="absolute inset-0 w-full h-full" />}
             <img
-              src={activeImage}
+              src={getCloudinarySrcSet(activeImage)?.src || activeImage}
+              srcSet={getCloudinarySrcSet(activeImage)?.srcSet}
+              sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
               alt={`${fullTitle}${images.length > 1 ? `, photo ${currentImgIndex + 1} of ${images.length}` : ''}`}
               width={400}
               height={300}

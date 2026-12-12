@@ -65,7 +65,7 @@ export interface BackendCar {
   condition?: string | null;
   description?: string | null;
   features?: string[] | null;
-  images?: Array<{ url: string; thumb?: string; public_id?: string }> | null;
+  images?: Array<{ url: string; thumb?: string; card?: string; mobile?: string; tablet?: string; desktop?: string; public_id?: string; width?: number | null; height?: number | null }> | null;
   location_city?: string | null;
   city?: string | null;
   address?: string | null;
@@ -286,8 +286,8 @@ function isTransientInventoryError(err: unknown): boolean {
 // ---------------------------------------------------------------------------
 const FRESH_MS = 30_000;
 const STALE_MS = 10 * 60_000;
-const FIRST_ATTEMPT_MS = 20_000;
-const RETRY_ATTEMPT_MS = 45_000;
+const FIRST_ATTEMPT_MS = 8_000;
+const RETRY_ATTEMPT_MS = 15_000;
 const STORE_KEY = 'kayad:cars-cache:v1';
 const MAX_STORED = 6;
 type CacheEntry = { at: number; data: PaginatedCarsResponse };
@@ -447,7 +447,9 @@ export async function getMyListingPerformance(days = 30) {
  * Other fields with no authoritative source retain honest defaults.
  */
 export function mapBackendCarToVehicle(car: BackendCar): Vehicle {
-  const imageUrls = (car.images || []).map((img) => img?.url).filter((url): url is string => Boolean(url));
+  const imageRecords = (car.images || []).filter((img) => img && typeof img.url === 'string' && /^https:\/\//i.test(img.url));
+  const imageUrls = imageRecords.map((img) => img.url);
+  const cardImageUrls = imageRecords.map((img) => img.card || img.thumb || img.url);
   const auctionStatus = String(car.auctionStatus ?? car.auction_status ?? '').toLowerCase();
   const isAuction = Boolean(
     car.isAuction ??
@@ -520,7 +522,8 @@ export function mapBackendCarToVehicle(car: BackendCar): Vehicle {
     condition: conditionValue,
     listingType: isAuction ? 'auction' : 'fixed',
     images: imageUrls,
-    image: imageUrls[0] || undefined,
+    image: cardImageUrls[0] || imageUrls[0] || undefined,
+    // Keep responsive media metadata available to detail/gallery surfaces without changing the existing Vehicle.images contract.
     description: car.description || '',
     features: car.features || [],
     sellerId,

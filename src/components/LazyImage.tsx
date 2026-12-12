@@ -74,7 +74,7 @@ export default function LazyImage({ src, alt, fallback, width, height, style, cl
           height={height}
           alt={alt || ''}
           decoding="async"
-          loading="lazy"
+          loading="eager"
           onLoad={() => { setLoaded(true); onLoad?.(); }}
           onError={handleError}
           style={{

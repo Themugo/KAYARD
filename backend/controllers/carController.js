@@ -528,6 +528,7 @@ const respondListingKeyConflict = (req, res, verdict) => {
 };
 
 export const createCar = async (req, res) => {
+  let uploadedListingImages = [];
   try {
     const idem = readListingIdempotency(req);
     if (idem?.error) { discardUploads(req); return res.status(400).json({ success: false, code: "INVALID_IDEMPOTENCY_KEY", message: idem.error }); }
@@ -698,14 +699,37 @@ export const createCar = async (req, res) => {
       });
     }
 
-    let pendingFiles = null;
-    body.images = req.files.map((f, i) => ({
-      url: `/uploads/${path.basename(f.path)}`,
-      thumb: `/uploads/${path.basename(f.path)}`,
-      public_id: null,
-      _pending: true,
+    // Upload every selected photo to durable object storage BEFORE the listing
+    // is committed or a success response is returned. Never persist ephemeral
+    // /uploads paths: Render instances are replaceable and those files are not
+    // a durable public media origin. uploadMultiple is all-or-nothing and
+    // removes successful siblings if any selected file fails.
+    uploadedListingImages = await uploadMultiple(req.files, "kayad/cars", {
+      generateVariants: true,
+      preserveOriginal: true,
+      compress: true,
+      userId: req.user.id,
+      visibility: "public",
+    });
+    if (!Array.isArray(uploadedListingImages) || uploadedListingImages.length !== req.files.length || uploadedListingImages.some((image) => !image?.url || !image?.public_id)) {
+      throw Object.assign(new Error("Image storage did not return a complete result for every selected photo"), { code: "MEDIA_STORAGE_INCOMPLETE" });
+    }
+    body.images = uploadedListingImages.map((image) => ({
+      url: image.url,
+      thumb: image.thumb || image.card || image.url,
+      card: image.card || image.thumb || image.url,
+      mobile: image.mobile || image.card || image.url,
+      tablet: image.tablet || image.card || image.url,
+      desktop: image.desktop || image.url,
+      public_id: image.public_id,
+      width: image.width || null,
+      height: image.height || null,
+      bytes: image.bytes || null,
+      format: image.format || null,
     }));
-    pendingFiles = req.files;
+    // The local multipart temp files are no longer needed once Cloudinary
+    // confirms the complete batch.
+    cleanupFiles(req.files);
 
     // Set coverImage: use user selection if valid, otherwise default to 0
     const totalImages = (body.images || []).length;
@@ -833,47 +857,14 @@ export const createCar = async (req, res) => {
       ...(draftMode && isDealer ? { savedAsDraft: true, message: "Saved as a private draft. It will be publishable once your dealership is approved." } : {}),
     });
 
-    // ── BACKGROUND: Upload images to Cloudinary after response ──
-    if (pendingFiles && cloudinaryConfigured) {
-      setImmediate(async () => {
-        const recoveryJobs = [];
-        for (const file of pendingFiles) {
-          try {
-            const job = await registerMediaUploadJob({
-              listingId: car._id,
-              ownerId: req.user.id,
-              sourcePath: file.path,
-              metadata: { originalName: file.originalname, mimeType: file.mimetype },
-            });
-            recoveryJobs.push({ file, job });
-          } catch (e) {
-            logWarn("Media recovery job registration failed", { error: e.message, listingId: car._id });
-          }
-        }
 
-        for (const { file, job } of recoveryJobs) {
-          for (let attempt = 1; attempt <= 3; attempt++) {
-            try {
-              const uploaded = await uploadMultiple([file], "kayad/cars");
-              const item = uploaded?.[0];
-              if (!item?.url || !item?.public_id) throw new Error("Cloudinary returned incomplete media metadata");
-              const current = await Car.findById(car._id);
-              const images = Array.isArray(current?.images) ? current.images : [];
-              const nextImages = images.map((img) => img?._pending && img?.url?.endsWith(`/uploads/${path.basename(file.path)}`) ? item : img);
-              await Car.findByIdAndUpdate(car._id, { $set: { images: nextImages } });
-              await completeMediaUpload({ jobId: job?.id, publicId: item.public_id, remoteUrl: item.url, metadata: { width: item.width, height: item.height, bytes: item.bytes } });
-              cleanupFiles([file]);
-              break;
-            } catch (e) {
-              logWarn(`Cloudinary upload attempt ${attempt}/3 failed:`, { error: e.message, listingId: car._id });
-              if (attempt < 3) await new Promise((r) => setTimeout(r, attempt * 2000));
-              else await registerMediaUploadFailure({ listingId: car._id, ownerId: req.user.id, sourcePath: file.path, error: e, metadata: { originalName: file.originalname, mimeType: file.mimetype } }).catch((recoveryError) => logWarn("Media failure persistence failed", { error: recoveryError.message, listingId: car._id }));
-            }
-          }
-        }
-      });
-    }
   } catch (err) {
+    // If media upload succeeded but the listing transaction failed, compensate
+    // by deleting the unreferenced Cloudinary assets. Keep the original error
+    // as the response/logging source even if cleanup itself fails.
+    if (Array.isArray(uploadedListingImages) && uploadedListingImages.length) {
+      await Promise.allSettled(uploadedListingImages.map((image) => image?.public_id ? deleteImage(image.public_id) : Promise.resolve()));
+    }
     const failureRef = `L-${Date.now().toString(36)}-${String(err?.code || "ERR").slice(0, 12)}`;
     logError("CREATE ERROR", { ref: failureRef, userId: req.user?.id, error: err.message, code: err.code, details: err.details, hint: err.hint });
     cleanupFiles(req.files);

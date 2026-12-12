@@ -216,7 +216,8 @@
     "verify:dist": "node scripts/verify-dist-integrity.mjs dist",
     "validate:vehicle-presentation-compliance": "node scripts/validate-vehicle-presentation-compliance.mjs",
     "validate:approved-hero-window": "node scripts/validate-approved-hero-window.mjs",
-    "preflight:database-contract": "node scripts/verify-migration-integrity.mjs && node scripts/validate-supabase-migrations.mjs && node scripts/validate-database-contract-alignment.mjs && node scripts/validate-migration-hygiene.mjs"
+    "preflight:database-contract": "node scripts/verify-migration-integrity.mjs && node scripts/validate-supabase-migrations.mjs && node scripts/validate-database-contract-alignment.mjs && node scripts/validate-migration-hygiene.mjs",
+    "validate:media-delivery-performance": "node scripts/validate-media-delivery-performance.mjs"
   },
   "dependencies": {
     "@sentry/react": "10.69.0",

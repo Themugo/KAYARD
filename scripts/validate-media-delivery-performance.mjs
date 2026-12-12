@@ -1,0 +1,23 @@
+import fs from 'node:fs';
+import assert from 'node:assert/strict';
+
+const controller = fs.readFileSync('backend/controllers/carController.js', 'utf8');
+const api = fs.readFileSync('src/services/vehicleApi.ts', 'utf8');
+const helper = fs.readFileSync('src/utils/helpers.ts', 'utf8');
+const lazy = fs.readFileSync('src/components/LazyImage.tsx', 'utf8');
+const card = fs.readFileSync('src/components/gallery/VehicleCard.tsx', 'utf8');
+const createStart = controller.indexOf('export const createCar = async');
+const createEnd = controller.indexOf('// =============================', controller.indexOf('  } catch (err) {', createStart));
+const create = controller.slice(createStart, createEnd > createStart ? createEnd : undefined);
+const upload = create.indexOf('uploadedListingImages = await uploadMultiple');
+const commit = create.search(/atomicCreateDealerListing\s*\(|Car\.create\s*\(/);
+assert.ok(upload >= 0 && commit > upload, 'Cloudinary upload must complete before listing database commit');
+assert.ok(!create.includes('BACKGROUND: Upload images to Cloudinary after response'), 'No post-response listing image upload');
+assert.ok(!create.includes('_pending: true'), 'No temporary local image URL may be persisted');
+assert.ok(create.includes('image.thumb || image.card || image.url'), 'Persist durable thumbnail/card URL');
+assert.ok(create.includes('Promise.allSettled(uploadedListingImages.map'), 'Compensate Cloudinary uploads on failed listing commit and idempotent replay');
+assert.ok(api.includes('const FIRST_ATTEMPT_MS = 8_000') && api.includes('const RETRY_ATTEMPT_MS = 15_000'), 'Inventory fetch budgets must be bounded');
+assert.ok(helper.includes('f_auto,q_auto:eco,w_${width},c_limit'), 'Cloudinary responsive width transformations must be used');
+assert.ok(lazy.includes('loading="eager"'), 'Intersection-observed LazyImage should not be deferred twice');
+assert.ok(card.includes('srcSet={getCloudinarySrcSet(activeImage)?.srcSet}'), 'Gallery cards must request responsive image variants');
+console.log('MEDIA DELIVERY / PERFORMANCE CONTRACT: 9/9 PASS');
