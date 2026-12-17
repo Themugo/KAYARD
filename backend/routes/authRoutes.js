@@ -86,7 +86,7 @@ router.get("/csrf", (req, res) => {
  *                 description: User's password (min 8 characters)
  *               role:
  *                 type: string
- *                 enum: [user, individual_seller, dealer]
+ *                 enum: [user, dealer]
  *                 description: User role
  *               phone:
  *                 type: string

@@ -271,7 +271,7 @@ describe('VehicleMarketplace - real inventory grid (redesigned layout)', () => {
   });
 
   it('a running Super Admin campaign takes over the hero, in the scheduled order (one vehicle per slide)', async () => {
-    const car = (id: string, brand: string, model: string) => ({ id, title: `${brand} ${model}`, brand, model, year: 2022, price: 5000000, status: 'available', images: [{ url: `/img/${id}.png` }], location_city: 'Nairobi' });
+    const car = (id: string, brand: string, model: string) => ({ id, title: `${brand} ${model}`, brand, model, year: 2022, price: 5000000, status: 'available', images: [{ url: `https://res.cloudinary.com/kayard/image/upload/${id}.png` }], location_city: 'Nairobi' });
     vehicleApiMocks.campaignIds.mockResolvedValue(['camp-a', 'camp-b']);
     vehicleApiMocks.getCarById.mockImplementation(async (id: string) => (id === 'camp-a' ? car('camp-a', 'Campaign', 'Alpha') : car('camp-b', 'Campaign', 'Bravo')));
     await renderMarketplace({ ...baseProps });

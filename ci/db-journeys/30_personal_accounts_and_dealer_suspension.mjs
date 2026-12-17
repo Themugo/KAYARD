@@ -13,6 +13,7 @@ const dealer = async (tag) => {
   let vid = q(`select id from dealer_verifications where "user"='${d.id}'`);
   if (!vid) { q(`insert into dealer_verifications ("user", dealer, verification_status) select '${d.id}', id, 'approved' from dealers where "user"='${d.id}'`); vid = q(`select id from dealer_verifications where "user"='${d.id}'`); }
   else q(`update dealer_verifications set verification_status='approved' where id='${vid}'`);
+  // NOTE: fixture dealers are deliberately LEGACY-shaped (approved, dealer_verifications.submitted_at IS NULL). Reinstatement must still work (dealer independence).
   await d.raw('/api/v1/auth/login', { method: 'POST', body: { email: d.email, password: PW } }); d.csrf = null;
   d.vid = vid; return d;
 };
@@ -31,14 +32,17 @@ const D2 = await dealer('dl230');
 
 // ===================== A. Personal Accounts API =====================
 {
-  const legacy = await makeUser({ tag: 'leg30', dbRole: 'individual_seller' });
+  let legacyRefused = false;
+  try { await makeUser({ tag: 'leg30x', dbRole: 'individual_seller' }); } catch (e) { legacyRefused = /users_role_check|violates check constraint/i.test(String(e?.message || e) + String(e?.stderr || '')); }
+  check('A0 retired individual_seller role cannot be stored (users_role_check)', legacyRefused);
+  const legacy = await makeUser({ tag: 'leg30' }); // plain personal account (role user) stands in for the former legacy fixture
   q(`update users set status='pending', email_verified=true where id='${legacy.id}'`);
   const p0 = await ADMIN.raw('/api/private-seller-capability/admin/accounts?limit=50&q=' + encodeURIComponent('@'));
   check('A1 accounts list works with NO historical application rows', p0.status === 200 && Array.isArray(p0.j?.data?.accounts), [p0.status, p0.j?.message]);
   const mine = p0.j?.data?.accounts?.find((a) => a.id === PERSONAL.id);
   check('A2 a plain personal account is listed as personal/active with no application', mine && mine.accountType === 'personal' && mine.accountState === 'active' && mine.historicalApplication === null, mine);
   const leg = (await ADMIN.raw('/api/private-seller-capability/admin/accounts?q=' + encodeURIComponent(legacy.email))).j?.data?.accounts?.[0];
-  check('A3 legacy seller is shown as personal (legacy) with its old status as a historical value, not as approval', leg?.accountType === 'personal_legacy' && leg.legacyRecordStatus === 'pending' && leg.accountState === 'active', leg);
+  check('A3 a personal account whose row status is pending is still listed as personal, never as an approval', leg?.accountType === 'personal' && leg.accountState === 'active', leg);
   const dealerLeak = (await ADMIN.raw('/api/private-seller-capability/admin/accounts?limit=50&q=' + encodeURIComponent(D1.email))).j?.data?.accounts || [];
   check('A4 dealers never appear in the personal accounts list', dealerLeak.length === 0, dealerLeak.length);
   check('A5 old historical applications endpoint no longer 500s without the optional table (200)', (await ADMIN.raw('/api/private-seller-capability/admin/applications?status=pending')).status === 200);

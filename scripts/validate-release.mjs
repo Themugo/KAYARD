@@ -33,7 +33,7 @@ function check(name, condition) {
 
 const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
 const lock = JSON.parse(fs.readFileSync(path.join(root, 'package-lock.json'), 'utf8'));
-check('package identity is KAYAD', pkg.name === 'kayad' && lock.packages?.['']?.name === 'kayad');
+check('package identity is KAYARD', pkg.name === 'kayard' && lock.packages?.['']?.name === 'kayard');
 check('Node release contract is pinned', pkg.engines?.node === '>=22.22.2');
 check('production environment contract exists', fs.existsSync(path.join(root, '.env.production.example')));
 function hasCommittedBuildArtifact() {

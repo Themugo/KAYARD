@@ -113,7 +113,7 @@ export const audienceForUser = (user, { isOwner = false, dealerTeamMember = fals
   const role = user?.role;
   if (TECH_ELIGIBLE_ROLES.has(role)) return "staff";
   if (role === "dealer") return "dealers";
-  if (role === "individual_seller") return "buyers_sellers";
+  // A Personal Account (role user, buys and sells) is the "buyers_sellers" audience; an ACTIVE dealer-team member is working for a dealership.
   if (role === "user") return dealerTeamMember ? "dealers" : "buyers_sellers";
   return "buyers_sellers"; // unknown roles are treated as ordinary (most restricted), never as privileged
 };

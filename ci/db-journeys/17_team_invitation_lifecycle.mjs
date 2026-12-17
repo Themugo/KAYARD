@@ -112,7 +112,7 @@ const expUser = await makeUser({ tag: 'exp', email: expEmail });
 check('D1 expired invitation -> 410 and not activated', (await expUser.raw('/api/dealer-platform/team/accept', { method: 'POST', body: { token: tokE } })).status === 410 && row(expEmail, A.id).startsWith('invited|'));
 const revEmail = `rev-${uid()}@example.test`; await inv(A, revEmail); const tokV = tokenFrom(mailTo(revEmail).at(-1));
 const revId = q(`select id from dealer_teams where invite_email='${revEmail}'`);
-const rv = await A.raw(`/api/dealer-platform/team/${revId}`, { method: 'DELETE' });
+const rv = await A.raw(`/api/dealer-platform/team/${revId}`, { method: 'DELETE', body: { reason: 'Journey: employment ended' } });
 const revUser = await makeUser({ tag: 'rev', email: revEmail });
 check('D2 revoked invitation: owner revoke 200, then acceptance -> 410 cancelled and no membership', rv.status === 200 && (await revUser.raw('/api/dealer-platform/team/accept', { method: 'POST', body: { token: tokV } })).status === 410 && q(`select count(*) from dealer_teams where member='${revUser.id}' and status='active'`) === '0', rv.status);
 const reinv = await inv(A, revEmail);
@@ -137,7 +137,7 @@ check('D8 invitation created by B belongs to B only', bInv.status === 201 && q(`
 const memInv = await newUser.raw('/api/dealer-platform/team/invite', { method: 'POST', body: { email: `z-${uid()}@example.test`, role: 'viewer' } });
 check('D9 a team member cannot invite (403) - hiding the button is not authorisation', memInv.status === 403, memInv.status);
 // removal revokes access immediately
-const del = await A.raw(`/api/dealer-platform/team/${memId}`, { method: 'DELETE' });
+const del = await A.raw(`/api/dealer-platform/team/${memId}`, { method: 'DELETE', body: { reason: 'Journey: employment ended' } });
 const afterDel = await newUser.raw('/api/dealer-platform/my-workspace');
 check('D10 removing a member: 200, workspace access gone on the very next request', del.status === 200 && afterDel.j?.data?.membership === null, [del.status, afterDel.j]);
 check('D11 removed member re-accepting the old (cleared) token is impossible', (await newUser.raw('/api/dealer-platform/team/accept', { method: 'POST', body: { token: tok1 } })).status === 404);

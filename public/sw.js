@@ -1,5 +1,5 @@
 /**
- * KAYARD KE service worker (release-safe).
+ * KAYARD.KE service worker (release-safe).
  *
  * Rules (see reports/11-SERVICE-WORKER-AND-PWA-RELEASE-STRATEGY.md):
  *  - HTML navigations are ALWAYS network-first. A cached shell is used only when the network is unreachable (offline).
@@ -112,7 +112,7 @@ self.addEventListener('push', (event) => {
 
   const data = event.data.json();
   const options = {
-    body: data.body || 'New update from KAYARD KE',
+    body: data.body || 'New update from KAYARD.KE',
     icon: '/icons/icon-192.png',
     badge: '/icons/badge-72.png',
     vibrate: [100, 50, 100],
@@ -126,7 +126,7 @@ self.addEventListener('push', (event) => {
   };
 
   event.waitUntil(
-    self.registration.showNotification(data.title || 'KAYARD KE', options)
+    self.registration.showNotification(data.title || 'KAYARD.KE', options)
   );
 });
 

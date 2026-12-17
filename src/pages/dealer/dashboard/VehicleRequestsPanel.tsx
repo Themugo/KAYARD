@@ -4,8 +4,8 @@ import * as dealerApi from '../../../services/dealerPlatformApi';
 import FormCancelButton from './FormCancelButton';
 
 /**
- * Ask KAYARD KE about one specific vehicle (a feature, a change, a correction). It becomes a support case linked to the vehicle.
- * A request is not an approval: nothing on the listing changes until KAYARD KE replies, and there is no pricing or automatic grant.
+ * Ask KAYARD.KE about one specific vehicle (a feature, a change, a correction). It becomes a support case linked to the vehicle.
+ * A request is not an approval: nothing on the listing changes until KAYARD.KE replies, and there is no pricing or automatic grant.
  */
 type Row = { id: string; ticketNumber?: string; subject: string; status: string; createdAt: string };
 const STATUS_LABEL: Record<string, string> = { open: 'Received', in_progress: 'Being reviewed', waiting_on_user: 'Waiting for you', waiting_on_internal: 'Being reviewed', escalated: 'Escalated', resolved: 'Resolved', closed: 'Closed' };
@@ -36,7 +36,7 @@ export default function VehicleRequestsPanel({ vehicles, onCancel }: { vehicles:
     setBusy(true);
     try {
       const body = await dealerApi.createVehicleRequest({ vehicleId, type, title: title.trim(), details: details.trim() });
-      setMsg({ ok: true, text: body?.data?.note || 'Request sent to KAYARD KE.' }); setTitle(''); setDetails(''); await load();
+      setMsg({ ok: true, text: body?.data?.note || 'Request sent to KAYARD.KE.' }); setTitle(''); setDetails(''); await load();
     } catch (err: any) {
       const code = err?.response?.status;
       setMsg({ ok: false, text: code === 403 ? 'You do not have permission to raise vehicle requests.' : code === 429 ? 'Too many requests. Wait a minute and try again.' : err?.response?.data?.message || 'Could not send the request. Please try again.' });
@@ -46,7 +46,7 @@ export default function VehicleRequestsPanel({ vehicles, onCancel }: { vehicles:
 
   return (
     <details className="mt-6 rounded-xl border border-[#D7E7E4] bg-[#F6FAF9] p-3 sm:p-4" data-testid="vehicle-requests" onToggle={(e) => setOpen((e.currentTarget as HTMLDetailsElement).open)}>
-      <summary className="min-h-11 cursor-pointer list-none py-2 font-bold text-[#0A3340]">Request something for a vehicle <span className="ml-1 text-sm font-medium text-[#475569]">(feature, change or correction — reviewed by KAYARD KE)</span></summary>
+      <summary className="min-h-11 cursor-pointer list-none py-2 font-bold text-[#0A3340]">Request something for a vehicle <span className="ml-1 text-sm font-medium text-[#475569]">(feature, change or correction — reviewed by KAYARD.KE)</span></summary>
       {open && <>
       <form onSubmit={submit} className="mt-3 grid gap-3 sm:grid-cols-2">
         <label className="text-sm font-semibold text-[#0A3340]">Vehicle
@@ -67,7 +67,7 @@ export default function VehicleRequestsPanel({ vehicles, onCancel }: { vehicles:
         <div className="sm:col-span-2">
           <button type="submit" disabled={busy} className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#176B87] px-4 text-sm font-bold text-white disabled:opacity-50">{busy && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}Send request</button>
           {onCancel && <span className="ml-3 inline-block"><FormCancelButton onClick={onCancel} disabled={busy} /></span>}
-          <p className="mt-2 text-xs text-[#475569]">A request is not an approval. Nothing on your listing changes until KAYARD KE replies.</p>
+          <p className="mt-2 text-xs text-[#475569]">A request is not an approval. Nothing on your listing changes until KAYARD.KE replies.</p>
           {msg && <p role={msg.ok ? 'status' : 'alert'} className={`mt-2 rounded-lg border p-2 text-sm ${msg.ok ? 'border-[#B8DDD8] bg-[#EEF8F6] text-[#0A3340]' : 'border-[#FDA29B] bg-[#FEF3F2] text-[#7A271A]'}`}>{msg.text}</p>}
         </div>
       </form>

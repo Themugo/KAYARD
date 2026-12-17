@@ -4,7 +4,7 @@ import './premium-hero.css';
 import './premium-hero-showcase.css';
 
 /**
- * KAYARD KE signature hero. Presentation only: every piece of content (copy, CTA labels, vehicle, slide state) is supplied by the
+ * KAYARD.KE signature hero. Presentation only: every piece of content (copy, CTA labels, vehicle, slide state) is supplied by the
  * marketplace, which already owns the admin hero configuration, the eligible-vehicle policy and the carousel state. This component
  * never fetches anything and never decides which vehicle is shown, so there is exactly one featured-vehicle system.
  *
@@ -154,14 +154,14 @@ export default function PremiumHero(p: PremiumHeroProps) {
                   <Car className="h-[18px] w-[18px] shrink-0" aria-hidden="true" /><span className="min-w-0 truncate">{p.secondaryLabel}</span>
                 </button>
               </div>
-              <ul className="kk-hero__trust" aria-label="Why buyers choose KAYARD KE">
+              <ul className="kk-hero__trust" aria-label="Why buyers choose KAYARD.KE">
                 {TRUST.map(({ icon: Icon, label }) => <li key={label}><Icon className="h-[18px] w-[18px] shrink-0 text-[#12D6CB]" aria-hidden="true" /><span>{label}</span></li>)}
               </ul>
             </>
           )}
         </div>
         {showcase && (
-          <ul className="kk-hero__trust" aria-label="Why buyers choose KAYARD KE">
+          <ul className="kk-hero__trust" aria-label="Why buyers choose KAYARD.KE">
             {TRUST.map(({ icon: Icon, label }) => <li key={label}><Icon aria-hidden="true" /><span>{label}</span></li>)}
           </ul>
         )}

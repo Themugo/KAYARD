@@ -447,7 +447,7 @@ export async function getMyListingPerformance(days = 30) {
  * Other fields with no authoritative source retain honest defaults.
  */
 export function mapBackendCarToVehicle(car: BackendCar): Vehicle {
-  const imageRecords = (car.images || []).filter((img) => img && typeof img.url === 'string' && /^https:\/\//i.test(img.url));
+  const imageRecords = (Array.isArray(car.images) ? car.images : []).filter((img) => img && typeof img.url === 'string' && /^https:\/\//i.test(img.url));
   const imageUrls = imageRecords.map((img) => img.url);
   const cardImageUrls = imageRecords.map((img) => img.card || img.thumb || img.url);
   const auctionStatus = String(car.auctionStatus ?? car.auction_status ?? '').toLowerCase();
@@ -470,11 +470,7 @@ export function mapBackendCarToVehicle(car: BackendCar): Vehicle {
   const dealerRole = dealer?.role;
   const sellerType = dealerRole === 'dealer'
     ? 'Verified Dealer'
-    : dealerRole === 'individual_seller'
-      ? 'Private Seller'
-      : sellerId
-        ? undefined
-        : 'Private Seller';
+    : 'Private Seller'; // contract value consumed by VehicleCard, TrustBadgeMatrix, escrow and showroom routing; display wording is separate
   const isVerifiedDealer = Boolean(car.isVerifiedDealer ?? car.is_verified_dealer ?? dealer?.dealerApprovedAt);
   const inspectionStatus = String(car.inspectionStatus ?? car.inspection_status ?? '').trim();
   // STAGE 8 MARKETPLACE TRUST SIGNAL FIX: wire the already-built escrow

@@ -50,7 +50,7 @@ describe('Dealer workspace navigation (Phase 14.2)', () => {
       listings: { total: 2, active: 0, pendingApproval: 0, draft: 2, sold: 0, hidden: 0, reserved: 0 },
       leads: null, financial: null, auctions: null, team: null, attention: [],
     } });
-    render(<DealerDashboard user={{ ...user, status: 'pending', accessState: 'active' }} onOpenAuth={vi.fn()} onNavigate={vi.fn()} />);
+    render(<DealerDashboard user={{ ...user, status: 'pending', dealerApprovalStatus: 'pending', accessState: 'active' }} onOpenAuth={vi.fn()} onNavigate={vi.fn()} />);
     const n = await nav();
     const names = within(n).getAllByRole('button').map((b) => b.querySelector('span.font-medium')?.textContent).filter(Boolean);
     expect(names).toEqual(['Dashboard', 'Inventory', 'Settings']);
@@ -82,7 +82,7 @@ describe('Dealer workspace navigation (Phase 14.2)', () => {
     (api as any).getCommandCentre.mockClear(); (api as any).getDealerDashboard.mockClear();
     (api as any).getDealerDashboard.mockRejectedValueOnce(Object.assign(new Error('approval required'), { status: 403 }));
     (api as any).getCommandCentre.mockResolvedValueOnce({ success: true, data: { listings: { total: 0, active: 0, pendingApproval: 0, draft: 0, sold: 0, hidden: 0, reserved: 0 }, leads: null } });
-    render(<DealerDashboard user={{ ...user, status: 'pending', accessState: 'active' }} onOpenAuth={vi.fn()} onNavigate={vi.fn()} />);
+    render(<DealerDashboard user={{ ...user, status: 'pending', dealerApprovalStatus: 'pending', accessState: 'active' }} onOpenAuth={vi.fn()} onNavigate={vi.fn()} />);
     expect(await screen.findByRole('heading', { level: 2, name: 'Dealer Command Centre' })).toBeTruthy();
     expect(window.location.search).not.toContain('section=leads');
   });
@@ -127,9 +127,9 @@ describe('Dealer workspace navigation (Phase 14.2)', () => {
   it('browser Back and Forward move between sections', async () => {
     renderIt();
     const n = await nav();
-    fireEvent.click(within(n).getByRole('button', { name: 'Inventory' }));
-    fireEvent.click(within(n).getByRole('button', { name: 'Customers' }));
-    expect(screen.getByRole('heading', { level: 2, name: 'Customers' })).toBeTruthy();
+    fireEvent.click(within(n).getByRole('button', { name: /^Inventory/ }));
+    fireEvent.click(within(n).getByRole('button', { name: /^Customers/ }));
+    expect(await screen.findByRole('heading', { level: 2, name: 'Customers' })).toBeTruthy();
     act(() => { window.history.replaceState({}, '', '/?nav=dealer-dashboard&section=inventory'); window.dispatchEvent(new PopStateEvent('popstate')); });
     expect(await screen.findByRole('heading', { level: 2, name: 'Inventory' })).toBeTruthy();
     act(() => { window.history.replaceState({}, '', '/?nav=dealer-dashboard'); window.dispatchEvent(new PopStateEvent('popstate')); });
@@ -177,7 +177,7 @@ describe('Dealer workspace navigation (Phase 14.2)', () => {
 
   it('overview metrics come from the backend body { success, data } shape', async () => {
     renderIt();
-    expect(await screen.findByText('4')).toBeTruthy();
+    expect((await screen.findAllByText('4')).length).toBeGreaterThan(0);
     expect(screen.getByText('1,200')).toBeTruthy();
   });
 

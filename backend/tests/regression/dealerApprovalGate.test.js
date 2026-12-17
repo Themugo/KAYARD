@@ -13,7 +13,9 @@ describe("dealer operational approval projection", () => {
     expect(isDealerApprovedForOperations({ ...approved, user: { ...approved.user, status: "pending" } })).toBe(false);
     expect(isDealerApprovedForOperations({ ...approved, user: { ...approved.user, accessState: "suspended" } })).toBe(false);
     expect(isDealerApprovedForOperations({ ...approved, dealer: { ...approved.dealer, isSuspended: true } })).toBe(false);
-    expect(isDealerApprovedForOperations({ user: { role: "dealer", status: "approved", access_state: "active", is_banned: false }, verification: { verification_status: "approved" }, dealer: { is_suspended: false } })).toBe(true);
+    expect(isDealerApprovedForOperations({ user: { role: "dealer", status: "approved", access_state: "active", is_banned: false }, verification: { verification_status: "approved" }, dealer: { approved: true, is_suspended: false } })).toBe(true);
+    // fail closed: a dealers row with no approval flag at all does not unlock operations
+    expect(isDealerApprovedForOperations({ user: { role: "dealer", status: "approved", access_state: "active", is_banned: false }, verification: { verification_status: "approved" }, dealer: { is_suspended: false } })).toBe(false);
     expect(isDealerApprovedForOperations({ ...approved, verification: { verificationStatus: "pending" } })).toBe(false);
     expect(isDealerApprovedForOperations({ ...approved, dealer: { ...approved.dealer, approved: false } })).toBe(false);
     expect(isDealerApprovedForOperations({ ...approved, progressiveAccess: true })).toBe(false);

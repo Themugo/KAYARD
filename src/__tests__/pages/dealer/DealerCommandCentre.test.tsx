@@ -124,7 +124,7 @@ describe('CommandCentrePanel', () => {
 });
 
 describe('DealerDashboard overview with the command centre', () => {
-  const mount = () => { window.history.replaceState({}, '', '/?nav=dealer-dashboard'); render(<DealerDashboard user={{ id: 'd1', name: 'Amani Motors', role: 'dealer' }} onOpenAuth={vi.fn()} onNavigate={vi.fn()} />); };
+  const mount = () => { window.history.replaceState({}, '', '/?nav=dealer-dashboard'); render(<DealerDashboard user={{ id: 'd1', name: 'Amani Motors', role: 'dealer', dealerApprovalStatus: 'approved', accessState: 'active' }} onOpenAuth={vi.fn()} onNavigate={vi.fn()} />); };
   beforeEach(() => { api.getDealerDashboard.mockReset(); api.getCommandCentre.mockReset(); });
   afterEach(() => { cleanup(); });
   it('sales agent: the earnings-gated legacy dashboard is refused (403) but the overview works from the command centre — no error banner', async () => {

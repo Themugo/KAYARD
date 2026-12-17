@@ -157,7 +157,7 @@ router.get(
 router.get("/my-listings", protect, sellerListingAccess({ write: false }), requireDealerVerification, asyncHandler(getMyListings));
 
 router.get("/my-listing-performance", protect, sellerListingAccess({ write: false }), asyncHandler(async (req, res) => {
-  if (!["user", "individual_seller"].includes(String(req.user?.role || "").toLowerCase())) {
+  if (String(req.user?.role || "").toLowerCase() !== "user") {
     return res.status(403).json({ success: false, code: "PERSONAL_ACCOUNT_REQUIRED", message: "Personal seller analytics are available to personal accounts." });
   }
   const data = await getPersonalSellerPerformance(req.user.id, { days: req.query.days || 30 });
@@ -354,7 +354,7 @@ router.patch(
   invalidateCache("cache:*"),
   asyncHandler(async (req, res) => {
     // Personal identities only: dealers (and staff) keep their own governed status workflows.
-    if (!["user", "individual_seller"].includes(String(req.user?.role || "").toLowerCase())) {
+    if (String(req.user?.role || "").toLowerCase() !== "user") {
       return res.status(403).json({ success: false, code: "PERSONAL_ACCOUNT_REQUIRED", message: "Listing lifecycle actions here are for personal accounts. Business accounts use their own workspace." });
     }
     const action = String(req.body?.action || "");
@@ -648,7 +648,7 @@ router.patch(
 
     const { isPromoted, coverImage } = req.body;
     if (isPromoted === true && !canPromote) {
-      return res.status(403).json({ success: false, code: "PROMOTION_REQUIRES_ADS_PERMISSION", message: "Homepage promotion is managed by the KAYARD KE marketing team." });
+      return res.status(403).json({ success: false, code: "PROMOTION_REQUIRES_ADS_PERMISSION", message: "Homepage promotion is managed by the KAYARD.KE marketing team." });
     }
     if (isPromoted !== undefined && !canPromote && !isOwner) return res.status(403).json({ success: false, message: "Not authorized" });
     if (coverImage !== undefined && !isOwner && !canPromote) return res.status(403).json({ success: false, message: "Not authorized" });

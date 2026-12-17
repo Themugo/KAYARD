@@ -14,7 +14,7 @@ const checks = [
   ['vehicle listing approval workflow opens the existing moderation route', /label: 'Vehicle Listings', href: '\/admin\/moderation'/.test(adminView)],
   ['customer support queue opens the existing support workspace', /to="\/admin\/support" aria-label="Open support tickets queue"/.test(adminView)],
   ['workflow links and review actions have accessible names and keyboard focus styling', adminView.includes("aria-label={`Open ${item.label.toLowerCase()} approval workflow`}") && adminView.includes("aria-label={`Review dealer application for ${u.name || u.email || 'dealer'}`}") && fs.readFileSync('src/features/admin-command-centre.css', 'utf8').includes('.kayad-command-queue-tabs a:focus-visible')],
-  ['admin stats endpoint uses real model counts', /User\.countDocuments\(\)[\s\S]*Car\.countDocuments\(\)/.test(adminRoutes)],
+  ['admin stats endpoint uses real model counts', /User\.countDocuments\([\s\S]*Car\.countDocuments\(/.test(adminRoutes)],
   ['hero endpoint returns an explicit error rather than fabricated slides', heroController.includes('res.status(500).json({ success: false, message: "Failed to load hero" })')],
   ['public config frontend client uses canonical API client path', apiExports.includes("api.get('/admin/public/config').then(unwrap)")],
 ];

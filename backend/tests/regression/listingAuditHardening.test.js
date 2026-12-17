@@ -66,7 +66,8 @@ describe("database rejections become clear 4xx answers", () => {
   });
   test("an unknown error is NOT disguised as user input", () => {
     expect(describeListingDbError(new Error("connection reset"))).toBeNull();
-    expect(describeListingDbError({ code: "PGRST204", message: "Could not find the 'x' column" })).toBeNull();
+    // A missing column is schema drift (the app is newer than the database): a retryable-later 503 with its own code, never a 4xx blaming the user's input.
+    expect(describeListingDbError({ code: "PGRST204", message: "Could not find the 'x' column" })).toMatchObject({ status: 503, code: "LISTING_SCHEMA_OUT_OF_DATE" });
   });
 });
 

@@ -21,7 +21,7 @@ const pageTitles: Record<PageView, string> = {
   support: 'Help & Support',
   sell: 'Sell / List Car',
   how_it_works: 'How Escrow Works',
-  about: 'About KAYARD KE'
+  about: 'About KAYARD.KE'
 };
 
 export const NavigationBar: FC<NavigationBarProps> = ({

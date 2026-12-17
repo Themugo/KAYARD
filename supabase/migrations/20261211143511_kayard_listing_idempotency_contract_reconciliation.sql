@@ -36,6 +36,10 @@ CREATE TRIGGER kayad_cars_creation_key_immutable BEFORE UPDATE ON public.cars
 -- The four-argument form carries the request hash; a compatibility overload retains the three-argument contract for older callers.
 -- Preserve the legacy 3-argument overload during rolling deployment; the 4-argument overload is additive.
 
+-- Replay fix (2026-12-12): on a fresh replay 20261122120000 already created this 4-argument form WITH a default for p_request_hash, and
+-- CREATE OR REPLACE cannot remove a default. Dropping the exact 4-argument signature first is a no-op on hosted (already reconciled).
+DROP FUNCTION IF EXISTS public.kayad_create_dealer_listing_atomic(UUID, JSONB, TEXT, TEXT);
+
 CREATE OR REPLACE FUNCTION public.kayad_create_dealer_listing_atomic(
   p_dealer_id UUID,
   p_listing JSONB,

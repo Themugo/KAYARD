@@ -1,3 +1,4 @@
+import { bodyTypeLabel } from '../config/vehicleBodyTypes';
 import React, { useState } from 'react';
 import { Vehicle } from '../types';
 import { isEscrowApplicable, getEscrowBadgeLabel } from '../utils/escrow';
@@ -164,7 +165,7 @@ export const CompareModal: React.FC<CompareModalProps> = ({
                 <TableCell className="font-bold text-[#64748B] bg-[#F6FAF9]/50">Body & Condition</TableCell>
                 {vehicles.map((v) => (
                   <TableCell key={v.id} className="font-medium text-[#12576D]">
-                    {[v.bodyStyle, v.condition].filter(Boolean).join(' • ') || 'Not stated'}
+                    {[v.bodyStyle ? bodyTypeLabel(v.bodyStyle) : '', v.condition].filter(Boolean).join(' • ') || 'Not stated'}
                   </TableCell>
                 ))}
               </TableRow>

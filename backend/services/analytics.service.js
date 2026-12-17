@@ -103,11 +103,12 @@ export async function recordEvent(req, body) {
   const src = classifyReferrer({ referrer: body.referrer, utmMedium: body.utm?.medium, utmSource: body.utm?.source, utmCampaign: body.utm?.campaign }, ownHosts());
   const countsAsView = !isHeartbeat && body.type !== "registration";
   if (!s) {
-    const ins = await sb.from("analytics_sessions").insert({
+    // upsert + ignoreDuplicates: two concurrent first events of one session no longer raise analytics_sessions_pkey in the DB log.
+    const ins = await sb.from("analytics_sessions").upsert({
       session_hash: session, visitor_hash: visitor, started_at: nowIso, last_seen_at: nowIso, authenticated, user_hash: userHash,
       device_class: deviceClass(h["user-agent"]), country_code: countryOf(h),
       source_channel: src?.channel || "direct", source_host: src?.host || null, landing_path: path, page_views: countsAsView ? 1 : 0,
-    });
+    }, { onConflict: "session_hash", ignoreDuplicates: true });
     if (ins.error && ins.error.code !== "23505") throw ins.error;
   } else {
     await sb.from("analytics_sessions").update({

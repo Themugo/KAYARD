@@ -87,7 +87,7 @@ export default function StaffDetail({ member, roles, employmentAvailable, onClos
           <div className="flex justify-between gap-2"><dt className="text-[#64748B]">Login e-mail</dt><dd className="text-[#0A3340] break-all text-right" data-testid="detail-login-email">{identity?.loginEmail || '—'}</dd></div>
           <div className="flex justify-between gap-2"><dt className="text-[#64748B]">Invitation e-mail</dt><dd className="text-[#0A3340] break-all text-right">{member.inviteEmail}</dd></div>
           <div className="flex justify-between gap-2"><dt className="text-[#64748B]">Business e-mail</dt><dd className="text-[#0A3340] break-all text-right" data-testid="detail-business-email">{member.businessEmail || 'None recorded'}</dd></div>
-          <p className="text-[11px] text-[#64748B]">The business e-mail is a contact the dealership records. It is not a mailbox KAYARD KE creates and it is never used to sign in.</p>
+          <p className="text-[11px] text-[#64748B]">The business e-mail is a contact the dealership records. It is not a mailbox KAYARD.KE creates and it is never used to sign in.</p>
         </dl>
         <dl className="text-sm space-y-1" aria-label="Employment">
           <h4 className="text-xs font-bold uppercase tracking-wide text-[#64748B] mb-1">Employment</h4>
@@ -172,7 +172,7 @@ export default function StaffDetail({ member, roles, employmentAvailable, onClos
 
       {ending && (
         <div role="group" aria-label={ending === 'resign' ? 'Record resignation' : ending === 'suspend' ? 'Suspend access' : 'End employment'} className="rounded-lg border border-[#FDA29B] bg-[#FEF3F2] p-3 space-y-2" onKeyDown={(e) => { if (e.key === 'Escape') { setEnding(null); setReason(''); } }}>
-          <p className="text-sm text-[#7A271A]">{ending === 'suspend' ? `Suspend ${name}’s access? They lose dealership access on their very next request, and you can restore it later. Their employment record and personal KAYARD KE account are kept.` : <>{ending === 'resign' ? `Record that ${name} has resigned?` : `End ${name}’s employment?`} Their access to this dealership ends immediately. Their personal KAYARD KE account, your business records and their staff number ({member.staffNumber || 'none'}) are kept.</>}</p>
+          <p className="text-sm text-[#7A271A]">{ending === 'suspend' ? `Suspend ${name}’s access? They lose dealership access on their very next request, and you can restore it later. Their employment record and personal KAYARD.KE account are kept.` : <>{ending === 'resign' ? `Record that ${name} has resigned?` : `End ${name}’s employment?`} Their access to this dealership ends immediately. Their personal KAYARD.KE account, your business records and their staff number ({member.staffNumber || 'none'}) are kept.</>}</p>
           <label htmlFor="end-reason" className="block text-xs font-medium text-[#7A271A]">Reason (required, kept in the employment record)</label>
           <textarea id="end-reason" className={`${inputCls} w-full`} rows={2} maxLength={500} value={reason} onChange={(e) => setReason(e.target.value)} aria-invalid={reasonError ? true : undefined} />
           {reasonError && <p role="alert" className="text-xs text-[#B42318]">{reasonError}</p>}

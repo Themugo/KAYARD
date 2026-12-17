@@ -118,6 +118,9 @@ export default function AdminSettingsOnboarding() {
     <>
     <div className="card" style={{ padding: 24 }}>
       <h3 style={{ fontSize: '1rem', marginBottom: 6 }}>Onboarding &amp; moderation policy</h3>
+      <p data-testid="one-time-approval-policy" style={{ fontSize: 13, marginBottom: 10 }}>
+        KAYARD.KE approves dealers once during initial onboarding. Approved dealers independently manage their normal business operations. Platform-wide policy enforcement remains applicable.
+      </p>
       <p style={{ color: 'var(--text-muted)', fontSize: 13, marginBottom: 16 }}>
         {SOURCE_NOTE[policy.source] || ''} Revision {policy.revision}.
         {policy.updatedAt ? ` Last changed ${new Date(policy.updatedAt).toLocaleString()}.` : ''}

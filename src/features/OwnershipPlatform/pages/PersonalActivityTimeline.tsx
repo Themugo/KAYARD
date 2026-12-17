@@ -67,7 +67,7 @@ export default function PersonalActivityTimeline({ userId, role, listings, listi
     setBuyerSourceState('loading');
     setBidSourceState('loading');
 
-    const canReadSellerInbox = ['user', 'individual_seller'].includes(String(role).toLowerCase());
+    const canReadSellerInbox = String(role).toLowerCase() === 'user';
     const sellerRequest = canReadSellerInbox ? leadApi.mySellerEnquiries() : Promise.resolve({ enquiries: [] });
     if (!canReadSellerInbox) setSellerSourceState('not_applicable');
 

@@ -23,10 +23,10 @@ describe('known routes and 404', () => {
     expect(isKnownPath('/showroom')).toBe(false);
   });
   it('titles the 404 and the legal pages', () => {
-    expect(titleForRoute('/nope', '')).toBe('Page not found | KAYARD KE');
-    expect(titleForRoute('/terms', '')).toBe('Terms of Service | KAYARD KE');
-    expect(titleForRoute('/privacy', '')).toBe('Privacy Policy | KAYARD KE');
-    expect(titleForRoute('/', '')).toMatch(/^KAYARD KE \|/);
+    expect(titleForRoute('/nope', '')).toBe('Page not found | KAYARD.KE');
+    expect(titleForRoute('/terms', '')).toBe('Terms of Service | KAYARD.KE');
+    expect(titleForRoute('/privacy', '')).toBe('Privacy Policy | KAYARD.KE');
+    expect(titleForRoute('/', '')).toMatch(/^KAYARD.KE \|/);
   });
   it('the 404 page does not redirect on its own and offers real destinations', () => {
     vi.useFakeTimers();
@@ -63,9 +63,12 @@ describe('sign-up consent and footer', () => {
     expect(src).toContain('href="/privacy"');
   });
   it('the live footer has legal links and no longer draws a letter tile', () => {
-    const src = readFileSync('src/App.tsx', 'utf8');
-    expect(src).toContain('<Link to="/terms"');
-    expect(src).toContain('<Link to="/privacy"');
+    // The footer now lives in PublicFooter (content-driven); its default legal links are /terms and /privacy.
+    const src = readFileSync('src/components/layout/PublicFooter.tsx', 'utf8') + readFileSync('src/content/publicContentDefaults.ts', 'utf8');
+    expect(src).toContain('<Link key={l.id} to={safeTarget(l.target)}');
+    expect(src).toContain("'/terms'");
+    expect(src).toContain("'/privacy'");
+    expect(readFileSync('src/App.tsx', 'utf8')).toContain('<PublicFooter');
     expect(src).not.toMatch(/font-black flex items-center justify-center">\s*K\s*</);
   });
 });

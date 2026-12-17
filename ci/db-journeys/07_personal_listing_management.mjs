@@ -76,11 +76,10 @@ check('car is still available (the refusal changed nothing)', q(`select status f
 q(`update marketplace_offer_settlements set status='cancelled' where vehicle_id='${d}'`);
 check('after the settlement is cancelled the owner may mark it sold', (await s.raw(`/api/cars/${d}/lifecycle`, { method: 'PATCH', body: { action: 'mark_sold' } })).status === 200);
 
-// ---- legacy individual_seller compatibility -------------------------------------------------------------------------------
-const legacy = await makeUser({ tag: 'legacy', dbRole: 'individual_seller' });
-const lid = await mk(legacy, 'Legacy 1');
-const le = (await mine(legacy))[0];
-check('legacy individual_seller keeps edit/photo access and numbering', le.ownerActionEligibility.canEdit === true && le.listingNumber === 1 && (await legacy.raw(`/api/cars/${lid}`, { method: 'PUT', body: { price: 2999000 } })).status === 200);
+// ---- retired individual_seller role (canonical model: refused at the database, never stored) ------------------------------
+let legacyRefused = false;
+try { await makeUser({ tag: 'legacy', dbRole: 'individual_seller' }); } catch (e) { legacyRefused = /users_role_check|violates check constraint/i.test(String(e?.message || e) + String(e?.stderr || '')); }
+check('retired individual_seller role cannot be stored (users_role_check); personal accounts own listing numbering', legacyRefused);
 
 // ---- fail-safe service fault (a required record set unavailable) -----------------------------------------------------------
 const fs = await makeUser({ tag: 'fault' }); // fresh account: the per-user write limiter (10/min) is a real control and is not bypassed

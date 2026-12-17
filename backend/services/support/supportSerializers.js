@@ -9,7 +9,7 @@ export const STAFF_DETAIL_COLUMNS = "*";
 
 // Messages written before the hardening migration carry no senderKind: they are the customer's when the sender is the
 // case owner (or the recorded role is a customer role), otherwise staff.
-const CUSTOMER_ROLES = new Set(["user", "customer", "buyer", "dealer", "individual_seller", "broker"]);
+const CUSTOMER_ROLES = new Set(["user", "dealer"]);
 export const messageKind = (m, ownerId) => {
   if (m?.senderKind === "customer" || m?.senderKind === "staff") return m.senderKind;
   if (ownerId && m?.sender && String(m.sender) === String(ownerId)) return "customer";

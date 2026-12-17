@@ -49,7 +49,7 @@ export const dealerInventorySyncEligibility = ({ dealer, verification, dealerPro
     return { allowed: false, status: 403, code: "DEALER_ACCOUNT_NOT_APPROVED", message: "Your dealership must be approved and active before it can synchronize or publish inventory." };
   }
   if (!isDealerApprovedForOperations({ user: dealer, verification, dealer: dealerProfile })) {
-    return { allowed: false, status: 403, code: "DEALER_VERIFICATION_REQUIRED", message: "An authorised KAYARD KE administrator must approve your dealership before inventory synchronization is enabled." };
+    return { allowed: false, status: 403, code: "DEALER_VERIFICATION_REQUIRED", message: "An authorised KAYARD.KE administrator must approve your dealership before inventory synchronization is enabled." };
   }
   return { allowed: true };
 };

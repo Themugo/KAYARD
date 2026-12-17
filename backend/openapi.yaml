@@ -22987,6 +22987,104 @@ paths:
           description: Not signed in
         '403':
           description: Not permitted
+  /api/dealer-platform/team/{id}/cancel:
+    post:
+      tags:
+      - Api
+      summary: POST /api/dealer-platform/team/{id}/cancel
+      description: 'Route contract: POST /api/dealer-platform/team/{id}/cancel'
+      operationId: postApiDealerPlatformTeamIdCancel
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Success
+        '400':
+          description: Bad request
+        '401':
+          description: Unauthorized
+        '500':
+          description: Server error
+  /api/dealer/application-history:
+    get:
+      tags:
+      - Api
+      summary: GET /api/dealer/application-history
+      description: 'Route contract: GET /api/dealer/application-history'
+      operationId: getApiDealerApplicationHistory
+      responses:
+        '200':
+          description: Success
+        '400':
+          description: Bad request
+        '401':
+          description: Unauthorized
+        '500':
+          description: Server error
+  /api/dealer/application/withdraw:
+    post:
+      tags:
+      - Api
+      summary: POST /api/dealer/application/withdraw
+      description: 'Route contract: POST /api/dealer/application/withdraw'
+      operationId: postApiDealerApplicationWithdraw
+      responses:
+        '200':
+          description: Success
+        '400':
+          description: Bad request
+        '401':
+          description: Unauthorized
+        '500':
+          description: Server error
+  /og/cars/{id}:
+    get:
+      tags:
+      - Api
+      summary: GET /og/cars/{id}
+      description: 'Route contract: GET /og/cars/{id}'
+      operationId: getOgCarsId
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Success
+        '400':
+          description: Bad request
+        '401':
+          description: Unauthorized
+        '500':
+          description: Server error
+  /api/verification/admin/{id}/request-info:
+    post:
+      tags:
+      - Api
+      summary: POST /api/verification/admin/{id}/request-info
+      description: 'Route contract: POST /api/verification/admin/{id}/request-info'
+      operationId: postApiVerificationAdminIdRequestInfo
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Success
+        '400':
+          description: Bad request
+        '401':
+          description: Unauthorized
+        '500':
+          description: Server error
 components:
   securitySchemes:
     accessCookie:

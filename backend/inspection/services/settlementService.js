@@ -11,7 +11,7 @@ import { getSupabase } from '../../utils/supabase.js';
  * Generate settlement reference
  */
 const generateSettlementReference = () => {
-  const prefix = 'KAYAD-SET';
+  const prefix = 'KAYARD-SET';
   const month = new Date().toISOString().slice(0, 7).replace('-', '');
   const random = Math.random().toString(36).substring(2, 6).toUpperCase();
   return `${prefix}-${month}-${random}`;
@@ -65,7 +65,7 @@ class SettlementService {
       requestedAmount: refundData?.amount,
     });
     throw new AppError(
-      'Inspection refunds are temporarily unavailable: KAYARD KE cannot yet verify a completed payment-provider refund. Do not mark this refund as paid; contact Finance for the approved manual process.',
+      'Inspection refunds are temporarily unavailable: KAYARD.KE cannot yet verify a completed payment-provider refund. Do not mark this refund as paid; contact Finance for the approved manual process.',
       501,
       { refundInitiated: false, providerRefundConfirmed: false }
     );

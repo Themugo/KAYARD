@@ -41,8 +41,6 @@ export type Permission = typeof PERM[keyof typeof PERM];
 
 export const ROLE_PERMISSIONS: Record<string, Permission[]> = {
   user:               [],
-  individual_seller:  [PERM.MANAGE_CARS],
-  broker:             [PERM.MANAGE_CARS, PERM.MANAGE_AUCTIONS],
   dealer:             [PERM.MANAGE_CARS, PERM.MANAGE_AUCTIONS],
   ghost_checker:      [PERM.MANAGE_INSPECTIONS, PERM.VIEW_ANALYTICS],
   moderator:          [PERM.MANAGE_MODERATION, PERM.VIEW_LOGS],
@@ -190,6 +188,7 @@ export const ADMIN_ROLE_ONLY = new Set([
   "/admin/businesses", // server: allowRoles("admin","superadmin")
   "/admin/applications", // server: /api/admin/applications is allowRoles("admin","superadmin")
   "/admin/config", // server: GET /api/config/stats is allowRoles("admin","superadmin")
+  "/admin/public-platform", // index of public management screens (admin, superadmin); every linked screen keeps its own server authorization
 ]);
 
 // Pages the server opens to more than one permission (any-of). Support: agent (technical_support) or read-only oversight (admin, superadmin).

@@ -18,7 +18,7 @@ const DEALER_RECEIPT_TYPES = new Set(["purchase", "auction_win"]);
 const receiptHtml = ({ heading, rows, nextSteps }) =>
   `<div style="font-family:Arial,sans-serif;padding:24px;max-width:560px"><h2 style="margin:0 0 12px">${esc(heading)}</h2>` +
   `<table style="border-collapse:collapse;width:100%">${rows.map(([k, v]) => `<tr><td style="padding:6px 8px;color:#64748b">${esc(k)}</td><td style="padding:6px 8px;font-weight:600">${esc(v)}</td></tr>`).join("")}</table>` +
-  `<p style="margin-top:16px">${esc(nextSteps)}</p><p style="color:#94a3b8;font-size:12px">This confirmation was issued by KAYARD KE after the M-Pesa result was verified. The M-Pesa SMS you receive comes from Safaricom.</p></div>`;
+  `<p style="margin-top:16px">${esc(nextSteps)}</p><p style="color:#94a3b8;font-size:12px">This confirmation was issued by KAYARD.KE after the M-Pesa result was verified. The M-Pesa SMS you receive comes from Safaricom.</p></div>`;
 
 /**
  * Issue the receipts for ONE verified payment. `transaction` keeps the original shape (amount, carTitle, mpesaReceipt, user)
@@ -45,7 +45,7 @@ export const sendDigitalReceipt = async (transaction) => {
     outcomes.buyer = await emitCommunication({
       userId, eventType: COMMUNICATION_EVENTS.RECEIPT_ISSUED, category: "transactional", title: "Payment confirmed",
       message: `Payment confirmed: ${kes(transaction.amount)} for ${carTitle}. KAYARD ref ${kayardRef}, M-Pesa receipt ${ref}, ${when}.`,
-      channels, html: receiptHtml({ heading: "KAYARD KE payment receipt", rows, nextSteps: "Open KAYARD KE to follow the next step of your purchase." }),
+      channels, html: receiptHtml({ heading: "KAYARD.KE payment receipt", rows, nextSteps: "Open KAYARD.KE to follow the next step of your purchase." }),
       metadata: { paymentId, eventId, receipt: ref, carId: payment?.car || null, link: "/?nav=payments" },
     });
   } catch (error) {
@@ -60,7 +60,7 @@ export const sendDigitalReceipt = async (transaction) => {
       outcomes.dealer = await emitCommunication({
         userId: dealerId, eventType: COMMUNICATION_EVENTS.RECEIPT_ISSUED, category: "transactional", title: `Payment received: ${carTitle}`,
         message: `A verified M-Pesa payment of ${kes(transaction.amount)} was received for ${carTitle}. KAYARD ref ${kayardRef}, M-Pesa receipt ${ref}, ${when}.`,
-        channels: ["in_app", "email"], html: receiptHtml({ heading: "Payment received on KAYARD KE", rows, nextSteps: "Open your dealer area to follow the settlement and handover of this vehicle." }),
+        channels: ["in_app", "email"], html: receiptHtml({ heading: "Payment received on KAYARD.KE", rows, nextSteps: "Open your dealer area to follow the settlement and handover of this vehicle." }),
         metadata: { paymentId, eventId: `${eventId}-dealer`, receipt: ref, carId: payment?.car || null, link: "/?nav=dealer-dashboard" },
       });
       const { notifyDealership } = await import("./dealershipNotifications.service.js");

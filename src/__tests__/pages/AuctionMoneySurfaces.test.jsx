@@ -29,10 +29,10 @@ describe('AuctionRefundCard (bidder who lost)', () => {
     fireEvent.click(screen.getByRole('button'));
     await waitFor(() => expect(container.innerHTML).toBe(''));
     cleanup();
-    request.mockRejectedValueOnce({ response: { status: 409, data: { message: 'Held by KAYARD KE: use your wallet' } } });
+    request.mockRejectedValueOnce({ response: { status: 409, data: { message: 'Held by KAYARD.KE: use your wallet' } } });
     render(<AuctionRefundCard auctionId="car-2" />);
     fireEvent.click(screen.getByRole('button'));
-    await waitFor(() => expect(screen.getByRole('alert').textContent).toMatch(/KAYARD KE/));
+    await waitFor(() => expect(screen.getByRole('alert').textContent).toMatch(/KAYARD.KE/));
   });
 });
 

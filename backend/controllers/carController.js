@@ -1,4 +1,5 @@
 import Car from "../models/Car.js";
+import { bodyTypeInCondition } from "../utils/bodyTypeAliases.js";
 import User from "../models/User.js";
 import PlatformConfig from "../models/PlatformConfig.js";
 import { MAX_LISTING_IMAGES_CEILING, MAX_LISTING_IMAGES_PER_REQUEST } from "../config/listingLimits.js";
@@ -21,7 +22,7 @@ import { logWarn, logError } from "../utils/logger.js";
 import { isSupabaseConnected, getSupabase } from "../utils/supabase.js";
 import { logActionFromReq } from "../utils/securityLogger.js";
 import * as path from "path";
-import { STAFF_ROLES, SELLER_ROLES } from "../config/roles.js";
+import { STAFF_ROLES } from "../config/roles.js";
 import { detectDuplicates, flagDuplicate } from "../services/duplicateVehicleService.js";
 import { logVehicleCreated, logVehicleEdited, logVehicleDeleted } from "../services/auditService.js";
 import { getDealerEntitlement, assertDealerCanCreateListing } from "../services/dealerSubscription.service.js";
@@ -38,7 +39,7 @@ import { getPersonalListingActionEligibility, assertPersonalListingMutationAllow
 import { attachReservations } from "../services/offerSettlement.service.js"; // decision 3/4: derived reservation flag
 import { toPublicVehicleDetail, PUBLIC_VEHICLE_POLICY } from "../utils/publicVehicleProjection.js"; // Phase 13K: public responses are allowlisted, never raw rows
 
-const DEALER_ROLES = SELLER_ROLES; // backward compat
+const DEALER_ROLES = ["dealer"]; // business identity only; personal selling is governed by sellerListingAccess
 
 // =============================
 // 🧠 SAFE NUMBER PARSER
@@ -171,7 +172,7 @@ export const getCars = async (req, res) => {
       $regex: `^${String(value).replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`,
       $options: "i",
     });
-    if (body) query.bodyType = exactText(body);
+    if (body) query.bodyType = bodyTypeInCondition(body) || exactText(body); // synonyms ("Wagon" = "Station Wagon") match each other; see utils/bodyTypeAliases.js
     // "Petrol" and the older "Gasoline" are one fuel: a Petrol search must still find listings stored as Gasoline, and the reverse.
     if (fuel) query.fuel = isPetrolFuel(fuel) ? { $regex: "^(petrol|gasoline|gas)$", $options: "i" } : exactText(fuel);
     if (transmission) query.transmission = exactText(transmission);
@@ -202,7 +203,7 @@ export const getCars = async (req, res) => {
       const dealerIds = await User.find({ role: "dealer" }).distinct("_id").lean();
       query.dealer = { $in: dealerIds };
     } else if (dealerType === "private") {
-      const sellerIds = await User.find({ role: "individual_seller" }).distinct("_id").lean();
+      const sellerIds = await User.find({ role: "user" }).distinct("_id").lean();
       query.dealer = { $in: sellerIds };
     }
 
@@ -390,7 +391,7 @@ async function addPersonalListingPermissions(cars, owner) {
   // Dealer inventory uses its established dealer dashboard and capability model. Only personal
   // account roles receive this additive read-only projection, avoiding extra work or contract
   // changes for dealer inventory consumers of the same owner-scoped endpoint.
-  if (!["user", "individual_seller", "buyer"].includes(role)) {
+  if (!role === "user") {
     // Dealers keep their own capability model, plus the permanent listing number (read-only, additive).
     if (!rows.length || !owner?.id) return rows;
     const dealerNumbers = await personalListingNumbers(owner.id);
@@ -434,7 +435,7 @@ async function addPersonalListingPermissions(cars, owner) {
             maxListingImages,
             maxImagesPerRequest,
             reasonCode: "PERMISSION_CHECK_UNAVAILABLE",
-            reason: "Listing tools are temporarily unavailable because KAYARD KE could not load this listing's account records. Your listing is unchanged and still visible to you. Try again shortly; if this continues, contact support.",
+            reason: "Listing tools are temporarily unavailable because KAYARD.KE could not load this listing's account records. Your listing is unchanged and still visible to you. Try again shortly; if this continues, contact support.",
           },
     };
   });
@@ -494,7 +495,9 @@ export function describeListingDbError(err) {
   if (/GOV_PUBLISH_REQUIRES_EXPLICIT_ACTION/.test(text)) return { status: 409, code: "PUBLISH_REQUIRES_EXPLICIT_ACTION", message: "A draft is published with the Publish action on the listing." };
   if (/GOV_DRAFT_CANNOT_BE_PROMOTED_OR_AUCTIONED/.test(text)) return { status: 400, code: "DRAFT_CANNOT_BE_PROMOTED", message: "A private draft cannot be featured or put to auction. Publish it first." };
   if (code === "23514" || /violates check constraint/i.test(text)) return { status: 400, code: "LISTING_VALUE_INVALID", message: "A value in the listing is not allowed. Check the year, price, mileage and the dropdown choices, then try again." };
-  if (code === "42501") return { status: 403, code: "LISTING_NOT_PERMITTED", message: "Your account is not permitted to save this listing right now. Contact KAYARD KE support." };
+  // Schema drift: the application is newer than the database (missing column/table/function). Not the dealer's fault and not retryable by them.
+  if (code === "42703" || code === "42P01" || code === "42883" || code === "PGRST204" || code === "PGRST202" || code === "PGRST205") return { status: 503, code: "LISTING_SCHEMA_OUT_OF_DATE", message: "Listing is temporarily unavailable while the platform is being updated. Your entries are kept; please try again shortly. Support has been notified." };
+  if (code === "42501") return { status: 403, code: "LISTING_NOT_PERMITTED", message: "Your account is not permitted to save this listing right now. Contact KAYARD.KE support." };
   if (code === "23502" || /violates not-null constraint/i.test(text)) {
     const col = /column "?([a-z_]+)"?/i.exec(text)?.[1];
     const label = FIELD_LABELS[col] || (col ? col.replace(/_/g, " ") : "A required field");
@@ -515,6 +518,11 @@ export function describeListingDbError(err) {
 // =============================
 // Exactly-once listing creation (Phase 1). Replays and refusals never create a listing, never charge, and discard this request's temp uploads.
 const discardUploads = (req) => { try { cleanupFiles(Array.isArray(req.files) ? req.files : []); } catch { /* best effort: temp files only */ } };
+// This request already uploaded its photos to durable storage before the insert. When the insert turns out to be a replay or a key conflict
+// (a concurrent duplicate won the race, or the database recognised the key) those uploads belong to no listing: remove them, best effort.
+const discardUploadedImages = async (images) => {
+  await Promise.allSettled((Array.isArray(images) ? images : []).map((image) => (image?.public_id ? deleteImage(image.public_id) : Promise.resolve())));
+};
 const respondListingReplay = (req, res, car) => {
   discardUploads(req);
   res.set("Idempotent-Replay", "true");
@@ -549,7 +557,7 @@ export const createCar = async (req, res) => {
     const config = await PlatformConfig.findOne().lean();
     const pkgs = config?.packages || [];
     const isDealer = seller.role === "dealer";
-    const isSeller = seller.role === "individual_seller" || (seller.role === "user" && req.sellerCapability?.status === "approved"); // 13E
+    const isSeller = seller.role === "user" && req.sellerCapability?.status === "approved"; // 13E
 
     // The platform free-market switch applies only to private sellers.
     // Dealer commercial access is always determined by the authoritative
@@ -688,7 +696,7 @@ export const createCar = async (req, res) => {
       return res.status(503).json({
         success: false,
         code: "MEDIA_STORAGE_UNAVAILABLE",
-        message: "Vehicle photo storage is temporarily unavailable. Please contact KAYARD KE support before retrying.",
+        message: "Vehicle photo storage is temporarily unavailable. Please contact KAYARD.KE support before retrying.",
       });
     }
 
@@ -776,10 +784,10 @@ export const createCar = async (req, res) => {
         idempotencyKey: idem?.key || `listing:${req.user.id}:${randomUUID()}`,
         requestHash: idem?.hash || null,
       }).catch((err) => { if (isKeyReusedError(err)) return { keyReused: true }; throw err; });
-      if (result?.keyReused) return respondListingKeyConflict(req, res, "conflict");
+      if (result?.keyReused) { await discardUploadedImages(uploadedListingImages); uploadedListingImages = []; return respondListingKeyConflict(req, res, "conflict"); }
       car = await Car.findById(result?.listing?.id);
       if (!car) throw new Error("Atomic listing creation returned no persisted listing");
-      if (result?.idempotent) return respondListingReplay(req, res, car);
+      if (result?.idempotent) { await discardUploadedImages(uploadedListingImages); uploadedListingImages = []; return respondListingReplay(req, res, car); }
     } else {
       if (idem) { body.creationIdempotencyKey = idem.key; body.creationRequestHash = idem.hash; }
       try {
@@ -789,6 +797,7 @@ export const createCar = async (req, res) => {
         // A concurrent duplicate won the race: the unique index refused this insert atomically. Replay the winner (or refuse a different payload).
         const winner = await Car.findOne({ dealer: req.user.id, creationIdempotencyKey: idem.key });
         const verdict = classifyReplay(winner, idem);
+        await discardUploadedImages(uploadedListingImages); uploadedListingImages = [];
         if (verdict === "replay") return respondListingReplay(req, res, winner);
         return respondListingKeyConflict(req, res, verdict === "new" ? "conflict" : verdict);
       }
@@ -884,7 +893,7 @@ export const createCar = async (req, res) => {
     }
     // Known database rejections become a clear 4xx the dealer can act on (never an opaque 500).
     const db = describeListingDbError(err);
-    if (!res.headersSent && db) return res.status(db.status).json({ success: false, message: db.message, code: db.code });
+    if (!res.headersSent && db) return res.status(db.status).json({ success: false, message: db.message, code: db.code, reference: failureRef });
     if (!res.headersSent) {
       res.status(500).json({
         success: false,
@@ -916,7 +925,7 @@ export const updateCar = async (req, res) => {
     const isStaff = req.user?.effectiveRole === "webhoist";
     const isDealer = DEALER_ROLES.includes(req.user.role);
     const isOwner = car.dealer?.toString() === req.user.id;
-    const isPersonalOwner = !isStaff && ["user", "individual_seller"].includes(String(req.user?.role || "").toLowerCase());
+    const isPersonalOwner = !isStaff && String(req.user?.role || "").toLowerCase() === "user";
 
     // Permission rule: only the listing owner (or explicit webhoist break-glass) may edit.
     const canEdit = isOwner || isStaff;
@@ -928,7 +937,7 @@ export const updateCar = async (req, res) => {
     // listing); staff keep administrative access.
     if ((car.deletedAt || car.deleted_at) && !isStaff) return res.status(404).json({ success: false, message: "Car not found" });
     if (!isStaff) await assertPersonalListingMutationAllowed({ car, owner: req.user, action: "edit" });
-    if (!isStaff && ["user", "individual_seller"].includes(String(req.user?.role || "").toLowerCase()) && req.body && ("images" in req.body || "coverImage" in req.body)) {
+    if (!isStaff && String(req.user?.role || "").toLowerCase() === "user" && req.body && ("images" in req.body || "coverImage" in req.body)) {
       return res.status(400).json({ success: false, code: "PERSONAL_PHOTO_ROUTE_REQUIRED", message: "Manage listing photos through the dedicated photo-management actions." });
     }
 
@@ -1281,7 +1290,7 @@ export const deleteCarImage = async (req, res) => {
     const isStaff = req.user?.effectiveRole === "webhoist";
     const isDealer = DEALER_ROLES.includes(req.user.role);
     const isOwner = car.dealer?.toString() === req.user.id;
-    const isPersonalOwner = !isStaff && ["user", "individual_seller"].includes(String(req.user?.role || "").toLowerCase());
+    const isPersonalOwner = !isStaff && String(req.user?.role || "").toLowerCase() === "user";
     if (!isOwner && !isStaff) {
       return res.status(403).json({ success: false, message: "Not authorized to edit this listing" });
     }
@@ -1369,7 +1378,7 @@ export const setCoverImage = async (req, res) => {
 
     const isStaff = req.user?.effectiveRole === "webhoist";
     const isOwner = car.dealer?.toString() === req.user.id;
-    const isPersonalOwner = !isStaff && ["user", "individual_seller"].includes(String(req.user?.role || "").toLowerCase());
+    const isPersonalOwner = !isStaff && String(req.user?.role || "").toLowerCase() === "user";
     if (!isOwner && !isStaff) {
       return res.status(403).json({ success: false, message: "Not authorized to edit this listing" });
     }
@@ -1430,7 +1439,7 @@ export const reorderCarImages = async (req, res) => {
     if (!car) return res.status(404).json({ success: false, message: "Car not found" });
     const isStaff = req.user?.effectiveRole === "webhoist";
     const isOwner = car.dealer?.toString() === req.user.id;
-    const isPersonalOwner = !isStaff && ["user", "individual_seller"].includes(String(req.user?.role || "").toLowerCase());
+    const isPersonalOwner = !isStaff && String(req.user?.role || "").toLowerCase() === "user";
     if (!isOwner && !isStaff) return res.status(403).json({ success: false, message: "Not authorized to edit this listing" });
     if ((car.deletedAt || car.deleted_at) && !isStaff) return res.status(404).json({ success: false, message: "Car not found" });
     if (!isStaff) await assertPersonalListingMutationAllowed({ car, owner: req.user, action: "photos" });
@@ -1486,7 +1495,7 @@ export const addCarImages = async (req, res) => {
     const isStaff = req.user?.effectiveRole === "webhoist";
     const isDealer = DEALER_ROLES.includes(req.user.role);
     const isOwner = car.dealer?.toString() === req.user.id;
-    const isPersonalOwner = !isStaff && ["user", "individual_seller"].includes(String(req.user?.role || "").toLowerCase());
+    const isPersonalOwner = !isStaff && String(req.user?.role || "").toLowerCase() === "user";
     if (!isOwner && !isStaff) {
       return res.status(403).json({ success: false, message: "Not authorized to edit this listing" });
     }

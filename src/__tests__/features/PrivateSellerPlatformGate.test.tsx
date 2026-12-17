@@ -38,20 +38,21 @@ describe('Seller Studio entry for personal accounts', () => {
     mount('user');
     expect((await screen.findAllByText('My Listings')).length).toBeGreaterThan(0);
   });
-  it('an existing individual_seller keeps the workspace while the status loads (no regression)', async () => {
+  it('while the seller status is loading the workspace is not shown (fail closed, no flash of seller tools)', async () => {
     getMySellerCapability.mockReturnValue(new Promise(() => {}));
-    mount('individual_seller');
-    expect((await screen.findAllByText('My Listings')).length).toBeGreaterThan(0);
-  });
-  it('a suspended individual_seller is moved out of the workspace', async () => {
-    getMySellerCapability.mockResolvedValue(cap('suspended'));
-    mount('individual_seller');
+    mount('user');
     await screen.findByTestId('seller-capability-panel');
     expect(screen.queryByText('My Listings')).toBeNull();
   });
-  it('a pending individual_seller is blocked when approval is explicitly required', async () => {
+  it('a suspended personal seller is moved out of the workspace', async () => {
+    getMySellerCapability.mockResolvedValue(cap('suspended'));
+    mount('user');
+    await screen.findByTestId('seller-capability-panel');
+    expect(screen.queryByText('My Listings')).toBeNull();
+  });
+  it('a pending personal seller is blocked when approval is explicitly required', async () => {
     getMySellerCapability.mockResolvedValue({ ...cap('pending'), approvalRequired: true });
-    mount('individual_seller');
+    mount('user');
     await screen.findByTestId('seller-capability-panel');
     expect(screen.queryByText('My Listings')).toBeNull();
   });

@@ -1,0 +1,5 @@
+# Changed files, new migrations, task register
+New migration: `supabase/migrations/20261214100000_unverified_account_lifecycle.sql` (+ rollback).
+New: `supabase/preflight/HOSTED_MIGRATION_RECONCILIATION_READONLY.sql`, `tools/gen_reconciliation_probe.py`, `backend/services/listingPathReadiness.service.js`, `backend/services/unverifiedAccountLifecycle.service.js`, tests `listingPathReadiness.test.js`, `unverifiedAccountLifecycle.test.js`, this folder.
+Modified: `backend/controllers/carController.js` (schema-drift 503 + reference), `backend/routes/adminRoutes.js` (readiness, unverified list/delete, counts exclude unverified), `backend/routes/communicationWebhookRoutes.js` (bounce marks account), `backend/server.js` (sweep job), `backend/tests/regression/listingAuditHardening.test.js`.
+Tasks: baseline DONE; listing 42703 handling DONE (root column unconfirmed); unverified lifecycle DONE; reports DONE; regression see report; hosted inspection and migration application BLOCKED/awaiting approval.

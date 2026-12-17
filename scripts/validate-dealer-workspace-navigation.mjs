@@ -33,7 +33,7 @@ const expectedLinks = [
 for (const [href, label] of expectedLinks) {
   assert.ok(sidebar.includes(`to: '${href}'`) && sidebar.includes(`label: '${label}'`), `dealer navigation includes ${label}`);
 }
-assert.match(sidebar, /const SELLER_ROLES = \['dealer', 'broker', 'individual_seller'\]/, 'workspace navigation is limited to seller-capable roles');
+assert.match(sidebar, /const SELLER_ROLES = \['dealer'\]/, 'dealer workspace navigation is limited to the dealer role (personal sellers use the personal dashboard)');
 assert.match(sidebar, /if \(!user \|\| !SELLER_ROLES\.includes\(user\.role \|\| ''\)\) return null/, 'non-seller roles do not render dealer navigation');
 assert.match(sidebar, /const links = user\.approved[\s\S]*?ONBOARDING_LINK/, 'unapproved sellers retain onboarding entry');
 assert.match(sidebar, /aria-label="Close sidebar"/, 'mobile drawer has accessible close control');

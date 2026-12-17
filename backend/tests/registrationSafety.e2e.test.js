@@ -87,8 +87,10 @@ describe("registration safety: escalation, normalisation, concurrency", () => {
     }
   });
 
-  it("a retired individual_seller request creates an active personal account (role user), unverified until email verification", async () => {
-    const res = await post({ name: "Priv Seller", email: "privseller@example.com", password: PASS, role: "individual_seller", phone: "0712345678" });
+  it("a retired individual_seller request is refused (400); the personal account (role user) is active but unverified until email verification", async () => {
+    expect((await post({ name: "Priv Seller", email: "privseller@example.com", password: PASS, role: "individual_seller", phone: "0712345678" })).status).toBe(400);
+    expect(fake.db.users.find((u) => u.email === "privseller@example.com")).toBeUndefined();
+    const res = await post({ name: "Priv Seller", email: "privseller@example.com", password: PASS, role: "user", phone: "0712345678" });
     expect(res.status).toBe(201);
     const row = fake.db.users.find((u) => u.email === "privseller@example.com");
     expect(row.role).toBe("user");

@@ -1,5 +1,5 @@
 #!/bin/bash
-# KAYARD KE launch gate. Runs EVERY live journey + DB audits against the DISPOSABLE stack (never hosted, never a production connection string).
+# KAYARD.KE launch gate. Runs EVERY live journey + DB audits against the DISPOSABLE stack (never hosted, never a production connection string).
 # Prereq: /home/claude/pgstart.sh + stack.sh equivalent running (PG on 127.0.0.1:54329 DB core_e, API on :5055). See docs/launch/RUNBOOK-20261207.md.
 # Usage: bash tests/journeys/launchCheck.sh   -> exit 0 only when every suite reports failed=0 and the RLS audits report 0 exploitable.
 cd "$(dirname "$0")" || exit 2

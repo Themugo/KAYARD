@@ -1,3 +1,4 @@
+import { LISTING_BODY_TYPES_DEALER } from '../../../config/vehicleBodyTypes';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Loader2, ArrowLeft, AlertCircle } from 'lucide-react';
 import { createCar, updateCar, VehicleApiError, newSubmissionNonce, listingSubmissionKey } from '../../../services/vehicleApi';
@@ -20,7 +21,7 @@ import { formatThousands, parseFormattedNumber, handleFormattedInput } from '../
  */
 
 export const LISTING_FUELS: string[] = [...FUEL_TYPES];
-export const LISTING_BODY_TYPES = ['Sedan', 'Hatchback', 'SUV', 'Station Wagon', 'Pickup', 'Van', 'Coupe', 'Convertible', 'Minibus', 'Truck'];
+export const LISTING_BODY_TYPES = LISTING_BODY_TYPES_DEALER;
 export const LISTING_TRANSMISSIONS = ['Automatic', 'Manual', 'CVT', 'Dual-Clutch'];
 // Kenyan market terms. A listing saved earlier with an old value still shows it (see withCurrent below).
 export const LISTING_CONDITIONS: string[] = [...CONDITIONS];
@@ -121,11 +122,11 @@ function toPayload(form: FormState): CreateCarPayload {
 function describeError(err: unknown): string {
   if (err instanceof VehicleApiError) {
     if (err.status === 401) return 'Your session has expired. Please sign in again.';
-    if (err.code === 'SUBSCRIPTION_REQUIRED') return 'Your dealer account is approved, but it needs an active listing plan before you can publish vehicles. Contact KAYARD KE support to have a plan activated.';
-    if (err.code === 'MEDIA_STORAGE_UNAVAILABLE') return 'Vehicle photo storage is not ready on the server. Your listing was not submitted and your entries are kept. Please contact KAYARD KE support to restore photo storage before trying again.';
+    if (err.code === 'SUBSCRIPTION_REQUIRED') return 'Your dealer account is approved, but it needs an active listing plan before you can publish vehicles. Contact KAYARD.KE support to have a plan activated.';
+    if (err.code === 'MEDIA_STORAGE_UNAVAILABLE') return 'Vehicle photo storage is not ready on the server. Your listing was not submitted and your entries are kept. Please contact KAYARD.KE support to restore photo storage before trying again.';
     if (err.code === 'SUBSCRIPTION_EXPIRED' || err.code === 'LISTING_LIMIT_REACHED') return err.message;
     if (err.status && err.status >= 400 && err.status < 500 && err.message) return err.message; // validation / duplicate VIN / required field: the server's text is actionable
-    if (err.status && err.status >= 500) return 'KAYARD KE could not save this listing because of a server problem. Your entries are kept, please try again in a moment. If it keeps happening, contact support' + (err.reference ? ` and quote reference ${err.reference}.` : '.');
+    if (err.status && err.status >= 500) return 'KAYARD.KE could not save this listing because of a server problem. Your entries are kept, please try again in a moment. If it keeps happening, contact support' + (err.reference ? ` and quote reference ${err.reference}.` : '.');
     if (err.status === 403) return err.message || 'You do not have permission to do this.';
     if (err.kind === 'not_found') return 'This listing no longer exists.';
     if (err.kind === 'network') return 'We could not confirm that the listing was saved because the connection dropped or the photo upload took too long. Your entries and photos are kept: check your connection and press the button again. Retrying will not create a duplicate.';

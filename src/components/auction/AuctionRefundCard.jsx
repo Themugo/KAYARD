@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { request } from '../../api/httpRequest';
 import { formatKES } from '../../api/api';
 
-/** Shown to a bidder who registered but did not win. Refunds of money held by the dealer are requested here; KAYARD KE-held money goes through the wallet. */
+/** Shown to a bidder who registered but did not win. Refunds of money held by the dealer are requested here; KAYARD.KE-held money goes through the wallet. */
 export default function AuctionRefundCard({ auctionId }) {
   const [state, setState] = useState({ status: 'idle', refund: null, message: '' });
   const ask = async () => {

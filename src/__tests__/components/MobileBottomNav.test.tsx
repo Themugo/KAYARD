@@ -2,7 +2,7 @@ import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import MobileBottomNav from '../../components/MobileBottomNav';
 
-describe('MobileBottomNav (approved KAYARD KE mobile dock)', () => {
+describe('MobileBottomNav (approved KAYARD.KE mobile dock)', () => {
   it('exposes exactly Home, Buy/Sell, Auctions, Services, Account in order', () => {
     render(<MobileBottomNav activeNav="marketplace" onNavigate={vi.fn()} />);
     const labels = screen.getAllByRole('button').map((b) => b.textContent?.trim());

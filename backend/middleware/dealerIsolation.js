@@ -2,7 +2,7 @@
 //  PHASE 13D — Dealer isolation guards (new file; middleware/auth.js is intentionally untouched).
 //
 //  dealerBusinessOnly       dealer-BUSINESS routes: role `dealer` plus the existing staff roles (and the platform-owner
-//                           bypass). A private seller (`individual_seller`), a buyer or any other personal role is
+//                           bypass). A Personal Account (buyer and seller capabilities) or any other personal role is
 //                           refused whatever their users.status. A Dealer record on its own never grants access.
 //  requireOwnDealerResource a route keyed by a dealer/user id in the path: the caller may only address their own id;
 //                           staff and the platform owner keep their existing cross-account access. The id is never

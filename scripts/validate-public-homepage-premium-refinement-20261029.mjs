@@ -10,7 +10,7 @@ const checks = [
   ['real featured inventory remains the hero source', hero.includes('const heroSourceVehicles = heroSelection.vehicles') && hero.includes("getCars({ page: 1, limit: 24, featured: true")],
   ['hero copy remains admin-configurable', hero.includes('{heroHeadlineNode}') && hero.includes('{heroEyebrowDisplay}') && hero.includes('{heroSupportCopy}')],
   ['hero shortcuts are real buttons with accessible names (the two CTAs were replaced by the four-shortcut rail)', premiumHero.includes('<button key={item.label} type="button" onClick={item.onClick} aria-label={item.ariaLabel} className="kk-hero__shortcut"') && (hero.match(/ariaLabel: '/g) || []).length >= 4],
-  ['legacy hero CTAs (non-shortcut consumers) keep accessible names', premiumHero.includes('aria-label={p.primaryAria}') && premiumHero.includes('aria-label={p.secondaryAria}') && hero.includes('primaryAria={`${heroPrimaryLabel} — browse KAYARD KE inventory`}')],
+  ['legacy hero CTAs (non-shortcut consumers) keep accessible names', premiumHero.includes('aria-label={p.primaryAria}') && premiumHero.includes('aria-label={p.secondaryAria}') && hero.includes('primaryAria={`${heroPrimaryLabel} — browse KAYARD.KE inventory`}')],
   ['hero carousel respects reduced-motion preference', hero.includes('usePrefersReducedMotion') && hero.includes('!prefersReducedMotion && heroRotationMs > 0') && hero.includes('if (prefersReducedMotion || heroSlides.length < 2')],
   ['featured vehicle controls retain accessible names', premiumHero.includes('Previous featured vehicle') && premiumHero.includes('Next featured vehicle')],
   ['image failures have an explicit fallback', hero.includes('brokenHeroImages[v.id]') && premiumHero.includes('Photo of ${v.title} is unavailable')],

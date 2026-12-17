@@ -4,21 +4,21 @@
  * The server still decides who may see anything: this only tells search engines what to index.
  */
 export const SITE_ORIGIN = 'https://kayard.co.ke';
-export const DEFAULT_DESCRIPTION = "Find cars for sale in Kenya from trusted, verified car dealers and private sellers, join live auction cars, and book independent vehicle inspections. KAYARD KE is Kenya's auto hub for buying and selling motors.";
+export const DEFAULT_DESCRIPTION = "Find cars for sale in Kenya from trusted, verified car dealers and private sellers, join live auction cars, and book independent vehicle inspections. KAYARD.KE is Kenya's auto hub for buying and selling motors.";
 
 export interface SeoState { description: string; canonical: string; noindex: boolean }
 
 const PRIVATE_PATH = /^\/(admin|dealer|dashboard|profile|escrow|chat|payments|checkout|seller|inspector|support\/admin|login|register|forgot-password|reset-password|verify-email|owner-invite|force-password-change|notifications|saved|buyer-platform|seller-platform|seller-dashboard)(\/|$)/;
 const PRIVATE_NAV = new Set(['dashboard', 'dealer-dashboard', 'dealership-workspace', 'admin', 'chat', 'profile', 'payments', 'saved', 'escrow-operations', 'settings']);
 const NAV_DESCRIPTIONS: Record<string, string> = {
-  marketplace: 'Browse cars for sale in Kenya: filter by make, model, price and location and contact trusted car dealers and private sellers on KAYARD KE.',
-  discovery: 'Live auction cars in Kenya: follow transparent bidding on vehicles from verified sellers on KAYARD KE.',
-  auctions: 'Live auction cars in Kenya: follow transparent bidding on vehicles from verified sellers on KAYARD KE.',
-  dealers: 'Trusted car dealers and showrooms in Kenya: browse verified dealerships and their cars for sale on KAYARD KE.',
-  inspections: 'Independent vehicle inspection services in Kenya: book a pre-purchase inspection before you buy on KAYARD KE.',
-  financing: 'Vehicle financing options in Kenya for cars bought through KAYARD KE.',
-  finance: 'Vehicle financing options in Kenya for cars bought through KAYARD KE.',
-  support: 'KAYARD KE support: get help with buying, selling and your account.',
+  marketplace: 'Browse cars for sale in Kenya: filter by make, model, price and location and contact trusted car dealers and private sellers on KAYARD.KE.',
+  discovery: 'Live auction cars in Kenya: follow transparent bidding on vehicles from verified sellers on KAYARD.KE.',
+  auctions: 'Live auction cars in Kenya: follow transparent bidding on vehicles from verified sellers on KAYARD.KE.',
+  dealers: 'Trusted car dealers and showrooms in Kenya: browse verified dealerships and their cars for sale on KAYARD.KE.',
+  inspections: 'Independent vehicle inspection services in Kenya: book a pre-purchase inspection before you buy on KAYARD.KE.',
+  financing: 'Vehicle financing options in Kenya for cars bought through KAYARD.KE.',
+  finance: 'Vehicle financing options in Kenya for cars bought through KAYARD.KE.',
+  support: 'KAYARD.KE support: get help with buying, selling and your account.',
 };
 const PUBLIC_NAVS = new Set(Object.keys(NAV_DESCRIPTIONS));
 
@@ -30,7 +30,7 @@ export function seoForRoute(pathname: string, search: string): SeoState {
   if (path === '/') {
     const nav = params.get('nav') || 'marketplace';
     if (PRIVATE_NAV.has(nav)) return { description: DEFAULT_DESCRIPTION, canonical: `${SITE_ORIGIN}/`, noindex: true };
-    if (vehicleId && /^[0-9a-f-]{8,}$/i.test(vehicleId)) return { description: 'Vehicle details, photos and price on KAYARD KE. Contact the seller directly.', canonical: `${SITE_ORIGIN}/cars/${vehicleId}`, noindex: false };
+    if (vehicleId && /^[0-9a-f-]{8,}$/i.test(vehicleId)) return { description: 'Vehicle details, photos and price on KAYARD.KE. Contact the seller directly.', canonical: `${SITE_ORIGIN}/cars/${vehicleId}`, noindex: false };
     if (PUBLIC_NAVS.has(nav) && nav !== 'marketplace') return { description: NAV_DESCRIPTIONS[nav], canonical: `${SITE_ORIGIN}/?nav=${nav === 'auctions' ? 'discovery' : nav === 'finance' ? 'financing' : nav}`, noindex: false };
     return { description: DEFAULT_DESCRIPTION, canonical: `${SITE_ORIGIN}/`, noindex: false };
   }

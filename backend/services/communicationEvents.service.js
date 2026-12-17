@@ -21,7 +21,7 @@ export const COMMUNICATION_EVENTS = Object.freeze({
   AUCTION_SOLD: "auction.sold", // to the organising dealer when the auction closes
   AUCTION_REFUND_REQUESTED: "auction.refund_requested", // loser -> dealer
   AUCTION_REFUND_SENT: "auction.refund_sent", // dealer -> loser
-  AUCTION_FEE_ACCRUED: "auction.fee_accrued", // KAYARD KE -> dealer, success fee on a completed sale
+  AUCTION_FEE_ACCRUED: "auction.fee_accrued", // KAYARD.KE -> dealer, success fee on a completed sale
   PAYMENT_SUCCESS: "payment.succeeded",
   PAYMENT_FAILED: "payment.failed",
   RECEIPT_ISSUED: "payment.receipt_issued",
@@ -87,7 +87,7 @@ export async function emitAuctionOutcome({ carId, winnerUserId, winnerAmount, ca
   const bids = await findAll("bids", { filters: { car: carId, status: "lost" }, limit: 500 }).catch(() => []);
   const holds = await findAll("auction_security_holds", { filters: { auction_id: carId, hold_type: "commitment" }, limit: 1000 }).catch(() => []);
 
-  // bidderId -> custody of that bidder's commitment ("dealer" = paid straight to the dealer, anything else = held by KAYARD KE)
+  // bidderId -> custody of that bidder's commitment ("dealer" = paid straight to the dealer, anything else = held by KAYARD.KE)
   const custodyOf = new Map();
   for (const h of holds || []) {
     if (["failed", "cancelled", "pending"].includes(h.status)) continue;
@@ -111,7 +111,7 @@ export async function emitAuctionOutcome({ carId, winnerUserId, winnerAmount, ca
     const dealerHeld = custodyOf.get(userId) === "dealer";
     const refundNote = !custodyOf.has(userId) ? ""
       : dealerHeld ? " Your commitment was paid directly to the dealer: open the auction page and choose Request refund, and the dealer will send it to you and notify you."
-        : " Your commitment is held by KAYARD KE: open the auction page to refund it to your KAYARD KE wallet or your M-Pesa.";
+        : " Your commitment is held by KAYARD.KE: open the auction page to refund it to your KAYARD.KE wallet or your M-Pesa.";
     jobs.push(emitCommunication({
       userId,
       eventType: COMMUNICATION_EVENTS.AUCTION_LOST,
@@ -132,7 +132,7 @@ export async function emitAuctionOutcome({ carId, winnerUserId, winnerAmount, ca
       eventType: COMMUNICATION_EVENTS.AUCTION_SOLD,
       title: isSale ? "Your auction sold" : "Your auction ended without a sale",
       message: isSale
-        ? `${title} sold for ${money(winnerAmount)}. ${refundsDue ? `${refundsDue} losing bidder${refundsDue === 1 ? "" : "s"} paid their commitment directly to you and can now request a refund: open Auction money in your dealer area (/dealer/auction-money). ` : ""}${fee ? `KAYARD KE success fee: ${money(fee.feeAmount)}. ` : ""}The winner settles the balance with you directly using your selected payment methods.`
+        ? `${title} sold for ${money(winnerAmount)}. ${refundsDue ? `${refundsDue} losing bidder${refundsDue === 1 ? "" : "s"} paid their commitment directly to you and can now request a refund: open Auction money in your dealer area (/dealer/auction-money). ` : ""}${fee ? `KAYARD.KE success fee: ${money(fee.feeAmount)}. ` : ""}The winner settles the balance with you directly using your selected payment methods.`
         : `${title} ended without a sale. ${refundsDue ? `${refundsDue} bidder${refundsDue === 1 ? "" : "s"} paid their commitment directly to you and are owed a refund: open Auction money in your dealer area (/dealer/auction-money).` : "No commitment refunds are owed to you."}`,
       channels: ["in_app", "email"],
       metadata: { carId, winnerAmount, refundsDue, eventId: `sold-${outcome?.id || carId}`, link: "/dealer/auction-money" },

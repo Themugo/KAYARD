@@ -16,7 +16,7 @@ export type RegistrationRoute =
   | 'account'                // POST /api/v1/auth/register
   | 'account_then_provider'  // account first, then the provider application (needs a verified, signed-in account)
   | 'account_then_affiliation' // account first, then ask a business to confirm them as staff
-  | 'application';           // POST /api/inspector-applications/apply (no account until KAYARD KE approves)
+  | 'application';           // POST /api/inspector-applications/apply (no account until KAYARD.KE approves)
 
 export interface PublicRole {
   id: PublicRoleId;
@@ -55,7 +55,7 @@ export const PUBLIC_ROLES: PublicRole[] = [
     steps: [
       { title: 'Create your dealer account', body: 'Your dealership name and location. The account starts pending.' },
       { title: 'Verify your email', body: 'Required before you can sign in.' },
-      { title: 'Complete business verification', body: 'After signing in you add payment details, an ID and your KRA PIN. KAYARD KE reviews them; dealer tools unlock only when approved.' },
+      { title: 'Complete business verification', body: 'After signing in you add payment details, an ID and your KRA PIN. KAYARD.KE reviews them; dealer tools unlock only when approved.' },
     ],
   },
   {
@@ -64,7 +64,7 @@ export const PUBLIC_ROLES: PublicRole[] = [
     details: [
       { label: 'Who should register', text: 'Inspection companies, registered inspection businesses and independent inspectors operating as their own business.' },
       { label: 'Services', text: 'Pre-purchase vehicle inspections, condition reports and evidence.' },
-      { label: 'Verification', text: 'Business identity, inspector credentials and each inspection service, reviewed by KAYARD KE.' },
+      { label: 'Verification', text: 'Business identity, inspector credentials and each inspection service, reviewed by KAYARD.KE.' },
       { label: 'What you get', text: 'Inspection requests, assignment, scheduling, reports, history and business settings.' },
       { label: 'Staff', text: 'Invite inspectors, managers and reviewers; each works only within your business and their role.' },
       { label: 'Specialisations', text: 'Set after approval in your business profile (vehicle types, powertrains, coverage).' },
@@ -73,7 +73,7 @@ export const PUBLIC_ROLES: PublicRole[] = [
       { title: 'Create your personal account', body: 'The owner signs up with their own name and email. Inspectors who work for you are added later as staff.' },
       { title: 'Verify your email', body: 'Required before you can sign in.' },
       { title: 'Register your inspection business', body: 'Business identity, location and coverage, inspection services offered, and credentials. A solo inspector registers here too, as the owner and only inspector.' },
-      { title: 'KAYARD KE review', body: 'The business and each inspection service are reviewed separately. Then invite inspectors and administrators from your business portal.' },
+      { title: 'KAYARD.KE review', body: 'The business and each inspection service are reviewed separately. Then invite inspectors and administrators from your business portal.' },
     ],
   },
   {
@@ -81,8 +81,8 @@ export const PUBLIC_ROLES: PublicRole[] = [
     outcome: 'Business and each service reviewed separately', intent: 'provider', backendRole: 'user', route: 'account_then_provider', afterSignIn: providerApplicationPath('garage_business'),
     details: [
       { label: 'Who should register', text: 'Garages, workshops, independent mechanics, diagnostic specialists, roadside assistance and recovery providers.' },
-      { label: 'Services', text: 'Repairs, maintenance, diagnostics, roadside help and recovery, as categories of one business. KAYARD KE does not dispatch or perform the work.' },
-      { label: 'Verification', text: 'Business identity and each declared service, reviewed by KAYARD KE. Unverified services are shown as declared only.' },
+      { label: 'Services', text: 'Repairs, maintenance, diagnostics, roadside help and recovery, as categories of one business. KAYARD.KE does not dispatch or perform the work.' },
+      { label: 'Verification', text: 'Business identity and each declared service, reviewed by KAYARD.KE. Unverified services are shown as declared only.' },
       { label: 'What you get', text: 'A public profile, service categories, locations, enquiries and business settings. Features not yet live are marked as such.' },
       { label: 'Staff', text: 'Invite mechanics, service advisers and recovery operators as staff of your business.' },
       { label: 'Specialisations', text: 'Configured in your profile after the business is created; they are not separate account types.' },
@@ -91,7 +91,7 @@ export const PUBLIC_ROLES: PublicRole[] = [
       { title: 'Create your personal account', body: 'The owner signs up with their own name and email. Mechanics and recovery operators who work for you are added later as staff.' },
       { title: 'Verify your email', body: 'Required before you can sign in.' },
       { title: 'Register your business', body: 'Business identity, locations, and the services you offer (repairs, diagnostics, maintenance, roadside and recovery). An independent mechanic registers here too, as the owner.' },
-      { title: 'KAYARD KE review', body: 'The business and each service are reviewed separately; only verified services are shown as verified. Then invite staff from your business portal.' },
+      { title: 'KAYARD.KE review', body: 'The business and each service are reviewed separately; only verified services are shown as verified. Then invite staff from your business portal.' },
     ],
   },
 ];
@@ -110,4 +110,4 @@ export const roleForIntent = (intent: AuthIntent | null | undefined): PublicRole
 };
 
 /** Roles a visitor may never choose for themselves. Used by tests and as a guard. */
-export const NON_SELF_REGISTRABLE = ['admin', 'superadmin', 'moderator', 'marketing', 'technical_support', 'hr', 'accounts', 'escrow_officer', 'ad_manager', 'ghost_checker', 'broker'] as const;
+export const NON_SELF_REGISTRABLE = ['admin', 'superadmin', 'moderator', 'marketing', 'technical_support', 'hr', 'accounts', 'escrow_officer', 'ad_manager', 'ghost_checker'] as const;

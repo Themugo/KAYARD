@@ -1,4 +1,4 @@
-// Read-side permission matrix for the Super Admin console (KAYARD KE), over real HTTP against the disposable database.
+// Read-side permission matrix for the Super Admin console (KAYARD.KE), over real HTTP against the disposable database.
 // For each sensitive READ endpoint every actor calls it directly (no UI), and the result must match the guard that the route declares:
 //   anonymous -> 401; personal account / legacy seller / dealer owner / dealer staff -> 403; staff roles -> allowed only where the guard allows.
 // Expectations are written from the route guards and backend/config/roles.js (VIEW_LOGS holders are read from roles.js, not guessed).
@@ -19,7 +19,8 @@ const A = {};
 A.superadmin = await owner();
 for (const r of ['admin', 'moderator', 'hr', 'marketing', 'technical_support']) A[r] = await staff(r);
 A.personal = await makeUser({ tag: 'per29' });
-A.legacy_seller = await makeUser({ tag: 'leg29', dbRole: 'individual_seller' });
+// individual_seller is retired and users_role_check refuses it; this fixture is now a second plain personal account (role user).
+A.legacy_seller = await makeUser({ tag: 'leg29' });
 A.dealer_owner = await dealerOwner();
 { // dealer staff through the real invitation flow (viewer = least privileged team role)
   const u = await makeUser({ tag: 'dst29' });

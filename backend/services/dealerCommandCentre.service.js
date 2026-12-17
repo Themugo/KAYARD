@@ -207,10 +207,10 @@ export function summariseTeam({ members = [], names = new Map(), events = [], no
     id: m.id, kind: m.status, role: m.role, at: m.updated_at || m.created_at,
     message: m.status === "invited" ? `Invitation sent to ${m.invite_email || "a team member"} (${m.role})` : m.status === "active" ? `${label(m)} is active as ${m.role}` : m.status === "suspended" ? `${label(m)} was suspended` : `${label(m)} was removed`,
   }));
-  const ACTION = { dealer_hide: "paused a listing", dealer_publish: "published a listing", dealer_mark_sold: "marked a vehicle sold", admin_sold_correction: "sale corrected by KAYARD KE staff" };
+  const ACTION = { dealer_hide: "paused a listing", dealer_publish: "published a listing", dealer_mark_sold: "marked a vehicle sold", admin_sold_correction: "sale corrected by KAYARD.KE staff" };
   const activity = events.slice(0, 8).map((e) => ({
     id: e.id, at: e.created_at, actorType: e.actor_type,
-    message: `${e.actor_type === "dealer_staff" ? names.get(String(e.actor_user_id)) || "A team member" : e.actor_type === "dealer_owner" ? "Owner" : e.actor_type === "admin" ? "KAYARD KE staff" : "System"} ${ACTION[e.action] || e.action}`,
+    message: `${e.actor_type === "dealer_staff" ? names.get(String(e.actor_user_id)) || "A team member" : e.actor_type === "dealer_owner" ? "Owner" : e.actor_type === "admin" ? "KAYARD.KE staff" : "System"} ${ACTION[e.action] || e.action}`,
   }));
   return {
     outstandingInvitations: outstanding.length, expiredInvitations: expired, activeMembers: members.filter((m) => m.status === "active").length,

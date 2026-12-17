@@ -5,20 +5,20 @@ import path from 'node:path';
 const repo = path.resolve(__dirname, '../../..');
 const read = (p: string) => fs.readFileSync(path.join(repo, p), 'utf8');
 
-describe('KAYARD KE brand migration (user-visible surfaces)', () => {
-  it('index.html, manifest use KAYARD KE and carry social-card meta', () => {
+describe('KAYARD.KE brand migration (user-visible surfaces)', () => {
+  it('index.html, manifest use KAYARD.KE and carry social-card meta', () => {
     const html = read('index.html'); const manifest = JSON.parse(read('public/manifest.webmanifest'));
-    expect(html).toMatch(/<title>[^<]*KAYARD KE/); expect(html).not.toMatch(/<title>[^<]*KAYAD/i);
+    expect(html).toMatch(/<title>[^<]*KAYARD.KE/); expect(html).not.toMatch(/<title>[^<]*KAYAD/i);
     expect(html).toMatch(/og:image/); expect(html).toMatch(/twitter:card" content="summary_large_image/);
     expect(`${manifest.name} ${manifest.short_name}`).toMatch(/KAYARD/); expect(`${manifest.name} ${manifest.short_name}`).not.toMatch(/KAYAD/i);
   });
-  it('legal entity KAYARD MOTOR HUB is retained where legally required', () => {
-    expect(read('src/components/Footer.tsx')).toMatch(/KAYARD MOTOR HUB/);
-    expect(read('src/pages/LegalPage.tsx')).toMatch(/KAYARD MOTOR HUB/);
+  it('legal entity Kayard Motor Hub is retained where legally required', () => {
+    expect(read('src/components/Footer.tsx')).toMatch(/Kayard Motor Hub/);
+    expect(read('src/pages/LegalPage.tsx')).toMatch(/Kayard Motor Hub/);
   });
   it('transactional email defaults carry the new brand', () => {
-    expect(read('backend/services/emailProvider.service.js')).toMatch(/BREVO_FROM_NAME \|\| "KAYARD KE"/);
-    expect(read('backend/services/email.service.js')).toMatch(/KAYARD KE/);
+    expect(read('backend/services/emailProvider.service.js')).toMatch(/BREVO_FROM_NAME \|\| "KAYARD.KE"/);
+    expect(read('backend/services/email.service.js')).toMatch(/KAYARD.KE/);
   });
   it('active SEO, referral and API documentation surfaces use canonical KAYARD domains', () => {
     expect(read('src/pages/admin/cms/components/SEOManager.jsx')).toContain('https://kayard.co.ke');

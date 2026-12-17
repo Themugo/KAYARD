@@ -135,8 +135,8 @@ const QuickAction = ({ icon: Icon, label, onClick }: { icon: React.ElementType; 
 export const dealerStatusHint = (status?: string | null): string => {
   switch (status) {
     case 'available': case 'active': return 'Visible to buyers.';
-    case 'pending': return 'On hold until your dealership account is approved, then it goes live automatically. KAYARD KE does not review listings one by one.';
-    case 'hidden': case 'paused': return 'Buyers cannot see this. Republish it when you are ready; if you did not pause it, contact KAYARD KE support.';
+    case 'pending': return 'On hold until your dealership account is approved, then it goes live automatically. KAYARD.KE does not review listings one by one.';
+    case 'hidden': case 'paused': return 'Buyers cannot see this. Republish it when you are ready; if you did not pause it, contact KAYARD.KE support.';
     case 'draft': return 'Not published yet. Only you can see this private draft. Finish the details, then publish it yourself once your business is approved.';
     case 'reserved': return 'Reserved for a buyer.';
     case 'sold': return 'Sold. This listing is read-only.';
@@ -218,7 +218,7 @@ const AICopilot = () => (
     <div className="p-4 bg-gradient-to-r from-[#176B87] to-[#13B8A6] text-white">
       <div className="flex items-center gap-3">
         <div className="w-10 h-10 bg-white/20 rounded-xl flex items-center justify-center"><Bot className="w-5 h-5" /></div>
-        <div><h3 className="font-bold">AI Dealer Copilot</h3><p className="text-xs text-[#DDF4F0]">KAYARD KE Intelligence</p></div>
+        <div><h3 className="font-bold">AI Dealer Copilot</h3><p className="text-xs text-[#DDF4F0]">KAYARD.KE Intelligence</p></div>
       </div>
     </div>
     <div className="p-6 text-sm text-[#64748B]">
@@ -348,11 +348,12 @@ const writeListingFormToUrl = (state: ListingFormState) => {
 // ============================================================
 
 export default function DealerDashboard({ user, onOpenAuth, onNavigate }) {
-  const dealerApprovalStatus = user?.dealerApprovalStatus || (user?.status === 'approved' && (user?.accessState || 'active') === 'active' ? 'approved' : user?.status === 'rejected' ? 'rejected' : user?.status === 'suspended' ? 'suspended' : user?.status === 'banned' || user?.status === 'deactivated' || user?.status === 'deleted' ? 'restricted' : 'pending');
+  const dealerApprovalStatus = user?.dealerApprovalStatus || 'unavailable';
   const dealerAccessRestricted = user?.role === 'dealer' && ((user?.accessState || 'active') !== 'active' || ['restricted', 'suspended'].includes(dealerApprovalStatus));
+  const dealerApprovalUnavailable = user?.role === 'dealer' && dealerApprovalStatus === 'unavailable';
   const dealerApplicationRejected = user?.role === 'dealer' && dealerApprovalStatus === 'rejected';
   const dealerApprovalGranted = user?.role !== 'dealer' || dealerApprovalStatus === 'approved';
-  const dealerApprovalPending = user?.role === 'dealer' && !dealerApprovalGranted && !dealerAccessRestricted && !dealerApplicationRejected;
+  const dealerApprovalPending = user?.role === 'dealer' && dealerApprovalStatus === 'pending' && !dealerAccessRestricted && !dealerApplicationRejected;
   const dealerAccessBlocked = dealerAccessRestricted || dealerApplicationRejected;
   const visibleDealerNavGroups = dealerApprovalGranted ? DEALER_NAV_GROUPS : PENDING_DEALER_NAV_GROUPS;
   const { signOut, retrySession } = useAuth();
@@ -907,7 +908,7 @@ export default function DealerDashboard({ user, onOpenAuth, onNavigate }) {
         <div className="w-full max-w-md rounded-2xl border border-[#D7E7E4] bg-white p-6 text-center shadow-sm">
           <Shield className="mx-auto mb-3 h-9 w-9 text-[#9A3412]" aria-hidden="true" />
           <h1 className="text-lg font-bold text-[#0A3340]">Dealership access is restricted</h1>
-          <p className="mt-2 text-sm text-[#475569]">Your dealership cannot access business operations at the moment. Contact KAYARD KE support if you believe this is a mistake.</p>
+          <p className="mt-2 text-sm text-[#475569]">Your dealership cannot access business operations at the moment. Contact KAYARD.KE support if you believe this is a mistake.</p>
           <div className="mt-5 flex flex-wrap justify-center gap-2">
             <button type="button" onClick={retrySession} className="min-h-10 rounded-lg border border-[#D7E7E4] px-4 text-sm font-semibold text-[#0A3340]">Refresh account status</button>
             <button type="button" onClick={() => { void signOut(); }} className="min-h-10 rounded-lg bg-[#0A3340] px-4 text-sm font-semibold text-white">Sign out</button>
@@ -952,7 +953,7 @@ export default function DealerDashboard({ user, onOpenAuth, onNavigate }) {
           <div className={`flex items-center ${compact ? 'flex-col gap-2' : 'justify-between gap-2'}`}>
             <div className={`min-w-0 ${compact ? '' : 'flex-1'}`}>
               {/* The brand mark is the white-wordmark variant, readable on the navy panel regardless of the site's light-theme logo setting. */}
-              <img src="/branding/kayard-ke-logo-dark.png" alt="KAYARD KE" className={`${compact ? 'h-8 w-8 object-cover object-right' : 'h-12 w-auto max-w-[210px]'} object-contain`} />
+              <img src="/branding/kayard-ke-logo-dark.png" alt="KAYARD.KE" className={`${compact ? 'h-8 w-8 object-cover object-right' : 'h-12 w-auto max-w-[210px]'} object-contain`} />
               <p className={`mt-0.5 text-[12px] font-medium text-white/85 ${compact ? 'hidden' : ''}`}>Kenya's Trusted Vehicle Marketplace</p>
             </div>
             <button type="button" data-testid="dealer-sidebar-toggle" onClick={toggleSidebar} aria-pressed={sidebarCollapsed} aria-label={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'} title={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'} className="hidden lg:inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-white/20 text-white/80 hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#12D6CB]">{sidebarCollapsed ? <ChevronRight className="h-4 w-4" aria-hidden="true" /> : <ChevronLeft className="h-4 w-4" aria-hidden="true" />}</button>
@@ -1058,11 +1059,17 @@ export default function DealerDashboard({ user, onOpenAuth, onNavigate }) {
           </div>
         </div>
         <div className="p-3 sm:px-6 sm:py-5 lg:px-6 lg:py-4 xl:px-8">
+      {dealerApprovalUnavailable && (
+        <div role="alert" className="mb-4 rounded-xl border border-[#E7C98A] bg-[#FFF8E8] px-4 py-3 text-sm text-[#694B12]">
+          <strong>We could not confirm your dealer approval status.</strong> Business operations remain safely locked until the approval record can be verified. Your application and listings have not been changed. Please refresh approval status or contact KAYARD.KE support if this continues.
+          <button type="button" onClick={retrySession} className="ml-2 inline-flex min-h-9 items-center rounded-lg border border-[#D6B66F] bg-white px-3 text-xs font-bold">Retry verification</button>
+        </div>
+      )}
       {dealerApprovalPending && (
         <div role="status" className="mb-4 rounded-xl border border-[#D7E7E4] bg-[#EAF7F4] px-4 py-3 text-sm text-[#0A3340]">
           <strong>{user?.dealerVerificationStatus === 'not_submitted' ? 'Complete your dealer application.' : 'Business verification is in progress.'}</strong>
           <p className="mb-0 mt-1 text-xs text-[#315B63]">
-            You can add and edit vehicles now: they are saved as private drafts that only you can see. Publishing opens once KAYARD KE approves your business, and approval never publishes a draft by itself. Customer enquiries, auctions, payouts and other business operations unlock after approval.
+            You can add and edit vehicles now: they are saved as private drafts that only you can see. Publishing opens once KAYARD.KE approves your business, and approval never publishes a draft by itself. Customer enquiries, auctions, payouts and other business operations unlock after approval.
           </p>
           <div className="mt-2 flex flex-wrap gap-2">
             <a href="/dealer/onboarding" className="inline-flex min-h-9 items-center rounded-lg bg-white px-3 text-xs font-bold text-[#0A3340] border border-[#9BCFC5]">{user?.dealerVerificationStatus === 'not_submitted' ? 'Complete application' : 'View application status'}</a>
@@ -1676,7 +1683,7 @@ export default function DealerDashboard({ user, onOpenAuth, onNavigate }) {
             <div className="space-y-4">
               <div>
                 <h2 className="text-xl font-bold text-[#0A3340]">Escrow transactions</h2>
-                <p className="mt-1 text-sm text-[#64748B]">View and manage only the deals associated with your authenticated account. Available actions are supplied by KAYARD KE’s backend.</p>
+                <p className="mt-1 text-sm text-[#64748B]">View and manage only the deals associated with your authenticated account. Available actions are supplied by KAYARD.KE’s backend.</p>
               </div>
               <ParticipantEscrowDesk key={user?.id ?? 'signed-out'} initialEscrowId={new URLSearchParams(window.location.search).get('escrowId')} onNavigate={onNavigate} />
             </div>

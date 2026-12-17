@@ -22,6 +22,8 @@ jest.unstable_mockModule("../../queues/notificationQueue.js", () => ({ addNotifi
 jest.unstable_mockModule("../../utils/supabase.js", () => ({ isSupabaseConnected: () => true }));
 jest.unstable_mockModule("../../utils/logger.js", () => ({ logInfo: jest.fn(), logWarn: jest.fn(), logError: jest.fn() }));
 
+// Automatic release is opt-in (FIN-1). These tests exercise the enabled path; escrowCronAutoReleaseDefaultOff.test.js covers the default.
+process.env.ESCROW_AUTO_RELEASE_ENABLED = "true";
 const { startEscrowCron, stopEscrowCron } = await import("../../services/escrowCron.js");
 const settle = () => new Promise((r) => setTimeout(r, 30));
 

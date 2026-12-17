@@ -104,16 +104,14 @@ export const requireDealerVerification = async (req, res, next) => {
     // Check if user is a dealer
     let dealer = await Dealer.findOne({ user: userId });
 
-    // PHASE 13D (DI-4): a private seller (individual_seller) listing their own vehicle is NOT a dealership. This
-    // middleware used to INSERT an `approved: true` Dealer row for any individual_seller that reached it, whatever
-    // their users.status, which silently created (and auto-approved) a dealership identity from a personal listing.
+    // A personal account listing its own vehicle is not a dealership. This middleware must never create or approve a Dealer row for a personal identity.
     // It no longer creates anything: a private seller with no Dealer row is let through to the listing handler (which
     // keeps its own seller email-verification / publication-review rules) with `req.dealer = null`, exactly the
     // authorization outcome the old auto-created row produced, minus the dealership record. Dealer rows that already
     // exist are neither modified nor removed here. Legitimate dealer onboarding (role `dealer`, trigger-created row,
     // verification workflow) is unchanged.
-    // 13E: a personal account (role user) with an APPROVED private-seller capability (set by sellerListingAccess) is also a private seller.
-    const isPrivateSeller = req.user.role === "individual_seller" || (req.user.role === "user" && req.sellerCapability?.status === "approved");
+    // A personal account (role user) with an approved selling capability is allowed through without acquiring dealer identity.
+    const isPrivateSeller = req.user.role === "user" && req.sellerCapability?.status === "approved";
 
     if (!dealer && !isPrivateSeller) {
       return res.status(403).json({
@@ -178,7 +176,7 @@ export const requireDealerVerification = async (req, res, next) => {
       return res.status(403).json({
         success: false,
         code: "DEALER_APPROVAL_SYNC_REQUIRED",
-        message: "Your business verification decision is approved, but the account approval has not finished syncing. Please refresh shortly or contact KAYARD KE support if this continues.",
+        message: "Your business verification decision is approved, but the account approval has not finished syncing. Please refresh shortly or contact KAYARD.KE support if this continues.",
         verificationStatus: verification.verificationStatus,
       });
     }

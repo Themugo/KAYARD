@@ -31,7 +31,7 @@ export default function PersonalGreetingBanner({ variant, title, firstName, refr
     <header className={`rounded-2xl bg-gradient-to-r from-[#082B40] via-[#0A4A5C] to-[#0D766F] text-white shadow-sm ${overview ? 'p-5 sm:p-7' : 'p-5 sm:p-6'}`} data-kayad-personal-banner={variant}>
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="min-w-0">
-          <p className="text-[10px] font-black uppercase tracking-[.18em] text-[#9FE9E1]">KAYARD KE · Personal account</p>
+          <p className="text-[10px] font-black uppercase tracking-[.18em] text-[#9FE9E1]">KAYARD.KE · Personal account</p>
           <h1 className="mt-1 text-2xl font-black sm:text-3xl">{overview ? `Good ${greeting()}, ${firstName || 'there'}` : title}</h1>
           <p className="mt-1 max-w-2xl text-sm text-white/75">Buy and sell privately from one account. Your personal activity stays separate from every business you work with.</p>
           {overview && <span className="mt-3 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-[11px] font-bold text-white/90"><span className="h-1.5 w-1.5 rounded-full bg-[#12D6CB]" aria-hidden="true" />One personal account · Buy and sell privately</span>}

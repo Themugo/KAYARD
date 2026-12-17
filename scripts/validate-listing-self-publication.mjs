@@ -43,9 +43,9 @@ const checks = [
   ['dealer leads and customer messaging require the administrator-approved workspace gate', /router\.get\(\"\/leads\"[^\n]*requireDealerWorkspaceEligibility/.test(read('backend/routes/dealerPlatformRoutes.js')) && /router\.post\(\"\/leads\/:leadId\/messages\"[^\n]*requireDealerWorkspaceEligibility/.test(read('backend/routes/dealerPlatformRoutes.js'))],
   ['admin onboarding UI no longer offers personal or listing approval switches', !/key: 'privateSellerApprovalMode'/.test(settingsUi) && !/key: 'listingModeration'/.test(settingsUi)],
   ['admin listing screen explains owner self-publication and retains safety moderation', /publish their own listings immediately/.test(carsAdminUi) && /safety moderation/.test(carsAdminUi)],
-  ['dealer onboarding explains private drafts and administrator approval before publishing', /private vehicle drafts that only you can see/i.test(dealerOnboardingUi) && /only after KAYARD KE approves your business/i.test(dealerOnboardingUi)],
+  ['dealer onboarding explains private drafts and administrator approval before publishing', /private vehicle drafts that only you can see/i.test(dealerOnboardingUi) && /only after KAYARD.KE approves your business/i.test(dealerOnboardingUi)],
   ['dealer welcome email explains administrator approval and private drafts', /submit the required business-verification details/.test(welcomeEmail) && /administrator must approve your dealership before you can publish listings/.test(welcomeEmail) && /private vehicle drafts that only your business can see/.test(welcomeEmail)],
-  ['dealer dashboard explains private drafts and approval-gated publishing', /Business verification is in progress/.test(dealerDashboardUi) && /private drafts that only you can see/.test(dealerDashboardUi) && /KAYARD KE approves your business/.test(dealerDashboardUi)],
+  ['dealer dashboard explains private drafts and approval-gated publishing', /Business verification is in progress/.test(dealerDashboardUi) && /private drafts that only you can see/.test(dealerDashboardUi) && /KAYARD.KE approves your business/.test(dealerDashboardUi)],
 ];
 
 let passed = 0;

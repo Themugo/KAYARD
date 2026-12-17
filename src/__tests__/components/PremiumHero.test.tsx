@@ -2,7 +2,7 @@ import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent, within } from '@testing-library/react';
 import PremiumHero, { type PremiumHeroProps } from '../../components/home/PremiumHero';
 
-const vehicle = { key: 'v1', title: '2021 Toyota Prado', alt: '2021 Toyota Prado', imageSrc: '/img/a.png', isPhoto: true, illustrative: false, eyebrow: 'KAYARD KE SELECT', detail: 'Nairobi', broken: false, ariaLabel: 'View 2021 Toyota Prado' };
+const vehicle = { key: 'v1', title: '2021 Toyota Prado', alt: '2021 Toyota Prado', imageSrc: '/img/a.png', isPhoto: true, illustrative: false, eyebrow: 'KAYARD.KE SELECT', detail: 'Nairobi', broken: false, ariaLabel: 'View 2021 Toyota Prado' };
 const props = (o: Partial<PremiumHeroProps> = {}): PremiumHeroProps => ({
   eyebrow: "KENYA'S VEHICLE MARKETPLACE", headline: 'Drive Your Dream Today', supportCopy: 'Find, compare and buy verified vehicles from trusted sellers across Kenya.',
   primaryLabel: 'Explore Vehicles', primaryAria: 'Explore Vehicles', secondaryLabel: 'Sell Your Vehicle', secondaryAria: 'Sell Your Vehicle',
@@ -149,7 +149,7 @@ describe('PremiumHero (presentation only)', () => {
     expect(screen.queryByRole('button', { name: 'Explore Vehicles' })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Sell Your Vehicle' })).toBeNull();
     // The reference keeps a compact, icon-led trust list (existing supported claims only) beside the heading.
-    const trust = screen.getByRole('list', { name: 'Why buyers choose KAYARD KE' });
+    const trust = screen.getByRole('list', { name: 'Why buyers choose KAYARD.KE' });
     expect(within(trust).getAllByRole('listitem').length).toBeGreaterThanOrEqual(3);
     expect(within(trust).getByText('Verified Listings')).toBeTruthy();
   });

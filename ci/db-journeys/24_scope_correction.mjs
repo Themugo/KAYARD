@@ -1,7 +1,8 @@
-// Scope-correction regression journey (KAYARD KE). Proves, over real HTTP against the disposable DB, that:
+// Scope-correction regression journey (KAYARD.KE). Proves, over real HTTP against the disposable DB, that:
 //  dealers register and onboard WITHOUT payment -> sit in an understandable pending state -> the owner-authorised admin approves or rejects ->
 //  approved dealers get the workspace; listings follow the existing dealer-controlled rules with no per-listing KAYARD approval;
 //  personal accounts need no approval and admin ban controls still work; paid packages are configurable but inactive.
+import { execFileSync } from 'node:child_process';
 import { makeUser, q, check, finish, uid, PW, listingForm } from './lib.mjs';
 
 const B = process.env.KAYAD_JOURNEY_BASE || 'http://127.0.0.1:5055';
@@ -19,14 +20,20 @@ check('3. dealership is in the pending review state, not approved', q(`select ap
 const pr = await D.raw('/api/dealer/paperwork-requirements');
 check('3. dealer can read what the review needs (next actions)', pr.status === 200, pr.status);
 
-// pending dealer: workspace is limited, listing is held (not auto-approved by KAYARD)
+// ---- 3. PENDING dealer: intended lifecycle = private DRAFT only. Each transition is asserted on its own, with exactly one allowed outcome.
 const held = await D.raw('/api/cars', { method: 'POST', form: listingForm('Held while pending') });
-check('3. pending dealer listing is held, never published ahead of account review', [201, 200, 403].includes(held.status), held.status);
 const heldId = held.j?.data?.id || held.j?.car?.id;
-const heldStatus = heldId ? q(`select status from cars where id='${heldId}'`) : 'none';
-check('3. pending-dealer listing follows the existing rule (held, or published by progressive access) - never a per-listing KAYARD review', ['pending', 'available'].includes(heldStatus), heldStatus);
-const heldPublic = heldId ? (await (await fetch(`${B}/api/cars?limit=100`)).text()).includes(heldId) : false;
-check('3. public visibility matches the stored status', heldPublic === (heldStatus === 'available'), { heldStatus, heldPublic });
+check('3a. a pending dealer can prepare a vehicle (201) and the response says it was saved as a private draft', held.status === 201 && !!heldId && held.j?.savedAsDraft === true, [held.status, held.j?.savedAsDraft]);
+check('3b. its stored status is exactly "draft" (never pending/available)', q(`select status from cars where id='${heldId}'`) === 'draft', q(`select status from cars where id='${heldId}'`));
+const pubList = await (await fetch(`${B}/api/cars?dealer=${D.id}&limit=100`)).text();
+const pubOne = await fetch(`${B}/api/cars/${heldId}`);
+check('3c. the draft is NOT public: absent from the public list and anonymous read by id is refused (401/403/404)', !pubList.includes(heldId) && [401, 403, 404].includes(pubOne.status), [pubOne.status]);
+const pubTry = await D.raw(`/api/dealer/cars/${heldId}/publish`, { method: 'PATCH' });
+check('3d. the pending dealer cannot publish through the API (403) and the row stays a draft', pubTry.status === 403 && q(`select status from cars where id='${heldId}'`) === 'draft', [pubTry.status, pubTry.j?.code]);
+const sqlTry = (sql) => { try { q(sql); return 'allowed'; } catch (e) { return String(e.stderr || e.message); } };
+check('3e. the DATABASE refuses a direct status flip to public for an unapproved dealer (GOV_DEALER_NOT_APPROVED_FOR_PUBLISHING)', /GOV_DEALER_NOT_APPROVED_FOR_PUBLISHING/.test(sqlTry(`update cars set status='available' where id='${heldId}'`)));
+check('3f. a private draft cannot be featured or put to auction (GOV_DRAFT_CANNOT_BE_PROMOTED_OR_AUCTIONED)', /GOV_DRAFT_CANNOT_BE_PROMOTED_OR_AUCTIONED/.test(sqlTry(`update cars set is_promoted=true where id='${heldId}'`)));
+check('3g. after every refused attempt the listing is still a private draft', q(`select status from cars where id='${heldId}'`) === 'draft');
 
 // 4. authorised admin approves; ordinary admin refused; another dealer rejected
 const own = await owner();
@@ -35,7 +42,28 @@ const refused = await plain.raw(`/api/admin/users/${D.id}/approve-dealer`, { met
 check('4. an ordinary admin cannot approve (owner-reserved decision authority)', refused.status === 403, [refused.status, refused.j?.code]);
 const ap = await own.raw(`/api/admin/users/${D.id}/approve-dealer`, { method: 'POST', body: { reason: 'Documents verified' } });
 check('4. authorised admin approves the dealership', ap.status === 200 && q(`select approved from dealers where "user"='${D.id}'`) === 't', [ap.status, ap.j]);
-if (heldId) check('4. after approval the listing is live with no per-listing review', q(`select status from cars where id='${heldId}'`) === 'available', q(`select status from cars where id='${heldId}'`));
+check('4a. approval does NOT auto-publish the earlier draft: it is still "draft" and still not public', q(`select status from cars where id='${heldId}'`) === 'draft' && !(await (await fetch(`${B}/api/cars?dealer=${D.id}&limit=100`)).text()).includes(heldId));
+check('4b. even for an approved dealer a raw status flip of a draft is refused (GOV_PUBLISH_REQUIRES_EXPLICIT_ACTION) - publishing must be the owner action', /GOV_PUBLISH_REQUIRES_EXPLICIT_ACTION/.test(sqlTry(`update cars set status='available' where id='${heldId}'`)));
+await D.raw('/api/v1/auth/login', { method: 'POST', body: { email: D.email, password: PW } }); D.csrf = null;
+const stranger = await mk('sx'); q(`update users set status='approved' where id='${stranger.id}'`); q(`update dealers set approved=true, verified_at=now(), onboarding_complete=true where "user"='${stranger.id}'`); await stranger.raw('/api/v1/auth/login', { method: 'POST', body: { email: stranger.email, password: PW } }); stranger.csrf = null;
+const strangerPub = await stranger.raw(`/api/dealer/cars/${heldId}/publish`, { method: 'PATCH' });
+check('4c. another approved dealer cannot publish this draft (403/404) and it stays a draft', [403, 404].includes(strangerPub.status) && q(`select status from cars where id='${heldId}'`) === 'draft', strangerPub.status);
+const ownerPub = await D.raw(`/api/dealer/cars/${heldId}/publish`, { method: 'PATCH' });
+check('4d. the OWNER publishes the draft with the explicit publish action (200) -> status exactly "available" with no per-listing KAYARD review', ownerPub.status === 200 && q(`select status from cars where id='${heldId}'`) === 'available', [ownerPub.status, ownerPub.j?.code]);
+const lst4e = (await (await fetch(`${B}/api/cars?dealer=${D.id}&limit=100`)).text()).includes(heldId); const one4e = (await fetch(`${B}/api/cars/${heldId}`)).status;
+const bust = (await (await fetch(`${B}/api/cars?dealer=${D.id}&limit=100&cb=${Date.now()}`)).text()).includes(heldId);
+check('4e. only now is it public (list + anonymous read by id)', lst4e && one4e === 200, { lst4e, one4e, listWithCacheBust: bust, status: q(`select status from cars where id='${heldId}'`) });
+
+// 4f. the PUBLIC (anonymous, cached 10 min) list must follow dealer visibility actions immediately: same URL before/after, no cache-busting
+const U = `${B}/api/cars?dealer=${D.id}&limit=100`;
+const inList = async () => (await (await fetch(U)).text()).includes(heldId);
+const l0 = await inList();
+const byId = async () => (await fetch(`${B}/api/cars/${heldId}`)).status;
+const d0 = await byId(); // fills the shared anonymous cache for this car page
+const ps = await D.raw(`/api/dealer/cars/${heldId}/pause`, { method: 'PATCH' }); const l1 = await inList(); const d1 = await byId();
+const pb = await D.raw(`/api/dealer/cars/${heldId}/publish`, { method: 'PATCH' }); const l2 = await inList(); const d2 = await byId();
+check('4f. pause removes the car from the public list at once, republish restores it', l0 && ps.status === 200 && !l1 && pb.status === 200 && l2, { l0, pause: ps.status, afterPause: l1, publish: pb.status, afterRepublish: l2 });
+check('4g. the cached anonymous car page follows the dealer action at once: 200 -> not 200 after pause -> 200 after republish (no stale 10-minute cache of a paused listing)', d0 === 200 && d1 !== 200 && d2 === 200, { before: d0, afterPause: d1, afterRepublish: d2 });
 
 const R = await mk('sr'); await R.raw('/api/dealer/onboarding', { method: 'PUT', body: { businessName: `Scope Reject ${uid()}`, location: 'Nairobi', bio: 'x' } });
 const rj = await own.raw(`/api/admin/users/${R.id}/verify-dealer`, { method: 'POST', body: { action: 'reject', reason: 'Business details could not be verified' } });

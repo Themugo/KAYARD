@@ -191,7 +191,7 @@ export const requestMoreInformation = async (req, res) => {
       await sendNotification({
         userId: verification.user,
         title: "More information needed for your dealer application",
-        message: `KAYARD KE needs more information before it can decide your dealer application: ${verification.infoRequestMessage} Update your details and resubmit; your application stays in the queue.`,
+        message: `KAYARD.KE needs more information before it can decide your dealer application: ${verification.infoRequestMessage} Update your details and resubmit; your application stays in the queue.`,
         type: "verification",
       }).catch((e) => logError("Information-request notification failed", e));
     }

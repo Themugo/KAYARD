@@ -175,8 +175,8 @@ describe("one account, several capabilities", () => {
   test("a fresh registered account is ONE personal account (buying + selling), may ask to sell privately, may apply as an inspector, and can NEVER apply to become a dealer", async () => {
     person("b1"); const { body } = await caps("b1"); const d = body.data;
     expect(d.personal).toMatchObject({ granted: true, buying: { granted: true } });
-    expect(d.buyer.granted).toBe(true); // deprecated alias
-    expect(d.privateSeller).toMatchObject({ status: "none", granted: false, canApply: true });
+    expect(d.personal.buying.granted).toBe(true);
+    expect(d.personal.selling).toMatchObject({ status: "none", granted: false, canApply: true });
     expect(d.dealer).toMatchObject({ granted: false, status: "none", canApply: false });
     expect(d.inspector).toMatchObject({ granted: false, status: "none", canApply: true });
     expect(d.userId).toBe("b1");
@@ -184,26 +184,26 @@ describe("one account, several capabilities", () => {
   test("buyer + approved private seller are the SAME user id (no second identity)", async () => {
     person("b1"); world.sellers.b1 = "approved";
     const d = (await caps("b1")).body.data;
-    expect(d.buyer.granted).toBe(true); expect(d.privateSeller).toMatchObject({ status: "approved", granted: true, canApply: false });
+    expect(d.personal.buying.granted).toBe(true); expect(d.personal.selling).toMatchObject({ status: "approved", granted: true, canApply: false });
     expect(Object.keys(world.users)).toEqual(["b1"]);
   });
   test("pending private-seller application grants nothing but keeps buying; rejected can re-apply", async () => {
     person("b1"); world.sellers.b1 = "pending";
-    let d = (await caps("b1")).body.data; expect(d.privateSeller.granted).toBe(false); expect(d.buyer.granted).toBe(true);
-    world.sellers.b1 = "rejected"; d = (await caps("b1")).body.data; expect(d.privateSeller).toMatchObject({ granted: false, canApply: true }); expect(d.buyer.granted).toBe(true);
+    let d = (await caps("b1")).body.data; expect(d.personal.selling.granted).toBe(false); expect(d.personal.buying.granted).toBe(true);
+    world.sellers.b1 = "rejected"; d = (await caps("b1")).body.data; expect(d.personal.selling).toMatchObject({ granted: false, canApply: true }); expect(d.personal.buying.granted).toBe(true);
   });
   test("a PENDING dealer application on the same user grants no dealer capability and removes nothing", async () => {
     person("b1"); world.sellers.b1 = "approved"; world.dealers.b1 = { id: "d1", user: "b1", approved: false }; world.verifications.b1 = { id: "v1", user: "b1", verificationStatus: "pending" };
     const d = (await caps("b1")).body.data;
     expect(d.dealer).toMatchObject({ granted: false, status: "pending", canApply: false });
-    expect(d.buyer.granted).toBe(true); expect(d.privateSeller.granted).toBe(true);
+    expect(d.personal.buying.granted).toBe(true); expect(d.personal.selling.granted).toBe(true);
     expect(world.users.b1.role).toBe("user");
   });
   test("a REJECTED dealer application keeps buyer and private-seller functions", async () => {
     person("b1"); world.sellers.b1 = "approved"; world.dealers.b1 = { id: "d1", user: "b1", approved: false }; world.verifications.b1 = { id: "v1", user: "b1", verificationStatus: "rejected" };
     const d = (await caps("b1")).body.data;
     expect(d.dealer).toMatchObject({ granted: false, status: "rejected" });
-    expect(d.buyer.granted).toBe(true); expect(d.privateSeller.granted).toBe(true); expect(world.users.b1.status).toBe("approved");
+    expect(d.personal.buying.granted).toBe(true); expect(d.personal.selling.granted).toBe(true); expect(world.users.b1.status).toBe("approved");
   });
   test("an approved dealer (role set by admin approval) is granted dealer", async () => {
     person("d9", "dealer"); world.dealers.d9 = { id: "d9", user: "d9", approved: true }; world.verifications.d9 = { id: "v", user: "d9", verificationStatus: "approved" };
@@ -214,14 +214,14 @@ describe("one account, several capabilities", () => {
   });
   test("a pending inspector application grants nothing and cannot be duplicated", async () => {
     person("b1"); world.apps.push({ id: "app-1", user: "b1", email: "b1@example.test", status: "pending" });
-    const d = (await caps("b1")).body.data; expect(d.inspector).toMatchObject({ granted: false, status: "pending", canApply: false }); expect(d.buyer.granted).toBe(true);
+    const d = (await caps("b1")).body.data; expect(d.inspector).toMatchObject({ granted: false, status: "pending", canApply: false }); expect(d.personal.buying.granted).toBe(true);
   });
   test("a rejected inspector application keeps the buyer account and lets them re-apply", async () => {
     person("b1"); world.apps.push({ id: "app-1", user: "b1", email: "b1@example.test", status: "rejected" });
-    const d = (await caps("b1")).body.data; expect(d.inspector).toMatchObject({ granted: false, status: "rejected", canApply: true }); expect(d.buyer.granted).toBe(true);
+    const d = (await caps("b1")).body.data; expect(d.inspector).toMatchObject({ granted: false, status: "rejected", canApply: true }); expect(d.personal.buying.granted).toBe(true);
   });
   test("staff are not presented as buyers", async () => {
-    person("a1", "admin"); expect((await caps("a1")).body.data.buyer.granted).toBe(false);
+    person("a1", "admin"); expect((await caps("a1")).body.data.personal.buying.granted).toBe(false);
   });
 });
 

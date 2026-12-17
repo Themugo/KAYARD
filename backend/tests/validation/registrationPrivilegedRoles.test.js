@@ -12,9 +12,14 @@ describe("registration refuses privileged and unsupported roles", () => {
   it.each(refused)("rejects role %j", (role) => {
     expect(registerSchema.safeParse({ ...base, role }).success).toBe(false);
   });
-  it("accepts exactly the three self-registration roles", () => {
-    for (const role of ["user", "individual_seller", "dealer"]) {
+  it("accepts exactly the two self-registration roles (Personal Account and Dealer Account)", () => {
+    for (const role of ["user", "dealer"]) {
       expect(registerSchema.safeParse({ ...base, role, phone: "0712345678" }).success).toBe(true);
+    }
+  });
+  it("refuses the retired individual_seller and buyer roles", () => {
+    for (const role of ["individual_seller", "buyer"]) {
+      expect(registerSchema.safeParse({ ...base, role, phone: "0712345678" }).success).toBe(false);
     }
   });
 });

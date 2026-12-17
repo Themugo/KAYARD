@@ -19,7 +19,7 @@ const c=new Client(); const email=`legacy-${run}@example.test`;
 const raw=await fetch(B+'/api/v1/auth/csrf');const cj=await raw.json();const ck=(raw.headers.getSetCookie?.()||[]).map(x=>x.split(';')[0]).join('; ');
 const lr=await fetch(B+'/api/v1/auth/register',{method:'POST',headers:{'content-type':'application/json',cookie:ck,'x-csrf-token':cj.csrfToken,'idempotency-key':k()},body:JSON.stringify({name:'Legacy Req',email,password:PW,role:'individual_seller'})});
 const lj=await lr.json().catch(()=>({}));
-rec('legacy individual_seller self-registration is stored as unified user + deprecation signalled',lr.status===201&&q(`select role from users where email='${email}'`)==='user'&&!!(lr.headers.get('deprecation')||lr.headers.get('warning')||JSON.stringify(lj).toLowerCase().includes('deprecat')||JSON.stringify(lj).toLowerCase().includes('personal')),[lr.status,q(`select role from users where email='${email}'`),lr.headers.get('deprecation'),Object.keys(lj)]);
+rec('individual_seller self-registration is REFUSED (retired role: 400, nothing stored)',lr.status===400&&q(`select count(*) from users where email='${email}'`)==='0',[lr.status,q(`select count(*) from users where email='${email}'`),Object.keys(lj)]);
 rec('no new individual_seller rows from self-registration',q(`select count(*) from users where role='individual_seller' and email like '%-${run}@example.test'`)==='0');
 // staff boundary matrix
 for(const role of ['moderator','accounts','escrow_officer','technical_support','marketing']){

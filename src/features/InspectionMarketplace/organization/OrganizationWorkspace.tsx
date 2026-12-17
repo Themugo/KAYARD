@@ -54,7 +54,7 @@ export const OrganizationWorkspace: React.FC<{ organizationId: string; onClose?:
           Your {o.you.professional.profession} verification is {o.you.professional.status === 'none' ? 'not started' : o.you.professional.status.replace(/_/g, ' ')}. You can stay in this business, but you cannot be assigned {o.you.professional.profession === 'mechanic' ? 'repair' : 'inspection'} work until it is approved and current. Open “Professional verification” to apply or to see what is needed.
         </p>
       )}
-      {o.lifecycleStage !== 'ACTIVE' && <p role="status" className="rounded-xl border border-slate-300 bg-slate-50 p-3 text-sm text-slate-900">This business is not currently active on KAYARD KE, so it cannot take new jobs. You can still review existing work.</p>}
+      {o.lifecycleStage !== 'ACTIVE' && <p role="status" className="rounded-xl border border-slate-300 bg-slate-50 p-3 text-sm text-slate-900">This business is not currently active on KAYARD.KE, so it cannot take new jobs. You can still review existing work.</p>}
       {tabs.length === 0 ? (
         <p role="status" className="rounded-xl border border-[#D7E7E4] bg-white p-4 text-sm text-[#64748B]">Your role has no workspace screens. Your assigned inspections appear under “Businesses you work with”.</p>
       ) : (

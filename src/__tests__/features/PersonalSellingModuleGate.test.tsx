@@ -54,21 +54,11 @@ describe('Personal selling module inside the unified account', () => {
     expect(screen.queryByTestId('kayad-seller-access-state')).toBeNull();
   });
 
-  it('keeps existing My Vehicles history visible to the retired buyer role without enabling seller capability', async () => {
-    mount('buyer', 'listing-quality');
-    expect(await screen.findByLabelText('My vehicles and selling tools')).toBeTruthy();
-    expect(getMySellerCapability).not.toHaveBeenCalled();
-  });
-
-  it('keeps Trust and Help reachable to the retired buyer role', async () => {
-    mount('buyer', 'trust-center');
-    expect(await screen.findByText('Your verification status')).toBeTruthy();
-    expect(getMySellerCapability).not.toHaveBeenCalled();
-  });
-
-  it('does not promise private listing creation to the retired buyer role', async () => {
-    mount('buyer', 'listing-wizard');
-    expect(await screen.findByTestId('kayad-seller-access-state')).toBeTruthy();
+  it.each(['buyer', 'individual_seller', 'broker'])('the retired %s role is not a personal account: no selling module and no capability lookup', async (retired) => {
+    mount(retired, 'listing-wizard');
+    await new Promise((r) => setTimeout(r, 50));
+    expect(screen.queryByLabelText('My vehicles and selling tools')).toBeNull();
+    expect(screen.queryByTestId('kayad-seller-access-state')).toBeNull();
     expect(getMySellerCapability).not.toHaveBeenCalled();
   });
 
@@ -85,20 +75,20 @@ describe('Personal selling module inside the unified account', () => {
     expect(await screen.findByLabelText('My vehicles and selling tools')).toBeTruthy();
     expect(screen.queryByTestId('kayad-seller-access-state')).toBeNull();
   });
-  it('an existing individual_seller keeps the workspace while the status loads (no regression)', async () => {
+  it('an existing personal account keeps the workspace while the status loads (no regression)', async () => {
     getMySellerCapability.mockReturnValue(new Promise(() => {}));
-    mount('individual_seller');
+    mount('user');
     expect(await screen.findByLabelText('My vehicles and selling tools')).toBeTruthy();
     expect(screen.queryByTestId('kayad-seller-access-state')).toBeNull();
   });
-  it('a suspended individual_seller can still inspect existing vehicle history', async () => {
+  it('a suspended personal seller can still inspect existing vehicle history', async () => {
     getMySellerCapability.mockResolvedValue(cap('suspended'));
-    mount('individual_seller', 'listing-quality');
+    mount('user', 'listing-quality');
     expect(await screen.findByLabelText('My vehicles and selling tools')).toBeTruthy();
   });
-  it('a pending individual_seller is blocked when approval is explicitly required', async () => {
+  it('a pending personal seller is blocked when approval is explicitly required', async () => {
     getMySellerCapability.mockResolvedValue({ ...cap('pending'), approvalRequired: true });
-    mount('individual_seller', 'listing-wizard');
+    mount('user', 'listing-wizard');
     await screen.findByTestId('kayad-seller-access-state');
     expect(screen.queryByText('My Listings')).toBeNull();
   });

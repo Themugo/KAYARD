@@ -7,7 +7,7 @@ const api = vi.hoisted(() => ({
   getLeadMessages: vi.fn().mockResolvedValue({ success: true, messages: [{ id: 'm1', text: 'Is it available?', sender: { id: 'b1', name: 'Wanjiru K' }, createdAt: '2026-11-23T08:00:00Z' }] }),
   sendLeadMessage: vi.fn().mockResolvedValue({ id: 'm2' }),
   getVehicleRequests: vi.fn().mockResolvedValue({ data: { items: [{ id: 'c1', subject: '[Vehicle request] Feature request: 360 camera', status: 'open', createdAt: '2026-11-23T08:00:00Z' }] } }),
-  createVehicleRequest: vi.fn().mockResolvedValue({ data: { note: 'KAYARD KE will review this.' } }),
+  createVehicleRequest: vi.fn().mockResolvedValue({ data: { note: 'KAYARD.KE will review this.' } }),
   getCustomers: vi.fn().mockResolvedValue({ success: true, data: { items: [] } }),
   getAuctionInventory: vi.fn().mockResolvedValue({ data: { items: [] } }),
   getInspectionOrders: vi.fn().mockResolvedValue({ data: { items: [] } }),
@@ -34,7 +34,7 @@ vi.mock('../../../features/escrow/ParticipantEscrowDesk', () => ({ ParticipantEs
 
 import DealerDashboard from '../../../pages/dealer/dashboard/DealerDashboard';
 
-const user = { id: 'd1', name: 'Eric Kamau', businessName: 'ABC Motors', role: 'dealer', status: 'approved', city: 'Nairobi' };
+const user = { id: 'd1', name: 'Eric Kamau', businessName: 'ABC Motors', role: 'dealer', status: 'approved', dealerApprovalStatus: 'approved', accessState: 'active', city: 'Nairobi' };
 const renderIt = (u: any = user) => render(<DealerDashboard user={u} onOpenAuth={vi.fn()} onNavigate={vi.fn()} />);
 
 describe('Dealer launch UI', () => {
@@ -51,7 +51,7 @@ describe('Dealer launch UI', () => {
   });
 
   it('does not show the Verified chip for a dealer who is still pending', async () => {
-    renderIt({ ...user, status: 'pending' });
+    renderIt({ ...user, status: 'pending', dealerApprovalStatus: 'pending' });
     await screen.findByRole('heading', { level: 2, name: 'Dealer Command Centre' });
     expect(screen.queryByTestId('dealer-verified-chip')).toBeNull();
   });

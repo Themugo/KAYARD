@@ -1,4 +1,4 @@
-// Admin console completion journey (KAYARD KE): customer-care lifecycles, schema-gap remediation and authorization, over real HTTP
+// Admin console completion journey (KAYARD.KE): customer-care lifecycles, schema-gap remediation and authorization, over real HTTP
 // against the disposable DB built from supabase/migrations (incl. 20261124100000_admin_customer_care_and_market_tables.sql).
 //  A. Reports      submit -> duplicate guard -> staff list -> status transitions with reviewer attribution -> protected-target refusal -> listing action
 //  B. Feedback     anonymous submit -> admin list/counts -> read -> addressed (cannot be reopened) -> non-admin refused

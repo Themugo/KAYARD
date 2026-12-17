@@ -948,8 +948,9 @@ export const reconcileExpectedVsReceived = async (startDate, endDate, report) =>
     } });
 
     // ── Expected: Bids placed ──────────────────────────────────
+    // bids has no paid_at column (it logged 42703 on hosted); the bid row's own created_at is the only timestamp it carries.
     const expectedBids = await findAll("bids", { filters: {
-      paidAt: { $gte: startDate, $lte: endDate },
+      createdAt: { $gte: startDate, $lte: endDate },
       status: "paid",
     } });
 

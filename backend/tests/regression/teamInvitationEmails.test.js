@@ -21,7 +21,7 @@ const TOKEN = "ab".repeat(32);
 const recipients = (b) => [...(b.to || []), ...(b.cc || []), ...(b.bcc || [])].map((x) => x.email);
 
 describe("invitee e-mail", () => {
-  test("goes to exactly one recipient (the invitee): no cc, no bcc, nobody at KAYARD KE", async () => {
+  test("goes to exactly one recipient (the invitee): no cc, no bcc, nobody at KAYARD.KE", async () => {
     const m = await load();
     await m.sendTeamInviteEmail("staff@example.test", "Amani Motors", "sales_agent", TOKEN, { invitedBy: "Wanjiru Kamau" });
     expect(captured).toHaveLength(1);

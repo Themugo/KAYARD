@@ -108,7 +108,7 @@ jest.unstable_mockModule("../../middleware/auth.js", () => ({
   protect: (req, _res, next) => { req.user = currentUser; next(); },
   dealerOnly: pass, requireApproved: pass, allowRoles: () => pass,
 }));
-jest.unstable_mockModule("../../middleware/dealerVerification.js", () => ({ requireDealerVerification: () => pass }));
+jest.unstable_mockModule("../../middleware/dealerVerification.js", () => ({ requireDealerVerification: pass }));  // used directly as middleware by the dealer workspace gate
 jest.unstable_mockModule("../../middleware/apiPagination.js", () => ({ getPagination: jest.fn(), withPagination: jest.fn() }));
 jest.unstable_mockModule("../../middleware/apiCache.js", () => ({ cacheDealerData: () => pass, cacheAnalytics: () => pass, invalidateCache: () => pass }));
 jest.unstable_mockModule("../../services/paymentService.js", () => ({ initiatePayment: jest.fn() }));

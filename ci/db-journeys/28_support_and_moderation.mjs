@@ -1,4 +1,4 @@
-// Admin console completion journey (KAYARD KE): customer-care Support lifecycle and listing moderation, over real HTTP.
+// Admin console completion journey (KAYARD.KE): customer-care Support lifecycle and listing moderation, over real HTTP.
 //  Support:    customer raises a case -> only the owner can read it -> support agent (technical_support) works it (reply, status, resolution)
 //              -> admin has READ-ONLY oversight (cannot reply) -> unrelated staff are refused -> customer sees the reply and the resolution
 //  Moderation: platform listing takedown/restore by the authorised decision-maker; sold listings are protected; ordinary staff/personal accounts refused;

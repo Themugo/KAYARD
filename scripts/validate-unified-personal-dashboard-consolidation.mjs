@@ -32,7 +32,7 @@ const checks = [
   ['Personal navigation has one five-item dock and Sell (menu) opens Create Listing in-dashboard', /aria-label="Personal account navigation"/.test(dock) && /dashboard:create-listing/.test(navbarSrc) && /personalDestinations/.test(app) && /chat: 'dashboard:messages'/.test(app)],
   ['Business accounts remain separate and dealership membership stays in the personal shell as an external workspace', /dealership-workspace/.test(hub) && /DealerDashboard/.test(app)],
   ['Four public registration account types: Personal, Dealer and the two canonical Auto Services businesses (no legacy individual inspector/mechanic type)', /Personal account/.test(registration) && /Dealer/.test(registration) && /Garage & Automotive Services Business/.test(registration) && /Vehicle Inspection Business/.test(registration) && !/Inspector or mechanic/.test(registration)],
-  ['Legacy broker role no longer receives a separate seller dashboard', !/broker:\{title:'Seller Dashboard'/.test(hub) && /data-kayad-legacy-account-notice/.test(hub)],
+  ['Retired broker / individual_seller roles have no separate seller dashboard', !/broker:\{title:'Seller Dashboard'/.test(hub) && !/individual_seller:\{title:/.test(hub)],
   ['Lifecycle extension is additive and does not replace existing account APIs', fs.existsSync('supabase/migrations/20261116120000_personal_listing_lifecycle_atomic.sql') && !/DROP FUNCTION|ALTER TABLE public\.(cars|users|leads|escrows|bids|purchase_outcomes)/i.test(fs.readFileSync('supabase/migrations/20261116120000_personal_listing_lifecycle_atomic.sql','utf8')) && !app.includes('new BuyerPlatform')],
 ];
 let failed = 0;

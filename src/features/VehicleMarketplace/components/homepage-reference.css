@@ -1,4 +1,4 @@
-/* KAYARD KE homepage — reference presentation for the discovery area under the hero (2026-12-01).
+/* KAYARD.KE homepage — reference presentation for the discovery area under the hero (2026-12-01).
    Presentation only: category chips, search + Filters row, the "Vehicle Inventory" panel and its toolbar. Same data, same handlers.
    Loaded after homepage-redesign.css; selectors are scoped under .kayad-homepage so no dashboard or other page is affected. */
 .kayad-homepage { --kr-ink: #0a3340; --kr-teal: #12576d; --kr-line: #d7e7e4; --kr-mint: #e7f6f3; --kr-page: #eef7f5; }

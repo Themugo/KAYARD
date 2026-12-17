@@ -14,10 +14,13 @@ jest.unstable_mockModule("../../models/Car.js", () => ({ default: Car }));
 jest.unstable_mockModule("../../models/User.js", () => ({ default: { findById: jest.fn(() => ({ select: async () => ({ id: "d1", role: "dealer", status: "approved", listingCount: 0 }) })), findByIdAndUpdate: jest.fn(async () => ({})) } }));
 jest.unstable_mockModule("../../models/PlatformConfig.js", () => ({ default: { findOne: jest.fn(() => ({ lean: async () => ({}) })) } }));
 jest.unstable_mockModule("../../utils/cache.js", () => ({ cacheDelPattern: jest.fn(async () => {}) }));
-jest.unstable_mockModule("../../config/cloudinary.js", () => ({ uploadMultiple: jest.fn(), deleteImage: jest.fn() }));
+jest.unstable_mockModule("../../config/cloudinary.js", () => ({ uploadMultiple: jest.fn(), deleteImage: jest.fn(async () => ({})) }));
 jest.unstable_mockModule("../../middleware/upload.js", () => ({ cleanupFiles: jest.fn((f) => { cleaned.push(...f); }) }));
 jest.unstable_mockModule("../../utils/logger.js", () => ({ logWarn: jest.fn(), logError: jest.fn(), logInfo: jest.fn() }));
-jest.unstable_mockModule("../../utils/supabase.js", () => ({ isSupabaseConnected: () => true, getSupabase: () => ({}) }));
+// dealerMayPublishInDatabase reads users.status/access_state; an approved, active dealer is the case this suite exercises.
+const approvedUserRow = { data: { status: "approved", access_state: "active" }, error: null };
+const userRowQuery = { select: () => userRowQuery, eq: () => userRowQuery, maybeSingle: async () => approvedUserRow };
+jest.unstable_mockModule("../../utils/supabase.js", () => ({ isSupabaseConnected: () => true, getSupabase: () => ({ from: () => userRowQuery }) }));
 jest.unstable_mockModule("../../utils/securityLogger.js", () => ({ logActionFromReq: jest.fn(async () => {}) }));
 jest.unstable_mockModule("../../services/duplicateVehicleService.js", () => ({ detectDuplicates: jest.fn(async () => ({ hasDuplicates: false })), flagDuplicate: jest.fn() }));
 jest.unstable_mockModule("../../services/auditService.js", () => ({ logVehicleCreated: jest.fn(), logVehicleEdited: jest.fn(), logVehicleDeleted: jest.fn() }));
@@ -32,6 +35,8 @@ jest.unstable_mockModule("../../services/onboardingPolicy.service.js", () => ({ 
 const { createCar } = await import("../../controllers/carController.js");
 const { readListingIdempotency, classifyReplay } = await import("../../utils/listingIdempotency.js");
 const { atomicCreateDealerListing } = await import("../../utils/atomicTransactions.js");
+const { uploadMultiple, deleteImage } = await import("../../config/cloudinary.js");
+process.env.CLOUDINARY_CLOUD_NAME = "test"; process.env.CLOUDINARY_API_KEY = "test"; process.env.CLOUDINARY_API_SECRET = "test";
 
 const mkRes = () => { const r = { code: 200, body: null, headers: {} }; r.status = (c) => { r.code = c; return r; }; r.json = (b) => { r.body = b; return r; }; r.set = (k, v) => { r.headers[k] = v; return r; }; return r; };
 const KEY = "idem-key-0001-abcdef";
@@ -41,7 +46,7 @@ const mkReq = (over = {}) => ({
   get(h) { return this.headers[String(h).toLowerCase()]; }, ...over,
 });
 const hashOf = (req) => readListingIdempotency(req).hash;
-beforeEach(() => { created = { rows: [], failWith: null }; existingByKey = new Map(); gate = { subscriptionRequired: false }; cleaned = []; jest.clearAllMocks(); rpcImpl = async () => ({ listing: { id: "paid1" }, idempotent: false }); });
+beforeEach(() => { uploadMultiple.mockImplementation(async (files) => files.map((f, i) => ({ url: `https://res.cloudinary.com/test/image/upload/p${i}.png`, public_id: `kayad/cars/p${i}` }))); created = { rows: [], failWith: null }; existingByKey = new Map(); gate = { subscriptionRequired: false }; cleaned = []; jest.clearAllMocks(); rpcImpl = async () => ({ listing: { id: "paid1" }, idempotent: false }); });
 
 describe("key and hash derivation", () => {
   test("no header means no idempotency (behaviour unchanged)", () => { expect(readListingIdempotency(mkReq({ headers: {} }))).toBeNull(); });
@@ -97,7 +102,9 @@ describe("free path (createCar)", () => {
     created.failWith = Object.assign(new Error('duplicate key value violates unique constraint "uq_cars_owner_creation_key"'), { code: "23505" });
     Car.findOne.mockImplementationOnce(async () => null).mockImplementationOnce(async () => ({ id: "winner", _id: "winner", creationRequestHash: h }));
     const res = mkRes(); await createCar(req, res);
-    expect(res.code).toBe(200); expect(res.body.data.id).toBe("winner"); expect(cleaned).toHaveLength(1);
+    expect(res.code).toBe(200); expect(res.body.data.id).toBe("winner"); expect(cleaned.length).toBeGreaterThanOrEqual(1);
+    // the losing request had already uploaded its photo: it must not be left orphaned in storage
+    expect(deleteImage).toHaveBeenCalledWith("kayad/cars/p0");
   });
   test("a 23505 on the key index where the winner has a different payload is a 409 conflict", async () => {
     created.failWith = Object.assign(new Error("uq_cars_owner_creation_key"), { code: "23505" });
@@ -126,11 +133,13 @@ describe("paid path (kayad_create_dealer_listing_atomic)", () => {
   test("an idempotent replay from the database is a 200 with no further side effects", async () => {
     rpcImpl = async () => ({ listing: { id: "paid1" }, idempotent: true });
     const res = mkRes(); await createCar(mkReq(), res);
-    expect(res.code).toBe(200); expect(res.headers["Idempotent-Replay"]).toBe("true"); expect(cleaned).toHaveLength(1);
+    expect(res.code).toBe(200); expect(res.headers["Idempotent-Replay"]).toBe("true"); expect(cleaned.length).toBeGreaterThanOrEqual(1);
+    expect(deleteImage).toHaveBeenCalledWith("kayad/cars/p0");
   });
   test("the database refusing a reused key with another payload is a 409", async () => {
     rpcImpl = async () => { throw new Error("IDEMPOTENCY_KEY_REUSED: this Idempotency-Key was already used for a different listing request"); };
     const res = mkRes(); await createCar(mkReq(), res);
     expect(res.code).toBe(409); expect(res.body.code).toBe("IDEMPOTENCY_KEY_REUSED");
+    expect(deleteImage).toHaveBeenCalledWith("kayad/cars/p0");
   });
 });

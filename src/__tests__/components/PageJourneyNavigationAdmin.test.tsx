@@ -14,7 +14,7 @@ describe('Admin page navigation (Back / Forward / Dashboard)', () => {
       expect(screen.getByRole('button', { name: 'Go to previous page' })).toBeInTheDocument();
       expect(screen.getByRole('button', { name: 'Go forward to next page' })).toBeDisabled();
       expect(screen.getByRole('button', { name: 'Go to Admin Dashboard' })).toBeInTheDocument();
-      expect(screen.queryByRole('button', { name: 'Go to KAYARD KE home' })).toBeNull();
+      expect(screen.queryByRole('button', { name: 'Go to KAYARD.KE home' })).toBeNull();
       unmount();
     }
   });

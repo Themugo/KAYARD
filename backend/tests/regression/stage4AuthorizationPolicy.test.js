@@ -172,10 +172,11 @@ describe("Verified permission matrix (finance / escrow separation)", () => {
   test("MANAGE_FINANCE is held only by accounts / admin / superadmin", () => {
     expect(holders(PERM.MANAGE_FINANCE)).toEqual(["accounts", "admin", "superadmin"]);
   });
-  test("a seller (dealer / individual_seller) holds no escrow permission at all", () => {
-    for (const r of ["dealer", "individual_seller"]) {
-      expect(ROLE_PERMISSIONS[r].filter((p) => /escrow|finance/.test(p))).toEqual([]);
+  test("a seller (dealer / personal account) holds no escrow or finance permission at all; the retired individual_seller role has no permission set", () => {
+    for (const r of ["dealer", "user"]) {
+      expect((ROLE_PERMISSIONS[r] || []).filter((p) => /escrow|finance/.test(p))).toEqual([]);
     }
+    expect(ROLE_PERMISSIONS.individual_seller).toBeUndefined();
   });
 });
 

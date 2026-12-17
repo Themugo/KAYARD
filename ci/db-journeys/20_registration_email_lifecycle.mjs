@@ -90,8 +90,8 @@ const i1 = await new Client().raw('/api/v1/auth/register', { method: 'POST', bod
 const i2 = await new Client().raw('/api/v1/auth/register', { method: 'POST', body: { name: 'Idem Tester', email: ie, password: PW }, headers: { 'idempotency-key': idem } });
 check('C5 retry of the SAME attempt (lost response) -> original success, one account', i1.status === 201 && i2.status === 200 && i2.j?.replayed === true && q(`select count(*) from users where email='${ie}'`) === '1', { i1: i1.status, i2: i2.status });
 const leg = await reg(new Client(), `leg-${uid()}@example.test`, { role: 'individual_seller' });
-check('C6 retired individual_seller role -> personal account (unified architecture intact)', leg.status === 201 && leg.j?.user?.role === 'user' && leg.j?.compatibility?.createdRole === 'user', leg);
-const dl = await reg(new Client(), `dl-${uid()}@example.test`, { role: 'dealer', businessName: `Reg Motors ${uid()}`, location: 'Nairobi' });
+check('C6 retired individual_seller role is refused (400) and nothing is stored', leg.status === 400 && q(`select count(*) from users where role='individual_seller'`) === '0', { status: leg.status });
+const dl = await reg(new Client(), `dl-${uid()}@example.test`, { role: 'dealer', businessName: `Reg Motors ${uid()}`, location: 'Nairobi', phone: '0712345678' });
 check('C7 dealer registration -> pending dealer identity, separate verification', dl.status === 201 && dl.j?.user?.role === 'dealer' && q(`select status from users where email='${dl.j?.user?.email}'`) === 'pending', dl);
 check('C8 dealer without business name -> 400', (await reg(new Client(), `dn-${uid()}@example.test`, { role: 'dealer', location: 'Nairobi' })).status === 400);
 

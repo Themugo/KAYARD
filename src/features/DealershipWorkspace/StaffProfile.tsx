@@ -74,7 +74,7 @@ export default function StaffProfile() {
             <input id="staff-work-phone" type="tel" inputMode="tel" className="w-full px-3 py-2 border border-[#B9D3CF] rounded-lg text-sm" value={workPhone} onChange={(e) => setWorkPhone(e.target.value)} disabled={saving} autoComplete="tel" /></div>
           {msg && <p role={msg.kind === 'error' ? 'alert' : 'status'} className={`text-sm ${msg.kind === 'error' ? 'text-[#B42318]' : 'text-emerald-800'}`}>{msg.text}</p>}
           <button type="submit" disabled={saving} className="px-4 py-2 rounded-xl bg-[#176B87] text-white text-sm font-medium hover:bg-[#12576D] disabled:opacity-60">{saving ? 'Saving…' : 'Save my details'}</button>
-          <p className="text-xs text-[#64748B]">This does not change your personal KAYARD KE account, listings, purchases or messages. Your role, access, staff number and business e-mail are managed by the dealership.</p>
+          <p className="text-xs text-[#64748B]">This does not change your personal KAYARD.KE account, listings, purchases or messages. Your role, access, staff number and business e-mail are managed by the dealership.</p>
         </form>
       ) : <p role="status" className="text-sm text-[#475569]">Staff profiles are not switched on for this platform yet.</p>}
     </section>

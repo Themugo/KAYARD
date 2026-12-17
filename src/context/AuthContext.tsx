@@ -55,7 +55,6 @@ interface AuthContextValue {
   isAdmin: boolean;
   isDealer: boolean;
   isSuperAdmin: boolean;
-  isBroker: boolean;
   isSeller: boolean;
   isMarketing: boolean;
   isTechSupport: boolean;
@@ -86,13 +85,13 @@ const AuthCtx = createContext<AuthContextValue | null>(null);
 // role is the ONE personal account (buying and private selling together); anything
 // unrecognized fails closed to "user" (least privileged). The old frontend-only "buyer" role no longer exists.
 const KNOWN_ROLES = [
-  'dealer', 'admin', 'superadmin', 'broker', 'individual_seller',
+  'dealer', 'admin', 'superadmin',
   'ghost_checker', 'moderator', 'ad_manager', 'marketing',
   'escrow_officer', 'technical_support', 'hr', 'accounts',
 ];
 
 export function mapBackendRoleToFrontend(role: string): string {
-  if (role === 'user' || role === 'buyer') return 'user';
+  if (role === 'user') return 'user';
   if (KNOWN_ROLES.includes(role)) return role;
   return 'user';
 }
@@ -284,7 +283,6 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
   const isAdmin       = STAFF_ROLES.includes(user?.role as any);
   const isDealer      = user?.role === 'dealer';
-  const isBroker      = user?.role === 'broker';
   const isSeller      = isSellerRole(user?.role);
   const isSuperAdmin  = user?.role === 'superadmin';
   const isMarketing   = user?.role === 'marketing';
@@ -303,11 +301,11 @@ export function AuthProvider({ children }: AuthProviderProps) {
   const value = useMemo(() => ({
     user, loading, sessionStatus, sessionError, retrySession,
     isAuth, isEmailVerified,
-    isAdmin, isDealer, isSuperAdmin, isBroker, isSeller,
+    isAdmin, isDealer, isSuperAdmin, isSeller,
     isMarketing, isTechSupport, isHR, isAccounts, isEscrowOfficer, isAdManager,
     permissions, can,
     login, register, logout, signOut, setUser, updateProfile,
-  }), [user, loading, sessionStatus, sessionError, retrySession, isAuth, isEmailVerified, isAdmin, isDealer, isSuperAdmin, isBroker, isSeller, isMarketing, isTechSupport, isHR, isAccounts, isEscrowOfficer, isAdManager, permissions, can, login, register, logout, signOut, setUser, updateProfile]);
+  }), [user, loading, sessionStatus, sessionError, retrySession, isAuth, isEmailVerified, isAdmin, isDealer, isSuperAdmin, isSeller, isMarketing, isTechSupport, isHR, isAccounts, isEscrowOfficer, isAdManager, permissions, can, login, register, logout, signOut, setUser, updateProfile]);
 
   return (
     <AuthCtx.Provider value={value}>
@@ -352,7 +350,7 @@ export function SessionRecovery() {
   const { sessionError, retrySession } = useAuth();
   const loc = useLocation();
   const detail = sessionError?.kind === 'network'
-    ? 'We could not reach the KAYARD KE servers. Check your connection.'
+    ? 'We could not reach the KAYARD.KE servers. Check your connection.'
     : sessionError?.kind === 'server'
       ? `The service is temporarily unavailable${sessionError.status ? ` (error ${sessionError.status})` : ''}.`
       : sessionError?.kind === 'rate_limited'
@@ -459,6 +457,7 @@ const ADMIN_PAGE_ROLES: Record<string, string[]> = {
   '/admin/chats':          ['superadmin', 'admin', 'moderator'],
   '/admin/feedback':       ['superadmin', 'admin'],
   '/admin/config':         ['superadmin', 'admin'],
+  '/admin/public-platform': ['superadmin', 'admin'], // index of public management screens; each linked screen keeps its own server-side authorization
   '/admin/broadcast':      ['superadmin', 'admin'],
   '/admin/dealer-verifications': ['superadmin', 'admin'],
   '/admin/businesses':     ['superadmin', 'admin'], // server: /api/admin/businesses is allowRoles(admin, superadmin)

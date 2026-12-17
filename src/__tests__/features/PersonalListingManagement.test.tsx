@@ -222,7 +222,7 @@ describe('Manage photos', () => {
 
 describe('permission verification failures', () => {
   const unavailable = { permissionsAvailable: false, isSellerHidden: false, isPolicyHidden: false, canEdit: false, canManagePhotos: false, canHide: false, canRepublish: false, canMarkSold: false, canRemove: false, reasonCode: 'PERMISSION_CHECK_UNAVAILABLE',
-    reason: "Listing tools are temporarily unavailable because KAYARD KE could not load this listing's account records. Your listing is unchanged and still visible to you. Try again shortly; if this continues, contact support." };
+    reason: "Listing tools are temporarily unavailable because KAYARD.KE could not load this listing's account records. Your listing is unchanged and still visible to you. Try again shortly; if this continues, contact support." };
   it('reports a service fault accurately, offers a retry and never shows the old generic permission warning', async () => {
     mount([car({ id: 'u', title: 'Svc', listingNumber: 1, ownerActionEligibility: unavailable })]);
     const box = await screen.findByTestId('permissions-unavailable');

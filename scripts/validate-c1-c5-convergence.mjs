@@ -19,8 +19,8 @@ const authRoutes = read("backend/routes/authRoutes.js");
 
 expect(
   "C1 registration role contract",
-  authSchema.includes('z.enum(["dealer", "individual_seller", "user"])'),
-  "schema matches controller-supported seller roles",
+  authSchema.includes('z.enum(["dealer", "user"])'),
+  "schema admits only the canonical public roles (dealer, user)",
 );
 
 expect(

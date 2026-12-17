@@ -63,7 +63,7 @@ const geometry = (page) => page.evaluate(() => {
     const e = q(sel); if (e && e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).overflow !== 'hidden' && !/truncate|line-clamp/.test(e.className)) clipped.push(sel);
   }
   const kids = [...document.querySelectorAll('.kayad-vehicle-card')].filter((c) => c.scrollWidth > c.clientWidth + 1).length;
-  const nav = q('[aria-label="KAYARD KE mobile navigation"], nav.kayad-mobile-nav, [data-testid="mobile-bottom-nav"]');
+  const nav = q('[aria-label="KAYARD.KE mobile navigation"], nav.kayad-mobile-nav, [data-testid="mobile-bottom-nav"]');
   return {
     docOverflow: document.documentElement.scrollWidth > innerWidth + 0.5, vw: innerWidth, vh: innerHeight,
     hero: R(hero), frame: R(frame), img: R(img), panel: R(panel), tiles, ctl,
@@ -129,13 +129,13 @@ async function journeys(browser, authed, w, h) {
   const url0 = page.url();
   const visible = async (loc) => (await loc.count()) > 0 && (await loc.first().isVisible());
   // header
-  log(`[${tag}] logo/home control present and returns home`, await visible(page.getByRole('link', { name: /KAYARD KE marketplace home/i }).or(page.getByRole('button', { name: /KAYARD KE marketplace home/i }))));
+  log(`[${tag}] logo/home control present and returns home`, await visible(page.getByRole('link', { name: /KAYARD.KE marketplace home/i }).or(page.getByRole('button', { name: /KAYARD.KE marketplace home/i }))));
   log(`[${tag}] header search control present`, await visible(page.getByRole('button', { name: /Search vehicles$/i }).or(page.getByRole('link', { name: /Search vehicles$/i }))) || w >= 1024);
   const bell = page.getByRole('button', { name: /^Notifications/ });
   log(`[${tag}] bell ${authed ? (w < 1024 ? 'shown for signed-in user' : 'hidden on desktop (desktop uses the account menu)') : 'absent for guest'}`, authed ? (w < 1024 ? await visible(bell) : !(await visible(bell))) : (await bell.count()) === 0);
   if (authed && w < 1024 && await visible(bell)) { await bell.first().click(); await page.waitForTimeout(500); log(`[${tag}] bell opens notifications`, /notifications/.test(page.url()) || (await page.locator('text=/notifications/i').count()) > 0, page.url()); await page.goBack().catch(() => {}); await page.waitForSelector('[data-testid="premium-hero"]'); }
   const menu = page.getByRole('button', { name: 'Toggle navigation menu' });
-  if (w < 1024) { await menu.click(); await page.waitForTimeout(350); log(`[${tag}] menu opens`, await visible(page.getByRole('dialog').or(page.locator('[aria-label="KAYARD KE mobile navigation"]')))); await page.keyboard.press('Escape'); await page.waitForTimeout(250); const close = page.getByRole('button', { name: 'Close navigation menu' }); if (await visible(close)) await close.first().click(); await page.waitForTimeout(250); }
+  if (w < 1024) { await menu.click(); await page.waitForTimeout(350); log(`[${tag}] menu opens`, await visible(page.getByRole('dialog').or(page.locator('[aria-label="KAYARD.KE mobile navigation"]')))); await page.keyboard.press('Escape'); await page.waitForTimeout(250); const close = page.getByRole('button', { name: 'Close navigation menu' }); if (await visible(close)) await close.first().click(); await page.waitForTimeout(250); }
   // carousel
   const count = async () => (await page.locator('.kk-hero__count').textContent())?.trim();
   const title = async () => (await page.locator('.kk-hero__panel-title').textContent())?.trim();

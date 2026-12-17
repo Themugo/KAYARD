@@ -1,3 +1,4 @@
+import { HOME_SEARCH_BODY_TYPES } from '../../config/vehicleBodyTypes';
 import type React from 'react';
 import { useState } from 'react';
 import { Search, SlidersHorizontal, ArrowRight, ShieldCheck, MapPin, DollarSign, Calendar, Fuel, Gauge, Car } from 'lucide-react';
@@ -129,11 +130,7 @@ export const GlobalSearchSection: FC = () => {
               className="px-3 py-3 bg-[#12576D] dark:bg-[#0A3340] text-white rounded-2xl text-xs font-mono font-bold focus:outline-none focus:ring-2 focus:ring-[#13B8A6] border border-white/15 cursor-pointer col-span-2 sm:col-span-1"
             >
               <option value="all" className="bg-[#176B87] text-white">All Body Styles</option>
-              <option value="SUV" className="bg-[#176B87] text-white">SUV / 4x4</option>
-              <option value="Sedan" className="bg-[#176B87] text-white">Sedan / Luxury</option>
-              <option value="Truck" className="bg-[#176B87] text-white">Pickup / Commercial</option>
-              <option value="Coupe" className="bg-[#176B87] text-white">Coupe / Sports</option>
-              <option value="Hatchback" className="bg-[#176B87] text-white">Hatchback</option>
+              {HOME_SEARCH_BODY_TYPES.map((b) => <option key={b.id} value={b.id} className="bg-[#176B87] text-white">{b.label}</option>)}
             </select>
           </div>
 

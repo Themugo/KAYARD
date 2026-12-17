@@ -31,6 +31,13 @@ describe('AdminSettingsOnboarding', () => {
     expect(screen.getByText(/launch defaults/i)).toBeInTheDocument();
   });
 
+  test('states the one-time approval policy exactly (owner wording)', async () => {
+    getOnboardingSettings.mockResolvedValue({ policy: policy(), canChange: false });
+    render(<AdminSettingsOnboarding />);
+    const t = await screen.findByTestId('one-time-approval-policy');
+    expect(t.textContent.trim()).toBe('KAYARD.KE approves dealers once during initial onboarding. Approved dealers independently manage their normal business operations. Platform-wide policy enforcement remains applicable.');
+  });
+
   test('non-owner sees read-only controls and no save button', async () => {
     getOnboardingSettings.mockResolvedValue({ policy: policy(), canChange: false });
     render(<AdminSettingsOnboarding />);

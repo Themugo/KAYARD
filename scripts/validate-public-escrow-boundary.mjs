@@ -27,7 +27,7 @@ const checks = [
   ['legacy participant-deals URL normalizes into the personal dashboard while operations remains public-role scoped', /'escrow:deals': 'dashboard'/.test(navLocation) && /'escrow:deals': 'deals'/.test(navLocation) && /'escrow:operations': 'escrow'/.test(navLocation)],
   ['legacy escrow page redirects to canonical public page', /Navigate to="\/?\?nav=escrow"/.test(legacy) && !/escrowAPI\.mine|Every purchase.*protected/.test(legacy)],
   ['shared public footer uses Escrow Services label', /Escrow Services/.test(footer) && /Escrow Services/.test(layoutFooter)],
-  ['global app footer uses Escrow Services label', /Escrow Services/.test(app)],
+  ['global app footer uses Escrow Services label', /PublicFooter/.test(app) && /Escrow Services/.test(read('src/content/publicContentDefaults.ts'))],
   ['regression tests assert public/private separation', /never requests deal or operations data/.test(tests) && /ParticipantEscrowDesk/.test(tests) && /EscrowOperationsDesk/.test(tests)],
 ];
 for (const [name, ok] of checks) console.log(`${ok ? 'PASS' : 'FAIL'} ${name}`);

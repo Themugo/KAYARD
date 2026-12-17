@@ -1,6 +1,6 @@
 // CORE PLATFORM (Stage E, revised): ONE administrative view of every registration that needs a decision.
 //
-// KAYARD KE has three separate approval pipelines, each with its own table, state machine and screen:
+// KAYARD.KE has three separate approval pipelines, each with its own table, state machine and screen:
 //   dealers                -> dealer_verifications (+ dealers, users.status)       pending/approved/rejected/suspended
 //   inspection businesses  -> inspection_providers (lifecycle_stage)               REGISTERED ... ACTIVE/SUSPENDED/INACTIVE
 //   garage businesses      -> inspection_providers (business_type = garage_business)

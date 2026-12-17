@@ -115,7 +115,7 @@ check('7.2 a viewer cannot raise their own permissions or role', (await mem.raw(
 check('7.3 dealer B cannot resend, change or remove dealer A\'s members or invitations (404)', (await Bd.raw(`/api/dealer-platform/team/${memRow}/resend`, { method: 'POST' })).status === 404 && (await Bd.raw(`/api/dealer-platform/team/${memRow}`, { method: 'PUT', body: { status: 'suspended' } })).status === 404 && (await Bd.raw(`/api/dealer-platform/team/${memRow}`, { method: 'DELETE' })).status === 404);
 const ws1 = await mem.raw('/api/dealer-platform/my-workspace');
 check('7.4 before removal the staff member has a workspace membership for dealer A', !!ws1.j?.data?.membership, ws1.j);
-const rm = await A.raw(`/api/dealer-platform/team/${memRow}`, { method: 'DELETE' });
+const rm = await A.raw(`/api/dealer-platform/team/${memRow}`, { method: 'DELETE', body: { reason: 'Journey: employment ended' } });
 const ws2 = await mem.raw('/api/dealer-platform/my-workspace');
 const stillLogin = await new Client().raw('/api/v1/auth/login', { method: 'POST', body: { email: mem.email, password: PW } });
 check('7.5 owner removes them: workspace access revoked at once, personal account still signs in', rm.status === 200 && !ws2.j?.data?.membership && stillLogin.status === 200 && q(`select role from users where email='${mem.email}'`) === 'user', { rm: rm.status, ws2: ws2.j, login: stillLogin.status });

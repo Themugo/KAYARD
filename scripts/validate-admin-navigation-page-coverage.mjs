@@ -7,7 +7,7 @@ const legacy = fs.readFileSync(new URL('../src/styles/kayad-admin-legacy-surface
 const navRoutes = [...sidebar.matchAll(/\{ to: '(\/admin[^']*)', icon: \w+, label: '([^']+)'/g)].map(m => ({path:m[1],label:m[2]}));
 const routePaths = new Set([...routes.matchAll(/^\s*'(\/admin[^']*)': \{ component:/gm)].map(m=>m[1]));
 const missing = navRoutes.filter(r => r.path !== '/admin' && !routePaths.has(r.path));
-assert.equal(navRoutes.length, 34, 'expected current 34 admin navigation destinations');
+assert.equal(navRoutes.length, 38, 'expected current 38 admin navigation destinations (37 + Public Platform)');
 assert.equal(missing.length, 0, `navigation destinations without route components: ${missing.map(x=>x.path).join(', ')}`);
 assert.ok(sidebar.includes('getEffectivePermissions') && sidebar.includes('canOpenAdminPage') && sidebar.includes('link.superadmin'), 'existing permission filtering retained');
 assert.ok(sidebar.includes('group.id === activeGroup?.id'), 'mobile drawer opens only the current route group');
@@ -15,7 +15,7 @@ assert.ok(sidebar.includes('navigation.scrollTop +='), 'active page scrolls into
 assert.ok(shell.includes('min-height: 0;') && shell.includes('overscroll-behavior-y: contain;') && shell.includes('-webkit-overflow-scrolling: touch;'), 'drawer has bounded touch scrolling');
 assert.ok(legacy.includes('overscroll-behavior-x: contain;') && legacy.includes('.tabs') && legacy.includes(':focus-visible'), 'specialist pages receive shared responsive table/tab/focus treatment');
 assert.ok(routes.includes('<AdminLayout>') && routes.includes('<RequireAdmin>'), 'all specialist routes remain inside canonical admin shell and guard');
-console.log('PASS: 34/34 navigation destinations map to registered admin pages.');
+console.log('PASS: 38/38 navigation destinations map to registered admin pages.');
 console.log('PASS: permission filtering and canonical AdminLayout/RequireAdmin guards remain present.');
 console.log('PASS: mobile active-group navigation, active-link reveal and touch scrolling are present.');
 console.log('PASS: specialist pages have shared responsive tables, tabs and focus styling.');

@@ -28,13 +28,13 @@ export const RequestServiceForm: React.FC<{ providerId: string; garageName: stri
   return (
     <form onSubmit={submit} className="mt-5 pt-4 border-t border-[#D7E7E4] space-y-3" aria-labelledby="req-svc-h">
       <h3 id="req-svc-h" className="font-bold text-[#12576D]">Request a service</h3>
-      <p className="text-xs text-[#64748B]">Describe the problem. The garage replies with an estimate you can accept or decline. KAYARD KE does not collect payment for this.</p>
+      <p className="text-xs text-[#64748B]">Describe the problem. The garage replies with an estimate you can accept or decline. KAYARD.KE does not collect payment for this.</p>
       <div><label htmlFor="rs-cat" className="text-xs font-bold block">Service</label><select id="rs-cat" className={field} value={f.category} disabled={done} onChange={(e) => setF({ ...f, category: e.target.value })}>{categories.map((c) => <option key={c.code} value={c.code}>{c.label}</option>)}</select></div>
       <div><label htmlFor="rs-title" className="text-xs font-bold block">Short title</label><input id="rs-title" className={field} maxLength={200} value={f.title} disabled={done} onChange={(e) => setF({ ...f, title: e.target.value })} /></div>
       <div><label htmlFor="rs-desc" className="text-xs font-bold block">What do you need?</label><textarea id="rs-desc" className={field} rows={3} maxLength={4000} value={f.description} disabled={done} onChange={(e) => setF({ ...f, description: e.target.value })} /></div>
       <div><label htmlFor="rs-sym" className="text-xs font-bold block">Symptoms (optional)</label><input id="rs-sym" className={field} maxLength={2000} value={f.symptoms} disabled={done} onChange={(e) => setF({ ...f, symptoms: e.target.value })} /></div>
       <div><label htmlFor="rs-veh" className="text-xs font-bold block">Vehicle (optional)</label><input id="rs-veh" className={field} maxLength={300} value={f.vehicleDescription} disabled={done} placeholder="e.g. 2015 Toyota Axio, KDA 123A" onChange={(e) => setF({ ...f, vehicleDescription: e.target.value })} /></div>
-      {recovery && <div><label htmlFor="rs-loc" className="text-xs font-bold block">Where are you?</label><input id="rs-loc" className={field} maxLength={500} value={f.location} disabled={done} onChange={(e) => setF({ ...f, location: e.target.value })} /><p className="text-xs text-[#64748B] mt-1">Recovery is arranged with the garage; KAYARD KE does not dispatch or track vehicles.</p></div>}
+      {recovery && <div><label htmlFor="rs-loc" className="text-xs font-bold block">Where are you?</label><input id="rs-loc" className={field} maxLength={500} value={f.location} disabled={done} onChange={(e) => setF({ ...f, location: e.target.value })} /><p className="text-xs text-[#64748B] mt-1">Recovery is arranged with the garage; KAYARD.KE does not dispatch or track vehicles.</p></div>}
       <Notice msg={msg} />
       {!done && <button type="submit" disabled={!ok || busy} className={`${btnPrimary} w-full`}>{busy ? 'Sending…' : 'Send request'}</button>}
     </form>

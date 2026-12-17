@@ -329,7 +329,7 @@ export async function sellerMayPublishDirectly(user) {
   // Per-listing review is retired. Legacy stored hold_for_review values are normalized to auto_publish.
 
   const role = String(user.role || "");
-  const personalSeller = role === "user" || role === "individual_seller";
+  const personalSeller = role === "user";
   const accountStatus = String(user.status || "").toLowerCase();
   const blockedIdentityStatuses = ["suspended", "revoked", "deactivated", "banned", "deleted", "anonymised"];
   if (blockedIdentityStatuses.includes(accountStatus)) return false;
@@ -388,8 +388,7 @@ export async function sellerMayPublishDirectly(user) {
 
   if (capability) return capability.status === "approved";
 
-  // Compatibility for a legacy individual_seller before capability backfill.
-  // A missing/unknown legacy state is pending, never implicitly approved.
-  return role === "individual_seller" && accountStatus === "approved";
+  // No legacy account-role fallback: only the personal selling capability may grant this action.
+  return false;
 }
 

@@ -28,7 +28,7 @@ const messageFor = (err) => {
 
 // Distinct, honest wording for each end state of a link (previewed by the server from the stored invitation).
 const STATE_COPY = {
-  not_recognised: { title: 'This invitation link is not recognised', body: 'It may have been replaced by a newer e-mail from the dealership (only the newest link works), or it is not a KAYARD KE invitation link. Open the most recent invitation e-mail, or ask the dealership to resend it.' },
+  not_recognised: { title: 'This invitation link is not recognised', body: 'It may have been replaced by a newer e-mail from the dealership (only the newest link works), or it is not a KAYARD.KE invitation link. Open the most recent invitation e-mail, or ask the dealership to resend it.' },
   expired: { title: 'This invitation has expired', body: 'Invitations work for 7 days. Ask the dealership to resend it; you will get a fresh e-mail with a new link.' },
   cancelled: { title: 'This invitation was cancelled', body: 'The dealership withdrew it. If you still expect to join their team, ask them to send you a new invitation.' },
   accepted: { title: 'This invitation has already been used', body: 'The invitation was accepted, so the link is spent. If that was you, sign in and open the dealership workspace. If it was not, tell the dealership.' },
@@ -49,7 +49,7 @@ export default function DealerTeamInvite() {
   const [switching, setSwitching] = useState(false);
   const [signOutError, setSignOutError] = useState('');
 
-  useEffect(() => { document.title = 'Team invitation - KAYARD KE'; }, []);
+  useEffect(() => { document.title = 'Team invitation - KAYARD.KE'; }, []);
 
   // What is this link? Public and read-only; runs for signed-out visitors too.
   useEffect(() => {
@@ -129,7 +129,7 @@ export default function DealerTeamInvite() {
         {valid && !loading && (
           <>
             <p style={{ marginBottom: 8 }} data-testid="invite-summary"><strong>{p.dealershipName}</strong> invited you to join their team as <strong>{roleName(p.roleLabel)}</strong>.</p>
-            <p style={{ marginBottom: 16, fontSize: '0.9rem' }}>Accepting adds you to their team with that role. Your personal KAYARD KE account stays yours; it does not become a dealer account, and the dealership can remove your team access at any time.</p>
+            <p style={{ marginBottom: 16, fontSize: '0.9rem' }}>Accepting adds you to their team with that role. Your personal KAYARD.KE account stays yours; it does not become a dealer account, and the dealership can remove your team access at any time.</p>
 
             {!isAuth && (
               <div data-testid="invite-signed-out">
@@ -138,14 +138,14 @@ export default function DealerTeamInvite() {
                   <p role="alert" style={{ color: 'var(--danger, #b42318)' }} data-testid="invite-other-account">That e-mail address belongs to a dealer or staff account, which cannot join a team. Ask {p.dealershipName} to invite a personal e-mail address instead.</p>
                 ) : p.accountStatus === 'none' ? (
                   <>
-                    <p style={{ marginBottom: 12 }}>You do not have a KAYARD KE account yet. Create a free personal account with this address, verify your e-mail, and you will come straight back here to accept.</p>
+                    <p style={{ marginBottom: 12 }}>You do not have a KAYARD.KE account yet. Create a free personal account with this address, verify your e-mail, and you will come straight back here to accept.</p>
                     <Button type="button" variant="primary" size="lg" fullWidth onClick={goCreate} data-testid="invite-create-account">Create account to accept</Button>
                     <p style={{ margin: '14px 0 8px', fontSize: '0.9rem' }}>Already registered with this address?</p>
                     <Button type="button" variant="secondary" size="lg" fullWidth onClick={goSignIn} data-testid="invite-sign-in">Sign in</Button>
                   </>
                 ) : (
                   <>
-                    <p style={{ marginBottom: 12 }}>This address already has a KAYARD KE account. Sign in with it to accept.</p>
+                    <p style={{ marginBottom: 12 }}>This address already has a KAYARD.KE account. Sign in with it to accept.</p>
                     <Button type="button" variant="primary" size="lg" fullWidth onClick={goSignIn} data-testid="invite-sign-in">Sign in to accept</Button>
                   </>
                 )}

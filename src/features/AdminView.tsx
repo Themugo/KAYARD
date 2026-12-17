@@ -29,7 +29,6 @@ import AdminAlertsPanel from './AdminAlertsPanel';
 import AdminProviderGovernance from './AdminProviderGovernance';
 import AdminSupportWorkspace from './AdminSupportWorkspace';
 // STAGE 5A (Gate D): the owner onboarding settings page was built in Stage 5 but never mounted anywhere reachable.
-import AdminSettingsOnboarding from '../pages/admin/AdminSettingsOnboarding';
 // Numbers get the large figure; unavailable/loading states and link labels use one smaller, non-overflowing style.
 const kpiValueClass = (value: unknown): string | undefined => {
   if (typeof value !== 'string' || /^\d/.test(value)) return undefined;
@@ -434,7 +433,7 @@ export const AdminView: React.FC<AdminViewProps> = ({ vehicles, onQuickViewVehic
     <div className="mx-auto w-full min-w-0 max-w-[1600px] space-y-5 sm:space-y-6" data-testid="admin-command-centre">
       <section aria-labelledby="admin-command-centre-title" className="kayad-command-hero">
         <div className="kayad-command-hero-content">
-          <div className="kayad-command-eyebrow"><ShieldCheck size={15} aria-hidden="true" /> KAYARD KE BUSINESS COMMAND CENTRE</div>
+          <div className="kayad-command-eyebrow"><ShieldCheck size={15} aria-hidden="true" /> KAYARD.KE BUSINESS COMMAND CENTRE</div>
           <h1 id="admin-command-centre-title">Welcome back, <span>{(typeof sessionUser?.name === 'string' ? sessionUser.name.trim() : '') || 'Administrator'}</span></h1>
           <p className="kayad-command-intro">Oversee your marketplace, team, operations and systems — all from one portal.</p>
           <div className="kayad-command-statusrow">
@@ -653,7 +652,7 @@ export const AdminView: React.FC<AdminViewProps> = ({ vehicles, onQuickViewVehic
                 <TableCell><Badge variant="neutral">{u.role || 'unknown'}</Badge></TableCell>
                 <TableCell>{u.isBanned ? <Badge variant="warning">Banned</Badge> : u.status === 'pending' ? <><Badge variant={u.role === 'dealer' && dealerStage((u as any).application) === 'in_review' ? 'warning' : 'neutral'}>{u.role === 'dealer' ? STAGE_LABEL[dealerStage((u as any).application)] : 'Pending approval'}</Badge>{u.role === 'dealer' && Number((u as any).application?.possibleDuplicateAccounts) > 0 && <div className="mt-1"><Badge variant="warning">Possible duplicate account</Badge></div>}</> : u.status === 'rejected' ? <Badge variant="warning">Not approved</Badge> : <Badge variant="success">Active</Badge>}</TableCell>
                 <TableCell><div className="flex flex-wrap gap-2">
-                  {(u.role === 'dealer' || u.role === 'individual_seller') && u.status !== 'approved' && !(u.role === 'dealer' && ['draft', 'incomplete'].includes(dealerStage((u as any).application))) && <Button size="sm" variant="primary" disabled={busyId === u._id} onClick={() => void decideSeller(u, 'approve')}><CheckCircle2 className="w-3.5 h-3.5" /> Approve</Button>}
+                  {u.role === 'dealer' && u.status !== 'approved' && !(u.role === 'dealer' && ['draft', 'incomplete'].includes(dealerStage((u as any).application))) && <Button size="sm" variant="primary" disabled={busyId === u._id} onClick={() => void decideSeller(u, 'approve')}><CheckCircle2 className="w-3.5 h-3.5" /> Approve</Button>}
                   {u.role === 'dealer' && u.status === 'pending' && dealerStage((u as any).application) !== 'draft' && <Button size="sm" variant="outline" disabled={busyId === u._id} onClick={() => void decideSeller(u, 'reject')}>Reject</Button>}
                   {u.role === 'dealer' && u.status === 'pending' && dealerStage((u as any).application) === 'draft' && <span className="text-xs text-[#64748B] self-center" title="This dealer has created an account but has not submitted the required verification documents. The application cannot be approved yet.">Awaiting the dealer's submission</span>}
                   <Button size="sm" variant="outline" disabled={busyId === u._id} onClick={() => void toggleBan(u)}><Ban className="w-3.5 h-3.5" /> {u.isBanned ? 'Unban' : 'Ban'}</Button>
@@ -688,7 +687,13 @@ export const AdminView: React.FC<AdminViewProps> = ({ vehicles, onQuickViewVehic
       {module === 'providers' && <AdminProviderGovernance />}
       {module === 'support' && <AdminSupportWorkspace />}
       {module === 'auctions' && <AdminAuctionVerification />}
-      {module === 'onboarding' && <AdminSettingsOnboarding />}
+      {module === 'onboarding' && (
+        <Card className="border-[#DCE8EB] p-5" data-testid="onboarding-moved-notice">
+          <h3 className="m-0 text-base font-bold text-[#0A3340]">Onboarding policy has one home</h3>
+          <p className="mt-2 text-sm text-slate-600">To avoid two places that look like separate controls, the onboarding and moderation policy is managed only in Settings &gt; Onboarding. It is the same stored policy; nothing changed.</p>
+          <Link to="/admin/settings?tab=onboarding" className="mt-3 inline-flex min-h-11 items-center font-semibold text-[#12576D] underline">Open Settings &gt; Onboarding</Link>
+        </Card>
+      )}
       {module === 'owners' && isOwner && <AdminOwnerManagement />}
       {module === 'departments' && isOwner && <AdminDepartmentCapabilities />}
 

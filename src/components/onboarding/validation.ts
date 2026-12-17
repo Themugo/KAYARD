@@ -36,13 +36,13 @@ export interface AccountForm {
 }
 
 /** `backendRole` decides which fields are required, exactly as the backend does. */
-export function validateAccount(form: AccountForm, backendRole: 'user' | 'individual_seller' | 'dealer'): FieldErrors {
+export function validateAccount(form: AccountForm, backendRole: 'user' | 'dealer'): FieldErrors {
   const e: FieldErrors = {};
   if (form.name.trim().length < 2) e.name = 'Enter your full name.';
   if (!form.email.trim()) e.email = 'Enter your email address.';
   else if (!isEmail(form.email)) e.email = 'Enter a valid email address, like name@example.co.ke.';
   if (form.phone.trim() && !isValidRegistrationPhone(form.phone)) e.phone = 'Enter a valid phone number: Kenyan (07xx / 01xx) or international starting with + and the country code.';
-  if (backendRole !== 'user' && !form.phone.trim()) e.phone = 'Enter a phone number so KAYARD KE can reach you about your approval.';
+  if (backendRole !== 'user' && !form.phone.trim()) e.phone = 'Enter a phone number so KAYARD.KE can reach you about your approval.';
   if (!form.password) e.password = 'Create a password.';
   else if (form.password.length > PASSWORD_MAX_LENGTH) e.password = `Password must be at most ${PASSWORD_MAX_LENGTH} characters.`;
   else if (passwordProblems(form.password).length) e.password = `Password needs: ${passwordProblems(form.password).join(', ').toLowerCase()}.`;

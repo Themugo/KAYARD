@@ -1,7 +1,7 @@
 {
-  "name": "KAYARD KE – Kenya's Vehicle Marketplace",
-  "short_name": "KAYARD KE",
-  "description": "Buy, sell and discover vehicles across Kenya with KAYARD KE.",
+  "name": "KAYARD.KE – Kenya's Vehicle Marketplace",
+  "short_name": "KAYARD.KE",
+  "description": "Buy, sell and discover vehicles across Kenya with KAYARD.KE.",
   "start_url": "/?source=pwa",
   "scope": "/",
   "display": "standalone",

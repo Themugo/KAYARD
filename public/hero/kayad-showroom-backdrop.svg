@@ -16,7 +16,7 @@
       <rect x="484" y="52" width="140" height="190"/><rect x="638" y="52" width="140" height="190"/><rect x="792" y="52" width="166" height="190"/>
     </g>
     <g fill="#FFD9A0" opacity=".16"><rect x="30" y="60" width="124" height="14"/><rect x="184" y="60" width="124" height="14"/><rect x="338" y="60" width="124" height="14"/><rect x="492" y="60" width="124" height="14"/><rect x="646" y="60" width="124" height="14"/><rect x="800" y="60" width="150" height="14"/></g>
-    <text x="40" y="19" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="800" letter-spacing="6" fill="#DDF6F8">KAYARD KE</text>
+    <text x="40" y="19" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="800" letter-spacing="6" fill="#DDF6F8">KAYARD.KE</text>
   </g>
   <!-- floor + reflection plane -->
   <rect y="286" width="1200" height="134" fill="url(#floor)"/>

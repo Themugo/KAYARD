@@ -1,0 +1,2 @@
+# EXTERNAL-PROVIDER-CERTIFICATION — NOT CERTIFIED
+Supabase: read-only access verified (project ACTIVE_HEALTHY, PG 17.6, eu-central-1). Render, Vercel, Cloudinary, Brevo, Africa's Talking, Twilio/WhatsApp, Redis, Daraja: BLOCKED — no credentials/access in this session; `validate:live-runtime` and `validate:communications:providers` fail only for missing credentials. Render service is `plan: free` (CI-02).

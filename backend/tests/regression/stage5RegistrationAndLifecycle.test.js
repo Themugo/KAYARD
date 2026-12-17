@@ -59,12 +59,16 @@ const reg = async (body) => { const res = mkRes(); await register({ body: { name
 beforeEach(() => { rpcCalls.length = 0; users.clear(); auths.clear(); jest.clearAllMocks(); __setOnboardingPolicyForTests({}); });
 
 describe("registration obeys the owner's policy BEFORE any side effect", () => {
-  test("retired individual_seller request: always a personal account (role user), whatever the seller policy says", async () => {
-    // Selling is gated when a listing is created (sellerListingAccess), never by creating a second identity.
+  test("retired individual_seller request is refused (UNSUPPORTED_ACCOUNT_TYPE); the personal account is created with role user whatever the seller policy says", async () => {
+    // Selling is gated when a listing is created (sellerListingAccess), never by creating a second identity. The retired role is not accepted.
     for (const policy of [{}, { privateSellerRegistration: "disabled" }, { privateSellerApprovalMode: "required" }, { privateSellerPackageMode: "required" }]) {
       __setOnboardingPolicyForTests(policy);
       rpcCalls.length = 0;
-      const created = await reg({ role: "individual_seller" });
+      const refused = await reg({ role: "individual_seller" });
+      expect(refused.code).toBe(400);
+      expect(refused.body.code).toBe("UNSUPPORTED_ACCOUNT_TYPE");
+      expect(rpcCalls).toHaveLength(0);
+      const created = await reg({});
       expect(created.code).toBe(201);
       expect(created.body.user.status).toBe("approved");
       expect(created.body.user.role).toBe("user");
@@ -73,7 +77,7 @@ describe("registration obeys the owner's policy BEFORE any side effect", () => {
     }
     // An unavailable onboarding policy cannot block a personal account either.
     __setOnboardingPolicyForTests({}, "unavailable");
-    expect((await reg({ role: "individual_seller" })).code).toBe(201);
+    expect((await reg({})).code).toBe(201);
   });
   test.each(["approval_required", "self_onboarding"])("dealer mode %s ⇒ 201, stored pending/unverified, no elevated flags passed to the database", async (mode) => {
     __setOnboardingPolicyForTests({ dealerOnboardingMode: mode });
@@ -116,14 +120,20 @@ describe("registration obeys the owner's policy BEFORE any side effect", () => {
 
 describe("seller email verification is ALWAYS required (not provider-gated)", () => {
   const run = (user) => { const r = mkRes(); const next = jest.fn(); dealerOnly({ user }, r, next); return { r, next }; };
-  test.each(["individual_seller", "dealer"])("%s with emailVerified=false/undefined/'true'(string) is refused with EMAIL_VERIFICATION_REQUIRED", (role) => {
+  test.each(["dealer"])("%s with emailVerified=false/undefined/'true'(string) is refused with EMAIL_VERIFICATION_REQUIRED", (role) => {
     for (const emailVerified of [false, undefined, null, "true", 1]) {
       const { r, next } = run({ id: "u", role, effectiveRole: role, emailVerified });
       expect(next).not.toHaveBeenCalled();
       expect([r.code, r.body.code]).toEqual([403, "EMAIL_VERIFICATION_REQUIRED"]);
     }
   });
-  test.each(["individual_seller", "dealer"])("%s with emailVerified=true passes", (role) => {
+  test("the retired individual_seller role is refused by dealerOnly whatever its verification flag", () => {
+    for (const emailVerified of [true, false]) {
+      const { r, next } = run({ id: "u", role: "individual_seller", effectiveRole: "individual_seller", emailVerified });
+      expect(next).not.toHaveBeenCalled(); expect(r.code).toBe(403);
+    }
+  });
+  test.each(["dealer"])("%s with emailVerified=true passes", (role) => {
     expect(run({ id: "u", role, effectiveRole: role, emailVerified: true }).next).toHaveBeenCalled();
   });
   test("the platform owner is not blocked; verification grants no extra role (a verified buyer is still not a seller)", () => {
@@ -181,29 +191,30 @@ describe("verification token lifecycle (GET /verify-email/:token)", () => {
 });
 
 describe("dealer verification status is distinct from immediate seller-owned listing access", () => {
-  test("dealer registration response says the application is received and NOT approved", async () => {
+  test("dealer registration response says the account is created, NOT approved, and drafts stay private", async () => {
     __setOnboardingPolicyForTests({ dealerOnboardingMode: "approval_required" });
     const r = await reg({ role: "dealer", businessName: "Bravo Motors Ltd", location: "L" });
-    expect(r.body.message).toMatch(/application received/i);
+    expect(r.body.message).toMatch(/dealer account created/i);
     expect(r.body.message).toMatch(/complete business verification/i);
-    expect(r.body.message).toMatch(/administrator must approve your dealership before you can publish listings/i);
+    expect(r.body.message).toMatch(/must be approved by an authorised administrator before you can publish listings/i);
     expect(r.body.message).toMatch(/private vehicle drafts that only your business can see/i);
-    expect(r.body.message).toMatch(/sensitive dealer features remain restricted/i);
+    expect(r.body.message).toMatch(/approval-sensitive business features/i);
+    expect(r.body.message).toMatch(/does not publish drafts automatically/i);
     expect(r.body.message).not.toMatch(/ready/i);
   });
-  test("retired seller registration response explains there is no separate seller account", async () => {
+  test("retired seller registration response points to the two supported account types", async () => {
     const r = await reg({ role: "individual_seller" });
-    expect(r.body.message).toMatch(/no longer has a separate private-seller account/i);
-    expect(r.body.message).toMatch(/selling is part of your personal account/i);
-    expect(r.body.compatibility).toEqual({ requestedRole: "individual_seller", createdRole: "user", deprecated: true });
+    expect(r.code).toBe(400);
+    expect(r.body.message).toMatch(/Choose Personal Account or Dealer Account/);
+    expect(r.body.code).toBe("UNSUPPORTED_ACCOUNT_TYPE");
   });
-  test("buyer wording is unchanged", async () => {
-    expect((await reg({})).body.message).toBe("Account created successfully. Please verify your email before signing in.");
+  test("personal account wording says buying and selling are both available", async () => {
+    expect((await reg({})).body.message).toBe("Personal Account created. You can buy and sell from this account. Please verify your email before signing in.");
   });
   test("welcome email: dealer/seller copy never says 'ready' or 'approved'; buyer copy is unchanged; names are escaped", async () => {
     const mail = await import("../../services/email.service.js");
-    for (const role of ["dealer", "individual_seller"]) {
-      const m = mail.buildWelcomeEmail({ name: "Wanjiru", role });
+    {
+      const m = mail.buildWelcomeEmail({ name: "Wanjiru", role: "dealer" });
       expect(`${m.text} ${m.html}`).not.toMatch(/account is ready/i);
     }
     expect(mail.buildWelcomeEmail({ name: "Wanjiru", role: "dealer" }).text).toMatch(/not approved|before your dealer account is approved/i);
@@ -212,18 +223,18 @@ describe("dealer verification status is distinct from immediate seller-owned lis
   });
 });
 
-describe("retired individual_seller self-registration is mapped to a personal account", () => {
+describe("retired individual_seller self-registration is refused; the personal account path is unchanged", () => {
   const regWithHeaders = async (body) => {
     const headers = {};
     const res = { code: 200, body: null, status(c) { this.code = c; return this; }, json(b) { this.body = b; return this; }, cookie() { return this; }, clearCookie() { return this; }, set(k, v) { headers[k] = v; return this; }, setHeader(k, v) { headers[k] = v; return this; } };
     await register({ body: { name: "N", email: "legacy@example.test", password: "Str0ng!Passw0rd", ...body }, query: {}, headers: {} }, res);
     return { res, headers };
   };
-  test("individual_seller is retired: accepted from old clients, mapped to a personal account, flagged with a Deprecation header", async () => {
-    const { res, headers } = await regWithHeaders({ role: "individual_seller" });
-    expect(res.code).toBe(201);
-    expect(rpcCalls.at(-1).args.p_role).toBe("user");
-    expect(headers.Deprecation).toBe("true");
+  test("individual_seller is retired: refused with 400 UNSUPPORTED_ACCOUNT_TYPE, nothing is created", async () => {
+    const { res } = await regWithHeaders({ role: "individual_seller" });
+    expect(res.code).toBe(400);
+    expect(res.body.code).toBe("UNSUPPORTED_ACCOUNT_TYPE");
+    expect(rpcCalls).toHaveLength(0);
   });
   test("the personal-account path (role user / omitted) carries no deprecation marker", async () => {
     for (const body of [{ role: "user" }, {}]) {
@@ -239,7 +250,7 @@ describe("individual_seller retirement guard (source level)", () => {
   test("self-registration can never create the retired role", async () => {
     const { readFileSync } = await import("node:fs");
     const src = readFileSync(new URL("../../controllers/authController.js", import.meta.url), "utf8");
-    expect(src).toMatch(/const role = requestedRole === "dealer" \? "dealer" : "user";/);
+    expect(src).toMatch(/if \(!\['user', 'dealer'\]\.includes\(requestedRole\)\)[\s\S]*?const role = requestedRole;/);
     expect(src).not.toMatch(/requestedRole === "individual_seller" \? requestedRole/);
     expect(src).not.toMatch(/p_role:\s*["']individual_seller["']/);
   });

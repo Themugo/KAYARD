@@ -114,6 +114,13 @@ export const listDealerVerifications = async ({ status, page = 1, limit = 20 } =
   return { items: result.data, pagination: { page: p, limit: l, total: result.count || 0, pages: Math.ceil((result.count || 0) / l) } };
 };
 
+export const mapApplicationGuard = (err) => {
+  if (/APPLICATION_NOT_SUBMITTED/.test(String(err?.message || "")) || err?.code === "55000") {
+    throw Object.assign(new Error("The application is a draft or was withdrawn by its owner, so it cannot be decided. Nothing was changed."), { statusCode: 409, code: "APPLICATION_NOT_SUBMITTED" });
+  }
+  throw err;
+};
+
 export const transitionDealerVerification = async (verificationId, status, actorId, details = {}) => {
   if (!VERIFICATION_STATUSES.includes(status)) throw Object.assign(new Error("Invalid verification status"), { statusCode: 400 });
   const current = await findById("dealer_verifications", verificationId);
@@ -129,6 +136,8 @@ export const transitionDealerVerification = async (verificationId, status, actor
   }
   // STAGE 5: compare-and-swap on the status we validated. Two concurrent decisions (e.g. approve vs reject)
   // can no longer both succeed: the loser updates zero rows and receives 409 instead of overwriting the winner.
+  // The data layer refuses to decide a draft/withdrawn application (gov__guard_decision_needs_submission, SQLSTATE 55000). That is a
+  // business-rule conflict, not a server fault: surface it as 409 rather than a generic 500.
   const swapped = await updateMany("dealer_verifications", { id: verificationId, verificationStatus: current.verificationStatus }, {
     verificationStatus: status,
     reviewedAt: new Date().toISOString(),
@@ -143,7 +152,7 @@ export const transitionDealerVerification = async (verificationId, status, actor
     infoRequestedAt: null,
     infoRequestedBy: null,
     infoRequestMessage: null,
-  });
+  }).catch(mapApplicationGuard);
   if (!Array.isArray(swapped) || swapped.length !== 1) {
     throw Object.assign(new Error("Verification changed while you were deciding. Reload and review the current status."), { statusCode: 409 });
   }

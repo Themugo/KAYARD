@@ -1,5 +1,5 @@
 // ============================================================
-// KAYARD KE — PROFESSIONAL PROFILES, mounted at /api/v1/professionals (R16)
+// KAYARD.KE — PROFESSIONAL PROFILES, mounted at /api/v1/professionals (R16)
 //   GET    /me                                         my inspector / mechanic profiles
 //   PUT    /me/:profession                             create or edit my draft (headline, bio, experience, specialisations)
 //   POST   /me/:profession/qualifications              declare a qualification (stays "declared" until a reviewer verifies it)

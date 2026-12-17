@@ -35,7 +35,7 @@ const checks = [
   ['mobile menu rows are compact, borderless rows rather than cards', /\.kmm-group\s*\{\s*border-bottom/.test(menuCss) && !/\.kmm-row\s*\{[^}]*box-shadow/.test(menuCss)],
   ['bottom dock uses touch-sized targets', menuCss.includes('.kayad-mobile-bottom-nav__item {') && /min-height:\s*48px/.test(menuCss)],
   ['bottom dock icon sizing is normalized', bottom.includes('<Icon size={24}') && menuCss.includes('.kayad-mobile-bottom-nav__icon { display: grid')],
-  ['bottom dock uses the KAYARD KE palette', menuCss.includes('#0B8077') && menuCss.includes('#13B8A6')],
+  ['bottom dock uses the KAYARD.KE palette', menuCss.includes('#0B8077') && menuCss.includes('#13B8A6')],
   ['bottom dock uses semantic outline icons for the five destinations (home, car, gavel, shield, user)', ['House','CarFront','Gavel','ShieldCheck','UserRound'].every((i) => bottom.includes(`icon: ${i}`))],
   ['phone header reserves readable brand descriptor beside logo', indexCss.includes('.kayad-brand__tag--reserved { display:block!important;') && indexCss.includes('.kayad-brand > img { width:clamp(64px,19vw,92px);')],
   ['narrow header actions are compacted', navCss.includes('@media(max-width:380px)') && navCss.includes('.kayad-cta { min-height:44px')],

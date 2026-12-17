@@ -1,5 +1,5 @@
 // ============================================================
-// KAYARD KE — professional standing (R16B, owner decision 1)
+// KAYARD.KE — professional standing (R16B, owner decision 1)
 // ONE definition of "may this person be assigned / act as an inspector or mechanic?":
 //   an APPROVED profile of that profession whose expires_at is empty or still in the future.
 // pending / draft / submitted / under_review / more_information_required / rejected / suspended / revoked / expired => NOT eligible.

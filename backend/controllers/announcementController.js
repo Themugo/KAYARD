@@ -5,9 +5,9 @@ import { logInfo, logError } from "../utils/logger.js";
 import AuditLog from "../models/AuditLog.js";
 import { auditAfterCommit } from "../utils/auditAfterCommit.js";
 
-// "dealers" = business dealer accounts only. "buyers" = every personal account (buying AND private selling live on one account), plus legacy individual_seller rows (G-20).
+// "dealers" = business dealer accounts only. "buyers" = all Personal Accounts; audience labels do not create buyer identities.
 const DEALER_ROLES = ["dealer"];
-const PERSONAL_ROLES = ["user", "buyer", "individual_seller"];
+const PERSONAL_ROLES = ["user"];
 const BATCH_SIZE = 250;
 const VALID_AUDIENCES = new Set(["all", "dealers", "buyers", "specific_users"]);
 const MAX_TITLE_LENGTH = 120;

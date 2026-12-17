@@ -35,10 +35,12 @@ describe("real-schema pins (STAGE 5A)", () => {
     expect(svc).toMatch(/p_dealer_id: dealerId/);
     expect(svc).toMatch(/\.eq\("dealer_id", dealerId\)/);
   });
-  test("the owner onboarding settings page is mounted in the live admin console", () => {
+  test("the owner onboarding settings page is mounted in the live admin console (once, in Settings; the Command Centre tab points to it)", () => {
+    // Phase B (Slice 4): the duplicate mount in AdminView was replaced by a pointer so the policy has ONE control location.
+    expect(src("src/pages/admin/AdminSettings.jsx")).toMatch(/tab === 'onboarding' && <AdminSettingsOnboarding \/>/);
     const s = src("src/features/AdminView.tsx");
-    expect(s).toMatch(/import AdminSettingsOnboarding from/);
-    expect(s).toMatch(/module === 'onboarding' && <AdminSettingsOnboarding \/>/);
+    expect(s).not.toMatch(/<AdminSettingsOnboarding \/>/);
+    expect(s).toMatch(/\/admin\/settings\?tab=onboarding/);
   });
   test("admin console exposes dealer/seller decisions and listing hide through the server APIs, and loads the audit log from /admin/audit-log", () => {
     const s = src("src/features/AdminView.tsx");

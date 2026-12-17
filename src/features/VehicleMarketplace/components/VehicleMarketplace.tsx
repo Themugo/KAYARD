@@ -1,3 +1,4 @@
+import { canonicalBodyFilterValue } from '../../../config/vehicleBodyTypes';
 import './homepage-redesign.css';
 import './homepage-reference.css';
 import React, { useState, useMemo, useEffect, useLayoutEffect, useCallback, useRef } from 'react';
@@ -151,14 +152,14 @@ export const VehicleMarketplace: React.FC<VehicleMarketplaceProps> = ({
     leftOffsetPct: 0, rightOffsetPct: 0, leftVehicleNudgePct: 28, rightVehicleNudgePct: 28, vehicleScalePct: 100, vehicleTopPct: 50, vehicleWidthPct: 43,
     showVehicleInfoCards: true, showVehicleLabels: true, primaryButtonColor: 'var(--kayad-cyan)', secondaryButtonBorderColor: '#C7DAD8',
     arrowEnabled: true, dotsEnabled: true, tickerEnabled: true,
-    tickerFallbackText: 'KAYARD KE · Vehicle listings across Kenya · Live auctions · Transparent bidding · Eligible escrow services', tickerBackgroundColor: 'var(--color-navy-900)', tickerTextColor: '#FFFFFF', tickerHeightPx: 36, tickerScrollSeconds: 34, tickerDirection: 'left', tickerTransition: 'scroll',
+    tickerFallbackText: 'KAYARD.KE · Vehicle listings across Kenya · Live auctions · Transparent bidding · Eligible escrow services', tickerBackgroundColor: 'var(--color-navy-900)', tickerTextColor: '#FFFFFF', tickerHeightPx: 36, tickerScrollSeconds: 34, tickerDirection: 'left', tickerTransition: 'scroll',
     // Real promoted/featured inventory is the canonical public hero source.
     // Legacy 'showcase' configs are normalized to this source below.
     vehicleSource: 'featured',
     showcaseFallbackEnabled: false,
     showcaseVehicles: [
-      { id: 'showcase-land-cruiser', make: 'Toyota', model: 'Land Cruiser 300', year: 2026, image: '/hero/kayad-land-cruiser-cutout.png', mobileImage: '/hero/kayad-land-cruiser-mobile.webp', eyebrow: 'KAYARD KE SELECT', tagline: 'Premium SUV · 4WD · Automatic', enabled: true },
-      { id: 'showcase-mercedes-gle', make: 'Mercedes-Benz', model: 'GLE', year: 2026, image: '/hero/kayad-mercedes-gle-cutout.png', mobileImage: '/hero/kayad-mercedes-gle-mobile.webp', eyebrow: 'KAYARD KE SELECT', tagline: 'Luxury SUV · Automatic', enabled: true },
+      { id: 'showcase-land-cruiser', make: 'Toyota', model: 'Land Cruiser 300', year: 2026, image: '/hero/kayad-land-cruiser-cutout.png', mobileImage: '/hero/kayad-land-cruiser-mobile.webp', eyebrow: 'KAYARD.KE SELECT', tagline: 'Premium SUV · 4WD · Automatic', enabled: true },
+      { id: 'showcase-mercedes-gle', make: 'Mercedes-Benz', model: 'GLE', year: 2026, image: '/hero/kayad-mercedes-gle-cutout.png', mobileImage: '/hero/kayad-mercedes-gle-mobile.webp', eyebrow: 'KAYARD.KE SELECT', tagline: 'Luxury SUV · Automatic', enabled: true },
     ],
     floatingCards: [],
     ...HERO_EXTRAS_DEFAULTS,
@@ -374,8 +375,8 @@ export const VehicleMarketplace: React.FC<VehicleMarketplaceProps> = ({
   }, [filterSourceVehicles, selectedMake, canonicalModelFacets]);
 
   const bodyStyles = useMemo(() => {
-    const canonical = (canonicalFacets?.bodyTypes || []).map((item) => item.value).filter(Boolean);
-    const fallback = filterSourceVehicles.map((v) => v.bodyStyle).filter(Boolean);
+    const canonical = (canonicalFacets?.bodyTypes || []).map((item) => canonicalBodyFilterValue(item.value)).filter(Boolean);
+    const fallback = filterSourceVehicles.map((v) => canonicalBodyFilterValue(v.bodyStyle)).filter(Boolean);
     return ['All', ...Array.from(new Set(canonical.length ? canonical : fallback)).sort((a, b) => a.localeCompare(b))];
   }, [filterSourceVehicles, canonicalFacets]);
 
@@ -794,14 +795,14 @@ export const VehicleMarketplace: React.FC<VehicleMarketplaceProps> = ({
     .slice(0, 6)
     .map((item, index) => ({
       id: item.id || `showcase-vehicle-${index + 1}`,
-      title: `${item.make || 'KAYARD KE'} ${item.model || 'Showcase'}`.trim(),
-      make: item.make || 'KAYARD KE', model: item.model || 'Showcase', year: Number(item.year) || 0,
+      title: `${item.make || 'KAYARD.KE'} ${item.model || 'Showcase'}`.trim(),
+      make: item.make || 'KAYARD.KE', model: item.model || 'Showcase', year: Number(item.year) || 0,
       vin: '', price: 0, mileage: 0, location: '', bodyStyle: 'SUV' as const,
       transmission: 'Automatic' as const, fuelType: 'Petrol' as const, engine: '', horsepower: 0,
       exteriorColor: '', interiorColor: '', condition: 'Locally Used' as const, listingType: 'fixed' as const,
       images: [item.image], image: item.image, heroMobileImage: item.mobileImage || item.image,
-      description: item.tagline || 'KAYARD KE visual showcase · not a live listing', features: [],
-      sellerId: '', sellerName: 'KAYARD KE Visual Showcase', sellerRating: 0, isDealerCertified: false,
+      description: item.tagline || 'KAYARD.KE visual showcase · not a live listing', features: [],
+      sellerId: '', sellerName: 'KAYARD.KE Visual Showcase', sellerRating: 0, isDealerCertified: false,
       savedCount: 0, status: 'active' as const, createdAt: '', badge: item.eyebrow || 'VISUAL SHOWCASE',
       isShowcaseHeroVehicle: true,
     } as Vehicle & { isShowcaseHeroVehicle: boolean })), [heroPresentation.showcaseVehicles]);
@@ -929,7 +930,7 @@ export const VehicleMarketplace: React.FC<VehicleMarketplaceProps> = ({
   const heroHeadline = kenyaOnlyCopy(activeHeroSlide?.headline?.trim() || 'Drive Your Dream Today');
   // Single source of truth for hero copy: desktop AND mobile render these, so every admin edit
   // (hero slide eyebrow / headline / subheadline / CTA text, vehicle card content) shows on both.
-  // Brand is KAYARD KE (not KAYARD EA): a previously saved hero slide that still carries the legacy default is normalised too.
+  // Brand is KAYARD.KE (not KAYARD EA): a previously saved hero slide that still carries the legacy default is normalised too.
   const heroEyebrowDisplay = kenyaOnlyCopy(/^KAYA?RD? (KE|EA) · PREMIUM AUTOMOTIVE MARKETPLACE$/i.test(heroEyebrow) ? "KENYA'S VEHICLE MARKETPLACE" : heroEyebrow);
   // Only the canonical default headline gets the designed line break; any admin-authored headline renders exactly as written.
   const heroHeadlineNode: React.ReactNode = heroHeadline === 'Drive Your Dream Today' ? <>Drive Your <span className="kk-hero__accent">Dream Today</span></> : heroHeadline;
@@ -1037,7 +1038,7 @@ export const VehicleMarketplace: React.FC<VehicleMarketplaceProps> = ({
     return heroCardContent[vehicle.id]?.eyebrow || (vehicle.auctionLifecycle === 'live' ? 'Live auction' : vehicle.auctionLifecycle === 'draft' ? 'Upcoming auction' : vehicle.auctionLifecycle === 'ended' ? 'Auction ended' : 'FEATURED VEHICLE');
   };
   const heroVehicleDetailText = (vehicle: Vehicle) => {
-    if (isShowcaseHeroVehicle(vehicle)) return 'KAYARD KE showroom artwork. Browse real vehicles below.';
+    if (isShowcaseHeroVehicle(vehicle)) return 'KAYARD.KE showroom artwork. Browse real vehicles below.';
     // Controlled public content: dealer/seller name only (the full description stays on the listing page). Never invent a value.
     return vehicle.isAuction ? heroAuctionMeta(vehicle) : heroCardContent[vehicle.id]?.detail || (vehicle as { businessName?: string }).businessName || vehicle.sellerName || '';
   };
@@ -1216,9 +1217,9 @@ export const VehicleMarketplace: React.FC<VehicleMarketplaceProps> = ({
           presentationState={heroPresentationState}
           supportCopy={heroSupportCopy}
           primaryLabel={heroPrimaryLabelSafe}
-          primaryAria={`${heroPrimaryLabel} — browse KAYARD KE inventory`}
+          primaryAria={`${heroPrimaryLabel} — browse KAYARD.KE inventory`}
           secondaryLabel={heroSecondaryLabelSafe}
-          secondaryAria={`${heroSecondaryLabel} — KAYARD KE`}
+          secondaryAria={`${heroSecondaryLabel} — KAYARD.KE`}
           onPrimary={() => activeHeroSlide?.ctaPrimaryLink ? onNavigate(activeHeroSlide.ctaPrimaryLink) : document.getElementById('market-results')?.scrollIntoView({ behavior: 'smooth' })}
           onSecondary={() => onNavigate(activeHeroSlide?.ctaSecondaryLink || 'dashboard:create-listing')}
           vehicle={heroPresentationState === 'featured' && heroLeftVehicle && heroCandidateImage ? (() => {
@@ -1227,7 +1228,7 @@ export const VehicleMarketplace: React.FC<VehicleMarketplaceProps> = ({
             return {
               key: v.id,
               title: `${v.year ? `${v.year} ` : ''}${v.make} ${v.model}`.trim(),
-              alt: showcase ? `Illustrative KAYARD KE showroom artwork: ${v.make} ${v.model}` : `${v.year} ${v.make} ${v.model}`,
+              alt: showcase ? `Illustrative KAYARD.KE showroom artwork: ${v.make} ${v.model}` : `${v.year} ${v.make} ${v.model}`,
               imageSrc: heroCandidateImage,
               mobileSrc: heroMobileImageForVehicle(v),
               isPhoto: !showcase, // A mobile alternate is still a real listing photograph, not transparent cutout artwork.
@@ -1832,7 +1833,7 @@ export const VehicleMarketplace: React.FC<VehicleMarketplaceProps> = ({
         <section className="mx-auto w-full max-w-[1480px] px-4 pt-7 sm:px-6 lg:px-8" aria-labelledby="featured-vehicles-heading">
           <div className="mb-3 flex items-end justify-between gap-4">
             <div>
-              <span className="text-[10px] font-black uppercase tracking-[0.2em] text-navy-600">KAYARD KE SELECT</span>
+              <span className="text-[10px] font-black uppercase tracking-[0.2em] text-navy-600">KAYARD.KE SELECT</span>
               <h2 id="featured-vehicles-heading" className="mt-1 font-display text-xl font-black tracking-[-0.025em] text-navy-900">Featured vehicles</h2>
               <p className="mt-0.5 text-xs text-[#64748B]">Real listings worth a closer look, selected from the live catalogue.</p>
             </div>
@@ -1875,7 +1876,7 @@ export const VehicleMarketplace: React.FC<VehicleMarketplaceProps> = ({
           </div>
           <div className="bg-[#F4F8FC] p-8 sm:p-9 flex flex-col justify-center">
             <h3 className="text-lg font-bold text-navy-900 mb-2 max-w-xs">Ready to sell your vehicle?</h3>
-            <p className="text-xs text-[#58717B] mb-4 max-w-xs">Reach interested buyers through the KAYARD KE marketplace and manage your listing through the existing Seller Studio.</p>
+            <p className="text-xs text-[#58717B] mb-4 max-w-xs">Reach interested buyers through the KAYARD.KE marketplace and manage your listing through the existing Seller Studio.</p>
             <button onClick={() => onNavigate('dashboard:my-vehicles')} className="self-start bg-navy-900 hover:bg-navy-700 text-white text-sm font-bold px-5 py-2.5 rounded-full">
               Sell Your Vehicle →
             </button>

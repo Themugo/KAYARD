@@ -18,7 +18,7 @@ export const LEVEL_BASE_ROLES = Object.freeze(["marketing", "technical_support",
 // Authority that stays with the owner: a level can never carry staff governance or platform recovery.
 const NOT_GRANTABLE_TO_LEVELS = new Set([PERM.MANAGE_STAFF, PERM.PLATFORM_RECOVERY]);
 export const LEVEL_PERMISSIONS = Object.freeze(ASSIGNABLE_PERMISSIONS.filter((p) => !NOT_GRANTABLE_TO_LEVELS.has(p)));
-const BUILTIN_ROLE_NAMES = new Set(["admin", "superadmin", "webhoist", "user", "dealer", "individual_seller", "ghost_checker", ...LEVEL_BASE_ROLES]);
+const BUILTIN_ROLE_NAMES = new Set(["admin", "superadmin", "webhoist", "user", "dealer", "ghost_checker", ...LEVEL_BASE_ROLES]);
 const MAX_LEVELS = 25;
 export const DEFAULT_COMPANY_DOMAIN = "kayard.co.ke";
 

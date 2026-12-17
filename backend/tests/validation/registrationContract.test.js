@@ -51,10 +51,12 @@ describe("registration contract", () => {
 
 
   it("normalizes all public self-registration account categories to canonical backend roles", () => {
-    for (const role of ["user", "dealer", "individual_seller"]) {
+    for (const role of ["user", "dealer"]) {
       const result = registerSchema.safeParse({ ...base, role, phone: "0712345678" });
       expect(result.success).toBe(true);
     }
+    // the retired seller role is no longer a public registration category
+    expect(registerSchema.safeParse({ ...base, role: "individual_seller", phone: "0712345678" }).success).toBe(false);
   });
 
   it("keeps dealer registration fields required at the onboarding surface", () => {

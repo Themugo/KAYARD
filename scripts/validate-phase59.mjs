@@ -32,7 +32,7 @@ const vite = read('vite.config.ts');
 
 check(
   'internal package identity remains consistent',
-  pkg.name === 'kayad' &&
+  pkg.name === 'kayard' &&
     lock.name === pkg.name &&
     lock.packages?.['']?.name === pkg.name
 );

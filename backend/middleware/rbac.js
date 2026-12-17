@@ -177,7 +177,6 @@ export function requireRole(...roles) {
 export function requireAtLeast(minRole) {
   const hierarchy = [
     "user",
-    "individual_seller",
     "dealer",
     "ghost_checker",
     "moderator",

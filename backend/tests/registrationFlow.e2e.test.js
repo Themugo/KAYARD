@@ -130,16 +130,12 @@ describe("registration e2e (csrf -> register)", () => {
       expect(rowsFor("replay.dealer@example.com")).toHaveLength(1);
     });
 
-    it("the retired individual_seller role still maps to a personal account on replay, with the compatibility note", async () => {
+    it("the retired individual_seller role is refused (400) every time, never replayed and never creates an account", async () => {
       const key = "replay-legacy-0123456789abcd";
       const payload = { name: "Legacy Client", email: "legacy.client@example.com", password: "Str0ng!Pass", role: "individual_seller" };
-      const first = await (await post(payload, withKey(key))).json();
-      expect(first.user.role).toBe("user");
-      const second = await post(payload, withKey(key));
-      const body = await second.json();
-      expect(second.status).toBe(200);
-      expect(body.user.role).toBe("user");
-      expect(body.compatibility).toMatchObject({ requestedRole: "individual_seller", createdRole: "user", deprecated: true });
+      expect((await post(payload, withKey(key))).status).toBe(400);
+      expect((await post(payload, withKey(key))).status).toBe(400);
+      expect(rowsFor("legacy.client@example.com")).toHaveLength(0);
     });
 
     it("is bound to key + email + role + password and to unverified accounts: everything else is a 409", async () => {

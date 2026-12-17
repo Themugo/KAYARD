@@ -1,5 +1,5 @@
 // ============================================================
-// KAYARD KE — GARAGE SERVICE OPERATIONS ROUTES, mounted at /api/garage (R16)
+// KAYARD.KE — GARAGE SERVICE OPERATIONS ROUTES, mounted at /api/garage (R16)
 //
 //   Customer (any signed-in user; only their OWN requests are ever readable):
 //     POST   /requests                         create a service request (Idempotency-Key)

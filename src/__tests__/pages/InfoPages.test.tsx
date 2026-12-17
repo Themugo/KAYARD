@@ -11,8 +11,8 @@ describe('informational pages', () => {
   it('registers both routes as known paths with real titles', () => {
     expect(isKnownPath('/how-it-works')).toBe(true);
     expect(isKnownPath('/about')).toBe(true);
-    expect(titleForRoute('/how-it-works', '')).toBe('How it works | KAYARD KE');
-    expect(titleForRoute('/about', '')).toBe('About | KAYARD KE');
+    expect(titleForRoute('/how-it-works', '')).toBe('How it works | KAYARD.KE');
+    expect(titleForRoute('/about', '')).toBe('About | KAYARD.KE');
   });
 
   it('How It Works covers the nine required journey stages in order, with one h1 and one main landmark', () => {
@@ -29,7 +29,7 @@ describe('informational pages', () => {
   it('How It Works does not promise unimplemented protections', () => {
     renderPage(<HowItWorksPage />);
     const text = document.body.textContent || '';
-    expect(text).toMatch(/KAYARD KE is not a lender/);
+    expect(text).toMatch(/KAYARD.KE is not a lender/);
     expect(text).toMatch(/not escrow-protected/);
     expect(text).toMatch(/does not dispatch help/);
     expect(text).toMatch(/not presented as a bank, insurer or licensed trust-account provider/);
@@ -53,7 +53,7 @@ describe('informational pages', () => {
       expect(screen.getByRole('heading', { name })).toBeTruthy();
     }
     const text = document.body.textContent || '';
-    expect(text).toMatch(/KAYARD MOTOR HUB/);
+    expect(text).toMatch(/Kayard Motor Hub/);
     expect(text).not.toMatch(/award|partner(ship|ed)? with|registration number|founded in|\b\d{2,}[,\d]*\+? (customers|users|dealers|vehicles)|licensed|certified by/i);
   });
 

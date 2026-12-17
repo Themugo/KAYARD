@@ -24,7 +24,7 @@ describe('DashboardHub buyer widgets', () => {
   });
   // The unified personal dashboard shows the bidder card in its Auctions section (one personal identity, buying and selling in
   // the same shell) and no longer repeats the wallet journey rail on every page; the dealer dashboard still shows both at the top.
-  it.each(['buyer', 'user'])('%s sees the bidder card in the personal Auctions section and not on the overview', async (role) => {
+  it.each(['user'])('%s sees the bidder card in the personal Auctions section and not on the overview', async (role) => {
     const { unmount } = render(<MemoryRouter><DashboardHub user={{ id: 'u1', name: 'James Mugo', role }} vehicles={[]} onNavigate={() => {}} /></MemoryRouter>);
     expect(screen.queryByTestId('bidder-card')).toBeNull();
     unmount();

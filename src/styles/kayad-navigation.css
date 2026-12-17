@@ -642,7 +642,7 @@
    the existing navigation drawer and retain their original route handlers. */
 
 
-/* KAYARD KE — 04D mobile navbar order.
+/* KAYARD.KE — 04D mobile navbar order.
    The menu is the final sibling in the header bar, after the brand and utility actions. */
 @media (max-width: 767px) {
   .kayad-header__bar > .kayad-brand { order: 1; }
@@ -666,7 +666,7 @@
   .kayad-header__bar > .kayad-hamburger { flex-basis: 40px; margin-left: 1px; }
 }
 
-/* ===== Wide logo lock-up (approved KAYARD KE standalone logo) =====
+/* ===== Wide logo lock-up (approved KAYARD.KE standalone logo) =====
  * Applied when the admin-managed logo is a wide, self-contained lock-up (decided from the
  * loaded image in Navbar.tsx). Natural aspect ratio, left-aligned, no live wordmark/tagline
  * beside it (the lock-up already carries them). Square marks keep the original layout.

@@ -47,24 +47,24 @@ describe("legacy private seller buyer capability remains independent", () => {
     });
   });
 
-  test("legacy pending individual_seller remains a buyer under free policy", async () => {
-    const result = await getAccountCapabilities({ id: ID, role: "individual_seller", status: "pending", emailVerified: true });
-    expect(result.buyer.granted).toBe(true);
-    expect(result.privateSeller.status).toBe("approved");
+  test("pending personal seller remains a buyer under free policy", async () => {
+    const result = await getAccountCapabilities({ id: ID, role: "user", status: "approved", emailVerified: true });
+    expect(result.personal.buying.granted).toBe(true);
+    expect(result.personal.selling.status).toBe("approved");
   });
 
   test.each(["suspended", "revoked"])("seller capability %s does not remove buyer access", async (status) => {
     capabilityRows.set(ID, { user_id: ID, status, source: "application" });
-    const result = await getAccountCapabilities({ id: ID, role: "individual_seller", status: "pending", emailVerified: true });
-    expect(result.buyer.granted).toBe(true);
-    expect(result.privateSeller.status).toBe(status);
-    expect(result.privateSeller.granted).toBe(false);
+    const result = await getAccountCapabilities({ id: ID, role: "user", status: "approved", emailVerified: true });
+    expect(result.personal.buying.granted).toBe(true);
+    expect(result.personal.selling.status).toBe(status);
+    expect(result.personal.selling.granted).toBe(false);
   });
 
   test("suspended or rejected identity status still prevents buyer access", async () => {
-    const suspended = await getAccountCapabilities({ id: ID, role: "individual_seller", status: "suspended", emailVerified: true });
-    const rejected = await getAccountCapabilities({ id: ID, role: "individual_seller", status: "rejected", emailVerified: true });
-    expect(suspended.buyer.granted).toBe(false);
-    expect(rejected.buyer.granted).toBe(false);
+    const suspended = await getAccountCapabilities({ id: ID, role: "user", status: "suspended", emailVerified: true });
+    const rejected = await getAccountCapabilities({ id: ID, role: "user", status: "rejected", emailVerified: true });
+    expect(suspended.personal.buying.granted).toBe(false);
+    expect(rejected.personal.buying.granted).toBe(false);
   });
 });

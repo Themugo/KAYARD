@@ -75,7 +75,7 @@ describe('getPostAuthPath', () => {
     for (const status of ['approved', 'pending', undefined]) {
       expect(getPostAuthPath(u({ role: 'individual_seller', status, emailVerified: true }), '/')).toBe('/dashboard');
       expect(getPostAuthPath(u({ role: 'user', status, emailVerified: true }), '/')).toBe('/dashboard');
-      expect(getPostAuthPath(u({ role: 'broker', status, emailVerified: true }), '/')).not.toBe('/dealer');
+      expect(getPostAuthPath(u({ role: 'broker', status, emailVerified: true }), '/')).toBe('/dashboard');
     }
     expect(getPostAuthPath(u({ role: 'dealer', status: 'approved' }), '/')).toBe('/dealer');
     expect(getPostAuthPath(u({ role: 'dealer', status: 'pending' }), '/')).toBe('/dealer');

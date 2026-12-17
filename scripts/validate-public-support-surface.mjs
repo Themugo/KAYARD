@@ -34,7 +34,7 @@ const checks = [
   ['CMS category aliases normalize to supported filters', faq.includes("if (key === 'account_access') return 'account'") && faq.includes("if (key === 'auction') return 'auctions'")],
   ['FAQ disclosure controls expose expanded state', faq.includes('aria-expanded={expanded}')],
   ['malformed CMS FAQ rows cannot break public help rendering', faqApi.includes('if (!Array.isArray(body?.data)) return []') && faqApi.includes("typeof item.question === 'string'")],
-  ['marquee duplicate loop is hidden from assistive technology', ticker.includes('aria-hidden={index >= fallback.length ? true : undefined}') && ticker.includes('aria-hidden={index >= slots.length ? true : undefined}')],
+  ['marquee duplicate loop is hidden from assistive technology', ticker.includes('key={`fallback-track-${copy}`}') && ticker.includes('key={`ad-track-${copy}`}') && (ticker.match(/aria-hidden=\{copy === 1 \? true : undefined\}/g) || []).length >= 2],
   ['account-switch regression test exists', supportTests.includes('hides the previous account case list and selected conversation immediately on account switch') && supportTests.includes('ignores a delayed case-list response from the previous account')],
   ['public FAQ category regression tests exist', faqTests.includes('bundled account-access help in the Account & access filter') && faqTests.includes('normalizes legacy CMS category spellings')],
 ];

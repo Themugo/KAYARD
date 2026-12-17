@@ -8,11 +8,9 @@ async function mk(role,tag,extra={},sql=''){const c=new Client();const email=`${
   q(`update users set email_verified=true${sql} where email='${email}'`);
   const l=await c.raw('/api/v1/auth/login',{method:'POST',body:{email,password:PW}});c.csrf=null;c.l=l;c.email=email;c.id=q(`select id from users where email='${email}'`);return c;}
 // legacy individual_seller record preserved
-const leg=await mk('user','legacy',{},", role='individual_seller'");
-rec('legacy individual_seller record can still log in',leg.l.status===200,leg.l.status);
-const me=await leg.raw('/api/v1/auth/me'); rec('legacy record still resolves via /auth/me and keeps its stored role',me.status===200&&q(`select role from users where id='${leg.id}'`)==='individual_seller',[me.status]);
-const cap=await leg.raw('/api/account/capabilities'); rec('legacy record maps onto unified personal capabilities',cap.status===200&&cap.j?.data?.personal?.granted===true,[cap.status,JSON.stringify(cap.j?.data?.personal)]);
-const lc=await leg.raw('/api/cars',{method:'POST',form:form('Legacy seller car')}); rec('legacy seller can still publish a listing',lc.status===201,[lc.status,lc.j?.message]);
+// Canonical model (2026-12): individual_seller is a retired role and users_role_check refuses it, so a legacy row can no longer be created or stored.
+const legMk=await mk('user','legacy',{},", role='individual_seller'").then(()=>null,(e)=>String(e&&e.message||e));
+rec('database refuses to store the retired individual_seller role (users_role_check)',typeof legMk==='string'&&/users_role_check|violates check constraint/i.test(legMk),String(legMk).slice(0,120));
 // dealer pending verification
 const d=await mk('dealer','dealer2',{businessName:'J Motors '+run,phone:'254711000222',location:'Nairobi',city:'Nairobi'});
 const dc=await d.raw('/api/cars',{method:'POST',form:form('Dealer car')});

@@ -4,8 +4,8 @@
  */
 import { isKnownPath } from './knownRoutes';
 
-const BRAND = 'KAYARD KE';
-export const DEFAULT_TITLE = "KAYARD KE | Kenya's Vehicle Marketplace";
+const BRAND = 'KAYARD.KE';
+export const DEFAULT_TITLE = "KAYARD.KE | Kenya's Vehicle Marketplace";
 
 const NAV_TITLES: Record<string, string> = {
   marketplace: 'Vehicle marketplace',

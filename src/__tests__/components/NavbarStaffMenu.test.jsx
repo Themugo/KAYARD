@@ -20,7 +20,7 @@ afterEach(() => cleanup());
 // The legacy account dropdown was retired: the avatar is an account DESTINATION and the hamburger drawer is the
 // only full navigation menu. These tests make sure the duplicate panel cannot come back.
 describe('profile control and the retired account dropdown', () => {
-  it.each(['user', 'buyer', 'individual_seller'])('%s is presented as one Personal account identity in the header', (role) => {
+  it.each(['user'])('%s is presented as one Personal account identity in the header', (role) => {
     renderNav(role);
     const identity = document.getElementById('user-profile-menu-button');
     expect(identity?.textContent).toContain('Personal account');
@@ -68,7 +68,7 @@ describe('unified drawer: one menu for every role', () => {
   it('superadmin is labelled Super Admin', () => {
     expect(openDrawer('superadmin').textContent).toContain('Super Admin');
   });
-  it.each(['user', 'individual_seller'])('%s drawer keeps buying and selling together and has no admin section', (role) => {
+  it.each(['user'])('%s drawer keeps buying and selling together and has no admin section', (role) => {
     const text = openDrawer(role).textContent;
     expect(text).not.toMatch(/Admin Console|System Administration/);
     expect(text).not.toMatch(/Buyer Command Center|Private Seller Dashboard/);

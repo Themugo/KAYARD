@@ -91,7 +91,7 @@ check('team members can never reach the OTHER dealership (B inventory item edit)
 // removal cuts access immediately
 const tid = q(`select id from dealer_teams where invite_email='${team.manager.email}'`);
 const pre = (await team.manager.raw('/api/dealer-platform/inventory')).status;
-let del; for (let i = 0; i < 6; i++) { del = await A.raw(`/api/dealer-platform/team/${tid}`, { method: 'DELETE' }); if (del.status !== 429) break; await new Promise((res) => setTimeout(res, 12000)); }
+let del; for (let i = 0; i < 6; i++) { del = await A.raw(`/api/dealer-platform/team/${tid}`, { method: 'DELETE', body: { reason: 'Journey: employment ended' } }); if (del.status !== 429) break; await new Promise((res) => setTimeout(res, 12000)); }
 const post = (await team.manager.raw('/api/dealer-platform/inventory')).status;
 check('removing a member cuts access on the very next request (no re-login)', pre === 200 && del.status === 200 && post === 403, { pre, del: del.status, post });
 q(`update users set status='suspended' where id='${A.id}'`);

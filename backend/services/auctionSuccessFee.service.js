@@ -1,5 +1,5 @@
-// KAYARD KE's success fee: charged to the DEALER (the organiser) for an auction that ends in a sale, to fund platform maintenance and technology.
-// It is a ledger of what the dealer owes KAYARD KE, nothing more: it never touches a bidder's money or the winner's payment, and it is not
+// KAYARD.KE's success fee: charged to the DEALER (the organiser) for an auction that ends in a sale, to fund platform maintenance and technology.
+// It is a ledger of what the dealer owes KAYARD.KE, nothing more: it never touches a bidder's money or the winner's payment, and it is not
 // collected automatically. An admin marks it paid, waives it, or voids it (for example when the winner defaults and the sale collapses).
 import { findOne, findAll, findById, create, update } from "../db/index.js";
 import { getAuctionPlatformPolicy } from "./auctionPlatformPolicy.service.js";
@@ -49,8 +49,8 @@ export async function accrueSuccessFee({ outcome }) {
       outcome_id: outcome.id, car_id: outcome.carId || outcome.car_id, dealer_id: dealerId,
       winning_amount: amount, rate_percent: Number(policy.successFeePercent), fee_amount: fee, status: "accrued",
     });
-    const title = "Auction sold: KAYARD KE success fee recorded";
-    const message = `Your auction ended with a winning bid of KES ${amount.toLocaleString("en-KE")}. The KAYARD KE success fee is KES ${fee.toLocaleString("en-KE")} (${Number(policy.successFeePercent)}%). Open Auction money in your dealer area for the statement.`;
+    const title = "Auction sold: KAYARD.KE success fee recorded";
+    const message = `Your auction ended with a winning bid of KES ${amount.toLocaleString("en-KE")}. The KAYARD.KE success fee is KES ${fee.toLocaleString("en-KE")} (${Number(policy.successFeePercent)}%). Open Auction money in your dealer area for the statement.`;
     await emitCommunication({ userId: dealerId, eventType: COMMUNICATION_EVENTS.AUCTION_FEE_ACCRUED, title, message, channels: ["in_app", "email"], metadata: { carId: String(outcome.carId || outcome.car_id), eventId: `fee-${outcome.id}-${fee}`, link: "/dealer/auction-money" } }).catch(() => {});
     await notifyDealership(dealerId, { permission: "canViewEarnings", title, message, type: "auction", link: "/dealer/auction-money", skipOwner: true });
     return publicFee(row);

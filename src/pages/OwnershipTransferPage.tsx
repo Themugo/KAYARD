@@ -19,7 +19,7 @@ export default function OwnershipTransferPage() {
   return (
     <main className="mx-auto w-full max-w-3xl p-4 sm:p-6" aria-labelledby="own-title">
       <div className="flex items-start justify-between gap-3"><div><h1 id="own-title" className="text-2xl font-black text-[#0A3340]">Business ownership</h1>
-        <p className="mt-2 text-sm text-[#526B72]">Hand your garage or inspection business to another KAYARD KE member, or accept a business someone is handing to you. You stay the owner until the other person accepts, and both steps need your password. Requests expire after 7 days.</p></div>
+        <p className="mt-2 text-sm text-[#526B72]">Hand your garage or inspection business to another KAYARD.KE member, or accept a business someone is handing to you. You stay the owner until the other person accepts, and both steps need your password. Requests expire after 7 days.</p></div>
         <button type="button" onClick={() => void load()} disabled={loading} aria-label="Refresh" className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[#D7E7E4] bg-white"><RefreshCw size={16} aria-hidden="true" /></button></div>
       {error && <p role="alert" className="mt-4 rounded-xl border border-rose-200 bg-rose-50 p-3 text-sm text-rose-800">{error}</p>}
       {ok && <p role="status" className="mt-4 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-900">{ok}</p>}

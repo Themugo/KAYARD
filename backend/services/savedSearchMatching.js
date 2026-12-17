@@ -1,5 +1,7 @@
 // PHASE 13I — pure saved-search matcher, moved out of savedSearchCron.js (which re-exports it, so existing imports keep working).
 // No I/O. Candidate listings must already be filtered for public eligibility by the caller (see savedSearchNotificationJob.js).
+import { bodyTypeMatches } from "../utils/bodyTypeAliases.js";
+
 export const matches = (car, filters) => {
   if (!filters || typeof filters !== "object") return true;
   const f = filters;
@@ -18,7 +20,7 @@ export const matches = (car, filters) => {
   if (model && car.model?.toLowerCase() !== model) return false;
   // Phase 13H: cars.location does not exist (real column location_city, alias `city`); selecting `location` made every cron tick fail.
   if (location && String(car.city ?? car.location?.city ?? "").toLowerCase() !== location) return false;
-  if (body && car.bodyType?.toLowerCase() !== body) return false;
+  if (body && !bodyTypeMatches(body, car.bodyType)) return false;
   if (fuel && car.fuel?.toLowerCase() !== fuel) return false;
   if (transmission && car.transmission?.toLowerCase() !== transmission) return false;
   if (color && car.color?.toLowerCase() !== color) return false;

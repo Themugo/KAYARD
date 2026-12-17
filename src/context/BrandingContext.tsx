@@ -74,13 +74,13 @@ interface BrandingContextValue {
 // Default KAYARD navy and teal scheme for the refined marketplace presentation
 const DEFAULT_BRANDING: Branding = {
   logoType: 'image',
-  logoText: 'KAYARD KE',
+  logoText: 'KAYARD.KE',
   logoUrl: '/branding/kayard-ke-logo.png',
   brandTagline: "Premium Vehicle Marketplace",
   countryBadgeShow: true,
   countryBadgeText: 'KE',
   footerDescription: "Browse vehicle listings, explore auctions, connect with sellers and discover vehicle services across Kenya.",
-  footerCopyright: 'KAYARD MOTOR HUB. All rights reserved.',
+  footerCopyright: 'Kayard Motor Hub. All rights reserved.',
 
   // Primary KAYARD navy/teal palette
   primaryColor: '#176B87',      // Slate teal primary
@@ -209,7 +209,7 @@ export function sanitizeCountryBadgeText(value: unknown): string {
 export function normalizeBrandName(value: string | null | undefined): string | null | undefined {
   if (typeof value !== 'string') return value;
   // Matches only the whole value: the two historical spellings of the name, with or without "KE", any case or spacing.
-  return /^KAYA(?:R)?D(?: KE)?$/.test(value.replace(/\s+/g, ' ').trim().toUpperCase()) ? 'KAYARD KE' : value;
+  return /^KAYA(?:R)?D(?:[ .]KE)?$/.test(value.replace(/\s+/g, ' ').trim().toUpperCase()) ? 'KAYARD.KE' : value;
 }
 
 function normalizeBrandingConfig(config: Partial<Branding> | null | undefined): Branding {
@@ -225,10 +225,10 @@ function normalizeBrandingConfig(config: Partial<Branding> | null | undefined): 
   }
   // Migrate only built-in legacy Kayad marks and defaults; explicitly uploaded admin logos remain untouched.
   if (['/branding/kayad-road-mark.svg', '/branding/kayad-road-mark-light.svg', '/branding/kayad-symbol.svg', '/branding/kayad-mark.png', '/branding/kayard-k-mark.png'].includes(merged.logoUrl)) merged.logoUrl = DEFAULT_LOGO_URL;
-  if (merged.logoText?.trim().toUpperCase() === 'KAYAD') merged.logoText = 'KAYARD KE';
+  if (merged.logoText?.trim().toUpperCase() === 'KAYAD') merged.logoText = 'KAYARD.KE';
   // Also repairs the other stored spellings ("KAYARD ", "kayad ke", doubled spaces) that the exact check above misses (DA-05).
   merged.logoText = normalizeBrandName(merged.logoText) as typeof merged.logoText;
-  if (merged.footerCopyright?.includes('KAYAD Motors Kenya Ltd.')) merged.footerCopyright = 'KAYARD MOTOR HUB. All rights reserved.';
+  if (merged.footerCopyright?.includes('KAYAD Motors Kenya Ltd.')) merged.footerCopyright = 'Kayard Motor Hub. All rights reserved.';
   if (merged.brandTagline?.trim().toLowerCase() === "kenya's trusted vehicle marketplace") merged.brandTagline = 'Premium Vehicle Marketplace';
   // The previous built-in descriptor is replaced by the approved one; any other custom tagline is untouched.
   if (merged.brandTagline?.trim().toLowerCase() === 'premium automotive marketplace') merged.brandTagline = 'Premium Vehicle Marketplace';

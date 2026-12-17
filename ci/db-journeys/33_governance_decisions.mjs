@@ -17,6 +17,7 @@ const dealer = async (tag) => {
   let vid = q(`select id from dealer_verifications where "user"='${d.id}'`);
   if (!vid) { q(`insert into dealer_verifications ("user", dealer, verification_status) select '${d.id}', id, 'approved' from dealers where "user"='${d.id}'`); vid = q(`select id from dealer_verifications where "user"='${d.id}'`); }
   else q(`update dealer_verifications set verification_status='approved' where id='${vid}'`);
+  // NOTE: fixture dealers are deliberately LEGACY-shaped (approved, dealer_verifications.submitted_at IS NULL). Reinstatement must still work (dealer independence).
   await relogin(d); d.vid = vid; return d;
 };
 const member = async (ownerUser, role, tag) => {

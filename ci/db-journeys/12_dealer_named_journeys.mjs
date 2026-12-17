@@ -132,7 +132,7 @@ await run(23, 'Change and revoke role', 'dealer owner', async () => {
   const tid = q(`select id from dealer_teams where invite_email='${m.u.email}'`);
   const ch = await A.raw(`/api/dealer-platform/team/${tid}`, { method: 'PUT', body: { role: 'viewer' } });
   const roleNow = q(`select role from dealer_teams where id='${tid}'`);
-  const rv = await A.raw(`/api/dealer-platform/team/${tid}`, { method: 'DELETE' });
+  const rv = await A.raw(`/api/dealer-platform/team/${tid}`, { method: 'DELETE', body: { reason: 'Journey: employment ended' } }); // ending an active employment requires a reason (REASON_REQUIRED)
   const after = await m.u.raw('/api/dealer-platform/inventory?limit=5');
   return [ch.status === 200 && roleNow === 'viewer' && rv.status === 200 && [401, 403, 404].includes(after.status), `change -> ${ch.status} (${roleNow}); revoke -> ${rv.status}; revoked member can read inventory -> ${after.status}`];
 });

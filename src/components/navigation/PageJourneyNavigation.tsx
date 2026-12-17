@@ -13,7 +13,7 @@ const hrefAtHistoryIndex = new Map<number, string>();
 const isAdminHref = (href: string | undefined) => !!href && /^\/admin(\/|\?|#|$)/.test(href) && !href.startsWith('/admin/login');
 
 function labelForLocation(pathname: string, search: string): string {
-  const title = titleForRoute(pathname, search).replace(/\s*\|\s*KAYARD KE\s*$/, '');
+  const title = titleForRoute(pathname, search).replace(/\s*\|\s*KAYARD.KE\s*$/, '');
   if (title !== DEFAULT_TITLE) return title;
   const segment = pathname.split('/').filter(Boolean).pop();
   if (!segment) return 'Home';
@@ -88,7 +88,7 @@ export default function PageJourneyNavigation({ fallbackHref = '/', dashboardHre
             <LayoutDashboard size={16} />
           </button>
         ) : (
-        <button type="button" onClick={() => navigate('/')} aria-label="Go to KAYARD KE home" title="Home" className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-[#176B87] hover:bg-[#EEF7F5]">
+        <button type="button" onClick={() => navigate('/')} aria-label="Go to KAYARD.KE home" title="Home" className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-[#176B87] hover:bg-[#EEF7F5]">
           <Home size={16} />
         </button>
         )}

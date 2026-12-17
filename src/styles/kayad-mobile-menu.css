@@ -1,4 +1,4 @@
-/* KAYARD KE — mobile menu + mobile dock (single source; replaces the layered drawer/dock rules formerly in
+/* KAYARD.KE — mobile menu + mobile dock (single source; replaces the layered drawer/dock rules formerly in
    kayad-navigation.css and index.css). Approved visual: deep navy surface, white outline icons, thin dividers,
    one turquoise action. Desktop (>=1024px) never shows either component. */
 :root {
@@ -7,7 +7,7 @@
   --kmm-line: rgba(255, 255, 255, .14);
   --kmm-text: #FFFFFF;
   --kmm-muted: rgba(255, 255, 255, .62);
-  --kmm-accent: #13B8A6;            /* canonical KAYARD KE accent: fills and borders */
+  --kmm-accent: #13B8A6;            /* canonical KAYARD.KE accent: fills and borders */
   --kmm-accent-text: #2FD6C4;       /* the same hue lifted for text/icons on the dark surface */
   --kmm-accent-ink: #04202B;
   --kmm-dock-h: 64px;
@@ -126,7 +126,7 @@ body.kayad-mobile-menu-is-open .kayad-mobile-bottom-nav__item.is-active { color:
 .kmm-brand__tagline b { flex: 0 0 auto; color: #fff; font-size: 8.5px; font-weight: 800; letter-spacing: .17em; white-space: nowrap; }
 @media (max-height: 560px) { .kmm-brand { width: 150px; } }
 
-/* ───────── Secondary actions (How It Works, About KAYARD KE) ───────── */
+/* ───────── Secondary actions (How It Works, About KAYARD.KE) ───────── */
 .kmm-secondary { display: grid; gap: 12px; margin: 20px 0 16px; }
 .kmm-secondary__btn {
   display: flex; align-items: center; justify-content: center; min-height: 52px; padding: 0 16px; border-radius: 16px;

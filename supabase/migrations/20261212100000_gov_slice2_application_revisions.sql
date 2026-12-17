@@ -196,7 +196,11 @@ ON CONFLICT (application_id, revision_no) DO NOTHING;
 -- 5. a draft or withdrawn application can never be decided, whatever code path asks (closes the approve-vs-withdraw race at the data layer)
 CREATE OR REPLACE FUNCTION public.gov__guard_decision_needs_submission() RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $$
 BEGIN
-  IF NEW.verification_status IN ('approved','rejected') AND OLD.verification_status IS DISTINCT FROM NEW.verification_status THEN
+  -- DEALER INDEPENDENCE (2026-12-15): this guard protects the INITIAL onboarding decision only. Reinstating a suspended dealer
+  -- (OLD = 'suspended') is enforcement housekeeping on a dealer that was already approved; it must never demand a (fresh) submission,
+  -- and historical approved dealers may legitimately carry submitted_at IS NULL (they pre-date submission tracking).
+  IF NEW.verification_status IN ('approved','rejected') AND OLD.verification_status IS DISTINCT FROM NEW.verification_status
+     AND OLD.verification_status IS DISTINCT FROM 'suspended' THEN
     IF NEW.submitted_at IS NULL OR EXISTS (SELECT 1 FROM registration_applications a WHERE a.user_id = NEW."user" AND a.kind = 'dealer' AND a.state = 'withdrawn'
                                               AND a.attempt_no = (SELECT max(attempt_no) FROM registration_applications WHERE user_id = NEW."user" AND kind = 'dealer')) THEN
       RAISE EXCEPTION 'APPLICATION_NOT_SUBMITTED: the application is a draft or was withdrawn by its owner and cannot be decided' USING ERRCODE = '55000';

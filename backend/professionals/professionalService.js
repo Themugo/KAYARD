@@ -1,5 +1,5 @@
 // ============================================================
-// KAYARD KE — PROFESSIONAL VERIFICATION (inspector / mechanic) (R16)
+// KAYARD.KE — PROFESSIONAL VERIFICATION (inspector / mechanic) (R16)
 // A person-level identity, separate from the user account, from any business and from business membership. Verification,
 // expiry, suspension and revocation are decided ONLY by governance (admin / superadmin) through SECURITY DEFINER functions that
 // re-check the admin role in the database. Self-declared qualifications stay `declared` until a reviewer verifies them.

@@ -8,7 +8,7 @@ import AdminSettingsOnboarding from './AdminSettingsOnboarding';
 import AdminSettingsListing from './AdminSettingsListing';
 
 const DEFAULTS = {
-  platformName: 'KAYARD KE',
+  platformName: 'KAYARD.KE',
   supportEmail: 'support@kayard.co.ke',
   supportPhone: '254700100200',
   dealerCommission: 5,
@@ -22,7 +22,7 @@ const DEFAULTS = {
 // Default branding with the approved KAYARD navy-and-teal identity
 const DEFAULT_BRANDING = {
   logoType: 'image',
-  logoText: 'KAYARD KE',
+  logoText: 'KAYARD.KE',
   logoUrl: '/branding/kayard-ke-logo.png',
   brandTagline: 'Premium Vehicle Marketplace',
   countryBadgeShow: true,
@@ -61,7 +61,7 @@ const Field = ({ label, hint, children }) => (
 export default function AdminSettings() {
   const { user, isSuperAdmin } = useAuth();
   const { toast } = useToast();
-  const [tab, setTab] = useState('general');
+  const [tab, setTab] = useState(() => { try { const t = new URLSearchParams(window.location.search).get('tab'); return ['general', 'onboarding', 'listing', 'branding', 'payments', 'reconciliation', 'audit'].includes(t) ? t : 'general'; } catch { return 'general'; } }); // ?tab= lets other screens link to a settings tab
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
 
@@ -297,6 +297,9 @@ export default function AdminSettings() {
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 20 }}>
             <div className="card" style={{ padding: 24 }}>
               <h3 style={{ fontSize: '1rem', marginBottom: 20 }}>Platform Info</h3>
+              <p data-testid="legacy-support-contact-notice" style={{ fontSize: 12.5, margin: '0 0 14px' }}>
+                <strong>Support email and phone below are legacy</strong> and are not shown on the public site. Public contact details are managed in <a href="/admin/public-platform?edit=footer">Public Platform &gt; Footer</a>.
+              </p>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
                 {[
                   { key: 'platformName', label: 'Platform Name', type: 'text' },

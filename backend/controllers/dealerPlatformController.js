@@ -569,7 +569,7 @@ export async function createVehicleRequest(req, res) {
       reference: { kind: "vehicle", id: vehicleId },
       idempotencyKey: typeof req.body?.idempotencyKey === "string" ? req.body.idempotencyKey : null,
     });
-    return res.status(201).json({ success: true, data: { request: out.case, vehicleLinked: out.referenceLinked, deduplicated: out.deduplicated, note: "KAYARD KE will review this. A request is not an approval, and nothing changes on your listing until you hear back." } });
+    return res.status(201).json({ success: true, data: { request: out.case, vehicleLinked: out.referenceLinked, deduplicated: out.deduplicated, note: "KAYARD.KE will review this. A request is not an approval, and nothing changes on your listing until you hear back." } });
   } catch (e) {
     if (e instanceof SupportError) return res.status(e.status || 400).json({ success: false, code: e.code, message: e.message });
     throw e;
@@ -858,7 +858,7 @@ const INVITE_TTL_MS = 7 * 86400000;
 // Sends the invitation e-mail and reports what really happened (the provider returns {success:false} rather than throwing).
 async function deliverInvite(email, inviterName, roleLabel, token, invitedBy) {
   try {
-    const r = await sendTeamInviteEmail(email, inviterName || "KAYARD KE Dealer", roleLabel, token, { invitedBy });
+    const r = await sendTeamInviteEmail(email, inviterName || "KAYARD.KE Dealer", roleLabel, token, { invitedBy });
     if (r && r.success === true) return { sent: true };
     return { sent: false, reason: r?.disabled ? "Email sending is not configured on the server." : "The email provider did not accept the message." };
   } catch (err) {
@@ -1225,7 +1225,7 @@ export async function cancelTeamInvitation(req, res) {
   return res.json({ success: true, data: publicTeamRow(row) });
 }
 
-const INVITATION_LINK_NOT_VALID = { success: false, code: "INVITATION_LINK_NOT_VALID", message: "This invitation link is not recognised. It may have been replaced by a newer e-mail from the dealership, or it is not a KAYARD KE invitation link. Open the most recent invitation e-mail, or ask the dealership to resend it." };
+const INVITATION_LINK_NOT_VALID = { success: false, code: "INVITATION_LINK_NOT_VALID", message: "This invitation link is not recognised. It may have been replaced by a newer e-mail from the dealership, or it is not a KAYARD.KE invitation link. Open the most recent invitation e-mail, or ask the dealership to resend it." };
 
 // Lifecycle state of a stored invitation, from the row alone. A cancelled (removed) or accepted (active/suspended) row keeps its token hash, so those
 // links say what happened. A link that was REPLACED by a resend has no row any more (the hash is rotated), so it cannot be told apart from an
@@ -1287,7 +1287,7 @@ export async function acceptTeamInvite(req, res) {
   // accepts (double click, two tabs, replay) therefore cannot both succeed; the loser is told the invitation was already accepted. The hash is
   // kept on the active row (acceptance only ever claims status "invited") so the spent link can say "already accepted" rather than "not found".
   // A re-hire keeps the previous member id on the row; a different account cannot inherit that person's staff identity.
-  if (row.member && String(row.member) !== String(req.user.id)) return res.status(409).json({ success: false, code: "INVITATION_ACCOUNT_MISMATCH", message: "This invitation belongs to a different KAYARD KE account than the one you are signed in with." });
+  if (row.member && String(row.member) !== String(req.user.id)) return res.status(409).json({ success: false, code: "INVITATION_ACCOUNT_MISMATCH", message: "This invitation belongs to a different KAYARD.KE account than the one you are signed in with." });
   const employment = await employmentAvailable();
   const claimPatch = { member: req.user.id, status: "active", inviteExpiresAt: null };
   if (employment) Object.assign(claimPatch, { employmentStatus: row.role === BASIC_ROLE_KEY ? "onboarding" : "active", employmentStartDate: todayDate(), employmentEndDate: null, employmentEndReason: null });
@@ -1392,7 +1392,7 @@ export async function applyEmploymentAction(req, res) {
       ? { title: "Your access was suspended", message: `Your access to ${dn} has been suspended.` }
       : action === "reinstate"
         ? { title: "Your access was restored", message: `Your access to ${dn} has been restored.` }
-        : { title: "Your employment record was updated", message: `Your employment with ${dn} has ended and your access has been removed. Your personal KAYARD KE account is not affected.` });
+        : { title: "Your employment record was updated", message: `Your employment with ${dn} has ended and your access has been removed. Your personal KAYARD.KE account is not affected.` });
   }
   return res.json({ success: true, data: publicTeamRow(row) });
 }

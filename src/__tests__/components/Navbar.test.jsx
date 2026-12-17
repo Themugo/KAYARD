@@ -183,7 +183,7 @@ describe('Navbar', () => {
     expect(drawer.querySelector('.kmm-brand__tagline')?.textContent).toBe('VEHICLE MARKETPLACE');
     expect(drawer.querySelector('.kmm-brand')?.getAttribute('aria-label')).toMatch(/Vehicle Marketplace$/);
     const how = within(drawer).getByRole('link', { name: 'How It Works' });
-    const about = within(drawer).getByRole('link', { name: 'About KAYARD KE' });
+    const about = within(drawer).getByRole('link', { name: 'About KAYARD.KE' });
     expect(how.getAttribute('href')).toBe('/how-it-works');
     expect(about.getAttribute('href')).toBe('/about');
   });

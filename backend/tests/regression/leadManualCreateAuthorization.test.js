@@ -25,7 +25,7 @@ const ID = {
 const USERS = {
   [ID.dealer]: { id: ID.dealer, email: "d@example.test", role: "dealer" },
   [ID.dealer2]: { id: ID.dealer2, email: "d2@example.test", role: "dealer" },
-  [ID.seller]: { id: ID.seller, email: "s@example.test", role: "individual_seller" },
+  [ID.seller]: { id: ID.seller, email: "s@example.test", role: "user" }, // Personal Account (the retired individual_seller role no longer exists)
   [ID.buyer]: { id: ID.buyer, email: "b@example.test", role: "user" },
   [ID.admin]: { id: ID.admin, email: "a@example.test", role: "admin" },
   [ID.inspector]: { id: ID.inspector, email: "i@example.test", role: "inspector" },
@@ -130,8 +130,16 @@ describe("POST /api/leads — authorization (checked before any write)", () => {
   });
 });
 
+describe("POST /api/leads — walk-in lead creation is a dealer-workspace action", () => {
+  test("a Personal Account (role user) is refused: it has no dealer workspace, and nothing is written", async () => {
+    const r = await post("/api/leads", valid(), ID.seller);
+    expect(r.status).toBe(403);
+    expectNoMutation();
+  });
+});
+
 describe("POST /api/leads — authorized creation and response contract", () => {
-  test.each([["dealer", ID.dealer], ["individual_seller", ID.seller], ["admin (staff, existing dealerOnly convention)", ID.admin]])("%s → 201 with {success, created, lead}", async (_n, who) => {
+  test.each([["dealer", ID.dealer], ["admin (staff, existing dealerOnly convention)", ID.admin]])("%s → 201 with {success, created, lead}", async (_n, who) => {
     const r = await post("/api/leads", valid(), who);
     expect(r.status).toBe(201);
     expect(Object.keys(r.body).sort()).toEqual(["created", "lead", "success"]);

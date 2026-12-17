@@ -9,7 +9,7 @@ const FIELDS = {
   cash: [['collectionPoint', 'Where to pay']],
 };
 
-/** Shown ONLY to the winning bidder while the balance is due: the organising dealer's own enabled payment methods. Not a KAYARD KE M-Pesa payment. */
+/** Shown ONLY to the winning bidder while the balance is due: the organising dealer's own enabled payment methods. Not a KAYARD.KE M-Pesa payment. */
 export default function AuctionBalanceMethodsCard({ auctionId }) {
   const [state, setState] = useState({ status: 'loading', methods: [], notice: '' });
   useEffect(() => {

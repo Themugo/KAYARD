@@ -1,0 +1,25 @@
+{
+ "project": "ubvgixwhfybbyjuvxboj",
+ "checked": "2026-12-14",
+ "missing_functions_of_44_spot_checked": [
+  "kayad_append_chat_message_idempotent",
+  "kayad_claim_chat_outbox",
+  "kayad_complete_escrow_refund_atomic",
+  "kayad_dealer_mark_hold_refunded_atomic",
+  "kayad_default_auction_winner_atomic",
+  "kayad_fin_post",
+  "kayad_fin_reverse",
+  "kayad_garage_job_act",
+  "kayad_identity_set_status",
+  "kayad_org_member_invite",
+  "kayad_ownership_transfer_initiate",
+  "kayad_professional_valid",
+  "kayad_provider_capacity",
+  "kayad_reaward_auction_outcome_atomic",
+  "kayad_reconciliation_issue_rows",
+  "kayad_settle_auction_winner_payment_atomic",
+  "kayad_support_create_case",
+  "kayad_unverified_candidates",
+  "kayad_wallet_request_withdrawal_atomic"
+ ]
+}

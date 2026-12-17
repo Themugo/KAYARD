@@ -28,7 +28,7 @@ const DEALER_LINKS: LinkItem[] = [
 // Pending dealers retain access to their application status/correction page; approval is a separate admin decision.
 const ONBOARDING_LINK: LinkItem = { to: '/dealer/onboarding', icon: Award, label: 'Application status' };
 
-const SELLER_ROLES = ['dealer', 'broker', 'individual_seller'];
+const SELLER_ROLES = ['dealer'];
 
 interface DealerSidebarProps {
   mobileOpen: boolean;
@@ -136,7 +136,7 @@ export default function DealerSidebar({ mobileOpen, onToggle }: DealerSidebarPro
           fontSize: 10, color: 'rgba(255,255,255,0.2)',
           letterSpacing: '0.1em', textTransform: 'uppercase',
         }}>
-          <span style={{ color: 'var(--brand)' }}>◆</span> KAYARD KE Marketplace
+          <span style={{ color: 'var(--brand)' }}>◆</span> KAYARD.KE Marketplace
         </div>
       )}
     </div>

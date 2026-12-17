@@ -22,7 +22,7 @@ const INVENTORY: Record<string, string> = {
   '/admin/inspector-applications': 'Inspector Applications', '/admin/reviews': 'Reviews', '/admin/referrals': 'Referrals', '/admin/chats': 'Chats', '/admin/reports': 'Reports',
   '/admin/support-tickets': 'Support Tickets', '/admin/feedback': 'Feedback', '/admin/market-data': 'Market Data', '/admin/ads': 'Ad Manager', '/admin/broadcast': 'Broadcast',
   '/admin/security-log': 'Security Log', '/admin/settings': 'Settings', '/admin/control-room': 'Control Room', '/admin/staff': 'Staff', '/admin/staff-permissions': 'Staff Permissions',
-  '/admin/traffic-analytics': 'Traffic Analytics', '/admin/site-designs': 'Site Designs', '/admin/featured-vehicles': 'Featured Vehicles', '/admin/panic-room': 'Panic Room', '/admin/platform-recovery': 'Platform Recovery', '/admin/webhoist': 'System Overview',
+  '/admin/traffic-analytics': 'Traffic Analytics', '/admin/site-designs': 'Site Designs', '/admin/featured-vehicles': 'Featured Vehicles', '/admin/public-platform': 'Public Platform', '/admin/panic-room': 'Panic Room', '/admin/platform-recovery': 'Platform Recovery', '/admin/webhoist': 'System Overview',
 };
 const mount = (route = '/admin', props: Partial<{ mobileOpen: boolean }> = {}) =>
   render(<MemoryRouter initialEntries={[route]}><AdminSidebar mobileOpen={!!props.mobileOpen} onToggle={() => {}} /></MemoryRouter>);
@@ -30,7 +30,7 @@ afterEach(() => cleanup());
 const superadmin = () => { authUser = { id: 's', role: 'superadmin', permissions: [] }; };
 
 describe('destinations', () => {
-  it('every one of the 34 destinations appears exactly once with its label and route (no duplicates, none dropped)', () => {
+  it('every one of the 35 destinations appears exactly once with its label and route (no duplicates, none dropped)', () => {
     superadmin(); mount();
     const hrefs = Array.from(document.querySelectorAll('aside a')).map((a) => a.getAttribute('href')).filter((h) => h !== '/');
     expect(hrefs.sort()).toEqual(Object.keys(INVENTORY).sort());

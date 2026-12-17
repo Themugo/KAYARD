@@ -49,6 +49,7 @@ import { getCars, getCarById, mapBackendCarToVehicle, VehicleApiError } from './
 import { useVehicleCollections } from './hooks/useVehicleCollections';
 import AnalyticsBeacon from './components/AnalyticsBeacon';
 import DesignPreviewBanner from './components/DesignPreviewBanner';
+import PublicFooter from './components/layout/PublicFooter';
 import { useMyDealership } from './features/DealershipWorkspace/useMyDealership';
 import { AuthProvider, useAuth, RequireAuth, RequireDealer, RequireDealerApplicant, RequireAdmin, SessionRecovery } from './context/AuthContext';
 import { NotificationProvider, useNotifications } from './context/NotificationContext';
@@ -153,7 +154,7 @@ function AppInner() {
   // URL normalisation and access redirects pass { replace: true } so they never add a stray entry.
   const setActiveNav = useCallback((requested: string, opts: { replace?: boolean } = {}) => {
     const role = String(authUser?.role || '').toLowerCase();
-    const isPersonalAccount = ['user', 'buyer', 'individual_seller'].includes(role);
+    const isPersonalAccount = role === 'user';
     const personalDestinations: Record<string, string> = {
       chat: 'dashboard:messages',
       profile: 'dashboard:account',
@@ -633,7 +634,7 @@ function AppInner() {
           <div className="min-h-[420px] flex items-center justify-center px-6" role="status" aria-live="polite">
             <div className="text-center">
               <div className="mx-auto mb-4 h-8 w-8 animate-spin rounded-full border-2 border-[#BDE5DE] border-t-[#13B8A6]" aria-hidden="true" />
-              <p className="text-sm font-medium text-[#64748B]">Loading KAYARD KE workspace…</p>
+              <p className="text-sm font-medium text-[#64748B]">Loading KAYARD.KE workspace…</p>
             </div>
           </div>
         }>
@@ -844,39 +845,7 @@ function AppInner() {
       )}
 
       {/* 3. Public-site footer is intentionally excluded from account workspaces. */}
-      {!privateWorkspaceNavs.has(activeNav) && <footer className="bg-[#0A3340] text-[#BDE5DE] text-xs py-8 border-t border-navy-600/40 mt-12">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row justify-between items-center gap-4">
-          <div className="flex items-center gap-3">
-            <FooterLogo />
-            <div>
-              <p className="font-bold text-white">KAYARD KE</p>
-              <p className="text-[11px] text-[#94A3B8]">Vehicle marketplace · Kenya</p>
-            </div>
-          </div>
-
-          <nav aria-label="Explore KAYARD KE" className="flex flex-wrap items-center justify-center gap-x-5 gap-y-3 text-[#BDE5DE]">
-            <button type="button" onClick={() => setActiveNav('marketplace')} className="min-h-10 hover:text-[#5AAFA4] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#5AAFA4]">Browse vehicles</button>
-            <button type="button" onClick={() => setActiveNav('dealers')} className="min-h-10 hover:text-[#5AAFA4] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#5AAFA4]">Dealers & showrooms</button>
-            <button type="button" onClick={() => setActiveNav('auctions')} className="min-h-10 hover:text-[#5AAFA4] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#5AAFA4]">Auctions</button>
-            <button type="button" onClick={() => setActiveNav('inspection-marketplace')} className="min-h-10 hover:text-[#5AAFA4] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#5AAFA4]">Auto services</button>
-            <button type="button" onClick={() => setActiveNav('kayadlive')} className="min-h-10 hover:text-[#5AAFA4] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#5AAFA4]">KAYARD Live</button>
-            <button type="button" onClick={() => setActiveNav('escrow')} className="min-h-10 hover:text-[#5AAFA4] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#5AAFA4]">Escrow Services</button>
-            <button type="button" onClick={() => setActiveNav('escrow')} className="min-h-10 hover:text-[#5AAFA4] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#5AAFA4]">Escrow Services</button>
-            <button type="button" onClick={() => setActiveNav('financing')} className="min-h-10 hover:text-[#5AAFA4] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#5AAFA4]">Financing</button>
-            <button type="button" onClick={() => setActiveNav('support')} className="min-h-10 hover:text-[#5AAFA4] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#5AAFA4]">Support & disputes</button>
-            <Link to="/how-it-works" className="inline-flex min-h-10 items-center hover:text-[#5AAFA4] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#5AAFA4]">How It Works</Link>
-            <Link to="/about" className="inline-flex min-h-10 items-center hover:text-[#5AAFA4] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#5AAFA4]">About KAYARD KE</Link>
-          </nav>
-        </div>
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-6 pt-5 border-t border-[#12576D]/40 flex flex-col sm:flex-row items-center justify-between gap-3 text-[11px] text-[#94A3B8]">
-          <p className="m-0">&copy; {new Date().getFullYear()} KAYARD KE. All rights reserved.</p>
-          <nav aria-label="Legal" className="flex items-center gap-5">
-            <Link to="/terms" className="hover:text-[#5AAFA4]">Terms of Service</Link>
-            <Link to="/privacy" className="hover:text-[#5AAFA4]">Privacy Policy</Link>
-            <button type="button" onClick={() => setActiveNav('support')} className="hover:text-[#5AAFA4]">Contact support</button>
-          </nav>
-        </div>
-      </footer>}
+      {!privateWorkspaceNavs.has(activeNav) && <PublicFooter logo={<FooterLogo />} />}
 
       {/* 4. Modals */}
       <VehicleDetailModal
@@ -925,11 +894,13 @@ function AppInner() {
   );
 }
 
-/** Footer logo: the admin-managed logo when one is set, otherwise the approved KAYARD KE lockup (dark-surface variant, the footer is dark). */
+/** Footer logo: the admin-managed logo when one is set, otherwise the approved KAYARD.KE lockup (dark-surface variant, the footer is dark). */
 function FooterLogo() {
   const { branding } = useBranding();
   const custom = branding?.logoType === 'image' && branding?.logoUrl && branding.logoUrl !== DEFAULT_LOGO_URL;
-  return <img src={custom ? branding.logoUrl : DEFAULT_LOGO_DARK_URL} alt="" aria-hidden="true" width={95} height={32} className="h-8 w-auto max-w-[140px] object-contain shrink-0" decoding="async" />;
+  const img = <img src={custom ? branding.logoUrl : DEFAULT_LOGO_DARK_URL} alt="" aria-hidden="true" width={95} height={32} className="h-8 w-auto max-w-[140px] object-contain shrink-0" decoding="async" />;
+  // An uploaded logo is normally artwork for a LIGHT background; on the navy footer it vanished (dark on dark). Seat it on a light plate. The built-in dark-footer variant needs none.
+  return custom ? <span data-testid="footer-logo-plate" className="inline-flex shrink-0 items-center rounded-lg bg-white px-2 py-1">{img}</span> : img;
 }
 
 /** Dealer owners, admins, AND personal accounts that work for a dealership (the server still decides: the page shows what it is allowed to and refuses the rest). */

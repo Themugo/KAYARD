@@ -302,3 +302,12 @@ describe('mapBackendCar engine and drive', () => {
     expect(none.driveType).toBeUndefined();
   });
 });
+
+describe('mapBackendCarToVehicle - tolerates a malformed images column', () => {
+  // A listing row whose `images` is `{}` (object) or a string must not take the whole homepage down (found by the disposable-DB browser run, B.1).
+  const base = { id: 'x1', title: 't', brand: 'Toyota', model: 'LC', year: 2016, price: 1 } as unknown as BackendCar;
+  it.each([[{}], ['oops'], [null], [undefined], [42]])('treats images=%j as no images', (images) => {
+    const mapped = mapBackendCarToVehicle({ ...base, images } as unknown as BackendCar);
+    expect(Array.isArray(mapped.images)).toBe(true);
+  });
+});

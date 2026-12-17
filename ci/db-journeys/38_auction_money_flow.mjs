@@ -36,7 +36,7 @@ check('SETUP: seeded holds', !!h1 && !!h2 && !!hw);
 const r0 = await W.raw(`/api/auctions/${car}/refund-request`, { method: 'POST', body: {} });
 check('REFUND: the WINNER (applied hold) has nothing to refund (404)', r0.status === 404, r0.status);
 const r2 = await L2.raw(`/api/auctions/${car}/refund-request`, { method: 'POST', body: {} });
-check('REFUND: money held by KAYARD KE is NOT sent to the dealer refund desk (409, use wallet)', r2.status === 409 && /KAYARD KE/i.test(JSON.stringify(r2.j)), r2);
+check('REFUND: money held by KAYARD.KE is NOT sent to the dealer refund desk (409, use wallet)', r2.status === 409 && /KAYARD.KE/i.test(JSON.stringify(r2.j)), r2);
 const before = nCount(A.id, 'refund');
 const r1 = await L1.raw(`/api/auctions/${car}/refund-request`, { method: 'POST', body: {} });
 check('REFUND: dealer-held loser can request a refund', r1.status === 200 && r1.j?.refund?.amount === 50000 && r1.j?.refund?.idempotent === false, r1);

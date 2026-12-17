@@ -1,6 +1,6 @@
 /**
  * Dealer balance payment methods: where a buyer pays YOU directly (Paybill, Till, Bank, Cash).
- * This is NOT KAYARD KE M-Pesa: KAYARD KE does not collect or verify these payments, and nothing here changes any amount.
+ * This is NOT KAYARD.KE M-Pesa: KAYARD.KE does not collect or verify these payments, and nothing here changes any amount.
  * The owner or a team member with the "change settings" permission can edit; the server enforces it.
  */
 import { useCallback, useEffect, useState } from 'react';
@@ -64,7 +64,7 @@ export default function DealerBalanceMethods() {
     <div style={{ maxWidth: 900, margin: '0 auto', padding: '24px 16px' }}>
       <Link to="/dealer/auction-money" style={{ fontSize: 13 }}>← Auction money</Link>
       <h1 style={{ margin: '8px 0 4px' }}>Balance payment methods</h1>
-      <p style={{ color: '#64748b', marginTop: 0 }}>These are your OWN receiving details. A buyer who owes you a balance (for example the auction winner) sees only the methods you switch on and complete. Paying here is not a KAYARD KE M-Pesa payment: KAYARD KE does not collect or verify it, so confirm receipt yourself.</p>
+      <p style={{ color: '#64748b', marginTop: 0 }}>These are your OWN receiving details. A buyer who owes you a balance (for example the auction winner) sees only the methods you switch on and complete. Paying here is not a KAYARD.KE M-Pesa payment: KAYARD.KE does not collect or verify it, so confirm receipt yourself.</p>
       {error && <div role="alert" style={{ ...card, borderColor: '#f3b4b4' }}>{error} <button type="button" onClick={load}>Retry</button></div>}
       {!methods && !error && <p>Loading…</p>}
       {methods?.map((m) => <MethodCard key={`${m.type}-${m.updatedAt || ''}`} method={m} onSaved={load} />)}

@@ -1,0 +1,73 @@
+           proname            | args |                               ddl                                
+------------------------------+------+------------------------------------------------------------------
+ kayad_audit_logs_append_only |      | CREATE OR REPLACE FUNCTION public.kayad_audit_logs_append_only()+
+                              |      |  RETURNS trigger                                                +
+                              |      |  LANGUAGE plpgsql                                               +
+                              |      | AS $function$ begin return new; end $function$                  +
+                              |      | ;
+(1 row)
+
+           proname            |  owner   | security_definer | proconfig | acl | comment 
+------------------------------+----------+------------------+-----------+-----+---------
+ kayad_audit_logs_append_only | postgres | f                |           |     | 
+(1 row)
+
+           tgname           |  on_table  | tgenabled |                                                                         ddl                                                                         
+----------------------------+------------+-----------+-----------------------------------------------------------------------------------------------------------------------------------------------------
+ trg_audit_logs_append_only | audit_logs | O         | CREATE TRIGGER trg_audit_logs_append_only BEFORE DELETE OR UPDATE ON public.audit_logs FOR EACH ROW EXECUTE FUNCTION kayad_audit_logs_append_only()
+(1 row)
+
+        relname         |                            ddl                             | rls_enabled | rls_forced | acl 
+------------------------+------------------------------------------------------------+-------------+------------+-----
+ admin_action_requests  | CREATE TABLE IF NOT EXISTS public.admin_action_requests ( +| f           | f          | 
+                        |   id uuid NOT NULL,                                       +|             |            | 
+                        |   capability text                                         +|             |            | 
+                        | );                                                         |             |            | 
+ admin_control_registry | CREATE TABLE IF NOT EXISTS public.admin_control_registry (+| f           | f          | 
+                        |   id uuid NOT NULL DEFAULT gen_random_uuid(),             +|             |            | 
+                        |   capability text,                                        +|             |            | 
+                        |   domain text                                             +|             |            | 
+                        | );                                                         |             |            | 
+ admin_control_state    | CREATE TABLE IF NOT EXISTS public.admin_control_state (   +| f           | f          | 
+                        |   id boolean NOT NULL DEFAULT true                        +|             |            | 
+                        | );                                                         |             |            | 
+(3 rows)
+
+          tbl           |           conname           | contype |       def        
+------------------------+-----------------------------+---------+------------------
+ admin_action_requests  | admin_action_requests_pkey  | p       | PRIMARY KEY (id)
+ admin_control_registry | admin_control_registry_pkey | p       | PRIMARY KEY (id)
+ admin_control_state    | admin_control_state_pkey    | p       | PRIMARY KEY (id)
+(3 rows)
+
+       tablename        |          indexname          |                                             indexdef                                              
+------------------------+-----------------------------+---------------------------------------------------------------------------------------------------
+ admin_action_requests  | admin_action_requests_pkey  | CREATE UNIQUE INDEX admin_action_requests_pkey ON public.admin_action_requests USING btree (id)
+ admin_control_registry | admin_control_registry_pkey | CREATE UNIQUE INDEX admin_control_registry_pkey ON public.admin_control_registry USING btree (id)
+ admin_control_state    | admin_control_state_pkey    | CREATE UNIQUE INDEX admin_control_state_pkey ON public.admin_control_state USING btree (id)
+(3 rows)
+
+ tablename | policyname | permissive | roles | cmd | qual | with_check 
+-----------+------------+------------+-------+-----+------+------------
+(0 rows)
+
+        relname         | n_live_tup 
+------------------------+------------
+ admin_action_requests  |          0
+ admin_control_registry |          0
+ admin_control_state    |          0
+(3 rows)
+
+ id | capability | domain 
+----+------------+--------
+(0 rows)
+
+ id 
+----
+(0 rows)
+
+ dependent_catalog | objid  |          depends_on          
+-------------------+--------+------------------------------
+ pg_trigger        | 174908 | kayad_audit_logs_append_only
+(1 row)
+

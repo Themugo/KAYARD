@@ -3,6 +3,7 @@ import { validateWritePayload } from "../middleware/validateWritePayload.js";
 import crypto from "crypto";
 import twilio from "twilio";
 import asyncHandler from "../middleware/asyncHandler.js";
+import { markEmailBounced, BOUNCE_EVENTS } from "../services/unverifiedAccountLifecycle.service.js";
 import { handleProviderStatus } from "../services/communicationGateway.service.js";
 
 const router = express.Router();
@@ -59,6 +60,10 @@ router.post("/brevo/events", validateWritePayload, asyncHandler(async (req, res)
       ts_event: event?.ts_event,
     },
   });
+  // A verification email that can never land marks the (still unverified) account so admins and the cleanup job can release it.
+  if (result && BOUNCE_EVENTS.has(type) && (result.eventType === "account.email_verification" || result.event_type === "account.email_verification")) {
+    try { await markEmailBounced(event?.email, event?.reason || type); } catch { /* never fail the webhook */ }
+  }
   return res.json({ success: true, matched: Boolean(result) });
 }));
 

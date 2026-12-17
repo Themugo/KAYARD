@@ -16,7 +16,7 @@ const sendNotification = jest.fn(async () => ({}));
 const deliver = jest.fn(async () => ({ status: "sent" })); // STAGE 5C: the set-password link goes via the gateway, not the in-app notification
 const entitlement = jest.fn();
 
-const sbChain = () => { const c = { select: () => c, eq: () => c, is: () => c, maybeSingle: async () => ({ data: null, error: null }), single: async () => ({ data: { id: "prov" }, error: null }), insert: () => c, update: () => c }; return c; };
+const sbChain = () => { const c = { select: () => c, eq: () => c, is: () => c, maybeSingle: async () => ({ data: { status: "approved", access_state: "active" }, error: null }), single: async () => ({ data: { id: "prov" }, error: null }), insert: () => c, update: () => c }; return c; };
 
 jest.unstable_mockModule("../../models/Dealer.js", () => ({ default: dealerModel }));
 jest.unstable_mockModule("../../models/DealerVerification.js", () => ({ default: verificationModel }));
@@ -31,7 +31,7 @@ jest.unstable_mockModule("../../services/communicationGateway.service.js", () =>
 jest.unstable_mockModule("../../utils/logger.js", () => ({ logInfo: jest.fn(), logWarn: jest.fn(), logError: jest.fn() }));
 jest.unstable_mockModule("../../utils/supabase.js", () => ({ getSupabase: () => ({ from: () => sbChain(), rpc: async () => ({ data: { granted: true }, error: null }) }), isSupabaseConnected: () => true }));
 jest.unstable_mockModule("../../services/dealerSubscription.service.js", () => ({ getDealerEntitlement: jest.fn(), assertDealerCanCreateListing: entitlement }));
-jest.unstable_mockModule("../../config/cloudinary.js", () => ({ uploadMultiple: jest.fn(), deleteImage: jest.fn() }));
+jest.unstable_mockModule("../../config/cloudinary.js", () => ({ uploadMultiple: jest.fn(async (files) => files.map((f, i) => ({ url: `https://res.cloudinary.com/x/image/upload/p${i}.jpg`, public_id: `kayad/cars/p${i}` }))), deleteImage: jest.fn(async () => ({})) }));
 jest.unstable_mockModule("../../middleware/upload.js", () => ({ cleanupFiles: jest.fn() }));
 jest.unstable_mockModule("../../utils/cache.js", () => ({ cacheDelPattern: jest.fn() }));
 jest.unstable_mockModule("../../utils/securityLogger.js", () => ({ logActionFromReq: jest.fn() }));
@@ -69,11 +69,18 @@ describe("requireDealerVerification: who can list on day one", () => {
 
   // PHASE 13D (DI-4): this test used to pin the defect (an approved Dealer row auto-created for any individual_seller).
   // The listing outcome is preserved (a private seller may still reach the listing handler); the dealership record is not created.
-  test("private seller with no dealer row may list WITHOUT a dealership record being created", async () => {
+  test("a personal account with an approved seller capability and no dealer row may list WITHOUT a dealership record being created", async () => {
     dealerModel.findOne.mockResolvedValue(null);
-    const { next } = await run({ id: U, role: "individual_seller" });
+    const { next } = await run({ id: U, role: "user" }, { sellerCapability: { status: "approved" } });
     expect(dealerModel.create).not.toHaveBeenCalled();
     expect(next).toHaveBeenCalled();
+  });
+  test("the retired individual_seller role with no dealer row is refused and no dealership is created", async () => {
+    dealerModel.findOne.mockResolvedValue(null);
+    const { r, next } = await run({ id: U, role: "individual_seller" });
+    expect(dealerModel.create).not.toHaveBeenCalled();
+    expect(next).not.toHaveBeenCalled();
+    expect(r.code).toBe(403);
   });
 
   test("pending dealer with submitted verification may only prepare a PRIVATE DRAFT (Slice 3); publishing needs approval", async () => {
@@ -117,12 +124,14 @@ describe("requireDealerVerification: who can list on day one", () => {
 });
 
 describe("createCar surfaces entitlement errors instead of a 500", () => {
+  beforeEach(() => { process.env.CLOUDINARY_CLOUD_NAME = "x"; process.env.CLOUDINARY_API_KEY = "x"; process.env.CLOUDINARY_API_SECRET = "x"; });
   test("dealer with no subscription gets 402 SUBSCRIPTION_REQUIRED", async () => {
-    userModel.findById.mockReturnValue({ select: async () => ({ id: U, role: "dealer", status: "pending" }) });
+    // an APPROVED dealer reaches the subscription gate (a pending dealer can only prepare private drafts, which consume no plan capacity)
+    userModel.findById.mockReturnValue({ select: async () => ({ id: U, role: "dealer", status: "approved" }) });
     carModel.countDocuments.mockResolvedValue(0);
     entitlement.mockRejectedValue(Object.assign(new Error("An active dealer subscription is required to list vehicles."), { code: "SUBSCRIPTION_REQUIRED", status: 402 }));
     const r = res();
-    await createCar({ user: { id: U, role: "dealer" }, body: {}, files: [] }, r);
+    await createCar({ user: { id: U, role: "dealer" }, body: {}, files: [{ path: "/tmp/a.jpg" }], get: () => undefined }, r);
     expect(r.code).toBe(402);
     expect(r.body.code).toBe("SUBSCRIPTION_REQUIRED");
   });
@@ -287,7 +296,7 @@ describe("STAGE 5 createCar status follows the owner's listing-moderation settin
     carModel.countDocuments.mockResolvedValue(0);
     userModel.findByIdAndUpdate = jest.fn(async () => ({}));
   });
-  const create = async (sellerStatus, extraBody = {}, { role = "individual_seller", emailVerified = true } = {}) => {
+  const create = async (sellerStatus, extraBody = {}, { role = "user", emailVerified = true } = {}) => {
     userModel.findById.mockReturnValue({ select: async () => ({ id: U, role, status: sellerStatus, location: "Nairobi" }) });
     const r = res();
     await createCar({ user: { id: U, role, emailVerified }, body: { title: "T", status: "available", isVerifiedDealer: true, ...extraBody }, files: [{ path: "/tmp/a.jpg" }], get: () => undefined }, r);

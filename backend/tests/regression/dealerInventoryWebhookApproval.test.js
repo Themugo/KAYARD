@@ -23,8 +23,8 @@ describe("dealer inventory webhook approval boundary", () => {
     const result = dealerInventorySyncEligibility({ ...approved, verification: { verificationStatus: "pending" }, dealerProfile: { approved: false } });
     expect(result).toMatchObject({ allowed: false, code: "DEALER_VERIFICATION_REQUIRED" });
   });
-  test("the approved verification decision is authoritative even if the legacy dealer.approved projection is stale", () => {
-    expect(dealerInventorySyncEligibility({ ...approved, dealerProfile: { approved: false, isSuspended: false } })).toEqual({ allowed: true });
+  test("every approval record must agree: an approved verification does NOT unlock sync while dealers.approved is false", () => {
+    expect(dealerInventorySyncEligibility({ ...approved, dealerProfile: { approved: false, isSuspended: false } }).allowed).toBe(false);
   });
   test("a legacy account without a verification row requires an explicitly approved dealer profile", () => {
     expect(dealerInventorySyncEligibility({ ...approved, verification: null, dealerProfile: { approved: true, isSuspended: false } })).toEqual({ allowed: true });

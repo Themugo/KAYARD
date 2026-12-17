@@ -55,9 +55,9 @@ export const DealerProfilePage: FC<{ dealerId?: string }> = ({ dealerId }) => {
   useEffect(() => {
     if (state !== 'ready' || !profile) return undefined;
     const name = profile.businessName || 'Dealership';
-    const title = `${name} | Cars for sale in ${profile.location || 'Kenya'} | KAYARD KE`;
+    const title = `${name} | Cars for sale in ${profile.location || 'Kenya'} | KAYARD.KE`;
     document.title = title;
-    const description = `Browse ${profile.stats.activeListings} car${profile.stats.activeListings === 1 ? '' : 's'} for sale from ${name}${profile.location ? ` in ${profile.location}` : ''}${profile.verified ? ', a verified dealer' : ''} on KAYARD KE.`;
+    const description = `Browse ${profile.stats.activeListings} car${profile.stats.activeListings === 1 ? '' : 's'} for sale from ${name}${profile.location ? ` in ${profile.location}` : ''}${profile.verified ? ', a verified dealer' : ''} on KAYARD.KE.`;
     applySeo({ description, canonical: `${SITE_ORIGIN}/showroom/${profile.id}`, noindex: !profile.verified }, title);
     return applyDealerJsonLd({ id: profile.id, name: profile.businessName, location: profile.location, logoUrl: profile.logoUrl, description: profile.bio });
   }, [state, profile]);
@@ -71,7 +71,7 @@ export const DealerProfilePage: FC<{ dealerId?: string }> = ({ dealerId }) => {
     <div className="min-h-screen bg-[#F6FAF9] text-[#0f2a3a]">
       <header className="border-b border-[#dbe7e5] bg-white">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
-          <a href="/" className="inline-flex min-h-10 items-center gap-1 text-sm font-semibold text-[#176B87]"><ChevronLeft size={16} aria-hidden="true" />KAYARD KE marketplace</a>
+          <a href="/" className="inline-flex min-h-10 items-center gap-1 text-sm font-semibold text-[#176B87]"><ChevronLeft size={16} aria-hidden="true" />KAYARD.KE marketplace</a>
         </div>
       </header>
       {children}

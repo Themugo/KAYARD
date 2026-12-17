@@ -15,6 +15,8 @@ services:
     dockerCommand: []
     dockerContext: ./
     healthCheckPath: /health/live
+    # Deploys ONLY through the gated GitHub workflow (deploy hook), never straight from a push to main.
+    autoDeploy: false
     # No persistent disk on the free plan. Images are stored on Cloudinary; /app/uploads is only scratch space
     # (it is wiped on each deploy/restart). Add a `disk:` block back when moving to a paid plan if local files are ever needed.
     envVars:

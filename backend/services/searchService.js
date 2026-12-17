@@ -1,4 +1,5 @@
 import db from '../db/index.js';
+import { expandBodyTypeFilter } from "../utils/bodyTypeAliases.js";
 import { cacheGet, cacheSet } from '../utils/cache.js';
 
 const MAX_LIMIT = 100;
@@ -43,7 +44,7 @@ const buildFilters = (params = {}) => {
   };
   inFilter('brand', params.brand);
   inFilter('model', params.model);
-  inFilter('bodyType', params.bodyType || params.body);
+  { const bodies = arrayValue(params.bodyType || params.body).flatMap(expandBodyTypeFilter); if (bodies.length) filters.bodyType = { $in: [...new Set(bodies)] }; }
   inFilter('fuel', params.fuelType || params.fuel);
   inFilter('transmission', params.transmission);
   inFilter('condition', params.condition);

@@ -198,12 +198,12 @@
   /* Softly dissolve the photograph into the fixed rectangular window.
      The fade is intentionally shallow so vehicle details remain crisp. */
   -webkit-mask-image:
-    linear-gradient(90deg, transparent 0, rgba(0,0,0,.32) 2.2%, #000 7%, #000 93%, rgba(0,0,0,.32) 97.8%, transparent 100%),
-    linear-gradient(180deg, transparent 0, rgba(0,0,0,.32) 3%, #000 11%, #000 89%, rgba(0,0,0,.32) 97%, transparent 100%);
+    linear-gradient(90deg, transparent 0, #00000052 2.2%, #000 7%, #000 93%, #00000052 97.8%, transparent 100%),
+    linear-gradient(180deg, transparent 0, #00000052 3%, #000 11%, #000 89%, #00000052 97%, transparent 100%);
   -webkit-mask-composite: source-in;
   mask-image:
-    linear-gradient(90deg, transparent 0, rgba(0,0,0,.32) 2.2%, #000 7%, #000 93%, rgba(0,0,0,.32) 97.8%, transparent 100%),
-    linear-gradient(180deg, transparent 0, rgba(0,0,0,.32) 3%, #000 11%, #000 89%, rgba(0,0,0,.32) 97%, transparent 100%);
+    linear-gradient(90deg, transparent 0, #00000052 2.2%, #000 7%, #000 93%, #00000052 97.8%, transparent 100%),
+    linear-gradient(180deg, transparent 0, #00000052 3%, #000 11%, #000 89%, #00000052 97%, transparent 100%);
   mask-composite: intersect;
 }
 .kk-hero--showcase .kk-hero__img--cutout {
@@ -661,4 +661,53 @@
 @media (prefers-reduced-motion: reduce) {
   .kk-hero--showcase .kk-hero__photo-shell,
   .kk-hero--showcase .kk-hero__panel > * { animation: none; }
+}
+
+/* Phone polish (<600px): removes desktop offsets that leaked into the stacked layout (copy margin-top 38px + hero padding),
+   tightens the copy block and shortcut cards, and stops shortcut descriptions being cut off with an ellipsis.
+   The featured-vehicle stage (frame, details rail, controls) and its order/position are intentionally not modified here. */
+@media (max-width: 599.98px) {
+  .kk-hero.kk-hero--showcase { padding-block: 0; }
+  .kk-hero--showcase .kk-hero__inner { padding: 10px 14px 12px; }
+  .kk-hero--showcase .kk-hero__copy { margin: 0; padding: 0 2px 6px; }
+  .kk-hero--showcase .kk-hero__eyebrow { min-height: 22px; padding: 3px 10px; font-size: 9.5px; letter-spacing: .05em; }
+  .kk-hero--showcase .kk-hero__title {
+    margin-top: 6px;
+    padding-bottom: 2px;
+    font-size: clamp(1.7rem, 7.4vw, 2.1rem);
+    line-height: 1;
+    letter-spacing: -.035em;
+  }
+  .kk-hero--showcase .kk-hero__lead { margin-top: 4px; font-size: 12.5px; line-height: 1.32; }
+  .kk-hero--showcase .kk-hero__trust {
+    min-height: 0;
+    margin: 2px 0 8px;
+    padding: 6px 0;
+    border-top: 1px solid rgba(255, 255, 255, .12);
+    border-bottom: 1px solid rgba(255, 255, 255, .12);
+    font-size: 10.5px;
+    font-weight: 700;
+  }
+  .kk-hero--showcase .kk-hero__trust li { flex: 1 1 0; justify-content: flex-start; padding-inline: 8px 4px; }
+  .kk-hero--showcase .kk-hero__trust li:first-child { padding-left: 2px; }
+  .kk-hero--showcase .kk-hero__trust li span { max-width: none; }
+  .kk-hero--showcase .kk-hero__stage { margin-bottom: 6px; }
+  .kk-hero--showcase .kk-hero__shortcuts { gap: 7px; }
+  .kk-hero--showcase .kk-hero__shortcut {
+    min-height: 58px;
+    padding: 7px 8px;
+    border-radius: 14px;
+    box-shadow: 0 5px 14px rgba(0, 28, 35, .16), inset 0 1px 0 #fff;
+  }
+  .kk-hero--showcase .kk-hero__shortcut-label { font-size: 12px; }
+  .kk-hero--showcase .kk-hero__shortcut-description {
+    display: -webkit-box;
+    font-size: 9.5px;
+    line-height: 1.2;
+    white-space: normal;
+    text-overflow: clip;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+  }
+  .kk-hero--showcase .kk-hero__shortcut:active { transform: scale(.985); }
 }

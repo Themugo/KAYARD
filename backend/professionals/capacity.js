@@ -1,5 +1,5 @@
 // ============================================================
-// KAYARD KE — operational capacity (R17, owner policy)
+// KAYARD.KE — operational capacity (R17, owner policy)
 // VISIBILITY and CAPACITY are different facts:
 //   * a verified, active business may stay publicly listed with zero eligible professionals;
 //   * it must then NOT look operationally available: no bookable slots, no new booking, `acceptingAssignments:false`.

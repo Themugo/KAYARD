@@ -217,7 +217,7 @@ router.post(
 );
 
 // =============================
-// 💼 SUCCESS FEES (what dealers owe KAYARD KE for sold auctions)
+// 💼 SUCCESS FEES (what dealers owe KAYARD.KE for sold auctions)
 // =============================
 router.get("/fees", requirePermission(PERM.MANAGE_AUCTIONS), asyncHandler(async (req, res) => {
   const fees = await listAllFees({ status: req.query.status ? String(req.query.status) : undefined });

@@ -33,7 +33,7 @@ export default function AuctionDetailsPanel({ vehicleId, onOpenRoom }: { vehicle
   const ended = !live && String(room.auctionStatus || '').toLowerCase() === 'ended';
   const c = room.commitment;
   const commitText = !c?.required ? 'No bid commitment is required.'
-    : `${c.type === 'percent' ? `${c.percent}% of the opening price` : kes(c.amount || 0)} commitment, paid by M-Pesa ${c.collectedBy === 'platform' ? 'to KAYARD KE' : 'straight to the dealer'}${c.refundable === false ? ' (non-refundable)' : ', refunded if you do not win'}.`;
+    : `${c.type === 'percent' ? `${c.percent}% of the opening price` : kes(c.amount || 0)} commitment, paid by M-Pesa ${c.collectedBy === 'platform' ? 'to KAYARD.KE' : 'straight to the dealer'}${c.refundable === false ? ' (non-refundable)' : ', refunded if you do not win'}.`;
 
   return (
     <section aria-label="Auction details" className="rounded-2xl border border-[#cfe3e8] bg-[#f6fbfc] p-4 space-y-3">

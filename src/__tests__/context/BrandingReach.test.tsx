@@ -35,12 +35,12 @@ describe('saved branding reaches the login / register shell', () => {
     getPublicConfig.mockResolvedValue(cfg({ logoType: 'image', logoUrl: '/branding/kayad-mark.png', logoText: 'KAYAD' }));
     const { container } = render(<BrandingProvider><BrandMark /></BrandingProvider>);
     await waitFor(() => expect(container.querySelector('img')?.getAttribute('src')).toBe('/branding/kayard-ke-logo.png'));
-    expect(screen.getByText('KAYARD KE')).toBeInTheDocument();
+    expect(screen.getByText('KAYARD.KE')).toBeInTheDocument();
   });
 
   it('renders built-in branding without a provider (isolated renders do not crash)', () => {
     render(<BrandMark />);
-    expect(screen.getByText('KAYARD KE')).toBeInTheDocument();
+    expect(screen.getByText('KAYARD.KE')).toBeInTheDocument();
   });
 });
 

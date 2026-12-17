@@ -21,7 +21,7 @@ const ERROR_MAP = {
   LISTING_NOT_ELIGIBLE_TO_MARK_SOLD: [409, "LISTING_NOT_ELIGIBLE_TO_MARK_SOLD", "This listing cannot be marked sold from its current state."],
   LISTING_SOLD_READ_ONLY: [409, "LISTING_SOLD_READ_ONLY", "Sold listings are read-only."],
   // Governance Slice 3 (private draft inventory) — raised by the database guard / gov_publish_listing.
-  GOV_DEALER_NOT_APPROVED_FOR_PUBLISHING: [403, "DEALER_NOT_APPROVED_FOR_PUBLISHING", "Your dealership can keep private drafts, but it cannot publish listings until KAYARD KE approves it."],
+  GOV_DEALER_NOT_APPROVED_FOR_PUBLISHING: [403, "DEALER_NOT_APPROVED_FOR_PUBLISHING", "Your dealership can keep private drafts, but it cannot publish listings until KAYARD.KE approves it."],
   GOV_PUBLISH_REQUIRES_EXPLICIT_ACTION: [409, "DRAFT_REQUIRES_PUBLISH_ACTION", "A draft is published only with the Publish action on that listing."],
   GOV_NOT_LISTING_OWNER: [403, "NOT_LISTING_OWNER", "Only the listing owner may publish a listing."],
   GOV_LISTING_NOT_FOUND: [404, "CAR_NOT_FOUND", "Car not found"],

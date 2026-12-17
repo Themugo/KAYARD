@@ -13,7 +13,7 @@ export const STATUS_LABEL: Record<ApplicationStatus, string> = {
   registered: 'Registered – not yet submitted', pending: 'Pending review', info_requested: 'Information requested', approved: 'Approved', rejected: 'Rejected', suspended: 'Suspended',
 };
 const STATUS_TONE: Record<ApplicationStatus, string> = {
-  registered: 'border-slate-200 bg-slate-50 text-slate-700', pending: 'border-amber-200 bg-amber-50 text-amber-900', info_requested: 'border-sky-200 bg-sky-50 text-sky-900',
+  registered: 'border-slate-200 bg-slate-50 text-slate-700', pending: 'border-[#D7E7E4] bg-[#F1F7F6] text-[#0A3340]', info_requested: 'border-sky-200 bg-sky-50 text-sky-900',
   approved: 'border-emerald-200 bg-emerald-50 text-emerald-800', rejected: 'border-rose-200 bg-rose-50 text-rose-800', suspended: 'border-zinc-300 bg-zinc-100 text-zinc-800',
 };
 const KIND_OPTIONS: Array<{ value: ApplicationKind | 'all'; label: string }> = [
@@ -119,7 +119,7 @@ function ActionDialog({ intent, onClose, onDone }: { intent: Intent; onClose: ()
           <p className="mt-1 text-right text-[11px] text-[#64748B]">{length}/1000</p>
         </div>
       )}
-      {copy.destructive && <p className="mt-2 flex items-start gap-2 rounded-lg bg-amber-50 p-3 text-xs text-amber-900"><ShieldAlert size={14} className="mt-0.5 shrink-0" aria-hidden="true" />This is recorded against your name and the applicant is told the outcome.</p>}
+      {copy.destructive && <p className="mt-2 flex items-start gap-2 rounded-lg bg-[#F1F7F6] p-3 text-xs text-[#0A3340]"><ShieldAlert size={14} className="mt-0.5 shrink-0" aria-hidden="true" />This is recorded against your name and the applicant is told the outcome.</p>}
       {error && <p role="alert" className="mt-3 rounded-lg border border-rose-200 bg-rose-50 p-3 text-sm text-rose-800">{error}</p>}
       <div className="mt-4 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
         <button type="button" onClick={onClose} className="min-h-11 rounded-xl border border-[#D7E7E4] px-4 py-2 text-sm font-bold text-[#0A3340]">Cancel</button>
@@ -205,7 +205,7 @@ export default function AdminApplications() {
     if (a === 'approve') return <button key={a} type="button" onClick={() => setIntent({ row: r, action: 'approve' })} className={`${base} bg-[#047857] text-white`}><CheckCircle2 size={14} aria-hidden="true" />Approve</button>;
     if (a === 'reject') return <button key={a} type="button" onClick={() => setIntent({ row: r, action: 'reject' })} className={`${base} border border-rose-200 text-rose-800`}><XCircle size={14} aria-hidden="true" />Reject</button>;
     if (a === 'request_info') return <button key={a} type="button" onClick={() => setIntent({ row: r, action: 'request_info' })} className={`${base} border border-sky-200 text-sky-900`}><HelpCircle size={14} aria-hidden="true" />Request information</button>;
-    if (a === 'suspend') return <button key={a} type="button" onClick={() => setIntent({ row: r, action: 'suspend' })} className={`${base} border border-amber-300 text-amber-900`}><AlertTriangle size={14} aria-hidden="true" />Suspend</button>;
+    if (a === 'suspend') return <button key={a} type="button" onClick={() => setIntent({ row: r, action: 'suspend' })} className={`${base} border border-[#13B8A6] text-[#0A3340]`}><AlertTriangle size={14} aria-hidden="true" />Suspend</button>;
     if (a === 'reinstate') return <button key={a} type="button" onClick={() => setIntent({ row: r, action: 'reinstate' })} className={`${base} border border-emerald-300 text-emerald-900`}>Reinstate</button>;
     // Admin staff cannot suspend / reinstate a dealer directly: they file a reasoned request that a Super Admin decides.
     return <Link key={a} to="/admin/dealer-verifications" className={`${base} border border-[#D7E7E4] text-[#0A3340]`}>{a === 'request_suspension' ? 'Request suspension…' : 'Request reinstatement…'}</Link>;
@@ -247,7 +247,7 @@ export default function AdminApplications() {
       </div>
 
       {error && <div role="alert" className="mb-4 flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800"><AlertTriangle size={18} className="mt-0.5 shrink-0" aria-hidden="true" /><div><p className="font-bold">Applications could not be loaded</p><p>{error}</p>{data && <p className="mt-1 font-semibold">Showing the last loaded results; they may be out of date.</p>}</div></div>}
-      {data?.truncated && <p role="status" className="mb-3 rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">More registrations exist than this view scans (2000 per type). Narrow the search to find older ones.</p>}
+      {data?.truncated && <p role="status" className="mb-3 rounded-lg border border-[#D7E7E4] bg-[#F1F7F6] p-3 text-xs text-[#0A3340]">More registrations exist than this view scans (2000 per type). Narrow the search to find older ones.</p>}
 
       <div className="overflow-hidden rounded-2xl border border-[#D7E7E4] bg-white shadow-sm" aria-busy={loading}>
         {loading && !data ? <p role="status" className="p-10 text-center text-sm text-[#64748B]">Loading applications…</p>
@@ -266,7 +266,7 @@ export default function AdminApplications() {
                       </div>
                       <p className="mt-1 break-words text-sm text-[#526B72]">{[r.applicantName, r.email, r.phone].filter(Boolean).join(' · ') || '—'}</p>
                       <p className="mt-0.5 text-xs text-[#64748B]">{r.location ? `${r.location} · ` : ''}Registered {fmt(r.registeredAt)} · Self-registration</p>
-                      {r.outstanding.length > 0 && <p className="mt-2 flex flex-wrap gap-1.5">{r.outstanding.map((o) => <span key={o} className="rounded-full bg-amber-50 px-2 py-1 text-[11px] font-semibold text-amber-900">{o}</span>)}</p>}
+                      {r.outstanding.length > 0 && <p className="mt-2 flex flex-wrap gap-1.5">{r.outstanding.map((o) => <span key={o} className="rounded-full bg-[#F1F7F6] px-2 py-1 text-[11px] font-semibold text-[#0A3340]">{o}</span>)}</p>}
                       {r.infoRequest?.message && <p className="mt-2 text-xs text-sky-900"><strong>Asked:</strong> {r.infoRequest.message}</p>}
                       {why && <p className="mt-2 text-xs italic text-[#64748B]">{why}</p>}
                     </div>

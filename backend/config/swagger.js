@@ -4,11 +4,11 @@ const options = {
   definition: {
     openapi: "3.0.0",
     info: {
-      title: "KAYARD KE API",
+      title: "KAYARD.KE API",
       version: "1.0.0",
-      description: "KAYARD KE Car Marketplace — Live Auctions, M-Pesa Payments, Escrow, Dealer Management",
+      description: "KAYARD.KE Car Marketplace — Live Auctions, M-Pesa Payments, Escrow, Dealer Management",
       contact: {
-        name: "KAYARD KE API Support",
+        name: "KAYARD.KE API Support",
         email: "api@kayard.co.ke",
       },
       license: {

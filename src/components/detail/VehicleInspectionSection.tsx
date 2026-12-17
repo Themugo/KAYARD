@@ -59,7 +59,7 @@ export const VehicleInspectionSection: React.FC<Props> = ({ vehicle, viewer, isO
         <div className="p-3 bg-[#176B87] text-white rounded-2xl shadow-xs"><FileCheck className="w-6 h-6" aria-hidden="true" /></div>
         <div>
           <h3 id="vd-inspection-title" className="font-extrabold text-[#12576d] text-base font-display">Pre-purchase inspection</h3>
-          <p className="text-xs text-[#64748B]">Carried out by an independent, verified inspection provider, not by KAYARD KE.</p>
+          <p className="text-xs text-[#64748B]">Carried out by an independent, verified inspection provider, not by KAYARD.KE.</p>
         </div>
       </div>
 

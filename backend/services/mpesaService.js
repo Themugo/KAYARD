@@ -187,7 +187,7 @@ export const stkPush = async (phone, amount, configOverrides = {}) => {
       PartyB: cfg.partyB || cfg.shortCode,
       PhoneNumber: formatPhone(phone),
       CallBackURL: cfg.callbackUrl,
-      AccountReference: String(configOverrides?.accountReference || "KAYAD").slice(0, 12),
+      AccountReference: String(configOverrides?.accountReference || "KAYARD").slice(0, 12),
       TransactionDesc: String(configOverrides?.transactionDesc || "Car payment").slice(0, 13),
     };
 

@@ -161,7 +161,7 @@ export default function DealerTeamPanel({ team, onChanged, employmentAvailable =
       </header>
 
       <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4 text-xs text-[#475569]" aria-label="How Team & Employment works">
-        <li className="flex gap-2 rounded-xl border border-[#D7E7E4] bg-white p-3"><ShieldCheck className="w-4 h-4 shrink-0 text-[#176B87]" aria-hidden="true" /><span><strong className="block text-[#0A3340]">Secure &amp; separated</strong>Staff access is for your dealership only and never mixes with personal KAYARD KE accounts.</span></li>
+        <li className="flex gap-2 rounded-xl border border-[#D7E7E4] bg-white p-3"><ShieldCheck className="w-4 h-4 shrink-0 text-[#176B87]" aria-hidden="true" /><span><strong className="block text-[#0A3340]">Secure &amp; separated</strong>Staff access is for your dealership only and never mixes with personal KAYARD.KE accounts.</span></li>
         <li className="flex gap-2 rounded-xl border border-[#D7E7E4] bg-white p-3"><KeyRound className="w-4 h-4 shrink-0 text-[#176B87]" aria-hidden="true" /><span><strong className="block text-[#0A3340]">Basic access first</strong>Every invitation starts with Basic Staff Access. You assign the role after they join.</span></li>
         <li className="flex gap-2 rounded-xl border border-[#D7E7E4] bg-white p-3"><Layers className="w-4 h-4 shrink-0 text-[#176B87]" aria-hidden="true" /><span><strong className="block text-[#0A3340]">Role-based access</strong>Permissions are enforced by the server on every request.</span></li>
         <li className="flex gap-2 rounded-xl border border-[#D7E7E4] bg-white p-3"><Building2 className="w-4 h-4 shrink-0 text-[#176B87]" aria-hidden="true" /><span><strong className="block text-[#0A3340]">Business identity</strong>Each employee gets a unique staff number. A business e-mail is a contact you record.</span></li>
@@ -248,7 +248,7 @@ export default function DealerTeamPanel({ team, onChanged, employmentAvailable =
               <div className="sm:col-span-2">
                 <label htmlFor="team-invite-biz" className="block text-xs font-medium text-[#0A3340] mb-1">Business e-mail (optional, recorded contact)</label>
                 <input id="team-invite-biz" type="email" className={`${inputCls} w-full`} value={businessEmail} onChange={(e) => setBusinessEmail(e.target.value)} disabled={inviting} autoComplete="off" aria-invalid={bizError ? true : undefined} aria-describedby="team-invite-biz-hint" />
-                <p id="team-invite-biz-hint" className="text-[11px] text-[#64748B] mt-1">A contact address you record for this employee. KAYARD KE does not create a mailbox, and it is never used to sign in or to deliver this invitation.</p>
+                <p id="team-invite-biz-hint" className="text-[11px] text-[#64748B] mt-1">A contact address you record for this employee. KAYARD.KE does not create a mailbox, and it is never used to sign in or to deliver this invitation.</p>
                 {bizError && <p role="alert" className="text-xs text-[#B42318] mt-1">{bizError}</p>}
               </div>
             </div>
@@ -257,7 +257,7 @@ export default function DealerTeamPanel({ team, onChanged, employmentAvailable =
               <div className="rounded-lg bg-white border border-[#D7E7E4] p-3" data-testid="basic-denies"><p className="font-bold text-[#0A3340] mb-1">It does not allow</p><ul className="list-disc pl-4 text-[#475569] space-y-0.5"><li>Seeing leads, customers, finance or earnings</li><li>Creating or editing listings, or approving deals</li><li>Managing staff, roles or dealership settings</li></ul></div>
             </div>
             {email.trim() && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email.trim()) && (
-              <p className="text-xs text-[#475569]" data-testid="invite-preview">Preview: {employeeName.trim() || email.trim()} will get an e-mail from KAYARD KE naming your dealership and “Basic Staff Access”, with a link that works for 7 days and only for {email.trim().toLowerCase()}.</p>
+              <p className="text-xs text-[#475569]" data-testid="invite-preview">Preview: {employeeName.trim() || email.trim()} will get an e-mail from KAYARD.KE naming your dealership and “Basic Staff Access”, with a link that works for 7 days and only for {email.trim().toLowerCase()}.</p>
             )}
             <button type="submit" disabled={inviting} aria-busy={inviting} className={primaryBtnCls}>
               {inviting && <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />}
@@ -320,7 +320,7 @@ export default function DealerTeamPanel({ team, onChanged, employmentAvailable =
 
       {tab === 'activity' && (
         <section aria-label="Dealer activity" className="space-y-3">
-          <p className="text-sm text-[#475569]">What your team has done in your dealership (listings published, paused, sold). This is for you as the dealership; KAYARD KE does not run a staff supervision dashboard.</p>
+          <p className="text-sm text-[#475569]">What your team has done in your dealership (listings published, paused, sold). This is for you as the dealership; KAYARD.KE does not run a staff supervision dashboard.</p>
           {!activity.loaded ? <p role="status" className="text-sm text-[#475569]">Loading activity…</p>
             : activity.error ? <p role="alert" className="text-sm text-[#7A271A]">{activity.error}</p>
             : !activity.data || (activity.data.activity || []).length === 0 ? <p className="text-sm text-[#64748B] text-center py-6" data-testid="activity-empty">No team activity recorded yet.</p> : (

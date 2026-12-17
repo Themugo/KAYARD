@@ -1,4 +1,4 @@
-// R18: How It Works and About KAYARD KE are real, single-defined, linked destinations (no duplicate route definitions).
+// R18: How It Works and About KAYARD.KE are real, single-defined, linked destinations (no duplicate route definitions).
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
 const app = fs.readFileSync('src/App.tsx', 'utf8');
@@ -15,7 +15,9 @@ assert.ok(known.includes("'/how-it-works'") && known.includes("'/about'"), 'both
 assert.ok(/how-it-works/.test(titles) && /\\\/about/.test(titles), 'both routes have page titles');
 assert.match(navbar, /href="\/how-it-works"[\s\S]{0,200}navigate\('\/how-it-works'\)/, 'drawer How It Works navigates to the real route');
 assert.match(navbar, /href="\/about"[\s\S]{0,200}navigate\('\/about'\)/, 'drawer About navigates to the real route');
-assert.ok(app.includes('<Link to="/how-it-works"') && app.includes('<Link to="/about"'), 'public footer links both pages');
+// Phase B: the public footer is rendered by the canonical PublicFooter from the managed footer config (default in publicContentDefaults.ts).
+const footerDefaults = fs.readFileSync('src/content/publicContentDefaults.ts', 'utf8');
+assert.ok(app.includes('PublicFooter') && /L\('how', 'How It Works', '\/how-it-works'\)/.test(footerDefaults) && /L\('about', 'About KAYARD\.KE', '\/about'\)/.test(footerDefaults), 'public footer links both pages');
 assert.ok(css.includes('.kmm-secondary__btn') && /min-height:\s*52px/.test(css), 'secondary buttons are >=44px');
 assert.ok(navbar.includes('<b>VEHICLE MARKETPLACE</b>'), 'exact approved tagline');
 assert.ok(!navbar.includes('kayad-drawer-quick-access'), 'Quick Access removed');

@@ -46,7 +46,7 @@ describe('AdminTransactions honesty', () => {
 });
 
 describe('brand text', () => {
-  it('has no "KAYAD EA" display text in app source other than the legacy normaliser', () => {
+  it('has no "KAYAD EA" text anywhere in app source (the legacy normaliser has been retired)', () => {
     const root = path.resolve(__dirname, '../..');
     const hits = [];
     const walk = (d) => {
@@ -58,6 +58,6 @@ describe('brand text', () => {
       }
     };
     walk(root);
-    expect(hits).toEqual(['features/VehicleMarketplace/components/VehicleMarketplace.tsx']);
+    expect(hits).toEqual([]);
   });
 });

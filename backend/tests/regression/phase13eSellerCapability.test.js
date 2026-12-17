@@ -205,13 +205,12 @@ describe("Listing guard (sellerListingAccess): capability enforced at the backen
     seed(BUYER, "suspended"); expect((await run(users[BUYER], { write: true })).status).toBe(403);
     seed(BUYER, "revoked"); expect((await run(users[BUYER], { write: true })).status).toBe(403);
   });
-  test("legacy individual_seller: approved works; pending is blocked when approval is required; suspended/revoked remain blocked", async () => {
-    expect((await run(users[LEGACY_APPROVED], { write: true })).passed).toBe(true);
-    expect((await run(users[LEGACY_PENDING], { write: true })).status).toBe(403);
-    const s = await run(users[LEGACY_SUSP], { write: true }); expect(s.status).toBe(403); expect(s.body.code).toBe("SELLER_CAPABILITY_BLOCKED");
-    expect((await run(users[LEGACY_SUSP], { write: false })).status).toBe(403);
-    table.set(LEGACY_APPROVED, { user_id: LEGACY_APPROVED, status: "revoked", source: "legacy_backfill" });
-    expect((await run(users[LEGACY_APPROVED], { write: true })).status).toBe(403); // the capability row is authoritative once present
+  test("retired individual_seller (any status) is refused by the listing guard; it can never sell, and it is not treated as a dealer or staff", async () => {
+    for (const who of [LEGACY_APPROVED, LEGACY_PENDING, LEGACY_SUSP]) {
+      for (const write of [true, false]) expect((await run(users[who], { write })).status).toBe(403);
+    }
+    table.set(LEGACY_APPROVED, { user_id: LEGACY_APPROVED, status: "approved", source: "legacy_backfill" });
+    expect((await run(users[LEGACY_APPROVED], { write: true })).status).toBe(403); // a stale capability row cannot revive a retired role
   });
   test("dealers retain seller writes; platform staff are read-only on seller inventory routes", async () => {
     expect((await run(users[DEALER], { write: true })).passed).toBe(true);
@@ -228,10 +227,8 @@ describe("Listing guard (sellerListingAccess): capability enforced at the backen
 });
 
 describe("Legacy compatibility", () => {
-  test("resolveSellerState: legacy seller without a row falls back to users.status; buyer none; dealer/staff not_applicable", async () => {
-    expect((await svc.resolveSellerState(users[LEGACY_APPROVED])).status).toBe("approved");
-    expect((await svc.resolveSellerState(users[LEGACY_PENDING])).status).toBe("pending");
-    expect((await svc.resolveSellerState(users[LEGACY_SUSP])).status).toBe("suspended");
+  test("resolveSellerState: a retired role is not_applicable (fails closed); buyer none; dealer/staff not_applicable", async () => {
+    for (const who of [LEGACY_APPROVED, LEGACY_PENDING, LEGACY_SUSP]) expect((await svc.resolveSellerState(users[who])).status).toBe("not_applicable");
     expect((await svc.resolveSellerState(users[BUYER])).status).toBe("none");
     expect((await svc.resolveSellerState(users[DEALER])).status).toBe("not_applicable");
     expect((await svc.resolveSellerState(users[ADMIN])).status).toBe("not_applicable");
@@ -261,9 +258,9 @@ describe("free private-seller default policy", () => {
     expect(state).toMatchObject({ status: "approved", source: "policy_default", canApply: false, canList: true, approvalRequired: false, packageMode: "free" });
   });
 
-  test("legacy pending individual seller is treated as active without rewriting identity", async () => {
+  test("a retired pending individual seller cannot list and its stored identity is not rewritten", async () => {
     const state = await svc.getMySellerCapability({ id: LEGACY_PENDING, role: "individual_seller", status: "pending", emailVerified: true });
-    expect(state).toMatchObject({ status: "approved", source: "policy_default", canList: true });
+    expect(state).toMatchObject({ status: "not_applicable", source: "role", canList: false, canApply: false });
     expect(users[LEGACY_PENDING]).toMatchObject({ role: "individual_seller", status: "pending" });
   });
 
@@ -274,10 +271,9 @@ describe("free private-seller default policy", () => {
     expect(await svc.resolveSellerState({ id: BUYER, role: "user", status: "approved" })).toMatchObject({ status: "approved", source: "policy_default" });
   });
 
-  test("legacy suspension and revocation remain enforceable even when approval is disabled", async () => {
-    expect(await svc.resolveSellerState(users[LEGACY_SUSP])).toMatchObject({ status: "suspended", source: "legacy_users_status" });
-    const revokedLegacy = { id: ID(10), role: "individual_seller", status: "revoked" };
-    expect(await svc.resolveSellerState(revokedLegacy)).toMatchObject({ status: "revoked", source: "legacy_users_status" });
+  test("a retired role never inherits approval from the free-selling default (even if its legacy status says suspended or revoked)", async () => {
+    expect(await svc.resolveSellerState(users[LEGACY_SUSP])).toMatchObject({ status: "not_applicable", source: "role" });
+    expect(await svc.resolveSellerState({ id: ID(10), role: "individual_seller", status: "revoked" })).toMatchObject({ status: "not_applicable", source: "role" });
   });
 
   test("capability suspension and revocation remain enforceable even when approval is disabled", async () => {
@@ -287,24 +283,16 @@ describe("free private-seller default policy", () => {
     expect(await svc.resolveSellerState({ id: BUYER, role: "user", status: "approved" })).toMatchObject({ status: "revoked" });
   });
 
-  test("legacy pending individual_seller passes requireApproved only while approval mode is disabled", async () => {
-    const req = { user: { id: LEGACY_PENDING, role: "individual_seller", status: "pending" } };
-    const res = { status: jest.fn().mockReturnThis(), json: jest.fn() };
-    const next = jest.fn();
-    await requireApproved(req, res, next);
-    expect(next).toHaveBeenCalledTimes(1);
-    expect(res.status).not.toHaveBeenCalled();
-  });
-
-  test("approval-required mode blocks a legacy pending individual seller from writing", async () => {
-    onboardingPolicy.__setOnboardingPolicyForTests({ privateSellerApprovalMode: "required", privateSellerPackageMode: "free" });
-    const req = { user: { id: LEGACY_PENDING, role: "individual_seller", status: "pending", emailVerified: true } };
-    const res = { status: jest.fn().mockReturnThis(), json: jest.fn() };
-    const next = jest.fn();
-    await sellerListingAccess({ write: true })(req, res, next);
-    expect(res.status).toHaveBeenCalledWith(403);
-    expect(res.json).toHaveBeenCalledWith(expect.objectContaining({ code: "SELLER_CAPABILITY_BLOCKED" }));
-    expect(next).not.toHaveBeenCalled();
+  test("a retired pending individual_seller is refused by requireApproved (its status is not approved) and by the listing guard in every mode", async () => {
+    const res1 = { status: jest.fn().mockReturnThis(), json: jest.fn() }; const next1 = jest.fn();
+    await requireApproved({ user: { id: LEGACY_PENDING, role: "individual_seller", status: "pending" } }, res1, next1);
+    expect(next1).not.toHaveBeenCalled(); expect(res1.status).toHaveBeenCalledWith(403);
+    for (const mode of ["disabled", "required"]) {
+      onboardingPolicy.__setOnboardingPolicyForTests({ privateSellerApprovalMode: mode, privateSellerPackageMode: "free" });
+      const res = { status: jest.fn().mockReturnThis(), json: jest.fn() }; const next = jest.fn();
+      await sellerListingAccess({ write: true })({ user: { id: LEGACY_PENDING, role: "individual_seller", status: "pending", emailVerified: true } }, res, next);
+      expect(res.status).toHaveBeenCalledWith(403); expect(next).not.toHaveBeenCalled();
+    }
   });
 
   test("seller listing middleware admits verified personal accounts in free mode", async () => {

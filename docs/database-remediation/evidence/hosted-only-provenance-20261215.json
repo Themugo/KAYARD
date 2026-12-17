@@ -1,0 +1,39 @@
+{
+ "hosted_only_function_provenance": {
+  "kayad_add_inspection_dispute_evidence_atomic": "20260920094543",
+  "kayad_add_service_job_dispute_evidence_atomic": "20260920100157",
+  "kayad_admin_authorize_capability": "referenced only in 20260920082224 (no CREATE recorded)",
+  "kayad_admin_execute_auction_action": "20260920082805",
+  "kayad_admin_execute_escrow_action": "20260920083755,20260920083823",
+  "kayad_admin_execute_identity_action": "20260920082107,20260920082140",
+  "kayad_admin_execute_listing_action": "20260920082513",
+  "kayad_admin_execute_payment_action": "20260920083055",
+  "kayad_admin_resolve_inspection_dispute_atomic": "20260920094543,20260920094632",
+  "kayad_admin_resolve_service_job_dispute_atomic": "20260920100157",
+  "kayad_admin_set_provider_status": "20260920094425",
+  "kayad_create_private_listing_atomic": "20260920070130",
+  "kayad_create_support_ticket_atomic": "20260919132826,20260920070155",
+  "kayad_escrow_eligibility": "20260920083755,20260920083803",
+  "kayad_get_inspection_quote": "20260920085258",
+  "kayad_get_inspection_report_access": "20260920094451",
+  "kayad_open_inspection_dispute_atomic": "20260920094543",
+  "kayad_open_service_job_dispute_atomic": "20260920100157",
+  "kayad_purchase_inspection_report_download": "20260920092129,20260920092138",
+  "kayad_transition_service_job_atomic": "20260920094425",
+  "kayad_admin_approve_action": "NO RECORDED CREATION SQL",
+  "kayad_admin_get_control_plane": "NO RECORDED CREATION SQL",
+  "kayad_admin_request_action": "NO RECORDED CREATION SQL",
+  "kayad_admin_set_control_state": "NO RECORDED CREATION SQL",
+  "kayad_audit_logs_append_only": "NO RECORDED CREATION SQL"
+ },
+ "hosted_only_table_provenance": {
+  "admin_control_registry": "20260920082107.. ; capture 20260922060428/060457",
+  "admin_action_requests": "20260920082107.. ; capture 20260922060428/060457",
+  "admin_control_state": "20260920082224; capture 20260922060428/060457",
+  "auction_integrity_flags": "20260919102410; capture 20260922060249",
+  "auction_risk_profiles": "20260919102410; capture 20260922060249",
+  "bid_logs": "20260919102410; capture 20260922060249",
+  "transactions": "early baseline migrations (2026-07/08), referenced by 20 later hosted migrations"
+ },
+ "note": "Hosted records the full SQL of its own migrations in supabase_migrations.schema_migrations.statements. 5 of 25 functions have no recorded CREATE (created outside migration history, e.g. SQL editor); capture them with CAPTURE_HOSTED_ONLY_DDL_READONLY.sql."
+}

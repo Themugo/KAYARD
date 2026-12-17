@@ -1,0 +1,58 @@
+import fs from "fs";
+import path from "path";
+import { fileURLToPath } from "url";
+import { checkListingPathReadiness, REQUIRED_COLUMNS, REQUIRED_FUNCTIONS } from "../../services/listingPathReadiness.service.js";
+import { describeListingDbError } from "../../controllers/carController.js";
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+const migrations = path.resolve(here, "../../../supabase/migrations");
+
+const fakeClient = ({ missingColumns = [], missingFunctions = [] } = {}) => ({
+  from: (table) => ({ select: (column) => ({ limit: async () => (missingColumns.includes(`${table}.${column}`) ? { error: { code: "42703", message: `column ${table}.${column} does not exist` } } : { error: null }) }) }),
+  rpc: async (fn) => (missingFunctions.includes(fn) ? { error: { code: "PGRST202", message: "Could not find the function" } } : { error: { code: "22023", message: "rejected dummy argument" } }),
+});
+
+describe("listing path readiness", () => {
+  test("every required column/function is created by the migration it names", () => {
+    for (const [, column, migration] of REQUIRED_COLUMNS) {
+      if (migration.startsWith("(")) continue;
+      const file = path.join(migrations, migration);
+      expect(fs.existsSync(file)).toBe(true);
+      expect(fs.readFileSync(file, "utf8")).toContain(column);
+    }
+    for (const [fn, , migration] of REQUIRED_FUNCTIONS) {
+      const file = path.join(migrations, migration);
+      expect(fs.existsSync(file)).toBe(true);
+      expect(fs.readFileSync(file, "utf8")).toContain(fn);
+    }
+  });
+
+  test("a complete database is ready", async () => {
+    const r = await checkListingPathReadiness(fakeClient());
+    expect(r.ready).toBe(true);
+    expect(r.missing).toEqual([]);
+  });
+
+  test("names the exact missing column and the migration that adds it", async () => {
+    const r = await checkListingPathReadiness(fakeClient({ missingColumns: ["cars.creation_idempotency_key"] }));
+    expect(r.ready).toBe(false);
+    expect(r.missing).toEqual([{ id: "cars.creation_idempotency_key", migration: "20261122120000_listing_creation_idempotency.sql" }]);
+    expect(r.migrationsToReview).toEqual(["20261122120000_listing_creation_idempotency.sql"]);
+  });
+
+  test("a missing function is reported, a rejected dummy argument is not", async () => {
+    const r = await checkListingPathReadiness(fakeClient({ missingFunctions: ["gov__dealer_may_publish"] }));
+    expect(r.missing.map((m) => m.id)).toEqual(["function gov__dealer_may_publish"]);
+  });
+
+  test("an unreachable database is unknown, never reported as ready", async () => {
+    const r = await checkListingPathReadiness({ from: () => { throw new Error("network"); }, rpc: async () => { throw new Error("network"); } });
+    expect(r.ready).toBe(false);
+  });
+
+  test("schema drift is a 503 with a stable code, not an opaque 500", () => {
+    for (const code of ["42703", "42P01", "42883", "PGRST204", "PGRST202"]) {
+      expect(describeListingDbError({ code, message: "x" })).toMatchObject({ status: 503, code: "LISTING_SCHEMA_OUT_OF_DATE" });
+    }
+  });
+});

@@ -1,7 +1,7 @@
 import { recordMetric, setGauge, incrementCounter } from "../config/metrics.js";
 import { logInfo, logError, logWarn } from "../utils/logger.js";
 
-const APP_NAME = process.env.APP_NAME || "KAYARD KE";
+const APP_NAME = process.env.APP_NAME || "KAYARD.KE";
 const APP_URL = process.env.FRONTEND_URL || "https://kayard.co.ke";
 const FROM = process.env.BREVO_FROM_EMAIL || process.env.EMAIL_FROM || `no-reply@kayard.co.ke`;
 
@@ -121,7 +121,7 @@ export const sendWelcomeEmail = (user) =>
       `
       ${heading(`Welcome, ${esc(user.name)}!`)}
       ${user.role === "dealer"
-        ? para("<strong style='color:#13B8A6'>Your dealer account has been created.</strong> Verify your email and submit the required business-verification details. An authorised KAYARD KE administrator must approve your dealership before you can publish listings, synchronize inventory or use approval-sensitive business features. While the application is reviewed, you may prepare private vehicle drafts that only your business can see. Approval does not publish drafts automatically.")
+        ? para("<strong style='color:#13B8A6'>Your dealer account has been created.</strong> Verify your email and submit the required business-verification details. An authorised KAYARD.KE administrator must approve your dealership before you can publish listings, synchronize inventory or use approval-sensitive business features. While the application is reviewed, you may prepare private vehicle drafts that only your business can see. Approval does not publish drafts automatically.")
         : para("Your Personal Account lets you browse and buy vehicles and also sell privately from the same account. Verify your email before signing in; personal accounts do not require dealer approval.")}
       ${btn("Start Browsing →", `${APP_URL}/showroom`)}
       ${divider()}
@@ -219,7 +219,7 @@ export const sendAuctionWonEmail = (user, car, amount) =>
 export const sendPaymentConfirmedEmail = (user, payment, car) =>
   sendEmail({
     to: user.email,
-    subject: `✅ Payment confirmed — ${car?.title || "KAYARD KE"}`,
+    subject: `✅ Payment confirmed — ${car?.title || "KAYARD.KE"}`,
     html: layout(
       `
       ${heading("M-Pesa Payment Confirmed")}
@@ -244,7 +244,7 @@ export const sendEscrowReleasedEmail = (seller, escrow, car) =>
       ${para("The escrow for your vehicle sale has been released. Funds should reflect in your M-Pesa within minutes.")}
       ${highlight("Amount Released", `KES ${Number(escrow.amount).toLocaleString("en-KE")}`, true)}
       ${car?.title ? highlight("Vehicle", esc(car.title)) : ""}
-      ${para("Thank you for selling on KAYARD KE. List more vehicles to keep growing your business.")}
+      ${para("Thank you for selling on KAYARD.KE. List more vehicles to keep growing your business.")}
       ${btn("List Another Car →", `${APP_URL}/dealer/add-car`)}
     `,
       "Funds Released",
@@ -322,18 +322,18 @@ export const sendVerificationEmail = (email, name, token) => {
     html: layout(
       `
       ${heading("Verify Your Email Address")}
-      ${para(`Hi <strong style="color:#F6FAF9">${esc(name || "there")}</strong>, welcome to KAYARD KE!`)}
+      ${para(`Hi <strong style="color:#F6FAF9">${esc(name || "there")}</strong>, welcome to KAYARD.KE!`)}
       ${para("Verify your email to unlock bidding, messaging, and secure M-Pesa escrow payments. Your dream car is waiting.")}
       ${btn("Verify My Email →", verifyUrl)}
       ${divider()}
-      ${para("<em style='color:#94A3B8;font-size:13px;'>This link expires in 24 hours. If you didn't create a KAYARD KE account, you can safely ignore this email.</em>")}
+      ${para("<em style='color:#94A3B8;font-size:13px;'>This link expires in 24 hours. If you didn't create a KAYARD.KE account, you can safely ignore this email.</em>")}
     `,
       "Email Verification",
     ),
   });
 };
 
-// Dealership team invitation. The bearer link goes ONLY to the invitee (`to`). There is no cc/bcc and the dealership, not KAYARD KE, owns the
+// Dealership team invitation. The bearer link goes ONLY to the invitee (`to`). There is no cc/bcc and the dealership, not KAYARD.KE, owns the
 // relationship: the dealer is told about delivery and acceptance separately (buildTeamAcceptedEmail) and never receives the invitee's link.
 // "Report an unexpected invitation" points at the platform support mailbox for ABUSE reports only; no token is ever put in that address.
 const SUPPORT_EMAIL = process.env.SUPPORT_EMAIL || "support@kayard.co.ke";
@@ -366,7 +366,7 @@ export const sendTeamInviteEmail = (inviteeEmail, dealerName, role, token, opts 
   return sendEmail({ to: inviteeEmail, subject: built.subject, html: built.html, text: built.text });
 };
 
-// Sent to the INVITING dealership (never to KAYARD KE). Carries no token and no secret; the Team page is the place to manage the member.
+// Sent to the INVITING dealership (never to KAYARD.KE). Carries no token and no secret; the Team page is the place to manage the member.
 export const buildTeamAcceptedEmail = ({ dealerName, memberName, memberEmail, role }) => ({
   subject: `${memberName || memberEmail} accepted your team invitation — ${APP_NAME}`,
   text: `${memberName || memberEmail} (${memberEmail}) accepted your invitation and is now an active ${roleText(role)} on ${dealerName}'s team. You can change their role or remove their access at any time from Team in your dealership dashboard: ${APP_URL}/?nav=dealer-dashboard&section=team`,
@@ -388,7 +388,7 @@ export const sendVerificationReminderEmail = (email, name, token) => {
   const verifyUrl = `${APP_URL}/verify-email?token=${encodeURIComponent(token)}`;
   return sendEmail({
     to: email,
-    subject: "📧 New verification link — KAYARD KE",
+    subject: "📧 New verification link — KAYARD.KE",
     html: layout(
       `
       ${heading("New Verification Link")}
@@ -447,13 +447,13 @@ export const buildRegistrationEmail = ({ name, role, verifyUrl }) => {
   const subject = `Welcome to ${APP_NAME} — Verify Your Email`;
 
   const text = isDealer
-    ? `Welcome to ${APP_NAME}, ${displayName}. Please verify your email and submit your business-verification details. An authorised KAYARD KE administrator must approve your dealership before you can publish listings or synchronize inventory. While the application is reviewed, you may prepare private vehicle drafts visible only to your business. Approval does not publish drafts automatically. Verification link: ${verifyUrl} (expires in 24 hours). If you did not create an account, ignore this email.`
+    ? `Welcome to ${APP_NAME}, ${displayName}. Please verify your email and submit your business-verification details. An authorised KAYARD.KE administrator must approve your dealership before you can publish listings or synchronize inventory. While the application is reviewed, you may prepare private vehicle drafts visible only to your business. Approval does not publish drafts automatically. Verification link: ${verifyUrl} (expires in 24 hours). If you did not create an account, ignore this email.`
     : `Welcome to ${APP_NAME}, ${displayName}. Your Personal Account lets you browse and buy vehicles and also sell privately from the same account. Verify your email to activate your account. Verification link: ${verifyUrl} (expires in 24 hours). If you did not create an account, ignore this email.`;
 
   const html = layout(`
     ${heading(`Welcome, ${esc(displayName)}!`)}
     ${para(isDealer
-      ? "Please verify your email and submit your business-verification details. An authorised KAYARD KE administrator must approve your dealership before you can publish listings or synchronize inventory. While the application is reviewed, you may prepare private vehicle drafts visible only to your business. Approval does not publish drafts automatically."
+      ? "Please verify your email and submit your business-verification details. An authorised KAYARD.KE administrator must approve your dealership before you can publish listings or synchronize inventory. While the application is reviewed, you may prepare private vehicle drafts visible only to your business. Approval does not publish drafts automatically."
       : "Your Personal Account lets you browse and buy vehicles and also sell privately from the same account. Verify your email to activate your account."
     )}
     ${btn("Verify My Email →", verifyUrl)}
@@ -480,11 +480,11 @@ export const buildVerificationEmail = ({ name, verifyUrl, resend = false }) => (
 });
 
 // STAGE 5B: owner governance emails. The invitation carries a one-time, hashed-at-rest, expiring acceptance link; the notice carries NO link or secret.
-export const buildOwnerInvitationEmail = ({ acceptUrl, kind = "invitation", expiresInHours = 24, invitedBy = "a KAYARD KE owner", resend = false }) => {
-  const what = kind === "recovery" ? "restore your KAYARD KE platform-owner access" : "become a KAYARD KE platform owner";
+export const buildOwnerInvitationEmail = ({ acceptUrl, kind = "invitation", expiresInHours = 24, invitedBy = "a KAYARD.KE owner", resend = false }) => {
+  const what = kind === "recovery" ? "restore your KAYARD.KE platform-owner access" : "become a KAYARD.KE platform owner";
   return {
     subject: `${resend ? "New link: " : ""}${kind === "recovery" ? "Restore your owner access" : "Owner invitation"} — ${APP_NAME}`,
-    text: `You have been asked by ${invitedBy} to ${what}. Open this one-time link, ${kind === "recovery" ? "set a new password and " : ""}confirm that this mailbox is yours: ${acceptUrl} (expires in ${expiresInHours} hours). Owner access is granted only after you complete this step and sign in. If you did not expect this, do not open the link and tell the person who runs your KAYARD KE platform.`,
+    text: `You have been asked by ${invitedBy} to ${what}. Open this one-time link, ${kind === "recovery" ? "set a new password and " : ""}confirm that this mailbox is yours: ${acceptUrl} (expires in ${expiresInHours} hours). Owner access is granted only after you complete this step and sign in. If you did not expect this, do not open the link and tell the person who runs your KAYARD.KE platform.`,
     html: layout(`
       ${heading(kind === "recovery" ? "Restore Owner Access" : "Platform Owner Invitation")}
       ${para(`You have been asked by <strong style="color:#F6FAF9">${esc(invitedBy)}</strong> to ${esc(what)}.`)}
@@ -517,7 +517,7 @@ const WELCOME_COPY = {
     html: "We have received your dealer application. It is <strong>not approved yet</strong>: please verify your email, then wait for our review. We will email you when a decision is made.",
     cta: null,
   },
-  individual_seller: {
+  user: {
     text: (n) => `Hi ${n}, your ${APP_NAME} seller account has been created. Verify your email to use seller features. New listings are reviewed before they are published.`,
     html: "Your seller account has been created. Verify your email to use seller features. New listings are reviewed before they are published.",
     cta: null,

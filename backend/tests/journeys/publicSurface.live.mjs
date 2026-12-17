@@ -29,7 +29,7 @@ for (const p of paths) { r = await anon.call("GET", p); const hit = (JSON.string
 console.log("## P5 social link preview (/og/cars/:id)");
 { const raw = async (path) => { const x = await fetch(`${process.env.JOURNEY_BASE || "http://localhost:5055"}${path}`); return { status: x.status, text: await x.text(), robots: x.headers.get("x-robots-tag") }; };
   const live = sql("select id from cars where status='available' and deleted_at is null limit 1");
-  let o = await raw(`/og/cars/${live}`); check("P5-1", "available car: 200, car-specific og:title, canonical on kayard.co.ke, noindex", o.status === 200 && /og:title" content="[^"]*KAYARD KE/.test(o.text) && !/Cars for Sale in Kenya"/.test(o.text.split("og:title")[1].slice(0, 120)) && o.text.includes(`https://kayard.co.ke/cars/${live}`) && /noindex/.test(o.robots || ""), `${o.status}`);
+  let o = await raw(`/og/cars/${live}`); check("P5-1", "available car: 200, car-specific og:title, canonical on kayard.co.ke, noindex", o.status === 200 && /og:title" content="[^"]*KAYARD.KE/.test(o.text) && !/Cars for Sale in Kenya"/.test(o.text.split("og:title")[1].slice(0, 120)) && o.text.includes(`https://kayard.co.ke/cars/${live}`) && /noindex/.test(o.robots || ""), `${o.status}`);
   const hid = sql("select id from cars where status<>'available' limit 1");
   if (hid) { o = await raw(`/og/cars/${hid}`); check("P5-2", "non-available car shows only the generic card (no brand/price leak)", o.status === 200 && /Cars for Sale in Kenya/.test(o.text), `${o.status}`); }
   o = await raw("/og/cars/not-a-uuid"); check("P5-3", "malformed id is 404", o.status === 404, `${o.status}`);

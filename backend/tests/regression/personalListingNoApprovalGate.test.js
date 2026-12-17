@@ -8,7 +8,8 @@ const create = src.slice(src.indexOf("export const createCar"), src.indexOf("exp
 describe("personal account listing: no approval gate unless the owner turns one on", () => {
   it("createCar decides publication with the shared sellerMayPublishDirectly rule", () => {
     expect(src).toMatch(/import \{[^}]*sellerMayPublishDirectly[^}]*\} from "\.\.\/services\/onboardingPolicy\.service\.js"/);
-    expect(create).toMatch(/const publishNow = await sellerMayPublishDirectly\(/);
+    // dealers additionally need database + application approval and no draft mode; a personal seller is decided by the shared rule alone
+    expect(create).toMatch(/const publishNow = isDealer \? [^\n]*\n\s*: await sellerMayPublishDirectly\(/);
     expect(create).toMatch(/status: publishNow \? "available" : "pending"/);
   });
 

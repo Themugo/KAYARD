@@ -132,7 +132,11 @@ describe("Seller Management server-side status tabs and role filters", () => {
     await get("/api/admin/users?role=dealer&banned=true");
     expect(userFilters.at(-1)).toMatchObject({ role: "dealer", isBanned: true });
   });
-  test.each(["individual_seller", "superadmin"])("the Users screen role filter %s is accepted (it was rejected with 400)", async (role) => {
+  test("the retired individual_seller role filter is rejected with 400", async () => {
+    const r = await get("/api/admin/users?role=individual_seller");
+    expect(r.status).toBe(400);
+  });
+  test.each(["superadmin", "dealer", "user"])("the Users screen role filter %s is accepted (it was rejected with 400)", async (role) => {
     const r = await get(`/api/admin/users?role=${role}`);
     expect(r.status).toBe(200);
     expect(userFilters.at(-1).role).toBe(role);

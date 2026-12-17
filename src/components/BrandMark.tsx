@@ -21,7 +21,7 @@ interface BrandMarkProps {
  */
 export default function BrandMark({ size = 36, showName = true, showTagline = false, tone = 'light', className, nameClassName, tileClassName }: BrandMarkProps) {
   const b = useBrandingSafe();
-  const name = b.logoText || 'KAYARD KE';
+  const name = b.logoText || 'KAYARD.KE';
   const isImage = b.logoType === 'image' && !!b.logoUrl;
   const logoSrc = tone === 'dark' && b.logoUrl === DEFAULT_LOGO_URL ? DEFAULT_LOGO_DARK_URL : b.logoUrl;
   return (

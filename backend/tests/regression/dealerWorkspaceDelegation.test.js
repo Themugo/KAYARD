@@ -10,9 +10,22 @@ const teams = [];
 const users = { [DEALER]: { id: DEALER, role: "dealer", name: "Owner Person", businessName: "Prime Motors Ltd", email: "d@x.test", status: "approved", emailVerified: true } };
 
 jest.unstable_mockModule("../../models/User.js", () => ({ default: { findById: jest.fn(async (id) => users[id] || null) } }));
+// PostgREST-like fake: every builder method chains; awaiting resolves to the rows of the table (dealer_teams is filtered by the eq() calls,
+// the temporary-duty lookups made by resolveDealerOrg find nothing).
 jest.unstable_mockModule("../../utils/supabase.js", () => ({
-  getSupabase: () => ({ from: () => { const f = {}; const q = { select: () => q, eq: (k, v) => { f[k] = v; return q; }, limit: async () => ({ data: teams.filter((t) => Object.entries(f).every(([k, v]) => t[k] === v)), error: null }) }; return q; } }),
+  getSupabase: () => ({ from: (table) => {
+    const f = {};
+    const rows = () => (table === "dealer_teams" ? teams.filter((t) => Object.entries(f).every(([k, v]) => t[k] === v)) : []);
+    const q = new Proxy({}, { get: (_t, prop) => {
+      if (prop === "then") return (res, rej) => Promise.resolve({ data: rows(), error: null }).then(res, rej);
+      if (prop === "eq") return (k, v) => { f[k] = v; return q; };
+      return () => q;
+    } });
+    return q;
+  } }),
 }));
+// The dealership's profile row (requireDealerVerification-style identity): present for DEALER, absent otherwise.
+jest.unstable_mockModule("../../models/Dealer.js", () => ({ default: { findOne: jest.fn(async (q) => (q?.user === DEALER ? { id: "dl1", user: DEALER, approved: true } : null)) } }));
 const { dealerWorkspaceAccess } = await import("../../middleware/dealerWorkspace.js");
 
 const run = async (perms, user) => {

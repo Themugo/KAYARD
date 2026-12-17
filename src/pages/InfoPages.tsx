@@ -1,27 +1,24 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import {
-  ArrowLeft, ArrowRight, Car, Search, MessageSquare, PlusCircle, Landmark, Gavel, ShieldCheck,
-  ClipboardCheck, UserRound, Store, Wrench, Lock, Eye, LifeBuoy,
-} from 'lucide-react';
+import { ArrowLeft, ArrowRight } from 'lucide-react';
+import PublicFooter from '../components/layout/PublicFooter';
+import { usePublicContent, safeTarget } from '../content/usePublicContent';
+import { iconFor } from '../content/publicContentIcons';
+import { type AboutContent, type HowItWorksContent } from '../content/publicContentDefaults';
 
 /**
  * Public informational pages: /how-it-works and /about.
- * Copy here describes only what the application actually does today; every claim is traceable to the
- * product screens, the Terms of Service or the escrow/financing pages. Nothing here states company
- * registration numbers, awards, partnerships, customer numbers or market statistics.
+ * The wording is admin-managed (Admin > Public Platform): these pages render the PUBLISHED content, or the built-in default
+ * (the original approved copy, src/content/publicContentDefaults.ts) when nothing is published or the service is unreachable.
+ * All text is rendered as plain text; link targets and icons come from closed allow-lists. The same views render the draft in the admin preview.
  */
 
-type Step = { icon: ReactNode; title: string; body: string; to?: string; cta?: string; note?: string };
-
-const ic = 'h-5 w-5';
-
-function Shell({ testId, eyebrow, title, intro, children }: { testId: string; eyebrow: string; title: string; intro: string; children: ReactNode }) {
+function Shell({ testId, eyebrow, title, intro, children, embedded = false }: { testId: string; eyebrow: string; title: string; intro: string; children: ReactNode; embedded?: boolean }) {
   return (
-    <main className="min-h-screen bg-[#F6FAF9] text-[#0A3340]" data-testid={testId}>
-      <header className="border-b border-[#D7E7E4] bg-white">
+    <main className={`${embedded ? '' : 'min-h-screen '}bg-[#F6FAF9] text-[#0A3340]`} data-testid={testId}>
+      {!embedded && <header className="border-b border-[#D7E7E4] bg-white">
         <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
-          <Link to="/" aria-label="KAYARD KE – Vehicle Marketplace, home" className="inline-flex min-h-11 min-w-0 flex-col justify-center gap-1 w-[150px] sm:w-[170px]">
+          <Link to="/" aria-label="KAYARD.KE – Vehicle Marketplace, home" className="inline-flex min-h-11 min-w-0 flex-col justify-center gap-1 w-[150px] sm:w-[170px]">
             <img src="/branding/kayard-ke-logo-wordmark.png" alt="" width={170} height={49} className="h-auto w-full" aria-hidden="true" />
             <span className="flex items-center gap-1.5" aria-hidden="true"><i className="h-0.5 flex-1 rounded bg-[#13B8A6]" /><b className="whitespace-nowrap text-[7px] font-extrabold tracking-[.17em] text-[#0A3340] sm:text-[8px]">VEHICLE MARKETPLACE</b><i className="h-0.5 flex-1 rounded bg-[#13B8A6]" /></span>
           </Link>
@@ -29,7 +26,7 @@ function Shell({ testId, eyebrow, title, intro, children }: { testId: string; ey
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />Back to home
           </Link>
         </div>
-      </header>
+      </header>}
       <section className="bg-[#0A3340] text-white">
         <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6 sm:py-14">
           <p className="m-0 text-[11px] font-black uppercase tracking-[.2em] text-[#2FD6C4]">{eyebrow}</p>
@@ -38,15 +35,7 @@ function Shell({ testId, eyebrow, title, intro, children }: { testId: string; ey
         </div>
       </section>
       <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-12">{children}</div>
-      <footer className="border-t border-[#D7E7E4] bg-white">
-        <nav aria-label="Legal and help" className="mx-auto flex max-w-5xl flex-wrap items-center justify-center gap-x-6 gap-y-1 px-4 py-4 text-sm sm:px-6">
-          <Link to="/how-it-works" className="inline-flex min-h-11 items-center font-semibold text-[#12576D] underline-offset-2 hover:underline">How It Works</Link>
-          <Link to="/about" className="inline-flex min-h-11 items-center font-semibold text-[#12576D] underline-offset-2 hover:underline">About KAYARD KE</Link>
-          <Link to="/terms" className="inline-flex min-h-11 items-center font-semibold text-[#12576D] underline-offset-2 hover:underline">Terms of Service</Link>
-          <Link to="/privacy" className="inline-flex min-h-11 items-center font-semibold text-[#12576D] underline-offset-2 hover:underline">Privacy Policy</Link>
-          <Link to="/?nav=support" className="inline-flex min-h-11 items-center font-semibold text-[#12576D] underline-offset-2 hover:underline">Support</Link>
-        </nav>
-      </footer>
+      {!embedded && <PublicFooter variant="compact" />}
     </main>
   );
 }
@@ -58,7 +47,7 @@ function Card({ icon, title, children, to, cta }: { icon: ReactNode; title: stri
       <h3 className="m-0 mt-3 text-lg font-bold">{title}</h3>
       <div className="mt-2 flex-1 text-[15px] leading-relaxed text-[#334155]">{children}</div>
       {to && cta && (
-        <Link to={to} className="mt-4 inline-flex min-h-11 items-center gap-1.5 self-start text-sm font-bold text-[#0D7187] hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#13B8A6]">
+        <Link to={safeTarget(to)} className="mt-4 inline-flex min-h-11 items-center gap-1.5 self-start text-sm font-bold text-[#0D7187] hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#13B8A6]">
           {cta}<ArrowRight className="h-4 w-4" aria-hidden="true" />
         </Link>
       )}
@@ -66,92 +55,72 @@ function Card({ icon, title, children, to, cta }: { icon: ReactNode; title: stri
   );
 }
 
-const STEPS: Step[] = [
-  { icon: <Car className={ic} />, title: '1. Browse vehicles', body: 'The marketplace lists vehicles from dealers and private sellers across Kenya. Filter by make, model and other details to narrow the list.', to: '/?nav=marketplace', cta: 'Browse vehicles' },
-  { icon: <Search className={ic} />, title: '2. Search and compare', body: 'Search by make, model or keyword, then add vehicles to compare and view them side by side. You can save vehicles to come back to them once you have an account.', to: '/?nav=marketplace', cta: 'Search the marketplace' },
-  { icon: <MessageSquare className={ic} />, title: '3. Contact sellers', body: 'Message a seller from a vehicle page. Messaging needs a signed-in account, and your conversations are kept in Messages. Keep the conversation and payments inside KAYARD KE.' },
-  { icon: <PlusCircle className={ic} />, title: '4. Buy and sell', body: 'One personal account can both buy and sell. Private sellers list a vehicle from their account. Selling as a dealer needs KAYARD KE to review and approve your business first. Unless a listing says otherwise, a sale is an agreement between buyer and seller.', to: '/register', cta: 'Create an account' },
-  { icon: <Landmark className={ic} />, title: '5. Vehicle financing', body: 'You can submit a financing request for a vehicle purchase and see the status KAYARD KE has recorded. KAYARD KE is not a lender, and a submitted request is not an approval or a lender offer.', to: '/?nav=financing', cta: 'Explore financing' },
-  { icon: <Gavel className={ic} />, title: '6. Auctions and bidding', body: 'Browse live, upcoming and completed auctions. To bid you register for the auction and pay the bid commitment shown on it, using the payment flow inside KAYARD KE. Bids appear under an anonymous bidder ID and are binding offers. The winner then arranges payment and handover with the seller within the period shown on the auction.', to: '/?nav=auctions', cta: 'See auctions' },
-  { icon: <ShieldCheck className={ic} />, title: '7. Escrow and transaction protection', body: 'Escrow is available only for vehicles and sellers KAYARD KE has approved for it. If a listing does not show the Escrow badge, it is not escrow-protected. Escrow does not transfer ownership and does not say anything about a vehicle’s condition. KAYARD KE is not presented as a bank, insurer or licensed trust-account provider.', to: '/?nav=escrow', cta: 'How escrow works' },
-  { icon: <ClipboardCheck className={ic} />, title: '8. Inspections and automotive services', body: 'Book an independent pre-purchase inspection, or find mechanics, garages and other service businesses listed on KAYARD KE. KAYARD KE does not inspect a vehicle for you unless you book an inspection, and for roadside and recovery it only helps you find providers — it does not dispatch help.', to: '/?nav=inspection-marketplace', cta: 'Find automotive services' },
-  { icon: <UserRound className={ic} />, title: '9. Account registration and safety', body: 'Create an account with accurate details and keep your sign-in secure. A verified badge appears only where KAYARD KE has actually verified the listing or seller; it is not a guarantee of a vehicle’s condition. Never pay a person who contacts you separately, and contact Support if a payment recipient or refund route is unclear.', to: '/?nav=support', cta: 'Visit Support' },
-];
-
-export function HowItWorksPage() {
+export function HowItWorksView({ content, embedded = false }: { content: HowItWorksContent; embedded?: boolean }) {
+  const g = content.goodToKnow;
   return (
-    <Shell testId="page-how-it-works" eyebrow="How it works" title="How KAYARD KE works" intro="From finding a vehicle to getting it home, here is what each part of KAYARD KE does today — and what it does not.">
+    <Shell embedded={embedded} testId="page-how-it-works" eyebrow={content.eyebrow} title={content.title} intro={content.intro}>
       <nav aria-label="On this page" className="mb-8 rounded-2xl border border-[#D7E7E4] bg-white p-4">
         <ul className="m-0 grid list-none gap-1.5 p-0 text-sm sm:grid-cols-2 lg:grid-cols-3">
-          {STEPS.map((s, i) => (<li key={s.title}><a href={`#step-${i + 1}`} className="inline-flex min-h-11 items-center text-[#12576D] hover:underline">{s.title}</a></li>))}
+          {content.steps.map((s, i) => (<li key={`${i}-${s.title}`}><a href={`#step-${i + 1}`} className="inline-flex min-h-11 items-center text-[#12576D] hover:underline">{s.title}</a></li>))}
         </ul>
       </nav>
       <ol className="m-0 grid list-none gap-4 p-0 sm:grid-cols-2">
-        {STEPS.map((s, i) => (
-          <li key={s.title} id={`step-${i + 1}`} className="scroll-mt-4">
-            <Card icon={s.icon} title={s.title} to={s.to} cta={s.cta}>{s.body}</Card>
+        {content.steps.map((s, i) => (
+          <li key={`${i}-${s.title}`} id={`step-${i + 1}`} className="scroll-mt-4">
+            <Card icon={iconFor(s.icon)} title={s.title} to={s.target} cta={s.cta}>{s.body}</Card>
           </li>
         ))}
       </ol>
-      <aside className="mt-8 rounded-2xl border border-[#BFE3DC] bg-[#EAF7F4] p-5 text-[15px] leading-relaxed text-[#12576D]" aria-label="Good to know">
-        <strong className="block text-[#0A3340]">Good to know</strong>
-        Some services are available only where they have been enabled, and fees that apply are shown before you confirm. See the <Link to="/terms" className="font-semibold underline">Terms of Service</Link> for the full rules.
+      <aside className="mt-8 rounded-2xl border border-[#BFE3DC] bg-[#EAF7F4] p-5 text-[15px] leading-relaxed text-[#12576D]" aria-label={g.heading}>
+        <strong className="block text-[#0A3340]">{g.heading}</strong>
+        {g.before} <Link to={safeTarget(g.linkTarget)} className="font-semibold underline">{g.linkLabel}</Link>{g.after ? ` ${g.after}` : ''}
       </aside>
     </Shell>
   );
 }
 
-const ECOSYSTEM: Array<{ icon: ReactNode; title: string; body: string }> = [
-  { icon: <UserRound className={ic} />, title: 'Buyers and private sellers', body: 'People buying a vehicle, and individuals selling theirs, use one personal account to browse, save, message, bid and list.' },
-  { icon: <Store className={ic} />, title: 'Dealers and their businesses', body: 'Dealers are a separate business identity. KAYARD KE reviews and approves a dealer before they can sell, and approved dealers manage their inventory and leads from a dealer workspace and a public showroom page.' },
-  { icon: <ClipboardCheck className={ic} />, title: 'Inspection businesses', body: 'Independent inspection businesses offer pre-purchase inspections that buyers can request through KAYARD KE.' },
-  { icon: <Wrench className={ic} />, title: 'Garages and automotive services', body: 'Mechanics, garages and other service businesses can be found through the automotive services directory.' },
-];
+export function HowItWorksPage() { return <HowItWorksView content={usePublicContent('how_it_works')} />; }
 
-const TRUST: Array<{ icon: ReactNode; title: string; body: string }> = [
-  { icon: <Eye className={ic} />, title: 'Transparency', body: 'Verified badges are shown only where KAYARD KE has actually verified something, fees are shown before you confirm, and auction bids are shown under anonymous bidder IDs.' },
-  { icon: <Lock className={ic} />, title: 'Safer transactions', body: 'Commitments and payments go through the flows inside KAYARD KE, and eligible vehicle deals can use escrow. These controls reduce risk; they do not replace checking a vehicle yourself.' },
-  { icon: <LifeBuoy className={ic} />, title: 'Support when something is wrong', body: 'Support and disputes are available from the menu, and you can contact Support if a recipient, refund route or listing looks wrong.' },
-];
-
-export function AboutPage() {
+export function AboutView({ content, embedded = false }: { content: AboutContent; embedded?: boolean }) {
   return (
-    <Shell testId="page-about" eyebrow="About" title="About KAYARD KE" intro="KAYARD KE is a vehicle marketplace built for Kenya, bringing vehicle listings, auctions and trusted automotive services together in one place.">
+    <Shell embedded={embedded} testId="page-about" eyebrow={content.eyebrow} title={content.title} intro={content.intro}>
       <section aria-labelledby="about-brand" className="grid gap-4 md:grid-cols-2">
         <div className="rounded-2xl border border-[#D7E7E4] bg-white p-5">
-          <h2 id="about-brand" className="m-0 text-xl font-bold">The brand</h2>
-          <p className="mt-2 text-[15px] leading-relaxed text-[#334155]">KAYARD KE is the marketplace brand of KAYARD MOTOR HUB, the legal entity behind the service. The platform provides the place where dealers and private sellers list vehicles and buyers browse, enquire and bid. Unless a listing says otherwise, the sale itself is between the buyer and the seller.</p>
+          <h2 id="about-brand" className="m-0 text-xl font-bold">{content.brand.heading}</h2>
+          <p className="mt-2 text-[15px] leading-relaxed text-[#334155]">{content.brand.body}</p>
         </div>
         <div className="rounded-2xl border border-[#D7E7E4] bg-white p-5">
-          <h2 className="m-0 text-xl font-bold">Our Kenyan focus</h2>
-          <p className="mt-2 text-[15px] leading-relaxed text-[#334155]">Listings, locations and services are for vehicles and people in Kenya, with prices in Kenya shillings and payments through M-Pesa and the other methods shown in the app.</p>
+          <h2 className="m-0 text-xl font-bold">{content.focus.heading}</h2>
+          <p className="mt-2 text-[15px] leading-relaxed text-[#334155]">{content.focus.body}</p>
         </div>
       </section>
 
       <section aria-labelledby="about-mission" className="mt-4 rounded-2xl bg-[#0A3340] p-6 text-white">
-        <h2 id="about-mission" className="m-0 text-xl font-bold">Our mission</h2>
-        <p className="mt-2 max-w-3xl text-base leading-relaxed text-[#CFE9E4]">To help people across Kenya find and buy vehicles from trusted sellers with confidence — through clear listings, transparent bidding and services that make a vehicle transaction safer.</p>
+        <h2 id="about-mission" className="m-0 text-xl font-bold">{content.mission.heading}</h2>
+        <p className="mt-2 max-w-3xl text-base leading-relaxed text-[#CFE9E4]">{content.mission.body}</p>
       </section>
 
       <section aria-labelledby="about-eco" className="mt-10">
-        <h2 id="about-eco" className="m-0 text-2xl font-extrabold">The marketplace ecosystem</h2>
-        <p className="mt-2 max-w-2xl text-[15px] leading-relaxed text-[#475569]">Four groups make up KAYARD KE.</p>
+        <h2 id="about-eco" className="m-0 text-2xl font-extrabold">{content.ecosystem.heading}</h2>
+        <p className="mt-2 max-w-2xl text-[15px] leading-relaxed text-[#475569]">{content.ecosystem.intro}</p>
         <ul className="m-0 mt-4 grid list-none gap-4 p-0 sm:grid-cols-2">
-          {ECOSYSTEM.map((e) => (<li key={e.title}><Card icon={e.icon} title={e.title}>{e.body}</Card></li>))}
+          {content.ecosystem.items.map((e, i) => (<li key={`${i}-${e.title}`}><Card icon={iconFor(e.icon)} title={e.title}>{e.body}</Card></li>))}
         </ul>
       </section>
 
       <section aria-labelledby="about-trust" className="mt-10">
-        <h2 id="about-trust" className="m-0 text-2xl font-extrabold">Trust, transparency and safer transactions</h2>
+        <h2 id="about-trust" className="m-0 text-2xl font-extrabold">{content.trust.heading}</h2>
         <ul className="m-0 mt-4 grid list-none gap-4 p-0 md:grid-cols-3">
-          {TRUST.map((e) => (<li key={e.title}><Card icon={e.icon} title={e.title}>{e.body}</Card></li>))}
+          {content.trust.items.map((e, i) => (<li key={`${i}-${e.title}`}><Card icon={iconFor(e.icon)} title={e.title}>{e.body}</Card></li>))}
         </ul>
       </section>
 
       <div className="mt-10 flex flex-col gap-3 sm:flex-row">
-        <Link to="/how-it-works" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[#13B8A6] px-5 text-sm font-extrabold text-[#06222B] hover:brightness-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0A3340]">See how it works<ArrowRight className="h-4 w-4" aria-hidden="true" /></Link>
-        <Link to="/?nav=marketplace" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-[#0D7187] px-5 text-sm font-extrabold text-[#0D7187] hover:bg-[#EEF7F5] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#13B8A6]">Browse vehicles</Link>
+        <Link to={safeTarget(content.primaryCta.target)} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[#13B8A6] px-5 text-sm font-extrabold text-[#06222B] hover:brightness-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0A3340]">{content.primaryCta.label}<ArrowRight className="h-4 w-4" aria-hidden="true" /></Link>
+        <Link to={safeTarget(content.secondaryCta.target)} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-[#0D7187] px-5 text-sm font-extrabold text-[#0D7187] hover:bg-[#EEF7F5] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#13B8A6]">{content.secondaryCta.label}</Link>
       </div>
     </Shell>
   );
 }
+
+export function AboutPage() { return <AboutView content={usePublicContent('about')} />; }

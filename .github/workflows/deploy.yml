@@ -23,6 +23,18 @@ jobs:
           cache: 'npm'
       - name: Install dependencies
         run: npm ci
+      - name: Typecheck
+        run: npm run typecheck
+      - name: Frontend tests
+        run: npm test
+      - name: Validate Supabase migrations
+        run: npm run validate:supabase-migrations
+      - name: Validate migration hygiene
+        run: npm run validate:migration-hygiene
+      - name: Release validator
+        run: npm run validate:release
+      - name: Dependency audit (high)
+        run: npm audit --audit-level=high
       - name: Validate Phase 6 release contract
         run: npm run validate:phase6-release
 
@@ -72,9 +84,90 @@ jobs:
       - name: Check critical files
         run: test -s dist/index.html && find dist/assets -type f -name '*.js' | grep -q .
 
+  backend-tests:
+    name: Backend Tests (mandatory gate)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22.22.2'
+          cache: 'npm'
+          cache-dependency-path: backend/package-lock.json
+      - name: Install backend dependencies
+        run: npm ci
+      - name: Backend dependency audit
+        run: npm audit --omit=dev --audit-level=high
+      - name: Backend tests (jest, vitest, node:test)
+        run: npm test
+
+  database-gate:
+    name: Database approval and verification
+    needs: [validate, backend-tests]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    # Requires a required-reviewer rule on the GitHub environment "production-database": a human must confirm the hosted
+    # migrations listed in docs/database-remediation/ are applied and POST_APPLY_VERIFY passed BEFORE any deploy proceeds.
+    environment: production-database
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22.22.2'
+      - name: Re-validate migration chain
+        run: node scripts/validate-supabase-migrations.mjs && node scripts/validate-migration-hygiene.mjs
+
+  deploy-backend:
+    name: Deploy backend to Render (before frontend)
+    needs: [validate, smoke-test, backend-tests, database-gate]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Require Render deploy hook
+        env:
+          RENDER_DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+        run: test -n "$RENDER_DEPLOY_HOOK_URL" || { echo "::error::RENDER_DEPLOY_HOOK_URL is required; Render auto-deploy is disabled so the backend only ships through this gated pipeline."; exit 1; }
+      - name: Trigger Render deploy of this commit
+        env:
+          RENDER_DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+          COMMIT: ${{ github.sha }}
+        run: curl --fail --silent --show-error -X POST "${RENDER_DEPLOY_HOOK_URL}&ref=${COMMIT}"
+      - name: Wait for backend health (fails the pipeline, so Vercel is never deployed)
+        run: |
+          for i in $(seq 1 40); do
+            code=$(curl -s -o /dev/null -w '%{http_code}' https://api.kayard.co.ke/health/live || true)
+            if [ "$code" = "200" ]; then echo "backend live"; exit 0; fi
+            echo "attempt $i: HTTP $code"; sleep 15
+          done
+          echo "::error::Backend did not become healthy; frontend deployment is blocked."; exit 1
+
+  backend-acceptance:
+    name: Backend API acceptance
+    needs: deploy-backend
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Public API contract (unauthenticated)
+        run: |
+          set -e
+          code=$(curl -s -o /dev/null -w '%{http_code}' https://api.kayard.co.ke/api/v1/auth/me)
+          test "$code" = "401" || { echo "::error::/api/v1/auth/me expected 401 unauthenticated, got $code"; exit 1; }
+          code=$(curl -s -o /dev/null -w '%{http_code}' https://api.kayard.co.ke/health/ready)
+          test "$code" = "200" || { echo "::error::/health/ready expected 200, got $code"; exit 1; }
+          code=$(curl -s -o /dev/null -w '%{http_code}' https://api.kayard.co.ke/api/admin/listing-readiness)
+          case "$code" in 401|403) ;; *) echo "::error::admin listing-readiness must be authenticated (got $code)"; exit 1;; esac
+
   deploy-vercel:
     name: Deploy to Vercel
-    needs: validate
+    needs: [validate, smoke-test, backend-acceptance]
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:

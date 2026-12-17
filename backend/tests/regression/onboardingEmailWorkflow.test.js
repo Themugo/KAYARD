@@ -55,8 +55,9 @@ describe("onboarding email builders", () => {
     const evil = `<img src=x onerror=alert(1)>`;
     const out = m.buildRegistrationEmail({ name: evil, role: "dealer", verifyUrl });
 
-    expect(out.text).toMatch(/dealer application/i);
-    expect(out.text).toMatch(/does not mean dealer approval/i);
+    expect(out.text).toMatch(/business-verification details/i);
+    expect(out.text).toMatch(/administrator must approve your dealership before you can publish listings/i);
+    expect(out.text).toMatch(/Approval does not publish drafts automatically/i);
     expect(out.html).toContain(`href="${verifyUrl}"`);
     expect(out.html).not.toContain("<img src=x");
     expect(out.html).toContain("&lt;img");

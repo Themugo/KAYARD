@@ -26,7 +26,7 @@ vi.mock('../../../features/escrow/ParticipantEscrowDesk', () => ({ ParticipantEs
 
 import DealerDashboard from '../../../pages/dealer/dashboard/DealerDashboard';
 
-const renderIt = () => render(<DealerDashboard user={{ id: 'd1', name: 'Amani', role: 'dealer' }} onOpenAuth={vi.fn()} onNavigate={vi.fn()} />);
+const renderIt = () => render(<DealerDashboard user={{ id: 'd1', name: 'Amani', role: 'dealer', dealerApprovalStatus: 'approved', accessState: 'active' }} onOpenAuth={vi.fn()} onNavigate={vi.fn()} />);
 
 describe('Dealer inventory list', () => {
   beforeEach(() => { window.history.replaceState({}, '', '/?nav=dealer-dashboard&section=inventory'); });

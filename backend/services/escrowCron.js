@@ -9,6 +9,8 @@
 // ENV:
 //   ESCROW_AUTO_RELEASE_DAYS=7   (default: 7)
 //   ESCROW_CRON_ENABLED=true     (default: true)
+//   ESCROW_AUTO_RELEASE_ENABLED=false (default: false) - automatic release of funds is OFF unless an owner explicitly sets "true"
+//     (FIN-1: until now it was off only by accident, because the warnings query failed and aborted the run before release).
 // ─────────────────────────────────────────────────────────────
 
 import { getIO } from "../utils/io.js";
@@ -22,6 +24,7 @@ import { isSupabaseConnected } from "../utils/supabase.js";
 const RELEASE_DAYS = parseInt(process.env.ESCROW_AUTO_RELEASE_DAYS || "7");
 const ENABLED = process.env.ESCROW_CRON_ENABLED !== "false";
 const QUEUE_MODE = process.env.QUEUE_MODE === "true";
+const AUTO_RELEASE_ENABLED = process.env.ESCROW_AUTO_RELEASE_ENABLED === "true";
 
 const notify = async (userId, title, message, type = "escrow") => {
   try {
@@ -164,11 +167,21 @@ export const startEscrowCron = () => {
   const INTERVAL_MS = 60 * 60 * 1000;
 
   const run = async () => {
+    // The two phases are independent: a failure in warnings must not decide whether funds move, and funds only move
+    // when the owner has explicitly enabled automatic release.
     try {
       await runDisputeWarnings();
+    } catch (err) {
+      logError("EscrowCron warnings phase failed (FIN-1: escrows.warningSent is not mapped; see fieldMap.js)", err);
+    }
+    if (!AUTO_RELEASE_ENABLED) {
+      logInfo("EscrowCron auto-release skipped (ESCROW_AUTO_RELEASE_ENABLED is not true)");
+      return;
+    }
+    try {
       await runAutoRelease();
     } catch (err) {
-      logError("EscrowCron failed", err);
+      logError("EscrowCron auto-release phase failed", err);
     }
   };
 

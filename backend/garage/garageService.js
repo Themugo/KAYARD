@@ -1,5 +1,5 @@
 // ============================================================
-// KAYARD KE — GARAGE SERVICE OPERATIONS (R16)
+// KAYARD.KE — GARAGE SERVICE OPERATIONS (R16)
 // service request -> garage review -> versioned estimate -> customer decision -> job card -> progress -> completion.
 //
 // Every state change is a SECURITY DEFINER function (migration 20261201110000) that recomputes the caller's standing, locks the job

@@ -3,6 +3,7 @@ import { Filter, RotateCcw, Check, Search, ShieldCheck, Tag, Car, Zap, ChevronDo
 import { useMarketplace, FilterState } from '../../context/MarketplaceContext';
 import { TransmissionType, FuelType, BodyStyle } from '../../types';
 import type { FC } from 'react';
+import { GALLERY_FILTER_BODY_TYPES } from '../../config/vehicleBodyTypes';
 
 export const FilterSidebar: FC = () => {
   const { vehicles, filters, setFilters, resetFilters } = useMarketplace();
@@ -36,7 +37,7 @@ export const FilterSidebar: FC = () => {
     'Ford'
   ];
 
-  const bodyStyles: BodyStyle[] = ['SUV', 'Sedan', 'Coupe', 'Truck', 'Convertible', 'Hatchback'];
+  const bodyStyles: BodyStyle[] = GALLERY_FILTER_BODY_TYPES;
   const transmissions: TransmissionType[] = ['Automatic', 'Manual', 'Dual-Clutch', 'CVT'];
   const cities = ['Nairobi', 'Mombasa', 'Nakuru', 'Eldoret', 'Kisumu'];
 

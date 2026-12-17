@@ -244,7 +244,7 @@ describe("M6 database boundary (static contract of the forward-only migration)",
   });
   it("the application never sends the retired role to the RPC", () => {
     const src = fs.readFileSync(new URL("../../controllers/authController.js", import.meta.url), "utf8");
-    expect(src).toMatch(/const role = requestedRole === "dealer" \? "dealer" : "user";/);
+    expect(src).toMatch(/if \(!\['user', 'dealer'\]\.includes\(requestedRole\)\)[\s\S]*?const role = requestedRole;/);
   });
 });
 

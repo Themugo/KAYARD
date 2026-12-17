@@ -14,7 +14,7 @@ export const STAFF_ROLES = [
   'ghost_checker',
 ] as const;
 
-export const SELLER_ROLES = ['dealer', 'broker', 'individual_seller'] as const;
+export const SELLER_ROLES = ['dealer', 'user'] as const;
 
 export type StaffRole = typeof STAFF_ROLES[number];
 export type SellerRole = typeof SELLER_ROLES[number];
@@ -30,7 +30,8 @@ export interface User {
   role?: UserRole;
   status?: string;
   accessState?: string;
-  dealerApprovalStatus?: 'approved' | 'pending' | 'rejected' | 'suspended' | 'restricted';
+  dealerApprovalStatus?: 'approved' | 'pending' | 'rejected' | 'suspended' | 'restricted' | 'unavailable';
+  dealerApprovalProjectionAvailable?: boolean;
   dealerVerificationStatus?: string;
   dealerCanPublish?: boolean;
   emailVerified?: boolean;
@@ -102,10 +103,15 @@ export function getPostAuthPath(user: User | undefined, fallback = '/'): string 
   // /dealer is a dealer-only route (RequireDealer). Only a dealer account may be sent there; sending any other role would
   // bounce it straight back to the homepage right after sign-in.
   if (user?.role === 'dealer') return '/dealer';
-  if (user?.role === 'broker') return '/?nav=dashboard&section=my-vehicles';
-  // One personal account: "user" and the legacy "individual_seller" land on the same dashboard, behind the same email check.
-  if (user?.role === 'user' || user?.role === 'individual_seller') {
+  // One personal identity supports both buying and selling; selling eligibility is checked by the API capability gate.
+  if (user?.role === 'user') {
     if (!user?.emailVerified) return '/login?verify=required';
+    return '/dashboard';
+  }
+  // Any other identity (including a retired role carried by a stale session) is treated as the Personal Account the session
+  // layer maps it to: it can never be sent to an admin or dealer-only destination.
+  if (user) {
+    if (!user.emailVerified) return '/login?verify=required';
     return '/dashboard';
   }
   return next;

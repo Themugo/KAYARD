@@ -114,7 +114,7 @@ const NON_STAFF = ['personal', 'dealer'];
   }
   check('E4 no escrow, payment or wallet row was created or moved by any of these calls', before.escrows === q('select count(*) from escrows') && before.payments === q('select count(*) from payments') && before.wallet === q('select count(*) from wallet_transactions'));
   // auctions: authorisation + invalid transitions on a fixture vehicle that has no auction
-  const car = q(`insert into cars(title,brand,model,year,price,status,dealer_id,sold) values ('Closure auction ${uid()}','Toyota','Prado',2018,3000000,'available','${A.dealer.id}',false) returning id`).split('\n')[0];
+  const car = q(`insert into cars(title,brand,model,year,price,status,dealer_id,sold) values ('Closure auction ${uid()}','Toyota','Prado',2018,3000000,'draft','${A.dealer.id}',false) returning id`).split('\n')[0];
   for (const who of [...NON_STAFF, 'moderator', 'marketing', 'hr', 'technical_support']) {
     const r = await A[who].raw(`/api/auction-admin/${car}/end`, { method: 'POST', body: {} });
     check(`E5 ${who} cannot end an auction (${r.status})`, r.status === 403);

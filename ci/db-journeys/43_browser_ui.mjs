@@ -49,7 +49,7 @@ const go = async (page, url) => { await page.goto(url, { waitUntil: 'domcontentl
   const heading = page.getByRole('heading', { name: /Balance payment methods/ });
   check('OWNER: the payment-methods page renders with its heading', await heading.isVisible().catch(() => false), (await textOf(page)).slice(0, 300));
   const body = await textOf(page);
-  check('OWNER: all four methods are shown and the page states it is NOT KAYARD M-Pesa', ['M-Pesa Paybill', 'M-Pesa Till', 'Bank transfer', 'Cash on collection'].every((t) => body.includes(t)) && /not a KAYARD KE M-Pesa payment/i.test(body) && /does not collect or verify/i.test(body), body.slice(0, 400));
+  check('OWNER: all four methods are shown and the page states it is NOT KAYARD M-Pesa', ['M-Pesa Paybill', 'M-Pesa Till', 'Bank transfer', 'Cash on collection'].every((t) => body.includes(t)) && /not a KAYARD.KE M-Pesa payment/i.test(body) && /does not collect or verify/i.test(body), body.slice(0, 400));
   const paybill = page.getByRole('region', { name: 'M-Pesa Paybill' });
   await paybill.getByLabel(/Business number/).fill('12ab');
   await paybill.getByRole('button', { name: 'Save' }).click();

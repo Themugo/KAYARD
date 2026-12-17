@@ -331,7 +331,7 @@ describe("B4 — Brevo adapter wire contract (HTTP stubbed; nothing is sent)", (
 
     expect(body.sender).toEqual({
       email: "no-reply@kayard.co.ke",
-      name: "KAYARD KE"
+      name: "KAYARD.KE"
     });
     expect(body.to).toEqual([{ email: "buyer@example.test" }]);
   });
@@ -407,7 +407,7 @@ describe("B4 — Brevo adapter wire contract (HTTP stubbed; nothing is sent)", (
       provider: "brevo",
       configured: true,
       from: "no-reply@kayard.co.ke",
-      fromName: "KAYARD KE",
+      fromName: "KAYARD.KE",
       webhookConfigured: false
     });
 

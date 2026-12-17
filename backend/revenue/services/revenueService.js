@@ -611,12 +611,12 @@ class RevenueService {
     const now = new Date();
     const yearMonth = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}`;
     const random = String(Math.floor(Math.random() * 10000)).padStart(4, '0');
-    return `KAYAD-INV-${yearMonth}-${random}`;
+    return `KAYARD-INV-${yearMonth}-${random}`;
   }
 
   async generateInvoiceCode() {
     const timestamp = Date.now().toString(36).toUpperCase();
-    return `KAYAD-INV-${timestamp.slice(-8)}`;
+    return `KAYARD-INV-${timestamp.slice(-8)}`;
   }
 
   async generatePaymentCode() {
@@ -735,7 +735,7 @@ class RevenueService {
       {
         plan_code: 'auction_basic',
         plan_name: 'Auction Basic',
-        description: 'Host auctions on KAYARD KE',
+        description: 'Host auctions on KAYARD.KE',
         target_type: 'auction',
         billing_cycle: 'monthly',
         base_price: 50000,

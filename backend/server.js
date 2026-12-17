@@ -136,6 +136,7 @@ import announcementRoutes from "./routes/announcementRoutes.js";
 import supportTicketAdminRoutes from "./routes/supportTicketAdminRoutes.js";
 import bulkAdminRoutes from "./routes/bulkAdminRoutes.js";
 import cmsRoutes from "./routes/cmsRoutes.js";
+import publicContentRoutes from "./routes/publicContentRoutes.js";
 import adSlotRoutes from "./routes/adSlotRoutes.js";
 import heroSlideRoutes from "./routes/heroSlideRoutes.js";
 import loanApplicationRoutes from "./routes/loanApplicationRoutes.js";
@@ -172,6 +173,7 @@ import { logInfo, logWarn, logError, logDebug } from "./utils/logger.js";
 import { startAuctionTimer } from "./utils/auctionTimer.js";
 import { startEscrowCron } from "./services/escrowCron.js";
 import { startAuctionReminderCron } from "./services/auctionReminderCron.js";
+import { startUnverifiedAccountCron } from "./services/unverifiedAccountLifecycle.service.js";
 import { startSavedSearchCron } from "./services/savedSearchCron.js";
 import { startPriceAlertCron } from "./services/priceAlertCron.js";
 import { startCommunicationRetryCron } from "./services/communicationRetryCron.js";
@@ -542,7 +544,7 @@ if (IS_DEVELOPMENT || IS_TEST) {
     swaggerUi.serve,
     swaggerUi.setup(swaggerSpec, {
       customCss: ".swagger-ui .topbar { display: none }",
-      customSiteTitle: "KAYARD KE API Docs",
+      customSiteTitle: "KAYARD.KE API Docs",
     }),
   );
 } else {
@@ -554,7 +556,7 @@ if (IS_DEVELOPMENT || IS_TEST) {
     swaggerUi.serve,
     swaggerUi.setup(swaggerSpec, {
       customCss: ".swagger-ui .topbar { display: none }",
-      customSiteTitle: "KAYARD KE API Docs",
+      customSiteTitle: "KAYARD.KE API Docs",
     }),
   );
 }
@@ -938,6 +940,7 @@ app.use("/api/announcements", announcementRoutes);
 app.use("/api/admin/support-tickets", supportTicketAdminRoutes);
 app.use("/api/admin/bulk", bulkAdminRoutes);
 app.use("/api/cms", cmsRoutes);
+app.use("/api/public-content", publicContentRoutes);
 app.use("/api/ads", adSlotRoutes);
 app.use("/api/hero", heroSlideRoutes);
 app.use("/api/loans", loanApplicationRoutes);
@@ -1011,6 +1014,11 @@ const startBackgroundServices = async (io) => {
     (async () => {
       try { startDisputeCron(); console.log("✅ Dispute cron started"); }
       catch (err) { logError("Failed to start dispute cron", err); console.log("❌ Failed to start dispute cron:", err); }
+    })(),
+    (async () => {
+      if (!isSupabaseConnected()) { console.log("ℹ️ Unverified-account cleanup skipped: Supabase not connected"); return; }
+      try { startUnverifiedAccountCron(); console.log("✅ Unverified-account cleanup started"); }
+      catch (err) { logError("Failed to start unverified-account cleanup", err); console.log("❌ Failed to start unverified-account cleanup:", err); }
     })(),
     (async () => {
       try { startAuctionReminderCron(); console.log("✅ Auction reminder cron started"); }
@@ -1133,7 +1141,7 @@ const bootstrap = async () => {
       const onListening = () => {
         server.off("error", onError);
         console.log("✅ Server listening callback triggered");
-        logInfo("KAYARD KE API started", {
+        logInfo("KAYARD.KE API started", {
           url: `http://${HOST === "0.0.0.0" ? "localhost" : HOST}:${PORT}`,
           host: HOST,
           env: NODE_ENV,
@@ -1171,7 +1179,7 @@ const bootstrap = async () => {
     // that mode: they are non-authoritative for the API contract and can
     // consume the same event loop while the certification probe is running.
     if (process.env.KAYAD_ISOLATED_RUNTIME === "true") {
-      console.log("ℹ️ KAYARD KE isolated runtime: background services disabled for certification");
+      console.log("ℹ️ KAYARD.KE isolated runtime: background services disabled for certification");
       return;
     }
 
@@ -1201,7 +1209,7 @@ const shutdown = async (signal) => {
 
   // Trigger shutdown alert
   if (process.env.SENTRY_DSN) {
-    await triggerAlert("Server Shutdown", `KAYARD KE backend server shutting down due to ${signal}`, ALERT_LEVELS.MEDIUM, {
+    await triggerAlert("Server Shutdown", `KAYARD.KE backend server shutting down due to ${signal}`, ALERT_LEVELS.MEDIUM, {
       signal,
     });
   }

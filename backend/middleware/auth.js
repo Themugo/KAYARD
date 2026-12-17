@@ -5,7 +5,7 @@ import jwt from "jsonwebtoken";
 import User from "../models/User.js";
 import UserAuth from "../models/UserAuth.js";
 import RefreshToken from "../models/RefreshToken.js";
-import { STAFF_ROLES, SELLER_ROLES } from "../config/roles.js";
+import { STAFF_ROLES } from "../config/roles.js";
 import { OWNER_EMAILS, isOwnerEmail, isOwnerUser, isUnverifiedOwner, OWNER_IDENTITY_UNVERIFIED_RESPONSE } from "../config/owners.js";
 import { enforceMaintenance } from "./maintenanceEnforcement.js";
 import { ensureFresh as ensureOwnerRegistryFresh } from "../services/ownerRegistry.service.js"; // STAGE 5B
@@ -168,7 +168,7 @@ export const protect = async (req, res, next) => {
     const accessState = String(user.accessState || user.access_state || "active").toLowerCase();
     if (accessState !== "active" && !isOwnerUser(user) && !isSuspendedAccountAllowedPath(req)) {
       const code = accessState === "suspended" ? "ACCOUNT_SUSPENDED" : accessState === "banned" ? "ACCOUNT_BANNED" : "ACCOUNT_RESTRICTED";
-      return res.status(403).json({ success: false, code, accessState, message: "Your account is restricted. Contact KAYARD KE support for assistance." });
+      return res.status(403).json({ success: false, code, accessState, message: "Your account is restricted. Contact KAYARD.KE support for assistance." });
     }
     // Phase 14.9: soft-deleted accounts (staff deletion) have no valid session.
     if ((user.deletedAt || accountStatus === "deleted") && !isOwnerUser(user)) {
@@ -261,7 +261,7 @@ export const adminOnly = (req, res, next) => {
 // =============================
 export const dealerOnly = (req, res, next) => {
   if (req.user?.effectiveRole === "webhoist") return next();
-  if (!req.user || ![...SELLER_ROLES, ...STAFF_ROLES].includes(req.user.role)) {
+  if (!req.user || !(req.user.role === "dealer" || STAFF_ROLES.includes(req.user.role))) {
     return res.status(403).json({
       success: false,
       message: "Dealer or seller access only",
@@ -271,7 +271,7 @@ export const dealerOnly = (req, res, next) => {
   // STAGE 5: verified email is ALWAYS required for seller actions. Unlike the login/protect gate this is
   // not provider-gated: an unset BREVO_API_KEY must never turn seller email verification off. Staff are
   // governed by their own provisioning; the owner returned above. Fail closed on anything but `true`.
-  if (SELLER_ROLES.includes(req.user.role) && !STAFF_ROLES.includes(req.user.role) && req.user.emailVerified !== true) {
+  if (req.user.role === "dealer" && req.user.emailVerified !== true) {
     return res.status(403).json({
       success: false,
       code: "EMAIL_VERIFICATION_REQUIRED",
@@ -315,14 +315,6 @@ export const requireApproved = async (req, res, next) => {
     return res.status(403).json({ success: false, message: "Account must be approved to access this resource" });
   }
   if (req.user.status === "approved") return next();
-
-  // Existing individual_seller rows used users.status='pending' as a seller-approval flag.
-  // Under the free default policy this legacy flag must not block the personal account.
-  // Dealers and other account states continue to use the normal approval gate.
-  if (req.user.role === "individual_seller" && req.user.status === "pending") {
-    const policy = await getOnboardingPolicy();
-    if (policy.policy.privateSellerApprovalMode !== "required") return next();
-  }
 
   return res.status(403).json({
     success: false,

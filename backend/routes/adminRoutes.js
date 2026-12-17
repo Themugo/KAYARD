@@ -27,6 +27,7 @@ import { invalidatePublicListingCaches } from "../utils/publicListingCache.js";
 import Car from "../models/Car.js";
 import PlatformConfig from "../models/PlatformConfig.js";
 import AuditLog from "../models/AuditLog.js";
+import { withVerifiedOnly } from "../services/unverifiedAccountLifecycle.service.js";
 import { auditAfterCommit } from "../utils/auditAfterCommit.js";
 import { logWarn } from "../utils/logger.js";
 import { validateBranding, isAllowedLogoUrl } from "../utils/brandingValidation.js";
@@ -136,6 +137,8 @@ router.get(
     const PUBLIC_CONFIG_FIELDS = [
       "platformName", "galleryTitle", "gallerySubtitle", "fontDisplay", "fontBody", "fontSizePct", "baseFontSize", "lineHeight",
       "branding", "allowGuestBrowsing", "heroCarIds", "heroFeaturedMode", "heroPresentation", "heroCardContent", "navigation",
+      // Public contact details are NOT exposed here: the footer document (public_content_documents, kind "footer") is the single source.
+      // Never add provider, bank or fee fields here.
     ];
     let config = await PlatformConfig.findOne().lean();
     if (config) config = Object.fromEntries(PUBLIC_CONFIG_FIELDS.filter((k) => config[k] !== undefined).map((k) => [k, config[k]]));
@@ -272,17 +275,17 @@ router.get(
     // STAGE 5F.5 (D-8): one unreadable source used to reject Promise.all and blank EVERY dashboard tile (the hosted-database
     // symptom). Each metric is now settled on its own: a source that cannot be read is `null` and named in `unavailable`;
     // a real zero stays 0. Nothing is defaulted to 0.
-    const metricNames = ["totalUsers", "totalCars", "activeAuctions", "totalEscrows", "totalDealers", "verifiedDealers", "bidsTodayCount", "totalPayments", "pendingDealers", "pendingCars", "openEscrows", "disputedEscrows", "revenueAgg", "totalBidsAll", "totalFavorites", "pendingReviews", "activeAlerts", "individualSellers", "carsSold", "pendingReports", "verificationQueue", "supportQueue", "fraudAlerts", "activeListings", "activeStaff"];
+    const metricNames = ["totalUsers", "totalCars", "activeAuctions", "totalEscrows", "totalDealers", "verifiedDealers", "bidsTodayCount", "totalPayments", "pendingDealers", "pendingCars", "openEscrows", "disputedEscrows", "revenueAgg", "totalBidsAll", "totalFavorites", "pendingReviews", "activeAlerts", "carsSold", "pendingReports", "verificationQueue", "supportQueue", "fraudAlerts", "activeListings", "activeStaff"];
     const settledMetrics = await Promise.allSettled([
-      User.countDocuments(),                                                          // totalUsers
+      User.countDocuments(withVerifiedOnly()),                                        // totalUsers (unverified signups are not users yet)
       Car.countDocuments(),                                                           // totalCars
       Car.countDocuments({ auctionStatus: "live" }),                                  // activeAuctions
       Escrow.countDocuments(),                                                        // totalEscrows
-      User.countDocuments({ role: "dealer" }),                                        // totalDealers
-      User.countDocuments({ role: "dealer", status: "approved" }),                    // verifiedDealers  (STAGE 5A: users has no `approved` column; status is the account gate)
+      User.countDocuments(withVerifiedOnly({ role: "dealer" })),                      // totalDealers
+      User.countDocuments(withVerifiedOnly({ role: "dealer", status: "approved" })),  // verifiedDealers  (STAGE 5A: users has no `approved` column; status is the account gate)
       Bid.countDocuments({ createdAt: { $gte: today } }),                             // bidsTodayCount
       Payment.countDocuments({ status: "success" }),                                  // totalPayments
-      User.countDocuments({ role: "dealer", status: "pending" }),                     // pendingDealers
+      User.countDocuments(withVerifiedOnly({ role: "dealer", status: "pending" })),   // pendingDealers (verified email only)
       Car.countDocuments({ status: "pending" }),                                      // pendingCars
       Escrow.countDocuments({ status: { $in: ["funded", "vehicle_confirmed", "delivered"] } }),                                      // openEscrows
       Escrow.countDocuments({ status: "disputed" }),                                  // disputedEscrows
@@ -298,7 +301,6 @@ router.get(
       // needing admin action" source instead).
       listAdminReviews({ status: "pending", page: 1, limit: 1 }).then((r) => r.total), // pendingReviews
       AdminAlert.countDocuments({ read: false }),                                      // activeAlerts
-      User.countDocuments({ role: "individual_seller" }),                              // individualSellers
       Car.countDocuments({ status: "sold" }),                                          // carsSold
       Escrow.countDocuments({ status: "disputed" }),          // pendingReports
       DealerVerification.countDocuments({ verificationStatus: { $in: ["pending", "under_review"] } }), // verificationQueue
@@ -309,7 +311,7 @@ router.get(
       User.countDocuments({ role: { $in: STAFF_ROLES }, isBanned: false }),            // activeStaff
     ]);
     const unavailable = metricNames.filter((_, i) => settledMetrics[i].status !== "fulfilled");
-    const [totalUsers, totalCars, activeAuctions, totalEscrows, totalDealers, verifiedDealers, bidsTodayCount, totalPayments, pendingDealers, pendingCars, openEscrows, disputedEscrows, revenueAgg, totalBidsAll, totalFavorites, pendingReviews, activeAlerts, individualSellers, carsSold, pendingReports, verificationQueue, supportQueue, fraudAlerts, activeListings, activeStaff] = settledMetrics.map((r) => (r.status === "fulfilled" ? r.value : null));
+    const [totalUsers, totalCars, activeAuctions, totalEscrows, totalDealers, verifiedDealers, bidsTodayCount, totalPayments, pendingDealers, pendingCars, openEscrows, disputedEscrows, revenueAgg, totalBidsAll, totalFavorites, pendingReviews, activeAlerts, carsSold, pendingReports, verificationQueue, supportQueue, fraudAlerts, activeListings, activeStaff] = settledMetrics.map((r) => (r.status === "fulfilled" ? r.value : null));
 
     const totalRevenue = revenueAgg === null ? null : (revenueAgg[0]?.total || 0);
     const totalFavs = totalFavorites === null ? null : (totalFavorites[0]?.total || 0);
@@ -337,8 +339,7 @@ router.get(
         totalFavorites: totalFavs,
         pendingReviews,
         activeAlerts,
-        individualSellers,
-          carsSold,
+        carsSold,
         pendingReports,
         verificationQueue,
         supportQueue,
@@ -368,13 +369,13 @@ router.get(
     // Server-side account-status filter (whitelisted) so status tabs are answered by the database, not by filtering one page client-side.
     if (["pending", "approved", "rejected"].includes(req.query.status)) filter.status = req.query.status;
     if (req.query.seller === "true") {
-      filter.role = { $in: ["dealer", "individual_seller"] };
+      filter.role = { $in: ["dealer", "user"] };
     }
     if (req.query.pendingApproval === "true") {
       // STAGE 5F.5 (D-9): the "Pending dealers" tile counts role=dealer, so a dealer-scoped queue link must list exactly those rows;
       // without an explicit role the queue still covers both seller kinds, as before.
-      // Closure: personal accounts (incl. legacy individual_seller) need no approval, so the default pending queue is dealers only.
-      if (!(req.query.role === "dealer" || req.query.role === "individual_seller")) filter.role = "dealer";
+      // Personal accounts do not enter the dealer approval queue; only dealer identities do.
+      if (req.query.role !== "dealer") filter.role = "dealer";
       filter.status = "pending"; // STAGE 5A: users.approved does not exist; status is the account gate
     }
 
@@ -401,11 +402,11 @@ router.get(
     const [users, total, summaryTotal, summaryAdmins, summaryDealers, summaryBanned, summaryPending] = await Promise.all([
       User.find(filter).select(ADMIN_USER_FIELDS).sort({ createdAt: -1 }).skip(skip).limit(limit).lean(),
       User.countDocuments(filter),
-      User.countDocuments({}),
+      User.countDocuments(withVerifiedOnly({})),
       User.countDocuments({ role: { $in: ["admin", "superadmin", "webhoist"] } }),
-      User.countDocuments({ role: "dealer" }),
+      User.countDocuments(withVerifiedOnly({ role: "dealer" })),
       User.countDocuments({ isBanned: true }),
-      User.countDocuments({ role: "dealer", status: "pending" }), // approval applies to dealer onboarding only; personal accounts need no approval
+      User.countDocuments(withVerifiedOnly({ role: "dealer", status: "pending" })), // approval applies to dealer onboarding only; personal accounts need no approval
     ]);
 
     // STAGE 5A: `approved` / `verificationStatus` / `businessType` / `lastLogin` are not columns of `users` (selecting them made this
@@ -567,6 +568,54 @@ router.get(
   }),
 );
 
+// Read-only: does the database have every column/function the create-listing path needs? Names the exact missing item and migration.
+router.get(
+  "/listing-readiness",
+  adminOrSuper,
+  asyncHandler(async (_req, res) => {
+    const { checkListingPathReadiness } = await import("../services/listingPathReadiness.service.js");
+    res.set("Cache-Control", "no-store");
+    res.json({ success: true, ...(await checkListingPathReadiness()) });
+  }),
+);
+
+// Unverified self-registrations (never verified their email). Not counted as users anywhere; admins can review and release them
+// so the person can register again. The cleanup job removes them automatically after UNVERIFIED_ACCOUNT_TTL_HOURS (default 6).
+router.get(
+  "/unverified-accounts",
+  adminOrSuper,
+  asyncHandler(async (_req, res) => {
+    const { listUnverifiedAccounts, resolveTtlHours } = await import("../services/unverifiedAccountLifecycle.service.js");
+    const ttlHours = resolveTtlHours();
+    try {
+      const accounts = await listUnverifiedAccounts({ ttlHours });
+      res.set("Cache-Control", "no-store");
+      res.json({ success: true, ttlHours, count: accounts.length, bounced: accounts.filter((a) => a.email_bounced_at).length, accounts });
+    } catch (e) {
+      // Function missing = lifecycle migration not applied yet: say so rather than pretend there are none.
+      res.status(503).json({ success: false, code: "UNVERIFIED_LIFECYCLE_NOT_INSTALLED", message: "The unverified-account migration has not been applied to this database yet." });
+    }
+  }),
+);
+
+router.delete(
+  "/unverified-accounts/:id",
+  adminOrSuper,
+  validateObjectId,
+  asyncHandler(async (req, res) => {
+    const { purgeUnverifiedAccount } = await import("../services/unverifiedAccountLifecycle.service.js");
+    let out;
+    try { out = await purgeUnverifiedAccount(req.params.id, { actorId: req.user?.id || req.user?._id || null, reason: "admin_removed_unverified" }); }
+    catch (e) { return res.status(503).json({ success: false, code: "UNVERIFIED_LIFECYCLE_NOT_INSTALLED", message: "The unverified-account migration has not been applied to this database yet." }); }
+    if (!out.purged) {
+      const gone = out.reason === "NOT_FOUND";
+      return res.status(gone ? 404 : 409).json({ success: false, code: `UNVERIFIED_${out.reason}`, message: gone ? "Account not found." : "This account cannot be removed here: it is verified, is staff, or already has activity. Use the standard account review instead." });
+    }
+    invalidateUserCache(req.params.id);
+    res.json({ success: true, removed: true });
+  }),
+);
+
 // =============================
 // 🧑‍💼 APPROVE DEALER
 // =============================
@@ -585,14 +634,14 @@ router.post(
       });
     }
 
-    if (!["dealer", "individual_seller", "user"].includes(user.role)) {
-      return res.status(400).json({ success: false, code: "NOT_A_SELLER_ACCOUNT", message: "Only dealer, seller and dealer-applicant accounts can be approved here." });
+    if (user.role !== "dealer") {
+      return res.status(400).json({ success: false, code: "NOT_A_DEALER_ACCOUNT", message: "Only dealer business accounts can be approved here." });
     }
     // STAGE 5A: `users.approved` / `users.verification_status` do not exist (this handler failed with 500 on the real schema and
     // never approved anyone). Approval is: the atomic verification RPC for dealers (dealers.approved, dealer_verifications) plus
     // the account gate users.status = "approved" for dealers and private sellers alike.
     let dealerOutcome = null;
-    if (user.role === "dealer" || user.role === "user") {
+    if (user.role === "dealer") {
       try {
         dealerOutcome = await dealerApproval.approveDealer({ user, actorId: req.user.id, reason: req.body?.reason });
       } catch (e) {
@@ -613,7 +662,7 @@ router.post(
     }
     // 13F: sync the authoritative capability row FIRST so a database failure aborts before users.status changes and the
     // response can state the real capability outcome (a suspended/revoked seller is not reinstated by this legacy endpoint).
-    const legacySync = user.role === "individual_seller" ? await syncLegacyApproval(req.params.id, req.user.id) : null;
+    const legacySync = null;
     // Phase 13I: a suspended/revoked private seller is NOT approved by this legacy path. Previously the handler still stamped
     // users.status/dealerApprovedAt and told the seller "Your seller account has been approved" (e-mail/SMS/WhatsApp/in-app) while the
     // authoritative capability row stayed restricted. Refuse before ANY side effect; reinstatement runs through the review workflow
@@ -3059,7 +3108,7 @@ router.get(
   asyncHandler(async (req, res) => {
     const [userCount, carCount, liveAuctions, pendingEscrows, heldEscrows, pendingModeration, recentErrors] =
       await Promise.all([
-        User.countDocuments(),
+        User.countDocuments(withVerifiedOnly()),
         Car.countDocuments(),
         Car.countDocuments({ auctionStatus: "live" }),
         Escrow.countDocuments({ status: "pending" }),

@@ -25,7 +25,7 @@ const rgbToHsl = ([r, g, b]) => { r /= 255; g /= 255; b /= 255; const mx = Math.
 const hsl = (h, s, l) => `hsl(${Math.round(h)} ${Math.round(s * 100)}% ${Math.round(l * 100)}%)`;
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
 const lum = ([r, g, b]) => { const f = (c) => { c /= 255; return c <= .03928 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4; }; return .2126 * f(r) + .7152 * f(g) + .0722 * f(b); };
-const TEAL = 190; // KAYARD KE teal/navy hue family
+const TEAL = 190; // KAYARD.KE teal/navy hue family
 function map(prop, hex) {
   const rgb = hexToRgb(hex); const [h, s, l] = rgbToHsl(rgb); const hue = s < .12 ? TEAL : h; // neutrals take the brand hue
   if (['bg', 'from', 'via', 'to'].includes(prop)) {

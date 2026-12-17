@@ -70,7 +70,7 @@ const CarGridItem = memo(function CarGridItem({ car, listView = false, isMobile 
   const city = typeof car.location === 'string' ? car.location : (car.location?.city || 'Nairobi');
   const price = Number(car.currentBid || car.price || 0);
   const sellerName = car.dealer?.businessName || car.dealer?.name || car.seller?.name || 'Private Seller';
-  const isPrivateSeller = !car.dealer || car.dealer?.role === 'individual_seller' || car.dealer?.role === 'user';
+  const isPrivateSeller = !car.dealer || car.dealer?.role === 'user';
   const showEscrowBadge = car.escrowEnabled || isPrivateSeller;
   const formatMileage = (km) => km ? `${Math.round(Number(km) / 1000)}k` : null;
 

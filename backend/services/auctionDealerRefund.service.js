@@ -1,8 +1,8 @@
-// Refunds of commitments that a bidder paid STRAIGHT TO A DEALER (custody = 'dealer'). KAYARD KE never holds that money, so the flow is:
+// Refunds of commitments that a bidder paid STRAIGHT TO A DEALER (custody = 'dealer'). KAYARD.KE never holds that money, so the flow is:
 //   auction ends, bidder did not win  ->  hold becomes `refund_pending`
 //   bidder presses "Request refund"   ->  the dealer is notified (in-app + e-mail) with the amount and the number the bidder paid from
 //   dealer sends the money themselves ->  dealer records method + reference  ->  the bidder is notified and the hold is `refunded`
-// Money held by KAYARD KE (private sellers, or dealers without a verified account) keeps using the wallet refund in auctionWallet.service.js.
+// Money held by KAYARD.KE (private sellers, or dealers without a verified account) keeps using the wallet refund in auctionWallet.service.js.
 import { findById, findAll } from "../db/index.js";
 import { getSupabase } from "../utils/supabase.js";
 import { bidderNumber } from "../utils/bidderIdentity.js";
@@ -84,7 +84,7 @@ export async function markDealerRefunded({ holdId, dealerId, method, reference }
       userId: result.bidder_id,
       eventType: COMMUNICATION_EVENTS.AUCTION_REFUND_SENT,
       title: "Your commitment refund was sent",
-      message: `The dealer has refunded your ${money(result.amount)} commitment for ${car?.title || "the auction"} via ${method.toUpperCase()} (reference ${ref}). If you have not received it, contact the dealer or KAYARD KE support.`,
+      message: `The dealer has refunded your ${money(result.amount)} commitment for ${car?.title || "the auction"} via ${method.toUpperCase()} (reference ${ref}). If you have not received it, contact the dealer or KAYARD.KE support.`,
       channels: ["in_app", "email", "sms"],
       metadata: { carId: String(result.auction_id), holdId: String(holdId), eventId: `refund-sent-${holdId}` },
     }).catch(() => {});

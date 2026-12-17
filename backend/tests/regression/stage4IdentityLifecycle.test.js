@@ -107,21 +107,27 @@ beforeEach(async () => {
 
 describe("S4-D-01 registration: role escalation is impossible from the public endpoint", () => {
   test.each(["admin", "superadmin", "webhoist", "owner", "moderator", "escrow_officer", "accounts", "staff", "executive", "super_admin", "", null, undefined, 42, ["admin"], { $ne: 1 }])(
-    "requested role %j is downgraded to 'user' before the database call",
+    "requested role %j is rejected (UNSUPPORTED_ACCOUNT_TYPE) and never reaches the database",
     async (role) => {
       const res = await reg({ role });
-      expect(res.code).toBe(201);
-      expect(rpcCalls).toHaveLength(1);
-      expect(rpcCalls[0].args.p_role).toBe("user");
-      expect(res.body.user.role).toBe("user");
+      // An absent / empty role means the default Personal Account; anything else outside user|dealer is refused outright.
+      if (role === undefined || role === null || role === "") {
+        expect(res.code).toBe(201);
+        expect(rpcCalls[0].args.p_role).toBe("user");
+      } else {
+        expect(res.code).toBe(400);
+        expect(res.body.code).toBe("UNSUPPORTED_ACCOUNT_TYPE");
+        expect(rpcCalls).toHaveLength(0);
+      }
     },
   );
-  test("dealer starts pending for verification; a retired individual_seller request becomes an active personal account", async () => {
+  test("dealer starts pending for verification; a retired individual_seller request is refused; the personal account is active", async () => {
     const d = await reg({ role: "dealer", businessName: "Bravo Motors", location: "Nairobi", email: "d@example.test" });
-    const s = await reg({ role: "individual_seller", email: "s@example.test" });
-    expect([d.code, s.code]).toEqual([201, 201]);
-    // individual_seller is retired for new accounts: the request is mapped to the single personal identity.
-    expect(rpcCalls.map((c) => c.args.p_role)).toEqual(["dealer", "user"]);
+    const retired = await reg({ role: "individual_seller", email: "s@example.test" });
+    const s = await reg({ role: "user", email: "s@example.test" });
+    expect([d.code, retired.code, s.code]).toEqual([201, 400, 201]);
+    expect(retired.body.code).toBe("UNSUPPORTED_ACCOUNT_TYPE");
+    expect(rpcCalls.map((c) => c.args.p_role)).toEqual(["dealer", "user"]); // the refused request reached no database call
     expect(d.body.user.status).toBe("pending");
     expect(s.body.user.status).toBe("approved");
     expect(s.body.user.emailVerified).toBe(false);

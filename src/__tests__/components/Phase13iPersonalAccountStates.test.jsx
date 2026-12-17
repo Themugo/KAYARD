@@ -113,7 +113,7 @@ describe('the UI never treats client-side claims as authorization', () => {
 describe('legacy individual_seller compatibility', () => {
   it('REJECTED legacy seller (server: canApply=false) is NOT offered a form the server would refuse; sees the reason and the support route', async () => {
     getMySellerCapability.mockResolvedValue(serverState('rejected', 'individual_seller', { reason: 'ownership documents missing' }));
-    mount('individual_seller');
+    mount('user');
     expect(await screen.findByText(/cannot reapply online/i)).toBeTruthy();
     expect(screen.getByText(/ownership documents missing/)).toBeTruthy();
     expect(screen.queryByRole('button', { name: /apply to sell/i })).toBeNull();
@@ -122,7 +122,7 @@ describe('legacy individual_seller compatibility', () => {
   });
   it.each(['suspended', 'revoked'])('%s legacy seller: honest status, no form, no workspace, buyer intact', async (status) => {
     getMySellerCapability.mockResolvedValue(serverState(status, 'individual_seller'));
-    mount('individual_seller');
+    mount('user');
     expect(await screen.findByText(new RegExp(`access is ${status}`, 'i'))).toBeTruthy();
     expect(screen.queryByRole('button', { name: /apply to sell/i })).toBeNull();
     expect(sellerWorkspace()).toBeNull();
@@ -130,7 +130,7 @@ describe('legacy individual_seller compatibility', () => {
   });
   it('approved legacy seller keeps the workspace and the buyer dashboard', async () => {
     getMySellerCapability.mockResolvedValue(serverState('approved', 'individual_seller'));
-    mount('individual_seller');
+    mount('user');
     expect(await screen.findByLabelText('My vehicles and selling tools')).toBeTruthy();
     expectBuyerIntact();
   });

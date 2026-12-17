@@ -32,7 +32,7 @@ vi.mock('../../../features/escrow/ParticipantEscrowDesk', () => ({ ParticipantEs
 
 import DealerDashboard from '../../../pages/dealer/dashboard/DealerDashboard';
 
-const user = { id: 'd1', name: 'Amani Motors', role: 'dealer' };
+const user = { id: 'd1', name: 'Amani Motors', role: 'dealer', dealerApprovalStatus: 'approved', accessState: 'active' };
 const open = async (query: string) => {
   window.history.replaceState({}, '', `/?nav=dealer-dashboard&${query}`);
   render(<DealerDashboard user={user} onOpenAuth={vi.fn()} onNavigate={vi.fn()} />);

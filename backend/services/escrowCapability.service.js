@@ -31,11 +31,9 @@ import { logActionFromReq } from "../utils/securityLogger.js";
 
 export const ESCROW_CAPABILITY_STATUSES = Object.freeze(["none", "granted", "suspended", "revoked"]);
 
-// Vehicle escrow is a private-seller custody product (Stage 8 audit). Under the unified personal account a private
-// seller is a plain `user`, so `user` is eligible; `individual_seller` is the retired legacy role and stays eligible for
-// existing rows. Eligibility alone grants nothing: escrow still needs an explicit staff-granted capability.
+// Vehicle escrow is a personal-account capability. Eligibility alone grants nothing: escrow still needs an explicit staff-granted capability.
 // Any other role is rejected rather than silently accepted.
-const CAPABILITY_ELIGIBLE_ROLES = Object.freeze(["user", "individual_seller", "dealer"]);
+const CAPABILITY_ELIGIBLE_ROLES = Object.freeze(["user", "dealer"]);
 
 /**
  * Reads the seller's current escrow capability status directly from the

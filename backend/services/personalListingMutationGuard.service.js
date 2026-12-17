@@ -3,7 +3,7 @@ import { buildPersonalListingActionEligibility, buildPersonalListingMutationFilt
 export { buildPersonalListingMutationFilter };
 import { getMySellerCapability } from "./privateSellerCapability.service.js";
 
-const PERSONAL_ROLES = new Set(["user", "individual_seller"]);
+const PERSONAL_ROLES = new Set(["user"]);
 const ACTIVE_ESCROW_STATUSES = ["pending", "funded", "vehicle_confirmed", "delivered", "disputed"];
 const ACTIVE_OUTCOME_STATUSES = ["payment_received", "refund_pending", "ready_for_collection", "collected", "transfer_pending", "disputed"];
 const PERSONAL_MUTATION_ACTIONS = new Set(["edit", "photos", "remove"]);
@@ -71,7 +71,7 @@ export async function getPersonalListingActionEligibility(cars, owner) {
 
   const role = String(owner?.role || "").toLowerCase();
   const roleAllowed = PERSONAL_ROLES.has(role);
-  const emailVerified = role !== "user" || owner?.emailVerified === true;
+  const emailVerified = owner?.emailVerified === true;
   const sellerCapability = capabilityOutcome.capability;
   const capabilityUnknown = Boolean(capabilityOutcome.error);
   const sellerWriteAllowed = roleAllowed && !capabilityUnknown && sellerCapability?.canList === true && emailVerified;

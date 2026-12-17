@@ -17,8 +17,8 @@ const deployment = read('scripts/deployment-validation.js');
 const predeploy = read('scripts/pre-deploy-check.js');
 const lock = JSON.parse(read('package-lock.json'));
 
-check('package identity remains KAYAD', pkg.name === 'kayad');
-check('package-lock identity remains synchronized', lock.name === 'kayad' && lock.packages?.['']?.name === 'kayad');
+check('package identity remains KAYARD', pkg.name === 'kayard');
+check('package-lock identity remains synchronized', lock.name === 'kayard' && lock.packages?.['']?.name === 'kayard');
 check('Phase 60 validator is exposed as an npm script', pkg.scripts?.['validate:phase60'] === 'node scripts/validate-phase60.mjs');
 check('frontend contract uses actual Vite API variable', env.includes('VITE_API_URL=/api'));
 check('frontend contract documents Socket.IO browser settings', env.includes('VITE_SOCKET_URL=https://api.kayard.co.ke')); 

@@ -14,9 +14,12 @@ import { mapBackendRoleToFrontend } from '../../context/AuthContext';
  */
 
 describe('mapBackendRoleToFrontend - role identity preservation (Phase 2 fix)', () => {
-  it('does NOT collapse individual_seller into buyer - the critical issue this phase named explicitly', () => {
-    expect(mapBackendRoleToFrontend('individual_seller')).toBe('individual_seller');
-    expect(mapBackendRoleToFrontend('individual_seller')).not.toBe('buyer');
+  it('maps the retired identities (individual_seller, broker, buyer) to the single Personal Account role, and never to a privileged one', () => {
+    for (const retired of ['individual_seller', 'broker', 'buyer']) {
+      expect(mapBackendRoleToFrontend(retired)).toBe('user');
+    }
+    expect(mapBackendRoleToFrontend('individual_seller')).not.toBe('dealer');
+    expect(mapBackendRoleToFrontend('individual_seller')).not.toBe('admin');
   });
 
   it('does NOT collapse superadmin into admin - the same class of problem, found while fixing the named one', () => {

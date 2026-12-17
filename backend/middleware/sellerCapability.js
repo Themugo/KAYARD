@@ -26,7 +26,7 @@ export const sellerListingAccess = ({ write = true } = {}) => async (req, res, n
     }
     return dealerOnly(req, res, next);
   }
-  if (role !== "user" && role !== "individual_seller") {
+  if (role !== "user") {
     return res.status(403).json({ success: false, message: "Dealer or seller access only" });
   }
   let state;
@@ -40,16 +40,7 @@ export const sellerListingAccess = ({ write = true } = {}) => async (req, res, n
   // Paid package modes are represented in the admin policy for future rollout, but must not
   // grant access until a real package catalogue and provider-confirmed checkout are deployed.
   if (onboarding.policy.privateSellerPackageMode !== "free") {
-    return deny(res, 503, "SELLER_PACKAGE_CONFIGURATION_INCOMPLETE", "Paid seller packages are not available yet. Contact KAYARD KE support.", state.status);
-  }
-  if (role === "individual_seller") {
-    const approvalRequired = onboarding.policy.privateSellerApprovalMode === "required";
-    const blocked = (approvalRequired && state.status !== "approved")
-      || (write && ["suspended", "revoked"].includes(state.status));
-    if (blocked) {
-      return deny(res, 403, "SELLER_CAPABILITY_BLOCKED", `Private selling is unavailable while your seller status is ${state.status}.`, state.status);
-    }
-    return dealerOnly(req, res, next);
+    return deny(res, 503, "SELLER_PACKAGE_CONFIGURATION_INCOMPLETE", "Paid seller packages are not available yet. Contact KAYARD.KE support.", state.status);
   }
   // role === "user"
   if (req.user.emailVerified !== true) {
@@ -57,5 +48,5 @@ export const sellerListingAccess = ({ write = true } = {}) => async (req, res, n
   }
   const allowed = state.status === "approved";
   if (!allowed) return deny(res, 403, "SELLER_CAPABILITY_REQUIRED", "Private-seller access is not enabled for this account under the current policy.", state.status);
-  next();
+  return next();
 };

@@ -7,7 +7,6 @@
 // Each level inherits permissions from all levels below.
 export const ROLE_HIERARCHY = [
   "user", // 0 — basic authenticated user
-  "individual_seller", // 1 — private party seller
   "dealer", // 2 — registered dealer
   "ghost_checker", // 4 — can inspect/ghost-check vehicles
   "moderator", // 5 — content moderator
@@ -39,7 +38,7 @@ export const STAFF_ROLES = [
 ];
 
 // ─── Seller Roles (can list cars for sale) ──────────────────
-export const SELLER_ROLES = ["dealer", "individual_seller"];
+export const SELLER_ROLES = ["dealer", "user"];
 
 // ─── Dealer Team Sub-Roles (inside a dealer org) ─────────────
 export const TEAM_ROLES = {
@@ -90,7 +89,6 @@ export const PERM = {
 // ─── Role → Permissions Mapping ──────────────────────────────
 export const ROLE_PERMISSIONS = {
   user: [],
-  individual_seller: [PERM.MANAGE_CARS],
   dealer: [PERM.MANAGE_CARS, PERM.MANAGE_AUCTIONS],
   ghost_checker: [PERM.MANAGE_INSPECTIONS, PERM.VIEW_ANALYTICS],
   moderator: [PERM.MANAGE_MODERATION, PERM.VIEW_LOGS],

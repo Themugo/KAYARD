@@ -19,7 +19,6 @@ const DECISIONS = {
   revoke: { to: "revoked", from: ["approved", "suspended"] },
 };
 export const DECISION_NAMES = Object.keys(DECISIONS);
-const LEGACY_MAP = { approved: "approved", rejected: "rejected", suspended: "suspended" };
 
 const err = (status, code, message) => Object.assign(new Error(message), { status, code });
 const map = (r) => r && ({
@@ -45,6 +44,9 @@ export const getCapabilityRow = async (userId) => {
 export const resolveSellerState = async (user) => {
   if (!user) return { status: "none", source: "none" };
   if (user.role === "dealer" || STAFF_ROLES.includes(user.role)) return { status: "not_applicable", source: "role" };
+  // Selling is a capability of the Personal Account (role user) only. A retired or unknown role (individual_seller, broker, buyer ...) fails closed:
+  // it must never inherit "approved" from the free-selling policy default.
+  if (user.role !== "user") return { status: "not_applicable", source: "role" };
 
   const policyResult = await getOnboardingPolicy();
   const approvalRequired = policyResult.policy.privateSellerApprovalMode === "required";
@@ -54,19 +56,12 @@ export const resolveSellerState = async (user) => {
   if (row && ["suspended", "revoked"].includes(row.status)) {
     return { status: row.status, source: "capability", application: map(row) };
   }
-  if (user.role === "individual_seller" && ["suspended", "revoked"].includes(String(user.status || "").toLowerCase())) {
-    return { status: String(user.status).toLowerCase(), source: "legacy_users_status" };
-  }
   if (!approvalRequired) {
     return { status: "approved", source: "policy_default", application: map(row) };
   }
 
   if (row) return { status: row.status, source: row.source === "legacy_backfill" ? "legacy_backfill" : "capability", application: map(row) };
-  if (user.role === "individual_seller") {
-    const legacyStatus = String(user.status || "").toLowerCase();
-    if (["suspended", "revoked"].includes(legacyStatus)) return { status: legacyStatus, source: "legacy_users_status" };
-    return { status: LEGACY_MAP[user.status] || "pending", source: "legacy_users_status" };
-  }
+
   return { status: "none", source: "none" };
 };
 
@@ -162,7 +157,7 @@ export const listApplications = async ({ status, limit = 50 } = {}) => {
   return (data || []).map(map);
 };
 
-const PERSONAL_ROLES = ["user", "individual_seller"];
+const PERSONAL_ROLES = ["user"];
 const clean = (v) => String(v ?? "").replace(/[%,()*\\]/g, " ").trim().slice(0, 80);
 
 /** Personal accounts (one unified identity: buy + sell) for staff review. Does NOT depend on historical applications.
@@ -199,11 +194,11 @@ export const listPersonalAccounts = async ({ q, state = "all", verified, page = 
   return {
     accounts: rows.map((u) => ({
       id: u.id, name: u.name || null, email: u.email || null, phone: u.phone || null, createdAt: u.created_at || null,
-      accountType: u.role === "individual_seller" ? "personal_legacy" : "personal",
+      accountType: "personal",
       accountState: u.is_banned ? "restricted" : "active",
       emailVerified: u.email_verified === true,
       // Legacy users.status of an old individual_seller is a historical value, not a current approval gate.
-      legacyRecordStatus: u.role === "individual_seller" && u.status && u.status !== "approved" ? u.status : null,
+      legacyRecordStatus: null,
       listings: listings.get(u.id) || { total: 0, published: 0 },
       historicalApplication: apps.get(u.id) || null,
     })),

@@ -54,7 +54,7 @@ describe("password step-up", () => {
   beforeEach(() => authFind.mockReset());
   test("only payout-capable roles need it", () => {
     expect(needsPhoneStepUp("dealer")).toBe(true);
-    expect(needsPhoneStepUp("individual_seller")).toBe(true);
+    expect(needsPhoneStepUp("individual_seller")).toBe(false); // retired role: not payout-capable
     // Unified personal account: a `user` can sell and receive payouts, so it is step-up protected too.
     expect(needsPhoneStepUp("user")).toBe(true);
     expect(needsPhoneStepUp("admin")).toBe(false);

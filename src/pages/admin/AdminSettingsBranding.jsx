@@ -106,7 +106,7 @@ const BrandingPreview = ({ branding }) => (
             {branding.logoText?.charAt(0) || 'K'}
           </div>
         )}
-        <span style={{ color: '#FDFAF5', fontWeight: 600, fontSize: 15 }}>{branding.logoText || 'KAYARD KE'}</span>
+        <span style={{ color: '#FDFAF5', fontWeight: 600, fontSize: 15 }}>{branding.logoText || 'KAYARD.KE'}</span>
       </div>
       <div style={{ display: 'flex', gap: 8 }}>
         {['Home', 'Auctions', 'About'].map(item => (
@@ -271,6 +271,9 @@ export default function AdminSettingsBranding({ branding, setBranding, config, s
             <small style={{ display: 'block', marginTop: 6, opacity: .7 }}>Up to 4 letters or digits, shown above the flag. Saved with the other branding settings.</small>
           </div>
 
+          <p data-testid="legacy-footer-notice" style={{ fontSize: 12.5, padding: '8px 10px', borderRadius: 8, background: 'var(--surface-2, #f1f5f9)', margin: '0 0 12px' }}>
+            <strong>Legacy footer fields.</strong> The footer description, copyright text and footer colours below are no longer shown on the public site. The public footer (description, copyright, contact, social, links, theme) is managed in <a href="/admin/public-platform?edit=footer">Public Platform &gt; Footer</a>.
+          </p>
           <div className="input-group">
             <label className="input-label">Footer Description</label>
             <textarea aria-label="Footer Description" className="input" value={branding.footerDescription || ''} rows={3}
@@ -283,7 +286,7 @@ export default function AdminSettingsBranding({ branding, setBranding, config, s
             <label className="input-label">Footer Copyright Text</label>
             <input aria-label="Footer Copyright Text" className="input" type="text" value={branding.footerCopyright || ''}
               onChange={e => setBranding(p => ({...p, footerCopyright: e.target.value}))}
-              placeholder="KAYARD MOTOR HUB. All rights reserved." style={{ height: 44 }} />
+              placeholder="Kayard Motor Hub. All rights reserved." style={{ height: 44 }} />
           </div>
           {/* A save control right where the logo and identity text are edited, so nobody has to scroll to the bottom bar. */}
           <div style={{ display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap' }}>

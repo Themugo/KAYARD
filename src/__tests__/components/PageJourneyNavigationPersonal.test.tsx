@@ -25,7 +25,7 @@ describe('PageJourneyNavigation on the unified personal dashboard', () => {
     expectBreadcrumb('My Vehicles');
     expect(screen.getByRole('button', { name: 'Go to previous page' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Go forward to next page' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Go to KAYARD KE home' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Go to KAYARD.KE home' })).toBeInTheDocument();
   });
 
   it('uses the correct breadcrumb for account and overview sections', () => {

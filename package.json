@@ -96,6 +96,7 @@
     "validate:premium-auth-surfaces": "node scripts/validate-premium-auth-surfaces.mjs",
     "validate:registration-role-matrix": "node scripts/validate-registration-role-matrix.mjs",
     "validate:premium-presentation-pass": "node scripts/validate-premium-presentation-pass.mjs",
+    "validate:brand-identity": "node scripts/validate-brand-identity.mjs",
     "validate:brand-palette-convergence": "node scripts/validate-brand-palette-convergence.mjs",
     "validate:database-contract-alignment": "node scripts/validate-database-contract-alignment.mjs",
     "validate:database-migration-integrity": "node scripts/verify-migration-integrity.mjs",
@@ -217,7 +218,8 @@
     "validate:vehicle-presentation-compliance": "node scripts/validate-vehicle-presentation-compliance.mjs",
     "validate:approved-hero-window": "node scripts/validate-approved-hero-window.mjs",
     "preflight:database-contract": "node scripts/verify-migration-integrity.mjs && node scripts/validate-supabase-migrations.mjs && node scripts/validate-database-contract-alignment.mjs && node scripts/validate-migration-hygiene.mjs",
-    "validate:media-delivery-performance": "node scripts/validate-media-delivery-performance.mjs"
+    "validate:media-delivery-performance": "node scripts/validate-media-delivery-performance.mjs",
+    "validate:personal-account-identity-consolidation": "node scripts/validate-personal-account-identity-consolidation.mjs"
   },
   "dependencies": {
     "@sentry/react": "10.69.0",

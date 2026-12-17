@@ -32,7 +32,7 @@ export const registerSchema = z
     email: z.string().email("Invalid email address"),
     password: strongPassword,
     phone: registrationPhone,
-    role: z.enum(["dealer", "individual_seller", "user"]).optional(),
+    role: z.enum(["dealer", "user"]).optional(),
     referralCode: z.string().trim().max(64).optional(),
     businessName: z.string().trim().max(200).optional(),
     location: z.string().trim().max(200).optional(),

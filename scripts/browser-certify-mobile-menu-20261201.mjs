@@ -1,4 +1,4 @@
-// Real-browser certification of the redesigned KAYARD KE mobile menu and dock (2026-12-01).
+// Real-browser certification of the redesigned KAYARD.KE mobile menu and dock (2026-12-01).
 // Runs against `vite preview` of the production build; only the network boundary (/api/**) is answered by this harness.
 // Usage: node scripts/browser-certify-mobile-menu-20261201.mjs [baseUrl] [outDir]
 import { createRequire } from 'node:module';
@@ -80,7 +80,7 @@ async function run() {
         const dlgv = page.getByRole('dialog');
         log(`guest @${vp.w}px: tagline is exactly VEHICLE MARKETPLACE`, (await dlgv.locator('.kmm-brand__tagline').innerText()).trim() === 'VEHICLE MARKETPLACE');
         log(`guest @${vp.w}px: no Quick Access section`, !/quick access/i.test(await dlgv.innerText()) && await dlgv.locator('#kayad-drawer-quick-access').count() === 0);
-        const how = dlgv.getByRole('link', { name: 'How It Works' }); const about = dlgv.getByRole('link', { name: 'About KAYARD KE' });
+        const how = dlgv.getByRole('link', { name: 'How It Works' }); const about = dlgv.getByRole('link', { name: 'About KAYARD.KE' });
         await how.scrollIntoViewIfNeeded();
         const hb = await box(how); const ab = await box(about);
         log(`guest @${vp.w}px: How It Works and About buttons are >=44px, inside the viewport, hrefs real`, hb.h >= 44 && ab.h >= 44 && hb.x >= 0 && hb.r <= vp.w && ab.r <= vp.w && (await how.getAttribute('href')) === '/how-it-works' && (await about.getAttribute('href')) === '/about', JSON.stringify({ hb, ab }));
@@ -200,8 +200,8 @@ async function run() {
     await pg.getByRole('dialog').getByRole('link', { name: 'How It Works' }).click(); await pg.waitForTimeout(600);
     log('menu: How It Works opens /how-it-works and closes the menu', /\/how-it-works$/.test(pg.url()) && (await pg.getByRole('dialog').count()) === 0 && await pg.getByTestId('page-how-it-works').isVisible(), pg.url());
     await pg.goBack(); await pg.waitForTimeout(700); await openMenu(pg);
-    await pg.getByRole('dialog').getByRole('link', { name: 'About KAYARD KE' }).click(); await pg.waitForTimeout(600);
-    log('menu: About KAYARD KE opens /about and closes the menu', /\/about$/.test(pg.url()) && (await pg.getByRole('dialog').count()) === 0 && await pg.getByTestId('page-about').isVisible(), pg.url());
+    await pg.getByRole('dialog').getByRole('link', { name: 'About KAYARD.KE' }).click(); await pg.waitForTimeout(600);
+    log('menu: About KAYARD.KE opens /about and closes the menu', /\/about$/.test(pg.url()) && (await pg.getByRole('dialog').count()) === 0 && await pg.getByTestId('page-about').isVisible(), pg.url());
     await pg.context().close();
   }
   for (const route of ['/how-it-works', '/about']) {
@@ -210,7 +210,7 @@ async function run() {
       await pg.goto(BASE + route, { waitUntil: 'domcontentloaded' }); await pg.waitForSelector('h1', { timeout: 10000 }); await pg.waitForTimeout(400);
       const m = await pg.evaluate(() => ({ sw: document.documentElement.scrollWidth, iw: innerWidth, h1: document.querySelectorAll('h1').length, main: document.querySelectorAll('main').length, title: document.title,
         small: [...document.querySelectorAll('a[href],button')].filter((e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && r.height < 40 && getComputedStyle(e).display !== 'inline'; }).map((e) => (e.textContent || '').trim().slice(0, 30)) }));
-      log(`${route} @${v.w}px: no horizontal overflow, one h1, one main landmark, titled`, m.sw <= m.iw && m.h1 === 1 && m.main === 1 && /KAYARD KE/.test(m.title), JSON.stringify({ sw: m.sw, iw: m.iw, title: m.title }));
+      log(`${route} @${v.w}px: no horizontal overflow, one h1, one main landmark, titled`, m.sw <= m.iw && m.h1 === 1 && m.main === 1 && /KAYARD.KE/.test(m.title), JSON.stringify({ sw: m.sw, iw: m.iw, title: m.title }));
       log(`${route} @${v.w}px: interactive targets >=40px tall (block links/buttons)`, m.small.length === 0, m.small.join(' | '));
       log(`${route} @${v.w}px: no uncaught page errors`, pg.__errors.length === 0, pg.__errors.join(' | '));
       if (route === '/how-it-works' && [360, 390, 430, 1280].includes(v.w)) await pg.screenshot({ path: `${OUT}/how-it-works-${v.w}.png`, fullPage: false });

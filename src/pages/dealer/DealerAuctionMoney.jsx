@@ -1,5 +1,5 @@
 /**
- * Dealer auction money desk: refunds owed to bidders who lost, and the KAYARD KE success-fee statement.
+ * Dealer auction money desk: refunds owed to bidders who lost, and the KAYARD.KE success-fee statement.
  * Refund money for dealer-collected commitments sits with the dealer, so the dealer sends it (M-Pesa, bank, cash)
  * and records the reference here; the bidder is notified. Amounts come from the server, never from this page.
  */
@@ -15,7 +15,7 @@ const STATUS = {
   owed: ['Not requested yet', pill('#eef2f5', '#475569')],
   requested: ['Bidder asked for refund', pill('#fff4d6', '#8a5a00')],
   refunded: ['Refunded', pill('#dcf5e7', '#146c43')],
-  accrued: ['Owed to KAYARD KE', pill('#fff4d6', '#8a5a00')],
+  accrued: ['Owed to KAYARD.KE', pill('#fff4d6', '#8a5a00')],
   paid: ['Paid', pill('#dcf5e7', '#146c43')],
   waived: ['Waived', pill('#eef2f5', '#475569')],
   void: ['Cancelled', pill('#eef2f5', '#475569')],
@@ -81,7 +81,7 @@ export default function DealerAuctionMoney() {
       <Link to="/dealer/auction-setup" style={{ fontSize: 13 }}>← Auction setup</Link>
       <h1 style={{ margin: '8px 0 4px' }}>Auction money</h1>
       <p style={{ margin: '0 0 8px' }}><Link to="/dealer/payment-methods">Balance payment methods (Paybill, Till, Bank, Cash)</Link></p>
-      <p style={{ color: '#64748b', marginTop: 0 }}>Commitment fees are paid straight to your verified paybill or till. When an auction closes, bidders who did not win ask you for their refund here, and KAYARD KE charges a success fee only on sales that complete.</p>
+      <p style={{ color: '#64748b', marginTop: 0 }}>Commitment fees are paid straight to your verified paybill or till. When an auction closes, bidders who did not win ask you for their refund here, and KAYARD.KE charges a success fee only on sales that complete.</p>
       {error && <div role="alert" style={{ ...card, borderColor: '#f3b4b4' }}>{error} <button type="button" onClick={load}>Retry</button></div>}
 
       <h2>Refunds to send {refunds && <small style={{ color: '#64748b' }}>· owed {formatKES(refunds.totals?.owed || 0)} · requested {formatKES(refunds.totals?.requested || 0)}</small>}</h2>
@@ -89,7 +89,7 @@ export default function DealerAuctionMoney() {
       {refunds && refunds.refunds.length === 0 && <div style={card}>No refunds to send. Bidders who lose an auction you ran will appear here.</div>}
       {refunds?.refunds.map((row) => <RefundRow key={row.holdId} row={row} onDone={load} />)}
 
-      <h2>KAYARD KE success fees {fees && <small style={{ color: '#64748b' }}>· owed {formatKES(fees.totals?.owed || 0)}</small>}</h2>
+      <h2>KAYARD.KE success fees {fees && <small style={{ color: '#64748b' }}>· owed {formatKES(fees.totals?.owed || 0)}</small>}</h2>
       {fees && fees.fees.length === 0 && <div style={card}>No fees yet. A fee is added only when one of your auctions ends in a sale.</div>}
       {fees?.fees.map((f) => (
         <div key={f.id} style={card}>

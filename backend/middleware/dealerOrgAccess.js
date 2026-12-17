@@ -103,7 +103,7 @@ export async function requireApprovedDealer(req, res, next) {
       dealer: { approved: dealerProfile.approved === true, is_suspended: dealerProfile.is_suspended === true },
     });
     if (!approvedForOperations) {
-      const why = dealer.status === "pending" ? "Your dealership has not been approved yet. Team management opens once KAYARD KE approves it."
+      const why = dealer.status === "pending" ? "Your dealership has not been approved yet. Team management opens once KAYARD.KE approves it."
         : DEALER_BLOCK_STATES.has(dealer.status) || String(dealer.access_state || "active").toLowerCase() !== "active" || dealer.is_banned === true || dealer.deactivated_at || dealer.deleted_at || dealerProfile.is_suspended === true ? "This dealership is restricted, so its team cannot be managed." : "This dealership is not approved to manage a team.";
       return res.status(403).json({ success: false, code: "DEALER_NOT_APPROVED", dealerStatus: dealer.status, message: why });
     }

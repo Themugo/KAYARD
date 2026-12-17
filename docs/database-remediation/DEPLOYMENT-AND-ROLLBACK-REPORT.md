@@ -1,0 +1,4 @@
+# DEPLOYMENT-AND-ROLLBACK-REPORT
+Pipeline (CI-01, FIXED in repo): validate (typecheck, frontend tests, migration validators, release validator, audit, build) → backend-tests → database-gate (GitHub environment `production-database`, required reviewers) → deploy-backend (Render hook, health poll) → backend-acceptance (auth/me 401, health/ready 200, admin route protected) → deploy-vercel → verify:production. Render `autoDeploy:false`.
+Owner must configure: secret `RENDER_DEPLOY_HOOK_URL`; GitHub environment `production-database` with required reviewers; Vercel secrets (existing). Not exercised on GitHub (no access).
+Rollback: code = revert squash commit; DB = `supabase/rollbacks/*.down.sql` (verified for 20261215100000 locally); disable sweep `UNVERIFIED_ACCOUNT_CLEANUP_ENABLED=false`; escrow release stays off by default.

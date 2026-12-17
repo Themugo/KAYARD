@@ -740,8 +740,8 @@
   --kayad-role-operations: #0A3340;
 }
 .kayad-portal { --kayad-portal-accent: var(--kayad-role-buyer); --kayad-portal-accent-soft: rgba(23,107,135,.10); }
-.kayad-portal--buyer, .kayad-portal[data-kayad-portal="buyer"], .kayad-portal[data-kayad-portal="user"] { --kayad-portal-accent: var(--kayad-role-buyer); --kayad-portal-accent-soft: rgba(23,107,135,.10); }
-.kayad-portal--seller, .kayad-portal[data-kayad-portal="individual_seller"], .kayad-portal[data-kayad-portal="seller"] { --kayad-portal-accent: var(--kayad-role-seller); --kayad-portal-accent-soft: rgba(19,184,166,.13); }
+.kayad-portal[data-kayad-portal="user"] { --kayad-portal-accent: var(--kayad-role-buyer); --kayad-portal-accent-soft: rgba(23,107,135,.10); }
+.kayad-portal[data-kayad-portal="personal-selling"] { --kayad-portal-accent: var(--kayad-role-seller); --kayad-portal-accent-soft: rgba(19,184,166,.13); }
 .kayad-portal--dealer, .kayad-portal[data-kayad-portal="dealer"] { --kayad-portal-accent: var(--kayad-role-dealer); --kayad-portal-accent-soft: rgba(18,87,109,.11); }
 .kayad-portal--ghost_checker, .kayad-portal[data-kayad-portal="ghost_checker"] { --kayad-portal-accent: var(--kayad-role-professional); --kayad-portal-accent-soft: rgba(90,175,164,.14); }
 .kayad-portal--admin, .kayad-portal--superadmin, .kayad-portal--marketing, .kayad-portal--technical_support, .kayad-portal--hr, .kayad-portal--accounts, .kayad-portal--escrow_officer, .kayad-portal--ad_manager, .kayad-portal--moderator { --kayad-portal-accent: var(--kayad-role-operations); --kayad-portal-accent-soft: rgba(10,51,64,.08); }
@@ -793,7 +793,7 @@
 @media (prefers-reduced-motion: reduce) { .kayad-public-shell :where(.transition-all, .transition-colors, .transition-transform, .animate-pulse, .animate-spin) { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; } }
 .kayad-public-shell[data-kayad-surface="marketplace"], .kayad-public-shell[data-kayad-surface="saved"] { background: #F6FAF9; }
 .kayad-portal[data-dashboard-role="dealer"] { --kayad-portal-accent: #12576D; --kayad-portal-accent-soft: rgba(18,87,109,.11); }
-.kayad-portal[data-dashboard-role="individual_seller"] { --kayad-portal-accent: #13B8A6; --kayad-portal-accent-soft: rgba(19,184,166,.13); }
+
 .kayad-portal[data-dashboard-role="ghost_checker"] { --kayad-portal-accent: #5AAFA4; --kayad-portal-accent-soft: rgba(90,175,164,.14); }
 .kayad-portal[data-dashboard-role="admin"], .kayad-portal[data-dashboard-role="superadmin"], .kayad-portal[data-dashboard-role="marketing"], .kayad-portal[data-dashboard-role="technical_support"], .kayad-portal[data-dashboard-role="hr"], .kayad-portal[data-dashboard-role="accounts"], .kayad-portal[data-dashboard-role="escrow_officer"], .kayad-portal[data-dashboard-role="ad_manager"], .kayad-portal[data-dashboard-role="moderator"] { --kayad-portal-accent: #5AAFA4; --kayad-portal-accent-soft: rgba(90,175,164,.14); }
 

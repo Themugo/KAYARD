@@ -41,12 +41,12 @@ describe("PATCH /api/cars/:id/lifecycle", () => {
   test("anonymous callers are rejected before any service call", async () => {
     expect((await patch({ action: "hide" })).status).toBe(401); expect(transition).not.toHaveBeenCalled();
   });
-  test.each(["dealer", "admin", "superadmin", "inspector", "garage"])("%s accounts cannot use the personal lifecycle route", async (role) => {
+  test.each(["dealer", "admin", "superadmin", "inspector", "garage", "individual_seller"])("%s accounts cannot use the personal lifecycle route", async (role) => {
     auth.user = { id: "x1", role };
     const r = await patch({ action: "hide" });
     expect(r.status).toBe(403); expect(r.body.code).toBe("PERSONAL_ACCOUNT_REQUIRED"); expect(transition).not.toHaveBeenCalled();
   });
-  test.each(["user", "individual_seller"])("%s uses their authenticated identity, never a client-supplied owner", async (role) => {
+  test.each(["user"])("%s uses their authenticated identity, never a client-supplied owner", async (role) => {
     auth.user = { id: "owner-1", role };
     ownership.row = { id: ID, dealer_id: "owner-1", deleted_at: null };
     transition.mockResolvedValue({ id: ID, status: "hidden", action: "hide" });

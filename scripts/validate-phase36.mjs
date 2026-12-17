@@ -26,7 +26,7 @@ for (const p of [
 // must therefore be matched against the FULL path (baseUrl + path), or no provider callback is ever exempt.
 assert(csrf.includes('if (isCsrfExemptPath(fullRequestPath(req))) return next();'),
   "CSRF callback exemption must be explicit and path-based");
-assert(/const fullRequestPath = \(req\) => `\$\{req\.baseUrl \|\| ""\}\$\{req\.path \|\| ""\}`/.test(csrf),
+assert(/const fullRequestPath = \(req\) =>\s*`\$\{req\.baseUrl \|\| ""\}\$\{req\.path \|\| ""\}`/.test(csrf),
   "CSRF exemption path must be rebuilt from req.baseUrl + req.path (mounted under /api)");
 assert(!csrf.includes('isCsrfExemptPath(req.path)'),
   "CSRF exemption must not match the mount-relative req.path");

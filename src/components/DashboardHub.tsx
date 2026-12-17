@@ -39,7 +39,6 @@ type RoleConfig = { title: string; subtitle: string; accent: string; actions: Ar
 
 const configs: Record<string, RoleConfig> = {
   user: { title: 'My Dashboard', subtitle: 'One personal account for buying, private selling and managing every vehicle transaction.', accent: '#176B87', actions: [{label:'Browse vehicles',nav:'marketplace',icon:Car},{label:'Saved vehicles',nav:'saved',icon:ShoppingBag},{label:'Vehicle financing',nav:'dashboard:deals',icon:CreditCard},{label:'Auctions',nav:'auctions',icon:Activity},{label:'My escrow deals',nav:'dashboard:deals',icon:ShieldCheck},{label:'Messages',nav:'chat',icon:Bell}] },
-  broker: { title: 'Seller Dashboard', subtitle: 'Manage seller inventory and marketplace activity.', accent: '#12576d', actions: [{label:'My vehicles',nav:'my-vehicles',icon:LayoutDashboard},{label:'Marketplace',nav:'marketplace',icon:Car},{label:'Messages',nav:'chat',icon:Bell}] },
   dealer: { title: 'Dealer Dashboard', subtitle: 'Commercial inventory, leads, auctions, subscriptions and payouts.', accent: '#12576d', actions: [{label:'Dealer workspace',nav:'dealer-dashboard',icon:LayoutDashboard},{label:'Inventory',nav:'dealer-dashboard',icon:Car},{label:'Auctions',nav:'auctions',icon:Activity},{label:'Finance',nav:'finance',icon:BarChart3}] },
   ghost_checker: { title: 'Inspector Dashboard', subtitle: 'Assigned inspections, evidence and execution status.', accent: '#5AAFA4', actions: [{label:'Inspection work',nav:'inspections',icon:ClipboardCheck},{label:'Messages',nav:'chat',icon:Bell}] },
 };
@@ -48,12 +47,11 @@ const staffActions = [{label:'Control plane',nav:'admin',icon:LayoutDashboard},{
 
 export default function DashboardHub({ user, onSignOut, vehicles = [], savedVehicleCount, savedVehiclesList = [], savedVehiclesSessionUserId = null, savedVehiclesLoading = false, savedVehiclesError = '', savedVehiclesErrorUserId = null, onRefreshSavedVehicles, onNavigate, initialSection = 'overview', initialInspectionTab = 'mine', messagesContent, profileContent }: Props) {
   const role = user?.role || 'user';
-  // Unified personal account: legacy personal role rows resolve to this one shell. Buying and private selling are sections, not separate dashboards.
-  const isPersonal = role === 'user' || role === 'buyer' || role === 'individual_seller';
+  // Unified personal account: buying and selling are capabilities of the same user identity.
+  const isPersonal = role === 'user';
   const { membership: dealershipMembership } = useMyDealership(user?.id, role);
-  const baseConfig = configs[role === 'individual_seller' || role === 'buyer' ? 'user' : role];
-  // Canonical personal `user` accounts buy and privately sell from one identity. The retired
-  // `buyer` role remains in the shell for buying/history compatibility until a controlled role migration.
+  const baseConfig = configs[role];
+  // Personal selling eligibility is enforced by the backend capability policy.
   // Listing APIs still enforce email verification and the authoritative seller capability policy.
   const personalConfig = isPersonal && baseConfig ? { ...baseConfig, actions: [...baseConfig.actions, {label:'Create listing',nav:'dashboard:create-listing',icon:Car}, ...(dealershipMembership ? [{label:`Work for ${dealershipMembership.dealershipName}`,nav:'dealership-workspace',icon:LayoutDashboard}] : [])] } : undefined;
   const config = personalConfig || configs[role] || (['admin','superadmin','marketing','technical_support','hr','accounts','escrow_officer','ad_manager','moderator'].includes(role) ? { title: 'Platform Operations Dashboard', subtitle: 'Role-scoped control, queues and platform health.', accent: '#5AAFA4', actions: staffActions } : configs.user);
@@ -99,11 +97,11 @@ export default function DashboardHub({ user, onSignOut, vehicles = [], savedVehi
 
   const cards = useMemo(() => {
     const owned = vehicles.filter((v) => v?.sellerId && v.sellerId === (user?.id || user?._id));
-    if (role === 'dealer' || role === 'broker') return [{id:'inventory',label:'Your inventory',value:owned.length,icon:Car},{id:'saved',label:'Saved vehicles',value:0,icon:ShoppingBag},{id:'activity',label:'Marketplace activity',value:vehicles.length,icon:Activity}];
+    if (role === 'dealer') return [{id:'inventory',label:'Your inventory',value:owned.length,icon:Car},{id:'saved',label:'Saved vehicles',value:0,icon:ShoppingBag},{id:'activity',label:'Marketplace activity',value:vehicles.length,icon:Activity}];
     if (['admin','superadmin','marketing','technical_support','hr','accounts','escrow_officer','ad_manager','moderator'].includes(role)) return [{id:'users',label:'Users',value:snapshot?.counts?.users ?? '—',icon:Users},{id:'cars',label:'Vehicles',value:snapshot?.counts?.cars ?? '—',icon:Car},{id:'incidents',label:'Incidents',value:snapshot?.counts?.incidents ?? '—',icon:Activity},{id:'alerts',label:'Alerts',value:snapshot?.counts?.alerts ?? '—',icon:Bell}];
     if (role === 'ghost_checker') return [{id:'assigned',label:'Assigned inspections',value:Array.isArray(snapshot?.orders) ? snapshot.orders.length : '—',icon:ClipboardCheck},{id:'messages',label:'Messages',value:'—',icon:Bell},{id:'market',label:'Marketplace',value:vehicles.length,icon:Car}];
     const buyerCards = [{id:'saved',label:'Saved vehicles',value:'—',icon:ShoppingBag},{id:'vehicles',label:'Marketplace inventory',value:vehicles.length,icon:Car},{id:'alerts',label:'Action alerts',value:'—',icon:Bell}];
-    return role === 'individual_seller' ? [{id:'inventory',label:'Your inventory',value:owned.length,icon:Car}, ...buyerCards] : buyerCards;
+    return [{id:'inventory',label:'Your inventory',value:owned.length,icon:Car}, ...buyerCards];
   }, [vehicles, user, role, snapshot]);
 
   const refresh = async () => {
@@ -118,7 +116,7 @@ export default function DashboardHub({ user, onSignOut, vehicles = [], savedVehi
         const result = await dealerApi.getDealerDashboard();
         if (generation !== dashboardRequestGeneration.current) return;
         setSnapshot(result?.data || result);
-      } else if (role === 'user' || role === 'buyer' || role === 'individual_seller') {
+      } else if (role === 'user') {
         setPersonalListingsLoading(true);
         setPersonalListingsError('');
         setPersonalEscrowLoading(true);
@@ -157,7 +155,7 @@ export default function DashboardHub({ user, onSignOut, vehicles = [], savedVehi
     const safe = <T,>(fn: () => Promise<T>) => Promise.resolve().then(fn);
     const onOverview = personalSection === 'overview';
     setOverviewSrc((o) => ({ seller: onOverview ? 'loading' : o.seller, sent: 'loading' })); if (onOverview) setPhoneStatus('loading');
-    if (onOverview && ['user', 'individual_seller'].includes(String(role).toLowerCase())) void safe(() => leadApi.mySellerEnquiries()).then((r: any) => { if (!active) return; setSellerEnquiries(Array.isArray(r?.enquiries) ? r.enquiries : []); setOverviewSrc((o) => ({ ...o, seller: 'ready' })); }).catch(() => { if (active) setOverviewSrc((o) => ({ ...o, seller: 'unavailable' })); });
+    if (onOverview && String(role).toLowerCase() === 'user') void safe(() => leadApi.mySellerEnquiries()).then((r: any) => { if (!active) return; setSellerEnquiries(Array.isArray(r?.enquiries) ? r.enquiries : []); setOverviewSrc((o) => ({ ...o, seller: 'ready' })); }).catch(() => { if (active) setOverviewSrc((o) => ({ ...o, seller: 'unavailable' })); });
     else if (onOverview) setOverviewSrc((o) => ({ ...o, seller: 'unavailable' }));
     void safe(() => leadApi.myNegotiations()).then((r: any) => { if (!active) return; setSentEnquiries(Array.isArray(r?.leads) ? r.leads : []); setOverviewSrc((o) => ({ ...o, sent: 'ready' })); }).catch(() => { if (active) setOverviewSrc((o) => ({ ...o, sent: 'unavailable' })); });
     if (onOverview) void safe(() => getPhoneVerificationStatus()).then((r: any) => { if (active) setPhoneStatus(r?.verified ? 'verified' : r?.phone ? 'unverified' : 'no_phone'); }).catch(() => { if (active) setPhoneStatus('unavailable'); });
@@ -169,7 +167,7 @@ export default function DashboardHub({ user, onSignOut, vehicles = [], savedVehi
     let active = true;
     if (personalSection === 'performance') {
       setPersonalPerformanceError('');
-      if (!['user', 'individual_seller'].includes(String(role).toLowerCase())) {
+      if (String(role).toLowerCase() !== 'user') {
         setPersonalPerformanceLoading(false);
         setPersonalPerformanceError('Performance reporting is not enabled for this legacy buyer-role account. Your buying access remains available; contact support to review migration to the unified personal account role.');
         return () => { active = false; };
@@ -177,7 +175,7 @@ export default function DashboardHub({ user, onSignOut, vehicles = [], savedVehi
       setPersonalPerformanceLoading(true);
       void getMyListingPerformance(30).then((result: any) => { if (active) setPersonalPerformance(result?.data || null); }).catch((error: any) => { if (active) setPersonalPerformanceError(error?.message || 'Personal listing analytics are temporarily unavailable.'); }).finally(() => { if (active) setPersonalPerformanceLoading(false); });
     } else {
-      if (!['user', 'individual_seller'].includes(String(role).toLowerCase())) {
+      if (String(role).toLowerCase() !== 'user') {
         setSellerEnquiriesLoading(false); setSellerEnquiries([]);
         setSellerEnquiriesError('Seller enquiries are not enabled for this legacy buyer-role account. Your buying access remains available; contact support to review migration to the unified personal account role.');
         return () => { active = false; };
@@ -242,13 +240,6 @@ export default function DashboardHub({ user, onSignOut, vehicles = [], savedVehi
     </section>;
   }
 
-  if (role === 'broker') return <section className="mx-auto max-w-3xl rounded-2xl border border-[#D7E7E4] bg-white p-6 shadow-sm" data-kayad-legacy-account-notice="broker">
-    <p className="text-[10px] font-black uppercase tracking-[.16em] text-[#176B87]">KAYARD KE account update</p>
-    <h1 className="mt-2 text-2xl font-black text-[#0A3340]">This legacy account type is no longer offered</h1>
-    <p className="mt-3 text-sm leading-6 text-[#64748B]">KAYARD KE now supports Personal Account, Dealer, Garage / Workshop, Inspection Company, and Inspector or Mechanic. Your existing records have not been changed. Contact support to confirm the correct personal or business access before continuing.</p>
-    <button type="button" onClick={() => onNavigate('support')} className="mt-5 rounded-xl bg-[#0A3340] px-4 py-2.5 text-sm font-bold text-white">Contact support</button>
-  </section>;
-
   return <section className={`space-y-6 pb-10 auction-dashboard-experience kayad-portal kayad-portal--${role}`} data-kayad-portal={role} data-dashboard-role={role}>
     {!isStaffRole(role) && <>
       <AuctionExperienceRail current="wallet" />
@@ -256,7 +247,7 @@ export default function DashboardHub({ user, onSignOut, vehicles = [], savedVehi
     </>}
     <div className="rounded-3xl p-6 text-white shadow-lg" style={{background:`linear-gradient(135deg, ${config.accent}, #0A3340)`}}>
       <div className="flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
-        <div><p className="text-[10px] font-black uppercase tracking-[0.2em] text-white/60">KAYARD KE workspace</p><h1 className="mt-1 text-2xl font-black">{config.title}</h1><p className="mt-1 max-w-2xl text-sm text-white/70">{config.subtitle}</p></div>
+        <div><p className="text-[10px] font-black uppercase tracking-[0.2em] text-white/60">KAYARD.KE workspace</p><h1 className="mt-1 text-2xl font-black">{config.title}</h1><p className="mt-1 max-w-2xl text-sm text-white/70">{config.subtitle}</p></div>
         <div className="flex flex-wrap gap-2"><button onClick={refresh} disabled={loading} className="inline-flex items-center gap-2 rounded-xl border border-white/20 bg-white/10 px-3 py-2 text-xs font-bold hover:bg-white/15"><RefreshCw size={14} className={loading?'animate-spin':''}/> Refresh</button><button onClick={()=>setDensity(density==='comfortable'?'compact':'comfortable')} className="inline-flex items-center gap-2 rounded-xl border border-white/20 bg-white/10 px-3 py-2 text-xs font-bold"><Settings2 size={14}/> {density==='comfortable'?'Compact':'Comfortable'}</button></div>
       </div>
     </div>
@@ -270,7 +261,7 @@ export default function DashboardHub({ user, onSignOut, vehicles = [], savedVehi
 
     <div className="grid gap-5 lg:grid-cols-[1.3fr_.7fr]">
       <div className="rounded-2xl border border-[#D7E7E4] bg-white p-5"><div className="mb-4 flex items-center justify-between"><div><h2 className="text-sm font-black text-[#0A3340]">Workspace controls</h2><p className="text-xs text-[#64748B]">Role-scoped shortcuts into the existing canonical modules.</p></div><BarChart3 size={18} className="text-[#BDE5DE]"/></div><div className="grid gap-3 sm:grid-cols-2">{config.actions.map((action)=>{const Icon=action.icon;return <button key={action.label+action.nav} onClick={()=>onNavigate(action.nav)} className="flex items-center gap-3 rounded-xl border border-[#D7E7E4] p-3 text-left hover:border-[#BDE5DE] hover:shadow-sm"><span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#F6FAF9] text-[#0A3340]"><Icon size={17}/></span><span className="flex-1 text-xs font-black text-[#12576D]">{action.label}</span><ChevronRight size={15} className="text-[#BDE5DE]"/></button>})}</div></div>
-      <div className="rounded-2xl border border-[#D7E7E4] bg-[#F6FAF9] p-5"><h2 className="text-sm font-black text-[#0A3340]">Dashboard controls</h2><div className="mt-4 space-y-3 text-xs text-[#64748B]"><button onClick={()=>setHidden([])} className="w-full rounded-xl bg-white px-3 py-2.5 text-left font-bold border border-[#D7E7E4]">Restore hidden cards</button><button onClick={()=>setDensity('comfortable')} className="w-full rounded-xl bg-white px-3 py-2.5 text-left font-bold border border-[#D7E7E4]">Reset comfortable density</button><p className="pt-2 text-[11px] leading-5 text-[#5B6B7D]">The dashboard shell changes presentation only. Counts and workflow state remain sourced from KAYARD KE APIs; no placeholder records are created.</p></div></div>
+      <div className="rounded-2xl border border-[#D7E7E4] bg-[#F6FAF9] p-5"><h2 className="text-sm font-black text-[#0A3340]">Dashboard controls</h2><div className="mt-4 space-y-3 text-xs text-[#64748B]"><button onClick={()=>setHidden([])} className="w-full rounded-xl bg-white px-3 py-2.5 text-left font-bold border border-[#D7E7E4]">Restore hidden cards</button><button onClick={()=>setDensity('comfortable')} className="w-full rounded-xl bg-white px-3 py-2.5 text-left font-bold border border-[#D7E7E4]">Reset comfortable density</button><p className="pt-2 text-[11px] leading-5 text-[#5B6B7D]">The dashboard shell changes presentation only. Counts and workflow state remain sourced from KAYARD.KE APIs; no placeholder records are created.</p></div></div>
     </div>
   </section>;
 }

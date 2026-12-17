@@ -85,10 +85,11 @@ describe("503 body contract the frontend classifies on", () => {
 });
 
 describe("GET /admin/users query contract used by Users and Sellers screens", () => {
-  test.each(["user", "dealer", "individual_seller", "admin", "superadmin", "inspector"])("role=%s is accepted (was 400 for individual_seller / superadmin)", (role) => {
+  test.each(["user", "dealer", "admin", "superadmin", "moderator", "accounts"])("role=%s is accepted (was 400 for superadmin)", (role) => {
     expect(userListQuerySchema.safeParse({ role }).success).toBe(true);
   });
-  test("an unknown role is still rejected", () => {
-    expect(userListQuerySchema.safeParse({ role: "root" }).success).toBe(false);
+  // The filter mirrors users_role_check: retired (individual_seller, broker, buyer) and unknown roles are not storable, so not filterable.
+  test.each(["individual_seller", "broker", "buyer", "inspector", "root"])("role=%s (retired or unknown) is rejected", (role) => {
+    expect(userListQuerySchema.safeParse({ role }).success).toBe(false);
   });
 });

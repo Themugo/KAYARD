@@ -60,7 +60,7 @@ const DealerOverview: React.FC<Props> = (p) => {
         <div aria-hidden="true" className="dcc-hero-slash" />
         <div aria-hidden="true" className="dcc-hero-photo" style={{ backgroundImage: `url('${p.heroImage || '/hero/kayad-land-cruiser-cutout.png'}')`, backgroundSize: 'contain', backgroundPosition: 'right 3% center' }} />
         <div className="dcc-hero-copy">
-          <p className="text-[11px] font-extrabold uppercase tracking-[.14em] text-[var(--dcc-teal)]">KAYARD KE · Dealer account</p>
+          <p className="text-[11px] font-extrabold uppercase tracking-[.14em] text-[var(--dcc-teal)]">KAYARD.KE · Dealer account</p>
           <h2 className="mt-1 text-[26px] font-extrabold leading-tight sm:text-[30px]">Run your dealership from one place</h2>
           <p className="mt-1 text-sm text-white/85">Inventory, enquiries, auctions, payouts and your team — all secure and connected.</p>
           <div className="mt-4 flex flex-wrap gap-2" data-testid="hero-actions">

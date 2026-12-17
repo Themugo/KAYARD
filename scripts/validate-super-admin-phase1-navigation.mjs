@@ -29,11 +29,17 @@ const expectedPaths = [
   '/admin/traffic-analytics',
   '/admin/site-designs',
   '/admin/featured-vehicles',
+  // Governance slices 1-3 (owner-approved): application review queue, business directory and platform governance.
+  '/admin/applications',
+  '/admin/businesses',
+  '/admin/platform-governance',
+  // Public Platform Management (owner-authorised 2026-12-16): central hub for public content, footer and settings. Match stays exact.
+  '/admin/public-platform',
 ];
 const actualPaths = [...sidebar.matchAll(/\{ to: '(\/admin[^']*)'/g)].map(match => match[1]);
 const routeSurface = read('src/components/admin/AdminRouteSurface.tsx');
 const registeredPaths = new Set([...routeSurface.matchAll(/'((?:\/admin)[^']*)': \{ component:/g)].map(match => match[1]));
-add('All 34 established sidebar destinations (29 original + approved private-seller review + permission-only platform recovery + superadmin Traffic Analytics + admin Site Designs + approved Featured Vehicles) remain present exactly once', actualPaths.length === expectedPaths.length && new Set(actualPaths).size === expectedPaths.length && expectedPaths.every(path => actualPaths.includes(path)));
+add('All 38 established sidebar destinations (29 original + approved private-seller review + permission-only platform recovery + superadmin Traffic Analytics + admin Site Designs + approved Featured Vehicles + governance Applications, Businesses and Platform Governance + Public Platform Management) remain present exactly once', actualPaths.length === expectedPaths.length && new Set(actualPaths).size === expectedPaths.length && expectedPaths.every(path => actualPaths.includes(path)));
 add('Every sidebar destination remains registered or resolves to the canonical command centre', actualPaths.every(path => path === '/admin' || registeredPaths.has(path)));
 add('Seven workflow groups are present (Command Centre, Marketplace, Accounts & Onboarding, Finance, Customer Care, Growth & Insight, Platform & Security)', ['Command Centre', 'Marketplace', 'Accounts & Onboarding', 'Finance', 'Customer Care', 'Growth & Insight', 'Platform & Security'].every(label => sidebar.includes(`label: '${label}'`)));
 add('Settings is a standalone pinned item outside every group and is the last element of the sidebar', sidebar.includes('const SETTINGS_LINK') && !/links: \[[^\]]*\/admin\/settings/.test(sidebar) && sidebar.indexOf('admin-sidebar__settings') > sidebar.indexOf('View marketplace') && sidebar.indexOf('admin-sidebar__pinned') > sidebar.indexOf('</nav>'));

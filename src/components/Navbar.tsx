@@ -57,7 +57,7 @@ interface AccountAvatarProps { src?: string | null; name?: string | null; classN
 function AccountAvatar({ src, name, className }: AccountAvatarProps) {
   const [failed, setFailed] = useState(!src);
   useEffect(() => { setFailed(!src); }, [src]);
-  const initials = (name || 'KAYARD KE').trim().split(/\s+/).slice(0, 2).map((part) => part[0]).join('').toUpperCase() || 'K';
+  const initials = (name || 'KAYARD.KE').trim().split(/\s+/).slice(0, 2).map((part) => part[0]).join('').toUpperCase() || 'K';
   if (!src || failed) {
     return <span className={`${className} inline-flex items-center justify-center bg-[#DDF4F0] text-[#0A3340] font-bold`} aria-hidden="true">{initials}</span>;
   }
@@ -345,10 +345,10 @@ export const Navbar: React.FC<NavbarProps> = ({
           onClick={(e) => { if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return; e.preventDefault(); handleNavSelect('marketplace'); }}
           className={`kayad-brand group${brandWide ? ' kayad-brand--lockup' : ''}`}
           id="brand-logo"
-          aria-label="KAYARD KE marketplace home"
+          aria-label="KAYARD.KE marketplace home"
         >
           {(() => {
-            const lockupAlt = `${branding.logoText || 'KAYARD KE'}${branding.brandTagline ? ` – ${branding.brandTagline}` : ''}`;
+            const lockupAlt = `${branding.logoText || 'KAYARD.KE'}${branding.brandTagline ? ` – ${branding.brandTagline}` : ''}`;
             const src = branding.logoType === 'image' && branding.logoUrl ? branding.logoUrl : DEFAULT_LOGO_URL;
             return (
               <img
@@ -365,7 +365,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           })()}
           <span className="kayad-brand__text">
             <span className="kayad-brand__word">
-              {(branding.logoText || 'KAYARD KE').replace(/\s*[-–]?\s*KE$/i, '')}
+              {(branding.logoText || 'KAYARD.KE').replace(/\s*[-–]?\s*KE$/i, '')}
               <span className="kayad-brand__word-ke">KE</span>
               <KenyaFlag className="kayad-brand__kenya-flag" />
             </span>
@@ -549,7 +549,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                   </div>
                   <div className="hidden sm:flex flex-col text-left">
                     <span className="text-xs font-bold text-[#0A3340] leading-none">{user.name}</span>
-                    <span className="text-[10px] text-[#64748B]">{['user', 'buyer', 'individual_seller'].includes(String(user.role || '').toLowerCase()) ? 'Personal account' : isStaffRole(user.role) ? staffRoleLabel(user.role) : user.role === 'dealer' ? 'Verified Dealer' : user.role === 'mechanic' ? 'NTSA Mechanic' : String(user.role || 'Account').replace(/_/g, ' ').replace(/\b\w/g, (letter) => letter.toUpperCase())}</span>
+                    <span className="text-[10px] text-[#64748B]">{String(user.role || '').toLowerCase() === 'user' ? 'Personal account' : isStaffRole(user.role) ? staffRoleLabel(user.role) : user.role === 'dealer' ? 'Verified Dealer' : user.role === 'mechanic' ? 'NTSA Mechanic' : String(user.role || 'Account').replace(/_/g, ' ').replace(/\b\w/g, (letter) => letter.toUpperCase())}</span>
                   </div>
                 </button>
               </div>
@@ -611,10 +611,10 @@ export const Navbar: React.FC<NavbarProps> = ({
       {mobileMenuOpen && createPortal(
         <>
 
-          <aside ref={drawerRef} id="kayad-mobile-drawer" tabIndex={-1} className="kayad-mobile-menu kmm-drawer lg:hidden focus:outline-none" role="dialog" aria-modal="true" aria-label="KAYARD KE mobile navigation">
+          <aside ref={drawerRef} id="kayad-mobile-drawer" tabIndex={-1} className="kayad-mobile-menu kmm-drawer lg:hidden focus:outline-none" role="dialog" aria-modal="true" aria-label="KAYARD.KE mobile navigation">
             <div className="kayad-mobile-menu__surface kmm-surface">
               <div className="kmm-header">
-                <span className="kmm-brand" role="img" aria-label={`${branding.logoText || 'KAYARD KE'} – Vehicle Marketplace`}>
+                <span className="kmm-brand" role="img" aria-label={`${branding.logoText || 'KAYARD.KE'} – Vehicle Marketplace`}>
                   <img src="/branding/kayard-ke-logo-dark-wordmark.png" alt="" className="kmm-header__logo" width={168} height={49} decoding="async" aria-hidden="true" />
                   <span className="kmm-brand__tagline" aria-hidden="true"><i /><b>VEHICLE MARKETPLACE</b><i /></span>
                 </span>
@@ -644,7 +644,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                   </section>
                 ) : null}
 
-                <section className="kmm-nav-section" aria-label="Explore KAYARD KE">
+                <section className="kmm-nav-section" aria-label="Explore KAYARD.KE">
                   <nav className="kmm-primary" aria-label="Primary">
                     {navItems.map((item) => {
                       const Icon = DRAWER_ICONS[item.id] || item.icon;
@@ -700,7 +700,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 {user && (
                   <section className="kayad-drawer-panel mb-4 rounded-[22px] border border-white/[0.07] bg-white/[0.035] p-2" aria-labelledby="kayad-drawer-workspace">
                     <span id="kayad-drawer-workspace" className="block px-2 pb-1 pt-1 text-[9px] font-black uppercase tracking-[.2em] text-[#79A9AE]">
-                      {isDealerUser ? 'Dealer workspace' : isStaffAccount ? 'Staff workspace' : isMechanicAccount ? 'Provider workspace' : 'Your KAYARD KE'}
+                      {isDealerUser ? 'Dealer workspace' : isStaffAccount ? 'Staff workspace' : isMechanicAccount ? 'Provider workspace' : 'Your KAYARD.KE'}
                     </span>
                     <div className="kayad-drawer-list">
                       {user && isDealerUser && <>
@@ -739,11 +739,11 @@ export const Navbar: React.FC<NavbarProps> = ({
                 )}
 
                                 {!isStaffAccount && (
-                  <button type="button" onClick={() => handleNavSelect(isDealerUser ? 'dealer:inventory:new' : 'dashboard:create-listing')} id="mobile-cta-sell-car" className="mb-4 flex min-h-14 w-full items-center justify-between rounded-[20px] border border-[#43D0C2]/40 bg-gradient-to-r from-[#0D7187] to-[#176B87] px-4 text-left text-white shadow-[0_16px_35px_rgba(7,57,68,.22)] active:scale-[.99]"><span className="flex items-center gap-3"><span className="grid h-9 w-9 place-items-center rounded-xl bg-white/10"><PlusCircle className="h-5 w-5" /></span><span><strong className="block text-sm font-black">{isDealerUser ? 'Add Vehicle' : 'Sell Vehicle'}</strong><small className="text-[10px] text-white/60">{isDealerUser ? 'Add stock to your inventory' : 'List your vehicle with KAYARD KE'}</small></span></span><ChevronDown className="h-5 w-5 -rotate-90 text-[#8DE4DB]" /></button>
+                  <button type="button" onClick={() => handleNavSelect(isDealerUser ? 'dealer:inventory:new' : 'dashboard:create-listing')} id="mobile-cta-sell-car" className="mb-4 flex min-h-14 w-full items-center justify-between rounded-[20px] border border-[#43D0C2]/40 bg-gradient-to-r from-[#0D7187] to-[#176B87] px-4 text-left text-white shadow-[0_16px_35px_rgba(7,57,68,.22)] active:scale-[.99]"><span className="flex items-center gap-3"><span className="grid h-9 w-9 place-items-center rounded-xl bg-white/10"><PlusCircle className="h-5 w-5" /></span><span><strong className="block text-sm font-black">{isDealerUser ? 'Add Vehicle' : 'Sell Vehicle'}</strong><small className="text-[10px] text-white/60">{isDealerUser ? 'Add stock to your inventory' : 'List your vehicle with KAYARD.KE'}</small></span></span><ChevronDown className="h-5 w-5 -rotate-90 text-[#8DE4DB]" /></button>
                 )}
-                <nav className="kmm-secondary" aria-label="About KAYARD KE">
+                <nav className="kmm-secondary" aria-label="About KAYARD.KE">
                   <a href="/how-it-works" className="kmm-secondary__btn" onClick={(e) => { e.preventDefault(); navigate('/how-it-works'); setMobileMenuOpen(false); }}>How It Works</a>
-                  <a href="/about" className="kmm-secondary__btn" onClick={(e) => { e.preventDefault(); navigate('/about'); setMobileMenuOpen(false); }}>About KAYARD KE</a>
+                  <a href="/about" className="kmm-secondary__btn" onClick={(e) => { e.preventDefault(); navigate('/about'); setMobileMenuOpen(false); }}>About KAYARD.KE</a>
                 </nav>
                 <div className="flex items-center justify-between border-t border-white/[0.08] px-1 pt-4 text-[10px] text-white/50"><span className="flex items-center gap-1.5"><MapPin className="h-3.5 w-3.5 text-[#79D8CF]" />{selectedCounty}</span></div>
               </div>

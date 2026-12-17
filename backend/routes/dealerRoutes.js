@@ -208,8 +208,9 @@ router.put("/onboarding", protect, allowRoles(...APPLICANT_ROLES), asyncHandler(
 // =============================
 // 🔒 GLOBAL PROTECTION
 // =============================
-// PHASE 13D (DI-1): the router-level guard is UNCHANGED (`dealerOnly` still admits individual_seller) because this router
-// also hosts caller-scoped listing management that private sellers legitimately use (pinned by S1-LIST-04: cars,
+// PHASE 13D (DI-1), updated for the unified personal account: `dealerOnly` admits role `dealer` and staff only. The retired roles
+// (individual_seller, broker, buyer) and Personal Accounts (role user) are refused here; personal listings use /api/cars/my-listings.
+// This router hosts the dealer's caller-scoped listing management (S1-LIST-04: cars,
 // bulk-status/delete, mark-sold, bids, auctions, earnings, escrows, payouts). Dealer-BUSINESS routes (team, subscription
 // upgrade, wholesale/trade listings, pricing recommendations) carry the stricter per-route `dealerBusinessOnly` below.
 const requireDealerWorkspaceStatus = async (req, res, next) => {
@@ -903,9 +904,9 @@ router.post(
       eventType: "dealer.team_invite",
       category: "transactional",
       recipient: email.toLowerCase().trim(),
-      subject: `You've been invited to ${req.user.name || "a KAYARD KE dealer team"}`,
-      text: `You have been invited to join a KAYARD KE dealer team as ${role}. Use your invitation token to complete onboarding: ${token}`,
-      html: `<p>You have been invited to join a KAYARD KE dealer team as <strong>${role}</strong>.</p><p>Use your invitation token to complete onboarding.</p>`,
+      subject: `You've been invited to ${req.user.name || "a KAYARD.KE dealer team"}`,
+      text: `You have been invited to join a KAYARD.KE dealer team as ${role}. Use your invitation token to complete onboarding: ${token}`,
+      html: `<p>You have been invited to join a KAYARD.KE dealer team as <strong>${role}</strong>.</p><p>Use your invitation token to complete onboarding.</p>`,
       metadata: { dealerId: req.user.id, role, inviteToken: token },
     }).catch((e) => console.warn("⚠️ Team invite communication failed:", e.message));
 

@@ -1,10 +1,11 @@
 import { useState, useEffect, useCallback, memo, useRef } from 'react';
 import { X } from 'lucide-react';
 import { createPortal } from 'react-dom';
+import { MOBILE_FILTER_BODY_TYPES, bodyTypeLabel } from '../../config/vehicleBodyTypes';
 
 const FUELS = ['All', 'Petrol', 'Diesel', 'Hybrid', 'Electric'];
 const TRANSMISSIONS = ['All', 'Automatic', 'Manual', 'CVT'];
-const BODY_TYPES = ['All', 'SUV', 'Sedan', 'Pickup', 'Truck', 'Hatchback', 'Coupe', 'Wagon'];
+const BODY_TYPES = ['All', ...MOBILE_FILTER_BODY_TYPES];
 const CONDITIONS = ['All', 'Ex-Japan', 'Locally Used', 'New Import', 'Locally Assembled'];
 const YEARS = Array.from({ length: 25 }, (_, i) => 2024 - i);
 
@@ -226,7 +227,7 @@ function MobileFilterDrawer({
                   onClick={() => handleChipSelect('bodyType', type)}
                   aria-pressed={localFilters.bodyType === type}
                 >
-                  {type === 'All' ? '🏠 All' : type === 'SUV' ? '🚙 SUV' : type === 'Sedan' ? '🚗 Sedan' : type}
+                  {type === 'All' ? '🏠 All' : type === 'SUV' ? '🚙 SUV' : type === 'Sedan' ? '🚗 Sedan' : bodyTypeLabel(type)}
                 </button>
               ))}
             </div>

@@ -254,7 +254,7 @@ export const deliver = async ({
       if (userId) {
         const row = await create("notifications", {
           user: userId,
-          title: subject || metadata.title || "KAYARD KE notification",
+          title: subject || metadata.title || "KAYARD.KE notification",
           message: message || text || "",
           type: inAppTypeFor(eventType),
           read: false,

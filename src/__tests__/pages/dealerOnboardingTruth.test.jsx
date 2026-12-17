@@ -5,7 +5,7 @@ import { MemoryRouter } from 'react-router-dom';
 let mockUser = { id: 'd1', role: 'dealer', status: 'pending' };
 vi.mock('../../context/AuthContext', () => ({ useAuth: () => ({ user: mockUser, setUser: () => {} }) }));
 vi.mock('../../context/ToastContext', () => ({ useToast: () => ({ toast: vi.fn() }) }));
-vi.mock('../../api/api', () => ({ dealerAPI: { getOnboarding: vi.fn().mockResolvedValue({ dealer: null }), applicationHistory: vi.fn().mockResolvedValue({ current: null }), completeOnboarding: vi.fn(), paperworkRequirements: vi.fn().mockResolvedValue({ checklist: [] }) } }));
+vi.mock('../../api/api', () => ({ dealerAPI: { getOnboarding: vi.fn().mockRejectedValue({ response: { data: { code: 'DEALER_APPLICATION_NOT_STARTED' } } }), applicationHistory: vi.fn().mockResolvedValue({ current: null }), completeOnboarding: vi.fn(), paperworkRequirements: vi.fn().mockResolvedValue({ checklist: [] }) } }));
 
 import DealerOnboarding from '../../pages/dealer/DealerOnboarding';
 
@@ -40,7 +40,7 @@ describe('DealerOnboarding completion screen', () => {
     mockUser = { id: 'd1', role: 'dealer', status: 'suspended' };
     show();
     expect(screen.getByText('Your dealer account is suspended')).toBeInTheDocument();
-    expect(screen.getByText(/cannot list vehicles until KAYARD KE reinstates/i)).toBeInTheDocument();
+    expect(screen.getByText(/cannot list vehicles until KAYARD.KE reinstates/i)).toBeInTheDocument();
     expect(screen.queryByText('Your dealer account is approved')).toBeNull();
   });
   it('an approved account is told so', () => {

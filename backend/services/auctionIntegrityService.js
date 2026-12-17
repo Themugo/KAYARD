@@ -80,6 +80,34 @@ const recalculateRiskScore = async (userId, role) => {
   }
 };
 
+// Bids in the scan window, grouped in JS. db.aggregate() cannot express $addToSet/$push or a $match on a computed group field
+// (it turned `bidCount` into a bids.bid_count column filter, which failed every hour with 42703), so grouping is done here.
+const scannedBids = async (scanUntil) => findAll("bids", {
+  filters: { createdAt: { $gte: scanUntil }, status: { $in: ["paid", "pending"] } },
+  orderBy: "createdAt",
+  ascending: true,
+});
+export const groupBidsByCar = (bids) => {
+  const byCar = new Map();
+  for (const b of bids) {
+    const carId = b.carId ?? b.car_id; if (!carId) continue;
+    const g = byCar.get(carId) || { id: carId, bidders: new Set(), bidCount: 0 };
+    if (b.user ?? b.userId ?? b.user_id) g.bidders.add(b.user ?? b.userId ?? b.user_id);
+    g.bidCount += 1; byCar.set(carId, g);
+  }
+  return [...byCar.values()].map((g) => ({ ...g, bidders: [...g.bidders] }));
+};
+export const groupBidsByUserAndCar = (bids) => {
+  const m = new Map();
+  for (const b of bids) {
+    const user = b.user ?? b.userId ?? b.user_id, carId = b.carId ?? b.car_id; if (!user || !carId) continue;
+    const key = `${user}|${carId}`;
+    const g = m.get(key) || { id: { user, carId }, bids: [], bidCount: 0 };
+    g.bids.push({ _id: b.id, amount: b.amount, createdAt: b.createdAt }); g.bidCount += 1; m.set(key, g);
+  }
+  return [...m.values()];
+};
+
 // =============================
 // 🔍 DETECTION: SELF-BIDDING
 // =============================
@@ -141,11 +169,7 @@ const detectSelfBidding = async (scanUntil) => {
 // =============================
 const detectRelatedAccountBidding = async (scanUntil) => {
   const anomalies = [];
-  const groups = await aggregate("bids", [
-    { $match: { createdAt: { $gte: scanUntil }, status: { $in: ["paid", "pending"] } } },
-    { $group: { _id: "$carId", bidders: { $addToSet: "$user" }, bidCount: { $sum: 1 } } },
-    { $match: { bidCount: { $gte: 2 } } },
-  ]);
+  const groups = groupBidsByCar(await scannedBids(scanUntil)).filter((g) => g.bidCount >= 2);
 
   for (const group of groups) {
     const bidders = (group.bidders || []).filter(Boolean);
@@ -227,12 +251,7 @@ const detectBidInflation = async (scanUntil) => {
 // =============================
 const detectBidVelocityAbuse = async (scanUntil) => {
   const anomalies = [];
-  const groups = await aggregate("bids", [
-    { $match: { createdAt: { $gte: scanUntil }, status: { $in: ["paid", "pending"] } } },
-    { $sort: { createdAt: 1 } },
-    { $group: { _id: { user: "$user", carId: "$carId" }, bids: { $push: { _id: "$id", amount: "$amount", createdAt: "$createdAt" } }, bidCount: { $sum: 1 } } },
-    { $match: { bidCount: { $gte: THRESHOLDS.VELOCITY_BURST_COUNT } } },
-  ]);
+  const groups = groupBidsByUserAndCar(await scannedBids(scanUntil)).filter((g) => g.bidCount >= THRESHOLDS.VELOCITY_BURST_COUNT);
   for (const group of groups) {
     const bids = (group.bids || []).sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt));
     for (let i = 0; i <= bids.length - THRESHOLDS.VELOCITY_BURST_COUNT; i++) {
@@ -353,35 +372,31 @@ export const checkAuctionForIntegrity = async (auctionId) => {
 // =============================
 // 📊 DASHBOARD AGGREGATION
 // =============================
+export const dailyTrend = (rows) => {
+  const byDay = new Map();
+  for (const r of rows || []) {
+    const t = new Date(r.createdAt); if (Number.isNaN(t.getTime())) continue;
+    const day = t.toISOString().slice(0, 10);
+    byDay.set(day, (byDay.get(day) || 0) + 1);
+  }
+  return [...byDay.entries()].sort(([a], [b]) => (a < b ? -1 : 1)).map(([_id, count]) => ({ _id, count }));
+};
+
 export const getIntegrityDashboard = async () => {
   const now = new Date();
   const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
   const weekAgo = new Date(now.getTime() - 7 * 86400000);
   const monthAgo = new Date(now.getTime() - 30 * 86400000);
 
-  const [totalFlags, openFlags, categoryCounts, severityCounts, todayCount, weekTrend, topRisks] =
+  const [totalFlags, openFlags, categoryCounts, severityCounts, todayCount, weekTrendRows, topRisks] =
     await Promise.all([
       count("auction_integrity_flags", ),
       count("auction_integrity_flags", { status: { $in: ["detected", "under_review"] } }),
-      aggregate("auction_integrity_flags", [
-        { $group: { _id: "$category", count: { $sum: 1 } } },
-        { $sort: { count: -1 } },
-      ]),
-      aggregate("auction_integrity_flags", [
-        { $group: { _id: "$severity", count: { $sum: 1 } } },
-        { $sort: { count: -1 } },
-      ]),
+      aggregate("auction_integrity_flags", [{ $group: { _id: "$category", count: { $sum: 1 } } }]),
+      aggregate("auction_integrity_flags", [{ $group: { _id: "$severity", count: { $sum: 1 } } }]),
       count("auction_integrity_flags", { createdAt: { $gte: todayStart } }),
-      aggregate("auction_integrity_flags", [
-        { $match: { createdAt: { $gte: weekAgo } } },
-        {
-          $group: {
-            _id: { $dateToString: { format: "%Y-%m-%d", date: "$createdAt" } },
-            count: { $sum: 1 },
-          },
-        },
-        { $sort: { _id: 1 } },
-      ]),
+      // db.aggregate() ignores $sort and cannot group on $dateToString (it collapsed every row into one bucket), so the trend is grouped here.
+      findAll("auction_integrity_flags", { filters: { createdAt: { $gte: weekAgo } }, select: "id,createdAt" }),
       findAll("auction_risk_profiles", { orderBy: "riskScore", ascending: false, limit: 10 }),
     ]);
 
@@ -389,9 +404,9 @@ export const getIntegrityDashboard = async () => {
     totalFlags,
     openFlags,
     todayCount,
-    categoryBreakdown: categoryCounts,
-    severityBreakdown: severityCounts,
-    weeklyTrend: weekTrend,
+    categoryBreakdown: [...categoryCounts].sort((x, y) => y.count - x.count),
+    severityBreakdown: [...severityCounts].sort((x, y) => y.count - x.count),
+    weeklyTrend: dailyTrend(weekTrendRows),
     topRiskProfiles: topRisks,
     scanStatus: {
       lastScan: now.toISOString(),

@@ -45,7 +45,7 @@ const RequestDetail: React.FC<{ id: string; onChanged: () => void | Promise<void
           <p className="flex justify-between"><span>Subtotal</span><span>{money(sent.subtotal)}</span></p>{sent.taxAmount > 0 && <p className="flex justify-between"><span>Tax ({sent.taxBps / 100}%)</span><span>{money(sent.taxAmount)}</span></p>}
           <p className="flex justify-between font-black text-base"><span>Total</span><span>{money(sent.total, sent.currency)}</span></p>
           {sent.validUntil && <p className="text-xs text-[#64748B]">Valid until {new Date(sent.validUntil).toLocaleDateString()}</p>}{sent.notes && <p className="text-[#64748B]">{sent.notes}</p>}
-          <p className="text-xs text-[#64748B]">Accepting agrees the work and price with the garage. KAYARD KE does not take payment for this job.</p>
+          <p className="text-xs text-[#64748B]">Accepting agrees the work and price with the garage. KAYARD.KE does not take payment for this job.</p>
           <div className="flex flex-wrap gap-2"><button type="button" className={btnPrimary} disabled={busy} onClick={() => run(() => garageApi.customerAct(id, 'estimate_accept', { estimateId: sent.id }), 'Estimate accepted.')}>Accept estimate</button>
             <button type="button" className={btnDanger} disabled={busy} onClick={() => run(() => garageApi.customerAct(id, 'estimate_reject', { estimateId: sent.id }), 'Estimate declined.')}>Decline estimate</button></div></div>)}
       {j.jobCard && <p className="rounded-lg bg-[#F5F8F8] border border-[#D7E7E4] p-2">Work status: <strong>{j.jobCard.status.replace(/_/g, ' ')}</strong>{j.jobCard.completionNote ? ` — ${j.jobCard.completionNote}` : ''}</p>}

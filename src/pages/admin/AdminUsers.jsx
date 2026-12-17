@@ -7,15 +7,15 @@ import DealerApprovalDialog from '../../components/admin/DealerApprovalDialog';
 import DealerPlanDialog from '../../components/admin/DealerPlanDialog';
 import { formatDate, initials } from '../../utils/helpers';
 
-const ROLE_BADGE = { user: 'badge-blue', dealer: 'badge-gold', admin: 'badge-red', superadmin: 'badge-red', webhoist: 'badge-red', individual_seller: 'badge-blue' };
+const ROLE_BADGE = { user: 'badge-blue', dealer: 'badge-gold', admin: 'badge-red', superadmin: 'badge-red', webhoist: 'badge-red' };
 const isBanned = (u) => Boolean(u.isBanned ?? u.is_banned);
-const isPersonal = (u) => u.role === 'user' || u.role === 'individual_seller';
-const ROLE_LABEL = { individual_seller: 'personal account (legacy)', user: 'personal account' };
+const isPersonal = (u) => u.role === 'user';
+const ROLE_LABEL = { user: 'Personal Account' };
 const getStatus = (u) => {
   if (isBanned(u)) return { label: 'Banned', className: 'badge-red' };
   // Personal accounts buy and sell with no approval. A legacy users.status of pending/rejected on an old individual_seller is a
   // historical record, not the account's current approval, so it is never shown as "Pending approval".
-  if (isPersonal(u)) return { label: 'Active', className: 'badge-green', note: u.role === 'individual_seller' && u.status && u.status !== 'approved' ? `Legacy record: ${u.status}` : undefined };
+  if (isPersonal(u)) return { label: 'Active', className: 'badge-green' };
   if (u.status === 'rejected') return { label: 'Rejected', className: 'badge-red' };
   if (u.status === 'pending' || (u.role === 'dealer' && !u.approved)) {
     if (u.role === 'dealer') {
@@ -226,7 +226,7 @@ export default function AdminUsers() {
         </div>
         <div className="data-table-controls kayad-users-filters">
           <label className="kayad-users-search"><span className="kayad-users-search-icon" aria-hidden="true">⌕</span><input className="input" placeholder="Search name or email" value={search} onChange={e => { setSearch(e.target.value); setPage(1); }} aria-label="Search users by name or email" /></label>
-          <label className="kayad-users-filter"><span>Role</span><select className="input" value={roleFilter} onChange={e => { setRoleFilter(e.target.value); setPage(1); }} aria-label="Filter by role"><option value="all">All roles</option><option value="user">Users</option><option value="dealer">Dealers</option><option value="individual_seller">Legacy seller accounts</option><option value="admin">Admins</option><option value="superadmin">Super Admins</option></select></label>
+          <label className="kayad-users-filter"><span>Role</span><select className="input" value={roleFilter} onChange={e => { setRoleFilter(e.target.value); setPage(1); }} aria-label="Filter by role"><option value="all">All roles</option><option value="user">Users</option><option value="dealer">Dealers</option><option value="admin">Admins</option><option value="superadmin">Super Admins</option></select></label>
           <label className="kayad-users-filter"><span>Status</span><select className="input" value={statusFilter} onChange={e => { setStatusFilter(e.target.value); setPage(1); }} aria-label="Filter by status"><option value="all">All statuses</option><option value="pending">Pending approval</option><option value="banned">Banned</option></select></label>
         </div>
 

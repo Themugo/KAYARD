@@ -313,35 +313,36 @@ describe("registration role assignment", () => {
   });
   const rpcArgs = () => rpcMock.mock.calls.at(-1)[1];
 
-  test("requesting role=admin falls back to plain user", async () => {
-    await register(registerReq("admin"), mockRes());
-    expect(rpcMock).toHaveBeenCalledWith("kayad_register_identity_atomic", expect.objectContaining({ p_role: "user" }));
+  // Public registration admits exactly two identities. Any other requested role is refused (400) before any database call.
+  test.each(["admin", "superadmin"])("requesting role=%s is refused and never reaches the database", async (role) => {
+    const res = mockRes();
+    await register(registerReq(role), res);
+    expect(res.status).toHaveBeenCalledWith(400);
+    expect(rpcMock).not.toHaveBeenCalled();
   });
 
-  test("requesting role=superadmin falls back to plain user", async () => {
-    await register(registerReq("superadmin"), mockRes());
-    expect(rpcArgs().p_role).toBe("user");
-  });
-
-  test("self-registration can never request a staff or inspector role", async () => {
-    for (const role of ["moderator", "escrow_officer", "ghost_checker", "webhoist", "hr"]) {
-      await register(registerReq(role), mockRes());
-      expect(rpcArgs().p_role).toBe("user");
+  test("self-registration can never request a staff, inspector or retired role", async () => {
+    for (const role of ["moderator", "escrow_officer", "ghost_checker", "webhoist", "hr", "individual_seller", "broker", "buyer"]) {
+      rpcMock.mockClear();
+      const res = mockRes();
+      await register(registerReq(role), res);
+      expect(res.status).toHaveBeenCalledWith(400);
+      expect(rpcMock).not.toHaveBeenCalled();
     }
   });
 
-  test("dealer is sent as its own role (pending); the retired individual_seller is mapped to a personal account", async () => {
+  test("dealer is sent as its own role (pending); a personal account is sent as role user and is active", async () => {
     const dealerRes = mockRes();
     await register(registerReq("dealer", { businessName: "Jane Motors", location: "Nairobi" }), dealerRes);
     expect(rpcArgs()).toEqual(expect.objectContaining({ p_role: "dealer", p_business_name: "Jane Motors", p_location: "Nairobi" }));
     expect(dealerRes.status).toHaveBeenCalledWith(201);
     expect(dealerRes.json.mock.calls.at(-1)[0].user.status).toBe("pending");
 
-    const sellerRes = mockRes();
-    await register(registerReq("individual_seller"), sellerRes);
+    const personalRes = mockRes();
+    await register(registerReq("user"), personalRes);
     expect(rpcArgs().p_role).toBe("user");
-    expect(sellerRes.status).toHaveBeenCalledWith(201);
-    expect(sellerRes.json.mock.calls.at(-1)[0].user.status).toBe("approved");
+    expect(personalRes.status).toHaveBeenCalledWith(201);
+    expect(personalRes.json.mock.calls.at(-1)[0].user.status).toBe("approved");
   });
 
   test("a buyer registers approved with no business fields", async () => {

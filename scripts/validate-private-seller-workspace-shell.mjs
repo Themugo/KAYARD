@@ -9,7 +9,7 @@ const seller = read('src/features/PrivateSellerPlatform/pages/PersonalSellingMod
 const buyer = read('src/features/OwnershipPlatform/pages/PersonalBuyingModule.tsx');
 const css = read('src/index.css');
 const checks = [
-  ['DashboardHub suppresses the public navbar and footer for the account workspace', app.includes('{!privateWorkspaceNavs.has(activeNav) && <Navbar') && app.includes('{!privateWorkspaceNavs.has(activeNav) && <footer')],
+  ['DashboardHub suppresses the public navbar and footer for the account workspace', app.includes('{!privateWorkspaceNavs.has(activeNav) && <Navbar') && app.includes('{!privateWorkspaceNavs.has(activeNav) && <PublicFooter')],
   ['Private seller dashboard shell and account chooser are removed', !/seller-dashboard-title|kayad-sell-entry|seller-mobile-navigation|SellerHomeSection/.test(seller)],
   ['Personal selling functions are rendered as a dashboard content module', /data-kayad-personal-selling-module/.test(seller) && /PersonalSellingTools/.test(hub)],
   ['Personal buying functions are rendered as a dashboard content module', /data-kayad-personal-buying-module/.test(buyer) && /PersonalBuyingTools/.test(hub)],

@@ -73,6 +73,11 @@ const sb = {
 };
 const stub = (name) => jest.fn((req, res) => res.json({ success: true, handler: name }));
 
+// Canonical model: a dealer's workspace access is decided by the Dealer + DealerVerification rows (requireDealerVerification), so the
+// fixtures below give D1/D2 an approved dealership. No other fixture has one.
+const DEALER_ROWS = { [D1]: { id: "dl1", user: D1, approved: true }, [D2]: { id: "dl2", user: D2, approved: true } };
+jest.unstable_mockModule("../../models/Dealer.js", () => ({ default: { findOne: jest.fn(async (q) => DEALER_ROWS[q?.user] || null), create: jest.fn() } }));
+jest.unstable_mockModule("../../models/DealerVerification.js", () => ({ default: { findOne: jest.fn(async () => null) } }));
 jest.unstable_mockModule("../../models/User.js", () => ({ default: userModel }));
 jest.unstable_mockModule("../../models/UserAuth.js", () => ({ default: { findOne: jest.fn(() => chain({ tokenVersion: 0 })) } }));
 jest.unstable_mockModule("../../models/RefreshToken.js", () => ({ default: { findActiveSessionById: jest.fn(async () => ({})) } }));
@@ -166,6 +171,8 @@ const LEGACY_DEALER_ROUTES = rows3([
   ["DELETE", `/api/dealer/team/${NOBODY}`], ["POST", "/api/dealer/upgrade", { planId: "p", phone: "254712345678" }], ["GET", "/api/dealer/trade-listings"],
   ["PATCH", `/api/dealer/cars/${NOBODY}/wholesale`, { wholesale: true }], ["POST", "/api/dealer/pricing-recommendations", {}],
 ]);
+// Caller-scoped listing/earnings routes live on the same dealerOnly router. Under the canonical model a Personal Account (role user) manages its
+// own listings through /api/cars/my-listings, never through /api/dealer/*, so these routes are dealer + staff only.
 const LEGACY_SELLER_OWN_ROUTES = rows3([
   ["GET", "/api/dealer/cars"], ["PATCH", "/api/dealer/cars/bulk-status", { ids: [], status: "pending" }], ["GET", "/api/dealer/earnings"],
 ]);
@@ -182,16 +189,19 @@ describe("Workstream A — legacy /api/dealer/* admits no private seller or buye
       expect(r.status).toBe(403);
     });
   }
-  test.each(LEGACY_SELLER_OWN_ROUTES)("approved private seller KEEPS caller-scoped %s %s (not a dealer-business route; unchanged by 13D)", async (m, p, b) => {
-    expect(passedGuard(await call(m, p, S_APPROVED, b))).toBe(true);
+  test.each(LEGACY_SELLER_OWN_ROUTES)("retired-role (legacy individual_seller) account is refused caller-scoped %s %s: personal accounts do not use the dealer workspace", async (m, p, b) => {
+    expect((await call(m, p, S_APPROVED, b)).status).toBe(403);
+  });
+  test.each(LEGACY_SELLER_OWN_ROUTES)("personal account (role user) is refused caller-scoped %s %s on the dealer workspace", async (m, p, b) => {
+    expect((await call(m, p, B1, b)).status).toBe(403);
+    expect((await call(m, p, U_REVOKED, b)).status).toBe(403);
   });
   test("suspended and rejected private sellers remain refused by the existing status gate", async () => {
     for (const id of [S_SUSPENDED, S_REJECTED]) expect((await call("GET", "/api/dealer/cars", id)).status).toBe(403);
   });
-  // Free private-selling policy: a legacy *pending* seller record is preserved but does not block caller-scoped own-listing
-  // management (it never reaches the dealer-business routes, which are asserted 403 above).
-  test("legacy pending private seller keeps caller-scoped own-listing access under the free policy", async () => {
-    expect(passedGuard(await call("GET", "/api/dealer/cars", S_PENDING))).toBe(true);
+  // A legacy pending record with a retired role never reaches the dealer workspace.
+  test("legacy pending retired-role account is refused on the dealer workspace", async () => {
+    expect((await call("GET", "/api/dealer/cars", S_PENDING)).status).toBe(403);
   });
   test("anonymous → 401", async () => { expect((await call("GET", "/api/dealer/team", null)).status).toBe(401); });
   // Invitation-first hardening: the legacy owner routes could activate a pending invitation (status) or set free-form roles without the invitee accepting.
@@ -253,9 +263,12 @@ describe("Workstream B — listing-quality ownership (read and recalculation)", 
       expect(qualityCalls).toEqual([]);
     });
   }
-  test("a private seller may read and recalculate only their OWN quality data (existing owner-scoped behaviour)", async () => {
-    for (const [m, p] of paths(S_APPROVED)) expect((await call(m, p, S_APPROVED, {})).status).toBe(200);
-    expect(qualityCalls.map((c) => c[1])).toEqual([S_APPROVED, S_APPROVED, S_APPROVED]);
+  test("a dealer may read and recalculate only their OWN quality data; a personal account is refused even for its own id (dealer-only routes)", async () => {
+    for (const [m, p] of paths(D1)) expect((await call(m, p, D1, {})).status).toBe(200);
+    expect(qualityCalls.map((c) => c[1])).toEqual([D1, D1, D1]);
+    qualityCalls.length = 0;
+    for (const [m, p] of paths(B1)) expect((await call(m, p, B1, {})).status).toBe(403);
+    expect(qualityCalls).toEqual([]);
   });
   test("identifier substitution: nonexistent dealer id by a non-owner is 403 (no existence leak), not 404/200", async () => {
     expect((await call("GET", `/api/listing-quality/dealer/${NOBODY}/stats`, D2)).status).toBe(403);
@@ -283,7 +296,7 @@ describe("Workstream B — listing-quality ownership (read and recalculation)", 
   });
 });
 
-describe("Workstream C — requireDealerVerification creates no dealership for private sellers", () => {
+describe("Workstream C — requireDealerVerification creates no dealership for personal accounts or retired roles", () => {
   let mw; const Dealer = { findOne: jest.fn(), create: jest.fn() }; const DealerVerification = { findOne: jest.fn() };
   beforeAll(async () => {
     jest.resetModules();
@@ -300,27 +313,34 @@ describe("Workstream C — requireDealerVerification creates no dealership for p
     mw.requireDealerVerification(req, res, () => resolve({ passed: true, req }));
   });
 
-  test.each([["pending", "pending"], ["approved", "approved"], ["suspended", "suspended"], ["rejected", "rejected"]])("individual_seller (%s) without a Dealer row: no Dealer.create, request not blocked", async (_n, status) => {
+  // Retired role: `individual_seller` is no longer a valid identity. It must never be given a dealership, and it is not admitted as a seller either.
+  test.each(["pending", "approved", "suspended", "rejected"])("retired role individual_seller (%s) without a Dealer row: refused, no Dealer.create", async (status) => {
     Dealer.findOne.mockResolvedValue(null);
     const r = await run({ id: S_APPROVED, role: "individual_seller", status });
+    expect(Dealer.create).not.toHaveBeenCalled();
+    expect(r.blocked).toBe(403);
+  });
+  // Canonical personal seller: role user + approved seller capability, no dealership created, no dealer row required.
+  test.each(["approved"])("personal account (role user, seller capability approved, user %s) without a Dealer row: passes, no Dealer.create, req.dealer null", async (status) => {
+    Dealer.findOne.mockResolvedValue(null);
+    const r = await run({ id: U_REVOKED, role: "user", status }, { sellerCapability: { status: "approved" } });
     expect(Dealer.create).not.toHaveBeenCalled();
     expect(r.passed).toBe(true);
     expect(r.req.dealer ?? null).toBeNull();
   });
-  test("an existing legacy Dealer row does not become a private seller's dealership identity", async () => {
-    const legacyDealer = { id: "legacy", user: S_APPROVED, approved: true };
-    Dealer.findOne.mockResolvedValue(legacyDealer);
-    const r = await run({ id: S_APPROVED, role: "individual_seller", status: "approved" });
+  test("an existing legacy Dealer row does not become a personal account's dealership identity", async () => {
+    Dealer.findOne.mockResolvedValue({ id: "legacy", user: U_REVOKED, approved: true });
+    const r = await run({ id: U_REVOKED, role: "user", status: "approved" }, { sellerCapability: { status: "approved" } });
     expect(r.passed).toBe(true);
     expect(r.req.dealer).toBeNull();
     expect(DealerVerification.findOne).not.toHaveBeenCalled();
     expect(Dealer.create).not.toHaveBeenCalled();
     expect(Dealer.update).toBeUndefined(); // no mutation of the legacy row
   });
-  test.each(["suspended", "rejected"])("legacy DealerVerification=%s cannot block a private seller", async (status) => {
-    Dealer.findOne.mockResolvedValue({ id: "legacy", user: S_APPROVED, approved: true });
+  test.each(["suspended", "rejected"])("legacy DealerVerification=%s cannot block a personal account with an approved seller capability", async (status) => {
+    Dealer.findOne.mockResolvedValue({ id: "legacy", user: U_REVOKED, approved: true });
     DealerVerification.findOne.mockResolvedValue({ verificationStatus: status });
-    const r = await run({ id: S_APPROVED, role: "individual_seller", status: "approved" });
+    const r = await run({ id: U_REVOKED, role: "user", status: "approved" }, { sellerCapability: { status: "approved" } });
     expect(r.passed).toBe(true);
     expect(r.req.dealer).toBeNull();
     expect(r.req.verification).toBeNull();

@@ -74,7 +74,7 @@ export default function Profile({ setPage, authUser, focus, showSignOut = true }
     setStepUpPassword('');
   };
 
-  const needsStepUp = editingField === 'phone' && (user.role === 'user' || user.role === 'dealer' || user.role === 'individual_seller') && editValue.trim() !== (user.phone || '');
+  const needsStepUp = editingField === 'phone' && (user.role === 'user' || user.role === 'dealer') && editValue.trim() !== (user.phone || '');
   const handleSaveEdit = async () => {
     if (!editingField) return;
     if (loading) return;
@@ -157,7 +157,7 @@ export default function Profile({ setPage, authUser, focus, showSignOut = true }
           <section ref={personalRef} id="account-personal-information" aria-labelledby="account-personal-title" className={`${card} scroll-mt-24 p-4 sm:p-6`} data-kayad-account-section="personal">
             <p className={sectionLabel}>Profile</p>
             <h2 id="account-personal-title" className="mt-1 text-xl font-black text-[#082B40]">Personal Information</h2>
-            <p className="mt-1 text-sm text-[#475569]">The details used for buying and privately selling on KAYARD KE.</p>
+            <p className="mt-1 text-sm text-[#475569]">The details used for buying and privately selling on KAYARD.KE.</p>
             <div className="mt-5 space-y-3">
               {renderEditableRow('name', 'Full Name', User, user.name || '', 'text')}
               <div className="flex flex-wrap items-start gap-3 rounded-xl border border-[#E5EFED] bg-[#F4F9F8] p-4 sm:items-center">

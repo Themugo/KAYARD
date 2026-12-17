@@ -76,7 +76,7 @@ describe("computeEffectiveEscrowEnabled — pure authority formula", () => {
 describe("getEffectiveEscrowForCar — the shared badge/purchase read path", () => {
   test("combines live platform rules + live seller capability + car flag", async () => {
     getEscrowRulesMock.mockResolvedValue({ enabled: true });
-    findByIdMock.mockResolvedValue({ role: "individual_seller", escrowCapabilityStatus: "granted" });
+    findByIdMock.mockResolvedValue({ role: "user", escrowCapabilityStatus: "granted" });
     const result = await getEffectiveEscrowForCar({ carEscrowEnabled: true, sellerId: "seller-1" });
     expect(result).toBe(true);
     expect(findByIdMock).toHaveBeenCalledWith("users", "seller-1", "role,escrowCapabilityStatus");
@@ -84,7 +84,7 @@ describe("getEffectiveEscrowForCar — the shared badge/purchase read path", () 
 
   test("a seller whose capability was revoked after car creation is correctly blocked even though the stale car flag is still true", async () => {
     getEscrowRulesMock.mockResolvedValue({ enabled: true });
-    findByIdMock.mockResolvedValue({ role: "individual_seller", escrowCapabilityStatus: "revoked" });
+    findByIdMock.mockResolvedValue({ role: "user", escrowCapabilityStatus: "revoked" });
     const result = await getEffectiveEscrowForCar({ carEscrowEnabled: true, sellerId: "seller-1" });
     expect(result).toBe(false);
   });
@@ -104,9 +104,9 @@ describe("getEscrowEnabledForNewOrEditedCar — create/update enforcement", () =
     expect(findByIdMock).not.toHaveBeenCalled();
   });
 
-  test("individual_seller with granted capability (the Stage 9 backfill default) -> true", async () => {
-    findByIdMock.mockResolvedValue({ role: "individual_seller", escrowCapabilityStatus: "granted" });
-    const result = await getEscrowEnabledForNewOrEditedCar("user-1", "individual_seller");
+  test("a personal account (role user) with granted capability -> true", async () => {
+    findByIdMock.mockResolvedValue({ role: "user", escrowCapabilityStatus: "granted" });
+    const result = await getEscrowEnabledForNewOrEditedCar("user-1", "user");
     expect(result).toBe(true);
   });
 
@@ -159,8 +159,8 @@ describe("setSellerEscrowCapability — admin grant/revoke/suspend/restore", () 
     expect(updateMock).toHaveBeenCalledWith("users", "user-1", expect.objectContaining({ escrowCapabilityStatus: "granted" }));
   });
 
-  test("authorized grant succeeds: individual_seller -> writes 'granted', logs the change, does not cascade to cars", async () => {
-    findByIdMock.mockResolvedValue({ id: "seller-1", role: "individual_seller", escrowCapabilityStatus: "none" });
+  test("authorized grant succeeds: personal account -> writes 'granted', logs the change, does not cascade to cars", async () => {
+    findByIdMock.mockResolvedValue({ id: "seller-1", role: "user", escrowCapabilityStatus: "none" });
     const result = await setSellerEscrowCapability({ targetUserId: "seller-1", status: "granted", reason: "manual review passed", adminUser, req: { originalUrl: "/x" } });
     expect(result).toMatchObject({ userId: "seller-1", previousStatus: "none", status: "granted" });
     expect(updateMock).toHaveBeenCalledWith("users", "seller-1", expect.objectContaining({ escrowCapabilityStatus: "granted", escrowCapabilityGrantedBy: "admin-1" }));
@@ -175,33 +175,40 @@ describe("setSellerEscrowCapability — admin grant/revoke/suspend/restore", () 
   });
 
   test("revoke cascades cars.escrow_enabled=false for every one of the seller's vehicles (child flag can never outlive a revoked parent capability)", async () => {
-    findByIdMock.mockResolvedValue({ id: "seller-1", role: "individual_seller", escrowCapabilityStatus: "granted" });
+    findByIdMock.mockResolvedValue({ id: "seller-1", role: "user", escrowCapabilityStatus: "granted" });
     await setSellerEscrowCapability({ targetUserId: "seller-1", status: "revoked", adminUser, req: {} });
     expect(updateManyMock).toHaveBeenCalledWith("cars", { dealer: "seller-1" }, { escrowEnabled: false });
   });
 
   test("suspend also cascades the car-level revocation", async () => {
-    findByIdMock.mockResolvedValue({ id: "seller-1", role: "individual_seller", escrowCapabilityStatus: "granted" });
+    findByIdMock.mockResolvedValue({ id: "seller-1", role: "user", escrowCapabilityStatus: "granted" });
     await setSellerEscrowCapability({ targetUserId: "seller-1", status: "suspended", adminUser, req: {} });
     expect(updateManyMock).toHaveBeenCalledWith("cars", { dealer: "seller-1" }, { escrowEnabled: false });
   });
 
   test("granting does NOT cascade onto existing vehicles (prospective only — never silently changes terms under an existing listing)", async () => {
-    findByIdMock.mockResolvedValue({ id: "seller-1", role: "individual_seller", escrowCapabilityStatus: "revoked" });
+    findByIdMock.mockResolvedValue({ id: "seller-1", role: "user", escrowCapabilityStatus: "revoked" });
     await setSellerEscrowCapability({ targetUserId: "seller-1", status: "granted", adminUser, req: {} });
     expect(updateManyMock).not.toHaveBeenCalled();
   });
 
   test("restore (suspended -> granted) is the same operation as grant and does not cascade", async () => {
-    findByIdMock.mockResolvedValue({ id: "seller-1", role: "individual_seller", escrowCapabilityStatus: "suspended" });
+    findByIdMock.mockResolvedValue({ id: "seller-1", role: "user", escrowCapabilityStatus: "suspended" });
     const result = await setSellerEscrowCapability({ targetUserId: "seller-1", status: "granted", adminUser, req: {} });
     expect(result.previousStatus).toBe("suspended");
     expect(updateManyMock).not.toHaveBeenCalled();
   });
 
   test("idempotency: repeating the same status twice succeeds both times and does not re-cascade on the second, no-op call", async () => {
-    findByIdMock.mockResolvedValue({ id: "seller-1", role: "individual_seller", escrowCapabilityStatus: "revoked" });
+    findByIdMock.mockResolvedValue({ id: "seller-1", role: "user", escrowCapabilityStatus: "revoked" });
     await setSellerEscrowCapability({ targetUserId: "seller-1", status: "revoked", adminUser, req: {} });
     expect(updateManyMock).not.toHaveBeenCalled(); // previousStatus === status, no state actually changed
+  });
+});
+
+describe("retired role fails closed", () => {
+  test("the retired individual_seller role can neither be granted escrow nor enjoy it", async () => {
+    findByIdMock.mockResolvedValue({ id: "seller-9", role: "individual_seller", escrowCapabilityStatus: "granted" });
+    expect(await getEscrowEnabledForNewOrEditedCar("seller-9", "individual_seller")).toBe(false);
   });
 });

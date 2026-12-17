@@ -93,9 +93,15 @@ describe("registration repair: broken registration function, retry and recovery"
     expect(fake.db.users.filter((u) => u.email === "retry@example.com")).toHaveLength(1);
   });
 
-  it("unified account: the retired individual_seller role still yields a personal account", async () => {
-    const res = await post({ ...good("legacyseller@example.com"), role: "individual_seller" });
+  it("unified account: the retired individual_seller role is refused and creates nothing; the personal account is role user", async () => {
+    const refused = await post({ ...good("legacyseller@example.com"), role: "individual_seller" });
+    expect(refused.status).toBe(400);
+    // the route validator admits exactly the two public identities
+    expect(String((await refused.json()).errors)).toMatch(/role: .*"dealer"\|"user"/);
+    expect(fake.db.users.find((u) => u.email === "legacyseller@example.com")).toBeUndefined();
+    const res = await post(good("legacyseller@example.com"));
     expect(res.status).toBe(201);
     expect(fake.db.users.find((u) => u.email === "legacyseller@example.com").role).toBe("user");
   });
+
 });

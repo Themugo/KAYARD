@@ -181,7 +181,6 @@ const checks = [
   [
     'private selling is free and approval-free for every personal account by default',
     /case 'seller': return 'buyer'/.test(read('src/components/onboarding/roles.ts')) &&
-    /privateSeller:/.test(read('backend/services/accountCapabilities.service.js')) &&
     /privateSellerApprovalMode: "disabled"/.test(read('backend/services/onboardingPolicy.service.js')) &&
     /privateSellerPackageMode: "free"/.test(read('backend/services/onboardingPolicy.service.js')) &&
     /canList: state\.status === "approved" && policy\.policy\.privateSellerPackageMode === "free"/.test(read('backend/services/privateSellerCapability.service.js')),

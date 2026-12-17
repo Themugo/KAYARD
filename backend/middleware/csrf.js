@@ -68,7 +68,7 @@ export const csrfProtection = (req, res, next) => {
   next();
 };
 
-// Resolve the cookie domain. KAYARD KE has ONE public domain (kayard.co.ke); the site and the API share it, so the
+// Resolve the cookie domain. KAYARD.KE has ONE public domain (kayard.co.ke); the site and the API share it, so the
 // CSRF cookie is scoped to it. Any other host (localhost, preview aliases, a retired domain that is only redirecting)
 // keeps a host-only cookie: a browser rejects a cookie whose Domain does not match the page it is on, which is exactly
 // how a CSRF cookie issued with a foreign Domain made every state-changing request fail with "CSRF token validation failed".

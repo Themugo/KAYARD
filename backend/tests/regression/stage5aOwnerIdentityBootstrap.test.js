@@ -112,17 +112,26 @@ describe("A1 — public registration can never claim the owner identity", () => 
 });
 
 describe("A2 — privilege fields can never be injected through registration", () => {
-  test.each(["superadmin", "admin", "webhoist", "owner", "moderator", "accounts", "escrow_officer", ""])(
-    "role %j in the body is reduced to an ordinary self-registration role",
+  const INJECT = { isAdmin: true, super_admin: true, superAdmin: true, status: "approved", emailVerified: true, email_verified: true, permissions: ["*"], grantedPermissions: ["*"], isOwner: true, approved: true };
+  // Public registration admits exactly two identities (user, dealer). Any other requested role - staff, owner or retired - is refused
+  // outright (400 UNSUPPORTED_ACCOUNT_TYPE) and nothing is written: it is never silently downgraded or mapped.
+  test.each(["superadmin", "admin", "webhoist", "owner", "moderator", "accounts", "escrow_officer", "individual_seller", "broker", "buyer"])(
+    "role %j in the body is refused: no account is created and no database call is made",
     async (role) => {
-      const r = await reg({ role, isAdmin: true, super_admin: true, superAdmin: true, status: "approved", emailVerified: true, email_verified: true, permissions: ["*"], grantedPermissions: ["*"], isOwner: true, approved: true, kycStatus: "verified" });
-      expect(r.code).toBe(201);
-      const a = rpcCalls.at(-1).args;
-      expect(a.p_role).toBe("user");
-      expect(Object.keys(a).every((k) => k.startsWith("p_"))).toBe(true);
-      expect(JSON.stringify(a)).not.toMatch(/superadmin|webhoist|permissions|isOwner|kyc/i);
+      const r = await reg({ role, ...INJECT });
+      expect(r.code).toBe(400);
+      expect(r.body?.code).toBe("UNSUPPORTED_ACCOUNT_TYPE");
+      expect(rpcCalls).toHaveLength(0);
     },
   );
+  test("no role in the body registers an ordinary personal account; injected privilege fields never reach the database", async () => {
+    const r = await reg({ role: "", ...INJECT });
+    expect(r.code).toBe(201);
+    const a = rpcCalls.at(-1).args;
+    expect(a.p_role).toBe("user");
+    expect(Object.keys(a).every((k) => k.startsWith("p_"))).toBe(true);
+    expect(JSON.stringify(a)).not.toMatch(/superadmin|webhoist|permissions|isOwner|kyc/i);
+  });
 });
 
 describe("A3 — an owner-email account that is not verified holds NO owner privilege (fails closed, recoverable)", () => {

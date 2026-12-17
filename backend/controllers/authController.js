@@ -48,7 +48,6 @@ const STAFF_ROLES = [
   "ad_manager",
   "moderator",
 ];
-const SELLER_ROLES = ["dealer", "individual_seller"];
 
 // Single-use email tokens (verify + password reset) are stored as SHA-256
 // hashes so a database leak does not expose usable tokens.
@@ -70,7 +69,7 @@ const assertEmailDeliverySucceeded = (delivery, purpose) => {
 // password reset tokens, and internal flags leak to the client.
 const SAFE_USER_FIELDS = [
   "_id", "id", "name", "email", "role", "phone", "avatar", "status", "accessState",
-  "dealerApprovalStatus", "dealerVerificationStatus", "dealerCanPublish", "isBanned", "approved", "location", "dealerRating", "bio",
+  "dealerApprovalStatus", "dealerVerificationStatus", "dealerCanPublish", "dealerApprovalProjectionAvailable", "isBanned", "approved", "location", "dealerRating", "bio",
   "businessName", "businessType", "createdAt", "updatedAt",
   "lastLogin", "lastLoginAt", "referralCode", "credits",
   "emailVerified", "phoneVerified", "verificationStatus",
@@ -119,14 +118,14 @@ export const serializeAuthUser = async (user, authState = null) => {
         user: raw,
         dealer: dealerResult.data ? { approved: dealerResult.data.approved, is_suspended: dealerResult.data.is_suspended } : null,
         verification: verificationResult.data ? { verification_status: verificationResult.data.verification_status } : null,
-      }));
+      }), { dealerApprovalProjectionAvailable: true });
     } catch (error) {
       // Fail closed, but make projection failures observable instead of silently hiding the cause.
       logWarn("Dealer approval projection lookup failed; keeping dealer UI restricted", {
         userId: userId ? String(userId) : null,
         reason: error?.message || "unknown projection error",
       });
-      Object.assign(raw, { dealerApprovalStatus: "pending", dealerVerificationStatus: "unknown", dealerCanPublish: false });
+      Object.assign(raw, { dealerApprovalStatus: "unavailable", dealerVerificationStatus: "unavailable", dealerCanPublish: false, dealerApprovalProjectionAvailable: false });
     }
   }
   return serializeUser(raw, authState);
@@ -264,11 +263,9 @@ const deriveRegistrationVerifyToken = ({ key, email, role, password }) => {
     .update(["kayad-registration-v1", key, email, role, password].join("\u0000"))
     .digest("hex");
 };
-const registrationMessage = (role, legacySellerRole) => role === "dealer"
-        ? "Dealer account created. Please verify your email and complete business verification. Your dealership must be approved by an authorised administrator before you can publish listings or use approval-sensitive business features. While your application is reviewed, you may prepare private vehicle drafts that only your business can see. Approval does not publish drafts automatically."
-        : legacySellerRole
-          ? "Personal account created. KAYARD KE no longer has a separate private-seller account: selling is part of your personal account. Please verify your email before signing in."
-          : "Account created successfully. Please verify your email before signing in.";
+const registrationMessage = (role) => role === "dealer"
+  ? "Dealer account created. Please verify your email and complete business verification. Your dealership must be approved by an authorised administrator before you can publish listings or use approval-sensitive business features. While your application is reviewed, you may prepare private vehicle drafts that only your business can see. Approval does not publish drafts automatically."
+  : "Personal Account created. You can buy and sell from this account. Please verify your email before signing in.";
 
 const buildRegistrationVerificationPayload = async (user, verifyToken) => {
   const verifyUrl = `${process.env.FRONTEND_URL || "https://kayard.co.ke"}/verify-email?token=${encodeURIComponent(verifyToken)}`;
@@ -283,13 +280,13 @@ const buildRegistrationVerificationPayload = async (user, verifyToken) => {
       role: user.role,
       verifyUrl
     }, {
-      subject: "Welcome to KAYARD KE - Verify Your Email",
+      subject: "Welcome to KAYARD.KE - Verify Your Email",
       text: user.role === "dealer"
-        ? `Welcome to KAYARD KE, ${user.name || "there"}. We have received your dealer application. Please verify your email. Email verification does not mean dealer approval; your business application must still be reviewed. We will notify you when a decision is made. Verification link: ${verifyUrl} (expires in 24 hours). If you did not create an account, ignore this email.`
-        : `Welcome to KAYARD KE, ${user.name || "there"}. Your Personal Account lets you browse and buy vehicles and also sell privately from the same account. Verify your email to activate your account. Verification link: ${verifyUrl} (expires in 24 hours). If you did not create an account, ignore this email.`,
+        ? `Welcome to KAYARD.KE, ${user.name || "there"}. We have received your dealer application. Please verify your email. Email verification does not mean dealer approval; your business application must still be reviewed. We will notify you when a decision is made. Verification link: ${verifyUrl} (expires in 24 hours). If you did not create an account, ignore this email.`
+        : `Welcome to KAYARD.KE, ${user.name || "there"}. Your Personal Account lets you browse and buy vehicles and also sell privately from the same account. Verify your email to activate your account. Verification link: ${verifyUrl} (expires in 24 hours). If you did not create an account, ignore this email.`,
       html: user.role === "dealer"
-        ? `<p>Welcome to KAYARD KE, ${escHtml(user.name || "there")}.</p><p>We have received your dealer application. Please verify your email. Email verification does not mean dealer approval; your business application must still be reviewed. We will notify you when a decision is made.</p><p><a href="${escHtml(verifyUrl)}">Verify my email</a></p><p>This link expires in 24 hours. If you did not create an account, ignore this email.</p>`
-        : `<p>Welcome to KAYARD KE, ${escHtml(user.name || "there")}.</p><p>Your Personal Account lets you browse and buy vehicles and also sell privately from the same account. Verify your email to activate your account.</p><p><a href="${escHtml(verifyUrl)}">Verify my email</a></p><p>This link expires in 24 hours. If you did not create an account, ignore this email.</p>`,
+        ? `<p>Welcome to KAYARD.KE, ${escHtml(user.name || "there")}.</p><p>We have received your dealer application. Please verify your email. Email verification does not mean dealer approval; your business application must still be reviewed. We will notify you when a decision is made.</p><p><a href="${escHtml(verifyUrl)}">Verify my email</a></p><p>This link expires in 24 hours. If you did not create an account, ignore this email.</p>`
+        : `<p>Welcome to KAYARD.KE, ${escHtml(user.name || "there")}.</p><p>Your Personal Account lets you browse and buy vehicles and also sell privately from the same account. Verify your email to activate your account.</p><p><a href="${escHtml(verifyUrl)}">Verify my email</a></p><p>This link expires in 24 hours. If you did not create an account, ignore this email.</p>`,
     })),
     metadata: { verification: true },
     idempotencyKey: `registration-verification:${user.id}`,
@@ -316,8 +313,8 @@ const respondReplay = (res, user, ctx) => {
     success: true,
     replayed: true,
     user: serializeUser(user, { tokenVersion: 0, mustChangePassword: false }),
-    ...(ctx.legacySellerRole ? { compatibility: { requestedRole: "individual_seller", createdRole: "user", deprecated: true } } : {}),
-    message: registrationMessage(ctx.role, ctx.legacySellerRole),
+
+    message: registrationMessage(ctx.role),
   });
 };
 
@@ -355,20 +352,13 @@ export const register = async (req, res) => {
       return res.status(403).json({ success: false, code: "OWNER_IDENTITY_RESERVED", message: "This email address cannot be used for public registration." });
     }
 
-    const requestedRole = req.body.role;
-    // RETIRED ROLE (owner decision, 11 Nov 2026): `individual_seller` is no longer created by self-registration.
-    // KAYARD has ONE personal identity (`user`); private selling is a capability of that account, governed by the
-    // onboarding policy and enforced when a listing is created (sellerListingAccess), not by a second identity.
-    // Old API clients that still send it receive a personal account, a Deprecation signal and a compatibility note.
-    // Existing legacy `individual_seller` rows are untouched and continue to resolve through the compatibility
-    // logic in the capability services; they are neither converted nor approved here.
-    const legacySellerRole = requestedRole === "individual_seller";
-    const role = requestedRole === "dealer" ? "dealer" : "user";
-    if (legacySellerRole) {
-      logWarn("Retired individual_seller registration mapped to a personal account", { event: "account.legacy_individual_seller_registration", ip: req.ip, mappedTo: "user" });
-      // Best-effort signal only: it must never be able to fail a registration.
-      try { res.set?.("Deprecation", "true"); } catch { /* ignore */ }
+    const requestedRole = req.body.role || "user";
+    // Public account identities are deliberately limited to one Personal Account and one Dealer Account.
+    // Buying and selling are capabilities of `user`; dealer remains a separately approved business identity.
+    if (!['user', 'dealer'].includes(requestedRole)) {
+      return res.status(400).json({ success: false, code: "UNSUPPORTED_ACCOUNT_TYPE", message: "Choose Personal Account or Dealer Account." });
     }
+    const role = requestedRole;
     const businessName = String(req.body.businessName || "").trim();
     const location = String(req.body.location || "").trim();
 
@@ -394,7 +384,7 @@ export const register = async (req, res) => {
 
     const idempotencyKey = parseRegistrationIdempotencyKey(req.headers?.["idempotency-key"]);
     const derivedVerifyToken = deriveRegistrationVerifyToken({ key: idempotencyKey, email, role, password });
-    replayContext = derivedVerifyToken ? { derivedVerifyToken, role, legacySellerRole } : null;
+    replayContext = derivedVerifyToken ? { derivedVerifyToken, role } : null;
 
     const existing = await User.findOne({ email });
     if (existing) {
@@ -493,8 +483,8 @@ export const register = async (req, res) => {
     return res.status(201).json({
       success: true,
       user: serializeUser(user, userAuth),
-      ...(legacySellerRole ? { compatibility: { requestedRole: "individual_seller", createdRole: "user", deprecated: true } } : {}),
-      message: registrationMessage(role, legacySellerRole),
+
+      message: registrationMessage(role),
     });
   } catch (err) {
     logError("REGISTER ERROR", err);
@@ -1117,8 +1107,8 @@ export const resendVerification = async (req, res) => {
           templateCode: "account_verification_email",
           recipient: user.email,
           ...(await buildEmail("buildVerificationEmail", { name: user.name, verifyUrl, resend: true }, {
-            subject: "Verify Your Email — KAYARD KE",
-            text: `Hi ${user.name || "there"}, verify your KAYARD KE email: ${verifyUrl}`,
+            subject: "Verify Your Email — KAYARD.KE",
+            text: `Hi ${user.name || "there"}, verify your KAYARD.KE email: ${verifyUrl}`,
             html: `<p>Hi ${escHtml(user.name || "there")},</p><p><a href="${escHtml(verifyUrl)}">Verify my email</a></p>`,
           })),
           metadata: { verification: true, resend: true },
@@ -1176,8 +1166,8 @@ export const forgotPassword = async (req, res) => {
       eventType: COMMUNICATION_EVENTS.PASSWORD_RESET,
       recipient: user.email,
       ...(await buildEmail("buildPasswordResetEmail", { resetUrl }, {
-        subject: "Reset Your KAYARD KE Password",
-        text: `Reset your KAYARD KE password: ${resetUrl}. This link expires in 1 hour.`,
+        subject: "Reset Your KAYARD.KE Password",
+        text: `Reset your KAYARD.KE password: ${resetUrl}. This link expires in 1 hour.`,
         html: `<p><a href="${escHtml(resetUrl)}">Reset my password</a></p><p>This link expires in 1 hour.</p>`,
       })),
       metadata: { passwordReset: true },

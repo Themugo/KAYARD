@@ -7,7 +7,7 @@ export const makeAnalyticsDb = () => {
   const tables = { analytics_visitors: [], analytics_sessions: [], analytics_events: [], system_settings: [] };
   const from = (name) => {
     const rows = tables[name] || (tables[name] = []);
-    const f = []; let order = null; let rng = null; let op = "select"; let payload = null; let single = false; let wantRows = false;
+    const f = []; let order = null; let rng = null; let op = "select"; let payload = null; let single = false; let wantRows = false; let ignoreDup = false;
     const test = (row) => f.every(({ o, c, v }) => {
       const x = row[c];
       if (o === "eq") return String(x) === String(v);
@@ -18,6 +18,12 @@ export const makeAnalyticsDb = () => {
     const run = () => {
       if (op === "insert") {
         for (const col of UNIQUE[name] || []) if (rows.some((r) => r[col] === payload[col])) return { data: null, error: { code: "23505", message: `duplicate ${col}` } };
+        rows.push({ ...payload }); return { data: [payload], error: null };
+      }
+      if (op === "upsert") { // PostgREST upsert with ignoreDuplicates: a conflicting row is skipped silently, no error
+        const col = (UNIQUE[name] || [])[0];
+        if (ignoreDup && col && rows.some((r) => r[col] === payload[col])) return { data: [], error: null };
+        for (const c of UNIQUE[name] || []) if (rows.some((r) => r[c] === payload[c])) return { data: null, error: { code: "23505", message: `duplicate ${c}` } };
         rows.push({ ...payload }); return { data: [payload], error: null };
       }
       if (op === "update") { const hit = rows.filter(test); hit.forEach((r) => Object.assign(r, payload)); return { data: hit.map((r) => ({ ...r })), error: null }; }
@@ -31,6 +37,7 @@ export const makeAnalyticsDb = () => {
     const q = {
       select: () => { if (op !== "select") wantRows = true; return q; },
       insert: (p) => { op = "insert"; payload = p; return q; },
+      upsert: (p, o = {}) => { op = "upsert"; payload = p; ignoreDup = o.ignoreDuplicates === true; return q; },
       update: (p) => { op = "update"; payload = p; return q; },
       delete: () => { op = "delete"; return q; },
       eq: (c, v) => (f.push({ o: "eq", c, v }), q), gte: (c, v) => (f.push({ o: "gte", c, v }), q), gt: (c, v) => (f.push({ o: "gt", c, v }), q),

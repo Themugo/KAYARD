@@ -13,10 +13,11 @@ import '../../styles/dealer.css';
 export default function DealerDashboard() {
   const { user } = useAuth();
   const { toast } = useToast();
-  const approvalStatus = user?.dealerApprovalStatus || ((user?.status === 'approved' || user?.approved === true) && (user?.accessState || 'active') === 'active' ? 'approved' : user?.status === 'rejected' ? 'rejected' : user?.status === 'suspended' ? 'suspended' : 'pending');
-  const dealerApprovalGranted = user?.role !== 'dealer' || user?.dealerCanPublish === true || approvalStatus === 'approved';
+  const approvalStatus = user?.dealerApprovalStatus || 'unavailable';
+  const dealerApprovalGranted = user?.role !== 'dealer' || approvalStatus === 'approved';
   const dealerAccountRestricted = user?.role === 'dealer' && (['restricted', 'suspended'].includes(approvalStatus) || (user?.accessState || 'active') !== 'active');
   const dealerApplicationRejected = user?.role === 'dealer' && approvalStatus === 'rejected';
+  const dealerApprovalUnavailable = user?.role === 'dealer' && approvalStatus === 'unavailable';
   const [summary, setSummary] = useState(null);
   const [cars, setCars] = useState([]);
   const [leads, setLeads] = useState([]);
@@ -88,14 +89,16 @@ export default function DealerDashboard() {
         <div className="container" style={{ paddingTop: 60, paddingBottom: 60, maxWidth: 680 }} role="status">
           <h1>{restricted ? 'Dealership access is restricted' : dealerApplicationRejected ? 'Dealer application needs attention' : 'Business verification is in progress'}</h1>
           <p style={{ color: 'var(--dealer-text-muted)' }}>
-            {restricted
-              ? 'Your dealership cannot access business operations at the moment. Contact KAYARD KE support if you believe this is a mistake.'
+            {dealerApprovalUnavailable
+              ? 'KAYARD.KE could not confirm your approval record. Business operations remain locked until the status can be verified. Your listings and application have not been changed.'
+              : restricted
+              ? 'Your dealership cannot access business operations at the moment. Contact KAYARD.KE support if you believe this is a mistake.'
               : dealerApplicationRejected
                 ? 'Review the administrator feedback on your application before resubmitting. Customer, publishing and financial operations remain locked.'
                 : 'You can prepare private vehicle drafts while your application is reviewed. Customer enquiries, publishing, auctions and payouts unlock only after administrator approval.'}
           </p>
           <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
-            <Link to="/dealer/onboarding" className="dealer-btn dealer-btn--primary">{dealerApplicationRejected ? 'Review application' : 'Complete application'}</Link>
+            {dealerApprovalUnavailable ? <button type="button" onClick={() => window.location.reload()} className="dealer-btn dealer-btn--primary">Retry verification</button> : <Link to="/dealer/onboarding" className="dealer-btn dealer-btn--primary">{dealerApplicationRejected ? 'Review application' : 'Complete application'}</Link>}
             {!restricted && <Link to="/?nav=dealer-dashboard&section=inventory" className="dealer-btn dealer-btn--secondary">Manage private drafts</Link>}
           </div>
         </div>
@@ -412,7 +415,7 @@ export default function DealerDashboard() {
                 AI Dealer Insights
               </h3>
               <p style={{ margin: 0, fontSize: 'var(--dealer-text-xs)', color: 'var(--dealer-text-muted)' }}>
-                Powered by KAYARD KE Analytics
+                Powered by KAYARD.KE Analytics
               </p>
             </div>
           </div>

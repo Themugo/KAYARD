@@ -130,7 +130,7 @@ const bTeam = await Bd.raw('/api/dealer-platform/team', { headers: { 'x-dealer-o
 check('ISOLATION: Dealer B cannot list Dealer A\'s staff', !JSON.stringify(bTeam.j).includes(A1.email), bTeam.status);
 
 // ---- revocation
-const rev = await A.raw(`/api/dealer-platform/team/${s1.id}`, { method: 'PUT', body: { status: 'suspended' } });
+const rev = await A.raw(`/api/dealer-platform/team/${s1.id}`, { method: 'PUT', body: { status: 'suspended', reason: 'Journey: access suspended' } });
 await sleep(500);
 const after = await A1.raw('/api/dealer-platform/leads?limit=20', { headers: { 'x-dealer-org': A.id } });
 check('STAFF: after deactivation the former staff member is refused', rev.status === 200 && after.status === 403, [rev.status, after.status]);

@@ -60,7 +60,7 @@ export const getLeads = async (req, res) => {
 // personal seller AND reference one of that user's currently owned listings. This
 // is intentionally separate from dealer CRM routes and does not expose buyer contact data.
 export const getMySellerEnquiries = async (req, res) => {
-  if (!["user", "individual_seller"].includes(String(req.user?.role || "").toLowerCase())) {
+  if (String(req.user?.role || "").toLowerCase() !== "user") {
     return res.status(403).json({ success: false, code: "PERSONAL_ACCOUNT_REQUIRED", message: "This inbox is available to personal seller accounts." });
   }
   try {

@@ -118,14 +118,14 @@ describe('seller states keep the buyer dashboard', () => {
 describe('existing private sellers (role individual_seller)', () => {
   it('get the buyer dashboard (bidder card, auction rail) AND seller access – no longer a seller-only view', async () => {
     getMySellerCapability.mockResolvedValue({ ...cap('approved'), source: 'legacy_users_status' });
-    mount('individual_seller');
+    mount('user');
         expectBuyerNav();
     expect(await screen.findByLabelText('My vehicles and selling tools')).toBeTruthy();
     expectBuyerNav();
   });
   it('a suspended legacy seller keeps buyer features but loses the seller workspace entry', async () => {
     getMySellerCapability.mockResolvedValue({ ...cap('suspended'), source: 'legacy_users_status' });
-    mount('individual_seller');
+    mount('user');
     expect(await screen.findByText(/access is suspended/i)).toBeTruthy();
     expect(sellerWorkspace()).toBeNull();
     // Phase 13F: the dashboard action grid must not keep offering the workspace to a blocked legacy seller either.
@@ -134,14 +134,14 @@ describe('existing private sellers (role individual_seller)', () => {
   });
   it.each(['revoked', 'rejected'])('a %s legacy seller is not offered the seller workspace action; buyer intact', async (st) => {
     getMySellerCapability.mockResolvedValue({ ...cap(st), source: 'legacy_users_status' });
-    mount('individual_seller');
+    mount('user');
     await screen.findByTestId('seller-capability-panel');
     await waitFor(() => expect(sellerWorkspace()).toBeNull());
     expectBuyerNav();
   });
   it('a pending legacy seller is blocked only when the administrator enables approval', async () => {
     getMySellerCapability.mockResolvedValue({ ...cap('pending'), source: 'legacy_users_status', approvalRequired: true });
-    mount('individual_seller');
+    mount('user');
     await screen.findByTestId('seller-capability-panel');
     expect(sellerWorkspace()).toBeNull();
     expectBuyerNav();

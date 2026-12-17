@@ -25,7 +25,7 @@ await A.raw('/api/v1/auth/login', { method: 'POST', body: { email: A.email, pass
 const W = await makeUser({ tag: 'cwin' }); const L1 = await makeUser({ tag: 'clos1' }); const L2 = await makeUser({ tag: 'clos2' }); const F = await makeUser({ tag: 'cfol' }); const BYST = await makeUser({ tag: 'cbys' });
 for (const u of [W, L1, L2, F, BYST]) q(`update users set email_verified=true where id='${u.id}'`);
 const car = (await A.raw('/api/cars', { method: 'POST', form: listingForm('Comms Land Cruiser') })).j?.data?.id;
-q(`insert into auction_setups(car_id, organizer_id, publication_status, config) values ('${car}','${A.id}','published','{"startsAt":"2026-12-05T09:00:00Z","endsAt":"2099-01-01T10:00:00Z","commitment":{"required":true,"type":"fixed","amount":50000,"refundable":true,"recipient":"organizer","recipientAccount":"SECRET-TILL-123"}}')`);
+q(`insert into auction_setups(car_id, organizer_id, publication_status, config) values ('${car}','${A.id}','published','{"startsAt":"2098-12-05T09:00:00Z","endsAt":"2099-01-01T10:00:00Z","commitment":{"required":true,"type":"fixed","amount":50000,"refundable":true,"recipient":"organizer","recipientAccount":"SECRET-TILL-123"}}')`);
 q(`update cars set auction_status='ended', allow_bid=false where id='${car}'`);
 const mkHold = (u, custody, status, checkout = null) => q(`insert into auction_security_holds(auction_id,bidder_id,hold_type,amount,status,custody${checkout ? ',checkout_request_id' : ''}) values ('${car}','${u.id}','commitment',50000,'${status}','${custody}'${checkout ? `,'${checkout}'` : ''}) returning id`).split('\n')[0];
 
@@ -57,7 +57,7 @@ const out = mails().slice(m0);
 const got = (u) => out.filter((m) => to(m) === u.email);
 check('CLOSE: winner is e-mailed once with the congratulations, amount and certificate/room link', got(W).length === 1 && /won/i.test(text(got(W)[0])) && /2,500,000/.test(text(got(W)[0])) && new RegExp(`/auction/${car}`).test(got(W)[0].html), got(W).map((m) => m.subject));
 check('CLOSE: dealer-held loser is told to request a refund from the dealer', got(L1).length === 1 && /Request refund/i.test(text(got(L1)[0])) && /dealer/i.test(text(got(L1)[0])), got(L1).map((m) => m.subject));
-check('CLOSE: KAYARD-held loser is told the money is in KAYARD KE custody (wallet / M-Pesa), not the dealer', got(L2).length === 1 && /KAYARD KE/.test(text(got(L2)[0])) && !/Request refund/i.test(text(got(L2)[0])), got(L2).map((m) => m.subject));
+check('CLOSE: KAYARD-held loser is told the money is in KAYARD.KE custody (wallet / M-Pesa), not the dealer', got(L2).length === 1 && /KAYARD.KE/.test(text(got(L2)[0])) && !/Request refund/i.test(text(got(L2)[0])), got(L2).map((m) => m.subject));
 check('CLOSE: the organising dealer is e-mailed ONCE (no duplicate from the staff fan-out) and pointed at the new refunds page', got(A).length === 1 && /dealer\/auction-money|Auction money/.test(text(got(A)[0])), got(A).length);
 check('CLOSE: the winner never gets the loser text and a loser never gets the winner text', !/Request refund/i.test(text(got(W)[0] || {})) && !/You won/i.test(text(got(L1)[0] || {})));
 check('CLOSE: an unrelated user and the follower get no e-mail', got(BYST).length === 0 && got(F).length === 0, [got(BYST).length, got(F).length]);
@@ -95,6 +95,9 @@ await setAuctionPlatformPolicy({ config: p0, actorId: adm.id });
 // ---- 6. LIVE ROOM: registrants told at start; only the displaced leader is told outbid (manual and proxy); insiders are blocked
 const regs = [L1, L2, W];
 for (const u of regs) q(`insert into auction_registrations(auction_id,bidder_id,status,eligibility_status,terms_version,terms_accepted_at,bidder_number) values ('${car}','${u.id}','active','eligible','v1',now(),'K-${uid().toUpperCase()}')`);
+// registrations must precede the start (DB rule BIDDING_ROOM_CLOSED); only then does the room open
+// fixture-only time travel on the disposable DB: a published setup is immutable by design, so lift that one trigger for this single UPDATE
+q(`alter table auction_setups disable trigger user; update auction_setups set config = jsonb_set(config,'{startsAt}','"2026-12-05T09:00:00Z"') where car_id='${car}'; alter table auction_setups enable trigger user`);
 await sleep(1500); m0 = mails().length;
 const { notifyAuctionStartedToRegistrants, notifyOutbidLeader } = await import('../../backend/services/auctionEngagement.service.js');
 const nStarted = await notifyAuctionStartedToRegistrants({ carId: car, carTitle: 'Comms Land Cruiser', auctionEnd: new Date(Date.now() + 3600e3).toISOString(), excludeUserIds: [A.id] });

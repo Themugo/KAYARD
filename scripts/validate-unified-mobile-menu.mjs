@@ -17,7 +17,7 @@ assert.ok(navbar.includes('Dealer workspace') && navbar.includes('Staff workspac
 assert.ok(navbar.includes('kayad-drawer-list') && menuCss.includes('.kmm-surface .kayad-drawer-list'), 'account and workspace shortcuts share one vertical list');
 assert.ok(navbar.includes('{user && (') && navbar.includes('aria-labelledby="kayad-drawer-workspace"'), 'role workspace is shown only to signed-in users');
 assert.ok(!navbar.includes('kayad-drawer-quick-access') && !navbar.includes('>Quick access</span>'), 'Quick access section is removed (R18 owner decision)');
-assert.ok(navbar.includes('How It Works') && navbar.includes('/how-it-works') && navbar.includes('/about') && navbar.includes('About KAYARD KE'), 'drawer carries the two informational buttons with real routes');
+assert.ok(navbar.includes('How It Works') && navbar.includes('/how-it-works') && navbar.includes('/about') && navbar.includes('About KAYARD.KE'), 'drawer carries the two informational buttons with real routes');
 assert.ok((navbar.match(/>Price Alerts</g) || []).length === 0, 'Price Alerts shortcut is no longer in the drawer; it stays on vehicle pages and the dashboard');
 assert.ok(menuCss.includes('.kmm-sub {') && menuCss.includes('.kmm-sub__link') && /\.kmm-sub__link\s*\{[^}]*display:\s*flex/.test(menuCss), 'all primary child destinations are single-column full-width rows');
 assert.ok(!/grid-template-columns:\s*repeat\(2/.test(menuCss.slice(0, menuCss.indexOf('Mobile dock'))), 'the menu layer has no two-column grid');

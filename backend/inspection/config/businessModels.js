@@ -1,5 +1,5 @@
 // ============================================================
-// KAYARD KE AUTO SERVICES - the TWO canonical business account models.
+// KAYARD.KE AUTO SERVICES - the TWO canonical business account models.
 //
 // Single source of truth for registration, validation, capability limits and the
 // legacy mapping. A service category or a staff title is NOT an account model.
