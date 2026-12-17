@@ -12,6 +12,8 @@
 .dcc-btn-primary:hover { background: #12ddc6; }
 .dcc-btn-ghost { color: #fff; border: 1px solid rgba(255, 255, 255, .55); background: rgba(255, 255, 255, .06); }
 .dcc-btn-ghost:hover { background: rgba(255, 255, 255, .16); }
+.dcc-btn-ghost-dark { color: var(--dcc-ink, #0A3340); border: 1px solid #CFE0DE; background: #F6FAF9; }
+.dcc-btn-ghost-dark:hover { background: #E4F7F4; border-color: #9BCFC5; }
 .dcc-hero { position: relative; overflow: hidden; border-radius: var(--dcc-radius); color: #fff; background: linear-gradient(100deg, var(--dcc-navy) 0%, var(--dcc-teal-dark) 52%, #07646a 100%); }
 .dcc-hero-photo { position: absolute; inset: 0 0 0 auto; width: 40%; background-size: cover; background-repeat: no-repeat; background-position: center right; -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 22%); mask-image: linear-gradient(90deg, transparent 0, #000 22%); }
 .dcc-hero-slash { position: absolute; top: -10%; bottom: -10%; right: 36%; width: 52px; background: linear-gradient(180deg, rgba(0, 203, 180, .9), rgba(0, 203, 180, .2)); transform: skewX(-24deg); }
@@ -26,3 +28,4 @@
 .dcc-nav-item[aria-current="page"] { background: #0a7a74; color: #fff; font-weight: 700; box-shadow: inset 3px 0 0 var(--dcc-teal); }
 .dcc-badge { margin-left: auto; min-width: 26px; border-radius: 999px; background: var(--dcc-teal); color: #04282f; padding: 1px 8px; text-align: center; font-size: 12px; font-weight: 800; line-height: 20px; }
 @media (prefers-reduced-motion: reduce) { .dcc *, .dcc *::before, .dcc *::after { transition: none !important; } }
+.dcc-quick .dcc-btn { padding: 0 10px; font-size: 13px; gap: 6px; } @media (min-width: 420px) { .dcc-quick .dcc-btn { padding: 0 14px; font-size: 14px; gap: 8px; } }

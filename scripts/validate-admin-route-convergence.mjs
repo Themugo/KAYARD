@@ -5,7 +5,7 @@ const root = process.cwd();
 const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
 const app = read('src/App.tsx');
 const routeSurface = read('src/components/admin/AdminRouteSurface.tsx');
-const sidebar = read('src/components/admin/AdminSidebar.tsx');
+const sidebar = read('src/components/admin/AdminSidebar.tsx') + '\n' + read('src/components/admin/adminNavigation.ts');
 const oldLayout = read('src/components/layout/AdminLayout.tsx');
 const oldSidebar = read('src/components/layout/AdminSidebar.tsx');
 const navbar = read('src/components/Navbar.tsx');
@@ -24,7 +24,7 @@ add('Superadmin-only sidebar destinations have an explicit route guard', routeSu
 add('Duplicate layout is a compatibility re-export to the canonical admin layout', /export \{ default \} from '\.\.\/admin\/AdminLayout'/.test(oldLayout));
 add('Duplicate sidebar is a compatibility re-export to the canonical admin sidebar', /export \{ default \} from '\.\.\/admin\/AdminSidebar'/.test(oldSidebar));
 add('Unified drawer has exactly one Admin Console entry and no duplicate Admin Panel action', (navbar.match(/Admin Console/g) || []).length === 1 && navbar.includes("handleAdminRoute('/admin')") && !navbar.includes('<span>Admin Panel</span>'));
-add('System Management remains a distinct admin-console destination (not duplicated in the public navbar)', read('src/components/admin/AdminSidebar.tsx').includes('/admin/settings') && !navbar.includes("handleAdminRoute('/admin/settings')"));
+add('System Management remains a distinct admin-console destination (not duplicated in the public navbar)', sidebar.includes('/admin/settings') && !navbar.includes("handleAdminRoute('/admin/settings')"));
 add('Profile image uses a real source with deterministic initials fallback and error recovery', navbar.includes('function AccountAvatar') && navbar.includes('onError={() => setFailed(true)}') && navbar.includes('if (!src || failed)'));
 add('Mobile admin drawer has semantic backdrop, Escape close, focus return and body overflow cleanup', sidebar.includes('<button type="button" className="admin-sidebar-backdrop"') && read('src/components/admin/AdminLayout.tsx').includes("event.key === 'Escape'") && read('src/components/admin/AdminLayout.tsx').includes('previousBodyOverflow') && read('src/components/admin/AdminLayout.tsx').includes("event.key !== 'Tab'") && read('src/components/admin/AdminLayout.tsx').includes("main.setAttribute('inert', '')"));
 add('Responsive admin shell stylesheet defines mobile drawer and reduced-motion behaviour', read('src/styles/kayad-admin-shell.css').includes('@media (max-width: 767px)') && read('src/styles/kayad-admin-shell.css').includes('prefers-reduced-motion'));

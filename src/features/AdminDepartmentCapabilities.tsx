@@ -58,7 +58,7 @@ export const DEPARTMENT_CAPABILITIES: Department[] = [
     summary: 'Existing support workspace, ticket, feedback and dispute domains.',
     access: 'Support viewer/agent access is separately guarded; dispute endpoints have their own protected route middleware.',
     capabilities: [
-      { name: 'Support workspace and tickets', status: 'IMPLEMENTED BUT UNVERIFIED', evidence: 'AdminSupportWorkspace, support-ticket routes and support dashboard routes.', href: '/admin/support' },
+      { name: 'Support workspace and tickets', status: 'IMPLEMENTED BUT UNVERIFIED', evidence: 'AdminSupportWorkspace, support-ticket routes and support dashboard routes.', href: '/admin/support-tickets' },
       { name: 'Dispute workflow', status: 'IMPLEMENTED BUT UNVERIFIED', evidence: 'The protected /api/disputes route family and canonical escrow-centric dispute UI exist; the legacy AdminDisputes page itself is not registered as a separate canonical route.', href: '/admin/escrows' },
       { name: 'Feedback and conversation moderation', status: 'IMPLEMENTED BUT UNVERIFIED', evidence: 'Existing feedback/chat moderation pages and backend route families.', href: '/admin/feedback' },
       { name: 'Unified case-to-resolution SLA analytics', status: 'PARTIAL', evidence: 'Support analytics and dispute workflows exist separately; unified case correlation is not verified.' },

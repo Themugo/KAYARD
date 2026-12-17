@@ -12,6 +12,7 @@ vi.mock('../../../api/api', () => ({ adminAPI: { alerts: vi.fn().mockResolvedVal
 vi.mock('../../../context/SocketContext', () => ({ useSocket: () => ({ connected: false, on: vi.fn(() => () => {}) }) }));
 
 import AdminSidebar from '../../../components/admin/AdminSidebar';
+import { ADMIN_NAVIGATION_GROUPS, ALL_ADMIN_SECTIONS } from '../../../components/admin/adminNavigation';
 import { getEffectivePermissions, PAGE_PERMISSIONS, SUPERADMIN_ONLY } from '../../../utils/permissions';
 
 // The complete inventory from the product brief (31 original destinations + Traffic Analytics, added with the visitor analytics requirement).
@@ -30,43 +31,55 @@ afterEach(() => cleanup());
 const superadmin = () => { authUser = { id: 's', role: 'superadmin', permissions: [] }; };
 
 describe('destinations', () => {
-  it('every one of the 35 destinations appears exactly once with its label and route (no duplicates, none dropped)', () => {
+  const members = ALL_ADMIN_SECTIONS.flatMap((section) => section.members.map((m) => m.to));
+  it('every one of the 35 original destinations belongs to exactly one section (none dropped, none duplicated)', () => {
+    expect(members.filter((to, i) => members.indexOf(to) !== i)).toEqual([]);
+    for (const to of Object.keys(INVENTORY)) expect(members, to).toContain(to);
+  });
+  it('the sidebar shows one entry per section, each pointing at one of its members, never one entry per page', () => {
     superadmin(); mount();
     const hrefs = Array.from(document.querySelectorAll('aside a')).map((a) => a.getAttribute('href')).filter((h) => h !== '/');
-    expect(hrefs.sort()).toEqual(Object.keys(INVENTORY).sort());
-    for (const [to, label] of Object.entries(INVENTORY)) expect(screen.getByRole('link', { name: label }).getAttribute('href')).toBe(to);
+    expect(hrefs).toHaveLength(ALL_ADMIN_SECTIONS.length);
+    for (const section of ALL_ADMIN_SECTIONS) {
+      const link = screen.getByRole('link', { name: section.label });
+      expect(section.members.map((m) => m.to)).toContain(link.getAttribute('href'));
+    }
   });
-  it('every sidebar route is registered with the admin route surface (no dead links)', () => {
+  it('every section member is registered with the admin route surface (no dead links)', () => {
     const surface = fs.readFileSync(path.resolve(process.cwd(), 'src/components/admin/AdminRouteSurface.tsx'), 'utf8');
     const registered = new Set([...surface.matchAll(/'((?:\/admin)[^']*)': \{ component:/g)].map((m) => m[1]));
-    for (const to of Object.keys(INVENTORY)) expect(to === '/admin' || registered.has(to), to).toBe(true);
+    for (const to of members) expect(to === '/admin' || registered.has(to), to).toBe(true);
   });
 });
 
 describe('grouping', () => {
-  it('uses seven workflow groups in operating order, each with concise labels and no empty group', () => {
+  it('uses six workflow groups in operating order, each with concise labels and no empty group', () => {
     superadmin(); mount();
     const labels = Array.from(document.querySelectorAll('.admin-sidebar__group-toggle')).map((b) => b.textContent!.trim());
-    // Dashboard's group has a single link; the heading is still a toggle so the structure is uniform.
-    expect(labels).toEqual(['Command Centre', 'Marketplace', 'Accounts & Onboarding', 'Finance', 'Customer Care', 'Growth & Insight', 'Platform & Security']);
+    expect(labels).toEqual(ADMIN_NAVIGATION_GROUPS.map((g) => g.label));
+    expect(labels).toEqual(['Command Centre', 'Marketplace', 'Accounts & Onboarding', 'Finance', 'Customers & Growth', 'Platform & Security']);
     for (const l of labels) expect(l.length).toBeLessThanOrEqual(24);
     for (const g of Array.from(document.querySelectorAll('.admin-sidebar__group'))) expect(g.querySelectorAll('a').length).toBeGreaterThan(0);
   });
-  it('related work sits together (seller onboarding, money, customer care)', () => {
+  it('related work sits together (applications, people, money, customer care)', () => {
     superadmin(); mount();
     const group = (name: string) => within(screen.getByRole('button', { name: new RegExp(`^${name}`) }).closest('section') as HTMLElement);
-    expect(group('Accounts & Onboarding').getAllByRole('link').map((a) => a.textContent)).toEqual(['Registration Applications', 'Businesses & Ownership', 'Users', 'Dealers', 'Dealer Verifications', 'Personal Accounts', 'Inspector Applications']);
-    expect(group('Finance').getAllByRole('link').map((a) => a.textContent)).toEqual(['Escrows', 'Transactions']);
-    expect(group('Customer Care').getAllByRole('link').map((a) => a.textContent)).toContain('Support Tickets');
+    expect(group('Accounts & Onboarding').getAllByRole('link').map((a) => a.textContent)).toEqual(['Applications', 'People & Businesses']);
+    expect(group('Finance').getAllByRole('link').map((a) => a.textContent)).toEqual(['Escrow & Payments']);
+    expect(group('Customers & Growth').getAllByRole('link').map((a) => a.textContent)).toEqual(['Support', 'Trust & Moderation', 'Marketing & Messaging']);
+  });
+  it('the four application queues are one section whose tabs reach each of them', () => {
+    const applications = ALL_ADMIN_SECTIONS.find((s) => s.id === 'applications')!;
+    expect(applications.members.map((m) => m.to)).toEqual(['/admin/applications', '/admin/dealer-verifications', '/admin/private-seller-applications', '/admin/inspector-applications']);
   });
 });
 
 describe('counters come only from verified stats', () => {
   it('shows verified non-zero counters, omits zero and unavailable ones (null is not 0) and sums only verified counters per group', async () => {
     superadmin(); mount();
-    expect((await screen.findByTestId('link-count-/admin/dealer-verifications')).textContent).toBe('3');
-    expect(screen.queryByTestId('link-count-/admin/support-tickets')).toBeNull(); // a verified zero needs no badge
-    expect(screen.queryByTestId('link-count-/admin/escrows')).toBeNull();
+    expect((await screen.findByTestId('link-count-applications')).textContent).toBe('3');
+    expect(screen.queryByTestId('link-count-support')).toBeNull(); // a verified zero needs no badge
+    expect(screen.queryByTestId('link-count-money')).toBeNull();
     expect(screen.getByTestId('group-count-accounts-onboarding').textContent).toBe('3');
     expect(screen.queryByTestId('group-count-finance')).toBeNull();
   });
@@ -117,7 +130,7 @@ describe('authorization behaviour is unchanged', () => {
   it('superadmin-only and danger destinations stay hidden from other staff; Settings follows its existing permission rule', () => {
     authUser = { id: 'm', role: 'marketing', permissions: [] };
     mount();
-    for (const label of ['Staff', 'Staff Permissions', 'Panic Room', 'System Overview']) expect(screen.queryByRole('link', { name: label })).toBeNull();
+    for (const label of ['Staff & Access']) expect(screen.queryByRole('link', { name: label })).toBeNull();
     const perms = getEffectivePermissions(authUser);
     const required = PAGE_PERMISSIONS['/admin/settings'];
     const expectVisible = !SUPERADMIN_ONLY.has('/admin/settings') && (!required || perms.includes(required));
@@ -145,12 +158,12 @@ import { DEPARTMENT_CAPABILITIES } from '../../../features/AdminDepartmentCapabi
 
 describe('Admin route registry has no orphans or duplicate sidebar destinations', () => {
   const registry = readFileSync(resolve(__dirname, '../../../components/admin/AdminRouteSurface.tsx'), 'utf8');
-  const sidebar = readFileSync(resolve(__dirname, '../../../components/admin/AdminSidebar.tsx'), 'utf8');
+  const sidebar = readFileSync(resolve(__dirname, '../../../components/admin/adminNavigation.ts'), 'utf8');
   const routes = Array.from(registry.matchAll(/'(\/admin[^']*)':\s*\{/g)).map((m) => m[1]);
   const nav = Array.from(sidebar.matchAll(/to: '(\/admin[^']*)'/g)).map((m) => m[1]);
   const inventory = new Set(DEPARTMENT_CAPABILITIES.flatMap((d) => d.capabilities.map((c) => c.href).filter(Boolean) as string[]));
   // Aliases / surfaces reached from the dashboard rather than the sidebar (documented in the route audit matrix).
-  const DASHBOARD_REACHED = new Set(['/admin/support', '/admin/communications', '/admin/provider-governance', '/admin/owners']);
+  const DASHBOARD_REACHED = new Set<string>();
 
   it('lists no sidebar destination twice', () => {
     expect(nav.filter((to, i) => nav.indexOf(to) !== i)).toEqual([]);

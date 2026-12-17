@@ -1,0 +1,16 @@
+[
+  {
+    "width": 360,
+    "overflow": false,
+    "banner": true,
+    "attention": true,
+    "crumb": "Personal Account/Overview",
+    "text": "Skip to main content\nPersonal Account\n/\nOverview\n\nKAYARD.KE · PERSONAL ACCOUNT\n\nGood morning, Purity\n\nYour personal activity stays separate from every business you work with.\n\nOne personal account · B",
+    "logs": [
+      "Failed to load resource: net::ERR_FAILED",
+      "Failed to load resource: net::ERR_CONNECTION_REFUSED",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    ]
+  }
+]

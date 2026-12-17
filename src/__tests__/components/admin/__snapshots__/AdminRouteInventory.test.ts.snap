@@ -6,7 +6,6 @@ exports[`admin route inventory > no route outside the sidebar is registered by a
   "/admin/automation",
   "/admin/cms",
   "/admin/command-center",
-  "/admin/communications",
   "/admin/config",
   "/admin/control-center",
   "/admin/digital-twin",
@@ -15,10 +14,7 @@ exports[`admin route inventory > no route outside the sidebar is registered by a
   "/admin/integration",
   "/admin/intelligence",
   "/admin/lowcode",
-  "/admin/owners",
   "/admin/platform-factory",
-  "/admin/provider-governance",
-  "/admin/support",
   "/admin/vxp",
   "/admin/xos",
 ]

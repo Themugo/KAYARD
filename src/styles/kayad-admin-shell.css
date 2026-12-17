@@ -845,7 +845,8 @@
     overflow: visible;
   }
   .kayad-admin-shell__content {
-    flex: 0 0 auto;
+    /* Grow to fill the screen so short pages (access gates, empty or error states) never expose the dark shell colour below the canvas. */
+    flex: 1 0 auto;
     min-height: 0;
     overflow: visible;
     padding-bottom: max(16px, env(safe-area-inset-bottom));
@@ -998,3 +999,20 @@
 @media (max-width: 1100px) { .kayad-admin-header__context a { display: none; } }
 @media (max-width: 520px) { .kayad-admin-header__workspace { display: none; } }
 .kayad-admin-shell .admin-sidebar .admin-sidebar__group-toggle { letter-spacing: .05em; font-size: 10px; gap: 7px; }
+
+/* Section tabs: shared strip above related admin pages (adminNavigation.ts). Scrolls sideways on phones instead of wrapping into a tall block. */
+.admin-section-tabs {
+  display: flex; align-items: center; gap: 12px; box-sizing: border-box; max-width: 1600px; margin: 0 auto;
+  padding: 12px var(--admin-gutter, 24px) 0; min-width: 0;
+}
+.admin-section-tabs__title { flex: 0 0 auto; color: var(--admin-muted-content, #5B7480); font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.admin-section-tabs__list { display: flex; gap: 6px; margin: 0; padding: 0 0 2px; list-style: none; min-width: 0; overflow-x: auto; scrollbar-width: thin; }
+.admin-section-tabs__tab {
+  display: inline-flex; align-items: center; min-height: 36px; padding: 0 14px; border: 1px solid var(--admin-border, #D7E7E4); border-radius: 999px;
+  background: var(--admin-surface, #fff); color: var(--admin-ink, #0A3340); font-size: 13px; font-weight: 600; text-decoration: none; white-space: nowrap;
+}
+.admin-section-tabs__tab:hover { border-color: var(--admin-accent, #13B8A6); }
+.admin-section-tabs__tab.is-active { border-color: var(--admin-accent-strong, #0B756E); background: var(--admin-accent-strong, #0B756E); color: #fff; }
+.admin-section-tabs__tab.is-danger:not(.is-active) { color: #B42318; border-color: #F3C6C1; }
+.admin-section-tabs__tab:focus-visible { outline: 2px solid var(--admin-accent-strong, #0B756E); outline-offset: 2px; }
+@media (max-width: 767px) { .admin-section-tabs { flex-direction: column; align-items: stretch; gap: 6px; } }

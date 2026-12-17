@@ -3,7 +3,7 @@ const component = fs.readFileSync('src/features/VehicleMarketplace/components/Ve
 const css = fs.readFileSync('src/features/VehicleMarketplace/components/homepage-redesign.css', 'utf8');
 const panel = fs.readFileSync('src/features/VehicleMarketplace/components/InventoryFilterPanel.tsx', 'utf8');
 const checks = [
-  ['canonical single-vehicle hero retained', component.includes('data-hero-composition="single"') || component.includes('heroComp')],
+  ['canonical single-vehicle hero retained', component.includes('<PremiumHero') && component.includes("rotationMode === 'single'") && component.includes('heroSourceVehicles')],
   ['existing category shortcut strip retained', component.includes('aria-label="Vehicle categories"') && component.includes("setSelectedBodyStyle('SUV')")],
   ['category shortcuts use existing filter state', component.includes("setSelectedFuel('Electric')") && component.includes("setSelectedFuel('Hybrid')")],
   ['inventory toolbar remains inside the results column', component.indexOf('/* RESULTS */') < component.indexOf('aria-busy={refreshing || undefined}') && component.indexOf('aria-busy={refreshing || undefined}') < component.indexOf('/* 5. MARKET HEAD */')],

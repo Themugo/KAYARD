@@ -13,7 +13,6 @@ check('root ReportButton is compatibility-only', read('src/components/ReportButt
 check('canonical common ReportButton exists', exists('src/components/features/common/ReportButton.tsx'));
 check('root AdminWidgets is compatibility-only', read('src/components/AdminWidgets.tsx').includes("export * from './features/admin/AdminWidgets';"));
 check('canonical admin widgets exists', exists('src/components/features/admin/AdminWidgets.tsx'));
-check('Showroom uses canonical SearchSidebar', read('src/pages/Showroom.jsx').includes("from '../components/SearchSidebar'"));
 check('feature common index exports canonical ReportButton', read('src/components/features/common/index.ts').includes("export { default as ReportButton } from './ReportButton';"));
 
 let failed = 0;

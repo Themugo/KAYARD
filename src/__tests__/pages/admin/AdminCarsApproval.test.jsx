@@ -47,7 +47,7 @@ describe('Listing Management shows the real status and lets an admin publish', (
 
   test('listing publication is self-service; admin page retains only safety moderation', async () => {
     render(<MemoryRouter><AdminCars /></MemoryRouter>);
-    expect(await screen.findByText(/Eligible personal sellers and dealers who have submitted verification publish their own listings immediately/)).toBeTruthy();
+    expect(await screen.findByText(/Personal sellers with a verified email and approved dealers publish their own listings immediately/)).toBeTruthy();
     expect(screen.queryByLabelText('Listing approval')).toBeNull();
     expect(api.updateOnboardingSettings).not.toHaveBeenCalled();
   });

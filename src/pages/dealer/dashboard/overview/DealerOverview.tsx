@@ -1,5 +1,5 @@
 import React from 'react';
-import { AlertTriangle, BarChart3, Building2, Car, CheckCircle2, ChevronRight, Gavel, Info, Landmark, Minus, MessageSquare, Plus, ShieldCheck, TrendingDown, TrendingUp, Wallet } from 'lucide-react';
+import { AlertTriangle, BarChart3, Sparkles, UserPlus, Building2, Car, CheckCircle2, ChevronRight, Gavel, Info, Landmark, Minus, MessageSquare, Plus, ShieldCheck, TrendingDown, TrendingUp, Wallet } from 'lucide-react';
 import type { BackendCar } from '../../../../services/vehicleApi';
 import { DonutChart, SalesTrendChart } from './charts';
 import RecentActivityTabs, { type LoadState, type TabId } from './RecentActivityTabs';
@@ -9,7 +9,7 @@ import './dealerCommandCentre.css';
 type Props = {
   data: OverviewData | null; loading: boolean; days: number;
   verification: 'approved' | 'review' | 'unknown';
-  onOpen: (section: string) => void; onAdd: () => void; onEdit: (id: string) => void;
+  onOpen: (section: string) => void; onRequestFeature?: () => void; onAdd: () => void; onEdit: (id: string) => void;
   listings: BackendCar[]; listingsState: LoadState; onRetryListings: () => void;
   leads: Array<Record<string, any>>; leadsState: LoadState; onRetryLeads: () => void; onTab: (t: TabId) => void;
   /** Hero photo (an existing site asset). */
@@ -52,7 +52,7 @@ const DealerOverview: React.FC<Props> = (p) => {
     ? (added > 0 ? { direction: 'up', text: `+${added}${total - added > 0 ? ` (${Math.round((added / (total - added)) * 100)}%)` : ''}`, label: `${added} ${added === 1 ? 'vehicle' : 'vehicles'} added in the last ${days} days` } : { direction: 'flat', text: '0', label: `No vehicles added in the last ${days} days` }) : null;
   const health = healthRows(d?.health, p.verification);
   const attention = (d?.attention || []).slice(0, 6);
-  const summary = (l: NonNullable<OverviewData['listings']>) => `${l.active} published, ${l.pendingApproval} pending review, ${l.sold} sold, ${l.draft} draft`;
+  const summary = (l: NonNullable<OverviewData['listings']>) => `${l.active} published, ${l.pendingApproval} on hold, ${l.sold} sold, ${l.draft} draft`;
   return (
     <div className="dcc space-y-4" data-testid="dealer-command-overview">
       {/* HERO */}
@@ -63,13 +63,18 @@ const DealerOverview: React.FC<Props> = (p) => {
           <p className="text-[11px] font-extrabold uppercase tracking-[.14em] text-[var(--dcc-teal)]">KAYARD.KE · Dealer account</p>
           <h2 className="mt-1 text-[26px] font-extrabold leading-tight sm:text-[30px]">Run your dealership from one place</h2>
           <p className="mt-1 text-sm text-white/85">Inventory, enquiries, auctions, payouts and your team — all secure and connected.</p>
-          <div className="mt-4 flex flex-wrap gap-2" data-testid="hero-actions">
-            <button type="button" onClick={p.onAdd} className="dcc-btn dcc-btn-primary"><Plus className="h-4 w-4" aria-hidden="true" />Add a vehicle</button>
-            <button type="button" onClick={() => p.onOpen('inventory')} className="dcc-btn dcc-btn-ghost"><Car className="h-4 w-4" aria-hidden="true" />Manage Inventory</button>
-            {canLeads && <button type="button" onClick={() => p.onOpen('leads')} className="dcc-btn dcc-btn-ghost"><MessageSquare className="h-4 w-4" aria-hidden="true" />View Leads</button>}
-            {canAuctions && <button type="button" onClick={() => p.onOpen('auctions')} className="dcc-btn dcc-btn-ghost"><Gavel className="h-4 w-4" aria-hidden="true" />Auctions</button>}
-            {canFinance && <button type="button" onClick={() => p.onOpen('banking')} className="dcc-btn dcc-btn-ghost"><Landmark className="h-4 w-4" aria-hidden="true" />Payouts</button>}
-          </div>
+        </div>
+      </section>
+
+      {/* QUICK ACTIONS: the everyday jobs, in plain words. Approved dealers need no further approval for any of these. */}
+      <section aria-label="Quick actions" data-testid="quick-actions" className="dcc-card p-4">
+        <h3 className="text-[15px] font-bold leading-tight">What would you like to do?</h3>
+        <p className="text-xs text-[var(--dcc-muted)]">List vehicles, add staff and ask for featuring any time. Your dealership is approved, so nothing here waits for approval.</p>
+        <div className="mt-3 dcc-quick grid grid-cols-2 gap-2 lg:grid-cols-4">
+          <button type="button" onClick={p.onAdd} data-testid="qa-add" className="dcc-btn dcc-btn-primary justify-start whitespace-normal text-left"><Plus className="h-4 w-4 shrink-0" aria-hidden="true" />List a new vehicle</button>
+          {p.onRequestFeature && <button type="button" onClick={p.onRequestFeature} data-testid="qa-feature" className="dcc-btn dcc-btn-ghost-dark justify-start whitespace-normal text-left"><Sparkles className="h-4 w-4 shrink-0" aria-hidden="true" />Request featuring</button>}
+          <button type="button" onClick={() => p.onOpen('team')} data-testid="qa-staff" className="dcc-btn dcc-btn-ghost-dark justify-start whitespace-normal text-left"><UserPlus className="h-4 w-4 shrink-0" aria-hidden="true" />Add staff</button>
+          {canLeads && <button type="button" onClick={() => p.onOpen('leads')} data-testid="qa-leads" className="dcc-btn dcc-btn-ghost-dark justify-start whitespace-normal text-left"><MessageSquare className="h-4 w-4 shrink-0" aria-hidden="true" />Reply to enquiries</button>}
         </div>
       </section>
 

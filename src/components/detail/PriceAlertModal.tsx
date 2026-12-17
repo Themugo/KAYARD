@@ -68,6 +68,14 @@ export const PriceAlertModal: FC<PriceAlertModalProps> = ({
     }
   }, [existingAlert, vehicle.id, currentPrice]);
 
+  // Keyboard exit: Escape always closes the dialog (Cancel / close button / backdrop do the same).
+  useEffect(() => {
+    if (!isOpen) return undefined;
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [isOpen, onClose]);
+
   if (!isOpen) return null;
 
   const numericTarget = parseFloat(targetPrice) || 0;
@@ -111,8 +119,11 @@ export const PriceAlertModal: FC<PriceAlertModalProps> = ({
 
   return (
     <AnimatePresence>
-      <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#0A3340]/70 backdrop-blur-md">
+      <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#0A3340]/70 backdrop-blur-md" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
         <motion.div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="price-alert-title"
           initial={{ opacity: 0, scale: 0.95, y: 15 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.95, y: 15 }}
@@ -128,14 +139,16 @@ export const PriceAlertModal: FC<PriceAlertModalProps> = ({
                 <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-[#13B8A6] block">
                   KAYARD.KE Market Sentinel
                 </span>
-                <h3 className="text-lg font-black font-serif text-white">
+                <h3 id="price-alert-title" className="text-lg font-black font-serif text-white">
                   {existingAlert ? 'Edit Price Alert' : 'Set Price Alert'}
                 </h3>
               </div>
             </div>
             <button
+              type="button"
               onClick={onClose}
-              className="p-2 rounded-xl text-[#BDE5DE] hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
+              aria-label="Close price alert"
+              className="grid h-11 w-11 shrink-0 place-items-center rounded-xl text-[#BDE5DE] hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
             >
               <X className="w-5 h-5" />
             </button>
@@ -145,13 +158,15 @@ export const PriceAlertModal: FC<PriceAlertModalProps> = ({
 
             {/* Vehicle Summary Banner */}
             <div className="flex items-center gap-4 p-3.5 rounded-2xl bg-[#EEF7F5] border border-[#D7E7E4]">
+              {vehicle.images[0] ? (
               <img
-                src={vehicle.images[0] || 'https://images.unsplash.com/photo-1617814076367-b759c7d7e738?auto=format&fit=crop&w=300&q=80'}
+                src={vehicle.images[0]}
                 alt={vehicle.title}
                 loading="lazy"
                 decoding="async"
                 className="w-16 h-16 rounded-xl object-cover shrink-0 border border-white/60 shadow-xs"
               />
+              ) : <span className="block h-16 w-16 shrink-0 rounded-xl bg-[#E2E8EA]" aria-hidden="true" />}
               <div className="flex-1 min-w-0">
                 <h4 className="text-sm font-bold text-[#176B87] truncate">{vehicle.title}</h4>
                 {vehicle.vin ? <p className="text-xs text-[#64748b]">VIN: {vehicle.vin}</p> : null}

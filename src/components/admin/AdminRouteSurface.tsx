@@ -1,9 +1,11 @@
 import React, { Suspense, lazy, useEffect, useState } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { RequireAdmin, RequireAdminPage, useAuth } from '../../context/AuthContext';
 import { SUPERADMIN_ONLY } from '../../utils/permissions';
 import AdminLayout from './AdminLayout';
 import { getCars, mapBackendCarToVehicle } from '../../services/vehicleApi';
+import AdminSectionTabs from './AdminSectionTabs';
+import { ADMIN_ROUTE_REDIRECTS } from './adminNavigation';
 import type { Vehicle } from '../../types';
 
 const AdminView = lazy(() => import('../../features/AdminView').then((module) => ({ default: module.AdminView })));
@@ -130,7 +132,6 @@ export const ADMIN_ROUTE_COMPONENTS: Record<string, AdminRouteDefinition> = {
   '/admin/owners': { component: AdminOwnerManagement, superadminOnly: true },
   '/admin/communications': { component: AdminCommunications },
   '/admin/provider-governance': { component: AdminProviderGovernance },
-  '/admin/support': { component: AdminSupportWorkspace },
 };
 
 function AdminCommandCentre() {
@@ -197,6 +198,8 @@ export default function AdminRouteSurface() {
           {path === '/admin' || path === '/admin/dashboard' ? (
             <AdminCommandCentre />
           ) : (() => {
+            const redirectTo = ADMIN_ROUTE_REDIRECTS[path];
+            if (redirectTo) return <Navigate to={`${redirectTo}${location.search}${location.hash}`} replace />;
             const definition = ADMIN_ROUTE_COMPONENTS[path];
             if (!definition) return <AdminNotFound />;
             const Page = definition.component;
@@ -204,6 +207,7 @@ export default function AdminRouteSurface() {
             // route cannot become accessible by omitting local metadata.
             const superadminOnly = definition.superadminOnly || SUPERADMIN_ONLY.has(path);
             return <RouteAccess superadminOnly={superadminOnly}>
+              <AdminSectionTabs />
               <Page />
             </RouteAccess>;
           })()}

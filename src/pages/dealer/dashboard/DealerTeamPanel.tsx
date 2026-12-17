@@ -160,12 +160,15 @@ export default function DealerTeamPanel({ team, onChanged, employmentAvailable =
         <p className="text-sm text-[#475569]">Hire, onboard and manage your dealership staff, their roles and access.</p>
       </header>
 
-      <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4 text-xs text-[#475569]" aria-label="How Team & Employment works">
+      <details className="group rounded-xl border border-[#D7E7E4] bg-[#F6FAF9] p-3" data-testid="team-how-it-works">
+        <summary className="min-h-10 cursor-pointer list-none py-1.5 text-sm font-semibold text-[#0A3340]">How team access works</summary>
+      <ul className="mt-2 grid gap-2 sm:grid-cols-2 lg:grid-cols-4 text-xs text-[#475569]" aria-label="How Team & Employment works">
         <li className="flex gap-2 rounded-xl border border-[#D7E7E4] bg-white p-3"><ShieldCheck className="w-4 h-4 shrink-0 text-[#176B87]" aria-hidden="true" /><span><strong className="block text-[#0A3340]">Secure &amp; separated</strong>Staff access is for your dealership only and never mixes with personal KAYARD.KE accounts.</span></li>
         <li className="flex gap-2 rounded-xl border border-[#D7E7E4] bg-white p-3"><KeyRound className="w-4 h-4 shrink-0 text-[#176B87]" aria-hidden="true" /><span><strong className="block text-[#0A3340]">Basic access first</strong>Every invitation starts with Basic Staff Access. You assign the role after they join.</span></li>
         <li className="flex gap-2 rounded-xl border border-[#D7E7E4] bg-white p-3"><Layers className="w-4 h-4 shrink-0 text-[#176B87]" aria-hidden="true" /><span><strong className="block text-[#0A3340]">Role-based access</strong>Permissions are enforced by the server on every request.</span></li>
         <li className="flex gap-2 rounded-xl border border-[#D7E7E4] bg-white p-3"><Building2 className="w-4 h-4 shrink-0 text-[#176B87]" aria-hidden="true" /><span><strong className="block text-[#0A3340]">Business identity</strong>Each employee gets a unique staff number. A business e-mail is a contact you record.</span></li>
       </ul>
+      </details>
 
       {!employmentAvailable && <p role="status" className="p-3 rounded-lg bg-[#FFF4D6] border border-[#F2D58A] text-sm text-[#7A4B00]" data-testid="employment-unavailable"><ShieldCheck className="inline w-4 h-4 mr-1" aria-hidden="true" />Employment records are not switched on yet (the platform database needs the “dealer employment” update). Inviting, roles and access keep working; staff numbers, employment dates and history appear once it is applied.</p>}
 

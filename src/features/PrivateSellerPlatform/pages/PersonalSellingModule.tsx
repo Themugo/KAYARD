@@ -264,7 +264,7 @@ export default function PersonalSellingModule({ user, onNavigate, initialSection
 
   // Free policy returns an effective approved state for all eligible personal accounts.
   // Once approval is enabled, only an approved capability enters the workspace.
-  // Existing individual_seller users retain the workspace during initial load to avoid a navigation flash.
+  // Existing personal accounts retain the workspace during initial load to avoid a navigation flash.
   const sellerWorkspaceAllowed = sellerCapabilityRole && (capability
     ? capability.status === 'approved' && (!capability.packageMode || capability.packageMode === 'free')
     : false);
@@ -630,7 +630,7 @@ function ListingQualitySection({ listings, loading, error, onRefresh, onNavigate
   const filters: Array<{ id: 'all' | ListingLifecycleState; label: string; count: number }> = [
     { id: 'all', label: 'All', count: listings.length },
     { id: 'draft', label: 'Drafts', count: counts.draft },
-    { id: 'under_review', label: 'Under review', count: counts.under_review },
+    { id: 'under_review', label: 'On hold', count: counts.under_review },
     { id: 'active', label: 'Active', count: counts.active },
     { id: 'hidden', label: 'Paused / hidden', count: counts.hidden },
     { id: 'sold', label: 'Sold', count: counts.sold },

@@ -47,6 +47,14 @@ describe('Command centre — truthful figures', () => {
     expect(kpi('Live Auctions').textContent).toContain('3');
     expect(kpi('Open Escrows').textContent).toContain('2');
   });
+  it('the sync line never claims "Connected" while the page reports unavailable data sources', async () => {
+    api.stats.mockResolvedValue({ stats: { ...GOOD_STATS, totalCars: null }, unavailable: ['totalCars'] });
+    api.cars.mockRejectedValue(Object.assign(new Error('bad'), { status: 500 }));
+    mount();
+    await waitFor(() => expect(screen.getByText('120')).toBeTruthy());
+    await waitFor(() => expect(screen.getAllByText('Some admin data sources are unavailable').length).toBeGreaterThan(0));
+    expect(screen.queryByText('Connected to current admin data sources')).toBeNull();
+  });
   it('a metric the server could not read (null) is "Unavailable", never 0', async () => {
     api.stats.mockResolvedValue({ stats: { ...GOOD_STATS, openEscrows: null, totalCars: null }, unavailable: ['openEscrows', 'totalCars'] });
     mount();
@@ -108,9 +116,9 @@ describe('Command centre — canonical destinations', () => {
     expect(kpi('Live Auctions').getAttribute('href')).toBe('/admin/auctions');
     expect(kpi('Open Escrows').getAttribute('href')).toBe('/admin/escrows');
     const workbench = screen.getByTestId('approval-workbench');
-    expect(screen.getByRole('link', { name: 'Open dealers approval workflow' }).textContent).toContain('4');
-    expect(screen.getByRole('link', { name: 'Open vehicle listings approval workflow' }).textContent).toContain('7');
-    expect(workbench.contains(screen.getByRole('link', { name: 'Open dealers approval workflow' }))).toBe(true);
+    expect(screen.getByRole('link', { name: 'Open dealers review queue' }).textContent).toContain('4');
+    expect(screen.getByRole('link', { name: 'Open listing safety review queue' }).textContent).toContain('7');
+    expect(workbench.contains(screen.getByRole('link', { name: 'Open dealers review queue' }))).toBe(true);
   });
   it('the Active Staff card shows the server-reported count and never a guess', async () => {
     authUser = { id: 'u1', role: 'superadmin', isOwner: false };
@@ -131,7 +139,7 @@ describe('Command centre — canonical destinations', () => {
   it('support is reached through its canonical route, not a fabricated tile', async () => {
     mount();
     await waitFor(() => expect(screen.getByText('120')).toBeTruthy());
-    expect(screen.getByRole('link', { name: 'Open support tickets queue' }).getAttribute('href')).toBe('/admin/support');
+    expect(screen.getByRole('link', { name: 'Open support tickets queue' }).getAttribute('href')).toBe('/admin/support-tickets');
     expect(screen.queryByText('Fraud alerts')).toBeNull();
   });
 });
@@ -255,12 +263,12 @@ describe('Command centre — canonical approval workbench', () => {
       ['dealers', '/admin/dealer-verifications'],
       ['dealer accounts', '/admin/sellers'],
       ['inspectors', '/admin/inspector-applications'],
-      ['vehicle listings', '/admin/moderation'],
+      ['listing safety', '/admin/moderation'],
       ['document verification', '/admin/ntsa-queue'],
       ['inspections', '/admin/inspections'],
     ];
     for (const [label, href] of routes) {
-      const link = screen.getByRole('link', { name: `Open ${label} approval workflow` });
+      const link = screen.getByRole('link', { name: `Open ${label} review queue` });
       expect(link.getAttribute('href')).toBe(href);
       expect(workbench.contains(link)).toBe(true);
     }
@@ -548,7 +556,7 @@ describe('Command centre — authoritative team, role and vehicle panels (no sam
     mount();
     await waitFor(() => expect(screen.getByTestId('team-panel').textContent).toMatch(/No active platform staff accounts were returned/));
   });
-  it('Recent Vehicle Submissions states the server total, not the loaded sample size', async () => {
+  it('Recent Listings states the server total, not the loaded sample size', async () => {
     api.cars.mockResolvedValue({ cars: [{ id: 'c1', title: 'Pending Car', status: 'pending', price: 1000 }], pagination: { total: 57 } });
     mount();
     await waitFor(() => expect(screen.getByTestId('vehicles-scope-note').textContent).toContain('Newest 1 of 57 vehicle records (server count, newest first)'));

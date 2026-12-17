@@ -130,7 +130,8 @@ describe('Dealer settings write path (Phase 14.4, mocked)', () => {
   it('shows verification status read-only, validates, saves, and reflects the server response', async () => {
     api.updateDealerProfile.mockResolvedValue({ success: true, data: { id: 'd1', businessName: 'Amani Motors Ltd', location: 'Nairobi', bio: 'Hello', phone: '+254700000000' } });
     await open('section=settings');
-    expect(await screen.findByTestId('verification-stage')).toHaveProperty('textContent', 'Approved');
+    expect(await screen.findByLabelText(/Business name/)).toBeTruthy();
+    expect(screen.queryByTestId('verification-stage')).toBeNull();
     expect(screen.queryByRole('button', { name: /verify|approve/i })).toBeNull();
     fill(/Business name/, '  ');
     fireEvent.click(screen.getByRole('button', { name: 'Save changes' }));
@@ -180,12 +181,6 @@ describe('Dealer settings write path (Phase 14.4, mocked)', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Save changes' }));
     expect(await screen.findByText('Business name is required')).toBeTruthy();
     expect((screen.getByLabelText(/^Location/) as HTMLInputElement).value).toBe('Kisumu');
-  });
-
-  it('verification status failure degrades to an unavailable note, not a fabricated status', async () => {
-    api.getVerificationStatus.mockRejectedValue(new Error('x'));
-    await open('section=settings');
-    expect(await screen.findByText('Verification status is unavailable right now.')).toBeTruthy();
   });
 });
 
@@ -416,6 +411,18 @@ describe('Dealer leads and pipeline presentation (Phase 14.6, mocked)', () => {
     expect(screen.getByText(/1 lead is in other stages/)).toBeTruthy();
   });
 
+  it('Leads and Pipeline are one page with a List / Pipeline switch (no duplicate menu entry)', async () => {
+    await open('section=leads');
+    expect(await screen.findByText('test drive')).toBeTruthy();
+    const list = screen.getByTestId('lead-view-list'); const pipe = screen.getByTestId('lead-view-pipeline');
+    expect(list.getAttribute('aria-selected')).toBe('true');
+    fireEvent.click(pipe);
+    expect(await screen.findByRole('heading', { name: /^new$/i, level: 4 })).toBeTruthy();
+    expect(screen.queryByText('test drive')).toBeNull();
+    fireEvent.click(screen.getByTestId('lead-view-list'));
+    expect(await screen.findByText('test drive')).toBeTruthy();
+  });
+
   it('leads table humanises stage names (no raw underscores)', async () => {
     await open('section=leads');
     expect(await screen.findByText('test drive')).toBeTruthy();
@@ -423,7 +430,7 @@ describe('Dealer leads and pipeline presentation (Phase 14.6, mocked)', () => {
   });
 
   it('overview distinguishes unavailable from zero', async () => {
-    api.getDealerDashboard.mockResolvedValue({ success: true, data: { overview: { totalListings: 0 } } });
+    api.getDealerDashboard.mockResolvedValue({ success: true, data: { overview: { totalViews: 0 } } });
     await open('section=overview');
     expect(await screen.findByText('0')).toBeTruthy();
     expect(screen.getAllByRole('img', { name: 'Unavailable' }).length).toBeGreaterThan(0);

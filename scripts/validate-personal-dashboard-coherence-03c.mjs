@@ -6,7 +6,6 @@ const hub = read('src/components/DashboardHub.tsx');
 const overview = read('src/components/dashboard/personal/PersonalOverview.tsx');
 const banner = read('src/components/dashboard/personal/PersonalGreetingBanner.tsx');
 const selling = read('src/features/PrivateSellerPlatform/pages/PersonalSellingModule.tsx');
-const legacySelling = read('src/features/PrivateSellerPlatform/pages/PrivateSellerPlatform.tsx');
 const buying = read('src/features/OwnershipPlatform/pages/PersonalBuyingModule.tsx');
 const activity = read('src/features/OwnershipPlatform/pages/PersonalActivityTimeline.tsx');
 const activityTest = read('src/__tests__/features/PersonalActivityTimeline.test.tsx');
@@ -31,15 +30,15 @@ const checks = [
   ['Density control is only advertised where density is actually applied', /showDensityToggle=\{personalSection\s*===\s*'overview'\}/.test(hub) && /showDensityToggle\s*&&/.test(banner)],
   ['Performance refresh has an explicit loading state', /setPersonalPerformanceLoading\(true\)/.test(hub) && /Refreshing performance data/.test(hub) && /'performance'\]\.includes\(personalSection\)\) setPersonalInsightsRefresh/.test(hub)],
   ['Missing performance fields are not silently converted to zero', /value:personalPerformance\.totals\?\.listingViews\}/.test(hub) && !/listingViews\s*\?\?\s*0/.test(hub)],
-  ['Seller inbox frontend role gate matches the backend personal seller route', /\['user',\s*'individual_seller'\]/.test(activity) && !/\['user',\s*'buyer',\s*'individual_seller'\]/.test(activity)],
+  ['Seller inbox frontend role gate matches the backend personal seller route', /canReadSellerInbox = String\(role\)\.toLowerCase\(\) === 'user'/.test(activity) && !/individual_seller|'buyer'/.test(activity)],
   ['Legacy buyer role regression preserves the backend seller-inbox boundary', /legacy buyer role within its supported buying-only seller-inbox boundary/.test(activityTest) && /mySellerEnquiries\)\.not\.toHaveBeenCalled\(\)/.test(activityTest)],
   ['Deals and Auctions do not wait on unrelated saved/owned vehicle sources', /section\s*===\s*'auctions'\s*\|\|\s*section\s*===\s*'deals'\s*\?\s*false/.test(buying)],
   ['Section-specific loading regression tests cover Deals and Auctions', /does not block Deals/.test(buyingTest) && /does not block Auctions/.test(buyingTest)],
   ['Personal listing drafts are scoped to the authenticated identity', /const personalAccountId = String\(user\?\.id \|\| ''\)/.test(selling) && /kayad\.privateSeller\.listingDraft\.v1:\$\{personalAccountId\}/.test(selling)],
-  ['Legacy unmounted seller surface cannot reuse a browser-wide draft or leak drafts across account switches', /@deprecated Legacy, unmounted seller workspace/.test(legacySelling) && /key=\{accountKey\}/.test(legacySelling) && /kayad\.privateSeller\.listingDraft\.v1:\$\{legacyPersonalAccountId\}/.test(legacySelling) && !/getItem\('kayad\.privateSeller\.listingDraft\.v1'\)/.test(legacySelling)],
-  ['Personal listing drafts never persist ownership ID numbers', /ownership:\s*\{\s*\.\.\.listingDraft\.ownership,\s*ownerId:\s*''\s*\}/.test(selling) && /ownership:\s*\{\s*\.\.\.saved\.ownership,\s*ownerId:\s*''\s*\}/.test(selling) && /ownership:\s*\{\s*\.\.\.listingDraft\.ownership,\s*ownerId:\s*''\s*\}/.test(legacySelling) && /ownership:\s*\{\s*\.\.\.saved\.ownership,\s*ownerId:\s*''\s*\}/.test(legacySelling)],
+  ['Seller drafts are scoped to the personal account id and the retired standalone seller workspace no longer exists', !fs.existsSync('src/features/PrivateSellerPlatform/pages/PrivateSellerPlatform.tsx') && /listingDraftStorageKey = personalAccountId \? `kayad\.privateSeller\.listingDraft\.v1:\$\{personalAccountId\}` : null/.test(selling)],
+  ['Personal listing drafts never persist ownership ID numbers', /ownership:\s*\{\s*\.\.\.listingDraft\.ownership,\s*ownerId:\s*''\s*\}/.test(selling) && /ownership:\s*\{\s*\.\.\.saved\.ownership,\s*ownerId:\s*''\s*\}/.test(selling)  ],
   ['Personal selling access restriction gates listing creation, not trust/help/history', /!sellerWorkspaceAllowed\s*&&\s*activeSection\s*===\s*'listing-wizard'/.test(selling)],
-  ['Retired buyer role is not presented as eligible for personal seller capability', /const personalRole = \['user', 'buyer', 'individual_seller'\]/.test(selling) && /const sellerCapabilityRole = \['user', 'individual_seller'\]/.test(selling) && /does not promise private listing creation to the retired buyer role/.test(sellingTest) && /keeps existing My Vehicles history visible to the retired buyer role/.test(sellingTest)],
+  ['Retired buyer role is not presented as eligible for personal seller capability', /const personalRole = normalizedRole === 'user'/.test(selling) && /const sellerCapabilityRole = normalizedRole === 'user'/.test(selling) && !/individual_seller/.test(selling) && /staff roles never see the personal application/.test(sellingTest) && /a suspended personal seller can still inspect existing vehicle history/.test(sellingTest) && /if \(!user \|\| !personalRole\) return null/.test(selling)],
   ['Restricted capability regression tests preserve My Vehicles, Trust and Help access', /does not hide existing My Vehicles history/.test(sellingTest) && /keeps Verification & Trust accessible/.test(sellingTest) && /keeps Help & Support accessible/.test(sellingTest)],
   ['Selling module does not add a duplicate page-level section header', !/Personal account · \$\{activeSection/.test(selling)],
   ['Create Listing retains the existing 12-step workflow', /const totalSteps = 12/.test(selling) && /Listing submitted/.test(selling)],

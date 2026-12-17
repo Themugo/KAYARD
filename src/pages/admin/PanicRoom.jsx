@@ -148,7 +148,7 @@ export default function PanicRoom() {
             <AlertTriangle size={12} style={{ color: '#b91c1c' }} />
             <span style={{ fontSize: 10, color: '#b91c1c', fontWeight: 700, letterSpacing: '0.14em', textTransform: 'uppercase' }}>Super Admin</span>
           </div>
-          <h1 style={{ fontFamily: 'var(--font-display)', fontWeight: 900, fontStyle: 'italic', fontSize: 'clamp(1.8rem,3vw,2.4rem)', color: '#0a3340', margin: '0 0 8px' }}>
+          <h1 style={{ fontFamily: 'var(--font-display)', fontWeight: 900, fontSize: 'clamp(1.8rem,3vw,2.4rem)', color: '#0a3340', margin: '0 0 8px' }}>
             Panic <span style={{ color: '#b91c1c' }}>Room</span>
           </h1>
           <p style={{ color: 'var(--admin-muted-content)', fontSize: 13 }}>System-wide emergency controls. Use only in production incidents. Only server-enforced controls can be activated here.</p>

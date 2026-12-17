@@ -44,7 +44,8 @@ export default function GalleryModal({ car, initialIdx = 0, onClose }: GalleryMo
     return () => { document.body.style.overflow = ''; };
   }, []);
 
-  const src = firstImage(car, idx) || 'https://images.unsplash.com/photo-1503376780353-7e8f0e4b39f4?w=1600';
+  const src = firstImage(car, idx) || '';
+  const [failed, setFailed] = useState(false);
 
   const handleDownload = () => {
     const link = document.createElement('a');
@@ -83,6 +84,7 @@ export default function GalleryModal({ car, initialIdx = 0, onClose }: GalleryMo
         className="relative w-full h-full flex items-center justify-center overflow-hidden cursor-zoom-in"
         onClick={() => setZoom(z => z > 1 ? 1 : 1.5)}
       >
+        {src && !failed ? (
         <img
           src={src}
           alt={car?.title || 'Vehicle'}
@@ -90,10 +92,11 @@ export default function GalleryModal({ car, initialIdx = 0, onClose }: GalleryMo
           decoding="async"
           className="max-w-full max-h-full object-contain transition-transform duration-200"
           style={{ transform: `scale(${zoom})` }}
-          onError={(e) => {
-            (e.target as HTMLImageElement).src = 'https://images.unsplash.com/photo-1503376780353-7e8f0e4b39f4?w=1600';
-          }}
+          onError={() => setFailed(true)}
         />
+        ) : (
+          <div data-testid="gallery-photo-unavailable" role="img" aria-label="Photo not available" className="text-white/80 text-sm font-semibold">Photo not available</div>
+        )}
       </div>
 
       {/* Navigation arrows */}

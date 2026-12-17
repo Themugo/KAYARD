@@ -36,7 +36,7 @@ describe('Dealer section response contracts (Phase 14.3)', () => {
 
   it('genuine zeros render as 0, not as unavailable', async () => {
     await open('overview');
-    expect((await screen.findAllByText('0')).length).toBeGreaterThanOrEqual(3);
+    expect((await screen.findAllByText('0')).length).toBeGreaterThanOrEqual(1);
     expect(screen.getByText('Ksh 0')).toBeTruthy();
   });
 

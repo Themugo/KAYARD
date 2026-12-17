@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 
 const read = (path) => fs.readFileSync(path, 'utf8');
-const sidebar = read('src/components/admin/AdminSidebar.tsx');
+const sidebar = read('src/components/admin/AdminSidebar.tsx') + '\n' + read('src/components/admin/adminNavigation.ts');
 const layout = read('src/components/admin/AdminLayout.tsx');
 const styles = read('src/styles/kayad-admin-shell.css');
 const permissions = read('src/utils/permissions.ts');
@@ -35,17 +35,20 @@ const expectedPaths = [
   '/admin/platform-governance',
   // Public Platform Management (owner-authorised 2026-12-16): central hub for public content, footer and settings. Match stays exact.
   '/admin/public-platform',
+  // Navigation consolidation (2026-12-17): destinations that already existed as registered routes but were only reachable from the dashboard
+  // (Provider Governance, Messaging Rules, Owners) are now section tabs. The support duplicate is a redirect, not a destination. Match stays exact.
+  '/admin/provider-governance', '/admin/communications', '/admin/owners',
 ];
 const actualPaths = [...sidebar.matchAll(/\{ to: '(\/admin[^']*)'/g)].map(match => match[1]);
 const routeSurface = read('src/components/admin/AdminRouteSurface.tsx');
 const registeredPaths = new Set([...routeSurface.matchAll(/'((?:\/admin)[^']*)': \{ component:/g)].map(match => match[1]));
-add('All 38 established sidebar destinations (29 original + approved private-seller review + permission-only platform recovery + superadmin Traffic Analytics + admin Site Designs + approved Featured Vehicles + governance Applications, Businesses and Platform Governance + Public Platform Management) remain present exactly once', actualPaths.length === expectedPaths.length && new Set(actualPaths).size === expectedPaths.length && expectedPaths.every(path => actualPaths.includes(path)));
+add('All 41 navigation destinations (38 established + 3 previously dashboard-only) (29 original + approved private-seller review + permission-only platform recovery + superadmin Traffic Analytics + admin Site Designs + approved Featured Vehicles + governance Applications, Businesses and Platform Governance + Public Platform Management) remain present exactly once', actualPaths.length === expectedPaths.length && new Set(actualPaths).size === expectedPaths.length && expectedPaths.every(path => actualPaths.includes(path)));
 add('Every sidebar destination remains registered or resolves to the canonical command centre', actualPaths.every(path => path === '/admin' || registeredPaths.has(path)));
-add('Seven workflow groups are present (Command Centre, Marketplace, Accounts & Onboarding, Finance, Customer Care, Growth & Insight, Platform & Security)', ['Command Centre', 'Marketplace', 'Accounts & Onboarding', 'Finance', 'Customer Care', 'Growth & Insight', 'Platform & Security'].every(label => sidebar.includes(`label: '${label}'`)));
-add('Settings is a standalone pinned item outside every group and is the last element of the sidebar', sidebar.includes('const SETTINGS_LINK') && !/links: \[[^\]]*\/admin\/settings/.test(sidebar) && sidebar.indexOf('admin-sidebar__settings') > sidebar.indexOf('View marketplace') && sidebar.indexOf('admin-sidebar__pinned') > sidebar.indexOf('</nav>'));
+add('Six workflow groups are present (Command Centre, Marketplace, Accounts & Onboarding, Finance, Customers & Growth, Platform & Security)', ['Command Centre', 'Marketplace', 'Accounts & Onboarding', 'Finance', 'Customers & Growth', 'Platform & Security'].every(label => sidebar.includes(`label: '${label}'`)));
+add('Settings is a standalone pinned item outside every group and is the last element of the sidebar', sidebar.includes('ADMIN_SETTINGS_SECTION') && !/links: \[[^\]]*\/admin\/settings/.test(sidebar) && sidebar.indexOf('admin-sidebar__settings') > sidebar.indexOf('View marketplace') && sidebar.indexOf('admin-sidebar__pinned') > sidebar.indexOf('</nav>'));
 add('Expandable groups expose aria-expanded and aria-controls', sidebar.includes('aria-expanded={isExpanded}') && sidebar.includes('aria-controls={`admin-nav-group-${group.id}`}'));
-add('Current route group is expanded and nested routes are recognized', sidebar.includes('location.pathname.startsWith(`${link.to}/`)') && sidebar.includes('setExpandedGroups(current => ({ ...current, [activeGroup.id]: true }))'));
-add('Existing role/permission filtering and super-admin-only protections remain wired', sidebar.includes('getEffectivePermissions') && sidebar.includes('canOpenAdminPage') && sidebar.includes('link.superadmin') && permissions.includes('export const PAGE_PERMISSIONS') && permissions.includes('export const SUPERADMIN_ONLY'));
+add('Current route group is expanded and nested routes are recognized', sidebar.includes('pathname.startsWith(`${to}/`)') && sidebar.includes('setExpandedGroups(current => ({ ...current, [activeGroup.id]: true }))'));
+add('Existing role/permission filtering and super-admin-only protections remain wired', sidebar.includes('getEffectivePermissions') && sidebar.includes('canOpenAdminPage') && sidebar.includes('member.superadmin') && permissions.includes('export const PAGE_PERMISSIONS') && permissions.includes('export const SUPERADMIN_ONLY'));
 add('Unread alert count remains sourced from the existing alerts API', sidebar.includes("adminAPI.alerts({ limit: 1, read: 'false' })") && sidebar.includes('data.unreadCount'));
 add('Mobile drawer includes labelled backdrop and Escape/focus/body-scroll handling', sidebar.includes('className="admin-sidebar-backdrop"') && layout.includes("event.key === 'Escape'") && layout.includes("document.body.style.overflow = 'hidden'") && layout.includes('sidebarToggleRef.current?.focus('));
 add('Header identity and role are derived from authenticated user context', layout.includes('const { user, isAuth, loading, sessionStatus } = useAuth()') && layout.includes('user?.name?.trim()') && layout.includes('ROLE_LABELS[user?.role || \'\']'));

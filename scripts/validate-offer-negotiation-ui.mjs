@@ -3,7 +3,7 @@ const read = (path) => fs.readFileSync(path, 'utf8');
 const panel = read('src/components/offers/MarketplaceOfferPanel.jsx');
 const seller = read('src/pages/dealer/components/DealerLeadsTab.jsx');
 const buyer = read('src/pages/buyer/components/BuyerNegotiationsPanel.jsx');
-const overview = read('src/pages/buyer/components/BuyerOverviewTab.jsx');
+const overview = read('src/features/OwnershipPlatform/pages/PersonalBuyingModule.tsx');
 const api = read('src/services/leadApi.ts');
 const controller = read('backend/controllers/offerNegotiationController.js');
 const routes = read('backend/routes/leadRoutes.js');

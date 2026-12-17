@@ -76,7 +76,7 @@ const DEFAULT_BRANDING: Branding = {
   logoType: 'image',
   logoText: 'KAYARD.KE',
   logoUrl: '/branding/kayard-ke-logo.png',
-  brandTagline: "Premium Vehicle Marketplace",
+  brandTagline: "VEHICLE MARKETPLACE",
   countryBadgeShow: true,
   countryBadgeText: 'KE',
   footerDescription: "Browse vehicle listings, explore auctions, connect with sellers and discover vehicle services across Kenya.",
@@ -229,9 +229,8 @@ function normalizeBrandingConfig(config: Partial<Branding> | null | undefined): 
   // Also repairs the other stored spellings ("KAYARD ", "kayad ke", doubled spaces) that the exact check above misses (DA-05).
   merged.logoText = normalizeBrandName(merged.logoText) as typeof merged.logoText;
   if (merged.footerCopyright?.includes('KAYAD Motors Kenya Ltd.')) merged.footerCopyright = 'Kayard Motor Hub. All rights reserved.';
-  if (merged.brandTagline?.trim().toLowerCase() === "kenya's trusted vehicle marketplace") merged.brandTagline = 'Premium Vehicle Marketplace';
+  if (['kenya\'s trusted vehicle marketplace', 'premium vehicle marketplace', 'premium automotive marketplace', 'vehicle marketplace'].includes(merged.brandTagline?.trim().toLowerCase() ?? '')) merged.brandTagline = 'VEHICLE MARKETPLACE'; // exact approved brand tagline
   // The previous built-in descriptor is replaced by the approved one; any other custom tagline is untouched.
-  if (merged.brandTagline?.trim().toLowerCase() === 'premium automotive marketplace') merged.brandTagline = 'Premium Vehicle Marketplace';
   merged.countryBadgeShow = merged.countryBadgeShow !== false;
   merged.countryBadgeText = sanitizeCountryBadgeText(merged.countryBadgeText);
   return merged;

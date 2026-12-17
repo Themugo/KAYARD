@@ -62,7 +62,7 @@ describe('Dealer launch UI', () => {
     const toggle = screen.getByTestId('dealer-sidebar-toggle');
     fireEvent.click(toggle);
     expect(toggle.getAttribute('aria-pressed')).toBe('true');
-    expect(within(nav).getAllByRole('button')).toHaveLength(15);
+    expect(within(nav).getAllByRole('button')).toHaveLength(14);
     expect(within(nav).getByRole('button', { name: 'Team & Permissions' })).toBeTruthy();
     expect(screen.getByTitle('Sign out')).toBeTruthy(); // sidebar entry; the header also has its own Sign out for small screens
     fireEvent.click(toggle);
@@ -139,7 +139,7 @@ describe('Dealer launch UI', () => {
     try { window.localStorage.removeItem('kayad.dealer.navClosed'); } catch { /* */ }
     renderIt();
     const nav = await screen.findByRole('navigation', { name: 'Dealer workspace' });
-    const sales = within(nav).getByTestId('nav-group-sales');
+    const sales = within(nav).getByTestId('nav-group-sell');
     const people = within(nav).getByTestId('nav-group-business');
     expect(sales.getAttribute('aria-expanded')).toBe('true');
     fireEvent.click(sales);
@@ -147,8 +147,8 @@ describe('Dealer launch UI', () => {
     expect(people.getAttribute('aria-expanded')).toBe('true');
     expect(within(nav).queryByRole('button', { name: /^Inventory/ })).toBeNull();
     // Opening a page that lives in a closed group re-opens that group.
-    fireEvent.click(screen.getAllByRole('button', { name: /Manage inventory/i })[0]);
-    await waitFor(() => expect(within(nav).getByTestId('nav-group-sales').getAttribute('aria-expanded')).toBe('true'));
+    fireEvent.click(await screen.findByRole('button', { name: /Total Inventory/i }));
+    await waitFor(() => expect(within(nav).getByTestId('nav-group-sell').getAttribute('aria-expanded')).toBe('true'));
     expect(screen.getByTitle('Sign out')).toBeTruthy(); // sidebar entry; the header also has its own Sign out for small screens
   });
 

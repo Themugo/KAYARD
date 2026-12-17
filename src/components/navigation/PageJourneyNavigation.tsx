@@ -95,9 +95,9 @@ export default function PageJourneyNavigation({ fallbackHref = '/', dashboardHre
       </div>
       {isPersonalDashboard ? (
         <div className="flex min-w-0 flex-1 items-center gap-2 px-2 text-xs font-semibold text-[#4A616A]" aria-label="Breadcrumb" aria-live="polite">
-          <span className="shrink-0">Personal Account</span>
+          <span className="min-w-0 truncate">Personal Account</span>
           <span aria-hidden="true" className="text-[#9AAEB4]">/</span>
-          <span className="min-w-0 truncate text-[#0A3545]">{personalSectionLabel}</span>
+          <span className="max-w-[65%] shrink-0 truncate text-[#0A3545]" title={personalSectionLabel}>{personalSectionLabel}</span>
           {adminHref && (
             <button type="button" onClick={() => navigate(adminHref)} data-admin-nav="return-to-admin" className="ml-auto inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-lg border border-[#176B87] bg-white px-3 text-xs font-bold text-[#0A3340] hover:bg-[#EEF7F5]">
               <ShieldCheck size={14} aria-hidden="true" />Admin Console

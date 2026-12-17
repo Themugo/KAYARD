@@ -14,7 +14,7 @@ const checks = [
   ["stale requests are ignored", /requestSequence\.current/.test(page)],
   ["prior records are retained on refresh errors", /Previously loaded records are retained and are <strong>stale<\/strong>/.test(page)],
   ["refresh and retry controls are present", /aria-label="Refresh moderation queue"/.test(page) && /Try again/.test(page)],
-  ["approved status filter uses canonical available status", /option value="available">Approved \/ Live/.test(page)],
+  ["approved status filter uses canonical available status", /option value="available">Live/.test(page)],
   ["known status variants are normalized", /car\?\.status \?\? car\?\.auctionStatus \?\? car\?\.auction_status/.test(page)],
   ["bulk result is reconciled against the server", /await loadPage\(1, false\)/.test(page) && /result\?\.skipped/.test(page)],
   ["single moderation only removes a row after server success", /const result = await adminAPI\.moderateCar/.test(page) && /return true/.test(page)],

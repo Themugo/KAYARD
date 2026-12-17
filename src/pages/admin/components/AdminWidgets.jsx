@@ -15,7 +15,7 @@ export function StatBox({ icon: Icon, label, value, sub, color = 'var(--brand)',
       <div style={{ width: 40, height: 40, borderRadius: 10, background: `${color}12`, display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: 16 }}>
         <Icon size={18} style={{ color }} />
       </div>
-      <div style={{ fontFamily: 'var(--font-display)', fontWeight: 900, fontStyle: 'italic', fontSize: '2rem', color: '#fff', lineHeight: 1, marginBottom: 4 }}>{value ?? '—'}</div>
+      <div style={{ fontFamily: 'var(--font-display)', fontWeight: 900, fontSize: '2rem', color: '#fff', lineHeight: 1, marginBottom: 4 }}>{value ?? '—'}</div>
       <div style={{ fontSize: 11, fontWeight: 700, color: 'rgba(255,255,255,0.4)', textTransform: 'uppercase', letterSpacing: '0.1em' }}>{label}</div>
       {sub && <div style={{ fontSize: 11, color: 'rgba(255,255,255,0.22)', marginTop: 4 }}>{sub}</div>}
     </div>

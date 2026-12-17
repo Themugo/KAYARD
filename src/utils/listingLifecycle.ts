@@ -24,7 +24,7 @@ export interface ListingLifecycleInfo {
 
 const INFO: Record<Exclude<ListingLifecycleState, 'unknown'>, Omit<ListingLifecycleInfo, 'state'>> = {
   draft: { label: 'Draft', description: 'Saved but not submitted. Only you can see it.', marketplaceVisible: false, ownerActions: ['edit', 'submit'] },
-  under_review: { label: 'Under review', description: 'Submitted and waiting for a moderation decision. It stays here until a decision is recorded.', marketplaceVisible: false, ownerActions: ['view'] },
+  under_review: { label: 'On hold', description: 'Held by the platform, for example an older record or a safety check. New listings are not held for approval. Contact support if you were not told why.', marketplaceVisible: false, ownerActions: ['view'] },
   active: { label: 'Active', description: 'Approved and visible on the marketplace.', marketplaceVisible: true, ownerActions: ['view', 'edit'] },
   reserved: { label: 'Reserved', description: 'A buyer has an active transaction on this vehicle.', marketplaceVisible: true, ownerActions: ['view'] },
   hidden: { label: 'Not published', description: 'Hidden from the marketplace. Whether it can be restored depends on its recorded hide source and current protections.', marketplaceVisible: false, ownerActions: ['view', 'contact_support'] },

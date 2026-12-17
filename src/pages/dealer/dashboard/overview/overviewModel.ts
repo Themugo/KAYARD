@@ -58,7 +58,7 @@ export const STATUS_COLORS: Record<string, string> = { published: '#0A9F78', pen
 export function inventorySegments(l: NonNullable<CommandCentreData['listings']> | undefined): { total: number; segments: DonutSegment[] } {
   if (!l) return { total: 0, segments: [] };
   const rows: Array<[string, string, number]> = [
-    ['published', 'Published', l.active], ['pending', 'Pending Review', l.pendingApproval], ['sold', 'Sold', l.sold], ['draft', 'Draft', l.draft],
+    ['published', 'Published', l.active], ['pending', 'On hold', l.pendingApproval], ['sold', 'Sold', l.sold], ['draft', 'Draft', l.draft],
     ['paused', 'Paused', l.hidden], ['reserved', 'Reserved', l.reserved],
   ];
   const total = rows.reduce((s, r) => s + (isNum(r[2]) ? r[2] : 0), 0);

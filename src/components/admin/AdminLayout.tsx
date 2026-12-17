@@ -12,6 +12,7 @@ import '../../styles/kayad-admin-shell.css';
 import '../../styles/kayad-admin-legacy-surface.css';
 import PageJourneyNavigation from '../navigation/PageJourneyNavigation';
 import SkipLink from '../ui/SkipLink';
+import { useAdminModalBehavior } from './useAdminModalBehavior';
 
 
 const ACRONYMS = new Set(['ntsa', 'ai', 'cms', 'seo', 'vxp', 'xos', 'kyc', 'rbac', 'api']);
@@ -22,6 +23,7 @@ interface AdminLayoutProps {
 }
 
 export default function AdminLayout({ children }: AdminLayoutProps) {
+  useAdminModalBehavior();
   const { user, isAuth, loading, sessionStatus } = useAuth();
   const location = useLocation();
   const [sidebarOpen, setSidebarOpen] = useState(false);

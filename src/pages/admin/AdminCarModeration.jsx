@@ -177,7 +177,10 @@ export default function AdminCarModeration() {
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', gap: 16, flexWrap: 'wrap', marginBottom: 24 }}>
           <div>
             <div className="section-eyebrow">Admin</div>
-            <h1 style={{ margin: 0 }}>Car Moderation Queue</h1>
+            <h1 style={{ margin: 0 }}>Listing Moderation</h1>
+            <p style={{ margin: '6px 0 0', fontSize: 13, color: 'var(--text-muted)', maxWidth: 640 }}>
+              Listings publish themselves: approved dealers and eligible personal sellers need no per-listing approval. Use this page for reported, unsafe, fraudulent or policy-violating listings (hide or restore) and to resolve older held records.
+            </p>
           </div>
           <div style={{ display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap' }}>
             <div style={{ position: 'relative' }}>
@@ -194,8 +197,8 @@ export default function AdminCarModeration() {
             <select aria-label="Filter vehicles by moderation status" className="input" value={statusFilter} onChange={e => setStatusFilter(e.target.value)}
               style={{ minWidth: 140 }}>
               <option value="all">All Statuses</option>
-              <option value="pending">Pending Review</option>
-              <option value="available">Approved / Live</option>
+              <option value="pending">Held for review (older records)</option>
+              <option value="available">Live</option>
               <option value="hidden">Hidden</option>
               <option value="sold">Sold</option>
             </select>

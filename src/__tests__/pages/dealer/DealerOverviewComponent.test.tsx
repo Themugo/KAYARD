@@ -43,11 +43,20 @@ describe('DealerOverview', () => {
     expect(screen.getByTestId('sales-empty')).toBeTruthy();
     expect(screen.getByTestId('attention-empty')).toBeTruthy();
   });
+  it('quick actions let an approved dealer list, request featuring and add staff without any approval step', () => {
+    const onOpen = vi.fn(); const onAdd = vi.fn(); const onRequestFeature = vi.fn();
+    render(<DealerOverview {...base} data={data} onOpen={onOpen} onAdd={onAdd} onRequestFeature={onRequestFeature} />);
+    const qa = screen.getByTestId('quick-actions');
+    fireEvent.click(within(qa).getByRole('button', { name: 'List a new vehicle' })); expect(onAdd).toHaveBeenCalled();
+    fireEvent.click(within(qa).getByRole('button', { name: 'Request featuring' })); expect(onRequestFeature).toHaveBeenCalled();
+    fireEvent.click(within(qa).getByRole('button', { name: 'Add staff' })); expect(onOpen).toHaveBeenCalledWith('team');
+    expect(qa.textContent).toMatch(/nothing here waits for approval/);
+  });
   it('hero and attention actions call the real navigation handlers', () => {
     const onOpen = vi.fn(); const onAdd = vi.fn();
     render(<DealerOverview {...base} data={data} onOpen={onOpen} onAdd={onAdd} />);
-    fireEvent.click(screen.getByRole('button', { name: 'Add a vehicle' })); expect(onAdd).toHaveBeenCalled();
-    fireEvent.click(screen.getByRole('button', { name: 'Auctions' })); expect(onOpen).toHaveBeenCalledWith('auctions');
+    expect(screen.queryByTestId('hero-actions')).toBeNull(); // one set of actions only: the quick-actions strip
+    fireEvent.click(screen.getByRole('button', { name: 'List a new vehicle' })); expect(onAdd).toHaveBeenCalled();
     fireEvent.click(screen.getByTestId('attention-new-enquiries')); expect(onOpen).toHaveBeenCalledWith('leads');
   });
   it('loading shows skeletons with status roles', () => {

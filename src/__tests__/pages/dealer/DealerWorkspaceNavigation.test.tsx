@@ -30,15 +30,17 @@ describe('Dealer workspace navigation (Phase 14.2)', () => {
   beforeEach(() => { window.history.replaceState({}, '', '/?nav=dealer-dashboard'); });
   afterEach(() => { cleanup(); });
 
-  it('groups the existing sections under the three Command Centre groups', async () => {
+  it('groups the existing sections under the task-based Command Centre groups', async () => {
     renderIt();
     const n = await nav();
     const groups = within(n).getAllByRole('group').map((g) => g.getAttribute('aria-labelledby'));
-    expect(groups).toEqual(['dealer-nav-overview', 'dealer-nav-sales', 'dealer-nav-business']);
+    expect(groups).toEqual(['dealer-nav-overview', 'dealer-nav-sell', 'dealer-nav-buyers', 'dealer-nav-money', 'dealer-nav-business']);
     const names = (id: string) => within(within(n).getByRole('group', { name: id })).getAllByRole('button').map((b) => b.querySelector('span.font-medium')?.textContent).filter(Boolean);
     expect(names('Overview')).toEqual(['Dashboard']);
-    expect(names('Sales operations')).toEqual(['Inventory', 'Leads', 'Pipeline', 'Customers', 'Auctions', 'Payouts', 'Inspections', 'Escrow', 'Finance']);
-    expect(names('Business management')).toEqual(['Team & Permissions', 'Reports & Analytics', 'Reputation', 'Marketing', 'Settings']);
+    expect(names('Sell')).toEqual(['Inventory', 'Auctions', 'Marketing']);
+    expect(names('Buyers')).toEqual(['Leads', 'Customers', 'Reputation']);
+    expect(names('Money & services')).toEqual(['Escrow', 'Payouts', 'Finance', 'Inspections']);
+    expect(names('Business')).toEqual(['Team & Permissions', 'Reports & Analytics', 'Settings']);
   });
 
   it('limits a pending dealer to the dashboard, private inventory and profile settings until administrator approval', async () => {
@@ -90,8 +92,8 @@ describe('Dealer workspace navigation (Phase 14.2)', () => {
   it('keeps all 14 original sections reachable plus the new Banking item (none removed)', async () => {
     renderIt();
     const n = await nav();
-    // 15 destinations + 2 collapsible group headings (the Overview group has no heading)
-    expect(within(n).getAllByRole('button')).toHaveLength(17);
+    // 15 destinations + 4 collapsible group headings (the Overview group has no heading)
+    expect(within(n).getAllByRole('button')).toHaveLength(18);
   });
 
   it('marks exactly one item as the current page and shows the real new-lead badge', async () => {
@@ -109,7 +111,7 @@ describe('Dealer workspace navigation (Phase 14.2)', () => {
     expect(window.location.search).toContain('section=team');
     expect(window.location.search).toContain('nav=dealer-dashboard');
     const crumbs = screen.getByRole('navigation', { name: 'Breadcrumb' });
-    expect(within(crumbs).getByText('Business management')).toBeTruthy();
+    expect(within(crumbs).getByText('Business')).toBeTruthy();
     expect(crumbs.querySelector('[aria-current="page"]')?.textContent).toBe('Team & Permissions');
     expect(within(n).getByRole('button', { name: 'Team & Permissions' }).getAttribute('aria-current')).toBe('page');
   });
@@ -199,7 +201,7 @@ describe('Dealer workspace navigation (Phase 14.2)', () => {
     render(<DealerDashboard user={user} onOpenAuth={vi.fn()} onNavigate={onNavigate} />);
     await nav();
     expect(screen.queryByRole('button', { name: /Add Listing/i })).toBeNull();
-    fireEvent.click(screen.getAllByRole('button', { name: 'Manage Inventory' })[0]);
+    fireEvent.click(await screen.findByRole('button', { name: /Total Inventory/i }));
     expect(await screen.findByRole('heading', { level: 2, name: 'Inventory' })).toBeTruthy();
     expect(screen.queryByText(/not available in this workspace yet/)).toBeNull();
     expect(screen.getByRole('button', { name: /Add vehicle/i })).toBeTruthy();
@@ -209,17 +211,26 @@ describe('Dealer workspace navigation (Phase 14.2)', () => {
   it('KPI cards with a real destination are buttons; cards without one stay plain; labels match the backend meaning', async () => {
     renderIt();
     await nav();
-    expect(screen.getByText('Total Leads')).toBeTruthy();
+    expect(screen.queryByText('Total Leads')).toBeNull(); // the old duplicate card is gone; Active Leads is the one lead figure
     // The command-centre KPI is the open pipeline (new → reserved), a different figure from the legacy all-time "Total Leads" card.
     expect(screen.getByText('Active Leads')).toBeTruthy();
     expect(screen.getByText('Revenue (released escrow, all time)')).toBeTruthy();
     expect(screen.queryByText(/This Month/)).toBeNull();
     expect(screen.queryByRole('button', { name: /Total Views/ })).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: /Total Leads/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Active Leads/ }));
     expect(await screen.findByRole('heading', { level: 2, name: 'Leads' })).toBeTruthy();
     fireEvent.click(within(await nav()).getByRole('button', { name: 'Dashboard' }));
-    fireEvent.click(await screen.findByRole('button', { name: /Total Listings/ }));
+    fireEvent.click(await screen.findByRole('button', { name: /Total Inventory/ }));
     expect(await screen.findByRole('heading', { level: 2, name: 'Inventory' })).toBeTruthy();
+  });
+
+  it('an approved dealer whose session lacks the approval projection keeps a deep link (no bounce to the overview)', async () => {
+    window.history.replaceState({}, '', '/?nav=dealer-dashboard&section=team');
+    const partial = { id: 'd1', name: 'Amani Motors', role: 'dealer', status: 'approved', accessState: 'active' };
+    render(<DealerDashboard user={partial} onOpenAuth={vi.fn()} onNavigate={vi.fn()} />);
+    expect(await screen.findByRole('heading', { level: 2, name: 'Team & Employment' })).toBeTruthy();
+    expect(screen.queryByText(/could not confirm your dealer approval/i)).toBeNull();
+    expect(new URLSearchParams(window.location.search).get('section')).toBe('team');
   });
 
   it('shows a sign-in prompt, not the workspace, when signed out', async () => {

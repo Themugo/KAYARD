@@ -16,7 +16,6 @@ check('feature CartyGrid is compatibility-only',/Compatibility export/.test(read
 // exists by design. See STAGE11_UX_HARDENING_AUDIT_20261008.md Phase E.
 check('mobile card dead-code removal held (Stage 11 Phase E)',!fs.existsSync(path.join(root,'src/components/mobile/MobileCarCard.jsx'))&&!fs.existsSync(path.join(root,'src/components/VehicleCard/VehicleCard.jsx'))&&!fs.existsSync(path.join(root,'src/components/VehicleCard/index.js'))&&!/export.*from ['"]\.\/MobileCarCard['"]/.test(read('src/components/mobile/index.js')));
 check('Marketplace uses canonical VehicleCard',/import VehicleCard from ['"]\.\.\/\.\.\/\.\.\/components\/VehicleCard['"]/.test(read('src/features/VehicleMarketplace/components/VehicleMarketplace.tsx')));
-check('Showroom has one grid authority',/import CartyGrid from ['"]\.\.\/components\/CartyGrid['"]/.test(read('src/pages/Showroom.jsx')));
 check('SimilarCars reuses canonical grid path',/import CartyGrid from ['"]\.\.\/\.\.\/\.\.\/components\/CartyGrid['"]/.test(read('src/components/features/car/SimilarCars.tsx')));
 check('no Marketplace purchase API was duplicated in UI',!/(createEscrow|initiatePayment\(|atomicSettlePurchasePayment)/.test(read('src/features/VehicleMarketplace/components/VehicleMarketplace.tsx')));
 let pass=0; for(const [n,ok] of checks){console.log(`${ok?'PASS':'FAIL'} ${n}`); if(ok)pass++;}

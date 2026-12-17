@@ -19,7 +19,7 @@ type Props = {
   onTab: (tab: TabId) => void; onEdit: (id: string) => void; onOpen: (section: string) => void;
 };
 
-const STATUS_LABEL: Record<string, string> = { available: 'Published', active: 'Published', published: 'Published', pending: 'Pending Review', pending_review: 'Pending Review', draft: 'Draft', sold: 'Sold', reserved: 'Reserved', hidden: 'Paused', paused: 'Paused' };
+const STATUS_LABEL: Record<string, string> = { available: 'Published', active: 'Published', published: 'Published', pending: 'On hold', pending_review: 'On hold', draft: 'Draft', sold: 'Sold', reserved: 'Reserved', hidden: 'Paused', paused: 'Paused' };
 const STAGE_LABEL: Record<string, string> = { new: 'New', contacted: 'Contacted', negotiating: 'Negotiating', inspectionBooked: 'Inspection booked', reserved: 'Reserved', sold: 'Sold', lost: 'Lost' };
 const idOf = (c: BackendCar) => String((c as any).id || (c as any)._id);
 const rel = (iso?: string) => { if (!iso) return '—'; const d = new Date(iso); return Number.isNaN(d.getTime()) ? '—' : shortDate(iso); };

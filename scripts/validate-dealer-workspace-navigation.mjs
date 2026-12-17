@@ -8,10 +8,10 @@ const layout = read('src/components/layout/DealerLayout.tsx');
 const compatibility = read('src/components/dealer/DealerLayout.tsx');
 const dealerPageFiles = [
   'src/pages/dealer/DealerDashboard.jsx',
-  'src/pages/dealer/DealerTeam.jsx',
-  'src/pages/dealer/DealerSettings.jsx',
-  'src/pages/dealer/DealerAnalytics.jsx',
-  'src/pages/dealer/DealerAuctionSetup.jsx',
+  // Team, Settings and Analytics are sections of the canonical dashboard; auction setup is the wizard.
+  'src/pages/dealer/dashboard/DealerTeamPanel.tsx',
+  'src/pages/dealer/dashboard/DealerSettingsPanel.tsx',
+  'src/pages/dealer/DealerAuctionSetupWizard.jsx',
   'src/pages/dealer/DealerAuctionOperations.jsx',
   'src/pages/dealer/DealerOnboarding.jsx',
 ];

@@ -5,7 +5,7 @@ import path from 'node:path';
 
 const read = (p) => fs.readFileSync(p, 'utf8');
 const layout = read('src/components/admin/AdminLayout.tsx');
-const sidebar = read('src/components/admin/AdminSidebar.tsx');
+const sidebar = read('src/components/admin/AdminSidebar.tsx') + '\n' + read('src/components/admin/adminNavigation.ts');
 const shellCss = read('src/styles/kayad-admin-shell.css');
 const legacyCss = read('src/styles/kayad-admin-legacy-surface.css');
 const view = read('src/features/AdminView.tsx');
@@ -25,7 +25,7 @@ const legacySelectors = legacyCss
   .filter(Boolean);
 
 const noText = (file, texts) => texts.every((t) => !read(file).includes(t));
-const iconFor = [...sidebar.matchAll(/\{ to: '\/admin[^']*', icon: (\w+),/g)].map((m) => m[1]);
+const iconFor = [...sidebar.matchAll(/icon: (\w+), members:/g)].map((m) => m[1]);
 
 const checks = [
   ['Admin legacy surface stylesheet is imported by the canonical shell', layout.includes("kayad-admin-legacy-surface.css")],
@@ -33,7 +33,7 @@ const checks = [
   ['Legacy surface uses only defined admin tokens', usedTokens.length > 50 && usedTokens.every((t) => definedTokens.has(t))],
   ['Legacy surface introduces no raw brand hex values', !/#(0A3340|12576D|176B87|13B8A6|5AAFA4|F6FAF9|DDF4F0|D7E7E4|1E293B)/i.test(legacyCss)],
   ['Admin content canvas is light and the header and sidebar are sticky', /\.kayad-admin-shell__content \{[^}]*background: var\(--admin-canvas\)/.test(legacyCss) && /\.kayad-admin-header \{[^}]*position: sticky/.test(shellCss) && /\.admin-sidebar \{ position: sticky/.test(shellCss)],
-  ['Sidebar destinations each have a distinct icon', iconFor.length >= 29 && new Set(iconFor).size === iconFor.length],
+  ['Sidebar destinations each have a distinct icon', iconFor.length >= 16 && new Set(iconFor).size === iconFor.length],
   ['Sidebar offers a route back to the marketplace', sidebar.includes('View marketplace') && /<Link className="admin-sidebar__link" to="\/"/.test(sidebar)],
   ['Breadcrumb is a labelled navigation with readable acronym labels', layout.includes('<nav className="kayad-admin-header__breadcrumb" aria-label="Breadcrumb">') && layout.includes('crumbLabel(segment)')],
   ['Dashboard hero identity and role regexes are single-escaped (they match)', !/\\\\s|\\\\b|\\\\w/.test(view.split('\n').filter((l) => /split\(\/|replace\(\//.test(l)).join('\n'))],

@@ -1,3 +1,4 @@
+import { vehicleImageSourceSet } from './vehicleImageSources';
 
 // ─── Currency ───────────────────────────────────────────
 export const formatKES = (n) =>
@@ -123,24 +124,5 @@ export const copyToClipboard = async (text) => {
 };
 
 // ─── Cloudinary Image Helpers ───────────────────────────
-export const getCloudinarySrcSet = (src: string | undefined | null): { src: string; srcSet?: string } | null => {
-  if (!src) return null;
-  if (!/^https:\/\/res\.cloudinary\.com\//i.test(src)) return { src };
-  const marker = '/image/upload/';
-  const index = src.indexOf(marker);
-  if (index < 0) return { src };
-  const prefix = src.slice(0, index + marker.length);
-  const remainder = src.slice(index + marker.length);
-  // Preserve a version/public-id path, but replace any existing transformation
-  // segment so widths do not accumulate on repeated card/detail rendering.
-  const parts = remainder.split('/');
-  const first = parts[0] || '';
-  const hasVersion = /^v\d+$/.test(first);
-  const hasTransform = !hasVersion && /^(?:w_|h_|c_|q_|f_|dpr_|g_|ar_|e_|r_|b_|bo_|fl_|t_)/.test(first);
-  const assetPath = hasTransform ? parts.slice(1).join('/') : remainder;
-  const build = (width: number) => `${prefix}f_auto,q_auto:eco,w_${width},c_limit/${assetPath}`;
-  return {
-    src: build(800),
-    srcSet: `${build(400)} 400w, ${build(800)} 800w, ${build(1200)} 1200w`,
-  };
-};
+// One canonical implementation: see utils/vehicleImageSources.ts (this module is shadowed at runtime by helpers.js, which delegates to the same function).
+export const getCloudinarySrcSet = (src: string | undefined | null): { src: string; srcSet?: string } | null => vehicleImageSourceSet(src);
