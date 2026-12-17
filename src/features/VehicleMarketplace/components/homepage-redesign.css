@@ -1340,7 +1340,7 @@
     .kayad-homepage .kayad-inventory-grid { gap: 10px; grid-auto-rows: auto; }
     .kayad-homepage .kayad-vehicle-card[data-layout="grid"] { border-radius: 16px; box-shadow: 0 4px 16px rgba(10, 51, 64, .07); transform: none; }
     .kayad-homepage .kayad-vehicle-card[data-layout="grid"] .kayad-vc-media { aspect-ratio: 4 / 3; border-radius: 0; }
-    .kayad-homepage .kayad-vehicle-card[data-layout="grid"] .kayad-vc-media > img { object-fit: cover; padding: 0; }
+    .kayad-homepage .kayad-vehicle-card[data-layout="grid"] .kayad-vc-media > img { padding: 0; } /* fit (cover / contain) is chosen per photo by VehicleImage */
     .kayad-homepage .kayad-vehicle-card[data-layout="grid"] [data-testid="card-thumbnails"],
     .kayad-homepage .kayad-vehicle-card[data-layout="grid"] .kayad-vc-media > button[aria-label^="Open "],
     .kayad-homepage .kayad-vehicle-card[data-layout="grid"] .kayad-vc-loc,
@@ -1375,13 +1375,16 @@
       grid-column: 1; grid-row: 1; width: 100% !important; min-width: 0; max-width: none; height: auto !important; min-height: 0; aspect-ratio: 4 / 3;
       align-self: start; border-radius: 12px; overflow: hidden;
     }
-    .kayad-homepage [data-testid="inventory-grid"][data-view-mode="list"] .kayad-vehicle-card[data-layout="list"] > .kayad-vc-media > img { object-fit: contain; padding: 0; background: #EEF5F4; }
+    .kayad-homepage [data-testid="inventory-grid"][data-view-mode="list"] .kayad-vehicle-card[data-layout="list"] > .kayad-vc-media > img { padding: 0; }
     .kayad-homepage [data-testid="inventory-grid"][data-view-mode="list"] .kayad-vehicle-card[data-layout="list"] > [data-testid="card-thumbnails"],
     .kayad-homepage [data-testid="inventory-grid"][data-view-mode="list"] .kayad-vehicle-card[data-layout="list"] .kayad-vc-media > button[aria-label^="Open "],
     .kayad-homepage [data-testid="inventory-grid"][data-view-mode="list"] .kayad-vehicle-card[data-layout="list"] .kayad-vc-loc { display: none !important; }
     .kayad-homepage [data-testid="inventory-grid"][data-view-mode="list"] .kayad-vehicle-card[data-layout="list"] [data-testid="card-photo-counter"] { left: 5px; bottom: 5px; padding: 2px 7px; font-size: 11px; }
     .kayad-homepage [data-testid="inventory-grid"][data-view-mode="list"] .kayad-vehicle-card[data-layout="list"] .kayad-vc-media > div:first-of-type { padding: 5px; }
     .kayad-homepage [data-testid="inventory-grid"][data-view-mode="list"] .kayad-vehicle-card[data-layout="list"] .kayad-vc-media > div:first-of-type button { width: 30px; height: 30px; }
+    /* Compact Verified badge on phone list photos: smaller type and padding so the vehicle stays the strongest element. */
+    .kayad-homepage [data-testid="inventory-grid"][data-view-mode="list"] .kayad-vehicle-card[data-layout="list"] .kayad-vc-media > div:first-of-type span { font-size: 10px; line-height: 1.1; padding: 2px 6px; gap: 3px; }
+    .kayad-homepage [data-testid="inventory-grid"][data-view-mode="list"] .kayad-vehicle-card[data-layout="list"] .kayad-vc-media > div:first-of-type span svg { width: 11px; height: 11px; }
     .kayad-homepage [data-testid="inventory-grid"][data-view-mode="list"] .kayad-vehicle-card[data-layout="list"] .kayad-vc-body { display: contents !important; }
     .kayad-homepage [data-testid="inventory-grid"][data-view-mode="list"] .kayad-vehicle-card[data-layout="list"] .kayad-vc-main {
       grid-column: 2; grid-row: 1; display: flex !important; flex-direction: column; align-items: stretch !important; min-width: 0; padding: 0; margin: 0;
@@ -1414,7 +1417,7 @@
     width: 100% !important; max-width: none !important; aspect-ratio: 4 / 3 !important; height: auto !important; min-height: 0 !important;
   }
   .kayad-homepage [data-testid="inventory-grid"][data-view-mode="list"] .kayad-vehicle-card[data-layout="list"] .kayad-vc-media img {
-    object-fit: contain !important; width: 100%; height: 100%;
+    width: 100%; height: 100%;
   }
 }
 @media (max-width: 359.98px) {
@@ -1440,6 +1443,6 @@
 }
 @media (max-width: 639.98px) {
   @container kayad-inventory-results (min-width: 320px) {
-    .kayad-homepage [data-testid="inventory-grid"][data-view-mode="grid"] .kayad-vehicle-card .kayad-vc-media img { object-fit: contain !important; background: #EEF5F4; }
+    .kayad-homepage [data-testid="inventory-grid"][data-view-mode="grid"] .kayad-vehicle-card .kayad-vc-media img { background: transparent; }
   }
 }

@@ -145,13 +145,15 @@ export const PriceAlertModal: FC<PriceAlertModalProps> = ({
 
             {/* Vehicle Summary Banner */}
             <div className="flex items-center gap-4 p-3.5 rounded-2xl bg-[#EEF7F5] border border-[#D7E7E4]">
+              {vehicle.images[0] ? (
               <img
-                src={vehicle.images[0] || 'https://images.unsplash.com/photo-1617814076367-b759c7d7e738?auto=format&fit=crop&w=300&q=80'}
+                src={vehicle.images[0]}
                 alt={vehicle.title}
                 loading="lazy"
                 decoding="async"
                 className="w-16 h-16 rounded-xl object-cover shrink-0 border border-white/60 shadow-xs"
               />
+              ) : <span className="block h-16 w-16 shrink-0 rounded-xl bg-[#E2E8EA]" aria-hidden="true" />}
               <div className="flex-1 min-w-0">
                 <h4 className="text-sm font-bold text-[#176B87] truncate">{vehicle.title}</h4>
                 {vehicle.vin ? <p className="text-xs text-[#64748b]">VIN: {vehicle.vin}</p> : null}

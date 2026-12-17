@@ -1,0 +1,74 @@
+import React, { useEffect, useState } from 'react';
+import { CarFront } from 'lucide-react';
+import { fitForImage, vehicleImageSrcSet, type VehicleImageFit } from '../../utils/vehicleImageSources';
+
+export interface VehicleImageProps {
+  /** Full-size photo URL (the listing's own photo). */
+  src?: string;
+  alt: string;
+  /** `sizes` attribute: the CSS width the photo is actually drawn at, so the browser picks a matching candidate. */
+  sizes: string;
+  /** Above-the-fold photo: eager + high priority. Everything else is lazy. */
+  priority?: boolean;
+  /** 'auto' (default) = cover for ordinary landscape photos, contain for portrait/panoramic; or force one. */
+  fit?: VehicleImageFit | 'auto';
+  /** Extra classes for the <img>. Never use them to add opacity, blur or filters. */
+  className?: string;
+  /** Reports success/failure so a parent can avoid showing e.g. a photo counter for an image that did not load. */
+  onStatusChange?: (status: 'loaded' | 'failed') => void;
+  /** Width/height hints that reserve space; the parent stage normally fixes the aspect ratio instead. */
+  width?: number;
+  height?: number;
+}
+
+/**
+ * The single presentation component for a vehicle photograph on cards, listings, dashboards and previews.
+ * Full opacity, no filters or blur, neutral stage, srcset sized to the rendered width, lazy/priority loading, and a clean
+ * fallback (no broken-image icon, no retry loop) when a photo is missing or fails. The parent supplies the stage box.
+ */
+export const VehicleImage: React.FC<VehicleImageProps> = ({ src, alt, sizes, priority = false, fit = 'auto', className = '', onStatusChange, width, height }) => {
+  const [status, setStatus] = useState<'loading' | 'loaded' | 'failed'>('loading');
+  const [autoFit, setAutoFit] = useState<VehicleImageFit>('cover');
+
+  useEffect(() => { setStatus('loading'); }, [src]);
+
+  if (!src || status === 'failed') {
+    return (
+      <div data-testid="vehicle-image-fallback" role="img" aria-label={`Photo not available for ${alt}`} className="flex h-full w-full flex-col items-center justify-center gap-1 bg-[#EEF2F3] text-[#64748B]">
+        <CarFront className="h-8 w-8 text-[#176B87]/60" aria-hidden="true" />
+        <span className="text-xs font-semibold">Photo not available</span>
+      </div>
+    );
+  }
+
+  const settle = (el: HTMLImageElement | null) => {
+    if (!el || !el.complete || el.naturalWidth === 0 || status === 'loaded') return;
+    setAutoFit(fitForImage(el.naturalWidth, el.naturalHeight));
+    setStatus('loaded');
+    onStatusChange?.('loaded');
+  };
+  const effectiveFit = fit === 'auto' ? autoFit : fit;
+
+  return (
+    <img
+      src={src}
+      srcSet={vehicleImageSrcSet(src)}
+      sizes={sizes}
+      alt={alt}
+      width={width}
+      height={height}
+      data-testid="vehicle-image"
+      data-fit={effectiveFit}
+      data-status={status}
+      className={`h-full w-full ${effectiveFit === 'cover' ? 'object-cover object-[50%_58%]' : 'object-contain'} ${className}`}
+      loading={priority ? 'eager' : 'lazy'}
+      decoding="async"
+      fetchPriority={priority ? 'high' : 'auto'}
+      onLoad={(e) => settle(e.currentTarget)}
+      onError={() => { setStatus('failed'); onStatusChange?.('failed'); }}
+      ref={settle}
+    />
+  );
+};
+
+export default VehicleImage;

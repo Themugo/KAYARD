@@ -1652,6 +1652,7 @@ export const VehicleMarketplace: React.FC<VehicleMarketplaceProps> = ({
                       <InventoryCardMedia
                         title={v.title}
                         images={v.images}
+                        thumbs={v.imageThumbs}
                         priority={idx < 3}
                         onOpen={() => handleVehicleSelect(v)}
                         className={viewMode === 'list' ? 'aspect-[16/10] w-full sm:aspect-[4/3] sm:h-auto sm:w-[260px] sm:shrink-0 sm:self-stretch' : 'aspect-[16/11] w-full sm:aspect-[4/3]'}

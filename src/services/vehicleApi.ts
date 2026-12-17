@@ -519,6 +519,7 @@ export function mapBackendCarToVehicle(car: BackendCar): Vehicle {
     listingType: isAuction ? 'auction' : 'fixed',
     images: imageUrls,
     image: cardImageUrls[0] || imageUrls[0] || undefined,
+    imageThumbs: imageRecords.map((img) => img.thumb || img.card || img.url),
     // Keep responsive media metadata available to detail/gallery surfaces without changing the existing Vehicle.images contract.
     description: car.description || '',
     features: car.features || [],
