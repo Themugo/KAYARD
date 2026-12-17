@@ -94,7 +94,7 @@ export default function WebhoistOverview() {
             <Crown size={13} style={{ color: 'var(--admin-brand)' }} />
             <span style={{ fontSize: 10, color: 'var(--admin-brand)', fontWeight: 700, letterSpacing: '0.14em', textTransform: 'uppercase' }}>Platform Owner</span>
           </div>
-          <h1 style={{ fontFamily: 'var(--font-display)', fontWeight: 900, fontStyle: 'italic', fontSize: 'clamp(1.5rem,2.6vw,2.2rem)', color: 'var(--admin-ink)', margin: 0 }}>
+          <h1 style={{ fontFamily: 'var(--font-display)', fontWeight: 900, fontSize: 'clamp(1.5rem,2.6vw,2.2rem)', color: 'var(--admin-ink)', margin: 0 }}>
             System Overview
           </h1>
           <p style={{ color: 'var(--admin-muted-content)', fontSize: 13, marginTop: 4 }}>

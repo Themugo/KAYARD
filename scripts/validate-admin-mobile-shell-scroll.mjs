@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 
 const read = (path) => fs.readFileSync(new URL(path, import.meta.url), 'utf8');
 const layout = read('../src/components/admin/AdminLayout.tsx');
-const sidebar = read('../src/components/admin/AdminSidebar.tsx');
+const sidebar = read('../src/components/admin/AdminSidebar.tsx') + '\n' + read('../src/components/admin/adminNavigation.ts');
 const shellCss = read('../src/styles/kayad-admin-shell.css');
 const dashboardCss = read('../src/features/admin-command-centre.css');
 
@@ -19,7 +19,7 @@ const checks = [
   ['drawer exposes modal semantics when open', sidebar.includes("role={mobileOpen ? 'dialog' : undefined}") && sidebar.includes('aria-modal={mobileOpen ? true : undefined}')],
   ['mobile dashboard hero is compact', dashboardCss.includes('Mobile command-centre refinement') && dashboardCss.includes('min-height: 0;') && dashboardCss.includes('padding: 15px;')],
   ['mobile quick actions remain two-column and KPI spacing tightens', dashboardCss.includes('grid-template-columns: repeat(2, minmax(0, 1fr))') && dashboardCss.includes('min-height: 72px;')],
-  ['existing route and permission calculation is preserved', sidebar.includes('roleLinks(user)') && sidebar.includes('canOpenAdminPage') && sidebar.includes('link.superadmin') && sidebar.includes('NAVIGATION_GROUPS')],
+  ['existing route and permission calculation is preserved', sidebar.includes('permittedAdminPaths(user)') && sidebar.includes('canOpenAdminPage') && sidebar.includes('member.superadmin') && sidebar.includes('NAVIGATION_GROUPS')],
 ];
 
 let passed = 0;

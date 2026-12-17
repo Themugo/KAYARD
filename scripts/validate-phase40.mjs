@@ -8,9 +8,6 @@ const pass = (name, detail) => { checks.push({ name, ok: true, detail }); };
 const read = (file) => fs.readFileSync(path.join(root, file), "utf8");
 
 const productionFiles = [
-  "src/components/home/PartnerEcosystem.tsx",
-  "src/components/home/CustomerTestimonials.tsx",
-  "src/components/home/CustomerStories.tsx",
   "src/components/TrustBadgeMatrix.tsx",
   "src/features/FinancingView.tsx",
   "src/components/TcoCalculator.tsx",

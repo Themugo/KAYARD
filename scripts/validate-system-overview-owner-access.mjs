@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 const root = process.cwd();
 const page = fs.readFileSync(path.join(root, 'src/pages/admin/WebhoistOverview.jsx'), 'utf8');
-const sidebar = fs.readFileSync(path.join(root, 'src/components/admin/AdminSidebar.tsx'), 'utf8');
+const sidebar = fs.readFileSync(path.join(root, 'src/components/admin/AdminSidebar.tsx'), 'utf8') + '\n' + fs.readFileSync(path.join(root, 'src/components/admin/adminNavigation.ts'), 'utf8');
 const routes = fs.readFileSync(path.join(root, 'backend/routes/adminRoutes.js'), 'utf8');
 const tests = fs.readFileSync(path.join(root, 'src/__tests__/pages/admin/adminLightSurfaces.test.jsx'), 'utf8');
 const checks = [

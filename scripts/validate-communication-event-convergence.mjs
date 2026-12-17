@@ -15,7 +15,7 @@ const required = [
   ['backend/controllers/disputeController.js', ['COMMUNICATION_EVENTS.DISPUTE_OPENED','COMMUNICATION_EVENTS.DISPUTE_RESOLVED']],
   ['backend/services/dealerSubscription.service.js', ['COMMUNICATION_EVENTS.SUBSCRIPTION_ACTIVATED']],
   ['backend/services/support/supportCase.service.js', ['COMMUNICATION_EVENTS.SUPPORT_CASE_CREATED','COMMUNICATION_EVENTS.SUPPORT_CASE_UPDATED']],
-  ['backend/controllers/authController.js', ['COMMUNICATION_EVENTS.REGISTRATION','COMMUNICATION_EVENTS.EMAIL_VERIFICATION']],
+  ['backend/controllers/authController.js', ['COMMUNICATION_EVENTS.EMAIL_VERIFICATION','COMMUNICATION_EVENTS.PASSWORD_RESET','COMMUNICATION_EVENTS.DEALER_SUBMITTED']],
 ];
 let passed=0;
 for (const [file, needles] of required) {

@@ -17,7 +17,7 @@ assert.ok(navbar.includes('Explore KAYARD'), 'canonical drawer contains grouped 
 assert.ok(navbar.includes('Dealer workspace') && navbar.includes('Staff workspace'), 'drawer provides role-aware workspace links');
 assert.ok(navbar.includes("import { isSellerRole } from '../utils/authRoutes'"), 'seller role uses the canonical role helper');
 assert.ok(navbar.includes("isSellerRole(user.role) && <button type=\"button\" onClick={() => handleNavSelect('dashboard:my-vehicles')}"), 'My Vehicles (personal selling) is visible only to personal seller roles');
-assert.ok(authRoles.includes("'individual_seller'") && authRoles.includes("'broker'"), 'seller role set comes from canonical auth role definitions');
+assert.ok(authRoles.includes("SELLER_ROLES = ['dealer', 'user']") && !authRoles.includes("'individual_seller'") && !authRoles.includes("'broker'"), 'seller role set comes from canonical auth role definitions');
 assert.ok(navbar.includes('>My Account</button>'), 'personal identity is labelled My Account, not Buyer Account');
 assert.ok(navbar.includes('onLogout'), 'drawer retains sign-out action');
 assert.ok(navbar.includes('user.email'), 'drawer retains signed-in account identity');

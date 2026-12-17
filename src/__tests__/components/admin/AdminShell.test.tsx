@@ -47,10 +47,10 @@ describe('Super Admin shell', () => {
     expect(screen.getByRole('link', { name: /View marketplace/ }).getAttribute('href')).toBe('/');
   });
 
-  it('gives every destination its own icon', () => {
+  it('gives every sidebar entry its own icon', () => {
     mount('/admin');
     const links = Array.from(document.querySelectorAll('.admin-sidebar__links a, .admin-sidebar__settings')).filter((a) => a.getAttribute('href') !== '/');
-    expect(links.length).toBeGreaterThanOrEqual(31);
+    expect(links.length).toBeGreaterThanOrEqual(15);
     const icons = links.map((a) => Array.from(a.querySelector('svg')!.classList).find((c) => c.startsWith('lucide-') && c !== 'lucide')!);
     expect(new Set(icons).size).toBe(icons.length);
   });

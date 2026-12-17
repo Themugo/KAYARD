@@ -24,7 +24,7 @@ const DEFAULT_BRANDING = {
   logoType: 'image',
   logoText: 'KAYARD.KE',
   logoUrl: '/branding/kayard-ke-logo.png',
-  brandTagline: 'Premium Vehicle Marketplace',
+  brandTagline: 'VEHICLE MARKETPLACE',
   countryBadgeShow: true,
   countryBadgeText: 'KE',
   navbarBg: '', navbarText: '', navbarNavBg: '', footerBg: '', footerText: '', footerAccent: '',

@@ -6,6 +6,8 @@ import { AlertCircle, ArrowRight, CheckCircle2, Gavel, UserCog, Car, Wallet } fr
  * guessed or filled. Definitions of every money figure: reports/DEALER-FINANCIAL-DEFINITIONS.md.
  */
 export type CommandCentreData = {
+  /** Present only in the server pending-review shape (dealer not yet approved). */
+  onboarding?: { status?: string; canPublish?: boolean; privateDraftCount?: number } | null;
   access?: { owner?: boolean };
   listings?: { total: number; active: number; pendingApproval: number; draft: number; sold: number; hidden: number; reserved: number };
   leads?: { totalLeads: number; newEnquiries: number; unansweredLeads: number; offersAwaitingDecision: number };
@@ -45,7 +47,7 @@ const endsIn = (iso?: string | null) => {
 const SEVERITY: Record<string, string> = { critical: 'border-[#FDA29B] bg-[#FEF3F2] text-[#7A271A]', warning: 'border-[#FEDF89] bg-[#FFFAEB] text-[#7A2E0E]', info: 'border-[#B8DDD8] bg-[#EEF8F6] text-[#0A3340]' };
 const SEVERITY_LABEL: Record<string, string> = { critical: 'Urgent', warning: 'Soon', info: 'New' };
 
-type Props = { data: CommandCentreData | null; loading: boolean; unavailable?: boolean; onOpen: (section: string) => void; onRetry?: () => void; /** The overview renders the attention queue itself, so the panel omits its copy. */ hideAttention?: boolean };
+type Props = { data: CommandCentreData | null; loading: boolean; unavailable?: boolean; onOpen: (section: string) => void; onRetry?: () => void; /** The overview renders the attention queue itself, so the panel omits its copy. */ hideAttention?: boolean; /** Hide the "Business overview" tiles when the page already shows those counts (the dashboard overview does). */ hideBusiness?: boolean };
 
 const Tile = ({ label, value, hint, onClick, testId }: { label: string; value: React.ReactNode; hint?: string; onClick?: () => void; testId?: string }) => {
   const inner = (<><p className="text-[11px] font-semibold uppercase tracking-wide text-[#64748B]">{label}</p><p className="mt-1 break-words text-lg font-bold leading-tight text-[#0A3340] sm:text-xl">{value}</p>{hint && <p className="mt-0.5 text-xs text-[#475569]">{hint}</p>}</>);
@@ -65,7 +67,7 @@ const Section = ({ id, title, icon: Icon, action, children }: { id: string; titl
   </section>
 );
 
-export default function CommandCentrePanel({ data, loading, unavailable, onOpen, onRetry, hideAttention }: Props) {
+export default function CommandCentrePanel({ data, loading, unavailable, onOpen, onRetry, hideAttention, hideBusiness }: Props) {
   if (loading) {
     return <div className="mb-5 space-y-3" role="status" aria-label="Loading command centre" data-testid="command-centre-loading">{[0, 1, 2].map((i) => <div key={i} className="h-24 animate-pulse rounded-xl bg-[#E1EDEB]" />)}</div>;
   }
@@ -107,7 +109,7 @@ export default function CommandCentrePanel({ data, loading, unavailable, onOpen,
         </Section>
       )}
 
-      {(listings || leads || auctions) && (
+      {!hideBusiness && (listings || leads || auctions) && (
         <Section id="cc-business" title="Business overview" icon={Car}>
           <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 xl:grid-cols-4">
             {listings && <><Tile testId="tile-active" label="Active listings" value={listings.active} onClick={() => onOpen('inventory')} />

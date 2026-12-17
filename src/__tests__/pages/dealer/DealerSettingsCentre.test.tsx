@@ -16,14 +16,11 @@ beforeEach(() => {
 });
 
 describe('Dealer settings centre', () => {
-  it('Verification card: a failed read offers Try again, makes a real second request and recovers', async () => {
-    m.verif.mockRejectedValueOnce(new Error('boom')).mockResolvedValueOnce({ onboardingStage: 'approved' });
+  it('does not repeat the verification status: it lives once, in the sidebar Account status', async () => {
     render(<DealerSettingsPanel userId="d1" />);
-    expect(await screen.findByText(/Verification status is unavailable/)).toBeInTheDocument();
-    await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
-    await waitFor(() => expect(m.verif).toHaveBeenCalledTimes(2));
-    expect(await screen.findByTestId('verification-stage')).toBeInTheDocument();
-    expect(screen.queryByText(/Verification status is unavailable/)).not.toBeInTheDocument();
+    expect(await screen.findByLabelText(/Business name/)).toHaveValue('Amani');
+    expect(screen.queryByTestId('verification-stage')).toBeNull();
+    expect(m.verif).not.toHaveBeenCalled();
   });
   it('opens on Profile and offers only the three settings sections (Team and Banking live in the main menu)', async () => {
     render(<DealerSettingsPanel userId="d1" />);

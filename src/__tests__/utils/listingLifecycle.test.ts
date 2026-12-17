@@ -15,9 +15,9 @@ describe('listing lifecycle mapping (read-only view of cars.status)', () => {
     expect(info.marketplaceVisible).toBe(visible);
   });
 
-  it('keeps pending as under review: it is never promoted to active', () => {
+  it('keeps pending as a platform hold: it is never promoted to active', () => {
     expect(getListingLifecycle('pending').marketplaceVisible).toBe(false);
-    expect(getListingLifecycle('pending').label).toBe('Under review');
+    expect(getListingLifecycle('pending').label).toBe('On hold');
   });
 
   it('does not present hidden as "Rejected" (the data cannot distinguish rejection from withdrawal)', () => {

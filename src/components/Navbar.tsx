@@ -370,7 +370,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               <KenyaFlag className="kayad-brand__kenya-flag" />
             </span>
             <span className="kayad-brand__tag kayad-brand__tag--reserved">
-              {branding.brandTagline || 'Premium Vehicle Marketplace'}
+              {branding.brandTagline || 'VEHICLE MARKETPLACE'}
             </span>
           </span>
         </a>

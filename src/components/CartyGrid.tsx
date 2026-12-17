@@ -3,7 +3,6 @@ import { Link } from 'react-router-dom';
 import { Gauge, MapPin, ArrowRight } from 'lucide-react';
 import LazyImage from './LazyImage';
 
-const FALLBACK = 'https://images.unsplash.com/photo-1503376780353-7e8f0e4b39f4?q=80&w=1200&auto=format&fit=crop';
 
 interface CarImage { url?: string; }
 interface CarLocation { city?: string; }
@@ -92,7 +91,7 @@ const CarGridItem = memo(function CarGridItem({ car, listView = false, isMobile 
             width: isMobile ? '100%' : 300, height: isMobile ? 200 : 200,
             flexShrink: 0, position: 'relative', overflow: 'hidden', background: '#0a3340',
           }}>
-            <LazyImage src={img} fallback={FALLBACK} alt={car.title} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+            <LazyImage src={img} alt={car.title} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
             <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(to right, rgba(10, 51, 64, 0.5), transparent)', opacity: hovered ? 0 : 1 }} />
             <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, height: '40%', background: 'linear-gradient(transparent, rgba(10, 51, 64, 0.6))' }} />
             {isLiveNow && (
@@ -139,7 +138,7 @@ const CarGridItem = memo(function CarGridItem({ car, listView = false, isMobile 
       <Link to={detailTo} className="block no-underline">
         <div className="overflow-hidden rounded-xl" style={{ background: 'var(--card)', border: '1px solid var(--border)' }}>
           <div className="relative overflow-hidden" style={{ aspectRatio: '16/9', background: '#0a3340' }}>
-            <LazyImage src={img} fallback={FALLBACK} alt={car.title} className="w-full h-full object-cover" />
+            <LazyImage src={img} alt={car.title} className="w-full h-full object-cover" />
             <div className="absolute inset-0" style={{ background: 'linear-gradient(to top, rgba(10, 51, 64, 0.4), transparent)' }} />
             {isSold && (
               <div style={{ position: 'absolute', inset: 0, background: 'rgba(10, 51, 64, 0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 2 }}>

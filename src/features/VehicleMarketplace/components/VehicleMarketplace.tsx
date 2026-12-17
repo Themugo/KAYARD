@@ -839,7 +839,7 @@ export const VehicleMarketplace: React.FC<VehicleMarketplaceProps> = ({
   // switching rotation off for them silently made the carousel look broken.
   // Global duration 0 = "no automatic rotation" unless an administrator has given at least one car its own screen time.
   const heroAnyCarTiming = heroSourceVehicles.some((vehicle) => resolveHeroVehicleDwellMs(heroCardContent[vehicle.id]?.displaySeconds, 0) > 0);
-  const heroAutoplayAllowed = heroRotationSwitchOn && (heroRotationMs > 0 || heroAnyCarTiming) && heroPairCount > 1;
+  const heroAutoplayAllowed = !prefersReducedMotion && heroRotationSwitchOn && (heroRotationMs > 0 || heroAnyCarTiming) && heroPairCount > 1;
   const heroPaused = heroUserPaused || heroPointerInside || heroFocusInside;
 
   useEffect(() => {
@@ -1652,6 +1652,7 @@ export const VehicleMarketplace: React.FC<VehicleMarketplaceProps> = ({
                       <InventoryCardMedia
                         title={v.title}
                         images={v.images}
+                        thumbs={v.imageThumbs}
                         priority={idx < 3}
                         onOpen={() => handleVehicleSelect(v)}
                         className={viewMode === 'list' ? 'aspect-[16/10] w-full sm:aspect-[4/3] sm:h-auto sm:w-[260px] sm:shrink-0 sm:self-stretch' : 'aspect-[16/11] w-full sm:aspect-[4/3]'}

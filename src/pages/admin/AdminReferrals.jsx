@@ -101,7 +101,7 @@ export default function AdminReferrals() {
     <div style={{ padding: '32px', background: '#f6faf9', minHeight: '100vh' }}>
       <div style={{ maxWidth: 1400, margin: '0 auto' }}>
         <div style={{ marginBottom: 28 }}>
-          <h2 style={{ fontFamily: 'var(--font-display)', fontSize: '1.8rem', fontWeight: 900, fontStyle: 'italic' }}> Referral Management</h2>
+          <h2 style={{ fontFamily: 'var(--font-display)', fontSize: '1.8rem', fontWeight: 900 }}> Referral Management</h2>
           <p style={{ color: 'var(--admin-muted-content)', fontSize: 13, marginTop: 6 }}>Referral analytics, payout oversight, and user tree lookup</p>
         </div>
 

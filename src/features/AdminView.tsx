@@ -446,7 +446,7 @@ export const AdminView: React.FC<AdminViewProps> = ({ vehicles, onQuickViewVehic
           </div>
           <div className="kayad-command-meta">
             <span className="kayad-command-meta-item"><span className="kayad-command-meta-label">Nairobi time</span><time dateTime={now.toISOString()}>{new Intl.DateTimeFormat('en-KE', { weekday: 'short', day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'Africa/Nairobi' }).format(now)} EAT</time></span>
-            <span role="status" aria-live="polite" className={`kayad-command-data-state${error || restricted.length > 0 || statsStatus === 'error' ? ' is-limited' : loading ? ' is-loading' : ' is-ready'}`}><span aria-hidden="true" /><span className="kayad-command-data-copy"><strong>{error || restricted.length > 0 || statsStatus === 'error' ? 'Some operational data unavailable or restricted' : loading ? 'Loading operational data' : 'Operational data loaded'}</strong><small>{statsStatus === 'stale' ? 'Showing last successful statistics' : statsStatus === 'ready' ? 'Connected to current admin data sources' : 'Live data pending'}</small></span></span>
+            <span role="status" aria-live="polite" className={`kayad-command-data-state${error || restricted.length > 0 || statsStatus === 'error' ? ' is-limited' : loading ? ' is-loading' : ' is-ready'}`}><span aria-hidden="true" /><span className="kayad-command-data-copy"><strong>{error || restricted.length > 0 || statsStatus === 'error' ? 'Some operational data unavailable or restricted' : loading ? 'Loading operational data' : 'Operational data loaded'}</strong><small>{statsStatus === 'stale' ? 'Showing last successful statistics' : statsStatus === 'ready' ? (error ? 'Some admin data sources are unavailable' : 'Connected to current admin data sources') : 'Live data pending'}</small></span></span>
           </div>
           </div>
         </div>
@@ -465,7 +465,7 @@ export const AdminView: React.FC<AdminViewProps> = ({ vehicles, onQuickViewVehic
           </div>
         </div>
       </section>
-      <div className="kayad-command-toolbar"><div className="kayad-command-sync-copy"><span>{statsStatus === 'stale' ? 'Showing last successful statistics' : statsStatus === 'ready' ? 'Connected to current admin data sources' : 'Live data pending'}</span><small>{lastCheckedAt ? `Last checked ${new Intl.DateTimeFormat('en-KE', { timeZone: 'Africa/Nairobi', hour: '2-digit', minute: '2-digit', day: '2-digit', month: 'short' }).format(lastCheckedAt)} EAT` : 'Not yet synchronised'} · {autoSyncEnabled ? 'Auto-sync every 60 seconds' : 'Auto-sync paused'} · {['admin', 'superadmin'].includes(sessionUser?.role || '') ? (realtimeConnected ? 'Realtime transport connected' : 'Realtime reconnecting') : 'Role-scoped refresh'}</small></div><div className="kayad-command-sync-actions"><button type="button" className="kayad-command-specialists-toggle" onClick={() => setToolsOpen(!toolsOpen)} aria-expanded={toolsOpen} aria-controls="kayad-specialist-tools">{toolsOpen ? 'Hide' : 'Show'} specialist tools <ChevronRight className="inline h-4 w-4" aria-hidden="true" /></button><Button variant="outline" size="sm" onClick={() => setAutoSyncEnabled((value) => !value)} aria-pressed={autoSyncEnabled}>{autoSyncEnabled ? 'Pause auto-sync' : 'Resume auto-sync'}</Button><Button variant="outline" size="sm" onClick={() => void load()} disabled={loading} aria-label="Refresh administration data"><RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} /> Refresh</Button></div></div>
+      <div className="kayad-command-toolbar"><div className="kayad-command-sync-copy"><span>{statsStatus === 'stale' ? 'Showing last successful statistics' : statsStatus === 'ready' ? (error ? 'Some admin data sources are unavailable' : 'Connected to current admin data sources') : 'Live data pending'}</span><small>{lastCheckedAt ? `Last checked ${new Intl.DateTimeFormat('en-KE', { timeZone: 'Africa/Nairobi', hour: '2-digit', minute: '2-digit', day: '2-digit', month: 'short' }).format(lastCheckedAt)} EAT` : 'Not yet synchronised'} · {autoSyncEnabled ? 'Auto-sync every 60 seconds' : 'Auto-sync paused'} · {['admin', 'superadmin'].includes(sessionUser?.role || '') ? (realtimeConnected ? 'Realtime transport connected' : 'Realtime reconnecting') : 'Role-scoped refresh'}</small></div><div className="kayad-command-sync-actions"><button type="button" className="kayad-command-specialists-toggle" onClick={() => setToolsOpen(!toolsOpen)} aria-expanded={toolsOpen} aria-controls="kayad-specialist-tools">{toolsOpen ? 'Hide' : 'Show'} specialist tools <ChevronRight className="inline h-4 w-4" aria-hidden="true" /></button><Button variant="outline" size="sm" onClick={() => setAutoSyncEnabled((value) => !value)} aria-pressed={autoSyncEnabled}>{autoSyncEnabled ? 'Pause auto-sync' : 'Resume auto-sync'}</Button><Button variant="outline" size="sm" onClick={() => void load()} disabled={loading} aria-label="Refresh administration data"><RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} /> Refresh</Button></div></div>
       {(error || actionError) && (
         <Card role="alert" className={`kayad-command-alert flex items-start gap-2 p-4 text-sm ${actionError ? 'is-error' : 'is-warning'}`}>
           <AlertTriangle className="w-5 h-5 shrink-0 mt-0.5" />
@@ -536,16 +536,16 @@ export const AdminView: React.FC<AdminViewProps> = ({ vehicles, onQuickViewVehic
           </section>
           <div className="kayad-command-main-grid">
             <section className="kayad-command-panel" aria-labelledby="approval-workflows-heading" data-testid="approval-workbench">
-              <header><h2 id="approval-workflows-heading">Approval Workflows</h2><Link to="/admin/dealer-verifications">View All</Link></header>
+              <header><h2 id="approval-workflows-heading">Review Queues</h2><Link to="/admin/dealer-verifications">View All</Link></header>
               <div className="kayad-command-queue-tabs">
                 {[
                   { label: 'Dealers', href: '/admin/dealer-verifications', count: stat('pendingDealers') },
                   { label: 'Dealer Accounts', href: '/admin/sellers' },
                   { label: 'Inspectors', href: '/admin/inspector-applications' },
-                  { label: 'Vehicle Listings', href: '/admin/moderation', count: stat('pendingCars') },
+                  { label: 'Listing Safety', href: '/admin/moderation', count: stat('pendingCars') },
                   { label: 'Document Verification', href: '/admin/ntsa-queue' },
                   { label: 'Inspections', href: '/admin/inspections' },
-                ].filter((item) => canOpen(item.href)).map((item) => <Link key={item.href} to={item.href} aria-label={`Open ${item.label.toLowerCase()} approval workflow`}>{item.label}{item.count !== undefined && <b>{item.count}</b>}</Link>)}
+                ].filter((item) => canOpen(item.href)).map((item) => <Link key={item.href} to={item.href} aria-label={`Open ${item.label.toLowerCase()} review queue`}>{item.label}{item.count !== undefined && <b>{item.count}</b>}</Link>)}
               </div>
               <p className="kayad-command-empty">Each workflow retains its own domain rules and permissions; this panel only links to them.</p>
               <div className="kayad-command-approval-list" aria-live="polite">
@@ -560,7 +560,7 @@ export const AdminView: React.FC<AdminViewProps> = ({ vehicles, onQuickViewVehic
               </section>
             )}
             <section className="kayad-command-panel" aria-labelledby="recent-submissions-heading">
-              <header><h2 id="recent-submissions-heading">Recent Vehicle Submissions</h2>{canOpen('/admin/cars') && <Link to="/admin/cars">View All</Link>}</header>
+              <header><h2 id="recent-submissions-heading">Recent Listings</h2>{canOpen('/admin/cars') && <Link to="/admin/cars">View All</Link>}</header>
               <div className="kayad-command-vehicles">
                 {cars.slice(0, 4).map(car => { const firstImage = car.images?.[0]; const imageUrl = (typeof firstImage === 'string' ? firstImage : firstImage?.thumb || firstImage?.url) || car.imageUrl || car.image; return <div key={car._id} className="kayad-command-vehicle"><div className="kayad-command-vehicle-art">{imageUrl && !failedVehicleImages.includes(`${car._id}:${imageUrl}`) ? <img src={imageUrl} alt={car.title || 'Vehicle submission'} loading="lazy" onError={() => setFailedVehicleImages((current) => current.includes(`${car._id}:${imageUrl}`) ? current : [...current, `${car._id}:${imageUrl}`])} /> : <Car size={32} aria-hidden="true" />}</div><strong>{car.title || 'Untitled vehicle'}</strong><small>{car.year ? `${car.year} · ` : ''}{typeof car.price === 'number' ? `KES ${car.price.toLocaleString()}` : 'Price not provided'}</small><span>{car.status || 'Status unavailable'}</span></div>; })}
                 {cars.length > 0 && <p className="kayad-command-data-note" data-testid="vehicles-scope-note">{carsTotal !== null ? `Newest ${Math.min(4, cars.length)} of ${carsTotal} vehicle record${carsTotal === 1 ? '' : 's'} (server count, newest first)` : `Newest ${Math.min(4, cars.length)} loaded vehicle records (total unavailable)`}{(search.trim() || queue === 'pendingVehicles') ? ' matching the current filter' : ''}.</p>}
@@ -568,10 +568,10 @@ export const AdminView: React.FC<AdminViewProps> = ({ vehicles, onQuickViewVehic
               </div>
             </section>
             <section className="kayad-command-panel" aria-labelledby="customer-risk-heading">
-              <header><h2 id="customer-risk-heading">Customer &amp; Risk Operations</h2>{canOpen('/admin/support') && <Link to="/admin/support" aria-label="Open support queue">View Support</Link>}</header>
+              <header><h2 id="customer-risk-heading">Customer &amp; Risk Operations</h2>{canOpen('/admin/support-tickets') && <Link to="/admin/support-tickets" aria-label="Open support queue">View Support</Link>}</header>
               <p className="kayad-command-empty">Review customer support demand and route operational issues through the existing authorized workspaces.</p>
               <div className="kayad-command-risk-links">
-                {canOpen('/admin/support') && <Link to="/admin/support" aria-label="Open support tickets queue"><LifeBuoy size={16} /> Support queue <ChevronRight size={14} /></Link>}
+                {canOpen('/admin/support-tickets') && <Link to="/admin/support-tickets" aria-label="Open support tickets queue"><LifeBuoy size={16} /> Support queue <ChevronRight size={14} /></Link>}
                 {canOpen('/admin/escrows') && <Link to="/admin/escrows" aria-label="Open escrow operations"><ShieldCheck size={16} /> Escrow operations <ChevronRight size={14} /></Link>}
               </div>
             </section>

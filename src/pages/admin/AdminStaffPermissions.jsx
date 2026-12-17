@@ -130,7 +130,7 @@ export default function AdminStaffPermissions() {
     <div style={{ maxWidth: 1100, margin: '0 auto', padding: '0 4px' }}>
       <div style={{ marginBottom: 24 }}>
         <div style={{ fontSize: 9, color: 'var(--brand)', fontWeight: 800, letterSpacing: '0.18em', textTransform: 'uppercase', marginBottom: 6 }}>System Owner</div>
-        <h2 style={{ fontFamily: 'var(--font-display)', fontWeight: 900, fontStyle: 'italic', fontSize: 'clamp(1.5rem,2.5vw,2rem)', color: '#0a3340', margin: '0 0 6px' }}>Staff Duties & Permissions</h2>
+        <h2 style={{ fontFamily: 'var(--font-display)', fontWeight: 900, fontSize: 'clamp(1.5rem,2.5vw,2rem)', color: '#0a3340', margin: '0 0 6px' }}>Staff Duties & Permissions</h2>
         <p style={{ color: 'var(--text-muted)', fontSize: 14, margin: 0 }}>Assign exactly which duties each admin can access. Changes take effect on their next request.</p>
       </div>
 
@@ -195,7 +195,7 @@ export default function AdminStaffPermissions() {
           <div onClick={e => e.stopPropagation()} role="presentation" style={{ background: 'var(--card)', border: '1px solid var(--border-soft)', borderRadius: 18, width: '100%', maxWidth: 620, maxHeight: '85vh', overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
             <div style={{ padding: '18px 22px', borderBottom: '1px solid var(--border)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <div>
-                <div style={{ fontFamily: 'var(--font-display)', fontStyle: 'italic', fontWeight: 700, fontSize: 20, color: '#0a3340' }}>Duties — {editing.name}</div>
+                <div style={{ fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: 20, color: '#0a3340' }}>Duties — {editing.name}</div>
                 <div style={{ fontSize: 12, color: 'var(--text-muted)', textTransform: 'capitalize' }}>Base role: {editing.role.replace('_', ' ')}</div>
               </div>
               <button onClick={() => !saving && setEditing(null)} style={{ background: 'none', border: 'none', color: 'var(--text-muted)', cursor: 'pointer' }}><X size={20} /></button>

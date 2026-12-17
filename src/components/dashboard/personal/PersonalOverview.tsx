@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowRight, Car, CheckCircle2, CircleAlert, Clock3, Gavel, LayoutDashboard, MessageCircle, PlusCircle, ShieldCheck, ShoppingBag, UserRound } from 'lucide-react';
+import { ArrowRight, Bell, Car, CheckCircle2, ChevronRight, CircleAlert, Clock3, Gavel, LayoutDashboard, Mail, MessageCircle, PlusCircle, ShieldCheck, ShoppingBag, UserRound } from 'lucide-react';
 import type { BackendCar } from '../../../services/vehicleApi';
 import { getListingLifecycle } from '../../../utils/listingLifecycle';
 import { ListingStatusBadge } from '../../listing/ListingPresentation';
@@ -65,7 +65,7 @@ function VehicleRow({ l, onManage }: { l: BackendCar; onManage: () => void }) {
           <h3 className="truncate text-sm font-black text-[#082B40]">{l.brand} {l.model}</h3>
           <ListingStatusBadge status={l.status} label={info.label} />
         </div>
-        <p className="mt-0.5 truncate text-xs text-[#475569]">{facts}</p>
+        <p className="mt-0.5 line-clamp-2 text-xs text-[#475569]" title={facts}>{facts}</p>
         <div className="mt-1.5 flex flex-wrap items-center justify-between gap-2">
           <p className="text-sm font-black text-[#0B6B63]">{kes(l.price)}{typeof l.views === 'number' && <span className="ml-2 text-xs font-semibold text-[#5B7480]">{l.views.toLocaleString('en-KE')} views</span>}</p>
           <button type="button" onClick={onManage} className="inline-flex min-h-9 items-center gap-1 rounded-lg border border-[#DCE9E7] px-3 text-xs font-bold text-[#0A3545] hover:bg-[#F4F9F8]">Manage <ArrowRight size={13} aria-hidden="true" /></button>
@@ -80,12 +80,18 @@ export default function PersonalOverview({ density, sourceError, listings, listi
   const recentListings = [...listings].sort((x, y) => time(y) - time(x)).slice(0, 3);
   const quick: Array<{ label: string; desc: string; icon: React.ElementType; run: () => void }> = [
     { label: 'Create listing', desc: 'List your own vehicle', icon: PlusCircle, run: () => onGo('create-listing') },
-    { label: 'Saved vehicles', desc: 'Offers and purchases too', icon: ShoppingBag, run: () => onGo('buying') },
     { label: 'Seller enquiries', desc: 'Buyers asking about your cars', icon: MessageCircle, run: () => onGo('seller-enquiries') },
     { label: 'Deals & escrow', desc: 'Follow your transactions', icon: ShieldCheck, run: () => onGo('deals') },
-    { label: 'Messages', desc: 'Your conversations', icon: MessageCircle, run: () => onGo('messages') },
+    { label: 'Messages', desc: 'Your conversations', icon: Mail, run: () => onGo('messages') },
     { label: 'Auctions', desc: 'Bids and verification', icon: Gavel, run: () => onGo('auctions') },
   ];
+  // Action-first: only real, confirmed items that need the owner's attention. Nothing is shown when there is nothing to do.
+  const countOf = (m: Metric) => (m.state === 'ready' && typeof m.value === 'number' ? m.value : 0);
+  const attention: Array<{ key: string; label: string; desc: string; icon: React.ElementType; run: () => void }> = [];
+  if (countOf(metrics.enquiries) > 0) attention.push({ key: 'enquiries', label: `${countOf(metrics.enquiries)} buyer ${countOf(metrics.enquiries) === 1 ? 'enquiry' : 'enquiries'} to answer`, desc: 'Reply promptly to keep buyers engaged', icon: MessageCircle, run: () => onGo('seller-enquiries') });
+  if (countOf(metrics.deals) > 0) attention.push({ key: 'deals', label: `${countOf(metrics.deals)} open ${countOf(metrics.deals) === 1 ? 'deal' : 'deals'} in progress`, desc: 'Follow payments and handover', icon: ShieldCheck, run: () => onGo('deals') });
+  if (trust.emailVerified === false) attention.push({ key: 'email', label: 'Verify your email', desc: 'Confirm the address on your account', icon: Mail, run: () => onGo('trust') });
+  if (trust.phone === 'unverified' || trust.phone === 'no_phone') attention.push({ key: 'phone', label: trust.phone === 'no_phone' ? 'Add and verify your phone number' : 'Verify your phone number', desc: 'Verified contact details build buyer trust', icon: ShieldCheck, run: () => onGo('trust') });
   const phoneText = { loading: 'Checking…', verified: 'Verified', unverified: 'Not verified', no_phone: 'No number added', unavailable: 'Status unavailable' }[trust.phone];
   const chip = (ok: boolean, text: string) => ok
     ? <span className="inline-flex items-center gap-1 rounded-full bg-[#E8F7F3] px-2 py-0.5 text-[11px] font-bold text-[#0B6B63]"><CheckCircle2 size={12} aria-hidden="true" />{text}</span>
@@ -94,6 +100,16 @@ export default function PersonalOverview({ density, sourceError, listings, listi
   return (
     <div className="space-y-4" data-kayad-personal-overview="true">
       {sourceError && <div role="alert" className="rounded-xl border border-[#B8D9D6] bg-[#F5FBFA] p-3 text-xs font-semibold text-[#0A3545]">{sourceError}</div>}
+      {attention.length > 0 && (
+        <section className="rounded-xl border border-[#F2D9A6] bg-[#FFFBF0] p-3 sm:p-4" aria-labelledby="overview-attention-title" data-kayad-attention="true">
+          <div className="flex items-center gap-2"><Bell size={15} className="text-[#9A5B13]" aria-hidden="true" /><h2 id="overview-attention-title" className="text-sm font-black text-[#5C3A0B]">Needs your attention</h2></div>
+          <ul className="mt-2 divide-y divide-[#F2D9A6]/70">
+            {attention.map((a) => (
+              <li key={a.key}><button type="button" onClick={a.run} className="flex min-h-12 w-full items-center gap-3 py-1.5 text-left"><span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-white text-[#9A5B13] ring-1 ring-[#F2D9A6]"><a.icon size={15} aria-hidden="true" /></span><span className="min-w-0 flex-1"><span className="block text-sm font-bold text-[#3B2A0A]">{a.label}</span><span className="block text-[11px] text-[#7A5A1E]">{a.desc}</span></span><ChevronRight size={16} className="shrink-0 text-[#9A5B13]" aria-hidden="true" /></button></li>
+            ))}
+          </ul>
+        </section>
+      )}
       <div className={`grid grid-cols-2 xl:grid-cols-4 ${gap}`}>
         <MetricCard density={density} title="My listings" metric={metrics.listings} icon={Car} onClick={() => onGo('my-vehicles')} />
         <MetricCard density={density} title="Saved vehicles" metric={metrics.saved} icon={ShoppingBag} onClick={() => onGo('buying')} />
@@ -131,9 +147,9 @@ export default function PersonalOverview({ density, sourceError, listings, listi
         <div className="min-w-0 space-y-4">
           <section className={`${card} p-4 sm:p-5`} aria-labelledby="overview-quick-title">
             <p className={label}>Shortcuts</p><h2 id="overview-quick-title" className="text-lg font-black text-[#082B40]">Quick actions</h2>
-            <div className="mt-3 grid grid-cols-1 gap-1.5 sm:grid-cols-2 xl:grid-cols-1">
-              {quick.map((q) => <button key={q.label} type="button" onClick={q.run} className="flex min-h-11 items-center gap-3 rounded-lg px-2 text-left hover:bg-[#F4F9F8]"><span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-[#11B8A6]/10 text-[#0B6B63]"><q.icon size={16} aria-hidden="true" /></span><span className="min-w-0"><span className="block text-sm font-bold text-[#082B40]">{q.label}</span><span className="block truncate text-[11px] text-[#5B7480]">{q.desc}</span></span></button>)}
-              <button type="button" onClick={() => onNavigate('marketplace')} className="flex min-h-11 items-center gap-3 rounded-lg px-2 text-left hover:bg-[#F4F9F8]"><span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-[#11B8A6]/10 text-[#0B6B63]"><Car size={16} aria-hidden="true" /></span><span><span className="block text-sm font-bold text-[#082B40]">Search marketplace</span><span className="block text-[11px] text-[#5B7480]">Find your next vehicle</span></span></button>
+            <div className="mt-3 grid grid-cols-2 gap-1.5 xl:grid-cols-1">
+              {quick.map((q) => <button key={q.label} type="button" onClick={q.run} className="flex min-h-11 items-center gap-3 rounded-lg px-2 text-left hover:bg-[#F4F9F8]"><span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-[#11B8A6]/10 text-[#0B6B63]"><q.icon size={16} aria-hidden="true" /></span><span className="min-w-0"><span className="block text-sm font-bold text-[#082B40]">{q.label}</span><span className="block truncate text-[11px] text-[#5B7480] max-sm:hidden">{q.desc}</span></span></button>)}
+              <button type="button" onClick={() => onNavigate('marketplace')} className="flex min-h-11 items-center gap-3 rounded-lg px-2 text-left hover:bg-[#F4F9F8]"><span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-[#11B8A6]/10 text-[#0B6B63]"><Car size={16} aria-hidden="true" /></span><span><span className="block text-sm font-bold text-[#082B40]">Search marketplace</span><span className="block text-[11px] text-[#5B7480] max-sm:hidden">Find your next vehicle</span></span></button>
             </div>
           </section>
 
@@ -153,7 +169,7 @@ export default function PersonalOverview({ density, sourceError, listings, listi
             <p className={label}>Account</p><h2 id="overview-trust-title" className="text-lg font-black text-[#082B40]">Account & trust</h2>
             <dl className="mt-3 space-y-2 text-sm">
               <div className="flex items-center justify-between gap-3"><dt className="text-[#475569]">Email</dt><dd>{chip(trust.emailVerified === true, trust.emailVerified === true ? 'Verified' : trust.emailVerified === false ? 'Not verified' : 'Status unavailable')}</dd></div>
-              <div className="flex items-center justify-between gap-3"><dt className="text-[#475569]">Phone</dt><dd>{chip(trust.phone === 'verified', phoneText)}</dd></div>
+              <div className="flex items-center justify-between gap-3"><dt className="text-[#475569]">Phone</dt><dd className="flex items-center gap-2">{chip(trust.phone === 'verified', phoneText)}{(trust.phone === 'unverified' || trust.phone === 'no_phone') && <button type="button" onClick={() => onGo('trust')} className="text-xs font-bold text-[#0B6B63] underline-offset-2 hover:underline">{trust.phone === 'no_phone' ? 'Add' : 'Verify'}</button>}</dd></div>
             </dl>
             <div className="mt-4 flex flex-wrap gap-2">
               <button type="button" onClick={() => onGo('trust')} className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-[#082B40] px-4 text-xs font-bold text-white"><ShieldCheck size={14} aria-hidden="true" />Verification & trust</button>

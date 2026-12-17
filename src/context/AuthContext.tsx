@@ -256,7 +256,11 @@ export function AuthProvider({ children }: AuthProviderProps) {
     } catch (error: any) {
       // 401 = the server already considers this session gone; that is a confirmed sign-out.
       if (error?.status !== 401) {
-        return { ok: false, message: error?.message || 'Sign-out could not be confirmed by the server. You are still signed in.' };
+        // No HTTP status = the request never completed (offline, aborted, timed out): say that in plain words, never a raw transport string.
+        const offline = typeof error?.status !== 'number' || error.status === 0 || error.status >= 502;
+        return { ok: false, message: offline
+          ? 'We could not reach the server to sign you out, so you are still signed in. Check your connection and tap Sign out again.'
+          : (error?.message || 'Sign-out could not be confirmed by the server. You are still signed in.') };
       }
     }
     clearCSRFToken();

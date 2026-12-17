@@ -138,7 +138,7 @@ export default function AdminChatModeration() {
     <div style={{ padding: 'clamp(16px, 3vw, 32px)', background: '#f6faf9', minHeight: '100vh' }}>
       <div style={{ maxWidth: 1400, margin: '0 auto' }}>
         <div style={{ marginBottom: 24 }}>
-          <h2 style={{ fontFamily: 'var(--font-display)', fontSize: '1.8rem', fontWeight: 900, fontStyle: 'italic', marginBottom: 6 }}>Chat Moderation</h2>
+          <h2 style={{ fontFamily: 'var(--font-display)', fontSize: '1.8rem', fontWeight: 900, marginBottom: 6 }}>Chat Moderation</h2>
           <p style={{ color: 'var(--admin-muted-content)', fontSize: 13, margin: 0 }}>Read-only conversation review for dispute resolution. Message removal and chat blocking are audited moderation actions.</p>
         </div>
         <div className="admin-chat-layout" style={{ display: 'grid', gridTemplateColumns: 'minmax(280px, 400px) minmax(0, 1fr)', gap: 24, alignItems: 'start' }}>

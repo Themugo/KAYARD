@@ -1,24 +1,22 @@
 import BrandMark from '../BrandMark';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
-import {
-  LayoutDashboard, Users, Car, ShieldCheck, LifeBuoy, Gavel, Lock, DollarSign, UserCheck, Star, Shield, Crown, PanelRight, ChevronLeft,
-  Activity, Megaphone, Settings, AlertTriangle, ClipboardCheck, ClipboardList, Landmark, Scale, BarChart3,
-  Gift, MessageSquare, TrendingUp, Bell, X, type LucideIcon, Flag, TicketCheck,
-  Radio, ChevronDown, BriefcaseBusiness, Building2, Wrench,
-  BadgeCheck, UserSearch, IdCard, Gauge, Server, KeyRound, MessageSquareText, Store, Globe, Palette, Sparkles, PanelsTopLeft,
-} from 'lucide-react';
+import { Settings, PanelRight, ChevronLeft, Bell, X, ChevronDown, Store, type LucideIcon } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import { adminAPI } from '../../api/api';
-import { getEffectivePermissions, canOpenAdminPage } from '../../utils/permissions';
+import { ADMIN_NAVIGATION_GROUPS, ADMIN_SETTINGS_SECTION, permittedAdminPaths } from './adminNavigation';
 import { useSocket } from '../../context/SocketContext';
 
 interface LinkItem {
+  /** Section id (stable, used for counters and test ids). */
+  id: string;
+  /** Destination of the entry: the first member this administrator may open. */
   to: string;
   icon: LucideIcon;
   label: string;
-  superadmin?: boolean;
   danger?: boolean;
+  /** Every permitted member path of the section: the entry is active on any of them, and its badge sums their counters. */
+  memberPaths: string[];
 }
 
 interface NavigationGroup {
@@ -28,89 +26,7 @@ interface NavigationGroup {
   links: LinkItem[];
 }
 
-// Grouped by the work an administrator is doing, in the order a day usually runs: look at the platform, run the marketplace, onboard and
-// verify the people who sell on it, handle money, look after customers, grow the business, then administer the platform itself.
-// Every destination from the previous four-group layout is kept exactly once; only grouping and order changed. Settings is NOT in a
-// group: it is pinned to the bottom of the sidebar (see SETTINGS_LINK) so it is reachable whatever is expanded or collapsed.
-const NAVIGATION_GROUPS: NavigationGroup[] = [
-  {
-    id: 'command-centre', label: 'Command Centre', icon: LayoutDashboard,
-    links: [
-      { to: '/admin', icon: LayoutDashboard, label: 'Dashboard' },
-      { to: '/admin/traffic-analytics', icon: Globe, label: 'Traffic Analytics', superadmin: true },
-    ],
-  },
-  {
-    id: 'marketplace', label: 'Marketplace', icon: Car,
-    links: [
-      { to: '/admin/cars', icon: Car, label: 'Listings' },
-      { to: '/admin/moderation', icon: ShieldCheck, label: 'Moderation' },
-      { to: '/admin/public-platform', icon: PanelsTopLeft, label: 'Public Platform' },
-      { to: '/admin/featured-vehicles', icon: Sparkles, label: 'Featured Vehicles' },
-      { to: '/admin/auctions', icon: Activity, label: 'Auctions' },
-      { to: '/admin/bids', icon: Gavel, label: 'Bids' },
-      { to: '/admin/inspections', icon: BarChart3, label: 'Inspections' },
-      { to: '/admin/ntsa-queue', icon: ClipboardCheck, label: 'NTSA Queue' },
-    ],
-  },
-  {
-    id: 'accounts-onboarding', label: 'Accounts & Onboarding', icon: UserCheck,
-    links: [
-      { to: '/admin/applications', icon: ClipboardList, label: 'Registration Applications' },
-      { to: '/admin/businesses', icon: Landmark, label: 'Businesses & Ownership' },
-      { to: '/admin/users', icon: Users, label: 'Users' },
-      // Route paths are unchanged (bookmarks, permissions and history keep working); only the labels follow the business rules:
-      // dealers are a business identity, and personal accounts are free/open with no approval (the page keeps restrictions + history).
-      { to: '/admin/sellers', icon: UserCheck, label: 'Dealers' },
-      { to: '/admin/dealer-verifications', icon: BadgeCheck, label: 'Dealer Verifications' },
-      { to: '/admin/private-seller-applications', icon: IdCard, label: 'Personal Accounts' },
-      { to: '/admin/inspector-applications', icon: UserSearch, label: 'Inspector Applications' },
-    ],
-  },
-  {
-    id: 'finance', label: 'Finance', icon: DollarSign,
-    links: [
-      { to: '/admin/escrows', icon: Lock, label: 'Escrows' },
-      { to: '/admin/transactions', icon: DollarSign, label: 'Transactions' },
-    ],
-  },
-  {
-    id: 'customer-care', label: 'Customer Care', icon: Building2,
-    links: [
-      { to: '/admin/support-tickets', icon: TicketCheck, label: 'Support Tickets' },
-      { to: '/admin/reports', icon: Flag, label: 'Reports' },
-      { to: '/admin/chats', icon: MessageSquare, label: 'Chats' },
-      { to: '/admin/reviews', icon: Star, label: 'Reviews' },
-      { to: '/admin/feedback', icon: MessageSquareText, label: 'Feedback' },
-    ],
-  },
-  {
-    id: 'growth', label: 'Growth & Insight', icon: TrendingUp,
-    links: [
-      { to: '/admin/market-data', icon: TrendingUp, label: 'Market Data' },
-      { to: '/admin/ads', icon: Megaphone, label: 'Ad Manager' },
-      { to: '/admin/broadcast', icon: Radio, label: 'Broadcast' },
-      { to: '/admin/referrals', icon: Gift, label: 'Referrals' },
-    ],
-  },
-  {
-    id: 'platform-security', label: 'Platform & Security', icon: Wrench,
-    links: [
-      { to: '/admin/security-log', icon: Shield, label: 'Security Log' },
-      { to: '/admin/control-room', icon: Gauge, label: 'Control Room' },
-      { to: '/admin/platform-governance', icon: Scale, label: 'Platform Governance', superadmin: true },
-      { to: '/admin/staff', icon: Crown, label: 'Staff', superadmin: true },
-      { to: '/admin/staff-permissions', icon: KeyRound, label: 'Staff Permissions', superadmin: true },
-      { to: '/admin/panic-room', icon: AlertTriangle, label: 'Panic Room', danger: true },
-      { to: '/admin/site-designs', icon: Palette, label: 'Site Designs' },
-      { to: '/admin/platform-recovery', icon: LifeBuoy, label: 'Platform Recovery' },
-      { to: '/admin/webhoist', icon: Server, label: 'System Overview', superadmin: true },
-    ],
-  },
-];
-
-// Standalone, never inside a collapsible group, rendered last in the sidebar. Same route and same permission rule as before.
-const SETTINGS_LINK: LinkItem = { to: '/admin/settings', icon: Settings, label: 'Settings' };
+const isOnPath = (pathname: string, to: string) => (to === '/admin' ? pathname === '/admin' : pathname === to || pathname.startsWith(`${to}/`));
 
 // Badges render only for a verified count above zero (a verified zero needs no badge; an unavailable metric never becomes a zero).
 // Link counters come only from the authoritative /admin/stats response. A metric the server reports as unavailable (null) shows no
@@ -126,17 +42,6 @@ const counterValue = (stats: Record<string, unknown> | null, key: string): numbe
 };
 
 const ELIGIBLE_ROLES = ['superadmin', 'admin', 'moderator', 'escrow_officer', 'marketing', 'ad_manager', 'accounts', 'technical_support', 'hr', 'ghost_checker'];
-
-const roleLinks = (user: { role?: string; permissions?: string[] }): LinkItem[] => {
-  const role = user?.role;
-  const everyLink = [...NAVIGATION_GROUPS.flatMap(group => group.links), SETTINGS_LINK];
-  if (role === 'superadmin') return everyLink;
-  const perms = getEffectivePermissions(user);
-  return everyLink.filter(link => {
-    if (link.danger || link.superadmin) return false;
-    return canOpenAdminPage(user, link.to, perms);
-  });
-};
 
 interface AdminSidebarProps {
   mobileOpen: boolean;
@@ -193,16 +98,22 @@ export default function AdminSidebar({ mobileOpen, onToggle }: AdminSidebarProps
     if (mobileOpen) setCollapsed(false);
   }, [mobileOpen]);
 
-  const permittedLinks = new Set(user ? roleLinks(user).map(link => link.to) : []);
-  const visibleGroups = NAVIGATION_GROUPS.map(group => ({
-    ...group,
-    links: group.links.filter(link => permittedLinks.has(link.to)),
+  // One entry per section (a family of related destinations). Entries appear only when the administrator may open at least one member.
+  const permittedPaths = permittedAdminPaths(user);
+  const toLink = (section: (typeof ADMIN_SETTINGS_SECTION)): LinkItem | null => {
+    const memberPaths = section.members.filter(m => permittedPaths.has(m.to)).map(m => m.to);
+    if (!memberPaths.length) return null;
+    const current = memberPaths.find(path => isOnPath(location.pathname, path));
+    return { id: section.id, to: current ?? memberPaths[0], icon: section.icon, label: section.label, memberPaths, danger: section.members.every(m => m.danger) };
+  };
+  const visibleGroups: NavigationGroup[] = ADMIN_NAVIGATION_GROUPS.map(group => ({
+    id: group.id, label: group.label, icon: group.icon,
+    links: group.sections.map(toLink).filter((link): link is LinkItem => link !== null),
   })).filter(group => group.links.length > 0);
+  const settingsLink = toLink(ADMIN_SETTINGS_SECTION);
 
   // Keep the group containing the current route discoverable, including nested routes.
-  const activeGroup = visibleGroups.find(group => group.links.some(link =>
-    link.to === '/admin' ? location.pathname === '/admin' : location.pathname === link.to || location.pathname.startsWith(`${link.to}/`),
-  ));
+  const activeGroup = visibleGroups.find(group => group.links.some(link => link.memberPaths.some(path => isOnPath(location.pathname, path))));
   useEffect(() => {
     if (activeGroup) setExpandedGroups(current => ({ ...current, [activeGroup.id]: true }));
   }, [activeGroup?.id, location.pathname]);
@@ -213,7 +124,7 @@ export default function AdminSidebar({ mobileOpen, onToggle }: AdminSidebarProps
   useEffect(() => {
     if (!mobileOpen) return;
     setExpandedGroups(Object.fromEntries(
-      NAVIGATION_GROUPS.map(group => [group.id, group.id === activeGroup?.id]),
+      visibleGroups.map(group => [group.id, group.id === activeGroup?.id]),
     ));
   }, [mobileOpen, activeGroup?.id]);
 
@@ -234,7 +145,10 @@ export default function AdminSidebar({ mobileOpen, onToggle }: AdminSidebarProps
     return () => window.cancelAnimationFrame(frame);
   }, [mobileOpen, activeGroup?.id, location.pathname, expandedGroups]);
 
-  const linkCount = (link: LinkItem): number | null => (LINK_COUNTERS[link.to] ? counterValue(navStats, LINK_COUNTERS[link.to]) : null);
+  const linkCount = (link: LinkItem): number | null => {
+    const known = link.memberPaths.map(path => (LINK_COUNTERS[path] ? counterValue(navStats, LINK_COUNTERS[path]) : null)).filter((n): n is number => n !== null);
+    return known.length ? known.reduce((a, b) => a + b, 0) : null;
+  };
   const groupCount = (group: NavigationGroup): number | null => {
     const known = group.links.map(linkCount).filter((n): n is number => n !== null);
     return known.length ? known.reduce((a, b) => a + b, 0) : null;
@@ -285,9 +199,7 @@ export default function AdminSidebar({ mobileOpen, onToggle }: AdminSidebarProps
           {visibleGroups.map(group => {
             const GroupIcon = group.icon;
             const isExpanded = expandedGroups[group.id] ?? true;
-            const groupHasActiveRoute = group.links.some(link =>
-              link.to === '/admin' ? location.pathname === '/admin' : location.pathname === link.to || location.pathname.startsWith(`${link.to}/`),
-            );
+            const groupHasActiveRoute = group.links.some(link => link.memberPaths.some(path => isOnPath(location.pathname, path)));
             return (
               <section className={`admin-sidebar__group${groupHasActiveRoute ? ' has-active-route' : ''}`} key={group.id}>
                 {!collapsed ? (
@@ -312,19 +224,21 @@ export default function AdminSidebar({ mobileOpen, onToggle }: AdminSidebarProps
                 <div className="admin-sidebar__links" id={`admin-nav-group-${group.id}`} hidden={!collapsed && !isExpanded}>
                     {group.links.map(link => {
                       const LinkIcon = link.icon;
+                      const sectionActive = link.memberPaths.some(path => isOnPath(location.pathname, path));
                       return (
                         <NavLink
-                          key={link.to}
+                          key={link.id}
                           to={link.to}
                           end={link.to === '/admin'}
-                          className={({ isActive }) => `admin-sidebar__link${isActive ? ' is-active' : ''}${link.danger ? ' is-danger' : ''}`}
+                          aria-current={sectionActive ? 'page' : undefined}
+                          className={() => `admin-sidebar__link${sectionActive ? ' is-active' : ''}${link.danger ? ' is-danger' : ''}`}
                           title={collapsed ? link.label : undefined}
                           aria-label={collapsed ? link.label : undefined}
                           onClick={() => { if (mobileOpen) onToggle(); }}
                         >
                           <LinkIcon size={16} aria-hidden="true" />
                           {!collapsed && <span>{link.label}</span>}
-                          {!collapsed && (linkCount(link) ?? 0) > 0 && <b className="admin-sidebar__count" data-testid={`link-count-${link.to}`}>{linkCount(link)}</b>}
+                          {!collapsed && (linkCount(link) ?? 0) > 0 && <b className="admin-sidebar__count" data-testid={`link-count-${link.id}`}>{linkCount(link)}</b>}
                         </NavLink>
                       );
                     })}
@@ -348,16 +262,16 @@ export default function AdminSidebar({ mobileOpen, onToggle }: AdminSidebarProps
             <Store size={16} aria-hidden="true" />
             {!collapsed && <span>View marketplace</span>}
           </Link>
-          {permittedLinks.has(SETTINGS_LINK.to) && (
+          {settingsLink && (
             <NavLink
-              to={SETTINGS_LINK.to}
+              to={settingsLink.to}
               className={({ isActive }) => `admin-sidebar__link admin-sidebar__settings${isActive ? ' is-active' : ''}`}
-              title={collapsed ? SETTINGS_LINK.label : undefined}
-              aria-label={collapsed ? SETTINGS_LINK.label : undefined}
+              title={collapsed ? settingsLink.label : undefined}
+              aria-label={collapsed ? settingsLink.label : undefined}
               onClick={() => { if (mobileOpen) onToggle(); }}
             >
               <Settings size={16} aria-hidden="true" />
-              {!collapsed && <span>{SETTINGS_LINK.label}</span>}
+              {!collapsed && <span>{settingsLink.label}</span>}
             </NavLink>
           )}
         </div>

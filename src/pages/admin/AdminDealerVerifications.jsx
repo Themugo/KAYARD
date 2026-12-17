@@ -235,7 +235,7 @@ export default function AdminDealerVerifications() {
     <div style={{ padding: '32px 32px' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 28, flexWrap: 'wrap', gap: 12 }}>
         <div>
-          <h1 style={{ fontSize: '1.4rem', fontWeight: 900, fontFamily: 'var(--font-display)', fontStyle: 'italic', margin: 0 }}>
+          <h1 style={{ fontSize: '1.4rem', fontWeight: 900, fontFamily: 'var(--font-display)', margin: 0 }}>
             <ShieldCheck size={20} style={{ display: 'inline', marginRight: 8, verticalAlign: -3, color: 'var(--brand)' }} />
             Dealer Verifications
           </h1>
@@ -262,7 +262,7 @@ export default function AdminDealerVerifications() {
             borderRadius: 10, padding: '12px 20px', minWidth: 100,
           }}>
             <div style={{ fontSize: 10, fontWeight: 700, color: `${stat.color}`, textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: 4 }}>{stat.label}</div>
-            <div style={{ fontSize: 22, fontWeight: 900, color: 'var(--admin-ink)', fontFamily: 'var(--font-display)', fontStyle: 'italic' }}>{stat.count}</div>
+            <div style={{ fontSize: 22, fontWeight: 900, color: 'var(--admin-ink)', fontFamily: 'var(--font-display)' }}>{stat.count}</div>
           </div>
         ))}
       </div>

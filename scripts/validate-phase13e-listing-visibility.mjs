@@ -9,7 +9,7 @@ const rollback = read('supabase/rollbacks/20261025113000_private_seller_listing_
 const service = read('backend/services/privateSellerCapability.service.js');
 const adminPage = read('src/pages/admin/AdminPrivateSellerApplications.tsx');
 const routeSurface = read('src/components/admin/AdminRouteSurface.tsx');
-const sidebar = read('src/components/admin/AdminSidebar.tsx');
+const sidebar = read('src/components/admin/AdminSidebar.tsx') + '\n' + read('src/components/admin/adminNavigation.ts');
 const auth = read('src/context/AuthContext.tsx');
 const permissions = read('src/utils/permissions.ts');
 

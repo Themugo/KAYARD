@@ -25,7 +25,8 @@ describe('signOut is server-confirmed', () => {
     let outcome: any;
     await act(async () => { outcome = await result.current.signOut(); });
     expect(outcome.ok).toBe(false);
-    expect(outcome.message).toMatch(/Network Error/);
+    expect(outcome.message).toMatch(/could not reach the server.*still signed in.*tap Sign out again/i);
+    expect(outcome.message).not.toMatch(/Network Error|aborted/i);
     expect(result.current.user).not.toBeNull();
   });
 
@@ -55,7 +56,7 @@ describe('signOut is server-confirmed', () => {
     await act(async () => { outcome = await result.current.logout(); });
     expect(outcome.ok).toBe(false);
     expect(result.current.user).not.toBeNull();
-    expect((await screen.findByTestId('signout-failure-notice')).textContent).toMatch(/Network Error/);
+    expect((await screen.findByTestId('signout-failure-notice')).textContent).toMatch(/could not reach the server/i);
   });
 
   it('logout() success clears the session and shows no alert', async () => {

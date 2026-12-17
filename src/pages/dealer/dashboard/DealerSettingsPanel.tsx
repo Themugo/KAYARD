@@ -10,7 +10,7 @@ import FormCancelButton from './FormCancelButton';
 /**
  * Phase 14.4 dealer settings: organisation profile (existing
  * GET/PUT /dealer-platform/profile/:dealerId, self-only on the server) and a
- * read-only verification status card (GET /verification/status). Only fields
+ * (Verification status lives once, in the sidebar Account status.) Only fields
  * the contract exposes are shown: businessName, location, bio, phone. The GET
  * response returns phone ONLY to the signed-in owner (Phase 14.5), so it is prefilled here;
  * it is sent only when changed. A changed number resets phone verification on the server.
@@ -73,9 +73,6 @@ function ProfileSection({ userId, onCancel }: { userId: string; onCancel?: () =>
     finally { setMediaBusy(null); }
   };
 
-  const [verification, setVerification] = useState<{ stage: string; status?: string } | null>(null);
-  const [verificationError, setVerificationError] = useState(false);
-  const [verificationRetry, setVerificationRetry] = useState(0);
 
   useEffect(() => {
     let cancelled = false;
@@ -95,19 +92,6 @@ function ProfileSection({ userId, onCancel }: { userId: string; onCancel?: () =>
       .finally(() => { if (!cancelled) setLoading(false); });
     return () => { cancelled = true; };
   }, [userId, retry]);
-
-  useEffect(() => {
-    let cancelled = false;
-    setVerificationError(false);
-    dealerApi.getVerificationStatus()
-      .then((body: any) => {
-        if (cancelled) return;
-        const stage = body?.onboardingStage || body?.data?.onboardingStage || (body?.verificationStatus === 'none' ? 'application_not_submitted' : 'unknown');
-        setVerification({ stage, status: body?.verification?.status || body?.data?.verification?.status });
-      })
-      .catch(() => { if (!cancelled) setVerificationError(true); });
-    return () => { cancelled = true; };
-  }, [verificationRetry]);
 
   useEffect(() => {
     if (!dirty) return undefined;
@@ -165,22 +149,6 @@ function ProfileSection({ userId, onCancel }: { userId: string; onCancel?: () =>
 
   return (
     <div className="space-y-6">
-      <section aria-labelledby="verification-heading" className="p-4 rounded-xl bg-[#F3FAF9] border border-[#D7E7E4]">
-        <h3 id="verification-heading" className="text-base font-bold text-[#0A3340] mb-1">Verification status</h3>
-        {verificationError ? (
-          <div role="alert" className="flex flex-wrap items-center gap-3 text-sm text-[#475569]">
-            <span>Verification status is unavailable right now.</span>
-            <span className="w-full text-xs">Your application has not changed. Try again in a moment.</span>
-            <button type="button" onClick={() => setVerificationRetry((n) => n + 1)} className="rounded-lg border border-[#176B87] px-3 py-1.5 text-sm font-semibold text-[#0A3340]">Try again</button>
-          </div>
-        ) : !verification ? (
-          <p className="text-sm text-[#475569]">Checking verification status…</p>
-        ) : (
-          <p className="text-sm text-[#0A3340]" data-testid="verification-stage">{STAGE_LABELS[verification.stage] || STAGE_LABELS.unknown}</p>
-        )}
-        <p className="text-xs text-[#475569] mt-1">Approval is decided by KAYARD.KE staff. This card is read-only.</p>
-      </section>
-
       <section aria-labelledby="storefront-heading" className="p-4 rounded-xl bg-white border border-[#D7E7E4]">
         <h3 id="storefront-heading" className="text-base font-bold text-[#0A3340] mb-1">Public storefront</h3>
         <p className="text-xs text-[#475569] mb-3">{media.publiclyVisible ? 'Your storefront is live. Buyers see your logo, banner, description, location and published vehicles.' : 'Your storefront goes live once KAYARD.KE approves your dealership. You can prepare it now and preview it here.'}</p>

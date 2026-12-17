@@ -5,7 +5,7 @@ const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
 const view = read('src/features/AdminView.tsx');
 const css = read('src/features/admin-command-centre.css');
 const route = read('src/components/admin/AdminRouteSurface.tsx');
-const sidebar = read('src/components/admin/AdminSidebar.tsx');
+const sidebar = read('src/components/admin/AdminSidebar.tsx') + '\n' + read('src/components/admin/adminNavigation.ts');
 const socket = read('src/context/SocketContext.tsx');
 const backend = read('backend/server.js');
 const checks = [

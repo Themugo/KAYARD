@@ -1,0 +1,372 @@
+[
+  {
+    "width": 360,
+    "dpr": 3,
+    "overflow": false,
+    "imgs": [
+      {
+        "src": "/full/hilux.jpg?i=0",
+        "natural": [
+          1400,
+          933
+        ],
+        "box": [
+          121,
+          91
+        ],
+        "fit": "cover",
+        "opacity": "1",
+        "filter": "none",
+        "dprNeeded": 363
+      },
+      {
+        "src": "/full/cx5.jpg?i=0",
+        "natural": [
+          1280,
+          720
+        ],
+        "box": [
+          121,
+          91
+        ],
+        "fit": "cover",
+        "opacity": "1",
+        "filter": "none",
+        "dprNeeded": 363
+      },
+      {
+        "src": "/full/lc.jpg?i=0",
+        "natural": [
+          1200,
+          900
+        ],
+        "box": [
+          121,
+          91
+        ],
+        "fit": "cover",
+        "opacity": "1",
+        "filter": "none",
+        "dprNeeded": 363
+      },
+      {
+        "src": "/full/portrait.jpg?i=0",
+        "natural": [
+          900,
+          1200
+        ],
+        "box": [
+          121,
+          91
+        ],
+        "fit": "contain",
+        "opacity": "1",
+        "filter": "none",
+        "dprNeeded": 363
+      }
+    ],
+    "requests": 14,
+    "bytes": 234511,
+    "kinds": {
+      "full": 4,
+      "card": 0,
+      "thumb": 10
+    }
+  },
+  {
+    "width": 390,
+    "dpr": 3,
+    "overflow": false,
+    "imgs": [
+      {
+        "src": "/full/hilux.jpg?i=0",
+        "natural": [
+          1400,
+          933
+        ],
+        "box": [
+          134,
+          100
+        ],
+        "fit": "cover",
+        "opacity": "1",
+        "filter": "none",
+        "dprNeeded": 401
+      },
+      {
+        "src": "/full/cx5.jpg?i=0",
+        "natural": [
+          1280,
+          720
+        ],
+        "box": [
+          134,
+          100
+        ],
+        "fit": "cover",
+        "opacity": "1",
+        "filter": "none",
+        "dprNeeded": 401
+      },
+      {
+        "src": "/full/lc.jpg?i=0",
+        "natural": [
+          1200,
+          900
+        ],
+        "box": [
+          134,
+          100
+        ],
+        "fit": "cover",
+        "opacity": "1",
+        "filter": "none",
+        "dprNeeded": 401
+      },
+      {
+        "src": "/full/portrait.jpg?i=0",
+        "natural": [
+          900,
+          1200
+        ],
+        "box": [
+          134,
+          100
+        ],
+        "fit": "contain",
+        "opacity": "1",
+        "filter": "none",
+        "dprNeeded": 401
+      }
+    ],
+    "requests": 4,
+    "bytes": 196485,
+    "kinds": {
+      "full": 4,
+      "card": 0,
+      "thumb": 0
+    }
+  },
+  {
+    "width": 430,
+    "dpr": 3,
+    "overflow": false,
+    "imgs": [
+      {
+        "src": "/full/hilux.jpg?i=0",
+        "natural": [
+          1400,
+          933
+        ],
+        "box": [
+          150,
+          113
+        ],
+        "fit": "cover",
+        "opacity": "1",
+        "filter": "none",
+        "dprNeeded": 451
+      },
+      {
+        "src": "/full/cx5.jpg?i=0",
+        "natural": [
+          1280,
+          720
+        ],
+        "box": [
+          150,
+          113
+        ],
+        "fit": "cover",
+        "opacity": "1",
+        "filter": "none",
+        "dprNeeded": 451
+      },
+      {
+        "src": "/full/lc.jpg?i=0",
+        "natural": [
+          1200,
+          900
+        ],
+        "box": [
+          150,
+          113
+        ],
+        "fit": "cover",
+        "opacity": "1",
+        "filter": "none",
+        "dprNeeded": 451
+      },
+      {
+        "src": "/full/portrait.jpg?i=0",
+        "natural": [
+          900,
+          1200
+        ],
+        "box": [
+          150,
+          113
+        ],
+        "fit": "contain",
+        "opacity": "1",
+        "filter": "none",
+        "dprNeeded": 451
+      }
+    ],
+    "requests": 4,
+    "bytes": 196485,
+    "kinds": {
+      "full": 4,
+      "card": 0,
+      "thumb": 0
+    }
+  },
+  {
+    "width": 768,
+    "dpr": 1,
+    "overflow": false,
+    "imgs": [
+      {
+        "src": "/full/hilux.jpg?i=0",
+        "natural": [
+          1400,
+          933
+        ],
+        "box": [
+          341,
+          256
+        ],
+        "fit": "cover",
+        "opacity": "1",
+        "filter": "none",
+        "dprNeeded": 341
+      },
+      {
+        "src": "/full/cx5.jpg?i=0",
+        "natural": [
+          1280,
+          720
+        ],
+        "box": [
+          341,
+          256
+        ],
+        "fit": "cover",
+        "opacity": "1",
+        "filter": "none",
+        "dprNeeded": 341
+      },
+      {
+        "src": "/full/lc.jpg?i=0",
+        "natural": [
+          1200,
+          900
+        ],
+        "box": [
+          341,
+          256
+        ],
+        "fit": "cover",
+        "opacity": "1",
+        "filter": "none",
+        "dprNeeded": 341
+      },
+      {
+        "src": "/full/portrait.jpg?i=0",
+        "natural": [
+          900,
+          1200
+        ],
+        "box": [
+          341,
+          256
+        ],
+        "fit": "contain",
+        "opacity": "1",
+        "filter": "none",
+        "dprNeeded": 341
+      }
+    ],
+    "requests": 4,
+    "bytes": 196485,
+    "kinds": {
+      "full": 4,
+      "card": 0,
+      "thumb": 0
+    }
+  },
+  {
+    "width": 1280,
+    "dpr": 1,
+    "overflow": false,
+    "imgs": [
+      {
+        "src": "/full/hilux.jpg?i=0",
+        "natural": [
+          1400,
+          933
+        ],
+        "box": [
+          296,
+          222
+        ],
+        "fit": "cover",
+        "opacity": "1",
+        "filter": "none",
+        "dprNeeded": 296
+      },
+      {
+        "src": "/full/cx5.jpg?i=0",
+        "natural": [
+          1280,
+          720
+        ],
+        "box": [
+          296,
+          222
+        ],
+        "fit": "cover",
+        "opacity": "1",
+        "filter": "none",
+        "dprNeeded": 296
+      },
+      {
+        "src": "/full/lc.jpg?i=0",
+        "natural": [
+          1200,
+          900
+        ],
+        "box": [
+          296,
+          222
+        ],
+        "fit": "cover",
+        "opacity": "1",
+        "filter": "none",
+        "dprNeeded": 296
+      },
+      {
+        "src": "/full/portrait.jpg?i=0",
+        "natural": [
+          900,
+          1200
+        ],
+        "box": [
+          296,
+          222
+        ],
+        "fit": "contain",
+        "opacity": "1",
+        "filter": "none",
+        "dprNeeded": 296
+      }
+    ],
+    "requests": 4,
+    "bytes": 196485,
+    "kinds": {
+      "full": 4,
+      "card": 0,
+      "thumb": 0
+    }
+  }
+]

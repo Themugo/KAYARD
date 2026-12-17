@@ -116,7 +116,7 @@ export default function AdminReviews() {
       <div style={{ maxWidth: 1400, margin: '0 auto' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 16, flexWrap: 'wrap', marginBottom: 24 }}>
           <div>
-            <h2 style={{ fontFamily: 'var(--font-display)', fontSize: '1.8rem', fontWeight: 900, fontStyle: 'italic', margin: 0 }}>Review Moderation</h2>
+            <h2 style={{ fontFamily: 'var(--font-display)', fontSize: '1.8rem', fontWeight: 900, margin: 0 }}>Review Moderation</h2>
             <p style={{ color: 'var(--admin-muted-content)', fontSize: 13, marginTop: 6 }}>Manage and moderate dealer reviews across the platform.</p>
           </div>
           <button type="button" className="btn btn-outline btn-sm" onClick={load} disabled={loading} aria-label="Refresh reviews">

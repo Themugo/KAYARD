@@ -1,0 +1,102 @@
+[
+  {
+    "name": "[390] overview loads, breadcrumb shows Overview",
+    "pass": true,
+    "extra": "{\"back\":false,\"fwd\":true,\"crumb\":\"Personal Account/Overview\",\"url\":\"?nav=dashboard\",\"banner\":\"overview\"}"
+  },
+  {
+    "name": "[390] nav bar sits above the banner, inside the viewport",
+    "pass": true,
+    "extra": "{\"nav\":{\"x\":16,\"y\":24,\"width\":358,\"height\":62},\"banner\":110}"
+  },
+  {
+    "name": "[390] opening a section shows section banner + back enabled",
+    "pass": true,
+    "extra": "{\"back\":false,\"fwd\":true,\"crumb\":\"Personal Account/Create Listing\",\"url\":\"?nav=dashboard&section=create-listing\",\"banner\":\"section\"}"
+  },
+  {
+    "name": "[390] \"Back to overview\" returns to Overview",
+    "pass": true,
+    "extra": "{\"back\":false,\"fwd\":true,\"crumb\":\"Personal Account/Overview\",\"url\":\"?nav=dashboard&section=overview\",\"banner\":\"overview\"}"
+  },
+  {
+    "name": "[390] browser Back steps back through the section (no dead end)",
+    "pass": true,
+    "extra": "{\"back\":false,\"fwd\":false,\"crumb\":\"Personal Account/Create Listing\",\"url\":\"?nav=dashboard&section=create-listing\",\"banner\":\"section\"}"
+  },
+  {
+    "name": "[390] Forward returns to the next entry",
+    "pass": true,
+    "extra": "{\"back\":false,\"fwd\":true,\"crumb\":\"Personal Account/Overview\",\"url\":\"?nav=dashboard&section=overview\",\"banner\":\"overview\"}"
+  },
+  {
+    "name": "[390] Home goes to the marketplace root",
+    "pass": true,
+    "extra": "http://127.0.0.1:5192/"
+  },
+  {
+    "name": "[390] sign out: Cancel keeps the user signed in (no API call)",
+    "pass": true,
+    "extra": "dialogs=1 calls=0"
+  },
+  {
+    "name": "[390] sign out: confirm calls the API once and leaves the dashboard",
+    "pass": true,
+    "extra": "calls=1 url=http://127.0.0.1:5192/login?next=%2F%3Fnav%3Ddashboard"
+  },
+  {
+    "name": "[390] sign out: server failure stays on dashboard and shows a visible notice",
+    "pass": true,
+    "extra": "notice=1"
+  },
+  {
+    "name": "[1280] overview loads, breadcrumb shows Overview",
+    "pass": true,
+    "extra": "{\"back\":false,\"fwd\":true,\"crumb\":\"Personal Account/Overview\",\"url\":\"?nav=dashboard\",\"banner\":\"overview\"}"
+  },
+  {
+    "name": "[1280] nav bar sits above the banner, inside the viewport",
+    "pass": true,
+    "extra": "{\"nav\":{\"x\":32,\"y\":24,\"width\":1216,\"height\":62},\"banner\":110}"
+  },
+  {
+    "name": "[1280] opening a section shows section banner + back enabled",
+    "pass": true,
+    "extra": "{\"back\":false,\"fwd\":true,\"crumb\":\"Personal Account/Create Listing\",\"url\":\"?nav=dashboard&section=create-listing\",\"banner\":\"section\"}"
+  },
+  {
+    "name": "[1280] \"Back to overview\" returns to Overview",
+    "pass": true,
+    "extra": "{\"back\":false,\"fwd\":true,\"crumb\":\"Personal Account/Overview\",\"url\":\"?nav=dashboard&section=overview\",\"banner\":\"overview\"}"
+  },
+  {
+    "name": "[1280] browser Back steps back through the section (no dead end)",
+    "pass": true,
+    "extra": "{\"back\":false,\"fwd\":false,\"crumb\":\"Personal Account/Create Listing\",\"url\":\"?nav=dashboard&section=create-listing\",\"banner\":\"section\"}"
+  },
+  {
+    "name": "[1280] Forward returns to the next entry",
+    "pass": true,
+    "extra": "{\"back\":false,\"fwd\":true,\"crumb\":\"Personal Account/Overview\",\"url\":\"?nav=dashboard&section=overview\",\"banner\":\"overview\"}"
+  },
+  {
+    "name": "[1280] Home goes to the marketplace root",
+    "pass": true,
+    "extra": "http://127.0.0.1:5192/"
+  },
+  {
+    "name": "[1280] sign out: Cancel keeps the user signed in (no API call)",
+    "pass": true,
+    "extra": "dialogs=1 calls=0"
+  },
+  {
+    "name": "[1280] sign out: confirm calls the API once and leaves the dashboard",
+    "pass": true,
+    "extra": "calls=1 url=http://127.0.0.1:5192/login?next=%2F%3Fnav%3Ddashboard"
+  },
+  {
+    "name": "[1280] sign out: server failure stays on dashboard and shows a visible notice",
+    "pass": true,
+    "extra": "notice=1"
+  }
+]

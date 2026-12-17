@@ -78,7 +78,7 @@ function ListingPublishPolicy() {
     <div className="card" style={{ padding: 16, marginBottom: 20 }}>
       <div style={{ fontWeight: 700, fontSize: 14 }}>Seller publication policy</div>
       <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>
-        Eligible personal sellers and dealers who have submitted verification publish their own listings immediately. Admin review is not required for each listing. Platform moderation remains available for reported, unsafe, fraudulent or policy-violating listings, and legacy pending records can still be resolved.
+        Personal sellers with a verified email and approved dealers publish their own listings immediately. Admin review is not required for each listing. Platform moderation remains available for reported, unsafe, fraudulent or policy-violating listings, and legacy pending records can still be resolved.
       </div>
     </div>
   );

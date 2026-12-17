@@ -67,7 +67,7 @@ describe('Dealer inventory: pause, republish and status labels', () => {
     await open();
     expect(within(screen.getByTestId('tile-paused')).getByText('1')).toBeTruthy();
     const options = within(screen.getByLabelText('Filter by status')).getAllByRole('option').map((o) => o.textContent);
-    expect(options).toEqual(['All statuses', 'Active', 'Paused', 'Under review', 'Draft', 'Reserved', 'Sold']);
+    expect(options).toEqual(['All statuses', 'Active', 'Paused', 'On hold', 'Draft', 'Reserved', 'Sold']);
     expect(screen.queryByText('Published')).toBeNull();
     fireEvent.change(screen.getByLabelText('Filter by status'), { target: { value: 'hidden' } });
     const rows = screen.getAllByTestId('inventory-row');

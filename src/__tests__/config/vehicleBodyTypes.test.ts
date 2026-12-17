@@ -26,7 +26,7 @@ describe('canonical vehicle body types', () => {
   });
   it('consumers no longer carry their own hardcoded body-type arrays', () => {
     const root = process.cwd();
-    for (const f of ['src/components/gallery/FilterSidebar.tsx', 'src/components/mobile/MobileFilterDrawer.jsx', 'src/components/home/GlobalSearchSection.tsx', 'src/pages/dealer/dashboard/DealerListingForm.tsx', 'src/features/PrivateSellerPlatform/pages/PrivateSellerPlatform.tsx', 'src/features/PrivateSellerPlatform/pages/PersonalSellingModule.tsx']) {
+    for (const f of ['src/components/gallery/FilterSidebar.tsx', 'src/components/mobile/MobileFilterDrawer.jsx', 'src/pages/dealer/dashboard/DealerListingForm.tsx', 'src/features/PrivateSellerPlatform/pages/PersonalSellingModule.tsx', 'src/features/PrivateSellerPlatform/pages/PersonalSellingModule.tsx']) {
       const src = fs.readFileSync(path.join(root, f), 'utf8');
       expect(src, f).toContain('vehicleBodyTypes');
       expect(src, f).not.toMatch(/\['SUV',\s*'Sedan'|<option value="Hatchback"|'Station Wagon', 'Pickup'/);

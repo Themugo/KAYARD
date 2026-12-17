@@ -4,10 +4,11 @@ import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
 import { ADMIN_ROUTE_COMPONENTS } from '../../../components/admin/AdminRouteSurface';
+import { ADMIN_ROUTE_REDIRECTS } from '../../../components/admin/adminNavigation';
 import { ROLE_PERMISSIONS, PAGE_PERMISSIONS, SUPERADMIN_ONLY, getEffectivePermissions } from '../../../utils/permissions';
 
-const sidebarSrc = fs.readFileSync(path.resolve(process.cwd(), 'src/components/admin/AdminSidebar.tsx'), 'utf8');
-const sidebarLinks = new Set([...sidebarSrc.matchAll(/'(\/admin[^']*)'/g)].map((m) => m[1]));
+const sidebarSrc = fs.readFileSync(path.resolve(process.cwd(), 'src/components/admin/adminNavigation.ts'), 'utf8');
+const sidebarLinks = new Set([...sidebarSrc.matchAll(/'(\/admin[^']*)'/g)].map((m) => m[1]).filter((p) => !(p in ADMIN_ROUTE_REDIRECTS) && !Object.values(ADMIN_ROUTE_REDIRECTS).includes(p) || p in ADMIN_ROUTE_COMPONENTS));
 const routes = Object.keys(ADMIN_ROUTE_COMPONENTS);
 const unlinked = routes.filter((r) => !sidebarLinks.has(r)).sort();
 const STAFF_ROLES = ['admin', 'superadmin', 'marketing', 'technical_support', 'hr', 'accounts', 'escrow_officer', 'ad_manager', 'moderator', 'ghost_checker'];

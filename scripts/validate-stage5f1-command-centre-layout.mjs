@@ -5,8 +5,8 @@ const css = fs.readFileSync('src/features/admin-command-centre.css', 'utf8');
 const checks = [
   ['Existing AdminView remains the active implementation', source.includes('export const AdminView')],
   ['Approved Business Command Centre hero and authenticated greeting are present', source.includes('KAYARD.KE BUSINESS COMMAND CENTRE') && source.includes('Welcome back,') && source.includes('sessionUser.name')],
-  ['Marketplace metrics and operational panel hierarchy are present', ['Total Users', 'Active Staff', 'Verified Dealers', 'Vehicles', 'Live Auctions', 'Open Escrows', 'Approval Workflows', 'Recent Vehicle Submissions'].every((label) => source.includes(label))],
-  ['Operational work areas include marketplace decisions and customer/risk operations', source.includes('Approval Workflows') && source.includes('Customer &amp; Risk Operations') && source.includes('System Health')],
+  ['Marketplace metrics and operational panel hierarchy are present', ['Total Users', 'Active Staff', 'Verified Dealers', 'Vehicles', 'Live Auctions', 'Open Escrows', 'Review Queues', 'Recent Listings'].every((label) => source.includes(label))],
+  ['Operational work areas include marketplace decisions and customer/risk operations', source.includes('Review Queues') && source.includes('Customer &amp; Risk Operations') && source.includes('System Health')],
   ['Missing metric values remain distinct from confirmed zero', source.includes("typeof value !== 'number' || !Number.isSafeInteger(value) || value < 0") && source.includes("'Unavailable'") && source.includes("statsStatus === 'loading'")],
   ['Existing refresh action and accessible name are preserved', source.includes('onClick={() => void load()}') && source.includes('aria-label="Refresh administration data"')],
   ['Specialist tools retain existing module destinations without a duplicate dashboard component', ['communications', 'navigation', 'providers', 'support', 'onboarding', 'auctions'].every((key) => source.includes(`'${key}'`)) && !source.includes('Stage5F1ReplacementDashboard')],

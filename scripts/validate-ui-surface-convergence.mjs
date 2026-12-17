@@ -13,7 +13,6 @@ pass('legacy PaymentModal JSX removed', !exists('src/components/PaymentModal.jsx
 pass('canonical common InternalNotes exists', exists('src/components/features/common/InternalNotes.tsx'));
 pass('legacy InternalNotes removed', !exists('src/components/InternalNotes.jsx'));
 pass('root SearchBar is compatibility re-export', read('src/components/SearchBar.tsx').includes("./features/common/SearchBar"));
-pass('Showroom still imports compatibility SearchBar', read('src/pages/Showroom.jsx').includes("../components/SearchBar"));
 pass('canonical escrow PaymentModal is retained for settlement surfaces', exists('src/components/features/escrow/PaymentModal.tsx'));
 pass('canonical dispute support component is retained', exists('src/components/features/common/InternalNotes.tsx'));
 

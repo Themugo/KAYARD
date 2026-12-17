@@ -18,7 +18,7 @@ const checks = [
   ['finance surface is explicitly routed or delegated', /router\.get\("\/finance",\s*protect,\s*dealerBusinessOnly/.test(read('backend/routes/dealerPlatformRoutes.js'))],
   ['AI recommendations are evidence-backed', controller.includes('source: "dealer_operational_records"') && controller.includes('evidence: { listingIds') && controller.includes('evidence: { leadIds')],
   ['reputation reads persisted reviews', controller.includes('listDealerReviews')],
-  ['dealer settings uses dealer profile API', read('src/pages/dealer/DealerSettings.jsx').includes('dealerApi.getDealerProfile') && read('src/pages/dealer/DealerSettings.jsx').includes('dealerApi.updateDealerProfile')],
+  ['dealer settings uses dealer profile API', read('src/pages/dealer/dashboard/DealerSettingsPanel.tsx').includes('dealerApi.getDealerProfile') && read('src/pages/dealer/dashboard/DealerSettingsPanel.tsx').includes('dealerApi.updateDealerProfile')],
   ['dealer routes require dealer role', read('backend/routes/dealerPlatformRoutes.js').includes('dealerWorkspaceAccess(') && read('backend/routes/dealerPlatformRoutes.js').includes('dealerBusinessOnly') && read('backend/middleware/dealerWorkspace.js').includes('dealer.role !== "dealer"')],
 ];
 let failed = 0;
