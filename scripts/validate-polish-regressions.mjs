@@ -2,7 +2,7 @@ import fs from 'node:fs';
 
 const checks = [
   ['render counter is dev-only', 'src/hooks/useOptimizedCallback.ts', 'import.meta.env.DEV'],
-  ['lazy image shell uses neutral light surface', 'src/components/LazyImage.tsx', "background: '#EEF2F3'"],
+  ['lazy image shell uses light surface', 'src/components/LazyImage.tsx', "background: '#edf6f4'"],
   ['feature lazy image re-exports the canonical light-surface implementation', 'src/components/features/common/LazyImage.tsx', "export { default } from '../../LazyImage'"],
   ['service worker has no console logging', 'public/sw.js', 'console.'],
 ];

@@ -7,7 +7,7 @@ const modal = read('src/components/VehicleDetailModal.tsx');
 const page = read('src/components/detail/VehicleDetailPage.tsx');
 const css = read('src/components/VehicleCard/VehicleCard.css');
 const checks = [
-  ['Marketplace card images use the shared VehicleImage component', /<VehicleImage/.test(card) && !/LazyImage/.test(card)],
+  ['Marketplace card images use contain', /className="w-full h-full object-contain p-2/.test(card)],
   ['Card image stage retains neutral mint background', /vehicle-card-image-stage/.test(card) && /bg-\[#EEF7F5\]/.test(card)],
   ['Card save action remains wired', /onToggleSave\(vehicle\.id\)/.test(card)],
   ['Card compare action remains wired', /onToggleCompare\(vehicle\.id\)/.test(card)],

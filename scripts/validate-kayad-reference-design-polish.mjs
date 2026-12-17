@@ -23,7 +23,7 @@ const checks = [
   ['Desktop hero uses the approved dark navy/teal treatment', css.includes('linear-gradient(112deg, rgba(4,31,43,.96), rgba(7,65,75,.91))')],
   ['Mobile hero uses matching dark brand treatment', css.includes('linear-gradient(125deg,#062E3A 0%,#084957 70%,#087A78 100%)')],
   ['Category shortcuts receive refined interactive card styling', css.includes('.kayad-home-category-strip button:hover')],
-  ['Vehicle card images use the shared VehicleImage (cover for landscape, contain for portrait/panoramic, no opacity or filters)', card.includes('<VehicleImage') && !card.includes('opacity-') ],
+  ['Vehicle card images remain fully visible using contain', card.includes('object-contain p-2')],
   ['Mobile dock matches the light reference surface', navCss.includes('background: rgba(255,255,255,.97)')],
   ['Secondary auction, service and saved functionality remains in the canonical navigation drawer', routes.includes("navId: 'saved'") && routes.includes("navId: 'discovery'") && routes.includes("navId: 'inspections'")],
   ['KAYAD palette remains navy, teal and pale mint', brand.includes('#0A3340') && brand.includes('#13B8A6') && brand.includes('#DDF4F0')],

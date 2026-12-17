@@ -31,7 +31,7 @@ check('Mobile primary actions retain 44px minimum touch targets', /\.kayad-vehic
 check('Keyboard focus has visible teal outline on marketplace controls', /:focus-visible[\s\S]*?outline:\s*2px solid #13B8A6/.test(homepage));
 check('Reduced-motion preference is respected by dock controls', /@media \(prefers-reduced-motion: reduce\)[\s\S]*?\.kayad-mobile-bottom-nav__item[\s\S]*?transition:\s*none/s.test(menuCss));
 check('Vehicle detail page reserves dock clearance through tablet widths', /pb-28 lg:pb-12/.test(detail));
-check('Listing cards use shared VehicleImage; modal and detail galleries retain full-vehicle contain', /<VehicleImage/.test(card) && /object-contain p-2/.test(modal) && /object-contain bg-\[#EEF7F5\] p-2/.test(detail));
+check('Gallery and listing image renderers retain full-vehicle contain behaviour', /object-contain p-2/.test(card) && /object-contain p-2/.test(modal) && /object-contain bg-\[#EEF7F5\] p-2/.test(detail));
 check('Existing detail gallery keyboard and touch interaction remains', /onTouchStart/.test(modal) && /onTouchEnd/.test(modal) && /ArrowRight/.test(modal));
 check('Existing marketplace search, filters and live inventory remain canonical', marketplace.includes('InventoryFilterPanel') && marketplace.includes('getCars') && marketplace.includes('gridItemsWithSponsors.map'));
 check('KAYAD navy and teal palette remains unchanged', /#0A3340/i.test(globalCss) && /#13B8A6/i.test(globalCss) && /#0A3340/i.test(homepage));

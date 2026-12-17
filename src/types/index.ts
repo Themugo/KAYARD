@@ -307,8 +307,6 @@ export interface Vehicle {
   listingType: ListingType;
   images: string[];
   image?: string;
-  /** Card (600x400) and thumbnail (300x200) renditions, index-aligned with `images`; used for small previews only. */
-  imageThumbs?: string[];
   /** Mobile hero carousel only (optional high-resolution WebP). */
   heroMobileImage?: string;
   additionalImages?: string[];

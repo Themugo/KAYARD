@@ -1,4 +1,3 @@
-import { vehicleImageSourceSet } from './vehicleImageSources';
 
 // ─── Currency ───────────────────────────────────────────
 export const formatKES = (n) =>
@@ -124,4 +123,13 @@ export const copyToClipboard = async (text) => {
 };
 
 // ─── Cloudinary Image Helpers ───────────────────────────
-export const getCloudinarySrcSet = (src) => vehicleImageSourceSet(src);
+export const getCloudinarySrcSet = (src) => {
+  if (!src) return null;
+  if (src.includes('res.cloudinary.com')) {
+    return {
+      src,
+      srcSet: `${src.replace('/image/upload/', '/image/upload/w_400/')} 400w, ${src.replace('/image/upload/', '/image/upload/w_800/')} 800w, ${src.replace('/image/upload/', '/image/upload/w_1200/')} 1280w`,
+    };
+  }
+  return { src };
+};

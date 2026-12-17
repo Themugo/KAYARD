@@ -23,8 +23,8 @@ export function GalleryImage({ car, idx, onPrev, onNext, total, onOpenGallery }:
   const [loaded, setLoaded] = useState(false);
   const touchX = useRef<number | null>(null);
 
-  // No stock substitute: a missing or failed photo shows an honest "not available" panel, never an unrelated vehicle.
-  const src = (!err && firstImage(car, idx)) || '';
+  const src = (!err && firstImage(car, idx)) ||
+    'https://images.unsplash.com/photo-1503376780353-7e8f0e4b39f4?q=80&w=1600&fit=crop';
 
   const handleTouchStart = useCallback((e: TouchEvent) => {
     touchX.current = e.touches[0].clientX;
@@ -48,22 +48,21 @@ export function GalleryImage({ car, idx, onPrev, onNext, total, onOpenGallery }:
       {!loaded && (
         <div className="absolute inset-0 bg-[#12576D] animate-pulse" />
       )}
-      {src ? (
-        <img
-          src={src}
-          onError={() => setErr(true)}
-          onLoad={() => setLoaded(true)}
-          alt={car?.title || 'Vehicle'}
-          width={800}
-          height={450}
-          loading="lazy"
-          decoding="async"
-          className="w-full h-full object-cover"
-          style={{ opacity: loaded ? 1 : 0 }}
-        />
-      ) : (
-        <div data-testid="detail-photo-unavailable" role="img" aria-label="Photo not available" className="absolute inset-0 flex items-center justify-center text-sm font-semibold text-white/80">Photo not available</div>
-      )}
+      <img
+        src={src}
+        onError={() => setErr(true)}
+        onLoad={() => setLoaded(true)}
+        alt={car?.title || 'Vehicle'}
+        width={800}
+        height={450}
+        loading="lazy"
+        decoding="async"
+        className="w-full h-full object-cover transition-opacity duration-500"
+        style={{ opacity: loaded ? 1 : 0.3 }}
+      />
+
+      {/* Gradient overlay */}
+      <div className="absolute inset-0 bg-gradient-to-t from-[#0A3340]/30 via-transparent to-[#0A3340]/20 pointer-events-none" />
 
       {/* Navigation arrows */}
       {total > 1 && (
@@ -132,11 +131,13 @@ export function GalleryThumbnails({ car, selectedIdx, onSelect }: GalleryThumbna
                 : 'opacity-50 hover:opacity-80'
             }`}
           >
-            {src ? (
-              <img src={src} alt={`View ${idx + 1}`} loading="lazy" decoding="async" className="w-full h-full object-cover" />
-            ) : (
-              <span className="block h-full w-full bg-[#EEF2F3]" aria-hidden="true" />
-            )}
+            <img
+              src={src || 'https://placehold.co/64x48/1a1a1a/D4C4A8?text=Car'}
+              alt={`View ${idx + 1}`}
+              loading="lazy"
+              decoding="async"
+              className="w-full h-full object-cover"
+            />
           </button>
         );
       })}

@@ -76,6 +76,7 @@ export const uploadImage = async (file, folder = "kayad/cars", options = {}) => 
     const uploadOptions = {
       folder,
       resource_type: "image",
+      transformation: T.full,
 
       // Generate responsive variants if enabled
       eager: generateVariants ? [T.card, T.thumb, T.mobile, T.tablet, T.desktop] : [T.card, T.thumb],
@@ -83,18 +84,14 @@ export const uploadImage = async (file, folder = "kayad/cars", options = {}) => 
 
       invalidate: true,
 
+      // Preserve original if requested
       type: visibility === "private" ? "authenticated" : "upload",
-    };
 
-    // Originals are evidence of the vehicle. With preserveOriginal (the default) the uploaded file is stored as received and every
-    // size is a read-only DERIVED delivery URL (never re-compressing a compressed file). Only when a caller explicitly opts out
-    // (preserveOriginal: false) is the resize/recompression applied to the stored asset itself.
-    if (!preserveOriginal) {
-      uploadOptions.transformation = T.full;
-      uploadOptions.quality = compress ? "auto:good" : "auto";
-      uploadOptions.fetch_format = "auto";
-      uploadOptions.progressive = "auto";
-    }
+      // Additional optimizations
+      quality: compress ? "auto:good" : "auto",
+      fetch_format: "auto",
+      progressive: "auto",
+    };
 
     let result;
 
@@ -142,19 +139,9 @@ export const uploadImage = async (file, folder = "kayad/cars", options = {}) => 
       // Private resources are uploaded as Cloudinary authenticated assets and
       // must never expose an unsigned public delivery URL. The signed URL is
       // intentionally short-lived at the application boundary.
-      url: preserveOriginal
-        ? cloudinary.url(publicId, {
-            secure: true,
-            type: visibility === "private" ? "authenticated" : "upload",
-            sign_url: visibility === "private",
-            transformation: T.full,
-          })
-        : visibility === "private"
-          ? cloudinary.url(publicId, { secure: true, type: "authenticated", sign_url: true })
-          : result.secure_url,
-
-      // Untouched upload (public only; private originals stay behind signed delivery). Kept for audit/restoration, not used for display.
-      original_url: preserveOriginal && visibility !== "private" ? result.secure_url : undefined,
+      url: visibility === "private"
+        ? cloudinary.url(publicId, { secure: true, type: "authenticated", sign_url: true })
+        : result.secure_url,
 
       // 🔥 STRUCTURED IMAGES (NEW UI)
       card: cloudinary.url(publicId, {

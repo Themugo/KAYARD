@@ -12,8 +12,7 @@ import {
   Lock,
   ShieldCheck
 } from 'lucide-react';
-import { Badge, Button } from './ui';
-import VehicleImage from './media/VehicleImage';
+import { Badge, Button, LazyImage } from './ui';
 
 interface VehicleCardProps {
   vehicle: Vehicle;
@@ -116,11 +115,11 @@ export const VehicleCard: React.FC<VehicleCardProps> = React.memo(({
       {/* 1. VEHICLE IMAGE CONTAINER */}
       <div className="relative h-44 sm:h-36 overflow-hidden bg-[#EEF7F5]" data-testid="vehicle-card-image-stage">
         {vehicle.image ? (
-          <VehicleImage
-            src={(Array.isArray(vehicle.images) && vehicle.images[0]) || vehicle.image}
+          <LazyImage
+            src={vehicle.image}
             alt={vehicle.title}
-            sizes="(max-width: 639px) 100vw, (max-width: 1023px) 50vw, 320px"
-            className="group-hover:scale-[1.015] transition-transform duration-300 ease-out"
+            wrapperClassName="w-full h-full"
+            className="w-full h-full object-contain p-2 group-hover:scale-[1.015] transition-transform duration-300 ease-out"
           />
         ) : (
           <div className="w-full h-full flex items-center justify-center text-xs font-semibold text-[#64748B]">
