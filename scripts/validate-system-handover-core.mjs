@@ -22,7 +22,7 @@ const checks = [
   ['Auction transport convergence', 'scripts/validate-auction-transport-convergence.mjs'],
   ['Dealer subscription domain', 'scripts/validate-subscription-domain-e2e.mjs'],
   ['Homepage hero containment', 'scripts/validate-home-hero-premium.mjs'],
-  ['API and route documentation convergence', 'scripts/validate-wave3-convergence.mjs'],
+  ['API and route documentation convergence', 'scripts/validate-platform-convergence.mjs'],
 ];
 
 let failed = 0;

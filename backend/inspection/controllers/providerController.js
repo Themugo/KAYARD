@@ -6,7 +6,7 @@ import asyncHandler from '../../middleware/asyncHandler.js';
 import { response } from '../../utils/response.js';
 import { AppError } from '../../utils/AppError.js';
 import { providerService, bookingService, reportService, settlementService } from '../services/index.js';
-import phase22Service from '../services/phase22Service.js';
+import providerMarketplaceService from '../services/providerMarketplaceService.js';
 import db from '../services/dbAdapter.js';
 import { initiatePayment } from '../../services/paymentService.js';
 import { isEligibleProviderRow } from '../services/providerDiscoveryService.js';
@@ -321,7 +321,7 @@ export const submitReview = asyncHandler(async (req, res) => {
     return response.error ? response.error(res, 'bookingId and ratings.overall are required', 400) : res.status(400).json({ success: false, message: 'bookingId and ratings.overall are required' });
   }
 
-  const result = await phase22Service.submitReview(bookingId, req.user.id, Number(ratings.overall), reviewText);
+  const result = await providerMarketplaceService.submitReview(bookingId, req.user.id, Number(ratings.overall), reviewText);
   response.created(res, result);
 });
 

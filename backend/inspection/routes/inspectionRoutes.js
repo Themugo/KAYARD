@@ -16,7 +16,7 @@ import asyncHandler from '../../middleware/asyncHandler.js';
 import { response } from '../../utils/response.js';
 import { listPublicBranches } from '../services/organizationService.js';
 import { validate, validateObjectId } from '../../middleware/validate.js';
-import { inspectionPaymentSchema, inspectionPaymentInitiateSchema, inspectionBookingSchema } from '../../validation/phase22.schema.js';
+import { inspectionPaymentSchema, inspectionPaymentInitiateSchema, inspectionBookingSchema } from '../../validation/providerMarketplace.schema.js';
 import { csrfProtection } from '../../middleware/csrf.js';
 import { idempotencyCheck } from '../../middleware/idempotency.js';
 import { paymentLimiter } from '../../middleware/rateLimiter.js';

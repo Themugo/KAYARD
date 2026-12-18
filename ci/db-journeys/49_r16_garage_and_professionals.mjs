@@ -9,7 +9,7 @@ const idem = () => ({ 'idempotency-key': 'r16-' + uid() + uid() });
 
 const mkGarage = async (tag) => {
   const o = await makeUser({ tag });
-  const r = await o.raw('/api/v1/phase22/providers/register', { method: 'POST', body: { companyName: `R16 ${tag} ${uid()}`, phone: '0712345678', county: 'Nairobi', town: 'Nairobi', businessType: 'garage_business' } });
+  const r = await o.raw('/api/v1/inspection-marketplace/providers/register', { method: 'POST', body: { companyName: `R16 ${tag} ${uid()}`, phone: '0712345678', county: 'Nairobi', town: 'Nairobi', businessType: 'garage_business' } });
   if (r.status >= 300) throw new Error(`register ${tag} ${r.status} ${JSON.stringify(r.j)}`);
   const id = q(`select id from inspection_providers where user_id='${o.id}'`);
   q(`update inspection_providers set status='active', verification_status='verified', lifecycle_stage='ACTIVE', verified_at=now() where id='${id}'`);
@@ -27,7 +27,7 @@ const mkGarage = async (tag) => {
 const admin = await makeUser({ tag: 'r16admin', dbRole: 'admin' });
 const gA = await mkGarage('r16ga'), gB = await mkGarage('r16gb');
 const iO = await makeUser({ tag: 'r16io' });
-await iO.raw('/api/v1/phase22/providers/register', { method: 'POST', body: { companyName: 'R16 Inspect ' + uid(), phone: '0712345678', county: 'Nairobi', town: 'Nairobi', businessType: 'inspection_company' } });
+await iO.raw('/api/v1/inspection-marketplace/providers/register', { method: 'POST', body: { companyName: 'R16 Inspect ' + uid(), phone: '0712345678', county: 'Nairobi', town: 'Nairobi', businessType: 'inspection_company' } });
 const iId = q(`select id from inspection_providers where user_id='${iO.id}'`);
 q(`update inspection_providers set status='active', verification_status='verified', lifecycle_stage='ACTIVE', verified_at=now() where id='${iId}'`);
 const c1 = await makeUser({ tag: 'r16c1' }), c2 = await makeUser({ tag: 'r16c2' });

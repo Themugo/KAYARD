@@ -1,0 +1,66 @@
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ {"status": "active", "target": "a0000000-0000-0000-0000-000000000005", "sessionsRevoked": 0}
+
+ 
+
+ 
+
+  1 | ID-01 admin can ban ordinary user                                                          | PASS | 
+  2 | ID-02 refresh tokens revoked in the same transaction                                       | PASS | 
+  3 | ID-03 audit row written with previous state                                                | PASS | 
+  4 | ID-04 admin cannot suspend peer admin                                                      | PASS | 
+  5 | ID-05 admin cannot ban superadmin                                                          | PASS | 
+  6 | ID-06 admin cannot act on superadmin even with an approved request                         | PASS | 
+  7 | ID-07 self-action forbidden                                                                | PASS | 
+  8 | ID-08 superadmin on admin without approval refused                                         | PASS | 
+  9 | ID-09 self-approved request rejected                                                       | PASS | 
+ 10 | ID-10 pending request rejected                                                             | PASS | 
+ 11 | ID-11 request for a different target rejected                                              | PASS | 
+ 12 | ID-12 superadmin suspends admin with approval from a different superadmin; session revoked | PASS | 
+ 13 | ID-13 approved request is single-use                                                       | PASS | 
+ 14 | ID-14 suspended admin cannot act                                                           | PASS | 
+ 15 | ID-15 superadmin suspended with approval while another active superadmin remains           | PASS | 
+ 16 | ID-17 suspended superadmin cannot be the approver                                          | PASS | 
+ 17 | ID-19 approver who is not a superadmin rejected                                            | PASS | 
+ 18 | ID-20 anon/authenticated cannot execute                                                    | PASS | 
+ 19 | ID-21 invalid status value rejected                                                        | PASS | 
+ 20 | ID-22 restore clears ban                                                                   | PASS | 
+ 21 | ID-23 dealer deactivation and role-agnostic ordinary target                                | PASS | 
+

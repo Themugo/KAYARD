@@ -15,6 +15,6 @@ for (const tag of ["bpend", "bnew", "brej"]) {
   out.names[tag] = businessName;
 }
 const g = new Client("garage"); const ge = em("garage"); await reg(g, { name: "Owner garage", email: ge, password: PW, phone: phone() }); sql(`update users set email_verified=true where email='${ge}'`); await new Promise((x) => setTimeout(x, 300)); await g.login(ge, PW);
-const pr = await g.call("POST", "/api/v1/phase22/providers/register", { companyName: `Browser Garage ${RUN}`, businessType: "garage_business", phone: phone(), country: "Kenya", county: "Nairobi", town: "Nairobi", address: "Kenyatta Ave", latitude: -1.28, longitude: 36.82 });
+const pr = await g.call("POST", "/api/v1/inspection-marketplace/providers/register", { companyName: `Browser Garage ${RUN}`, businessType: "garage_business", phone: phone(), country: "Kenya", county: "Nairobi", town: "Nairobi", address: "Kenyatta Ave", latitude: -1.28, longitude: 36.82 });
 out.garageStatus = pr.status; out.names.garage = `Browser Garage ${RUN}`;
 console.log(JSON.stringify(out));

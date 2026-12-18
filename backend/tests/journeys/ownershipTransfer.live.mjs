@@ -4,7 +4,7 @@ const RUN = Date.now().toString(36), em = (t) => `${t}-${RUN}@example.test`.toLo
 const wait = (ms) => new Promise((r) => setTimeout(r, ms)), cnt = (q) => Number(sql(q)), J = JSON.stringify, BASE = "/api/business-ownership";
 await seedStaff({ email: em("ad"), name: "Admin", role: "admin" });
 const person = async (tag, { verify = true } = {}) => { const c = new Client(tag), e = em(tag); await c.call("POST", "/api/v1/auth/register", { name: `P ${tag}`, email: e, password: PW, phone: ph() }); if (verify) sql(`update users set email_verified=true where email='${e}'`); await wait(verify ? 300 : 0); await c.login(e, PW); return { c, e, id: sql(`select id from users where email='${e}'`) }; };
-const business = async (o, name, type) => { const r = await o.c.call("POST", "/api/v1/phase22/providers/register", { companyName: `${name} ${RUN}`, businessType: type, phone: ph(), country: "Kenya", county: "Nairobi", town: "Nairobi", address: "Kenyatta Ave", latitude: -1.28, longitude: 36.82 }); return r.body?.data; };
+const business = async (o, name, type) => { const r = await o.c.call("POST", "/api/v1/inspection-marketplace/providers/register", { companyName: `${name} ${RUN}`, businessType: type, phone: ph(), country: "Kenya", county: "Nairobi", town: "Nairobi", address: "Kenyatta Ave", latitude: -1.28, longitude: 36.82 }); return r.body?.data; };
 console.log("## J9 business ownership transfer");
 const owner = await person("own1"); await wait(5600);
 const newo = await person("new1"); await wait(5600);

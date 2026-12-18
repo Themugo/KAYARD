@@ -6,7 +6,7 @@ await seedStaff({ email: em("admin"), name: "Admin One", role: "admin" }); await
 const reg = (c, b) => c.call("POST", "/api/v1/auth/register", b);
 const out = { run: RUN, pw: PW, admin: em("admin"), sa: em("sa"), runTag: RUN };
 const person = async (tag) => { const c = new Client(tag), e = em(tag); await reg(c, { name: `Person ${tag}`, email: e, password: PW, phone: ph() }); sql(`update users set email_verified=true where email='${e}'`); await wait(5700); await c.login(e, PW); return { c, e }; };
-const g = await person("gowner"); const pr = await g.c.call("POST", "/api/v1/phase22/providers/register", { companyName: `E2E Garage ${RUN}`, businessType: "garage_business", phone: ph(), country: "Kenya", county: "Nairobi", town: "Nairobi", address: "Kenyatta Ave", latitude: -1.28, longitude: 36.82 });
+const g = await person("gowner"); const pr = await g.c.call("POST", "/api/v1/inspection-marketplace/providers/register", { companyName: `E2E Garage ${RUN}`, businessType: "garage_business", phone: ph(), country: "Kenya", county: "Nairobi", town: "Nairobi", address: "Kenyatta Ave", latitude: -1.28, longitude: 36.82 });
 out.garageOwner = g.e; out.garageName = `E2E Garage ${RUN}`; out.garageId = pr.body?.data;
 const r = await person("recipient"); out.recipient = r.e;
 const d = new Client("dealer"), de = em("dealer"); await reg(d, { name: "Dealer Dee", email: de, password: PW, phone: ph(), role: "dealer", businessName: `E2E Motors ${RUN}`, location: "Nairobi" }); sql(`update users set email_verified=true where email='${de}'`); await wait(5700); await d.login(de, PW); await d.call("POST", "/api/verification/submit", { documents: {} });

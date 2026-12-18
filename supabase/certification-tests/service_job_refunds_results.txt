@@ -1,0 +1,52 @@
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+  1 | SJ-01 direct status=refunded blocked without refund/ledger                      | PASS | 
+  2 | SJ-02 uphold_customer does NOT mark job refunded                                | PASS | 
+  3 | SJ-03 refund request persisted with minor-unit amount, approved by admin        | PASS | 
+  4 | SJ-04 dispute resolved and audit row written                                    | PASS | 
+  5 | SJ-05 no ledger movement recorded (none occurred)                               | PASS | 
+  6 | SJ-06 duplicate resolution blocked                                              | PASS | 
+  7 | SJ-07 completed refund without ledger txn rejected by constraint                | PASS | 
+  8 | SJ-08 job still not refundable with only an approved request                    | PASS | 
+  9 | SJ-09 job becomes refunded only after completed refund + committed ledger txn   | PASS | 
+ 10 | SJ-10 uphold_provider completes job, no refund request                          | PASS | 
+ 11 | SJ-11 banned admin refused                                                      | PASS | 
+ 12 | SJ-12 zero-amount job yields 0 minor request (no phantom money)                 | PASS | 
+ 13 | E2-L1 legacy admin_control_state.payments_paused blocks PAYMENT_IN in fin guard | PASS | 
+ 14 | E2-L2 legacy flag blocks REFUND without emergency authorisation                 | PASS | 
+ 15 | E2-L3 legacy payments pause leaves PAYOUT_OUT open                              | PASS | 
+ 16 | E2-L4 legacy payouts pause blocks PAYOUT_OUT                                    | PASS | 
+ 17 | E2-L5 unpaused again                                                            | PASS | 
+

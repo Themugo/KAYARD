@@ -1,11 +1,11 @@
 supabase/migrations/20261212100000_gov_slice2_application_revisions.sql
 supabase/rollbacks/20261212100000_gov_slice2_application_revisions.down.sql
-supabase/tests/gov_slice2_application_revisions.test.sql
+supabase/tests/gov_application_revisions.test.sql
 backend/services/dealerApplicationOwner.service.js
 backend/routes/dealerRoutes.js
 backend/services/dealerApproval.service.js
 backend/tests/node/dealerApplicationOwner.test.js
-backend/tests/journeys/dealerApplicationSlice2.live.mjs
+backend/tests/journeys/dealerApplication.live.mjs
 src/pages/dealer/DealerOnboarding.jsx
 src/api/api.exports.ts
 src/__tests__/pages/dealerOnboardingWithdraw.test.jsx

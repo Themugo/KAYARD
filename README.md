@@ -38,8 +38,8 @@ The normal local frontend URL is `http://localhost:3000`.
 Run these commands from the repository root:
 
 ```bash
-node scripts/validate-phase58.mjs
-node scripts/validate-phase59.mjs
+node scripts/validate-repository-build-contract.mjs
+node scripts/validate-frontend-build-contract.mjs
 npm run lint
 npm run build
 ```

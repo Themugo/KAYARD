@@ -8,7 +8,7 @@ backend/tests/regression/dealerProfileAndTeamAuthorization.test.js
 backend/tests/regression/dealerTeamInvitationLifecycle.test.js
 backend/tests/regression/dealerTeamLeastPrivilege.test.js
 backend/tests/regression/dealerTeamRoutePolicyMatrix.test.js
-backend/tests/regression/phase13dDealerIsolation.test.js
+backend/tests/regression/dealerIsolation.test.js
 src/__tests__/pages/dealer/DealerTeamRolesPanel.test.tsx
 src/__tests__/pages/dealer/DealerWorkflowWrites.test.tsx
 src/__tests__/pages/dealer/StaffEmployment.test.tsx

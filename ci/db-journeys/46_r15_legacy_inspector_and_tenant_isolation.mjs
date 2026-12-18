@@ -18,7 +18,7 @@ const mkDealer = async (tag) => {
 };
 const mkBiz = async (tag, model) => {
   const o = await makeUser({ tag });
-  const r = await o.raw('/api/v1/phase22/providers/register', { method: 'POST', body: { companyName: `R15 ${tag} ${uid()}`, phone: '0712345678', county: 'Nairobi', town: 'Nairobi', businessType: model } });
+  const r = await o.raw('/api/v1/inspection-marketplace/providers/register', { method: 'POST', body: { companyName: `R15 ${tag} ${uid()}`, phone: '0712345678', county: 'Nairobi', town: 'Nairobi', businessType: model } });
   if (r.status >= 300) throw new Error(`register ${tag} failed ${r.status} ${JSON.stringify(r.j)}`);
   const id = q(`select id from inspection_providers where user_id='${o.id}'`);
   q(`update inspection_providers set status='active', verification_status='verified', lifecycle_stage='ACTIVE', verified_at=now() where id='${id}'`);
@@ -137,7 +137,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const notes = (userId) => q(`select coalesce(string_agg(title, ' | ' order by created_at),'') from notifications where user_id='${userId}' and title not like 'R15 private%'`);
 // new pending business -> admin asks for information
 const nb = await makeUser({ tag: 'r15nb' });
-await nb.raw('/api/v1/phase22/providers/register', { method: 'POST', body: { companyName: 'R15 NB ' + uid(), phone: '0712345678', businessType: 'garage_business' } });
+await nb.raw('/api/v1/inspection-marketplace/providers/register', { method: 'POST', body: { companyName: 'R15 NB ' + uid(), phone: '0712345678', businessType: 'garage_business' } });
 const nbId = q(`select id from inspection_providers where user_id='${nb.id}'`);
 const dec = await admin.raw(`/api/admin/inspection-governance/providers/${nbId}/decision`, { method: 'POST', body: { decision: 'request_info', reason: 'Please upload your licence' } });
 await sleep(1500);

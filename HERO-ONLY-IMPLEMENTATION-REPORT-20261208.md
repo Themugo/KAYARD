@@ -18,8 +18,8 @@ No inventory service, API contract, database, admin workflow, catalogue, or busi
 - `src/__tests__/home/PremiumHeroMobileLayout.test.ts`
 - `scripts/validate-home-hero-premium.mjs`
 - `scripts/validate-homepage-compact-layout.mjs`
-- `scripts/validate-stage35-home-hero-pair.mjs`
-- `scripts/validate-stage4-single-vehicle-hero.mjs`
+- `scripts/validate-home-hero-pair.mjs`
+- `scripts/validate-single-vehicle-hero.mjs`
 - `scripts/validate-vehicle-presentation-compliance.mjs`
 
 ## Verification
