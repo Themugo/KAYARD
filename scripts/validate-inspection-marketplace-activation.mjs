@@ -19,7 +19,7 @@ const checks = [
   ['shared helper waits for authoritative payment success', read('src/features/InspectionMarketplace/services/inspectionPayment.ts').includes('getPaymentStatus') && read('src/features/InspectionMarketplace/services/inspectionPayment.ts').includes("status.status === 'success'")],
   ['frontend uses M-Pesa-only truthful copy', !read('src/features/InspectionMarketplace/pages/BookingFlow.tsx').includes('M-PESA or card')],
   ['inspection API exposes booking payment', read('src/features/InspectionMarketplace/services/api.ts').includes('initiatePayment')],
-  ['inspection payment schema requires bookingId', read('backend/validation/phase22.schema.js').includes('bookingId') && read('backend/validation/phase22.schema.js').includes('phone')],
+  ['inspection payment schema requires bookingId', read('backend/validation/providerMarketplace.schema.js').includes('bookingId') && read('backend/validation/providerMarketplace.schema.js').includes('phone')],
   ['inspection settlement service delegates to atomic RPC', read('backend/inspection/services/settlementService.js').includes('kayad_process_inspection_payment_atomic')],
 ];
 let failures = 0;

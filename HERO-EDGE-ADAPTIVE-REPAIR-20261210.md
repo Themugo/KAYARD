@@ -16,7 +16,7 @@ This is a presentation-only repair. It changes the featured vehicle image fittin
 - Existing carousel transitions and reduced-motion behaviour were retained.
 
 ## Changed files
-- `src/components/home/PremiumHero.tsx`\n- `src/components/home/premium-hero-showcase.css`\n- `src/__tests__/components/PremiumHero.test.tsx`\n- `src/__tests__/home/PremiumHeroMobileLayout.test.ts`\n- `scripts/validate-homepage-compact-layout.mjs`\n- `scripts/validate-home-hero-premium.mjs`\n- `scripts/validate-stage4-single-vehicle-hero.mjs`\n- `scripts/validate-stage35-home-hero-pair.mjs`\n- `scripts/validate-vehicle-presentation-compliance.mjs`\n
+- `src/components/home/PremiumHero.tsx`\n- `src/components/home/premium-hero-showcase.css`\n- `src/__tests__/components/PremiumHero.test.tsx`\n- `src/__tests__/home/PremiumHeroMobileLayout.test.ts`\n- `scripts/validate-homepage-compact-layout.mjs`\n- `scripts/validate-home-hero-premium.mjs`\n- `scripts/validate-single-vehicle-hero.mjs`\n- `scripts/validate-home-hero-pair.mjs`\n- `scripts/validate-vehicle-presentation-compliance.mjs`\n
 ## Verification performed
 - `node --check` passed for all five modified `.mjs` validation scripts.
 - `validate:homepage-compact-layout`: 11/11 passed.

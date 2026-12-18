@@ -29,7 +29,7 @@ async function install(page, state) {
   await page.route(/\/api\/payments\/status\//, (r) => { state.polls++; if (state.polls >= 2) { state.bookings[0].paymentStatus = 'fully_paid'; state.bookings[0].status = 'confirmed'; return json(r, { success: true, status: 'success' }); } json(r, { success: true, status: 'pending' }); });
   await page.route(/\/api\/inspection\/bookings\/[^/]+\/cancel/, (r) => { state.cancels++; state.bookings[0].status = 'cancelled'; json(r, { success: true, data: { booking: state.bookings[0], refundAmount: 0 } }); });
   await page.route(/\/api\/inspection\/reports\//, (r) => json(r, { success: true, data: { id: 'rep1', reportNumber: 'RPT-1', overallScore: 74, overallCondition: 'good', executiveSummary: 'Provider summary', categoryScores: { engine: 80 }, criticalIssues: [], recommendations: ['Service brakes'] } }));
-  await page.route('**/api/v1/phase22/providers/register', (r) => { state.applied++; json(r, { success: true, message: 'Application received.' }); });
+  await page.route('**/api/v1/inspection-marketplace/providers/register', (r) => { state.applied++; json(r, { success: true, message: 'Application received.' }); });
 }
 const fresh = (over = {}) => ({ user: true, myStatus: 200, bkStatus: 200, orders: [], bookings: [], orderPosts: [], payInit: 0, polls: 0, cancels: 0, applied: 0, ...over });
 const bk = (over = {}) => ({ id: 'bk1', reference: 'INS-100', status: 'booked', paymentStatus: 'pending', vehicle: { year: 2019, make: 'Subaru', model: 'Outback' }, totalPrice: 4500, currency: 'KES', createdAt: '2026-10-05T00:00:00Z', provider: { name: 'AutoCheck' }, ...over });

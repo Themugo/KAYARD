@@ -130,7 +130,7 @@ async function loadProviders() {
         outstanding: [["REGISTERED", "PROFILE_COMPLETED"].includes(p.lifecycle_stage) && "Business not yet submitted for review", p.info_requested && "Information requested from applicant"].filter(Boolean),
         infoRequest: p.info_requested ? { at: p.info_requested_at, message: p.info_requested } : null,
         reason: p.rejection_reason || p.suspended_reason || null,
-        source: "self_registration", // POST /phase22/providers/register by the owner's own account
+        source: "self_registration", // POST /inspection-marketplace/providers/register by the owner's own account
         lifecycleStage: p.lifecycle_stage,
         _hasVerification: true,
       };

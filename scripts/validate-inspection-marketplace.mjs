@@ -61,7 +61,7 @@ pass('booking total is derived only from canonical package price plus server mob
 pass('stored booking discount is server-controlled', booking.includes('discount: 0'));
 pass('payment initiation derives amount from stored booking', controller.includes('amount: Number(booking.total_price)'));
 pass('booking route validates customer input before service execution', routes.includes("validate(inspectionBookingSchema), controller.createBooking"));
-pass('booking schema excludes client-controlled monetary fields', !read('backend/validation/phase22.schema.js').includes('discount:') && !read('backend/validation/phase22.schema.js').includes('totalPrice:'));
+pass('booking schema excludes client-controlled monetary fields', !read('backend/validation/providerMarketplace.schema.js').includes('discount:') && !read('backend/validation/providerMarketplace.schema.js').includes('totalPrice:'));
 pass('booking requires active verified provider', booking.includes("provider.status !== 'active' || provider.verification_status !== 'verified'"));
 pass('mobile booking respects provider mobile capability', booking.includes("bookingData.isMobile && !provider.offers_mobile"));
 pass('workshop booking respects provider workshop capability', booking.includes("bookingData.isMobile === false && !provider.has_workshop"));

@@ -17,7 +17,7 @@ backend/tests/regression/dealerProfileAndTeamAuthorization.test.js
 backend/tests/regression/dealerTeamInvitationLifecycle.test.js
 backend/tests/regression/dealerTeamLeastPrivilege.test.js
 backend/tests/regression/dealerTeamRoutePolicyMatrix.test.js
-backend/tests/regression/phase13dDealerIsolation.test.js
+backend/tests/regression/dealerIsolation.test.js
 docs/architecture/ACCOUNT-LIFECYCLE-AND-STATUS-MATRIX.md
 docs/architecture/ADMIN-CONTROL-CENTRE-ARCHITECTURE.md
 docs/architecture/ADMIN-ROLE-AND-PERMISSION-MATRIX.md

@@ -5,7 +5,7 @@ const html = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 const title = html.match(/<title>(.*?)<\/title>/i)?.[1] ?? '';
 const description = html.match(/<meta\s+name="description"\s+content="([^"]*)"\s*\/>/i)?.[1] ?? '';
 assert.match(title, /KAYARD/i, 'title identifies KAYARD.KE');
-// R16B: the owner-approved title is pinned exactly by validate-kayard-brand-identity-phase2.mjs; it is not the older "Vehicle Marketplace" wording.
+// R16B: the owner-approved title is pinned exactly by validate-kayard-brand-identity.mjs; it is not the older "Vehicle Marketplace" wording.
 assert.equal(title, 'KAYARD.KE | Cars for Sale, Auction Cars & Trusted Car Dealers in Kenya', 'title is the approved KAYARD.KE SEO title');
 assert.match(title, /Kenya/i, 'title names the market');
 // R16B: the approved description speaks of "cars", "live auction cars" and "independent vehicle inspections"; it makes no escrow or financing promise.

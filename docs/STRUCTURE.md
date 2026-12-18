@@ -7,7 +7,7 @@ Last tidied: 2026-12-06. Rule of thumb: **source code lives in a code folder, ev
 |---|---|
 | `src/` | React + Vite frontend (the only frontend) |
 | `backend/` | Express API, services, middleware, backend tests (`backend/tests`) |
-| `supabase/` | `migrations/` (ordered by timestamp, never edit an applied file), `stage-e/` ledger tooling |
+| `supabase/` | `migrations/` (ordered by timestamp, never edit an applied file), `certification-tests/` disposable-database certification tests (ledger, identity, subscriptions, refunds) |
 | `lib/` | shared workspace packages (`api-client-react`, `api-spec`, `api-zod`, `db`) |
 | `public/` | static assets served as-is |
 | `scripts/` | build, validation and one-off tooling. `scripts/legacy/` holds retired one-offs |
@@ -44,3 +44,6 @@ About 270 MB of the project is 920 historical PNG screenshots under `docs/` (the
 1. New browser evidence goes in the delivery's own `evidence/` folder, **at most ~20 PNGs per delivery, each under 400 KB** (take screenshots at deviceScaleFactor 1, or save as WebP/JPEG).
 2. Do not copy the same screenshot into two deliveries; link to the first one.
 3. Ship source as the lean zip; ship evidence as a separate archive (see `docs/migration/stage-e/STAGE-E-REPOSITORY-SIZE-INVESTIGATION.md`).
+
+## File naming (2026-12-17)
+Name files by what they do, never by the phase, stage, slice or wave that created them, and keep date stamps out of code, test and script names (see `docs/cleanup/FILE-NAMING-REPORT.md`). Dates live in migration versions and in `docs/` records only.

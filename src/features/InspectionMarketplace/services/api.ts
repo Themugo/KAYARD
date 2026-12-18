@@ -119,13 +119,13 @@ export interface SubmitReviewParams {
 export const inspectionApi = {
   /** Canonical Phase 22 provider application. */
   registerProvider: async (profile: Record<string, unknown>) => {
-    const response = await apiClient.post('/api/v1/phase22/providers/register', profile);
+    const response = await apiClient.post('/api/v1/inspection-marketplace/providers/register', profile);
     return unwrapInspectionResponse(response);
   },
 
   /** Canonical geospatial provider discovery. */
   findNearbyProviders: async (params: { lat: number; lon: number; serviceType?: string; radiusKm?: number }) => {
-    const response = await apiClient.get('/api/v1/phase22/providers/nearby', { params });
+    const response = await apiClient.get('/api/v1/inspection-marketplace/providers/nearby', { params });
     return unwrapInspectionResponse(response);
   },
 
@@ -228,7 +228,7 @@ export const inspectionApi = {
    * Get canonical report entitlement/access state.
    */
   getReportAccess: async (reportId: string) => {
-    const response = await apiClient.get(`/api/v1/phase22/reports/${reportId}/access`);
+    const response = await apiClient.get(`/api/v1/inspection-marketplace/reports/${reportId}/access`);
     return unwrapInspectionResponse(response);
   },
 
@@ -236,7 +236,7 @@ export const inspectionApi = {
    * Purchase second-buyer report access using a real payment reference.
    */
   purchaseReport: async (reportId: string, paymentReference: string) => {
-    const response = await apiClient.post(`/api/v1/phase22/reports/${reportId}/purchase`, { paymentReference });
+    const response = await apiClient.post(`/api/v1/inspection-marketplace/reports/${reportId}/purchase`, { paymentReference });
     return unwrapInspectionResponse(response);
   },
 
@@ -252,12 +252,12 @@ export const inspectionApi = {
    * Open/evidence an inspection dispute through the Phase 22 RPC boundary.
    */
   openDispute: async (bookingId: string, type: string, description: string) => {
-    const response = await apiClient.post(`/api/v1/phase22/bookings/${bookingId}/disputes`, { type, description });
+    const response = await apiClient.post(`/api/v1/inspection-marketplace/bookings/${bookingId}/disputes`, { type, description });
     return unwrapInspectionResponse(response);
   },
 
   addDisputeEvidence: async (disputeId: string, type: string, evidence: Record<string, unknown>) => {
-    const response = await apiClient.post(`/api/v1/phase22/disputes/${disputeId}/evidence`, { type, evidence });
+    const response = await apiClient.post(`/api/v1/inspection-marketplace/disputes/${disputeId}/evidence`, { type, evidence });
     return unwrapInspectionResponse(response);
   },
 

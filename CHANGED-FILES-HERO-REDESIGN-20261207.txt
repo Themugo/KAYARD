@@ -9,8 +9,8 @@ src/__tests__/components/PremiumHero.test.tsx
 src/__tests__/home/PremiumHeroMobileLayout.test.ts
 scripts/validate-homepage-compact-layout.mjs
 scripts/validate-home-hero-premium.mjs
-scripts/validate-stage35-home-hero-pair.mjs
-scripts/browser-certify-hero-20261201.mjs
+scripts/validate-home-hero-pair.mjs
+scripts/browser-certify-hero.mjs
 
 ADDED
 CHANGED-FILES-HERO-REDESIGN-20261207.txt

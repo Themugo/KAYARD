@@ -105,7 +105,7 @@ describe('guard: public code paths never read professional (individual) data', (
   const read = (rel) => fs.readFileSync(path.join(here, '..', '..', rel), 'utf8');
   test.each([
     'inspection/services/providerDiscoveryService.js', 'inspection/services/providerService.js', 'inspection/controllers/providerController.js',
-    'inspection/routes/inspectionRoutes.js', 'inspection/routes/phase22Routes.js',
+    'inspection/routes/inspectionRoutes.js', 'inspection/routes/providerMarketplaceRoutes.js',
   ])('%s does not touch professional profiles, qualifications or events', (rel) => {
     expect(read(rel)).not.toMatch(/professional_profiles|professional_qualifications|professional_events|professionals\/(service|standing)/);
   });

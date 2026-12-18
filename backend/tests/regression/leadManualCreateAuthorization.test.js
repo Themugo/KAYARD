@@ -3,7 +3,7 @@
 // on an ephemeral HTTP server. Only the data layer is faked: models used by protect(), db/index.js and the Supabase RPC.
 // The fake RPC implements create-or-find on the documented business key (buyer, dealer, vehicle, source, source_reference),
 // i.e. the behaviour of runbooks/LEADS_V2_CANDIDATE_create_lead_find_before_insert.sql; the SQL itself is exercised
-// against real PostgreSQL by scripts/rehearse-stage3-lead-privileges-local.sh.
+// against real PostgreSQL by scripts/rehearse-lead-privileges-local.sh.
 import { jest, describe, test, expect, beforeAll, afterAll, beforeEach } from "@jest/globals";
 import jwt from "jsonwebtoken";
 import express from "express";

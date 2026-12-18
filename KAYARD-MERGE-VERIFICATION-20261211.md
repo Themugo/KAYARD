@@ -16,7 +16,7 @@ The correction archive also supplied `css-append.txt`. Its full content was alre
 - scripts/validate-vehicle-presentation-compliance.mjs
 - scripts/validate-hero-admin-control.mjs
 - scripts/validate-listing-submission-reliability.mjs
-- scripts/validate-stage35-home-hero-pair.mjs
+- scripts/validate-home-hero-pair.mjs
 - KAYARD-CAROUSEL-AND-LISTING-AUDIT-20261211.md
 
 All eight files match byte-for-byte between the two archives.

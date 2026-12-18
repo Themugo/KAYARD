@@ -5,7 +5,7 @@ await seedStaff({ email: em("ad"), name: "Admin", role: "admin" }); await seedSt
 const ad = new Client("ad"), sa = new Client("sa"); await ad.login(em("ad"), PW); await sa.login(em("sa"), PW);
 console.log("## J10 admin business directory and governance overview");
 const p = new Client("p"); await p.call("POST", "/api/v1/auth/register", { name: "Pat", email: em("pat"), password: PW, phone: ph() }); sql(`update users set email_verified=true where email='${em("pat")}'`); await wait(5700); await p.login(em("pat"), PW);
-const g = await p.call("POST", "/api/v1/phase22/providers/register", { companyName: `Gov Garage ${RUN}`, businessType: "garage_business", phone: ph(), country: "Kenya", county: "Nairobi", town: "Nairobi", address: "Kenyatta Ave", latitude: -1.28, longitude: 36.82 }); const gid = g.body?.data;
+const g = await p.call("POST", "/api/v1/inspection-marketplace/providers/register", { companyName: `Gov Garage ${RUN}`, businessType: "garage_business", phone: ph(), country: "Kenya", county: "Nairobi", town: "Nairobi", address: "Kenyatta Ave", latitude: -1.28, longitude: 36.82 }); const gid = g.body?.data;
 const d = new Client("d"); await d.call("POST", "/api/v1/auth/register", { name: "Dee", email: em("dee"), password: PW, phone: ph(), role: "dealer", businessName: `Gov Motors ${RUN}`, location: "Nairobi" }); sql(`update users set email_verified=true where email='${em("dee")}'`); await wait(5700); await d.login(em("dee"), PW);
 let r = await ad.call("GET", `/api/admin/businesses?q=${encodeURIComponent(RUN)}`);
 const names = (r.body?.items || []).map((i) => i.businessName);

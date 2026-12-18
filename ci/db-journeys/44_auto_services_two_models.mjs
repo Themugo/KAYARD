@@ -45,7 +45,7 @@ check('A10 the database itself rejects a non-canonical business_type', rejected)
 ev.migration = { before, after };
 
 // ---------- B. live registration API ----------
-const reg = (c, body) => c.raw('/api/v1/phase22/providers/register', { method: 'POST', body });
+const reg = (c, body) => c.raw('/api/v1/inspection-marketplace/providers/register', { method: 'POST', body });
 const profile = (extra) => ({ companyName: 'API Co ' + uid(), phone: '0712345678', county: 'Nairobi', town: 'Nairobi', ...extra });
 const typeOf = (userId) => q(`select coalesce(business_type,'(null)')||'|'||coalesce(service_terms->>'requestedLegacyType','') from inspection_providers where user_id='${userId}'`);
 const a = await makeUser({ tag: 'apia' }), b = await makeUser({ tag: 'apib' }), c3 = await makeUser({ tag: 'apic' }), d = await makeUser({ tag: 'apid' }), e = await makeUser({ tag: 'apie' });
