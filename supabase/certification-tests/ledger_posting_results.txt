@@ -1,0 +1,162 @@
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+psql:/home/claude/e/tests/e12_test.sql:32: NOTICE:  truncate cascades to table "ledger_lines"
+psql:/home/claude/e/tests/e12_test.sql:32: NOTICE:  truncate cascades to table "service_job_refund_requests"
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ {"id": "dca65cc1-d6f1-49fb-9e54-144b6564fe36"}
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ {"key": "payouts_paused", "new": true, "old": false}
+
+ 
+
+ 
+
+ 
+
+ 
+
+ {"key": "payouts_paused", "new": false, "old": true}
+
+  1 | E1-01 balanced two-line posting                                  | PASS | 
+  2 | E1-02 unbalanced rejected                                        | PASS | ledger transaction ad811bcc-e358-45a1-b565-d7751213ca16 does not balance (debits 10000, credits 9999, lines 2)
+  3 | E1-03 failed unbalanced posting left no header                   | PASS | 
+  4 | E1-04 multi-line (3 lines) posting                               | PASS | 
+  5 | E1-05 duplicate idempotency key same payload -> idempotent       | PASS | 
+  6 | E1-06 same key different payload rejected                        | PASS | 
+  7 | E1-07 invalid account                                            | PASS | 
+  8 | E1-08 currency mismatch                                          | PASS | 
+  9 | E1-09 zero/negative amount                                       | PASS | 
+ 10 | E1-10 fractional minor units rejected                            | PASS | 
+ 11 | E1-11 integer overflow (2^63) rejected                           | PASS | 
+ 12 | E1-12 max safe amount accepted                                   | PASS | 
+ 13 | E1-13 string amount rejected (JSON number required)              | PASS | 
+ 14 | E1-14 single line rejected                                       | PASS | 
+ 15 | E1-15 provider reference duplicate rejected                      | PASS | 
+ 16 | E1-16 posted txn lines immutable (update)                        | PASS | 
+ 17 | E1-17 lines immutable (delete)                                   | PASS | 
+ 18 | E1-18 transaction cannot be deleted                              | PASS | 
+ 19 | E1-19 truncate blocked                                           | PASS | 
+ 20 | E1-20 posted txn cannot be edited                                | PASS | 
+ 21 | E1-21 direct insert as posted blocked                            | PASS | 
+ 22 | E1-22 direct unbalanced promote to posted blocked                | PASS | 
+ 23 | E1-23 derived balances type-aware                                | PASS | 
+ 24 | E1-24 reversal posts opposite lines and marks original reversed  | PASS | 
+ 25 | E1-25 reversal replay idempotent                                 | PASS | 
+ 26 | E1-26 second reversal with new key refused                       | PASS | 
+ 27 | E1-27 reversal restores balances for that txn                    | PASS | 
+ 28 | E1-28 insufficient balance rolled back                           | PASS | 
+ 29 | E1-29 anon cannot execute kayad_fin_post                         | PASS | 
+ 30 | E1-30 authenticated cannot execute kayad_fin_post/reverse        | PASS | 
+ 31 | E1-31 authenticated cannot read ledger tables                    | PASS | 
+ 32 | E1-32 all posted txns balance (reconciliation)                   | PASS | 
+ 33 | E2-01 unpaused payment posting works                             | PASS | 
+ 34 | E2-02 admin cannot set pause                                     | PASS | 
+ 35 | E2-03 NULL actor cannot set pause                                | PASS | 
+ 36 | E2-04 superadmin activates payments pause (audited)              | PASS | 
+ 37 | E2-05 PAYMENT_IN blocked while paused                            | PASS | 
+ 38 | E2-06 PAYOUT_OUT allowed when only payments paused               | PASS | 
+ 39 | E2-07 REFUND blocked while paused without emergency              | PASS | 
+ 40 | E2-08 emergency flag without authorisation still blocked         | PASS | 
+ 41 | E2-09 emergency authorisation needs two different superadmins    | PASS | 
+ 42 | E2-10 emergency REFUND allowed with two-superadmin authorisation | PASS | 
+ 43 | E2-11 emergency authorisation does not cover PAYMENT_IN          | PASS | 
+ 44 | E2-12 callback record class always allowed                       | PASS | 
+ 45 | E2-13 deactivation needs different active superadmin             | PASS | 
+ 46 | E2-14 deactivation with approver works and is audited            | PASS | 
+ 47 | E2-15 payment works again after unpause                          | PASS | 
+ 48 | E2-16 payouts pause blocks PAYOUT_OUT, not PAYMENT_IN            | PASS | 
+ 49 | E2-17 control events immutable                                   | PASS | 
+ 50 | E2-18 unknown op class rejected                                  | PASS | 
+ 51 | E2-19 authenticated cannot call setter/guard                     | PASS | 
+

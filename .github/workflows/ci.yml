@@ -36,7 +36,7 @@ jobs:
         run: npm test
 
       - name: Validate Phase 6 release contract
-        run: npm run validate:phase6-release
+        run: npm run validate:node-runtime-release-gate
 
       - name: Validate frontend runtime contracts
         run: npm run validate:frontend-runtime-contracts

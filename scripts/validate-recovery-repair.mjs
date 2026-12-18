@@ -13,8 +13,8 @@ const check = (name, ok, detail = '') => {
 };
 
 check('package.json is valid', (() => { try { JSON.parse(read('package.json')); return true; } catch { return false; } })());
-check('Phase 37 validator exists', exists('scripts/validate-phase37.mjs'));
-check('Phase 39 validator exists', exists('scripts/validate-phase39.mjs'));
+check('Phase 37 validator exists', exists('scripts/validate-session-csrf.mjs'));
+check('Phase 39 validator exists', exists('scripts/validate-socket-authorization.mjs'));
 check('Canonical auth methods restored', /export async function login\b/.test(read('src/services/authApi.ts')) && /export async function register\b/.test(read('src/services/authApi.ts')) && /export async function updateProfile\b/.test(read('src/services/authApi.ts')));
 // DealersView became a directory module (index.ts -> components/DealersView). The earlier DealerBusinessView import no longer exists (the component is currently unreferenced; see register D4).
 check('DealersView resolves unambiguously to the directory module', exists('src/features/DealersView/index.ts') && /components\/DealersView/.test(read('src/features/DealersView/index.ts')) && !exists('src/features/DealersView.tsx') && exists('src/features/DealersView/components/DealersView.tsx'));
@@ -32,11 +32,11 @@ check('Stale relative imports repaired', (() => {
   ];
   return exists('src/components/VehicleCard.tsx') && !exists('src/components/VehicleCard/index.js') && /from ['"]\.\.\/MobileBottomNav['"]/.test(read(files[0])) && /from ['"]\.\.\/\.\.\/\.\.\/\.\.\/services\/cmsApi['"]/.test(read(files[1]));
 })());
-check('Backend operational test uses Jest, not Vitest', /from ['"]@jest\/globals['"]/.test(read('backend/tests/phase10/operationalDataContract.test.js')) && !/from ['"]vitest['"]/.test(read('backend/tests/phase10/operationalDataContract.test.js')));
+check('Backend operational test uses Jest, not Vitest', /from ['"]@jest\/globals['"]/.test(read('backend/tests/operations/operationalDataContract.test.js')) && !/from ['"]vitest['"]/.test(read('backend/tests/operations/operationalDataContract.test.js')));
 check('M-Pesa failure tests match fail-closed bid-security contract', /fails closed and creates no transaction/.test(read('backend/tests/resilience/failureModes.test.js')) && /KAYAD_MASTER_PAYBILL/.test(read('backend/tests/resilience/failureModes.test.js')));
 check('Payment callback unit test isolates atomic settlement', /unstable_mockModule\("\.\.\/\.\.\/utils\/atomicTransactions\.js"/.test(read('backend/tests/escrow/escrowPaymentSafety.test.js')));
 
-check('Phase 10 contract test resolves repository-root paths', /path\.resolve\(process\.cwd\(\), "\.\."\)/.test(read('backend/tests/phase10/operationalDataContract.test.js')));
+check('Phase 10 contract test resolves repository-root paths', /path\.resolve\(process\.cwd\(\), "\.\."\)/.test(read('backend/tests/operations/operationalDataContract.test.js')));
 check('Default Jest run does not gate on non-functional ESM coverage', /collectCoverage: false/.test(read('backend/jest.config.js')) && !/coverageThreshold:/.test(read('backend/jest.config.js')));
 check('No active runtime source references retired transaction shim', (() => {
   const dirs = ['backend/controllers','backend/routes','backend/services','backend/models','backend/utils','src/api','src/services'];

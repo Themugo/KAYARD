@@ -96,14 +96,14 @@ for (const [tag, type, label] of [["M4", "inspection_company", "Vehicle Inspecti
   check(`${tag}-01`, "owner registers a personal account first (201, no approval)", r.status === 201 && r.body?.user?.status === "approved", `status=${r.status}`);
   const c = await lifecycle(tag, e, "user", "approved");
   const c2 = new Client(tag + "-biz"); await c2.login(e, PW);
-  r = await c2.call("POST", "/api/v1/phase22/providers/register", prov(`${tag} Biz`, type));
+  r = await c2.call("POST", "/api/v1/inspection-marketplace/providers/register", prov(`${tag} Biz`, type));
   check(`${tag}-02`, `registers a ${label} (201)`, r.status === 201 && !!r.body?.data, `status=${r.status} ${J(r.body).slice(0, 140)}`);
   const pid = r.body?.data;
   check(`${tag}-03`, "the business is stored pending review, owned by this account, with the right type; the user's role is unchanged", cnt(`select count(*) from inspection_providers p join users u on u.id=p.user_id where p.id='${pid}' and u.email='${e}' and p.business_type='${type}'`) === 1 && cnt(`select count(*) from users where email='${e}' and role='user'`) === 1);
-  r = await c2.call("POST", "/api/v1/phase22/providers/register", prov(`${tag} Second`, type === "garage_business" ? "inspection_company" : "garage_business"));
+  r = await c2.call("POST", "/api/v1/inspection-marketplace/providers/register", prov(`${tag} Second`, type === "garage_business" ? "inspection_company" : "garage_business"));
   check(`${tag}-04`, "one business model per person: a second business is refused (409)", r.status === 409, `status=${r.status} ${J(r.body).slice(0, 100)}`);
 }
-r = await new Client("unauth").call("POST", "/api/v1/phase22/providers/register", prov("Anon Biz", "garage_business"));
+r = await new Client("unauth").call("POST", "/api/v1/inspection-marketplace/providers/register", prov("Anon Biz", "garage_business"));
 check("M5-05", "business registration requires a signed-in account (401)", r.status === 401, `status=${r.status}`);
 
 console.log("## M6 privileged roles can never self-register");

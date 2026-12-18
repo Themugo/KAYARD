@@ -1,5 +1,5 @@
 /* eslint-disable no-undef -- Node CLI tool (process/console); not part of the shipped application bundle */
-// PHASE 13H — compares the migration list returned by phase13h_staging_preflight_readonly.sql with supabase/migrations. Read-only, offline.
+// PHASE 13H — compares the migration list returned by staging_preflight_readonly.sql with supabase/migrations. Read-only, offline.
 // Usage: node scripts/owner/compare_migration_history.mjs <preflight-output.txt> [migrationsDir]
 import fs from "node:fs";
 const [out, dir = "supabase/migrations"] = process.argv.slice(2);

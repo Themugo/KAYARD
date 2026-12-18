@@ -1,0 +1,11 @@
+== migration re-application (idempotency) ==
+re-applied twice without error
+duplicate account codes: 0
+E1/E2 ledger+controls (stagee_a): PASS=51 FAIL=0 psql_errors=0
+E1/E2 concurrency PASS lines: 8
+E4 subscription activation (stagee_a): PASS=15 FAIL=0 psql_errors=0
+E4S-C1 | PASS | 6 concurrent activations of one payment: 1 subscription, 1 ledger txn, 1 active, 0 errors
+E4 service-job refunds + legacy flag (stagee_b): PASS=17 FAIL=0 psql_errors=0
+E4 report downloads (stagee_b, stub tables): PASS=12 FAIL=0 psql_errors=0
+E3 identity status workflow (stagee_b): PASS=21 FAIL=0 psql_errors=0
+E3-C1 | PASS | concurrent mutual superadmin suspension: exactly one succeeded, one active superadmin remains

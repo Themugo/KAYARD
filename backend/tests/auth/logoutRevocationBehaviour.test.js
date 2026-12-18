@@ -3,7 +3,7 @@
 // utils/generateToken.js and real jsonwebtoken. Only persistence is replaced by a small STATEFUL in-memory store whose
 // rotate() mirrors kayad_rotate_refresh_token (20260930110000): revoked/expired/version-mismatched → family revoked,
 // status 'reuse_detected'; otherwise one new row and the old row revoked. The SQL itself is rehearsed on PostgreSQL by
-// scripts/rehearse-stage2-extended-local.sh (C1–C8, S7b). No network, no database, no email.
+// scripts/rehearse-extended-migration-local.sh (C1–C8, S7b). No network, no database, no email.
 import { jest, describe, test, expect, beforeEach } from "@jest/globals";
 import crypto from "node:crypto";
 

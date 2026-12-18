@@ -4,7 +4,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 // Static guard for the V3 CANDIDATE onboarding runbook (never executed against production/staging by this repo's tests).
-// Behavioural proof lives in scripts/rehearse-stage2-extended-local.sh (PostgreSQL 16.15 and 17.6, scenarios S2b/S2c/S5).
+// Behavioural proof lives in scripts/rehearse-extended-migration-local.sh (PostgreSQL 16.15 and 17.6, scenarios S2b/S2c/S5).
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
 const rd = (p) => fs.readFileSync(path.join(root, p), 'utf8');
 const strip = (s) => s.split('\n').filter((l) => !l.trim().startsWith('--')).join('\n');

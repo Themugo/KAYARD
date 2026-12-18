@@ -24,7 +24,7 @@ const checks = [
   ['Private workspaces suppress the public mobile dock', mobileNav.includes('Personal account navigation') && /showPublicMobileDock = \(!privateWorkspaceNavs\.has\(activeNav\) \|\| activeNav === 'dashboard'\)/.test(app)],  // only the personal dashboard keeps its own dock; admin and dealer workspaces suppress it
   ['Private workspaces suppress the public notice strip', app.includes('{!privateWorkspaceNavs.has(activeNav) && <TopNoticeStrip />}')],
   ['Support FAQ case CTA uses its actual data label', faq.includes("if (faq.nextStep === 'Open a support case')")],
-  // Stage 32 (validate-stage32-mobile-menu-polish.mjs, documented in
+  // Stage 32 (validate-mobile-menu-polish.mjs, documented in
   // KAYAD_STAGE36_SHOWROOM_CANONICAL_SEARCH_MOBILE_POLISH_20261012.md's
   // lineage) deliberately removed the dock's duplicate 'menu' tab in favor
   // of 'saved', because the Navbar header's own hamburger already opens the

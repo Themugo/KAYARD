@@ -60,4 +60,4 @@ DealerAuctionSetupWizard has no unit test; the deleted DealerAuctionSetup test t
 - Roles: only user (4), dealer (3), superadmin (1) in users and profiles. Clean.
 - No pending cars; no KAYAD text in website_settings, cms_seo_configs, cms_nav_items, ad_slots, admin_control_registry.
 - STALE: platform_config.support_email = support@kayad.space (1 row).
-- Proposed fix (NOT applied, not in supabase/migrations): docs/cleanup/proposed/PROPOSED_20261217_support_email_domain.sql
+- Fix added as supabase/migrations/20261217220000_support_email_canonical_domain.sql (with rollback). NOT applied to any hosted DB; applies only through the gated deploy.
