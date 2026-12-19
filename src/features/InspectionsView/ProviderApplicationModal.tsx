@@ -111,10 +111,10 @@ export const ProviderApplicationModal: React.FC<Props> = ({ isOpen, signedIn, on
   return (
     <Modal isOpen={isOpen} onClose={() => { if (!submitting) onClose(); }} title={businessType === 'garage_business' ? "Register a garage & automotive services business" : "Register a vehicle inspection business"} size="lg">
       {!signedIn ? (
-        <div className="kayad-provider-onboarding py-4 text-center space-y-4">
+        <div className="kayard-provider-onboarding py-4 text-center space-y-4">
           <BriefcaseBusiness className="w-8 h-8 mx-auto text-[#176B87]" aria-hidden="true" />
           <p className="text-sm text-[#64748B] max-w-md mx-auto">Start with your KAYARD.KE account, confirm your email, then return here to share your business details and services. KAYARD.KE reviews your application before any provider access is granted.</p>
-          <ol className="kayad-onboarding-steps max-w-md mx-auto grid grid-cols-3 gap-2 text-left" aria-label="Provider onboarding steps"><li><span>1</span><strong>Account</strong><small>Sign in or register</small></li><li><span>2</span><strong>Business</strong><small>Contact and services</small></li><li><span>3</span><strong>Review</strong><small>KAYARD.KE checks details</small></li></ol>
+          <ol className="kayard-onboarding-steps max-w-md mx-auto grid grid-cols-3 gap-2 text-left" aria-label="Provider onboarding steps"><li><span>1</span><strong>Account</strong><small>Sign in or register</small></li><li><span>2</span><strong>Business</strong><small>Contact and services</small></li><li><span>3</span><strong>Review</strong><small>KAYARD.KE checks details</small></li></ol>
           <div className="flex flex-wrap justify-center gap-2">
             <Button variant="primary" className="min-h-[44px]" onClick={onOpenAuth}>Sign in to apply</Button>
             {onOpenRegister && <Button variant="outline" className="min-h-[44px]" onClick={() => onOpenRegister('provider', APPLY_PATH)}>Create a business account</Button>}
@@ -130,8 +130,8 @@ export const ProviderApplicationModal: React.FC<Props> = ({ isOpen, signedIn, on
           <Button variant="primary" onClick={onClose}>Close</Button>
         </div>
       ) : (
-        <form onSubmit={submit} noValidate className="kayad-provider-application-form space-y-4" aria-busy={submitting}>
-          <ol className="kayad-onboarding-steps grid grid-cols-3 gap-2 text-left" aria-label="Application progress"><li className="is-current"><span>1</span><strong>Business details</strong><small>Contact and location</small></li><li><span>2</span><strong>Services</strong><small>What you offer</small></li><li><span>3</span><strong>Review</strong><small>Checked by KAYARD.KE</small></li></ol>
+        <form onSubmit={submit} noValidate className="kayard-provider-application-form space-y-4" aria-busy={submitting}>
+          <ol className="kayard-onboarding-steps grid grid-cols-3 gap-2 text-left" aria-label="Application progress"><li className="is-current"><span>1</span><strong>Business details</strong><small>Contact and location</small></li><li><span>2</span><strong>Services</strong><small>What you offer</small></li><li><span>3</span><strong>Review</strong><small>Checked by KAYARD.KE</small></li></ol>
           <p className="rounded-xl bg-[#F5F8F8] border border-[#D7E7E4] p-3.5 text-xs text-[#64748B]">Choose the profile that fits your work. Organizations apply once for the business identity; individual professionals apply using their personal account. Branch and staff access are managed through authorized business controls. Submitting an application does not grant provider access; KAYARD.KE reviews it and decides.</p>
           <fieldset className="space-y-2" disabled={submitting}>
             <legend className="text-xs font-bold text-[#64748B]">Provider account type</legend>

@@ -54,11 +54,11 @@ const ContactSellerSheet: React.FC<Props> = ({ vehicleId, title, onClose, onOpen
   const message = encodeURIComponent(`Hello, I am interested in the ${title} listed on KAYARD.KE.`);
 
   return (
-    <div className="fixed inset-0 z-[70] flex items-end justify-center bg-[#071F2A]/60 p-3 sm:items-center" role="dialog" aria-modal="true" aria-labelledby="kayad-contact-title" onClick={onClose}>
+    <div className="fixed inset-0 z-[70] flex items-end justify-center bg-[#071F2A]/60 p-3 sm:items-center" role="dialog" aria-modal="true" aria-labelledby="kayard-contact-title" onClick={onClose}>
       <div className="w-full max-w-sm rounded-2xl bg-white p-5 shadow-2xl" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <h3 id="kayad-contact-title" className="text-base font-extrabold text-navy-900">Contact seller</h3>
+            <h3 id="kayard-contact-title" className="text-base font-extrabold text-navy-900">Contact seller</h3>
             <p className="mt-0.5 truncate text-[13px] text-[#64748B]">{title}</p>
           </div>
           <button ref={closeRef} type="button" onClick={onClose} aria-label="Close" className="flex h-9 w-9 items-center justify-center rounded-full text-[#64748B] hover:bg-[#F1F5F9]"><X className="h-4 w-4" aria-hidden="true" /></button>

@@ -35,20 +35,20 @@ function UserRow({ user: u, onBan, onApprove, onPlan, actionId }) {
   const notActionable = needsApproval && ['draft', 'incomplete'].includes(dealerStage(u.application));
   return (
     <tr>
-      <td><span className="kayad-user-avatar" aria-hidden="true">{initials(u.name || u.email || '?')}</span></td>
+      <td><span className="kayard-user-avatar" aria-hidden="true">{initials(u.name || u.email || '?')}</span></td>
       <td>
-        <div className="kayad-user-name">{u.name || 'Name unavailable'}</div>
-        <div className="kayad-user-subtle">{u.location || 'Location not provided'}</div>
+        <div className="kayard-user-name">{u.name || 'Name unavailable'}</div>
+        <div className="kayard-user-subtle">{u.location || 'Location not provided'}</div>
       </td>
-      <td className="kayad-user-email">{u.email || '—'}</td>
+      <td className="kayard-user-email">{u.email || '—'}</td>
       <td><span className={`badge ${ROLE_BADGE[u.role] || 'badge-muted'}`}>{ROLE_LABEL[u.role] || (u.role || 'user').replaceAll('_', ' ')}</span></td>
       <td>{u.phone || '—'}</td>
       <td>{u.createdAt || u.created_at ? formatDate(u.createdAt || u.created_at) : '—'}</td>
-      <td><span className={`badge ${status.className}`}>{status.label}</span>{status.note && <div className="kayad-user-subtle">{status.note}</div>}{isPersonal(u) && <div className="kayad-user-subtle">{u.emailVerified === true || u.email_verified === true ? 'Email verified' : 'Email not verified'}</div>}</td>
+      <td><span className={`badge ${status.className}`}>{status.label}</span>{status.note && <div className="kayard-user-subtle">{status.note}</div>}{isPersonal(u) && <div className="kayard-user-subtle">{u.emailVerified === true || u.email_verified === true ? 'Email verified' : 'Email not verified'}</div>}</td>
       <td>
-        <div className="kayad-user-row-actions">
+        <div className="kayard-user-row-actions">
           {notActionable && (
-            <span className="kayad-user-subtle" title={u.application.blockers.map((b) => b.message).join(' ')} style={{ alignSelf: 'center' }}>{dealerStage(u.application) === 'draft' ? "Awaiting the dealer's submission" : 'Application incomplete'}</span>
+            <span className="kayard-user-subtle" title={u.application.blockers.map((b) => b.message).join(' ')} style={{ alignSelf: 'center' }}>{dealerStage(u.application) === 'draft' ? "Awaiting the dealer's submission" : 'Application incomplete'}</span>
           )}
           {needsApproval && !notActionable && (
             <button type="button" className="btn btn-sm btn-primary" disabled={actionId === `${u._id}-app`} onClick={() => onApprove(u)}>
@@ -185,7 +185,7 @@ export default function AdminUsers() {
   }
 
   return (
-    <div className="page kayad-users-page">
+    <div className="page kayard-users-page">
       {readiness && readiness.ready === false && !readiness.unknown && readiness.checks?.some((c) => c.ok === false) && (
         <div role="alert" className="card" style={{ padding: 16, marginBottom: 16, border: '1px solid var(--warning, #176B87)' }}>
           <strong>Dealer onboarding is not fully set up in the database.</strong>
@@ -195,23 +195,23 @@ export default function AdminUsers() {
           </ul>
         </div>
       )}
-      <div className="kayad-users-heading">
+      <div className="kayard-users-heading">
         <div>
           <div className="section-eyebrow">Business operations</div>
           <h1>User Management</h1>
           <p>Review accounts, monitor access status and manage user actions from one workspace.</p>
         </div>
-        <button type="button" className="btn btn-outline kayad-users-refresh" onClick={load} disabled={loading}>
+        <button type="button" className="btn btn-outline kayard-users-refresh" onClick={load} disabled={loading}>
           <span aria-hidden="true">↻</span> {loading ? 'Refreshing…' : 'Refresh records'}
         </button>
       </div>
 
-      <div className="kayad-users-stat-grid" aria-label="User account summary">
+      <div className="kayard-users-stat-grid" aria-label="User account summary">
         {stats.map(s => (
-          <section className={`kayad-users-stat kayad-users-stat--${s.tone}`} key={s.label}>
-            <div className="kayad-users-stat-top"><span>{s.label}</span><span className="kayad-users-stat-mark" aria-hidden="true">{s.mark}</span></div>
-            <div className="kayad-users-stat-value">{Number.isFinite(Number(s.value)) && s.value !== null && s.value !== undefined ? Number(s.value).toLocaleString() : '—'}</div>
-            <div className="kayad-users-stat-note">{s.note}</div>
+          <section className={`kayard-users-stat kayard-users-stat--${s.tone}`} key={s.label}>
+            <div className="kayard-users-stat-top"><span>{s.label}</span><span className="kayard-users-stat-mark" aria-hidden="true">{s.mark}</span></div>
+            <div className="kayard-users-stat-value">{Number.isFinite(Number(s.value)) && s.value !== null && s.value !== undefined ? Number(s.value).toLocaleString() : '—'}</div>
+            <div className="kayard-users-stat-note">{s.note}</div>
           </section>
         ))}
       </div>
@@ -219,32 +219,32 @@ export default function AdminUsers() {
       <AdminLoadNotice error={loadError} subject="User records" hasData={users.length > 0} lastSuccessAt={lastSuccessAt} onRetry={load} retrying={loading}
         unverifiedNote="Summary values are not replaced with zero when the server is unavailable." />
 
-      <section className="kayad-users-workspace" aria-label="User records">
-        <div className="kayad-users-workspace-heading">
+      <section className="kayard-users-workspace" aria-label="User records">
+        <div className="kayard-users-workspace-heading">
           <div><h2>Accounts</h2><p>Search, filter and review account access.</p></div>
-          <span className="kayad-users-record-count">{total === null ? 'Count unavailable' : `${total.toLocaleString()} matching ${total === 1 ? 'account' : 'accounts'}`}</span>
+          <span className="kayard-users-record-count">{total === null ? 'Count unavailable' : `${total.toLocaleString()} matching ${total === 1 ? 'account' : 'accounts'}`}</span>
         </div>
-        <div className="data-table-controls kayad-users-filters">
-          <label className="kayad-users-search"><span className="kayad-users-search-icon" aria-hidden="true">⌕</span><input className="input" placeholder="Search name or email" value={search} onChange={e => { setSearch(e.target.value); setPage(1); }} aria-label="Search users by name or email" /></label>
-          <label className="kayad-users-filter"><span>Role</span><select className="input" value={roleFilter} onChange={e => { setRoleFilter(e.target.value); setPage(1); }} aria-label="Filter by role"><option value="all">All roles</option><option value="user">Users</option><option value="dealer">Dealers</option><option value="admin">Admins</option><option value="superadmin">Super Admins</option></select></label>
-          <label className="kayad-users-filter"><span>Status</span><select className="input" value={statusFilter} onChange={e => { setStatusFilter(e.target.value); setPage(1); }} aria-label="Filter by status"><option value="all">All statuses</option><option value="pending">Pending approval</option><option value="banned">Banned</option></select></label>
+        <div className="data-table-controls kayard-users-filters">
+          <label className="kayard-users-search"><span className="kayard-users-search-icon" aria-hidden="true">⌕</span><input className="input" placeholder="Search name or email" value={search} onChange={e => { setSearch(e.target.value); setPage(1); }} aria-label="Search users by name or email" /></label>
+          <label className="kayard-users-filter"><span>Role</span><select className="input" value={roleFilter} onChange={e => { setRoleFilter(e.target.value); setPage(1); }} aria-label="Filter by role"><option value="all">All roles</option><option value="user">Users</option><option value="dealer">Dealers</option><option value="admin">Admins</option><option value="superadmin">Super Admins</option></select></label>
+          <label className="kayard-users-filter"><span>Status</span><select className="input" value={statusFilter} onChange={e => { setStatusFilter(e.target.value); setPage(1); }} aria-label="Filter by status"><option value="all">All statuses</option><option value="pending">Pending approval</option><option value="banned">Banned</option></select></label>
         </div>
 
-        <div className="data-table kayad-users-table-wrap" aria-busy={loading}>
+        <div className="data-table kayard-users-table-wrap" aria-busy={loading}>
           <table>
-            <thead><tr><th aria-label="Avatar" className="kayad-users-avatar-col"></th><th>Name</th><th>Email</th><th>Role</th><th>Phone</th><th>Joined</th><th>Status</th><th>Actions</th></tr></thead>
+            <thead><tr><th aria-label="Avatar" className="kayard-users-avatar-col"></th><th>Name</th><th>Email</th><th>Role</th><th>Phone</th><th>Joined</th><th>Status</th><th>Actions</th></tr></thead>
             <tbody>
-              {loading && hasLoaded && <tr><td colSpan={8} className="kayad-users-table-message">Refreshing account records…</td></tr>}
+              {loading && hasLoaded && <tr><td colSpan={8} className="kayard-users-table-message">Refreshing account records…</td></tr>}
               {!loading && users.map(u => <UserRow key={u._id} user={u} onBan={handleBan} onApprove={handleApprove} onPlan={setPlanFor} actionId={actionId} />)}
-              {!loading && !loadError && users.length === 0 && <tr><td colSpan={8} className="kayad-users-empty"><span className="kayad-users-empty-icon" aria-hidden="true">⌕</span><strong>{search || roleFilter !== 'all' || statusFilter !== 'all' ? 'No matching accounts' : 'No user records returned'}</strong><span>{search || roleFilter !== 'all' || statusFilter !== 'all' ? 'Try changing the search or filters.' : 'The request succeeded, but the server returned an empty user list.'}</span></td></tr>}
-              {loadError && users.length === 0 && <tr><td colSpan={8} className="kayad-users-table-message">The table is unavailable until user records can be retrieved.</td></tr>}
+              {!loading && !loadError && users.length === 0 && <tr><td colSpan={8} className="kayard-users-empty"><span className="kayard-users-empty-icon" aria-hidden="true">⌕</span><strong>{search || roleFilter !== 'all' || statusFilter !== 'all' ? 'No matching accounts' : 'No user records returned'}</strong><span>{search || roleFilter !== 'all' || statusFilter !== 'all' ? 'Try changing the search or filters.' : 'The request succeeded, but the server returned an empty user list.'}</span></td></tr>}
+              {loadError && users.length === 0 && <tr><td colSpan={8} className="kayard-users-table-message">The table is unavailable until user records can be retrieved.</td></tr>}
             </tbody>
           </table>
         </div>
 
-        <div className="kayad-users-pagination">
+        <div className="kayard-users-pagination">
           <span>{total === null ? 'Total unavailable' : `${total.toLocaleString()} total matching accounts`}</span>
-          <div className="kayad-users-page-controls">
+          <div className="kayard-users-page-controls">
             <button className="btn btn-sm btn-outline" disabled={page <= 1 || loading} onClick={() => setPage(p => p - 1)}>← Previous</button>
             <span aria-current="page">Page {page}</span>
             <button className="btn btn-sm btn-outline" disabled={loading || total === null || page * 20 >= total} onClick={() => setPage(p => p + 1)}>Next →</button>

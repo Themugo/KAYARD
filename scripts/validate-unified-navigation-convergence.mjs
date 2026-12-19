@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
-const menuCss = (await import('node:fs')).readFileSync('src/styles/kayad-mobile-menu.css', 'utf8');
+const menuCss = (await import('node:fs')).readFileSync('src/styles/kayard-mobile-menu.css', 'utf8');
 const dockSrc = (await import('node:fs')).readFileSync('src/components/MobileBottomNav.tsx', 'utf8');
 const navbarSrc = (await import('node:fs')).readFileSync('src/components/Navbar.tsx', 'utf8');
 
@@ -12,7 +12,7 @@ const authRoles = fs.readFileSync(new URL('../src/utils/authRoutes.ts', import.m
 const profileButton = navbar.match(/<button[\s\S]{0,1200}id="user-profile-menu-button"[\s\S]{0,200}/)?.[0] ?? '';
 assert.ok(profileButton.includes("handleNavSelect('profile')"), 'profile identity control routes to account profile');
 assert.ok(!profileButton.includes('setShowUserDropdown(!showUserDropdown)'), 'profile control does not open a second dropdown');
-assert.ok(navbar.includes('id="kayad-mobile-drawer"'), 'canonical drawer exists');
+assert.ok(navbar.includes('id="kayard-mobile-drawer"'), 'canonical drawer exists');
 assert.ok(navbar.includes('Explore KAYARD'), 'canonical drawer contains grouped primary navigation');
 assert.ok(navbar.includes('Dealer workspace') && navbar.includes('Staff workspace'), 'drawer provides role-aware workspace links');
 assert.ok(navbar.includes("import { isSellerRole } from '../utils/authRoutes'"), 'seller role uses the canonical role helper');

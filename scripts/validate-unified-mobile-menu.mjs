@@ -1,22 +1,22 @@
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
-const menuCss = (await import('node:fs')).readFileSync('src/styles/kayad-mobile-menu.css', 'utf8');
+const menuCss = (await import('node:fs')).readFileSync('src/styles/kayard-mobile-menu.css', 'utf8');
 const dockSrc = (await import('node:fs')).readFileSync('src/components/MobileBottomNav.tsx', 'utf8');
 const navbarSrc = (await import('node:fs')).readFileSync('src/components/Navbar.tsx', 'utf8');
 const read = (p) => fs.readFileSync(p, 'utf8');
 const navbar = read('src/components/Navbar.tsx');
-const css = read('src/styles/kayad-navigation.css');
+const css = read('src/styles/kayard-navigation.css');
 const navConfig = read('src/components/navigation/navConfig.ts');
 const bottom = read('src/components/MobileBottomNav.tsx');
 
-assert.ok(navbar.includes('id="kayad-mobile-drawer"') && navbar.includes('role="dialog" aria-modal="true"'), 'one canonical accessible mobile drawer remains');
+assert.ok(navbar.includes('id="kayard-mobile-drawer"') && navbar.includes('role="dialog" aria-modal="true"'), 'one canonical accessible mobile drawer remains');
 assert.ok(navbar.includes('kmm-header__close') && navbar.includes('aria-label="Close navigation menu"'), 'drawer has a visible in-panel close control');
 assert.ok(navbar.includes('visibleChildren(item, signedIn, isRestrictedWorkspace)'), 'mobile and desktop nav use role-aware child visibility');
 assert.ok(navbar.includes('isDealerUser &&') && navbar.includes('isStaffAccount &&') && navbar.includes('isMechanicAccount &&'), 'workspace list is segmented by account role');
 assert.ok(navbar.includes('Dealer workspace') && navbar.includes('Staff workspace') && navbar.includes('Provider workspace'), 'role workspaces have clear headings');
-assert.ok(navbar.includes('kayad-drawer-list') && menuCss.includes('.kmm-surface .kayad-drawer-list'), 'account and workspace shortcuts share one vertical list');
-assert.ok(navbar.includes('{user && (') && navbar.includes('aria-labelledby="kayad-drawer-workspace"'), 'role workspace is shown only to signed-in users');
-assert.ok(!navbar.includes('kayad-drawer-quick-access') && !navbar.includes('>Quick access</span>'), 'Quick access section is removed (R18 owner decision)');
+assert.ok(navbar.includes('kayard-drawer-list') && menuCss.includes('.kmm-surface .kayard-drawer-list'), 'account and workspace shortcuts share one vertical list');
+assert.ok(navbar.includes('{user && (') && navbar.includes('aria-labelledby="kayard-drawer-workspace"'), 'role workspace is shown only to signed-in users');
+assert.ok(!navbar.includes('kayard-drawer-quick-access') && !navbar.includes('>Quick access</span>'), 'Quick access section is removed (R18 owner decision)');
 assert.ok(navbar.includes('How It Works') && navbar.includes('/how-it-works') && navbar.includes('/about') && navbar.includes('About KAYARD.KE'), 'drawer carries the two informational buttons with real routes');
 assert.ok((navbar.match(/>Price Alerts</g) || []).length === 0, 'Price Alerts shortcut is no longer in the drawer; it stays on vehicle pages and the dashboard');
 assert.ok(menuCss.includes('.kmm-sub {') && menuCss.includes('.kmm-sub__link') && /\.kmm-sub__link\s*\{[^}]*display:\s*flex/.test(menuCss), 'all primary child destinations are single-column full-width rows');
@@ -28,7 +28,7 @@ assert.ok(navbar.includes("dashboard:my-vehicles") || fs.readFileSync('src/App.t
 assert.ok(['home','buysell','auctions','services','account'].every((k) => bottom.includes(`key: '${k}'`)), 'unified five-item bottom navigation is Home, Buy/Sell, Auctions, Services, Account');
 assert.ok(navbar.includes('mobileExpandedGroups') && navbar.includes('aria-expanded={expanded}'), 'primary categories use accessible expandable child lists');
 assert.ok(navbar.includes("currentSection && current !== 'marketplace' ? { [currentSection.id]: true } : {}"), 'the active route section opens when the menu opens; the home surface opens collapsed');
-assert.ok(navbar.includes('kmm-row') && navbar.includes('aria-controls={`kayad-drawer-links-${item.id}`}') && navbar.includes('{hasKids ? ('), 'a section with destinations is a disclosure button (never a navigating link); a section without (Support) is a direct link');
+assert.ok(navbar.includes('kmm-row') && navbar.includes('aria-controls={`kayard-drawer-links-${item.id}`}') && navbar.includes('{hasKids ? ('), 'a section with destinations is a disclosure button (never a navigating link); a section without (Support) is a direct link');
 assert.ok(menuCss.includes('.kmm-row:focus-visible'), 'accordion disclosure rows have visible keyboard focus');
 assert.ok(navbar.includes('createPortal(') && menuCss.includes('env(safe-area-inset-bottom)'), 'body-level fixed surface and safe-area handling remain');
 assert.ok(navbar.includes("e.key !== 'Escape'") && navbar.includes("e.key !== 'Tab'"), 'Escape and focus trap remain');

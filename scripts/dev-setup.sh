@@ -1,10 +1,10 @@
 #!/bin/bash
 # scripts/dev-setup.sh
-# Development environment setup script for KAYAD
+# Development environment setup script for KAYARD
 
 set -e
 
-echo "🚗 KAYAD Development Environment Setup"
+echo "🚗 KAYARD Development Environment Setup"
 echo "======================================"
 echo ""
 
@@ -18,7 +18,7 @@ if ! command -v node &> /dev/null; then
     exit 1
 fi
 
-# KAYAD baseline is pinned in .nvmrc.
+# KAYARD baseline is pinned in .nvmrc.
 if [[ "$NODE_VERSION" != "v22.22.2" ]]; then
     echo "⚠️  Warning: Node.js 22.22.2 is the supported baseline. Current version: $NODE_VERSION"
 fi

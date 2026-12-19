@@ -100,7 +100,7 @@ export const TopNoticeStrip: React.FC = () => {
   if (!loaded || slots.length === 0) {
     const fallback = heroTickerConfig.fallbackText.split(' · ').filter(Boolean);
     return (
-      <div className="kayad-top-ticker w-full overflow-hidden border-b border-white/10 relative" style={{ height: heroTickerConfig.heightPx, backgroundColor: heroTickerConfig.backgroundColor, ['--kayad-ticker-height' as any]: `${heroTickerConfig.heightPx}px` }} role="region" aria-label="KAYARD.KE notices">
+      <div className="kayard-top-ticker w-full overflow-hidden border-b border-white/10 relative" style={{ height: heroTickerConfig.heightPx, backgroundColor: heroTickerConfig.backgroundColor, ['--kayard-ticker-height' as any]: `${heroTickerConfig.heightPx}px` }} role="region" aria-label="KAYARD.KE notices">
         {pauseControl}
         <div className="flex min-w-0 h-full animate-marquee whitespace-nowrap pr-28" style={{ animationDuration: `${heroTickerConfig.scrollSeconds}s`, animationDirection: heroTickerConfig.direction === 'right' ? 'reverse' : 'normal', animationPlayState: paused ? 'paused' : 'running' }}>
           {[0, 1].map((copy) => (
@@ -139,7 +139,7 @@ export const TopNoticeStrip: React.FC = () => {
     const slot = slots[fadeIndex];
     return (
       <div
-        className="kayad-top-ticker w-full overflow-hidden border-b border-white/10 relative" style={{ height: heroTickerConfig.heightPx, backgroundColor: heroTickerConfig.backgroundColor, ['--kayad-ticker-height' as any]: `${heroTickerConfig.heightPx}px` }}
+        className="kayard-top-ticker w-full overflow-hidden border-b border-white/10 relative" style={{ height: heroTickerConfig.heightPx, backgroundColor: heroTickerConfig.backgroundColor, ['--kayard-ticker-height' as any]: `${heroTickerConfig.heightPx}px` }}
         role="region"
         aria-label="KAYARD.KE notices"
         aria-live={paused ? 'off' : 'polite'}
@@ -162,7 +162,7 @@ export const TopNoticeStrip: React.FC = () => {
 
   return (
     <div
-      className="kayad-top-ticker w-full overflow-hidden border-b border-white/10 relative" style={{ height: heroTickerConfig.heightPx, backgroundColor: heroTickerConfig.backgroundColor, ['--kayad-ticker-height' as any]: `${heroTickerConfig.heightPx}px` }}
+      className="kayard-top-ticker w-full overflow-hidden border-b border-white/10 relative" style={{ height: heroTickerConfig.heightPx, backgroundColor: heroTickerConfig.backgroundColor, ['--kayard-ticker-height' as any]: `${heroTickerConfig.heightPx}px` }}
       role="region"
       aria-label="KAYARD.KE notices"
     >

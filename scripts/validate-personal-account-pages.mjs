@@ -7,7 +7,7 @@ const buying = read('src/features/OwnershipPlatform/pages/PersonalBuyingModule.t
 const profile = read('src/pages/Profile.tsx');
 const app = read('src/App.tsx');
 const checks = [
-  ['DashboardHub remains the only personal dashboard shell', hub.includes('data-kayad-unified-personal-dashboard')],
+  ['DashboardHub remains the only personal dashboard shell', hub.includes('data-kayard-unified-personal-dashboard')],
   ['My Vehicles is a dashboard section', hub.includes("id: 'my-vehicles'") && hub.includes('active === item.id')],
   ['Create Listing is a dashboard section', hub.includes("'create-listing'") && hub.includes("selectPersonalSection('create-listing')")],
   ['Personal listing edits use the canonical owner API', selling.includes('updateCar(listing.id')],
@@ -26,7 +26,7 @@ const checks = [
   ['Profile no longer renders a separate auction journey shell', !profile.includes('AuctionExperienceRail')],
   ['Profile no longer duplicates bidder identity card', !profile.includes('BidderIdentityCard')],
   ['Profile no longer duplicates dashboard statistics/hero', !profile.includes('AuctionPremiumHeader') && !profile.includes('AuctionPremiumStats')],
-  ['Profile is a compact embedded account section', profile.includes('data-kayad-personal-account-profile')],
+  ['Profile is a compact embedded account section', profile.includes('data-kayard-personal-account-profile')],
   ['Trust center reflects actual email verification state', selling.includes('user?.emailVerified === true')],
   ['Trust center does not claim unsupported ID/TIMS verification', selling.includes('Not connected')],
   ['Help section links to the real support destination', selling.includes("onNavigate?.('support')")],

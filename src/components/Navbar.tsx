@@ -43,8 +43,8 @@ import { UserProfile } from '../types';
 import { useBranding, onBrandLogoError, DEFAULT_LOGO_URL } from '../context/BrandingContext';
 import { usePrefersReducedMotion } from '../hooks/useMediaQuery';
 import { applyNavigationConfig, visibleChildren, type NavPrimary } from './navigation/navConfig';
-import '../styles/kayad-navigation.css';
-import '../styles/kayad-mobile-menu.css';
+import '../styles/kayard-navigation.css';
+import '../styles/kayard-mobile-menu.css';
 
 /** Drawer row icons: one consistent outline set (the desktop navigation keeps navConfig's own icons). */
 const DRAWER_ICONS: Record<string, React.ComponentType<{ className?: string; strokeWidth?: number; 'aria-hidden'?: boolean | 'true' }>> = {
@@ -176,7 +176,7 @@ export const Navbar: React.FC<NavbarProps> = ({
     const previousBodyOverflow = body.style.overflow;
     const previousRootOverflow = root.style.overflow;
 
-    body.classList.toggle('kayad-mobile-menu-is-open', mobileMenuOpen);
+    body.classList.toggle('kayard-mobile-menu-is-open', mobileMenuOpen);
     if (mobileMenuOpen) {
       // Lock both scrolling roots while the drawer is modal. The drawer's own
       // content pane remains scrollable; restoring the exact prior inline
@@ -186,7 +186,7 @@ export const Navbar: React.FC<NavbarProps> = ({
     }
 
     return () => {
-      body.classList.remove('kayad-mobile-menu-is-open');
+      body.classList.remove('kayard-mobile-menu-is-open');
       body.style.overflow = previousBodyOverflow;
       root.style.overflow = previousRootOverflow;
     };
@@ -199,7 +199,7 @@ export const Navbar: React.FC<NavbarProps> = ({
       if (countyRef.current && !countyRef.current.contains(target)) {
         setShowCountyDropdown(false);
       }
-      if (!(target as HTMLElement).closest?.('.kayad-nav__group')) {
+      if (!(target as HTMLElement).closest?.('.kayard-nav__group')) {
         setOpenMenu(null);
         pinnedMenu.current = null;
       }
@@ -334,16 +334,16 @@ export const Navbar: React.FC<NavbarProps> = ({
   const hasNotifications = notificationUnreadCount > 0 || effectiveUnread > 0;
 
   return (
-    <header ref={headerRef} className={`kayad-header${brandWide ? ' kayad-header--lockup' : ''}`}>
+    <header ref={headerRef} className={`kayard-header${brandWide ? ' kayard-header--lockup' : ''}`}>
       {/* The broadcast notice board is rendered by TopNoticeStrip above this navigation. */}
-      <div className="kayad-header__bar">
+      <div className="kayard-header__bar">
 
         {/* BRAND FIELD — the mark, wordmark, descriptor and country badge are
             independent elements. The mark itself contains no lettering or tagline. */}
         <a
           href="/?nav=marketplace"
           onClick={(e) => { if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return; e.preventDefault(); handleNavSelect('marketplace'); }}
-          className={`kayad-brand group${brandWide ? ' kayad-brand--lockup' : ''}`}
+          className={`kayard-brand group${brandWide ? ' kayard-brand--lockup' : ''}`}
           id="brand-logo"
           aria-label="KAYARD.KE marketplace home"
         >
@@ -357,19 +357,19 @@ export const Navbar: React.FC<NavbarProps> = ({
                 onLoad={onBrandLogoLoad}
                 alt={brandWide ? lockupAlt : ''}
                 aria-hidden={brandWide ? undefined : true}
-                className="kayad-brand__image"
+                className="kayard-brand__image"
                 {...(brandWide ? {} : { width: 52, height: 52 })}
                 decoding="async"
               />
             );
           })()}
-          <span className="kayad-brand__text">
-            <span className="kayad-brand__word">
+          <span className="kayard-brand__text">
+            <span className="kayard-brand__word">
               {(branding.logoText || 'KAYARD.KE').replace(/\s*[-–]?\s*KE$/i, '')}
-              <span className="kayad-brand__word-ke">KE</span>
-              <KenyaFlag className="kayad-brand__kenya-flag" />
+              <span className="kayard-brand__word-ke">KE</span>
+              <KenyaFlag className="kayard-brand__kenya-flag" />
             </span>
-            <span className="kayad-brand__tag kayad-brand__tag--reserved">
+            <span className="kayard-brand__tag kayard-brand__tag--reserved">
               {branding.brandTagline || 'VEHICLE MARKETPLACE'}
             </span>
           </span>
@@ -377,7 +377,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 
         {/* NAVIGATION FIELD — primary destinations; dropdowns expose existing
             destinations only (see navigation/navConfig.ts). */}
-        <nav className="kayad-navfield" aria-label="Primary">
+        <nav className="kayard-navfield" aria-label="Primary">
           <ul>
             {navItems.map((item) => {
               const children = visibleChildren(item, signedIn, isRestrictedWorkspace);
@@ -385,11 +385,11 @@ export const Navbar: React.FC<NavbarProps> = ({
               const isOpen = openMenu === item.id;
               const active = isSectionActive(item);
               const Icon = item.icon;
-              const panelId = `kayad-menu-${item.id}`;
+              const panelId = `kayard-menu-${item.id}`;
               return (
                 <li
                   key={item.id}
-                  className={`kayad-nav__group ${hasChildren ? 'has-children' : ''} ${isOpen ? 'is-open' : ''} ${active ? 'is-active' : ''}`}
+                  className={`kayard-nav__group ${hasChildren ? 'has-children' : ''} ${isOpen ? 'is-open' : ''} ${active ? 'is-active' : ''}`}
                   onMouseEnter={hasChildren ? () => openGroup(item.id) : undefined}
                   onMouseLeave={hasChildren ? () => scheduleClose(item.id) : undefined}
                   onBlur={hasChildren ? (e) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) { if (pinnedMenu.current === item.id) pinnedMenu.current = null; setOpenMenu((c) => (c === item.id ? null : c)); } } : undefined}
@@ -397,14 +397,14 @@ export const Navbar: React.FC<NavbarProps> = ({
                   <a
                     href={item.href}
                     onClick={(e) => handleLinkClick(e, item.navId)}
-                    className="kayad-nav__link"
+                    className="kayard-nav__link"
                     aria-current={active ? 'page' : undefined}
                   >
-                    <Icon className="kayad-nav__icon w-3.5 h-3.5 stroke-[1.75]" aria-hidden="true" />
+                    <Icon className="kayard-nav__icon w-3.5 h-3.5 stroke-[1.75]" aria-hidden="true" />
                     {item.compactLabel ? (
                       <>
-                        <span className="kayad-nav__label-compact" aria-hidden="true">{item.compactLabel}</span>
-                        <span className="kayad-nav__label-full">{item.label}</span>
+                        <span className="kayard-nav__label-compact" aria-hidden="true">{item.compactLabel}</span>
+                        <span className="kayard-nav__label-full">{item.label}</span>
                       </>
                     ) : (
                       <span>{item.label}</span>
@@ -414,7 +414,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                     <>
                       <button
                         type="button"
-                        className="kayad-nav__toggle"
+                        className="kayard-nav__toggle"
                         data-nav-toggle={item.id}
                         aria-expanded={isOpen}
                         aria-controls={panelId}
@@ -424,8 +424,8 @@ export const Navbar: React.FC<NavbarProps> = ({
                         <ChevronDown className="w-3.5 h-3.5" aria-hidden="true" />
                       </button>
                       {isOpen && (
-                        <div className="kayad-menu" id={panelId}>
-                          <p className="kayad-menu__title">{item.label}</p>
+                        <div className="kayard-menu" id={panelId}>
+                          <p className="kayard-menu__title">{item.label}</p>
                           <ul>
                             {children.map((child) => {
                               const ChildIcon = child.icon;
@@ -435,13 +435,13 @@ export const Navbar: React.FC<NavbarProps> = ({
                                   <a
                                     href={child.href}
                                     onClick={(e) => handleLinkClick(e, child.navId)}
-                                    className="kayad-menu__item"
+                                    className="kayard-menu__item"
                                     aria-current={childActive ? 'page' : undefined}
                                   >
-                                    <span className="kayad-menu__icon"><ChildIcon className="w-4 h-4 stroke-[1.9]" aria-hidden="true" /></span>
+                                    <span className="kayard-menu__icon"><ChildIcon className="w-4 h-4 stroke-[1.9]" aria-hidden="true" /></span>
                                     <span>
-                                      <span className="kayad-menu__label">{child.label}</span>
-                                      <span className="kayad-menu__desc">{child.description}</span>
+                                      <span className="kayard-menu__label">{child.label}</span>
+                                      <span className="kayard-menu__desc">{child.description}</span>
                                     </span>
                                   </a>
                                 </li>
@@ -459,13 +459,13 @@ export const Navbar: React.FC<NavbarProps> = ({
         </nav>
 
         {/* UTILITY FIELD — visually separate from primary navigation. */}
-        <div className="kayad-utilities">
+        <div className="kayard-utilities">
           {/* Communication hub (existing message utility). Hidden below 640px so the
               Sell Vehicle action and menu button always fit; the drawer lists Messages for signed-in users. */}
           <button
             type="button"
             onClick={() => handleNavSelect('chat')}
-            className={`kayad-util kayad-hide-sm ${activeNav === 'chat' ? 'is-active' : ''}`}
+            className={`kayard-util kayard-hide-sm ${activeNav === 'chat' ? 'is-active' : ''}`}
             aria-label={effectiveUnread > 0 ? `Messages, ${effectiveUnread} unread` : 'Messages'}
             aria-current={activeNav === 'chat' ? 'page' : undefined}
             title="Messages"
@@ -483,7 +483,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             <button
               type="button"
               onClick={() => handleNavSelect('saved')}
-              className={`kayad-util kayad-hide-sm ${activeNav === 'saved' ? 'is-active' : ''}`}
+              className={`kayard-util kayard-hide-sm ${activeNav === 'saved' ? 'is-active' : ''}`}
               aria-label={savedCount > 0 ? `Saved vehicles, ${savedCount}` : 'Saved vehicles'}
               aria-current={activeNav === 'saved' ? 'page' : undefined}
               title="Saved Vehicles"
@@ -497,12 +497,12 @@ export const Navbar: React.FC<NavbarProps> = ({
             </button>
           )}
 
-          <span className="kayad-util__divider" aria-hidden="true" />
+          <span className="kayard-util__divider" aria-hidden="true" />
 
           <button
             type="button"
             onClick={() => handleNavSelect(isDealerUser ? 'dealer:inventory:new' : 'dashboard:create-listing')}
-            className="kayad-cta"
+            className="kayard-cta"
             id="cta-sell-car"
             aria-label={isDealerUser ? 'Add Vehicle' : 'Sell Vehicle'}
           >
@@ -558,7 +558,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 <button
                   type="button"
                   onClick={() => handleAuthNavigation('/login')}
-                  className="kayad-signin"
+                  className="kayard-signin"
                   id="btn-auth-main"
                 >
                   <User className="h-3.5 w-3.5" aria-hidden="true" />
@@ -574,7 +574,7 @@ export const Navbar: React.FC<NavbarProps> = ({
         <button
           type="button"
           onClick={focusMobileSearch}
-          className="kayad-util kayad-search-mobile"
+          className="kayard-util kayard-search-mobile"
           aria-label="Search vehicles"
           id="btn-mobile-search"
         >
@@ -584,23 +584,23 @@ export const Navbar: React.FC<NavbarProps> = ({
           <button
             type="button"
             onClick={() => navigate('/notifications')}
-            className="kayad-util kayad-search-mobile kayad-bell-mobile"
+            className="kayard-util kayard-search-mobile kayard-bell-mobile"
             aria-label={hasNotifications ? 'Notifications, unread' : 'Notifications'}
             id="btn-mobile-notifications"
           >
             <Bell className="w-5 h-5 text-[#0A3340]" aria-hidden="true" />
             {/* Only a real unread state (same signal as the account avatar dot) is ever indicated. */}
-            {hasNotifications && <span className="kayad-bell-mobile__dot" aria-hidden="true" />}
+            {hasNotifications && <span className="kayard-bell-mobile__dot" aria-hidden="true" />}
           </button>
         )}
         <button
           type="button"
           ref={hamburgerRef}
           onClick={() => { if (mobileMenuOpen) setMobileMenuOpen(false); else openMobileMenu(); }}
-          className="kayad-util kayad-hamburger"
+          className="kayard-util kayard-hamburger"
           aria-label="Toggle navigation menu"
           aria-expanded={mobileMenuOpen}
-          aria-controls="kayad-mobile-drawer"
+          aria-controls="kayard-mobile-drawer"
         >
           {mobileMenuOpen ? <X className="w-6 h-6 text-[#0A3340]" aria-hidden="true" /> : <Menu className="w-6 h-6 text-[#0A3340]" aria-hidden="true" />}
         </button>
@@ -611,8 +611,8 @@ export const Navbar: React.FC<NavbarProps> = ({
       {mobileMenuOpen && createPortal(
         <>
 
-          <aside ref={drawerRef} id="kayad-mobile-drawer" tabIndex={-1} className="kayad-mobile-menu kmm-drawer lg:hidden focus:outline-none" role="dialog" aria-modal="true" aria-label="KAYARD.KE mobile navigation">
-            <div className="kayad-mobile-menu__surface kmm-surface">
+          <aside ref={drawerRef} id="kayard-mobile-drawer" tabIndex={-1} className="kayard-mobile-menu kmm-drawer lg:hidden focus:outline-none" role="dialog" aria-modal="true" aria-label="KAYARD.KE mobile navigation">
+            <div className="kayard-mobile-menu__surface kmm-surface">
               <div className="kmm-header">
                 <span className="kmm-brand" role="img" aria-label={`${branding.logoText || 'KAYARD.KE'} – Vehicle Marketplace`}>
                   <img src="/branding/kayard-ke-logo-dark-wordmark.png" alt="" className="kmm-header__logo" width={168} height={49} decoding="async" aria-hidden="true" />
@@ -662,22 +662,22 @@ export const Navbar: React.FC<NavbarProps> = ({
                         <ChevronRight className={`kmm-row__chev${expanded ? ' is-open' : ''}`} aria-hidden="true" strokeWidth={2} />
                       </>);
                       return (
-                        <div key={item.id} className="kayad-drawer-group kmm-group">
+                        <div key={item.id} className="kayard-drawer-group kmm-group">
                           {hasKids ? (
                             <button
                               type="button"
                               className={`kmm-row${active ? ' is-active' : ''}`}
                               aria-expanded={expanded}
-                              aria-controls={`kayad-drawer-links-${item.id}`}
+                              aria-controls={`kayard-drawer-links-${item.id}`}
                               onClick={() => setMobileExpandedGroups((current) => ({ ...current, [item.id]: !current[item.id] }))}
                             >{rowInner}</button>
                           ) : (
                             <a href={item.href} onClick={(e) => handleLinkClick(e, item.navId)} className={`kmm-row${active ? ' is-active' : ''}`} aria-current={active ? 'page' : undefined}>{rowInner}</a>
                           )}
                           {hasKids && (
-                            <div id={`kayad-drawer-links-${item.id}`} className="kayad-drawer-group__links kmm-sub" hidden={!expanded}>
+                            <div id={`kayard-drawer-links-${item.id}`} className="kayard-drawer-group__links kmm-sub" hidden={!expanded}>
                               {[...(overview ? [overview] : []), ...kids].map((child) => (
-                                <a key={child.id} href={child.href} onClick={(e) => handleLinkClick(e, child.navId)} className="kayad-drawer-chip kmm-sub__link" aria-current={activeNav === child.navId ? 'page' : undefined}>
+                                <a key={child.id} href={child.href} onClick={(e) => handleLinkClick(e, child.navId)} className="kayard-drawer-chip kmm-sub__link" aria-current={activeNav === child.navId ? 'page' : undefined}>
                                   <span>{child.label}</span>
                                 </a>
                               ))}
@@ -698,41 +698,41 @@ export const Navbar: React.FC<NavbarProps> = ({
                 )}
 
                 {user && (
-                  <section className="kayad-drawer-panel mb-4 rounded-[22px] border border-white/[0.07] bg-white/[0.035] p-2" aria-labelledby="kayad-drawer-workspace">
-                    <span id="kayad-drawer-workspace" className="block px-2 pb-1 pt-1 text-[9px] font-black uppercase tracking-[.2em] text-[#79A9AE]">
+                  <section className="kayard-drawer-panel mb-4 rounded-[22px] border border-white/[0.07] bg-white/[0.035] p-2" aria-labelledby="kayard-drawer-workspace">
+                    <span id="kayard-drawer-workspace" className="block px-2 pb-1 pt-1 text-[9px] font-black uppercase tracking-[.2em] text-[#79A9AE]">
                       {isDealerUser ? 'Dealer workspace' : isStaffAccount ? 'Staff workspace' : isMechanicAccount ? 'Provider workspace' : 'Your KAYARD.KE'}
                     </span>
-                    <div className="kayad-drawer-list">
+                    <div className="kayard-drawer-list">
                       {user && isDealerUser && <>
-                        <button type="button" onClick={() => handleNavSelect('dealer:overview')} className="kayad-drawer-tile"><LayoutDashboard className="h-4 w-4" />Dashboard</button>
-                        <button type="button" onClick={() => handleNavSelect('dealer:inventory')} className="kayad-drawer-tile"><Layers className="h-4 w-4" />Inventory</button>
-                        <button type="button" onClick={() => handleNavSelect('dealer:leads')} className="kayad-drawer-tile"><MessageSquare className="h-4 w-4" />Leads</button>
-                        <button type="button" onClick={() => handleNavSelect('dealer:analytics')} className="kayad-drawer-tile"><BarChart3 className="h-4 w-4" />Analytics</button>
-                        <button type="button" onClick={() => handleNavSelect('dealer:settings')} className="kayad-drawer-tile"><Settings className="h-4 w-4" />Settings</button>
-                        <button type="button" onClick={() => handleNavSelect('chat')} className="kayad-drawer-tile"><MessageSquare className="h-4 w-4" />Messages {effectiveUnread > 0 && <span className="kayad-drawer-count">{effectiveUnread}</span>}</button>
-                        <button type="button" onClick={() => { navigate('/notifications'); setMobileMenuOpen(false); }} className="kayad-drawer-tile"><Bell className="h-4 w-4" />Notifications {notificationUnreadCount > 0 && <span className="kayad-drawer-count kayad-drawer-count--alert">{notificationUnreadCount}</span>}</button>
+                        <button type="button" onClick={() => handleNavSelect('dealer:overview')} className="kayard-drawer-tile"><LayoutDashboard className="h-4 w-4" />Dashboard</button>
+                        <button type="button" onClick={() => handleNavSelect('dealer:inventory')} className="kayard-drawer-tile"><Layers className="h-4 w-4" />Inventory</button>
+                        <button type="button" onClick={() => handleNavSelect('dealer:leads')} className="kayard-drawer-tile"><MessageSquare className="h-4 w-4" />Leads</button>
+                        <button type="button" onClick={() => handleNavSelect('dealer:analytics')} className="kayard-drawer-tile"><BarChart3 className="h-4 w-4" />Analytics</button>
+                        <button type="button" onClick={() => handleNavSelect('dealer:settings')} className="kayard-drawer-tile"><Settings className="h-4 w-4" />Settings</button>
+                        <button type="button" onClick={() => handleNavSelect('chat')} className="kayard-drawer-tile"><MessageSquare className="h-4 w-4" />Messages {effectiveUnread > 0 && <span className="kayard-drawer-count">{effectiveUnread}</span>}</button>
+                        <button type="button" onClick={() => { navigate('/notifications'); setMobileMenuOpen(false); }} className="kayard-drawer-tile"><Bell className="h-4 w-4" />Notifications {notificationUnreadCount > 0 && <span className="kayard-drawer-count kayard-drawer-count--alert">{notificationUnreadCount}</span>}</button>
                       </>}
                       {user && isStaffAccount && <>
-                        <button type="button" onClick={() => handleNavSelect('chat')} className="kayad-drawer-tile"><MessageSquare className="h-4 w-4" />Messages {effectiveUnread > 0 && <span className="kayad-drawer-count">{effectiveUnread}</span>}</button>
-                        <button type="button" onClick={() => { navigate('/notifications'); setMobileMenuOpen(false); }} className="kayad-drawer-tile"><Bell className="h-4 w-4" />Notifications {notificationUnreadCount > 0 && <span className="kayad-drawer-count kayad-drawer-count--alert">{notificationUnreadCount}</span>}</button>
-                        <button type="button" onClick={() => handleAdminRoute('/admin')} className="kayad-drawer-tile"><Settings className="h-4 w-4" />Admin Console</button>
-                        <button type="button" onClick={() => handleNavSelect('profile')} className="kayad-drawer-tile"><User className="h-4 w-4" />Account Settings</button>
+                        <button type="button" onClick={() => handleNavSelect('chat')} className="kayard-drawer-tile"><MessageSquare className="h-4 w-4" />Messages {effectiveUnread > 0 && <span className="kayard-drawer-count">{effectiveUnread}</span>}</button>
+                        <button type="button" onClick={() => { navigate('/notifications'); setMobileMenuOpen(false); }} className="kayard-drawer-tile"><Bell className="h-4 w-4" />Notifications {notificationUnreadCount > 0 && <span className="kayard-drawer-count kayard-drawer-count--alert">{notificationUnreadCount}</span>}</button>
+                        <button type="button" onClick={() => handleAdminRoute('/admin')} className="kayard-drawer-tile"><Settings className="h-4 w-4" />Admin Console</button>
+                        <button type="button" onClick={() => handleNavSelect('profile')} className="kayard-drawer-tile"><User className="h-4 w-4" />Account Settings</button>
                       </>}
                       {user && isMechanicAccount && <>
-                        <button type="button" onClick={() => handleNavSelect('dashboard')} className="kayad-drawer-tile"><LayoutDashboard className="h-4 w-4" />Dashboard</button>
-                        <button type="button" onClick={() => handleNavSelect('inspections')} className="kayad-drawer-tile"><ShieldCheck className="h-4 w-4" />Inspection Portal</button>
-                        <button type="button" onClick={() => handleNavSelect('chat')} className="kayad-drawer-tile"><MessageSquare className="h-4 w-4" />Messages {effectiveUnread > 0 && <span className="kayad-drawer-count">{effectiveUnread}</span>}</button>
-                        <button type="button" onClick={() => { navigate('/notifications'); setMobileMenuOpen(false); }} className="kayad-drawer-tile"><Bell className="h-4 w-4" />Notifications</button>
-                        <button type="button" onClick={() => handleNavSelect('profile')} className="kayad-drawer-tile"><User className="h-4 w-4" />Account Settings</button>
-                        <button type="button" onClick={() => handleNavSelect('payments')} className="kayad-drawer-tile"><CreditCard className="h-4 w-4" />Payment History</button>
+                        <button type="button" onClick={() => handleNavSelect('dashboard')} className="kayard-drawer-tile"><LayoutDashboard className="h-4 w-4" />Dashboard</button>
+                        <button type="button" onClick={() => handleNavSelect('inspections')} className="kayard-drawer-tile"><ShieldCheck className="h-4 w-4" />Inspection Portal</button>
+                        <button type="button" onClick={() => handleNavSelect('chat')} className="kayard-drawer-tile"><MessageSquare className="h-4 w-4" />Messages {effectiveUnread > 0 && <span className="kayard-drawer-count">{effectiveUnread}</span>}</button>
+                        <button type="button" onClick={() => { navigate('/notifications'); setMobileMenuOpen(false); }} className="kayard-drawer-tile"><Bell className="h-4 w-4" />Notifications</button>
+                        <button type="button" onClick={() => handleNavSelect('profile')} className="kayard-drawer-tile"><User className="h-4 w-4" />Account Settings</button>
+                        <button type="button" onClick={() => handleNavSelect('payments')} className="kayard-drawer-tile"><CreditCard className="h-4 w-4" />Payment History</button>
                       </>}
                       {user && !isRestrictedWorkspace && !isMechanicAccount && <>
-                        <button type="button" onClick={() => handleNavSelect('dashboard')} className="kayad-drawer-tile"><LayoutDashboard className="h-4 w-4" />My Account</button>
-                        {isSellerRole(user.role) && <button type="button" onClick={() => handleNavSelect('dashboard:my-vehicles')} className="kayad-drawer-tile"><Car className="h-4 w-4" />My Vehicles</button>}
-                        <button type="button" onClick={() => handleNavSelect('profile')} className="kayad-drawer-tile"><User className="h-4 w-4" />Account Settings</button>
-                        <button type="button" onClick={() => handleNavSelect('chat')} className="kayad-drawer-tile"><MessageSquare className="h-4 w-4" />Messages {effectiveUnread > 0 && <span className="kayad-drawer-count">{effectiveUnread}</span>}</button>
-                        <button type="button" onClick={() => { navigate('/notifications'); setMobileMenuOpen(false); }} className="kayad-drawer-tile"><Bell className="h-4 w-4" />Notifications {notificationUnreadCount > 0 && <span className="kayad-drawer-count kayad-drawer-count--alert">{notificationUnreadCount}</span>}</button>
-                        <button type="button" onClick={() => handleNavSelect('payments')} className="kayad-drawer-tile"><CreditCard className="h-4 w-4" />Payment History</button>
+                        <button type="button" onClick={() => handleNavSelect('dashboard')} className="kayard-drawer-tile"><LayoutDashboard className="h-4 w-4" />My Account</button>
+                        {isSellerRole(user.role) && <button type="button" onClick={() => handleNavSelect('dashboard:my-vehicles')} className="kayard-drawer-tile"><Car className="h-4 w-4" />My Vehicles</button>}
+                        <button type="button" onClick={() => handleNavSelect('profile')} className="kayard-drawer-tile"><User className="h-4 w-4" />Account Settings</button>
+                        <button type="button" onClick={() => handleNavSelect('chat')} className="kayard-drawer-tile"><MessageSquare className="h-4 w-4" />Messages {effectiveUnread > 0 && <span className="kayard-drawer-count">{effectiveUnread}</span>}</button>
+                        <button type="button" onClick={() => { navigate('/notifications'); setMobileMenuOpen(false); }} className="kayard-drawer-tile"><Bell className="h-4 w-4" />Notifications {notificationUnreadCount > 0 && <span className="kayard-drawer-count kayard-drawer-count--alert">{notificationUnreadCount}</span>}</button>
+                        <button type="button" onClick={() => handleNavSelect('payments')} className="kayard-drawer-tile"><CreditCard className="h-4 w-4" />Payment History</button>
                       </>}
                     </div>
                   </section>

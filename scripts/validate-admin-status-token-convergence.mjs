@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
 
-const shellCss = fs.readFileSync('src/styles/kayad-admin-shell.css', 'utf8');
+const shellCss = fs.readFileSync('src/styles/kayard-admin-shell.css', 'utf8');
 const controlRoom = fs.readFileSync('src/pages/admin/OperationsControlRoom.jsx', 'utf8');
 
 const controlRoomTokens = [
@@ -32,7 +32,7 @@ for (const alias of legacyAliases) {
   assert.ok(shellCss.includes(`${alias}: var(`), `Alias ${alias} must resolve through a canonical token`);
 }
 
-assert.ok(shellCss.includes('.kayad-admin-shell {'), 'Admin tokens must remain scoped to the admin shell');
+assert.ok(shellCss.includes('.kayard-admin-shell {'), 'Admin tokens must remain scoped to the admin shell');
 assert.ok(controlRoom.includes("case 'critical':"), 'Critical alerts must retain an explicit severity mapping');
 assert.ok(controlRoom.includes("case 'warning':"), 'Warning alerts must retain an explicit severity mapping');
 assert.ok(controlRoom.includes("case 'info':"), 'Informational alerts must retain an explicit severity mapping');

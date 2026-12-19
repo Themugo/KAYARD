@@ -52,7 +52,7 @@ if (!write) {
 // Rename through unique temporary names so a target can never collide with a source.
 const staged = [];
 for (const [from, to] of renames) {
-  const temp = `${from}.kayad-normalizing-${process.pid}`;
+  const temp = `${from}.kayard-normalizing-${process.pid}`;
   fs.renameSync(path.join(root, from), path.join(root, temp));
   staged.push([temp, to]);
 }

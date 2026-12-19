@@ -1,0 +1,95 @@
+backend/config/listingLimits.js
+backend/config/roles.js
+backend/controllers/carController.js
+backend/middleware/rbac.js
+backend/routes/adminGovernanceRoutes.js
+backend/routes/adminRoutes.js
+backend/routes/escrowRoutes.js
+backend/routes/verificationRoutes.js
+backend/server.js
+backend/services/adminApplications.service.js
+backend/services/auctionSettlement.service.js
+backend/services/commission.service.js            (new)
+backend/services/escrow.service.js
+backend/services/escrowConfiguration.service.js
+backend/services/escrowCron.js
+backend/services/escrowReleasePolicy.service.js   (new)
+backend/services/onboardingPolicy.service.js
+backend/services/policyRegistry.service.js        (new)
+backend/services/reconciliationService.js
+backend/utils/commission.js                       (new)
+backend/utils/escrowReleaseTerms.js               (new)
+backend/tests/escrow/escrowCron.test.js
+backend/tests/escrow/escrowCronAutoReleaseDefaultOff.test.js
+backend/tests/escrow/escrowReleasePolicy.test.js  (new)
+backend/tests/policy/commissionPolicy.test.js     (new)
+backend/tests/policy/dealerApplicationPermissions.test.js (new)
+backend/tests/regression/dealerApprovalWorkflow.test.js
+backend/tests/regression/dealerIndependentApproval.test.js
+backend/tests/regression/dealerPaperworkConvergence.test.js
+backend/tests/regression/escrowReleasePolicyApi.test.js (new)
+backend/tests/regression/maxListingImagesEffect.test.js
+backend/tests/regression/ownerOnboardingSettings.test.js
+backend/tests/regression/policyRegistry.test.js   (new)
+supabase/migrations/20261218120000_escrow_release_terms.sql (new, NOT applied)
+supabase/rollbacks/20261218120000_escrow_release_terms.down.sql (new)
+src/pages/admin/AdminDealerVerifications.jsx
+src/pages/admin/AdminSettings.jsx
+src/pages/admin/AdminSettingsOnboarding.jsx
+src/utils/permissions.ts
+src/__tests__/pages/admin/AdminSettings.test.jsx
+src/__tests__/pages/admin/AdminSettingsOnboarding.test.jsx
+scripts/validate-admin-dealer-verifications.mjs
+ci/image-visual/capture-settings.mjs              (new)
+backend/controllers/escrowController.js
+backend/tests/escrow/escrowReleaseOnConfirmation.test.js
+backend/tests/escrow/escrowActions.test.js
+backend/tests/escrow/escrowAuthorization.test.js
+backend/tests/escrow/escrowControllerPrivacy.test.js
+src/pages/admin/AdminSettingsEscrowRelease.jsx (new)
+src/__tests__/pages/admin/AdminSettingsEscrowRelease.test.jsx (new)
+src/api/api.exports.ts
+backend/tests/policy/dealerIndependenceMessaging.test.js (new)
+src/pages/dealer/dashboard/DealerDashboard.tsx
+backend/controllers/verificationController.js
+backend/utils/personalAuctionRules.js (new)
+backend/services/personalAuctionGrant.service.js (new)
+backend/services/auctionSetup.service.js
+backend/services/auctionLifecycle.service.js
+backend/routes/auctionSetupRoutes.js
+backend/routes/privateSellerAuctionRoutes.js
+backend/middleware/rbac.js
+backend/tests/policy/personalAuctionGrantApi.test.js (new)
+backend/tests/policy/personalAuctionRulesAndSetup.test.js (new)
+backend/tests/policy/personalAuctionRoutes.test.js (new)
+backend/tests/policy/personalAuctionStartGuard.test.js (new)
+supabase/migrations/20261218150000_personal_auction_grants.sql (new, NOT applied)
+supabase/rollbacks/20261218150000_personal_auction_grants.down.sql (new)
+docs/platform-policy-centre/*
+src/pages/account/PersonalAuctionSetup.jsx (new)
+src/pages/admin/AdminSettingsPersonalAuctions.jsx (new)
+src/__tests__/pages/account/PersonalAuctionSetup.test.jsx (new)
+src/__tests__/pages/admin/AdminSettingsPersonalAuctions.test.jsx (new)
+src/__tests__/pages/admin/AdminSettings.test.jsx
+src/__tests__/features/DealershipWorkspace.test.tsx
+src/features/DealershipWorkspace/DealershipWorkspace.tsx
+src/features/PrivateSellerPlatform/pages/PersonalSellingModule.tsx
+src/pages/dealer/DealerAuctionSetupWizard.jsx
+src/pages/admin/AdminSettings.jsx
+src/App.tsx
+src/api/api.exports.ts
+src/utils/knownRoutes.ts
+src/utils/pageTitle.ts
+ci/image-visual/capture-settings.mjs
+backend/routes/auctionSetupRoutes.js
+backend/routes/dealerPlatformRoutes.js
+backend/middleware/dealerOrgAccess.js
+backend/services/dealerTeamRoles.service.js
+backend/services/dealerCommandCentre.service.js
+backend/tests/regression/dealerTeamRoutePolicyMatrix.test.js
+backend/tests/policy/personalAuctionRoutes.test.js
+src/styles/mobile-type-floor.css (new)
+src/main.tsx
+src/__tests__/release/mobileTypeFloor.test.ts (new)
+ci/image-visual/measure-type.mjs (new)
+.github/workflows/db-journeys.yml

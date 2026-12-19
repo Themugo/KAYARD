@@ -16,7 +16,7 @@ const base = {
 describe('PersonalOverview "Needs your attention"', () => {
   it('shows nothing when there is nothing to act on', () => {
     render(<PersonalOverview {...base} />);
-    expect(document.querySelector('[data-kayad-attention]')).toBeNull();
+    expect(document.querySelector('[data-kayard-attention]')).toBeNull();
   });
   it('lists only real, confirmed items and routes to the right section', () => {
     const onGo = vi.fn();
@@ -28,6 +28,6 @@ describe('PersonalOverview "Needs your attention"', () => {
   });
   it('never turns an unavailable or loading source into an attention item', () => {
     render(<PersonalOverview {...base} metrics={{ ...base.metrics, enquiries: { state: 'unavailable' }, deals: { state: 'loading' } }} trust={{ emailVerified: undefined, phone: 'unavailable' }} />);
-    expect(document.querySelector('[data-kayad-attention]')).toBeNull();
+    expect(document.querySelector('[data-kayard-attention]')).toBeNull();
   });
 });

@@ -384,11 +384,11 @@ describe('Command centre — destinations follow the role', () => {
     expect(quick.querySelector('a[href="/admin/staff"]')).toBeNull();
     expect(quick.querySelector('a[href="/admin/cars"]')).toBeNull();
     expect(quick.querySelector('a[href="/admin/dealer-verifications"]')).toBeNull(); // server: /api/verification/admin/* is admin/superadmin only
-    const staff = screen.getByText('Active Staff', { selector: 'small' }).closest('.kayad-command-kpi')!;
+    const staff = screen.getByText('Active Staff', { selector: 'small' }).closest('.kayard-command-kpi')!;
     expect(staff.tagName).toBe('DIV');
     expect(staff.textContent).not.toContain('View staff'); // restricted tile: not a link, no invented count
     // the figure itself is still shown, only the link is withheld
-    expect(screen.getByText('Total Users', { selector: 'small' }).closest('.kayad-command-kpi')!.textContent).toContain('120');
+    expect(screen.getByText('Total Users', { selector: 'small' }).closest('.kayard-command-kpi')!.textContent).toContain('120');
   });
   it('a super admin is offered every quick action', async () => {
     authUser = { id: 'u1', role: 'superadmin', isOwner: false };
@@ -405,13 +405,13 @@ describe('Command centre — hero identity', () => {
     mount();
     await waitFor(() => expect(screen.getByText('120')).toBeTruthy());
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Welcome back, Wanjiru Kamau');
-    expect(document.querySelector('.kayad-command-identity small')!.textContent).toBe('Super Admin');
-    expect(document.querySelector('.kayad-command-identity-mark')!.textContent).toBe('WK');
+    expect(document.querySelector('.kayard-command-identity small')!.textContent).toBe('Super Admin');
+    expect(document.querySelector('.kayard-command-identity-mark')!.textContent).toBe('WK');
     cleanup();
     authUser = { id: 'u3', role: undefined, isOwner: false };
     mount();
     await waitFor(() => expect(screen.getByText('120')).toBeTruthy());
-    expect(document.querySelector('.kayad-command-identity small')!.textContent).toBe('Authorized Administrator');
+    expect(document.querySelector('.kayard-command-identity small')!.textContent).toBe('Authorized Administrator');
   });
 });
 
@@ -484,8 +484,8 @@ describe('Command centre hero (reference design)', () => {
   it('keeps identity, Nairobi time and the honest status on one status row', async () => {
     mount();
     await waitFor(() => expect(screen.getByText('120')).toBeTruthy());
-    const row = document.querySelector('.kayad-command-statusrow')!;
-    expect(row.querySelector('.kayad-command-identity')).not.toBeNull();
+    const row = document.querySelector('.kayard-command-statusrow')!;
+    expect(row.querySelector('.kayard-command-identity')).not.toBeNull();
     expect(row.textContent).toMatch(/Nairobi time/i);
     expect(row.textContent).toMatch(/Operational data loaded|Loading operational data|unavailable or restricted/);
   });
@@ -531,7 +531,7 @@ describe('Command centre — authoritative team, role and vehicle panels (no sam
     mount();
     const rbac = await screen.findByTestId('rbac-panel');
     await waitFor(() => expect(rbac.textContent).toContain('moderator'));
-    expect(rbac.querySelector('.kayad-command-role-summary')!.textContent).not.toMatch(/dealer|\buser\b/i);
+    expect(rbac.querySelector('.kayard-command-role-summary')!.textContent).not.toMatch(/dealer|\buser\b/i);
     expect(screen.getByTestId('team-panel').textContent).not.toContain('Dealer One');
   });
   it('non-Super-Admin roles: the staff list is not requested and the panels say it is restricted (no counts)', async () => {
@@ -540,7 +540,7 @@ describe('Command centre — authoritative team, role and vehicle panels (no sam
     await waitFor(() => expect(screen.getByTestId('team-panel').textContent).toMatch(/restricted to the Super Admin/));
     expect(api.getStaff).not.toHaveBeenCalled();
     expect(screen.getByTestId('rbac-scope-note').textContent).toMatch(/restricted to the Super Admin; none are shown/);
-    expect(screen.getByTestId('rbac-panel').querySelector('.kayad-command-role-summary')).toBeNull();
+    expect(screen.getByTestId('rbac-panel').querySelector('.kayard-command-role-summary')).toBeNull();
   });
   it('a failed staff request is unavailable, never an empty team or zero counts', async () => {
     authUser = { id: 'u1', role: 'superadmin', isOwner: true };

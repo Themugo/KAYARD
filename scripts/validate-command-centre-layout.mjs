@@ -13,9 +13,9 @@ const checks = [
   ['Owner-only modules remain gated by the existing owner state', /\.\.\.\(isOwner \? \[\['owners', 'Owner management'\], \['departments', 'Departments'\]\] : \[\]\)/.test(source) && source.includes('{module === \'owners\' && isOwner')],
   ['Latest dashboard request wins to prevent stale refresh results overwriting newer data', source.includes('const loadSequence = useRef(0)') && source.includes('if (sequence !== loadSequence.current) return;')],
   ['Restricted user and vehicle sources are not misreported as empty queues', source.includes("restricted.includes('user records')") && source.includes("restricted.includes('vehicle records')")],
-  ['Keyboard focus styling and reduced-motion behavior are present', css.includes('.kayad-command-queue-tabs a:focus-visible') && css.includes('prefers-reduced-motion: reduce')],
+  ['Keyboard focus styling and reduced-motion behavior are present', css.includes('.kayard-command-queue-tabs a:focus-visible') && css.includes('prefers-reduced-motion: reduce')],
   ['Hero status does not claim all data loaded when sources are restricted or statistics fail', source.includes('error || restricted.length > 0 || statsStatus === \'error\'') && source.includes('Some operational data unavailable or restricted')],
-  ['Dashboard panel links and specialist search have explicit keyboard focus styling', css.includes('.kayad-command-panel a:focus-visible') && css.includes('.kayad-command-tool-links input:focus-visible')],
+  ['Dashboard panel links and specialist search have explicit keyboard focus styling', css.includes('.kayard-command-panel a:focus-visible') && css.includes('.kayard-command-tool-links input:focus-visible')],
 ];
 let failed = 0;
 for (const [label, pass] of checks) {

@@ -534,9 +534,9 @@ export const HomePageAdminPanel: React.FC<HomePageAdminPanelProps> = ({
               </div>
               <div className="grid grid-cols-2 gap-2">
                 <div>
-                  <label className="block text-[10px] font-bold text-[#64748B] mb-1" htmlFor="kayad-price-steps">Price steps (Ksh, comma separated)</label>
+                  <label className="block text-[10px] font-bold text-[#64748B] mb-1" htmlFor="kayard-price-steps">Price steps (Ksh, comma separated)</label>
                   <input
-                    id="kayad-price-steps"
+                    id="kayard-price-steps"
                     key={config.filterOptions.priceSteps.join(',')}
                     defaultValue={config.filterOptions.priceSteps.join(', ')}
                     onBlur={(e) => onUpdate((prev) => ({ ...prev, filterOptions: { ...prev.filterOptions, priceSteps: sanitizePriceSteps(e.target.value) } }))}
@@ -545,9 +545,9 @@ export const HomePageAdminPanel: React.FC<HomePageAdminPanelProps> = ({
                   />
                 </div>
                 <div>
-                  <label className="block text-[10px] font-bold text-[#64748B] mb-1" htmlFor="kayad-year-from">Earliest year offered</label>
+                  <label className="block text-[10px] font-bold text-[#64748B] mb-1" htmlFor="kayard-year-from">Earliest year offered</label>
                   <input
-                    id="kayad-year-from"
+                    id="kayard-year-from"
                     key={config.filterOptions.yearFrom}
                     type="number"
                     min={1950}

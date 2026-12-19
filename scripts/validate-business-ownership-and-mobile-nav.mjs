@@ -15,9 +15,9 @@ const duplicateController = read("backend/controllers/duplicateController.js");
 const autoMergeWorkflow = path.join(root, ".github/workflows/dependabot-auto-merge.yml");
 const gitPolicy = read("docs/handover/GIT_CONFLICT_AND_RELEASE_POLICY_20261119.md");
 
-assert.ok(!navbar.includes('showUserDropdown') && !navbar.includes('kayad-account-panel') && navbar.includes('id="user-profile-menu-button"'),
+assert.ok(!navbar.includes('showUserDropdown') && !navbar.includes('kayard-account-panel') && navbar.includes('id="user-profile-menu-button"'),
   "The standalone account dropdown is retired; the avatar is a profile destination and account actions live in the hamburger drawer.");
-assert.match(navbar, /id="kayad-mobile-drawer"/,
+assert.match(navbar, /id="kayard-mobile-drawer"/,
   "The unified mobile navigation drawer must remain present.");
 assert.match(app, /pb-\[calc\(7rem\+env\(safe-area-inset-bottom\)\+12px\)\]/,
   "Public content must reserve sufficient room for the fixed mobile bottom navigation.");

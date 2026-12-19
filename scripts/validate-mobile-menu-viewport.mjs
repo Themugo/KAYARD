@@ -1,5 +1,5 @@
 import fs from 'node:fs';
-const menuCss = (await import('node:fs')).readFileSync('src/styles/kayad-mobile-menu.css', 'utf8');
+const menuCss = (await import('node:fs')).readFileSync('src/styles/kayard-mobile-menu.css', 'utf8');
 const dockSrc = (await import('node:fs')).readFileSync('src/components/MobileBottomNav.tsx', 'utf8');
 const navbarSrc = (await import('node:fs')).readFileSync('src/components/Navbar.tsx', 'utf8');
 
@@ -15,7 +15,7 @@ const checks = [
   ['existing shared drawer and focus-dialog semantics remain', /role="dialog" aria-modal="true" aria-label="KAYARD.KE mobile navigation"/.test(navbar) && /drawer\?\.focus\(\)/.test(navbar)],
   ['orientation and resize keep the drawer aligned (CSS inset:0 follows the viewport)', /\.kmm-drawer\s*\{[^}]*inset:\s*0/.test(menuCss)],
   ['browser-chrome (toolbar) changes are followed by the fixed inset-0 surface rather than a JS measurement', /\.kmm-drawer\s*\{[^}]*position:\s*fixed;\s*inset:\s*0/.test(menuCss) && !/setMobileDrawerHeight/.test(navbar)],
-  ['drawer height is constrained to the visible viewport (top and bottom anchored; bottom clears the dock)', menuCss.includes('body:has(.kayad-mobile-bottom-nav) .kmm-drawer { bottom:') && /\.kmm-surface\s*\{[^}]*height:\s*100%/.test(menuCss)],
+  ['drawer height is constrained to the visible viewport (top and bottom anchored; bottom clears the dock)', menuCss.includes('body:has(.kayard-mobile-bottom-nav) .kmm-drawer { bottom:') && /\.kmm-surface\s*\{[^}]*height:\s*100%/.test(menuCss)],
 ];
 let failed = false;
 for (const [label, ok] of checks) {

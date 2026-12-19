@@ -23,7 +23,7 @@ const checks = [
   ['restricted vehicle data is not requested from the dashboard', /canOpen\('\/admin\/cars'\) \? adminAPI\.cars/.test(view)],
   ['restricted audit data is not requested from the dashboard', /canOpen\('\/admin\/security-log'\) \? adminAPI\.getAuditLog/.test(view)],
   ['dashboard operational links use permission filtering', /\]\.filter\(\(item\) => canOpen\(item\.href\)\)/.test(view)],
-  ['sync controls have responsive layout styling', css.includes('.kayad-command-sync-actions') && /@media\(max-width:520px\)[\s\S]*?\.kayad-command-sync-actions/.test(css)],
+  ['sync controls have responsive layout styling', css.includes('.kayard-command-sync-actions') && /@media\(max-width:520px\)[\s\S]*?\.kayard-command-sync-actions/.test(css)],
   ['sidebar alert count refreshes on an interval', /setInterval\(\(\) => \{ refreshAlerts\(\);[^}]*\}, 60_000\)/.test(sidebar)],
   ['sidebar refreshes alert count when the tab becomes visible', /addEventListener\('visibilitychange', refreshAlerts\)/.test(sidebar)],
   ['sidebar reacts to existing admin alert and control-plane events', /on\('adminAlert', refreshAlerts\)/.test(sidebar) && /on\('controlPlaneUpdated', refreshAlerts\)/.test(sidebar)],

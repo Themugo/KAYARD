@@ -135,7 +135,7 @@ export default function PersonalBuyingModule({ user, onNavigate, onOpenAuth, ini
   }
 
   return (
-    <div className="min-w-0 space-y-4" data-kayad-personal-buying-module="true">
+    <div className="min-w-0 space-y-4" data-kayard-personal-buying-module="true">
       {visibleError && (
         <div role="alert" className="max-w-md mx-auto p-3 bg-rose-50 border border-rose-200 rounded-xl text-xs text-rose-800 font-semibold text-center">
           <p>{visibleError}</p>

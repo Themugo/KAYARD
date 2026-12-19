@@ -11,7 +11,7 @@ describe('PersonalSidebar', () => {
       </MemoryRouter>,
     );
 
-    const sidebar = container.querySelector('[data-kayad-personal-sidebar="true"]');
+    const sidebar = container.querySelector('[data-kayard-personal-sidebar="true"]');
     const navigation = screen.getByRole('navigation', { name: 'Personal dashboard sections' });
     const signOut = screen.getByTestId('personal-sign-out');
     expect(sidebar).toContainElement(navigation);

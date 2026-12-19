@@ -81,7 +81,7 @@ const SupportView = React.lazy(() => import('./features/SupportView'));
 const PaymentHistoryView = React.lazy(() => import('./features/PaymentHistoryView'));
 const WalletPanel = React.lazy(() => import('./components/WalletPanel'));
 const AuctionLivePage = React.lazy(() => import('./pages/AuctionLivePage'));
-const KAYADLive = React.lazy(() => import('./pages/KAYADLive'));
+const KAYARDLive = React.lazy(() => import('./pages/KAYARDLive'));
 const DealerDashboard = React.lazy(() => import('./pages/dealer/dashboard/DealerDashboard'));
 const DealershipWorkspace = React.lazy(() => import('./features/DealershipWorkspace/DealershipWorkspace'));
 const FinanceMarketplace = React.lazy(() => import('./features/FinancePlatform').then((m) => ({ default: m.FinanceMarketplace })));
@@ -605,7 +605,7 @@ function AppInner() {
     'escrow-operations',
   ]);
   const showPublicMobileDock = (!privateWorkspaceNavs.has(activeNav) || activeNav === 'dashboard') && !['auctions', 'payments', 'profile'].includes(activeNav) && !quickViewVehicle && !invalidVehicleId; // the vehicle sheet has its own sticky action bar
-  const publicShellClass = privateWorkspaceNavs.has(activeNav) ? '' : 'kayad-public-shell ';
+  const publicShellClass = privateWorkspaceNavs.has(activeNav) ? '' : 'kayard-public-shell ';
 
   return (
     <div className="min-h-screen bg-[#F6FAF9] text-[#0A3340] flex flex-col font-sans">
@@ -637,7 +637,7 @@ function AppInner() {
       <main
         id="main-content"
         tabIndex={-1}
-        data-kayad-surface={activeNav}
+        data-kayard-surface={activeNav}
         className={
           activeNav === 'dealer-dashboard'
             ? 'flex-1 w-full min-w-0 max-w-none mx-0 p-0 space-y-0'
@@ -810,7 +810,7 @@ function AppInner() {
           )}
 
           {activeNav === 'kayadlive' && (
-            <KAYADLive onNavigate={(nav) => setActiveNav(nav)} onOpenVehicleDetails={handleOpenVehicleDetails} />
+            <KAYARDLive onNavigate={(nav) => setActiveNav(nav)} onOpenVehicleDetails={handleOpenVehicleDetails} />
           )}
 
 

@@ -19,12 +19,12 @@
   /* Tap targets */
   button, [role="button"], a.btn { min-height: 44px; }
   /* Sign-in / register surfaces */
-  .kayad-auth-header-action, .kayad-auth-field label, .kayad-auth-rail li { font-size: 0.875rem; }
-  .kayad-auth-eyebrow, .kayad-auth-divider, .kayad-auth-trust-row, .kayad-auth-field-row a,
-  .kayad-auth-password-toggle, .kayad-auth-alert-title, .kayad-auth-alert p, .kayad-auth-alert-button { font-size: 0.8125rem; }
-  .kayad-auth-intro p { font-size: 1rem; }
-  .kayad-auth-input, .kayad-auth-submit, .kayad-auth-secondary-action, .kayad-auth-rail h2 { font-size: 1rem; }
-  .kayad-auth-rail h2 { font-size: 1.0625rem; }
+  .kayard-auth-header-action, .kayard-auth-field label, .kayard-auth-rail li { font-size: 0.875rem; }
+  .kayard-auth-eyebrow, .kayard-auth-divider, .kayard-auth-trust-row, .kayard-auth-field-row a,
+  .kayard-auth-password-toggle, .kayard-auth-alert-title, .kayard-auth-alert p, .kayard-auth-alert-button { font-size: 0.8125rem; }
+  .kayard-auth-intro p { font-size: 1rem; }
+  .kayard-auth-input, .kayard-auth-submit, .kayard-auth-secondary-action, .kayard-auth-rail h2 { font-size: 1rem; }
+  .kayard-auth-rail h2 { font-size: 1.0625rem; }
   /* Headline cards used across account screens */
   .domain-premium-kicker, .domain-premium-meta > * { font-size: 0.8125rem; }
   .domain-premium-header p { font-size: 0.9375rem; }
@@ -32,20 +32,20 @@
   .domain-next-step small { font-size: 0.8125rem; }
 
   /* Generated sweep: every authored rule that set a font-size under 13px (index.css, theme-convergence). */
-  .kayad-homepage [data-testid="inventory-grid"] article .text-\[9px\] { font-size: 0.8125rem; }
-  .kayad-auth-header-action { font-size: 0.875rem; }
-  .kayad-auth-eyebrow { font-size: 0.8125rem; }
-  .kayad-auth-field label { font-size: 0.875rem; }
-  .kayad-auth-field-row a { font-size: 0.8125rem; }
-  .kayad-auth-password-toggle { font-size: 0.8125rem; }
-  .kayad-auth-divider { font-size: 0.8125rem; }
-  .kayad-auth-secondary-action { font-size: 0.875rem; }
-  .kayad-auth-trust-row { font-size: 0.8125rem; }
-  .kayad-auth-alert-title { font-size: 0.875rem; }
-  .kayad-auth-alert p { font-size: 0.8125rem; }
-  .kayad-auth-alert-button { font-size: 0.8125rem; }
-  .kayad-auth-footer { font-size: 0.8125rem; }
-  .kayad-auth-brand-copy small { font-size: 0.8125rem; }
+  .kayard-homepage [data-testid="inventory-grid"] article .text-\[9px\] { font-size: 0.8125rem; }
+  .kayard-auth-header-action { font-size: 0.875rem; }
+  .kayard-auth-eyebrow { font-size: 0.8125rem; }
+  .kayard-auth-field label { font-size: 0.875rem; }
+  .kayard-auth-field-row a { font-size: 0.8125rem; }
+  .kayard-auth-password-toggle { font-size: 0.8125rem; }
+  .kayard-auth-divider { font-size: 0.8125rem; }
+  .kayard-auth-secondary-action { font-size: 0.875rem; }
+  .kayard-auth-trust-row { font-size: 0.8125rem; }
+  .kayard-auth-alert-title { font-size: 0.875rem; }
+  .kayard-auth-alert p { font-size: 0.8125rem; }
+  .kayard-auth-alert-button { font-size: 0.8125rem; }
+  .kayard-auth-footer { font-size: 0.8125rem; }
+  .kayard-auth-brand-copy small { font-size: 0.8125rem; }
   .domain-premium-kicker { font-size: 0.8125rem; }
   .domain-premium-header p { font-size: 0.875rem; }
   .domain-premium-meta>* { font-size: 0.8125rem; }
@@ -55,41 +55,41 @@
   .domain-trust-strip span { font-size: 0.8125rem; }
   .domain-next-step b { font-size: 0.8125rem; }
   .domain-next-step small { font-size: 0.8125rem; }
-  .kayad-top-ticker .animate-marquee span { font-size: 0.8125rem; }
-  .kayad-auth-rail li { font-size: 0.875rem; }
-  .kayad-auth-rail li::before { font-size: 0.8125rem; }
-  .kayad-auth-rail li strong { font-size: 0.875rem; }
-  .kayad-auth-rail p { font-size: 0.8125rem; }
-  .kayad-auth-field-error { font-size: 0.8125rem; }
-  .kayad-auth-error { font-size: 0.875rem; }
-  .kayad-auth-notice { font-size: 0.875rem; }
-  .kayad-role-card span { font-size: 0.875rem; }
-  .kayad-role-card em { font-size: 0.8125rem; }
-  .kayad-sell-entry__eyebrow { font-size: 0.8125rem; }
-  .kayad-sell-entry__trust-row span { font-size: 0.875rem; }
-  .kayad-sell-entry__intro > span { font-size: 0.8125rem; }
-  .kayad-sell-choice__copy small { font-size: 0.875rem; }
-  .kayad-sell-choice__copy em { font-size: 0.8125rem; }
-  .kayad-sell-entry__primary { font-size: 0.875rem; }
-  .kayad-sell-entry__signin { font-size: 0.875rem; }
-  .kayad-sell-entry__disclaimer { font-size: 0.8125rem; }
-  .kayad-brand__tag--reserved { font-size: 0.8125rem; }
+  .kayard-top-ticker .animate-marquee span { font-size: 0.8125rem; }
+  .kayard-auth-rail li { font-size: 0.875rem; }
+  .kayard-auth-rail li::before { font-size: 0.8125rem; }
+  .kayard-auth-rail li strong { font-size: 0.875rem; }
+  .kayard-auth-rail p { font-size: 0.8125rem; }
+  .kayard-auth-field-error { font-size: 0.8125rem; }
+  .kayard-auth-error { font-size: 0.875rem; }
+  .kayard-auth-notice { font-size: 0.875rem; }
+  .kayard-role-card span { font-size: 0.875rem; }
+  .kayard-role-card em { font-size: 0.8125rem; }
+  .kayard-sell-entry__eyebrow { font-size: 0.8125rem; }
+  .kayard-sell-entry__trust-row span { font-size: 0.875rem; }
+  .kayard-sell-entry__intro > span { font-size: 0.8125rem; }
+  .kayard-sell-choice__copy small { font-size: 0.875rem; }
+  .kayard-sell-choice__copy em { font-size: 0.8125rem; }
+  .kayard-sell-entry__primary { font-size: 0.875rem; }
+  .kayard-sell-entry__signin { font-size: 0.875rem; }
+  .kayard-sell-entry__disclaimer { font-size: 0.8125rem; }
+  .kayard-brand__tag--reserved { font-size: 0.8125rem; }
   .owner-tbl td.owner-tbl-actions > span { font-size: 0.875rem; }
-  .kayad-homepage .kayad-public-hero__mobile-card p { font-size: 0.875rem; }
-  .kayad-auth-brand [data-testid="brand-mark"] small { font-size: 0.8125rem; }
-  .kayad-homepage .kayad-public-hero .kayad-public-hero__mobile-card > span:first-child { font-size: 0.8125rem; }
-  .kayad-homepage .kayad-public-hero .kayad-public-hero__mobile-card p { font-size: 0.875rem; }
-  .kayad-header .kayad-cta { font-size: 0.875rem; }
-  .kayad-homepage .kayad-market-toolbar label.kayad-toolbar-control > select { font-size: 0.875rem; }
-  .kayad-homepage .kayad-vehicle-card .kayad-vc-kicker { font-size: 0.8125rem; }
-  .kayad-homepage [data-testid="inventory-grid"][data-view-mode="list"] .kayad-vehicle-card .kayad-vc-kicker { font-size: 0.8125rem; }
-  .kayad-homepage [data-testid="inventory-grid"][data-view-mode="list"] .kayad-vehicle-card .kayad-vc-specs { font-size: 0.8125rem; }
-  .kayad-homepage [data-testid="inventory-grid"][data-view-mode="list"] .kayad-vehicle-card .kayad-vc-actions button { font-size: 0.8125rem; }
-  .kayad-services-trust-row span { font-size: 0.875rem; }
-  .kayad-onboarding-steps li > span { font-size: 0.875rem; }
-  .kayad-onboarding-steps li strong { font-size: 0.875rem; }
-  .kayad-onboarding-steps li small { font-size: 0.8125rem; }
-  .kayad-auto-services-marketplace .kayad-provider-results > div:first-child p:last-child { font-size: 0.8125rem; }
-  .kayad-provider-application-form .kayad-onboarding-steps li strong { font-size: 0.8125rem; }
-  .kayad-provider-application-form .kayad-onboarding-steps li small { font-size: 0.8125rem; }
+  .kayard-homepage .kayard-public-hero__mobile-card p { font-size: 0.875rem; }
+  .kayard-auth-brand [data-testid="brand-mark"] small { font-size: 0.8125rem; }
+  .kayard-homepage .kayard-public-hero .kayard-public-hero__mobile-card > span:first-child { font-size: 0.8125rem; }
+  .kayard-homepage .kayard-public-hero .kayard-public-hero__mobile-card p { font-size: 0.875rem; }
+  .kayard-header .kayard-cta { font-size: 0.875rem; }
+  .kayard-homepage .kayard-market-toolbar label.kayard-toolbar-control > select { font-size: 0.875rem; }
+  .kayard-homepage .kayard-vehicle-card .kayard-vc-kicker { font-size: 0.8125rem; }
+  .kayard-homepage [data-testid="inventory-grid"][data-view-mode="list"] .kayard-vehicle-card .kayard-vc-kicker { font-size: 0.8125rem; }
+  .kayard-homepage [data-testid="inventory-grid"][data-view-mode="list"] .kayard-vehicle-card .kayard-vc-specs { font-size: 0.8125rem; }
+  .kayard-homepage [data-testid="inventory-grid"][data-view-mode="list"] .kayard-vehicle-card .kayard-vc-actions button { font-size: 0.8125rem; }
+  .kayard-services-trust-row span { font-size: 0.875rem; }
+  .kayard-onboarding-steps li > span { font-size: 0.875rem; }
+  .kayard-onboarding-steps li strong { font-size: 0.875rem; }
+  .kayard-onboarding-steps li small { font-size: 0.8125rem; }
+  .kayard-auto-services-marketplace .kayard-provider-results > div:first-child p:last-child { font-size: 0.8125rem; }
+  .kayard-provider-application-form .kayard-onboarding-steps li strong { font-size: 0.8125rem; }
+  .kayard-provider-application-form .kayard-onboarding-steps li small { font-size: 0.8125rem; }
 }

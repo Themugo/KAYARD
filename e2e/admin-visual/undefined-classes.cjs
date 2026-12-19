@@ -14,7 +14,7 @@ const user = { id: 'fx', _id: 'fx', name: 'Test Administrator', email: 'a@fixtur
       const walk = (rules) => { for (const rule of rules) { if (rule.selectorText) (rule.selectorText.match(/\.[A-Za-z_][\w-]*/g) || []).forEach(c => defined.add(c.slice(1))); if (rule.cssRules) walk(rule.cssRules); } };
       for (const ss of document.styleSheets) { try { walk(ss.cssRules); } catch (e) {} }
       const counts = {};
-      document.querySelectorAll('.kayad-admin-shell__content *').forEach(el => { if (typeof el.className !== 'string') return; el.className.split(/\s+/).filter(Boolean).forEach(c => { if (!defined.has(c) && !/[:\[\]\/\\]/.test(c)) counts[c] = (counts[c] || 0) + 1; }); });
+      document.querySelectorAll('.kayard-admin-shell__content *').forEach(el => { if (typeof el.className !== 'string') return; el.className.split(/\s+/).filter(Boolean).forEach(c => { if (!defined.has(c) && !/[:\[\]\/\\]/.test(c)) counts[c] = (counts[c] || 0) + 1; }); });
       return counts;
     });
     await page.close();

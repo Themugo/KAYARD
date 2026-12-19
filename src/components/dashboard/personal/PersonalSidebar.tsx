@@ -8,7 +8,7 @@ type Props = { name?: string; active: PersonalSection; onSelect: (section: Perso
 /** Desktop sidebar: the navigation scrolls independently while account actions remain anchored. */
 export default function PersonalSidebar({ name, active, onSelect, onSignOut }: Props) {
   return (
-    <aside className="hidden h-[calc(100dvh-6rem)] max-h-[900px] min-h-[24rem] self-start rounded-2xl bg-[#0A3545] p-3 text-white shadow-sm lg:sticky lg:top-24 lg:flex lg:flex-col" data-kayad-personal-sidebar="true">
+    <aside className="hidden h-[calc(100dvh-6rem)] max-h-[900px] min-h-[24rem] self-start rounded-2xl bg-[#0A3545] p-3 text-white shadow-sm lg:sticky lg:top-24 lg:flex lg:flex-col" data-kayard-personal-sidebar="true">
       <div className="flex shrink-0 items-center gap-3 border-b border-white/10 px-2 pb-4 pt-2">
         <div className="grid h-10 w-10 place-items-center rounded-xl bg-[#11B8A6] font-black text-[#082B40]">{String(name || 'K').slice(0, 1).toUpperCase()}</div>
         <div className="min-w-0"><p className="truncate text-sm font-black">{name || 'My account'}</p><p className="text-[11px] text-white/60">Personal account</p></div>

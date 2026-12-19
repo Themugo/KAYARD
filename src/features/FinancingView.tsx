@@ -168,7 +168,7 @@ export const FinancingView: React.FC<FinancingViewProps> = ({
 
   const handleOpenApply = () => {
     setSelectedBankForApply({
-      id: 'kayad-financing', name: 'KAYARD.KE Financing Request', shortName: 'KAYARD.KE',
+      id: 'kayard-financing', name: 'KAYARD.KE Financing Request', shortName: 'KAYARD.KE',
       logoBg: 'bg-[#176B87] text-white', rateRange: 'Not quoted', baseRate: annualInterestRate,
       maxFinancing: 'Subject to lender terms', minDepositPercent: depositPercent, maxTermMonths: tenureMonths,
       approvalTime: 'Not quoted', earlyRepaymentPolicy: 'Subject to lender terms',

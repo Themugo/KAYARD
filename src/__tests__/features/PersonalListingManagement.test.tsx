@@ -32,7 +32,7 @@ const listings = () => [
 
 const onRefresh = vi.fn();
 const mount = (rows = listings()) => render(<MemoryRouter><PersonalSellingModule user={{ id: 'u1', name: 'J', role: 'user' } as never} initialSection="listing-quality" isEmailVerified={true} listings={rows as never} listingsLoading={false} onRefreshListings={onRefresh} onNavigate={() => {}} /></MemoryRouter>);
-const card = (id: string) => document.querySelector(`[data-kayad-listing-card="${id}"]`) as HTMLElement;
+const card = (id: string) => document.querySelector(`[data-kayard-listing-card="${id}"]`) as HTMLElement;
 
 beforeEach(() => { vi.clearAllMocks(); vi.spyOn(window, 'confirm').mockReturnValue(true); Object.values(api).forEach((f) => f.mockResolvedValue({ success: true, data: {} })); });
 afterEach(() => { cleanup(); vi.restoreAllMocks(); });
@@ -67,7 +67,7 @@ describe('status tabs and counts', () => {
     expect((await tab(/^Sold/)).textContent).toContain('1');
     expect((await tab(/^Paused/)).textContent).toContain('1');
     fireEvent.click(await tab(/^Active/));
-    expect(document.querySelectorAll('[data-kayad-listing-card]').length).toBe(2);
+    expect(document.querySelectorAll('[data-kayard-listing-card]').length).toBe(2);
     expect(card('c1')).toBeTruthy();
     expect(card('c4')).toBeTruthy();
     expect(card('c3')).toBeNull();

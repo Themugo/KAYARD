@@ -8,7 +8,7 @@ const checks = [
   ['Page journey navigation is suppressed only on public marketplace home', app.includes("{activeNav !== 'marketplace' && activeNav !== 'dealer-dashboard' && <PageJourneyNavigation ")],
   ['Internal routes retain PageJourneyNavigation', app.includes('<PageJourneyNavigation fallbackHref=')],
   ['Four functional marketplace shortcuts keep their existing callbacks', marketplace.includes('shortcuts={[') && hero.includes('onClick={item.onClick}')],
-  ['No duplicate standalone quick-action panel is rendered', !marketplace.includes('kayad-home-quick-actions')],
+  ['No duplicate standalone quick-action panel is rendered', !marketplace.includes('kayard-home-quick-actions')],
   ['No extra marketplace context strip is placed above the hero', !marketplace.includes('id=\"market-journey\"')],
   ['Desktop uses four action cards with the approved card overlap', /grid-template-columns:\s*repeat\(4,\s*minmax\(0,\s*1fr\)\)/.test(heroCss) && heroCss.includes('--kk-vpcs-card-bottom: 61px')],
   ['Phone and tablet layouts retain a fixed 158–210px vehicle stage and two-column actions', /--kk-vpcs-frame-height:\s*clamp\(158px,\s*43vw,\s*202px\)/.test(heroCss) && /--kk-vpcs-frame-height:\s*210px/.test(heroCss) && /grid-template-columns:\s*repeat\(2,\s*minmax\(0,\s*1fr\)\)/.test(heroCss)],

@@ -42,15 +42,15 @@ export default function ForgotPasswordPage() {
       description="Enter your KAYARD.KE email and we’ll send a secure reset link if the account exists."
     >
       {submitted ? (
-        <div className="kayad-auth-form">
-          <div className="kayad-auth-notice" role="status">If that account exists, a password-reset email is on its way. Check your inbox and follow the link. It expires, so use it soon.</div>
-          <Link to={loginPath} className="kayad-auth-submit text-center">Return to sign in</Link>
+        <div className="kayard-auth-form">
+          <div className="kayard-auth-notice" role="status">If that account exists, a password-reset email is on its way. Check your inbox and follow the link. It expires, so use it soon.</div>
+          <Link to={loginPath} className="kayard-auth-submit text-center">Return to sign in</Link>
         </div>
       ) : (
-        <form onSubmit={submit} className="kayad-auth-form" noValidate>
+        <form onSubmit={submit} className="kayard-auth-form" noValidate>
           <TextField label="Email address" type="email" autoComplete="email" placeholder="you@example.com" value={email} onChange={(e) => setEmail(e.target.value)} error={error} required />
-          <button className="kayad-auth-submit" type="submit" disabled={loading}>{loading ? 'Sending…' : 'Send reset link'}</button>
-          <Link to={loginPath} className="kayad-auth-secondary-action">Back to sign in</Link>
+          <button className="kayard-auth-submit" type="submit" disabled={loading}>{loading ? 'Sending…' : 'Send reset link'}</button>
+          <Link to={loginPath} className="kayard-auth-secondary-action">Back to sign in</Link>
         </form>
       )}
     </PremiumAuthShell>

@@ -10,6 +10,6 @@ assert.match(source, /body\.style\.overflow = 'hidden';/);
 assert.match(source, /root\.style\.overflow = 'hidden';/);
 assert.match(source, /body\.style\.overflow = previousBodyOverflow;/);
 assert.match(source, /root\.style\.overflow = previousRootOverflow;/);
-assert.match(source, /kayad-mobile-menu-is-open/);
+assert.match(source, /kayard-mobile-menu-is-open/);
 assert.match(tests, /locks background page scrolling while the mobile drawer is open and restores prior styles/);
 console.log('PASS: modal drawer locks background scroll and restores the exact previous body/root overflow styles.');

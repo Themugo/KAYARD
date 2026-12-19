@@ -21,7 +21,7 @@ vi.mock('../../../features/InspectionMarketplace/services/organizationApi', () =
 
 import { ProviderApplicationModal } from '../../../features/InspectionsView/ProviderApplicationModal';
 import { ProviderServicesModal } from '../../../features/InspectionsView/ProviderServicesModal';
-import { businessNameOf, kayadOrderToRecord } from '../../../features/InspectionsView/inspectionJourney';
+import { businessNameOf, kayardOrderToRecord } from '../../../features/InspectionsView/inspectionJourney';
 
 const TAX = {
   categories: [
@@ -175,8 +175,8 @@ describe('Product A attribution', () => {
     expect(businessNameOf({ id: 'i', name: 'Jane', businessName: 'Acme Inspections' } as never)).toBe('Acme Inspections');
     expect(businessNameOf('some-id' as never)).toBeUndefined();
     expect(businessNameOf({ id: 'i', name: 'Jane' } as never)).toBeUndefined();
-    const rec = kayadOrderToRecord({ id: 'o1', status: 'assigned', inspector: { id: 'i', name: 'Jane', businessName: 'Acme Inspections' }, car: { id: 'c', title: 'Prado' } } as never);
+    const rec = kayardOrderToRecord({ id: 'o1', status: 'assigned', inspector: { id: 'i', name: 'Jane', businessName: 'Acme Inspections' }, car: { id: 'c', title: 'Prado' } } as never);
     expect(rec.providerName).toBe('Acme Inspections');
-    expect(kayadOrderToRecord({ id: 'o2', status: 'requested', car: { id: 'c' } } as never).providerName).toBeUndefined();
+    expect(kayardOrderToRecord({ id: 'o2', status: 'requested', car: { id: 'c' } } as never).providerName).toBeUndefined();
   });
 });

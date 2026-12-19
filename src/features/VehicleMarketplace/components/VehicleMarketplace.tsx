@@ -151,7 +151,7 @@ export const VehicleMarketplace: React.FC<VehicleMarketplaceProps> = ({
     backgroundUrl: '', backgroundPositionX: 50, backgroundPositionY: 50, backgroundScalePct: 100,
     overlayColor: '#061C25', overlayOpacityPct: 8, secondaryOverlayColor: '#071F2A', secondaryOverlayOpacityPct: 10,
     leftOffsetPct: 0, rightOffsetPct: 0, leftVehicleNudgePct: 28, rightVehicleNudgePct: 28, vehicleScalePct: 100, vehicleTopPct: 50, vehicleWidthPct: 43,
-    showVehicleInfoCards: true, showVehicleLabels: true, primaryButtonColor: 'var(--kayad-cyan)', secondaryButtonBorderColor: '#C7DAD8',
+    showVehicleInfoCards: true, showVehicleLabels: true, primaryButtonColor: 'var(--kayard-cyan)', secondaryButtonBorderColor: '#C7DAD8',
     arrowEnabled: true, dotsEnabled: true, tickerEnabled: true,
     tickerFallbackText: 'KAYARD.KE · Vehicle listings across Kenya · Live auctions · Transparent bidding · Eligible escrow services', tickerBackgroundColor: 'var(--color-navy-900)', tickerTextColor: '#FFFFFF', tickerHeightPx: 36, tickerScrollSeconds: 34, tickerDirection: 'left', tickerTransition: 'scroll',
     // Real promoted/featured inventory is the canonical public hero source.
@@ -1193,11 +1193,11 @@ const heroAutoplayAllowed = !prefersReducedMotion && heroRotationSwitchOn && (he
   }, [paginatedVehicles, homeConfig.sectionVisibility.sponsorCardsInGrid, midGridAds]);
 
   return (
-    <div className="kayad-homepage w-full min-w-0 space-y-0 pb-32 sm:pb-20">
+    <div className="kayard-homepage w-full min-w-0 space-y-0 pb-32 sm:pb-20">
       {/* TOAST NOTIFICATION FLOATER */}
       {toastMessage && (
         <div className="fixed top-20 right-4 z-50 bg-navy-900 text-white px-4 py-3 rounded-xl shadow-2xl border border-white/20 flex items-center gap-2.5 text-xs font-bold animate-slide-down">
-          <Bell className="w-4 h-4 text-[var(--kayad-cyan)] shrink-0" />
+          <Bell className="w-4 h-4 text-[var(--kayard-cyan)] shrink-0" />
           <span>{toastMessage}</span>
         </div>
       )}
@@ -1278,7 +1278,7 @@ const heroAutoplayAllowed = !prefersReducedMotion && heroRotationSwitchOn && (he
       )}
 
       {/* Marketplace categories: the visual bridge from hero to inventory, matching the original discovery concept without adding a second dashboard. */}
-      {!savedOnly && <section className="kayad-home-category-strip border-y border-[#D7E7E4] bg-white" aria-label="Vehicle categories">
+      {!savedOnly && <section className="kayard-home-category-strip border-y border-[#D7E7E4] bg-white" aria-label="Vehicle categories">
         <div className="mx-auto flex max-w-[1480px] items-center gap-2 overflow-x-auto px-4 py-3 sm:px-6 lg:px-8">
           {[
             ['All', () => { setCurrentPage(1); setSelectedBodyStyle('All'); setSelectedFuel('All'); }],
@@ -1338,11 +1338,11 @@ const heroAutoplayAllowed = !prefersReducedMotion && heroRotationSwitchOn && (he
         )}
 
         {/* 6. MARKET BODY: SIDEBAR + RESULTS GRID */}
-        <div className={`kayad-market-layout grid ${showDesktopSidebar ? 'lg:grid-cols-[252px_minmax(0,1fr)]' : 'lg:grid-cols-1'} gap-6 items-start`}>
+        <div className={`kayard-market-layout grid ${showDesktopSidebar ? 'lg:grid-cols-[252px_minmax(0,1fr)]' : 'lg:grid-cols-1'} gap-6 items-start`}>
           {/* SIDEBAR */}
           {showDesktopSidebar && (
-          <aside className="kayad-filter-panel hidden lg:flex lg:flex-col sticky top-20 overflow-hidden rounded-2xl border border-[#CFE3E0] bg-white shadow-[0_14px_40px_rgba(10,51,64,.10)]" aria-label="Vehicle inventory filters">
-            <div className="kayad-filter-panel__header relative z-10 shrink-0 overflow-hidden bg-gradient-to-br from-[#0A3340] via-[#12576D] to-[#176B87] px-4 py-4 text-white">
+          <aside className="kayard-filter-panel hidden lg:flex lg:flex-col sticky top-20 overflow-hidden rounded-2xl border border-[#CFE3E0] bg-white shadow-[0_14px_40px_rgba(10,51,64,.10)]" aria-label="Vehicle inventory filters">
+            <div className="kayard-filter-panel__header relative z-10 shrink-0 overflow-hidden bg-gradient-to-br from-[#0A3340] via-[#12576D] to-[#176B87] px-4 py-4 text-white">
               <div aria-hidden="true" className="pointer-events-none absolute -right-8 -top-10 h-28 w-28 rounded-full bg-[#13B8A6]/25 blur-2xl" />
               <div className="relative flex items-start justify-between gap-3">
                 <div className="flex min-w-0 items-center gap-3">
@@ -1358,7 +1358,7 @@ const heroAutoplayAllowed = !prefersReducedMotion && heroRotationSwitchOn && (he
                 <button onClick={resetFilters} className="rounded-lg px-2 py-1 text-[12.5px] font-bold text-white underline-offset-2 hover:bg-white/10 hover:underline">Reset all</button>
               </div>
             </div>
-            <div className="kayad-filter-panel__body min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-4 pt-4">
+            <div className="kayard-filter-panel__body min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-4 pt-4">
             <InventoryFilterPanel idPrefix="sidebar" variant="sidebar" values={filterValues} limits={filterLimits} options={filterOptionLists} onChange={applyFilterPatch} onReset={resetFilters} />
 
 
@@ -1384,10 +1384,10 @@ const heroAutoplayAllowed = !prefersReducedMotion && heroRotationSwitchOn && (he
           )}
 
           {/* RESULTS */}
-          <div className="kayad-inventory-column min-w-0">
+          <div className="kayard-inventory-column min-w-0">
           {!savedOnly && homeConfig.sectionVisibility.searchTrustCard && (
-            <div className="kayad-inventory-search-row" data-testid="mobile-search-row">
-              <label className="kayad-inventory-search-field">
+            <div className="kayard-inventory-search-row" data-testid="mobile-search-row">
+              <label className="kayard-inventory-search-field">
                 <Search className="h-4 w-4 shrink-0 text-[#7A98A2]" aria-hidden="true" />
                 <span className="sr-only">Search vehicles by make, model or keyword</span>
                 <input
@@ -1403,29 +1403,29 @@ const heroAutoplayAllowed = !prefersReducedMotion && heroRotationSwitchOn && (he
                 type="button"
                 onClick={() => setShowMobileFilterDrawer(true)}
                 aria-label={activeSidebarFilters > 0 ? `Open inventory filters, ${activeSidebarFilters} active` : 'Open inventory filters'}
-                className="kayad-inventory-search-filter lg:hidden"
+                className="kayard-inventory-search-filter lg:hidden"
               >
                 <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
                 <span>Filters</span>
-                {activeSidebarFilters > 0 && <span className="kayad-inventory-filter-count">{activeSidebarFilters}</span>}
+                {activeSidebarFilters > 0 && <span className="kayard-inventory-filter-count">{activeSidebarFilters}</span>}
               </button>
             </div>
           )}
-          <div ref={inventoryResultsRef} className="kayad-inventory-results kayad-inventory-panel relative min-h-[400px] min-w-0" aria-busy={refreshing || undefined}>
+          <div ref={inventoryResultsRef} className="kayard-inventory-results kayard-inventory-panel relative min-h-[400px] min-w-0" aria-busy={refreshing || undefined}>
         {filterRangeError && <div role="alert" aria-live="polite" className="mb-3 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-semibold text-rose-800">{filterRangeError}</div>}
-        <div className="kayad-inventory-controls-stack">
+        <div className="kayard-inventory-controls-stack">
         {/* 5. MARKET HEAD */}
-        <div className="kayad-market-toolbar mb-5 rounded-2xl border border-[#D7E7E4] bg-white shadow-[0_10px_30px_rgba(11,29,58,0.06)]">
+        <div className="kayard-market-toolbar mb-5 rounded-2xl border border-[#D7E7E4] bg-white shadow-[0_10px_30px_rgba(11,29,58,0.06)]">
           <div className="flex flex-col gap-3 p-3 sm:gap-4 sm:p-5 lg:flex-row lg:items-center lg:justify-between">
             <div className="min-w-0">
-              <div className="kayad-toolbar-eyebrow hidden flex-wrap items-center gap-2.5 sm:flex">
+              <div className="kayard-toolbar-eyebrow hidden flex-wrap items-center gap-2.5 sm:flex">
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-[#DDF4F0] px-2.5 py-1 text-[10px] font-black uppercase tracking-[0.14em] text-navy-700">
                   <LayoutGrid className="h-3.5 w-3.5" /> {savedOnly ? 'Saved vehicles' : 'Marketplace inventory'}
                 </span>
                 <span className="text-[11px] font-semibold text-[#64748B]">{selectedCounty}</span>
               </div>
               {/* The Saved destination has no hero, so its heading is the page's main heading. */}
-              <div className="kayad-toolbar-head">
+              <div className="kayard-toolbar-head">
               {(() => { const Heading = (savedOnly ? 'h1' : 'h2') as 'h1' | 'h2'; return (
                 <Heading className="mt-0 flex flex-wrap sm:mt-2 items-center gap-2 font-display text-xl sm:text-2xl font-bold tracking-[-0.02em] text-navy-900">
                   {/* The Saved destination reuses this grid but must identify itself as the buyer's saved list, not the full inventory. */}
@@ -1437,18 +1437,18 @@ const heroAutoplayAllowed = !prefersReducedMotion && heroRotationSwitchOn && (he
                   )}
                 </Heading>); })()}
                 {!savedOnly && (
-                  <button type="button" onClick={() => { resetFilters(); setCurrentPage(1); }} className="kayad-toolbar-viewall" aria-label="View all vehicles (clears filters)">
+                  <button type="button" onClick={() => { resetFilters(); setCurrentPage(1); }} className="kayard-toolbar-viewall" aria-label="View all vehicles (clears filters)">
                     View All <ChevronRight className="h-4 w-4" aria-hidden="true" />
                   </button>
                 )}
               </div>
-              <p className="kayad-toolbar-blurb mt-1 max-w-2xl text-xs sm:text-[13px] leading-relaxed text-[#64748B]">
+              <p className="kayard-toolbar-blurb mt-1 max-w-2xl text-xs sm:text-[13px] leading-relaxed text-[#64748B]">
                 {savedOnly ? 'The vehicles you have saved, with their inspection status, pricing and auction availability.' : 'Compare vehicle listings, pricing and auction availability in one clear view.'}
               </p>
             </div>
 
-            <div className="kayad-market-toolbar-controls flex flex-wrap items-center gap-2">
-              <div className="kayad-toolbar-control flex h-10 items-center gap-1 rounded-xl border border-[#D7E7E4] bg-[#F6FAF9] p-1" aria-label="Results per page">
+            <div className="kayard-market-toolbar-controls flex flex-wrap items-center gap-2">
+              <div className="kayard-toolbar-control flex h-10 items-center gap-1 rounded-xl border border-[#D7E7E4] bg-[#F6FAF9] p-1" aria-label="Results per page">
                 <span className="px-2 text-[10px] font-black uppercase tracking-[0.12em] text-[#64748B]">Show</span>
                 {[12, 24, 48].map((n) => (
                   <button
@@ -1463,7 +1463,7 @@ const heroAutoplayAllowed = !prefersReducedMotion && heroRotationSwitchOn && (he
                 ))}
               </div>
 
-              <label className="kayad-toolbar-control flex h-10 items-center gap-2 rounded-xl border border-[#D7E7E4] bg-white px-3 focus-within:border-navy-600">
+              <label className="kayard-toolbar-control flex h-10 items-center gap-2 rounded-xl border border-[#D7E7E4] bg-white px-3 focus-within:border-navy-600">
                 <span className="text-[10px] font-bold uppercase tracking-wide text-[#64748B]">Sort</span>
                 <select
                   value={sortBy}
@@ -1482,7 +1482,7 @@ const heroAutoplayAllowed = !prefersReducedMotion && heroRotationSwitchOn && (he
               </label>
 
               {viewMode === 'grid' && availableGridColumns.length > 0 && (
-                <div className="kayad-toolbar-control hidden h-10 items-center gap-1 rounded-xl border border-[#D7E7E4] bg-[#F6FAF9] p-1 lg:flex" role="group" aria-label="Desktop grid columns">
+                <div className="kayard-toolbar-control hidden h-10 items-center gap-1 rounded-xl border border-[#D7E7E4] bg-[#F6FAF9] p-1 lg:flex" role="group" aria-label="Desktop grid columns">
                   {availableGridColumns.map((n) => (
                     <button
                       key={n}
@@ -1504,7 +1504,7 @@ const heroAutoplayAllowed = !prefersReducedMotion && heroRotationSwitchOn && (he
                 </span>
               )}
 
-              <div className="kayad-toolbar-control kayad-inventory-view-toggle flex h-10 items-center rounded-xl border border-[#D7E7E4] bg-white p-1" role="group" aria-label="Inventory view" data-testid="inventory-view-controls">
+              <div className="kayard-toolbar-control kayard-inventory-view-toggle flex h-10 items-center rounded-xl border border-[#D7E7E4] bg-white p-1" role="group" aria-label="Inventory view" data-testid="inventory-view-controls">
                 <button
                   type="button"
                   onClick={() => setViewMode('grid')}
@@ -1552,7 +1552,7 @@ const heroAutoplayAllowed = !prefersReducedMotion && heroRotationSwitchOn && (he
 
           
             {refreshing && (
-              <div role="progressbar" aria-label="Updating results" data-testid="inventory-refresh-bar" className="kayad-refresh-bar pointer-events-none absolute inset-x-0 top-0 z-10 h-[3px] overflow-hidden rounded-full bg-[#DDF4F0]">
+              <div role="progressbar" aria-label="Updating results" data-testid="inventory-refresh-bar" className="kayard-refresh-bar pointer-events-none absolute inset-x-0 top-0 z-10 h-[3px] overflow-hidden rounded-full bg-[#DDF4F0]">
                 <span className="block h-full w-1/3 rounded-full bg-[#13B8A6]" />
               </div>
             )}
@@ -1573,7 +1573,7 @@ const heroAutoplayAllowed = !prefersReducedMotion && heroRotationSwitchOn && (he
                   {inventoryFailure?.body}
                 </p>
                 {inventoryFailure?.status ? <p className="mt-2 text-xs text-[#64748B]">Reference: HTTP {inventoryFailure.status}</p> : null}
-                <button type="button" onClick={retryInventory} className="mt-5 inline-flex h-10 items-center rounded-xl bg-navy-900 px-5 text-sm font-bold text-white transition hover:bg-navy-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--kayad-cyan)]">
+                <button type="button" onClick={retryInventory} className="mt-5 inline-flex h-10 items-center rounded-xl bg-navy-900 px-5 text-sm font-bold text-white transition hover:bg-navy-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--kayard-cyan)]">
                   Retry inventory
                 </button>
               </div>
@@ -1603,10 +1603,10 @@ const heroAutoplayAllowed = !prefersReducedMotion && heroRotationSwitchOn && (he
                 data-columns={viewMode === 'grid' ? gridColumns : undefined}
                 data-effective-columns={viewMode === 'grid' ? effectiveGridColumns : undefined}
                 className={viewMode === 'grid'
-                  ? `kayad-inventory-grid ${inventoryDensity.gap}`
+                  ? `kayard-inventory-grid ${inventoryDensity.gap}`
                   : `flex flex-col ${inventoryDensity.gap}`
                 }
-                style={viewMode === 'grid' ? ({ '--kayad-grid-columns': gridColumns } as React.CSSProperties) : undefined}
+                style={viewMode === 'grid' ? ({ '--kayard-grid-columns': gridColumns } as React.CSSProperties) : undefined}
               >
                 {onlyAuction === false && paginatedVehicles.some((v) => v.isAuction) === false && filteredVehicles.some((v) => v.isAuction) && viewMode === 'grid' && (
                   <div className="bg-gradient-to-br from-navy-900 to-navy-700 rounded-2xl text-white p-5 flex flex-col relative overflow-hidden">
@@ -1657,7 +1657,7 @@ const heroAutoplayAllowed = !prefersReducedMotion && heroRotationSwitchOn && (he
                     <article
                       key={v.id}
                       data-layout={viewMode}
-                      className={`kayad-vehicle-card group bg-white border border-[#D7E7E4] rounded-2xl overflow-hidden flex shadow-[0_6px_22px_rgba(11,29,58,0.055)] hover:shadow-[0_14px_34px_rgba(11,29,58,0.12)] hover:-translate-y-0.5 hover:border-[#176B87]/45 transition-all duration-200 ${viewMode === 'list' ? 'flex-col sm:flex-row' : 'flex-col'}`}
+                      className={`kayard-vehicle-card group bg-white border border-[#D7E7E4] rounded-2xl overflow-hidden flex shadow-[0_6px_22px_rgba(11,29,58,0.055)] hover:shadow-[0_14px_34px_rgba(11,29,58,0.12)] hover:-translate-y-0.5 hover:border-[#176B87]/45 transition-all duration-200 ${viewMode === 'list' ? 'flex-col sm:flex-row' : 'flex-col'}`}
                     >
                       <InventoryCardMedia
                         title={v.title}
@@ -1728,16 +1728,16 @@ const heroAutoplayAllowed = !prefersReducedMotion && heroRotationSwitchOn && (he
                         </>}
                       />
 
-                      <div className={`kayad-vc-body ${inventoryDensity.body} flex-1 flex flex-col min-w-0`}>
+                      <div className={`kayard-vc-body ${inventoryDensity.body} flex-1 flex flex-col min-w-0`}>
                         {v.location && (
-                          <p className="kayad-vc-loc mb-2 hidden items-center gap-1.5 text-[14px] font-semibold text-[#0A3340] max-sm:flex">
+                          <p className="kayard-vc-loc mb-2 hidden items-center gap-1.5 text-[14px] font-semibold text-[#0A3340] max-sm:flex">
                             <MapPin className="h-4 w-4 text-[#176B87] shrink-0" aria-hidden="true" /><span className="truncate">{v.location}</span>
                           </p>
                         )}
-                        <div className="kayad-vc-main flex flex-col max-sm:grid max-sm:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] max-sm:items-center max-sm:gap-x-3">
+                        <div className="kayard-vc-main flex flex-col max-sm:grid max-sm:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] max-sm:items-center max-sm:gap-x-3">
                         <div className="flex items-start justify-between gap-3">
                           <div className="min-w-0">
-                            <p className="kayad-vc-kicker text-[11px] font-bold text-[#176B87] mb-1">{showLiveAuction ? 'Live auction' : showUpcomingAuction ? 'Upcoming auction' : showEndedAuction ? 'Auction ended' : v.verified ? 'Verified dealer' : v.isFeatured ? 'Featured vehicle' : 'Marketplace listing'}</p>
+                            <p className="kayard-vc-kicker text-[11px] font-bold text-[#176B87] mb-1">{showLiveAuction ? 'Live auction' : showUpcomingAuction ? 'Upcoming auction' : showEndedAuction ? 'Auction ended' : v.verified ? 'Verified dealer' : v.isFeatured ? 'Featured vehicle' : 'Marketplace listing'}</p>
                             <h3 className={`${inventoryDensity.title} font-extrabold leading-snug tracking-[-0.01em] text-navy-900 line-clamp-2 max-sm:text-[18px] max-sm:uppercase ${viewMode === 'grid' ? 'sm:min-h-[2.6em]' : ''}`}>
                               {v.year} {v.make} {v.model}
                             </h3>
@@ -1745,22 +1745,22 @@ const heroAutoplayAllowed = !prefersReducedMotion && heroRotationSwitchOn && (he
                           {v.verified && <ShieldCheck className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5 max-sm:hidden" aria-label="Verified dealer" />}
                         </div>
 
-                        <div className={`kayad-vc-price mt-2 ${inventoryDensity.price} font-black tracking-tight text-navy-900 max-sm:text-[30px] max-sm:leading-none max-sm:!text-[#176B87]`}>{formatPriceM(v.price)}</div>
+                        <div className={`kayard-vc-price mt-2 ${inventoryDensity.price} font-black tracking-tight text-navy-900 max-sm:text-[30px] max-sm:leading-none max-sm:!text-[#176B87]`}>{formatPriceM(v.price)}</div>
 
-                        <div className={`kayad-vc-specs mt-2.5 grid grid-cols-2 ${viewMode === 'list' ? 'sm:grid-cols-4' : ''} gap-x-2 gap-y-1.5 ${inventoryDensity.meta} font-medium text-[#64748B] max-sm:grid-cols-1 max-sm:col-start-2 max-sm:row-start-1 max-sm:row-span-2 max-sm:mt-0 max-sm:border-l max-sm:border-[#D7E7E4] max-sm:pl-3 max-sm:gap-y-2.5 max-sm:text-[13px] max-sm:text-[#334155]`}>
+                        <div className={`kayard-vc-specs mt-2.5 grid grid-cols-2 ${viewMode === 'list' ? 'sm:grid-cols-4' : ''} gap-x-2 gap-y-1.5 ${inventoryDensity.meta} font-medium text-[#64748B] max-sm:grid-cols-1 max-sm:col-start-2 max-sm:row-start-1 max-sm:row-span-2 max-sm:mt-0 max-sm:border-l max-sm:border-[#D7E7E4] max-sm:pl-3 max-sm:gap-y-2.5 max-sm:text-[13px] max-sm:text-[#334155]`}>
                           {v.mileage > 0 && <span className="inline-flex items-center gap-1.5 min-w-0"><Gauge className="w-3 h-3 text-navy-600 shrink-0" />{v.mileage.toLocaleString()} km</span>}
-                          {v.fuelType && <span className="inline-flex items-center gap-1.5 min-w-0"><Fuel className="w-3 h-3 text-[var(--kayad-cyan)] shrink-0" />{v.fuelType}</span>}
+                          {v.fuelType && <span className="inline-flex items-center gap-1.5 min-w-0"><Fuel className="w-3 h-3 text-[var(--kayard-cyan)] shrink-0" />{v.fuelType}</span>}
                           {v.transmission && <span className="inline-flex items-center gap-1.5 min-w-0"><ArrowRightLeft className="w-3 h-3 text-[#94A3B8] shrink-0" />{v.transmission}</span>}
                           {v.location && <span className="inline-flex items-center gap-1.5 min-w-0"><MapPin className="w-3 h-3 text-[#94A3B8] shrink-0" /><span className="truncate">{v.location}</span></span>}
                         </div>
 
                         </div>
 
-                        <div className={`kayad-vc-actions mt-auto pt-3 flex flex-col gap-2 ${viewMode === 'list' ? 'sm:flex-row sm:justify-end' : ''} max-sm:mt-4 max-sm:grid max-sm:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]`}>
+                        <div className={`kayard-vc-actions mt-auto pt-3 flex flex-col gap-2 ${viewMode === 'list' ? 'sm:flex-row sm:justify-end' : ''} max-sm:mt-4 max-sm:grid max-sm:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]`}>
                           <button
                             type="button"
                             onClick={() => handleVehicleSelect(v)}
-                            className={`kayad-vc-cta w-full max-sm:capitalize max-sm:min-h-12 max-sm:text-[14px] inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#B8D9D6] bg-white hover:bg-[#DDF4F0] hover:border-navy-600/40 py-2.5 text-xs font-extrabold text-navy-700 transition-colors ${viewMode === 'list' ? 'sm:w-auto sm:px-6' : ''}`}
+                            className={`kayard-vc-cta w-full max-sm:capitalize max-sm:min-h-12 max-sm:text-[14px] inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#B8D9D6] bg-white hover:bg-[#DDF4F0] hover:border-navy-600/40 py-2.5 text-xs font-extrabold text-navy-700 transition-colors ${viewMode === 'list' ? 'sm:w-auto sm:px-6' : ''}`}
                           >
                             View vehicle details <ChevronRight className="w-3.5 h-3.5" />
                           </button>
@@ -1768,7 +1768,7 @@ const heroAutoplayAllowed = !prefersReducedMotion && heroRotationSwitchOn && (he
                             type="button"
                             onClick={() => setContactVehicle({ id: v.id, title: v.title })}
                             aria-label={`Contact seller about ${v.title}`}
-                            className="kayad-vc-contact hidden min-h-12 items-center justify-center gap-2 rounded-xl bg-[#176B87] px-3 text-[14px] font-extrabold text-white hover:bg-[#12576D] max-sm:inline-flex focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#176B87]"
+                            className="kayard-vc-contact hidden min-h-12 items-center justify-center gap-2 rounded-xl bg-[#176B87] px-3 text-[14px] font-extrabold text-white hover:bg-[#12576D] max-sm:inline-flex focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#176B87]"
                           >
                             <Phone className="h-4 w-4" aria-hidden="true" /> Contact Seller
                           </button>
@@ -1783,7 +1783,7 @@ const heroAutoplayAllowed = !prefersReducedMotion && heroRotationSwitchOn && (he
             {/* Server-owned pagination: keep the result range visible even on a single page. */}
             {serverTotal > 0 && (
               <nav
-                className="kayad-inventory-pagination mt-7 flex flex-col gap-3 rounded-2xl border border-[#D7E7E4] bg-white px-4 py-3 shadow-[0_5px_18px_rgba(10,51,64,.045)] sm:flex-row sm:items-center sm:justify-between"
+                className="kayard-inventory-pagination mt-7 flex flex-col gap-3 rounded-2xl border border-[#D7E7E4] bg-white px-4 py-3 shadow-[0_5px_18px_rgba(10,51,64,.045)] sm:flex-row sm:items-center sm:justify-between"
                 aria-label="Inventory pagination"
                 data-testid="inventory-pagination"
               >
@@ -1811,7 +1811,7 @@ const heroAutoplayAllowed = !prefersReducedMotion && heroRotationSwitchOn && (he
                           onClick={() => setCurrentPage(item)}
                           aria-label={`Go to page ${item}`}
                           aria-current={currentPage === item ? 'page' : undefined}
-                          className={`kayad-pagination-page inline-flex min-h-10 min-w-10 items-center justify-center rounded-xl border px-2 text-xs font-bold transition-colors ${currentPage === item ? 'border-[#0A3340] bg-[#0A3340] text-white shadow-sm' : 'border-transparent bg-transparent text-[#526B78] hover:border-[#D7E7E4] hover:bg-[#F1F8F7]'}`}
+                          className={`kayard-pagination-page inline-flex min-h-10 min-w-10 items-center justify-center rounded-xl border px-2 text-xs font-bold transition-colors ${currentPage === item ? 'border-[#0A3340] bg-[#0A3340] text-white shadow-sm' : 'border-transparent bg-transparent text-[#526B78] hover:border-[#D7E7E4] hover:bg-[#F1F8F7]'}`}
                         >
                           {item}
                         </button>
@@ -1873,7 +1873,7 @@ const heroAutoplayAllowed = !prefersReducedMotion && heroRotationSwitchOn && (he
         {/* 7. CTA BANDS */}
         <div className="grid grid-cols-1 lg:grid-cols-[1.4fr_1fr] gap-4 mt-12 rounded-2xl overflow-hidden">
           <div className="bg-gradient-to-br from-navy-700 to-navy-900 text-white p-8 sm:p-10 flex flex-col justify-center gap-4">
-            <span className="text-[11px] font-bold uppercase tracking-widest text-[var(--kayad-cyan)]">Buy with more confidence</span>
+            <span className="text-[11px] font-bold uppercase tracking-widest text-[var(--kayard-cyan)]">Buy with more confidence</span>
             <h3 className="text-xl sm:text-2xl font-bold font-display max-w-md">Request an independent inspection before you commit to a vehicle.</h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-5 gap-y-2 text-xs text-[#BDE5DE]">
               <div className="flex items-center gap-2"><CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0" />Choose an independent provider</div>
@@ -1898,7 +1898,7 @@ const heroAutoplayAllowed = !prefersReducedMotion && heroRotationSwitchOn && (he
       {/* 8. FLOATING COMPARISON TRAY */}
       {comparedVehicles.length > 0 && (
         <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-40 bg-navy-900 text-white rounded-2xl shadow-2xl px-5 py-3 flex items-center gap-4">
-          <ArrowRightLeft className="w-4 h-4 text-[var(--kayad-cyan)]" />
+          <ArrowRightLeft className="w-4 h-4 text-[var(--kayard-cyan)]" />
           <span className="text-xs font-semibold">{comparedVehicles.length} vehicle{comparedVehicles.length > 1 ? 's' : ''} selected to compare</span>
           <button onClick={onOpenCompareModal} className="bg-navy-600 text-white text-xs font-bold px-3 py-1.5 rounded-lg">
             Compare Now
@@ -1917,9 +1917,9 @@ const heroAutoplayAllowed = !prefersReducedMotion && heroRotationSwitchOn && (he
 
       {/* MOBILE FULL-SCREEN FILTER DRAWER */}
       {showMobileFilterDrawer && (
-        <div className="kayad-mobile-filter-sheet fixed inset-0 bg-white z-[1100] overflow-y-auto lg:hidden" role="dialog" aria-modal="true" aria-labelledby="kayad-mobile-filter-title">
+        <div className="kayard-mobile-filter-sheet fixed inset-0 bg-white z-[1100] overflow-y-auto lg:hidden" role="dialog" aria-modal="true" aria-labelledby="kayard-mobile-filter-title">
           <div className="sticky top-0 bg-white border-b border-[#D7E7E4] px-4 py-3 flex items-center justify-between">
-            <div><h3 id="kayad-mobile-filter-title" className="text-sm font-extrabold text-navy-900">Refine inventory</h3><p className="text-[10px] text-[#64748B] mt-0.5">Adjust any filter, then return to the results.</p></div>
+            <div><h3 id="kayard-mobile-filter-title" className="text-sm font-extrabold text-navy-900">Refine inventory</h3><p className="text-[10px] text-[#64748B] mt-0.5">Adjust any filter, then return to the results.</p></div>
             <button onClick={() => setShowMobileFilterDrawer(false)} className="p-1.5" aria-label="Close filters">
               <X className="w-5 h-5 text-[#64748B]" aria-hidden="true" />
             </button>

@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 const page = fs.readFileSync(new URL('../src/pages/admin/AdminSecurityLog.jsx', import.meta.url), 'utf8');
-const styles = fs.readFileSync(new URL('../src/styles/kayad-admin-shell.css', import.meta.url), 'utf8');
+const styles = fs.readFileSync(new URL('../src/styles/kayard-admin-shell.css', import.meta.url), 'utf8');
 const account = fs.readFileSync(new URL('../src/components/admin/AdminAccountMenu.tsx', import.meta.url), 'utf8');
 const checks = [
   ['security log has scoped page class', page.includes('admin-security-log')],

@@ -1,16 +1,16 @@
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
-const menuCss = (await import('node:fs')).readFileSync('src/styles/kayad-mobile-menu.css', 'utf8');
+const menuCss = (await import('node:fs')).readFileSync('src/styles/kayard-mobile-menu.css', 'utf8');
 const dockSrc = (await import('node:fs')).readFileSync('src/components/MobileBottomNav.tsx', 'utf8');
 const navbarSrc = (await import('node:fs')).readFileSync('src/components/Navbar.tsx', 'utf8');
 const navbar = fs.readFileSync('src/components/Navbar.tsx', 'utf8');
-const css = fs.readFileSync('src/styles/kayad-navigation.css', 'utf8');
+const css = fs.readFileSync('src/styles/kayard-navigation.css', 'utf8');
 const checks = [
   ['drawer is portalled to the body (a header backdrop-filter must not re-anchor it)', navbar.includes('createPortal(') && navbar.includes('document.body')],
-  ['drawer ends at the top of the dock when a dock is present', menuCss.includes('body:has(.kayad-mobile-bottom-nav) .kmm-drawer { bottom: calc(var(--kmm-dock-h)')],
+  ['drawer ends at the top of the dock when a dock is present', menuCss.includes('body:has(.kayard-mobile-bottom-nav) .kmm-drawer { bottom: calc(var(--kmm-dock-h)')],
   ['drawer is a full-viewport surface with one scroll region', menuCss.includes('.kmm-drawer {') && menuCss.includes('inset: 0') && menuCss.includes('.kmm-scroll')],
-  ['dock stays visible under the open menu (dark variant) and closes the menu when used', menuCss.includes('body.kayad-mobile-menu-is-open .kayad-mobile-bottom-nav {') && dockSrc.includes('CLOSE_MOBILE_MENU_EVENT')],
-  ['no legacy dock rules remain: one dock definition, in the single menu stylesheet', !css.includes('.kayad-mobile-bottom-nav') && !css.includes('.mobile-bottom-nav') && menuCss.includes('.kayad-mobile-bottom-nav {')],
+  ['dock stays visible under the open menu (dark variant) and closes the menu when used', menuCss.includes('body.kayard-mobile-menu-is-open .kayard-mobile-bottom-nav {') && dockSrc.includes('CLOSE_MOBILE_MENU_EVENT')],
+  ['no legacy dock rules remain: one dock definition, in the single menu stylesheet', !css.includes('.kayard-mobile-bottom-nav') && !css.includes('.mobile-bottom-nav') && menuCss.includes('.kayard-mobile-bottom-nav {')],
   ['all mobile destination groups are single-column rows', menuCss.includes('.kmm-sub {') && menuCss.includes('display: block') && menuCss.includes('.kmm-sub__link')],
   ['destination child links use full-width single-column rows', /\.kmm-sub__link\s*\{[^}]*display:\s*flex/.test(menuCss) && navbar.includes('kmm-sub__link')],
   ['very narrow phones keep single-column rows with tighter spacing', menuCss.includes('@media (max-width: 359px)')],

@@ -55,7 +55,7 @@ for (const w of widths) {
   await page.waitForTimeout(2500);
   if (w <= 430) { await page.getByRole('button', { name: 'List view' }).click(); await page.waitForTimeout(800); }
   const grid = page.locator('[data-testid="inventory-grid"]'); await grid.scrollIntoViewIfNeeded(); await page.waitForTimeout(1200);
-  const imgs = await page.evaluate(() => [...document.querySelectorAll('[data-testid="inventory-grid"] article .kayad-vc-media img')].slice(0, 4).map((i) => {
+  const imgs = await page.evaluate(() => [...document.querySelectorAll('[data-testid="inventory-grid"] article .kayard-vc-media img')].slice(0, 4).map((i) => {
     const r = i.getBoundingClientRect(); const cs = getComputedStyle(i);
     return { src: i.currentSrc.replace(/^https:\/\/fixtures.test/, ''), natural: [i.naturalWidth, i.naturalHeight], box: [Math.round(r.width), Math.round(r.height)], fit: cs.objectFit, opacity: cs.opacity, filter: cs.filter, dprNeeded: Math.round(r.width * devicePixelRatio) };
   }));

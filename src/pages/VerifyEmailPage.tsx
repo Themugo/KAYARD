@@ -63,20 +63,20 @@ export default function VerifyEmailPage() {
       title={state === 'loading' ? 'Verifying your email' : state === 'success' ? 'Email verified' : 'Verification link problem'}
       description={undefined}
     >
-      <div className="kayad-auth-form" aria-live="polite">
+      <div className="kayard-auth-form" aria-live="polite">
         <div className="flex items-start gap-3">{icon}<p className="m-0 text-sm leading-6 text-[#64748B]">{message}</p></div>
         {state === 'success' && (
-          <Link to={`${buildAuthPath('login', ctx)}${buildAuthPath('login', ctx).includes('?') ? '&' : '?'}verified=1`} className="kayad-auth-submit text-center">Continue to sign in</Link>
+          <Link to={`${buildAuthPath('login', ctx)}${buildAuthPath('login', ctx).includes('?') ? '&' : '?'}verified=1`} className="kayard-auth-submit text-center">Continue to sign in</Link>
         )}
         {(state === 'error' || state === 'missing') && (
           <>
             <div className="flex items-center gap-2 text-sm font-black text-[#0A3340]"><MailCheck size={17} aria-hidden="true" /> Request a new verification email</div>
             <TextField label="Email address" type="email" autoComplete="email" placeholder="you@example.com" value={email} onChange={(e) => setEmail(e.target.value)} />
-            <button type="button" className="kayad-auth-submit" disabled={resending || !email.trim()} onClick={handleResend}>
+            <button type="button" className="kayard-auth-submit" disabled={resending || !email.trim()} onClick={handleResend}>
               {resending ? <Loader2 className="animate-spin" size={16} aria-hidden="true" /> : <RefreshCw size={16} aria-hidden="true" />} {resending ? 'Sending…' : 'Resend verification email'}
             </button>
-            {resent && <div className="kayad-auth-notice" role="status">If the account exists and is unverified, a new verification link has been sent.</div>}
-            <Link to="/" className="kayad-auth-secondary-action">Return to KAYARD.KE</Link>
+            {resent && <div className="kayard-auth-notice" role="status">If the account exists and is unverified, a new verification link has been sent.</div>}
+            <Link to="/" className="kayard-auth-secondary-action">Return to KAYARD.KE</Link>
           </>
         )}
       </div>

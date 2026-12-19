@@ -26,7 +26,7 @@ import type {
 } from '../types/inspection';
 import { INSPECTION_TYPES } from '../types/inspection';
 
-const KAYAD_COLORS = {
+const KAYARD_COLORS = {
   lightNavy: '#12576D',
   warmBeige: '#EEF7F5',
   white: '#ffffff',
@@ -212,25 +212,25 @@ export default function BookingFlow({ provider, onComplete, onCancel }: BookingF
     : 0;
 
   return (
-    <div className="min-h-screen" style={{ backgroundColor: KAYAD_COLORS.warmBeige }}>
+    <div className="min-h-screen" style={{ backgroundColor: KAYARD_COLORS.warmBeige }}>
       {/* Header */}
       <header
         className="sticky top-0 z-10 py-4 px-6 shadow-md"
-        style={{ backgroundColor: KAYAD_COLORS.white }}
+        style={{ backgroundColor: KAYARD_COLORS.white }}
       >
         <div className="max-w-4xl mx-auto">
           <div className="flex items-center justify-between">
             <button
               onClick={onCancel}
               className="flex items-center gap-2"
-              style={{ color: KAYAD_COLORS.softBlue }}
+              style={{ color: KAYARD_COLORS.softBlue }}
             >
               <ArrowLeft size={20} />
               Back
             </button>
             <h1
               className="text-lg font-semibold"
-              style={{ color: KAYAD_COLORS.lightNavy }}
+              style={{ color: KAYARD_COLORS.lightNavy }}
             >
               Book Inspection
             </h1>
@@ -252,14 +252,14 @@ export default function BookingFlow({ provider, onComplete, onCancel }: BookingF
                   style={{
                     backgroundColor:
                       index < currentStep
-                        ? KAYAD_COLORS.emerald
+                        ? KAYARD_COLORS.emerald
                         : index === currentStep
-                          ? KAYAD_COLORS.lightNavy
-                          : KAYAD_COLORS.warmBeige,
+                          ? KAYARD_COLORS.lightNavy
+                          : KAYARD_COLORS.warmBeige,
                     color:
                       index < currentStep || index === currentStep
-                        ? KAYAD_COLORS.white
-                        : KAYAD_COLORS.softBlue,
+                        ? KAYARD_COLORS.white
+                        : KAYARD_COLORS.softBlue,
                   }}
                 >
                   {index < currentStep ? <Check size={16} /> : index + 1}
@@ -270,8 +270,8 @@ export default function BookingFlow({ provider, onComplete, onCancel }: BookingF
                     style={{
                       backgroundColor:
                         index < currentStep
-                          ? KAYAD_COLORS.emerald
-                          : KAYAD_COLORS.warmBeige,
+                          ? KAYARD_COLORS.emerald
+                          : KAYARD_COLORS.warmBeige,
                     }}
                   />
                 )}
@@ -344,7 +344,7 @@ export default function BookingFlow({ provider, onComplete, onCancel }: BookingF
         )}
 
         {/* Footer */}
-        <div className="flex justify-between mt-8 pt-6 border-t" style={{ borderColor: KAYAD_COLORS.warmBeige }}>
+        <div className="flex justify-between mt-8 pt-6 border-t" style={{ borderColor: KAYARD_COLORS.warmBeige }}>
           <button
             onClick={handleBack}
             // Once the server has created the booking its details are fixed: a payment retry pays that
@@ -352,8 +352,8 @@ export default function BookingFlow({ provider, onComplete, onCancel }: BookingF
             disabled={currentStep === 0 || loading || Boolean(createdBooking.current)}
             className="px-6 py-3 rounded-lg font-medium disabled:opacity-50 flex items-center gap-2"
             style={{
-              backgroundColor: KAYAD_COLORS.white,
-              color: KAYAD_COLORS.lightNavy
+              backgroundColor: KAYARD_COLORS.white,
+              color: KAYARD_COLORS.lightNavy
             }}
           >
             <ArrowLeft size={16} />
@@ -366,8 +366,8 @@ export default function BookingFlow({ provider, onComplete, onCancel }: BookingF
               disabled={!canProceed()}
               className="px-6 py-3 rounded-lg font-medium disabled:opacity-50 flex items-center gap-2"
               style={{
-                backgroundColor: canProceed() ? KAYAD_COLORS.emerald : KAYAD_COLORS.softBlue,
-                color: KAYAD_COLORS.white
+                backgroundColor: canProceed() ? KAYARD_COLORS.emerald : KAYARD_COLORS.softBlue,
+                color: KAYARD_COLORS.white
               }}
             >
               Continue
@@ -379,8 +379,8 @@ export default function BookingFlow({ provider, onComplete, onCancel }: BookingF
               disabled={loading}
               className="px-6 py-3 rounded-lg font-medium disabled:opacity-50 flex items-center gap-2"
               style={{
-                backgroundColor: KAYAD_COLORS.emerald,
-                color: KAYAD_COLORS.white
+                backgroundColor: KAYARD_COLORS.emerald,
+                color: KAYARD_COLORS.white
               }}
             >
               {loading ? 'Waiting for M-Pesa…' : createdBooking.current ? 'Retry payment' : `Pay KES ${totalPrice.toLocaleString()}`}
@@ -395,8 +395,8 @@ export default function BookingFlow({ provider, onComplete, onCancel }: BookingF
 // Step Components
 function VehicleStep({ formData, onChange }: any) {
   return (
-    <div className="rounded-xl p-6" style={{ backgroundColor: KAYAD_COLORS.white }}>
-      <h2 className="text-xl font-bold mb-6" style={{ color: KAYAD_COLORS.lightNavy }}>
+    <div className="rounded-xl p-6" style={{ backgroundColor: KAYARD_COLORS.white }}>
+      <h2 className="text-xl font-bold mb-6" style={{ color: KAYARD_COLORS.lightNavy }}>
         Vehicle Details
       </h2>
 
@@ -438,8 +438,8 @@ function VehicleStep({ formData, onChange }: any) {
 
 function PackageStep({ provider, formData, onChange }: any) {
   return (
-    <div className="rounded-xl p-6" style={{ backgroundColor: KAYAD_COLORS.white }}>
-      <h2 className="text-xl font-bold mb-6" style={{ color: KAYAD_COLORS.lightNavy }}>
+    <div className="rounded-xl p-6" style={{ backgroundColor: KAYARD_COLORS.white }}>
+      <h2 className="text-xl font-bold mb-6" style={{ color: KAYARD_COLORS.lightNavy }}>
         Select Inspection Package
       </h2>
 
@@ -453,27 +453,27 @@ function PackageStep({ provider, formData, onChange }: any) {
                 ? 'border-[#13B8A6]'
                 : 'border-transparent'
             }`}
-            style={{ backgroundColor: KAYAD_COLORS.warmBeige }}
+            style={{ backgroundColor: KAYARD_COLORS.warmBeige }}
           >
             <div className="flex justify-between items-start">
               <div>
-                <h3 className="font-semibold" style={{ color: KAYAD_COLORS.lightNavy }}>
+                <h3 className="font-semibold" style={{ color: KAYARD_COLORS.lightNavy }}>
                   {pkg.name}
                 </h3>
-                <p className="text-sm mt-1" style={{ color: KAYAD_COLORS.softBlue }}>
+                <p className="text-sm mt-1" style={{ color: KAYARD_COLORS.softBlue }}>
                   {pkg.description}
                 </p>
                 <div className="flex gap-2 mt-2">
-                  <span className="text-xs px-2 py-1 rounded" style={{ backgroundColor: KAYAD_COLORS.white }}>
+                  <span className="text-xs px-2 py-1 rounded" style={{ backgroundColor: KAYARD_COLORS.white }}>
                     {pkg.inspectionPoints} points
                   </span>
-                  <span className="text-xs px-2 py-1 rounded" style={{ backgroundColor: KAYAD_COLORS.white }}>
+                  <span className="text-xs px-2 py-1 rounded" style={{ backgroundColor: KAYARD_COLORS.white }}>
                     {pkg.duration} min
                   </span>
                 </div>
               </div>
               <div className="text-right">
-                <p className="text-xl font-bold" style={{ color: KAYAD_COLORS.emerald }}>
+                <p className="text-xl font-bold" style={{ color: KAYARD_COLORS.emerald }}>
                   KES {pkg.price.toLocaleString()}
                 </p>
               </div>
@@ -498,14 +498,14 @@ function ScheduleStep({ availableSlots, loading, formData, onChange }: any) {
   });
 
   return (
-    <div className="rounded-xl p-6" style={{ backgroundColor: KAYAD_COLORS.white }}>
-      <h2 className="text-xl font-bold mb-6" style={{ color: KAYAD_COLORS.lightNavy }}>
+    <div className="rounded-xl p-6" style={{ backgroundColor: KAYARD_COLORS.white }}>
+      <h2 className="text-xl font-bold mb-6" style={{ color: KAYARD_COLORS.lightNavy }}>
         Choose Date & Time
       </h2>
 
       {/* Date Selection */}
       <div className="mb-6">
-        <label className="block text-sm font-medium mb-2" style={{ color: KAYAD_COLORS.lightNavy }}>
+        <label className="block text-sm font-medium mb-2" style={{ color: KAYARD_COLORS.lightNavy }}>
           Select Date
         </label>
         <div className="flex flex-wrap gap-2">
@@ -520,11 +520,11 @@ function ScheduleStep({ availableSlots, loading, formData, onChange }: any) {
               }`}
               style={{
                 backgroundColor: formData.selectedDate === date.value
-                  ? KAYAD_COLORS.lightNavy
-                  : KAYAD_COLORS.warmBeige,
+                  ? KAYARD_COLORS.lightNavy
+                  : KAYARD_COLORS.warmBeige,
                 color: formData.selectedDate === date.value
-                  ? KAYAD_COLORS.white
-                  : KAYAD_COLORS.lightNavy,
+                  ? KAYARD_COLORS.white
+                  : KAYARD_COLORS.lightNavy,
               }}
             >
               {date.label}
@@ -536,11 +536,11 @@ function ScheduleStep({ availableSlots, loading, formData, onChange }: any) {
       {/* Time Selection */}
       {formData.selectedDate && (
         <div>
-          <label className="block text-sm font-medium mb-2" style={{ color: KAYAD_COLORS.lightNavy }}>
+          <label className="block text-sm font-medium mb-2" style={{ color: KAYARD_COLORS.lightNavy }}>
             Select Time
           </label>
           {loading ? (
-            <p style={{ color: KAYAD_COLORS.softBlue }}>Loading available times...</p>
+            <p style={{ color: KAYARD_COLORS.softBlue }}>Loading available times...</p>
           ) : (
             <div className="flex flex-wrap gap-2">
               {availableSlots
@@ -556,11 +556,11 @@ function ScheduleStep({ availableSlots, loading, formData, onChange }: any) {
                     }`}
                     style={{
                       backgroundColor: formData.selectedTime === slot.time
-                        ? KAYAD_COLORS.emerald
-                        : KAYAD_COLORS.warmBeige,
+                        ? KAYARD_COLORS.emerald
+                        : KAYARD_COLORS.warmBeige,
                       color: formData.selectedTime === slot.time
-                        ? KAYAD_COLORS.white
-                        : KAYAD_COLORS.lightNavy,
+                        ? KAYARD_COLORS.white
+                        : KAYARD_COLORS.lightNavy,
                     }}
                   >
                     {slot.time}
@@ -576,8 +576,8 @@ function ScheduleStep({ availableSlots, loading, formData, onChange }: any) {
 
 function LocationStep({ provider, formData, onChange }: any) {
   return (
-    <div className="rounded-xl p-6" style={{ backgroundColor: KAYAD_COLORS.white }}>
-      <h2 className="text-xl font-bold mb-6" style={{ color: KAYAD_COLORS.lightNavy }}>
+    <div className="rounded-xl p-6" style={{ backgroundColor: KAYARD_COLORS.white }}>
+      <h2 className="text-xl font-bold mb-6" style={{ color: KAYARD_COLORS.lightNavy }}>
         Inspection Location
       </h2>
 
@@ -590,12 +590,12 @@ function LocationStep({ provider, formData, onChange }: any) {
             onChange={(e) => onChange({ ...formData, isMobile: e.target.checked })}
             className="w-5 h-5 rounded accent-[#13B8A6]"
           />
-          <span style={{ color: KAYAD_COLORS.lightNavy }}>
+          <span style={{ color: KAYARD_COLORS.lightNavy }}>
             Mobile inspection (inspector comes to you)
           </span>
         </label>
         {provider.operatingModel.offersMobile && provider.operatingModel.mobileFee > 0 && (
-          <p className="text-sm mt-1 ml-8" style={{ color: KAYAD_COLORS.softBlue }}>
+          <p className="text-sm mt-1 ml-8" style={{ color: KAYARD_COLORS.softBlue }}>
             Additional fee: KES {provider.operatingModel.mobileFee.toLocaleString()}
           </p>
         )}
@@ -622,8 +622,8 @@ function LocationStep({ provider, formData, onChange }: any) {
         />
 
         {/* Seller Info */}
-        <div className="pt-4 border-t" style={{ borderColor: KAYAD_COLORS.warmBeige }}>
-          <h3 className="font-medium mb-3" style={{ color: KAYAD_COLORS.lightNavy }}>
+        <div className="pt-4 border-t" style={{ borderColor: KAYARD_COLORS.warmBeige }}>
+          <h3 className="font-medium mb-3" style={{ color: KAYARD_COLORS.lightNavy }}>
             Seller Information (Optional)
           </h3>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -645,7 +645,7 @@ function LocationStep({ provider, formData, onChange }: any) {
               onChange={(e) => onChange({ ...formData, sellerIsDealer: e.target.checked })}
               className="w-4 h-4 rounded accent-[#13B8A6]"
             />
-            <span style={{ color: KAYAD_COLORS.softBlue }}>
+            <span style={{ color: KAYARD_COLORS.softBlue }}>
               Seller is a dealer
             </span>
           </label>
@@ -657,8 +657,8 @@ function LocationStep({ provider, formData, onChange }: any) {
 
 function ConfirmStep({ provider, formData, totalPrice, onChange }: any) {
   return (
-    <div className="rounded-xl p-6" style={{ backgroundColor: KAYAD_COLORS.white }}>
-      <h2 className="text-xl font-bold mb-6" style={{ color: KAYAD_COLORS.lightNavy }}>
+    <div className="rounded-xl p-6" style={{ backgroundColor: KAYARD_COLORS.white }}>
+      <h2 className="text-xl font-bold mb-6" style={{ color: KAYARD_COLORS.lightNavy }}>
         Confirm Your Booking
       </h2>
 
@@ -678,8 +678,8 @@ function ConfirmStep({ provider, formData, totalPrice, onChange }: any) {
       </div>
 
       {/* Customer Info */}
-      <div className="pt-4 border-t" style={{ borderColor: KAYAD_COLORS.warmBeige }}>
-        <h3 className="font-medium mb-3" style={{ color: KAYAD_COLORS.lightNavy }}>
+      <div className="pt-4 border-t" style={{ borderColor: KAYARD_COLORS.warmBeige }}>
+        <h3 className="font-medium mb-3" style={{ color: KAYARD_COLORS.lightNavy }}>
           Your Details
         </h3>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -702,28 +702,28 @@ function ConfirmStep({ provider, formData, totalPrice, onChange }: any) {
         </div>
 
         <div className="mt-4">
-          <label className="block text-sm font-medium mb-2" style={{ color: KAYAD_COLORS.lightNavy }}>
+          <label className="block text-sm font-medium mb-2" style={{ color: KAYARD_COLORS.lightNavy }}>
             Additional Notes
           </label>
           <textarea
             value={formData.notes}
             onChange={(e) => onChange({ ...formData, notes: e.target.value })}
             className="w-full px-3 py-2 rounded-lg border outline-none focus:border-[#13B8A6]"
-            style={{ borderColor: KAYAD_COLORS.softBlue }}
+            style={{ borderColor: KAYARD_COLORS.softBlue }}
             rows={3}
           />
         </div>
       </div>
 
       {/* Total */}
-      <div className="mt-6 pt-4 border-t" style={{ borderColor: KAYAD_COLORS.warmBeige }}>
+      <div className="mt-6 pt-4 border-t" style={{ borderColor: KAYARD_COLORS.warmBeige }}>
         <div className="flex justify-between items-center">
-          <span className="text-lg font-medium" style={{ color: KAYAD_COLORS.lightNavy }}>
+          <span className="text-lg font-medium" style={{ color: KAYARD_COLORS.lightNavy }}>
             Total
           </span>
           <span
             className="text-2xl font-bold"
-            style={{ color: KAYAD_COLORS.emerald }}
+            style={{ color: KAYARD_COLORS.emerald }}
           >
             KES {totalPrice.toLocaleString()}
           </span>
@@ -735,23 +735,23 @@ function ConfirmStep({ provider, formData, totalPrice, onChange }: any) {
 
 function PaymentStep({ totalPrice, loading }: { totalPrice: number; loading: boolean }) {
   return (
-    <div className="rounded-xl p-6" style={{ backgroundColor: KAYAD_COLORS.white }}>
-      <h2 className="text-xl font-bold mb-6" style={{ color: KAYAD_COLORS.lightNavy }}>
+    <div className="rounded-xl p-6" style={{ backgroundColor: KAYARD_COLORS.white }}>
+      <h2 className="text-xl font-bold mb-6" style={{ color: KAYARD_COLORS.lightNavy }}>
         Payment
       </h2>
 
       <div className="text-center py-8">
-        <p className="mb-4" style={{ color: KAYAD_COLORS.softBlue }}>
+        <p className="mb-4" style={{ color: KAYARD_COLORS.softBlue }}>
           Total Amount to Pay
         </p>
         <p
           className="text-4xl font-bold mb-8"
-          style={{ color: KAYAD_COLORS.emerald }}
+          style={{ color: KAYARD_COLORS.emerald }}
         >
           KES {totalPrice.toLocaleString()}
         </p>
 
-        <p style={{ color: KAYAD_COLORS.softBlue }}>
+        <p style={{ color: KAYARD_COLORS.softBlue }}>
           A secure M-PESA payment prompt will be sent to the customer's phone number.
           <br />
           The booking is not marked paid until the verified provider callback settles it.
@@ -778,7 +778,7 @@ function FormInput({
 }) {
   return (
     <div>
-      <label className="block text-sm font-medium mb-1" style={{ color: KAYAD_COLORS.lightNavy }}>
+      <label className="block text-sm font-medium mb-1" style={{ color: KAYARD_COLORS.lightNavy }}>
         {label}
       </label>
       <input
@@ -787,7 +787,7 @@ function FormInput({
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
         className="w-full px-3 py-2 rounded-lg border outline-none focus:border-[#13B8A6]"
-        style={{ borderColor: KAYAD_COLORS.softBlue }}
+        style={{ borderColor: KAYARD_COLORS.softBlue }}
       />
     </div>
   );
@@ -796,8 +796,8 @@ function FormInput({
 function SummaryItem({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex justify-between">
-      <span style={{ color: KAYAD_COLORS.softBlue }}>{label}</span>
-      <span className="font-medium" style={{ color: KAYAD_COLORS.lightNavy }}>{value}</span>
+      <span style={{ color: KAYARD_COLORS.softBlue }}>{label}</span>
+      <span className="font-medium" style={{ color: KAYARD_COLORS.lightNavy }}>{value}</span>
     </div>
   );
 }

@@ -13,7 +13,7 @@ const route = read('backend/routes/carRoutes.js');
 const limits = read('backend/config/listingLimits.js');
 const tests = read('backend/tests/node/personalListingEligibilityProjection.test.js');
 const checks = [
-  ['My Vehicles remains embedded in the unified personal selling module', selling.includes('data-kayad-my-vehicles-management') && !selling.includes('getMyListings(')],
+  ['My Vehicles remains embedded in the unified personal selling module', selling.includes('data-kayard-my-vehicles-management') && !selling.includes('getMyListings(')],
   ['Owner listing response includes server-derived action eligibility', controller.includes('ownerActionEligibility: permission') && controller.includes('getPersonalListingActionEligibility(rows, owner)')],
   ['Hidden listing republish requires latest seller-hide provenance', projection.includes('lastAction === "seller_hide"') && projection.includes('canRepublish: canPublish') && projection.includes('Republish it before editing its details or photos')],
   ['Policy visibility events prevent owner restoration', guard.includes('private_seller_listing_visibility_events') && projection.includes('hasPolicyHide')],

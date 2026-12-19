@@ -91,11 +91,11 @@ export default function AdminAccountMenu({ displayName, roleLabel, initials }: A
   };
 
   return (
-    <div className="kayad-admin-account" ref={rootRef}>
+    <div className="kayard-admin-account" ref={rootRef}>
       <button
         ref={triggerRef}
         type="button"
-        className="kayad-admin-account__trigger"
+        className="kayard-admin-account__trigger"
         aria-haspopup="menu"
         aria-expanded={open}
         aria-controls={open ? menuId : undefined}
@@ -103,36 +103,36 @@ export default function AdminAccountMenu({ displayName, roleLabel, initials }: A
         onClick={() => setOpen(value => !value)}
         onKeyDown={onTriggerKeyDown}
       >
-        <span className="kayad-admin-header__identity-copy">
-          <span className="kayad-admin-header__identity-name">{displayName}</span>
-          <span className="kayad-admin-header__identity-role">{roleLabel}</span>
+        <span className="kayard-admin-header__identity-copy">
+          <span className="kayard-admin-header__identity-name">{displayName}</span>
+          <span className="kayard-admin-header__identity-role">{roleLabel}</span>
         </span>
-        <span className="kayad-admin-header__avatar" aria-hidden="true">{initials}</span>
-        <ChevronDown className="kayad-admin-account__chevron" size={14} aria-hidden="true" />
+        <span className="kayard-admin-header__avatar" aria-hidden="true">{initials}</span>
+        <ChevronDown className="kayard-admin-account__chevron" size={14} aria-hidden="true" />
       </button>
       {open && (
-        <div id={menuId} className="kayad-admin-account__menu" role="menu" aria-label="Account" onKeyDown={onMenuKeyDown}>
-          <div className="kayad-admin-account__summary" role="presentation">
+        <div id={menuId} className="kayard-admin-account__menu" role="menu" aria-label="Account" onKeyDown={onMenuKeyDown}>
+          <div className="kayard-admin-account__summary" role="presentation">
             <strong>{displayName}</strong>
             <small>{roleLabel}</small>
           </div>
-          <Link role="menuitem" to="/profile" className="kayad-admin-account__item" onClick={() => close(false)}>
+          <Link role="menuitem" to="/profile" className="kayard-admin-account__item" onClick={() => close(false)}>
             <UserRound size={15} aria-hidden="true" /> My profile
           </Link>
           {canSettings && (
-            <Link role="menuitem" to="/admin/settings" className="kayad-admin-account__item" onClick={() => close(false)}>
+            <Link role="menuitem" to="/admin/settings" className="kayard-admin-account__item" onClick={() => close(false)}>
               <KeyRound size={15} aria-hidden="true" /> Account &amp; platform settings
             </Link>
           )}
           {isOwner && (
-            <Link role="menuitem" to="/admin/owners" className="kayad-admin-account__item" onClick={() => close(false)}>
+            <Link role="menuitem" to="/admin/owners" className="kayard-admin-account__item" onClick={() => close(false)}>
               <ShieldCheck size={15} aria-hidden="true" /> Owner management
             </Link>
           )}
-          <button type="button" role="menuitem" className="kayad-admin-account__item is-danger" onClick={handleSignOut} disabled={busy} aria-busy={busy}>
+          <button type="button" role="menuitem" className="kayard-admin-account__item is-danger" onClick={handleSignOut} disabled={busy} aria-busy={busy}>
             <LogOut size={15} aria-hidden="true" /> {busy ? 'Signing out…' : 'Sign out'}
           </button>
-          {error && <p className="kayad-admin-account__error" role="alert">{error}</p>}
+          {error && <p className="kayard-admin-account__error" role="alert">{error}</p>}
         </div>
       )}
     </div>

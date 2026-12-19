@@ -4,7 +4,7 @@ ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT_DIR"
 command -v supabase >/dev/null 2>&1 || { echo "❌ Supabase CLI is required. Install it before deploying."; exit 1; }
 [ -d "supabase/migrations" ] || { echo "❌ supabase/migrations is missing."; exit 1; }
-echo "🚀 KAYAD versioned migration deployment"
+echo "🚀 KAYARD versioned migration deployment"
 echo "Schema source of truth: supabase/migrations/"
 # Stage 3 (2026-10-13) fail-closed guard. Production migration history has drifted from this repository (38 production-only
 # records, 6 renumbered pairs whose real DDL sits under a version production does not record, 2 files edited after they were

@@ -50,10 +50,10 @@ for (const name of stateNames) {
     errs.length = 0;
     await page.setViewportSize({ width: w, height: w < 700 ? 800 : 900 });
     await page.goto(`${BASE}/`, { waitUntil: 'domcontentloaded' });
-    await page.waitForSelector('.kayad-public-hero', { timeout: 15000 }).catch(() => {});
+    await page.waitForSelector('.kayard-public-hero', { timeout: 15000 }).catch(() => {});
     await page.waitForTimeout(1500);
     const m = await page.evaluate(() => {
-      const hero = document.querySelector('.kayad-public-hero');
+      const hero = document.querySelector('.kayard-public-hero');
       const desktop = innerWidth >= 1024;
       const q = (sel, root = document) => [...root.querySelectorAll(sel)];
       const visible = (e) => { const r = e.getBoundingClientRect(); const cs = getComputedStyle(e); return r.width > 0 && r.height > 0 && cs.display !== 'none' && cs.visibility !== 'hidden'; };
@@ -63,7 +63,7 @@ for (const name of stateNames) {
       const stage = hero.querySelector('[data-testid="hero-stage"]');
       const vehicleEls = desktop ? q('[data-testid^="hero-desktop-vehicle-"]', hero).filter(visible) : q('[data-testid="hero-mobile-stage"] button', hero).filter((b) => b.querySelector('img, [role="img"]')).filter(visible);
       const imgs = vehicleEls.map((el) => el.querySelector('img')?.getAttribute('alt') || el.getAttribute('aria-label') || '');
-      const card = desktop ? hero.querySelector('h1')?.closest('.rounded-\\[30px\\]') : hero.querySelector('.kayad-public-hero__mobile-card');
+      const card = desktop ? hero.querySelector('h1')?.closest('.rounded-\\[30px\\]') : hero.querySelector('.kayard-public-hero__mobile-card');
       const cardR = card ? rect(card) : null;
       const vRects = vehicleEls.map(rect);
       const overlapsCard = vRects.some((r) => hit(r, cardR));
@@ -71,10 +71,10 @@ for (const name of stateNames) {
       const heroR = rect(hero); const stageR = stage ? rect(stage) : heroR;
       const clipped = [...vRects, ...(cardR ? [cardR] : [])].some((r) => r.l < stageR.l - 1 || r.r > stageR.r + 1);
       const cardTall = cardR && (cardR.b > heroR.b + 1 || cardR.t < heroR.t - 1);
-      const ctas = q('.kayad-public-hero__primary-cta, .kayad-public-hero__secondary-cta', hero).filter(visible);
+      const ctas = q('.kayard-public-hero__primary-cta, .kayard-public-hero__secondary-cta', hero).filter(visible);
       const ctaBad = ctas.filter((b) => b.scrollWidth > b.clientWidth + 1 || b.scrollHeight > b.clientHeight + 1 || b.getBoundingClientRect().height < 43).map((b) => b.textContent.trim().slice(0, 30));
       const ctaOutside = ctas.some((b) => { const r = b.getBoundingClientRect(); return cardR && (r.right > cardR.r + 1 || r.left < cardR.l - 1); });
-      const ctl = q('.kayad-hero-ctl, [aria-label^="Previous featured"], [aria-label^="Next featured"], [aria-label*="automatic vehicle rotation"]', hero).filter(visible);
+      const ctl = q('.kayard-hero-ctl, [aria-label^="Previous featured"], [aria-label^="Next featured"], [aria-label*="automatic vehicle rotation"]', hero).filter(visible);
       const smallCtl = ctl.filter((e) => { const r = e.getBoundingClientRect(); return r.width < 43 || r.height < 43; }).map((e) => e.getAttribute('aria-label'));
       const ctlOverlapVehicle = ctl.filter((c) => !/Previous|Next/.test(c.getAttribute('aria-label') || '')).some((c) => vRects.some((r) => hit(rect(c), r)));
       const dots = q('[aria-label="Featured vehicle slides"]', hero).filter(visible);
@@ -120,7 +120,7 @@ for (const name of stateNames) {
     rows.push({ state: name, w, issues, heroH: m.heroH, cardH: m.cardH });
     if (issues.length) console.log(`ISSUE ${name} @${w}: ${issues.join('; ')}`);
     if (SHOTS && [320, 390, 768, 1024, 1280, 1920].includes(w) && ['real-0', 'real-1', 'real-2', 'real-3', 'long-cta', 'broken-image', 'showcase-off'].includes(name)) {
-      await page.locator('.kayad-public-hero').screenshot({ path: path.join(OUT, `after-${name}-${w}.png`) }).catch(() => {});
+      await page.locator('.kayard-public-hero').screenshot({ path: path.join(OUT, `after-${name}-${w}.png`) }).catch(() => {});
     }
   }
   await ctx.close();

@@ -21,9 +21,9 @@ pass('production browser API uses same-origin /api');
 if (!http.includes(": '/api'") || !http.includes('const API_URL')) fail('production API fallback');
 pass('production browser API uses same-origin routing with a Vercel rewrite');
 
-if (server.includes('kayad-space.vercel.app') || server.includes('kayad-space-themugos-projects.vercel.app')) fail('legacy Kayad Vercel CORS aliases remain');
+if (server.includes('kayard-space.vercel.app') || server.includes('kayard-space-themugos-projects.vercel.app')) fail('legacy Kayad Vercel CORS aliases remain');
 if (!server.includes('kayard\\.co\\.ke')) fail('canonical KAYARD production CORS host pattern');
-if (server.includes('kayad-motors.vercel.app') || server.includes('kayad-motors-themugos-projects.vercel.app')) fail('obsolete Vercel CORS aliases');
+if (server.includes('kayard-motors.vercel.app') || server.includes('kayard-motors-themugos-projects.vercel.app')) fail('obsolete Vercel CORS aliases');
 pass('backend and Socket.IO CORS use canonical KAYARD host only');
 
 if (vercel.rewrites?.find(r=>r.source==='/api/:path*')?.source !== '/api/:path*' || vercel.rewrites?.find(r=>r.source==='/api/:path*')?.destination !== 'https://api.kayard.co.ke/api/:path*') fail('Vercel API compatibility rewrite');

@@ -75,7 +75,7 @@ async function waitForInventory(page: import('@playwright/test').Page) {
 
 test.describe('KAYAD marketplace controls — browser interaction certification', () => {
   test('3/4/5 column controls change the real rendered desktop grid', async ({ page }) => {
-    // The grid follows container queries on the RESULT AREA (src/index.css .kayad-inventory-grid): 5 columns need
+    // The grid follows container queries on the RESULT AREA (src/index.css .kayard-inventory-grid): 5 columns need
     // >= 1120px of result width, otherwise the 5-column choice is capped at 4 to keep cards readable. Measure at a
     // width where the result area allows 5; the capped behaviour is asserted separately below.
     await page.setViewportSize({ width: 1920, height: 1000 });
@@ -193,14 +193,14 @@ test.describe('KAYAD marketplace controls — browser interaction certification'
     await page.getByRole('button', { name: 'Go to page 3' }).click();
     await expect.poll(() => requests.at(-1)?.searchParams.get('page')).toBe('3');
     await expect(summary).toContainText('Showing 49–60 of 60 vehicles');
-    await expect(page.locator('.kayad-vehicle-card').first()).toContainText('Test Vehicle 49');
+    await expect(page.locator('.kayard-vehicle-card').first()).toContainText('Test Vehicle 49');
     await expect(next).toBeDisabled();
     await expect(previous).toBeEnabled();
 
     await previous.click();
     await expect.poll(() => requests.at(-1)?.searchParams.get('page')).toBe('2');
     await expect(summary).toContainText('Showing 25–48 of 60 vehicles');
-    await expect(page.locator('.kayad-vehicle-card').first()).toContainText('Test Vehicle 25');
+    await expect(page.locator('.kayard-vehicle-card').first()).toContainText('Test Vehicle 25');
 
     await page.getByRole('button', { name: '48', exact: true }).click();
     await expect.poll(() => requests.at(-1)?.searchParams.get('page')).toBe('1');
@@ -226,7 +226,7 @@ test.describe('KAYAD marketplace controls — browser interaction certification'
       const controls = page.getByTestId('inventory-view-controls');
       const gridButton = page.getByRole('button', { name: 'Grid view' });
       const listButton = page.getByRole('button', { name: 'List view' });
-      const card = page.locator('.kayad-vehicle-card').first();
+      const card = page.locator('.kayard-vehicle-card').first();
 
       await expect(controls).toBeVisible();
       await expect(gridButton).toBeVisible();
@@ -244,8 +244,8 @@ test.describe('KAYAD marketplace controls — browser interaction certification'
       await listButton.click();
       await expect(grid).toHaveAttribute('data-view-mode', 'list');
       await expect.poll(() => card.evaluate((el) => getComputedStyle(el).flexDirection)).toBe('row');
-      await expect.poll(() => card.locator('.kayad-vc-media').evaluate((el) => el.getBoundingClientRect().width)).toBeLessThanOrEqual(148);
-      await expect.poll(() => card.locator('.kayad-vc-body').evaluate((el) => el.getBoundingClientRect().width)).toBeGreaterThan(0);
+      await expect.poll(() => card.locator('.kayard-vc-media').evaluate((el) => el.getBoundingClientRect().width)).toBeLessThanOrEqual(148);
+      await expect.poll(() => card.locator('.kayard-vc-body').evaluate((el) => el.getBoundingClientRect().width)).toBeGreaterThan(0);
 
       // Shared card actions remain available in either layout.
       await expect(card.getByRole('button', { name: /Save .*$/ })).toBeVisible();
@@ -279,7 +279,7 @@ test.describe('KAYAD marketplace controls — browser interaction certification'
     const controls = page.getByTestId('inventory-view-controls');
     const gridButton = page.getByRole('button', { name: 'Grid view' });
     const listButton = page.getByRole('button', { name: 'List view' });
-    const card = page.locator('.kayad-vehicle-card').first();
+    const card = page.locator('.kayard-vehicle-card').first();
 
     for (const width of widths) {
       await page.setViewportSize({ width, height: width <= 768 ? 900 : 1000 });
@@ -296,9 +296,9 @@ test.describe('KAYAD marketplace controls — browser interaction certification'
 
         const geometry = await page.evaluate(() => {
           const inventory = document.querySelector('[data-testid="inventory-grid"]');
-          const firstCard = inventory?.querySelector('.kayad-vehicle-card');
-          const media = firstCard?.querySelector('.kayad-vc-media');
-          const body = firstCard?.querySelector('.kayad-vc-body');
+          const firstCard = inventory?.querySelector('.kayard-vehicle-card');
+          const media = firstCard?.querySelector('.kayard-vc-media');
+          const body = firstCard?.querySelector('.kayard-vc-body');
           const rect = firstCard?.getBoundingClientRect();
           return {
             viewportWidth: window.innerWidth,

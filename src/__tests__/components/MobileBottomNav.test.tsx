@@ -54,6 +54,6 @@ describe('MobileBottomNav (approved KAYARD.KE mobile dock)', () => {
 describe('MobileBottomNav for business accounts', () => {
   it('does not replace the independent dealer workspace navigation with the personal dock', () => {
     const { container } = render(<MobileBottomNav activeNav="dealer-dashboard" onNavigate={vi.fn()} authUser={{ id: 'd1', role: 'dealer' }} />);
-    expect(container.querySelector('nav.kayad-mobile-bottom-nav')).toBeNull();
+    expect(container.querySelector('nav.kayard-mobile-bottom-nav')).toBeNull();
   });
 });

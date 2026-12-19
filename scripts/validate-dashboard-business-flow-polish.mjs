@@ -11,7 +11,7 @@ check('inspection and NTSA hand-off links to existing queue', admin.includes("to
 check('auction, escrow and transaction hand-offs use existing routes', admin.includes("to: '/admin/auctions'") && admin.includes("to: '/admin/escrows'") && admin.includes("to: '/admin/transactions'"));
 check('role-appropriate visibility uses existing canOpen permission helper', admin.includes(".filter((step) => canOpen(step.to))"));
 check('business flow is explicitly identified as navigation, not new business status', admin.includes('These are navigation shortcuts, not a new workflow or source of business status.'));
-check('responsive layouts and reduced-motion support are present', css.includes('.kayad-command-flow-steps') && css.includes('@media(max-width:640px)') && css.includes('prefers-reduced-motion:reduce'));
+check('responsive layouts and reduced-motion support are present', css.includes('.kayard-command-flow-steps') && css.includes('@media(max-width:640px)') && css.includes('prefers-reduced-motion:reduce'));
 check('regression test covers all six canonical route destinations', tests.includes("describe('Command centre — business lifecycle hand-offs'") && tests.includes("['Transactions', '/admin/transactions']"));
 for (const item of checks) console.log(`${item.ok ? 'PASS' : 'FAIL'} ${item.name}`);
 console.log(`\n${checks.filter(x => x.ok).length}/${checks.length} checks passed`);

@@ -13,9 +13,9 @@ const checks = [
   ['navbar consumes admin branding context', navbar.includes("useBranding") && navbar.includes('branding.logoUrl')],
   // Stage 33 (STAGE33_MASTER_BRAND_LOCKUP_NAVBAR_REPORT_20261012.md) moved the
   // navbar logo's object-fit from an inline Tailwind 'object-contain' utility
-  // into the dedicated '.kayad-brand__image' class (kayad-navigation.css),
+  // into the dedicated '.kayard-brand__image' class (kayard-navigation.css),
   // which declares 'object-fit: contain' - same effect, different mechanism.
-  ['navbar renders uploaded image with contained sizing', navbar.includes('kayad-brand__image') && navbar.includes('branding.logoType === \'image\'') && fs.readFileSync(new URL('src/styles/kayad-navigation.css', `file://${process.cwd()}/`), 'utf8').includes('object-fit: contain')],
+  ['navbar renders uploaded image with contained sizing', navbar.includes('kayard-brand__image') && navbar.includes('branding.logoType === \'image\'') && fs.readFileSync(new URL('src/styles/kayard-navigation.css', `file://${process.cwd()}/`), 'utf8').includes('object-fit: contain')],
   ['footer consumes same canonical branding context', footer.includes("useBranding") && footer.includes('const { branding } = useBranding()')],
   // A later mobile-polish pass bumped the centered footer logo's max size
   // from min(240px, 60vw) to min(250px, 68vw) - a size tweak, not a change in

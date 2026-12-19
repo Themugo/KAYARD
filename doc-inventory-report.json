@@ -1,0 +1,25 @@
+{
+  "generated": "2026-12-19T15:45:12.701Z",
+  "total_documents": 861,
+  "by_category": {
+    "architecture": 12,
+    "deployment": 13,
+    "security": 35,
+    "testing": 48,
+    "database": 26,
+    "api": 7,
+    "monitoring": 0,
+    "features": 83,
+    "audits": 74,
+    "planning": 19,
+    "general": 544
+  },
+  "ownership": {
+    "with_metadata": 12,
+    "missing_metadata": 849,
+    "compliance_percentage": 1.39
+  },
+  "stale_documents": 0,
+  "broken_links": 0,
+  "review_compliance": 0
+}

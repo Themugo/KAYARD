@@ -335,7 +335,7 @@ function calculateConfidenceScore(allErrors, allWarnings) {
  * Main validation function
  */
 async function main() {
-  log('KAYAD Deployment Validation', 'magenta');
+  log('KAYARD Deployment Validation', 'magenta');
   log('========================================', 'magenta');
 
   const allErrors = [];

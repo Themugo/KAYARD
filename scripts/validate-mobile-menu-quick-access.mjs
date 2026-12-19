@@ -9,7 +9,7 @@ const tests = fs.readFileSync('src/__tests__/components/Navbar.test.jsx', 'utf8'
 const detail = fs.readFileSync('src/components/detail/VehicleDetailPage.tsx', 'utf8');
 const dashboard = fs.readFileSync('src/components/dashboard/DashboardPage.tsx', 'utf8');
 
-assert.doesNotMatch(navbar, /kayad-drawer-quick-access/, 'Quick Access section must stay removed from the drawer');
+assert.doesNotMatch(navbar, /kayard-drawer-quick-access/, 'Quick Access section must stay removed from the drawer');
 assert.doesNotMatch(navbar, />Price Alerts</, 'Drawer must not carry a Price Alerts shortcut');
 assert.doesNotMatch(navbar, />Compare Vehicles</, 'Drawer must not carry a Compare Vehicles shortcut');
 // Capabilities remain reachable elsewhere.

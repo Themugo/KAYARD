@@ -91,21 +91,21 @@ export function LoginPage() {
       description="Sign in to your KAYARD.KE account and continue buying, selling, comparing and transacting with confidence."
     >
       {verifiedNow && !verificationRequired && (
-        <div className="kayad-auth-notice" role="status">Email verified. Sign in to continue.</div>
+        <div className="kayard-auth-notice" role="status">Email verified. Sign in to continue.</div>
       )}
       {verificationRequired && (
-        <div className="kayad-auth-alert" role="alert">
-          <div className="kayad-auth-alert-title">Email verification required</div>
+        <div className="kayard-auth-alert" role="alert">
+          <div className="kayard-auth-alert-title">Email verification required</div>
           <p>Verify your KAYARD.KE email before signing in. If you did not receive the message, request another verification email.</p>
-          <button type="button" disabled={resending || !form.email.trim()} onClick={resend} className="kayad-auth-alert-button">
+          <button type="button" disabled={resending || !form.email.trim()} onClick={resend} className="kayard-auth-alert-button">
             {resending ? 'Sending…' : 'Resend verification email'}
           </button>
           {!form.email.trim() && <p className="m-0 text-[11px]">Enter your email below to resend.</p>}
         </div>
       )}
-      {error && <div className="kayad-auth-error" role="alert">{error}</div>}
+      {error && <div className="kayard-auth-error" role="alert">{error}</div>}
 
-      <form onSubmit={handleSubmit} className="kayad-auth-form" noValidate={false}>
+      <form onSubmit={handleSubmit} className="kayard-auth-form" noValidate={false}>
         <TextField
           label="Email address" type="email" placeholder="you@example.com" required autoComplete="email"
           value={form.email} onChange={(e) => setForm((p) => ({ ...p, email: e.target.value }))}
@@ -123,15 +123,15 @@ export function LoginPage() {
             value={form.mfaCode} onChange={(e) => setForm((p) => ({ ...p, mfaCode: e.target.value }))}
           />
         )}
-        <button className="kayad-auth-submit" type="submit" disabled={loading}>
-          {loading ? <><span className="kayad-auth-spinner" /> Signing in…</> : <>Continue to KAYARD.KE <ArrowRight size={16} /></>}
+        <button className="kayard-auth-submit" type="submit" disabled={loading}>
+          {loading ? <><span className="kayard-auth-spinner" /> Signing in…</> : <>Continue to KAYARD.KE <ArrowRight size={16} /></>}
         </button>
       </form>
 
-      <div className="kayad-auth-divider"><span>New to KAYARD.KE?</span></div>
-      <Link to={buildAuthPath('register', ctx)} className="kayad-auth-secondary-action">Create your KAYARD.KE account</Link>
+      <div className="kayard-auth-divider"><span>New to KAYARD.KE?</span></div>
+      <Link to={buildAuthPath('register', ctx)} className="kayard-auth-secondary-action">Create your KAYARD.KE account</Link>
 
-      <div className="kayad-auth-trust-row">
+      <div className="kayard-auth-trust-row">
         <span><ShieldCheck size={14} /> Secure sessions</span>
         <span><BadgeCheck size={14} /> Verified marketplace</span>
       </div>

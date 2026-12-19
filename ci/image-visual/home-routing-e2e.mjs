@@ -30,7 +30,7 @@ async function open(role, url = '/') {
     return json(route, { success: true, data: [], leads: [], enquiries: [] });
   });
   await page.goto(`http://127.0.0.1:${PORT}${url}`, { waitUntil: 'domcontentloaded' });
-  await page.waitForSelector('button[aria-label^="Sell a car"], [data-kayad-hero], h1', { timeout: 60000 }); await page.waitForTimeout(2500);
+  await page.waitForSelector('button[aria-label^="Sell a car"], [data-kayard-hero], h1', { timeout: 60000 }); await page.waitForTimeout(2500);
   return { ctx, page };
 }
 const here = (page) => { const x = new URL(page.url()); return `${x.pathname}${x.search}`; };
@@ -46,7 +46,7 @@ for (const role of Object.keys(users)) {
   await click(page, tile('Sell a car —'));
   const h = await heading(page); const u = here(page);
   ok(`[${role}] Sell a Car -> ${u}`, sell[role].test(u), `heading="${h}"`);
-  if (role === 'user') ok(`[user] shows the personal listing workspace, not the operations dashboard`, !(await page.getByText('Platform Operations Dashboard').count()) && (await page.locator('[data-kayad-unified-personal-dashboard], [data-kayad-personal-banner]').count()) > 0);
+  if (role === 'user') ok(`[user] shows the personal listing workspace, not the operations dashboard`, !(await page.getByText('Platform Operations Dashboard').count()) && (await page.locator('[data-kayard-unified-personal-dashboard], [data-kayard-personal-banner]').count()) > 0);
   if (role === 'dealer') ok(`[dealer] stays in the dealer workspace, not the personal or operations dashboard`, !(await page.getByText('Platform Operations Dashboard').count()));
   if (role === 'superadmin') ok(`[superadmin] lands on a real admin page, not a Create Listing breadcrumb over the ops dashboard`, !/Create Listing/i.test(await page.locator('nav[aria-label="Page navigation"]').first().innerText().catch(() => '')));
   await page.screenshot({ path: path.join(out, `sell-${role}-${W}.png`) }); await ctx.close();
@@ -61,7 +61,7 @@ for (const role of Object.keys(users)) {
 }
 // 1d. Mobile menu "Sell Vehicle" / "Add Vehicle" action
 if (W <= 430) for (const role of Object.keys(users)) {
-  const { ctx, page } = await open(role); await page.locator('.kayad-hamburger').first().click(); await page.waitForTimeout(1200);
+  const { ctx, page } = await open(role); await page.locator('.kayard-hamburger').first().click(); await page.waitForTimeout(1200);
   const b = page.locator('#mobile-cta-sell-car').first();
   if (!(await b.count())) { ok(`[${role}] mobile menu has no sell action (staff menu is administration only)`, role === 'superadmin'); await ctx.close(); continue; }
   await b.click(); await page.waitForTimeout(2500); const u = here(page);
@@ -85,7 +85,7 @@ for (const role of ['anon', 'user']) for (const [label, sel, re] of controls) {
   ok('[anon] Find a Car scrolls to the inventory results and stays on the homepage', y !== null && y < 400 && here(page) === '/', `top=${y} url=${here(page)}`); await ctx.close(); }
 // 3. Bottom dock
 for (const role of ['anon', 'user']) for (const [label, re] of [['Auctions', /nav=discovery/], ['Services', /nav=inspections/], ['Account', role === 'anon' ? /\/login|\/signin|\/auth|nav=support|nav=dashboard/ : /nav=dashboard/], ['Home', /^\/(\?|$)/]]) {
-  const { ctx, page } = await open(role); const b = page.locator('nav.kayad-mobile-bottom-nav button', { hasText: label });
+  const { ctx, page } = await open(role); const b = page.locator('nav.kayard-mobile-bottom-nav button', { hasText: label });
   if (W > 430 || !(await b.count())) { await ctx.close(); continue; }
   await b.first().click(); await page.waitForTimeout(2200); ok(`[${role}] dock ${label} -> ${here(page)}`, re.test(here(page))); await ctx.close();
 }

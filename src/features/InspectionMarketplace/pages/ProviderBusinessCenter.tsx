@@ -21,7 +21,7 @@ import { inspectionApi } from '../services/api';
 import { OrganizationWorkspace } from '../organization/OrganizationWorkspace';
 import type { ProviderDashboard, Booking, EarningsSummary, BookingStatus } from '../types/inspection';
 
-const KAYAD_COLORS = {
+const KAYARD_COLORS = {
   lightNavy: '#12576D',
   warmBeige: '#EEF7F5',
   white: '#ffffff',
@@ -89,28 +89,28 @@ export default function ProviderBusinessCenter({ providerId }: ProviderBusinessC
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center" style={{ backgroundColor: KAYAD_COLORS.warmBeige }}>
-        <div className="animate-spin rounded-full h-12 w-12 border-4" style={{ borderColor: KAYAD_COLORS.emerald, borderTopColor: 'transparent' }} />
+      <div className="min-h-screen flex items-center justify-center" style={{ backgroundColor: KAYARD_COLORS.warmBeige }}>
+        <div className="animate-spin rounded-full h-12 w-12 border-4" style={{ borderColor: KAYARD_COLORS.emerald, borderTopColor: 'transparent' }} />
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen" style={{ backgroundColor: KAYAD_COLORS.warmBeige }}>
+    <div className="min-h-screen" style={{ backgroundColor: KAYARD_COLORS.warmBeige }}>
       {/* Header */}
       <header
         className="sticky top-0 z-10 py-4 px-6 shadow-md"
-        style={{ backgroundColor: KAYAD_COLORS.lightNavy }}
+        style={{ backgroundColor: KAYARD_COLORS.lightNavy }}
       >
         <div className="max-w-7xl mx-auto flex items-center justify-between">
           <div>
             <h1
               className="text-2xl font-bold"
-              style={{ color: KAYAD_COLORS.white }}
+              style={{ color: KAYARD_COLORS.white }}
             >
               Business Center
             </h1>
-            <p style={{ color: KAYAD_COLORS.mutedTerracotta }}>
+            <p style={{ color: KAYARD_COLORS.mutedTerracotta }}>
               Manage your inspection business
             </p>
           </div>
@@ -118,7 +118,7 @@ export default function ProviderBusinessCenter({ providerId }: ProviderBusinessC
             <button type="button" onClick={refreshWorkspace} disabled={loading} className="px-3 py-2 rounded-lg border border-white/30 text-white text-sm font-medium disabled:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
               {loading ? 'Refreshing…' : 'Refresh data'}
             </button>
-            <button type="button" onClick={() => setActiveTab('bookings')} className="px-4 py-2 rounded-lg font-medium flex items-center gap-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white" style={{ backgroundColor: KAYAD_COLORS.emerald, color: KAYAD_COLORS.white }}>
+            <button type="button" onClick={() => setActiveTab('bookings')} className="px-4 py-2 rounded-lg font-medium flex items-center gap-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white" style={{ backgroundColor: KAYARD_COLORS.emerald, color: KAYARD_COLORS.white }}>
               <Calendar size={16} />
               View bookings
             </button>
@@ -140,8 +140,8 @@ export default function ProviderBusinessCenter({ providerId }: ProviderBusinessC
                 activeTab === tab.id ? 'text-white' : ''
               }`}
               style={{
-                backgroundColor: activeTab === tab.id ? KAYAD_COLORS.lightNavy : KAYAD_COLORS.white,
-                color: activeTab === tab.id ? KAYAD_COLORS.white : KAYAD_COLORS.lightNavy,
+                backgroundColor: activeTab === tab.id ? KAYARD_COLORS.lightNavy : KAYARD_COLORS.white,
+                color: activeTab === tab.id ? KAYARD_COLORS.white : KAYARD_COLORS.lightNavy,
               }}
             >
               <tab.icon size={16} className="inline mr-2" />
@@ -234,16 +234,16 @@ function DashboardTab({ dashboard, earnings, earningsError, onOpen }: { dashboar
       {/* Main Content Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Upcoming Bookings */}
-        <div className="lg:col-span-2 rounded-xl p-6" style={{ backgroundColor: KAYAD_COLORS.white }}>
+        <div className="lg:col-span-2 rounded-xl p-6" style={{ backgroundColor: KAYARD_COLORS.white }}>
           <div className="flex justify-between items-center mb-4">
-            <h2 className="text-lg font-bold" style={{ color: KAYAD_COLORS.lightNavy }}>
+            <h2 className="text-lg font-bold" style={{ color: KAYARD_COLORS.lightNavy }}>
               Upcoming Bookings
             </h2>
             <span className="text-xs font-semibold text-[#94A3B8]">Latest 5</span>
           </div>
 
           {dashboard.upcomingBookings.length === 0 ? (
-            <div className="text-center py-8" style={{ color: KAYAD_COLORS.softBlue }}>
+            <div className="text-center py-8" style={{ color: KAYARD_COLORS.softBlue }}>
               <Calendar size={48} className="mx-auto mb-4 opacity-50" />
               <p>No upcoming bookings</p>
             </div>
@@ -259,15 +259,15 @@ function DashboardTab({ dashboard, earnings, earningsError, onOpen }: { dashboar
         {/* Quick Stats */}
         <div className="space-y-6">
           {/* Earnings Summary */}
-          <div className="rounded-xl p-6" style={{ backgroundColor: KAYAD_COLORS.white }}>
-            <h2 className="text-lg font-bold mb-4" style={{ color: KAYAD_COLORS.lightNavy }}>
+          <div className="rounded-xl p-6" style={{ backgroundColor: KAYARD_COLORS.white }}>
+            <h2 className="text-lg font-bold mb-4" style={{ color: KAYARD_COLORS.lightNavy }}>
               Earnings Summary
             </h2>
             <div className="space-y-3">
               <EarningsRow label="Total Earnings" value={earningsError || !earnings ? '—' : `KES ${earnings.totalEarnings.toLocaleString()}`} />
               <EarningsRow label="Commission" value={earningsError || !earnings ? '—' : `KES ${earnings.totalCommission.toLocaleString()}`} isNegative />
               <EarningsRow label="Net Earnings" value={earningsError || !earnings ? '—' : `KES ${earnings.netEarnings.toLocaleString()}`} isBold />
-              <div className="pt-3 border-t" style={{ borderColor: KAYAD_COLORS.warmBeige }}>
+              <div className="pt-3 border-t" style={{ borderColor: KAYARD_COLORS.warmBeige }}>
                 <EarningsRow
                   label="Pending Payout"
                   value={earningsError || !earnings ? '—' : `KES ${earnings.totalPending.toLocaleString()}`}
@@ -278,8 +278,8 @@ function DashboardTab({ dashboard, earnings, earningsError, onOpen }: { dashboar
           </div>
 
           {/* Quick Actions */}
-          <div className="rounded-xl p-6" style={{ backgroundColor: KAYAD_COLORS.white }}>
-            <h2 className="text-lg font-bold mb-4" style={{ color: KAYAD_COLORS.lightNavy }}>
+          <div className="rounded-xl p-6" style={{ backgroundColor: KAYARD_COLORS.white }}>
+            <h2 className="text-lg font-bold mb-4" style={{ color: KAYARD_COLORS.lightNavy }}>
               Quick Actions
             </h2>
             <div className="space-y-2">
@@ -341,8 +341,8 @@ function BookingsTab({ providerId }: { providerId: string }) {
               filter === f.value ? 'text-white' : ''
             }`}
             style={{
-              backgroundColor: filter === f.value ? KAYAD_COLORS.lightNavy : KAYAD_COLORS.white,
-              color: filter === f.value ? KAYAD_COLORS.white : KAYAD_COLORS.lightNavy,
+              backgroundColor: filter === f.value ? KAYARD_COLORS.lightNavy : KAYARD_COLORS.white,
+              color: filter === f.value ? KAYARD_COLORS.white : KAYARD_COLORS.lightNavy,
             }}
           >
             {f.label}
@@ -355,9 +355,9 @@ function BookingsTab({ providerId }: { providerId: string }) {
         {loading ? (
           <div className="text-center py-12">Loading...</div>
         ) : bookings.length === 0 ? (
-          <div className="text-center py-12 rounded-xl" style={{ backgroundColor: KAYAD_COLORS.white }}>
-            <Calendar size={48} className="mx-auto mb-4" style={{ color: KAYAD_COLORS.softBlue }} />
-            <p style={{ color: KAYAD_COLORS.softBlue }}>No bookings found</p>
+          <div className="text-center py-12 rounded-xl" style={{ backgroundColor: KAYARD_COLORS.white }}>
+            <Calendar size={48} className="mx-auto mb-4" style={{ color: KAYARD_COLORS.softBlue }} />
+            <p style={{ color: KAYARD_COLORS.softBlue }}>No bookings found</p>
           </div>
         ) : (
           bookings.map((booking) => (
@@ -372,11 +372,11 @@ function BookingsTab({ providerId }: { providerId: string }) {
 // Reports Tab
 function ReportsTab({ providerId }: { providerId: string }) {
   return (
-    <div className="rounded-xl p-6" style={{ backgroundColor: KAYAD_COLORS.white }}>
-      <h2 className="text-lg font-bold mb-4" style={{ color: KAYAD_COLORS.lightNavy }}>
+    <div className="rounded-xl p-6" style={{ backgroundColor: KAYARD_COLORS.white }}>
+      <h2 className="text-lg font-bold mb-4" style={{ color: KAYARD_COLORS.lightNavy }}>
         Inspection Reports
       </h2>
-      <div className="text-center py-12" style={{ color: KAYAD_COLORS.softBlue }}>
+      <div className="text-center py-12" style={{ color: KAYARD_COLORS.softBlue }}>
         <FileText size={48} className="mx-auto mb-4" />
         <p>Report records are not connected to this tab yet. Completed reports remain available through the existing report workflow.</p>
       </div>
@@ -400,8 +400,8 @@ function EarningsTab({ earnings, earningsError, providerId }: { earnings: Earnin
               period === p ? 'text-white' : ''
             }`}
             style={{
-              backgroundColor: period === p ? KAYAD_COLORS.lightNavy : KAYAD_COLORS.white,
-              color: period === p ? KAYAD_COLORS.white : KAYAD_COLORS.lightNavy,
+              backgroundColor: period === p ? KAYARD_COLORS.lightNavy : KAYARD_COLORS.white,
+              color: period === p ? KAYARD_COLORS.white : KAYARD_COLORS.lightNavy,
             }}
           >
             {p}
@@ -411,27 +411,27 @@ function EarningsTab({ earnings, earningsError, providerId }: { earnings: Earnin
 
       {/* Earnings Overview */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-        <div className="rounded-xl p-6" style={{ backgroundColor: KAYAD_COLORS.white }}>
-          <p className="text-sm mb-1" style={{ color: KAYAD_COLORS.softBlue }}>Total Earnings</p>
-          <p className="text-2xl font-bold" style={{ color: KAYAD_COLORS.lightNavy }}>
+        <div className="rounded-xl p-6" style={{ backgroundColor: KAYARD_COLORS.white }}>
+          <p className="text-sm mb-1" style={{ color: KAYARD_COLORS.softBlue }}>Total Earnings</p>
+          <p className="text-2xl font-bold" style={{ color: KAYARD_COLORS.lightNavy }}>
             {earningsError || !earnings ? '—' : `KES ${earnings.totalEarnings.toLocaleString()}`}
           </p>
         </div>
-        <div className="rounded-xl p-6" style={{ backgroundColor: KAYAD_COLORS.white }}>
-          <p className="text-sm mb-1" style={{ color: KAYAD_COLORS.softBlue }}>Commission Paid</p>
-          <p className="text-2xl font-bold" style={{ color: KAYAD_COLORS.mutedTerracotta }}>
+        <div className="rounded-xl p-6" style={{ backgroundColor: KAYARD_COLORS.white }}>
+          <p className="text-sm mb-1" style={{ color: KAYARD_COLORS.softBlue }}>Commission Paid</p>
+          <p className="text-2xl font-bold" style={{ color: KAYARD_COLORS.mutedTerracotta }}>
             {earningsError || !earnings ? '—' : `KES ${earnings.totalCommission.toLocaleString()}`}
           </p>
         </div>
-        <div className="rounded-xl p-6" style={{ backgroundColor: KAYAD_COLORS.white }}>
-          <p className="text-sm mb-1" style={{ color: KAYAD_COLORS.softBlue }}>Net Earnings</p>
-          <p className="text-2xl font-bold" style={{ color: KAYAD_COLORS.emerald }}>
+        <div className="rounded-xl p-6" style={{ backgroundColor: KAYARD_COLORS.white }}>
+          <p className="text-sm mb-1" style={{ color: KAYARD_COLORS.softBlue }}>Net Earnings</p>
+          <p className="text-2xl font-bold" style={{ color: KAYARD_COLORS.emerald }}>
             {earningsError || !earnings ? '—' : `KES ${earnings.netEarnings.toLocaleString()}`}
           </p>
         </div>
-        <div className="rounded-xl p-6" style={{ backgroundColor: KAYAD_COLORS.white }}>
-          <p className="text-sm mb-1" style={{ color: KAYAD_COLORS.softBlue }}>Pending Payout</p>
-          <p className="text-2xl font-bold" style={{ color: KAYAD_COLORS.lightNavy }}>
+        <div className="rounded-xl p-6" style={{ backgroundColor: KAYARD_COLORS.white }}>
+          <p className="text-sm mb-1" style={{ color: KAYARD_COLORS.softBlue }}>Pending Payout</p>
+          <p className="text-2xl font-bold" style={{ color: KAYARD_COLORS.lightNavy }}>
             {earningsError || !earnings ? '—' : `KES ${earnings.totalPending.toLocaleString()}`}
           </p>
         </div>
@@ -439,11 +439,11 @@ function EarningsTab({ earnings, earningsError, providerId }: { earnings: Earnin
 
       {earningsError && <div role="alert" className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800">{earningsError} Retry from Refresh data in the dashboard.</div>}
       {/* Settlements */}
-      <div className="rounded-xl p-6" style={{ backgroundColor: KAYAD_COLORS.white }}>
-        <h2 className="text-lg font-bold mb-4" style={{ color: KAYAD_COLORS.lightNavy }}>
+      <div className="rounded-xl p-6" style={{ backgroundColor: KAYARD_COLORS.white }}>
+        <h2 className="text-lg font-bold mb-4" style={{ color: KAYARD_COLORS.lightNavy }}>
           Settlements
         </h2>
-        <div className="text-center py-8" style={{ color: KAYAD_COLORS.softBlue }}>
+        <div className="text-center py-8" style={{ color: KAYARD_COLORS.softBlue }}>
           <DollarSign size={48} className="mx-auto mb-4" />
           <p>Settlement history will appear here.</p>
         </div>
@@ -455,11 +455,11 @@ function EarningsTab({ earnings, earningsError, providerId }: { earnings: Earnin
 // Settings Tab
 function SettingsTab({ providerId }: { providerId: string }) {
   return (
-    <div className="rounded-xl p-6" style={{ backgroundColor: KAYAD_COLORS.white }}>
-      <h2 className="text-lg font-bold mb-4" style={{ color: KAYAD_COLORS.lightNavy }}>
+    <div className="rounded-xl p-6" style={{ backgroundColor: KAYARD_COLORS.white }}>
+      <h2 className="text-lg font-bold mb-4" style={{ color: KAYARD_COLORS.lightNavy }}>
         Business Settings
       </h2>
-      <div className="text-center py-12" style={{ color: KAYAD_COLORS.softBlue }}>
+      <div className="text-center py-12" style={{ color: KAYARD_COLORS.softBlue }}>
         <Settings size={48} className="mx-auto mb-4" />
         <p>Business profile and package editing are managed from “My business” on the Inspections screen. Branches, team roles and invitations are in the Branches &amp; team tab.</p>
       </div>
@@ -470,12 +470,12 @@ function SettingsTab({ providerId }: { providerId: string }) {
 // Helper Components
 function StatCard({ icon, label, value, trend }: { icon: React.ReactNode; label: string; value: string | number; trend: any }) {
   return (
-    <div className="rounded-xl p-6" style={{ backgroundColor: KAYAD_COLORS.white }}>
+    <div className="rounded-xl p-6" style={{ backgroundColor: KAYARD_COLORS.white }}>
       <div className="flex items-center gap-3 mb-2">
         {icon}
-        <span className="text-sm" style={{ color: KAYAD_COLORS.softBlue }}>{label}</span>
+        <span className="text-sm" style={{ color: KAYARD_COLORS.softBlue }}>{label}</span>
       </div>
-      <p className="text-2xl font-bold" style={{ color: KAYAD_COLORS.lightNavy }}>{value}</p>
+      <p className="text-2xl font-bold" style={{ color: KAYARD_COLORS.lightNavy }}>{value}</p>
     </div>
   );
 }
@@ -493,7 +493,7 @@ function BookingCard({ booking }: { booking: Booking }) {
     // enum (backend/inspection/services/bookingService.js's validTransitions
     // keys) includes customer_reviewed and no_show, which this lookup table
     // omitted. The dot indicator already falls back safely
-    // (statusColors[...] || KAYAD_COLORS.softBlue below), but the badge two
+    // (statusColors[...] || KAYARD_COLORS.softBlue below), but the badge two
     // lines down used statusColors[booking.status] + '20' unconditionally,
     // producing the literal invalid CSS string "undefined20" (silently
     // ignored by the browser) and leaving the badge text color unset for
@@ -507,33 +507,33 @@ function BookingCard({ booking }: { booking: Booking }) {
   return (
     <div
       className="rounded-lg p-4 flex items-center justify-between"
-      style={{ backgroundColor: KAYAD_COLORS.warmBeige }}
+      style={{ backgroundColor: KAYARD_COLORS.warmBeige }}
     >
       <div className="flex items-center gap-4">
         <div
           className="w-2 h-12 rounded-full"
-          style={{ backgroundColor: statusColors[booking.status] || KAYAD_COLORS.softBlue }}
+          style={{ backgroundColor: statusColors[booking.status] || KAYARD_COLORS.softBlue }}
         />
         <div>
-          <p className="font-medium" style={{ color: KAYAD_COLORS.lightNavy }}>
+          <p className="font-medium" style={{ color: KAYARD_COLORS.lightNavy }}>
             {booking.vehicle?.year} {booking.vehicle?.make} {booking.vehicle?.model}
           </p>
-          <p className="text-sm" style={{ color: KAYAD_COLORS.softBlue }}>
+          <p className="text-sm" style={{ color: KAYARD_COLORS.softBlue }}>
             {booking.vehicle?.registration} • {booking.reference}
           </p>
-          <p className="text-sm" style={{ color: KAYAD_COLORS.softBlue }}>
+          <p className="text-sm" style={{ color: KAYARD_COLORS.softBlue }}>
             {new Date(booking.scheduledDate).toLocaleDateString()} at {booking.scheduledTime}
           </p>
         </div>
       </div>
 
       <div className="text-right">
-        <p className="font-bold" style={{ color: KAYAD_COLORS.emerald }}>
+        <p className="font-bold" style={{ color: KAYARD_COLORS.emerald }}>
           KES {booking.totalPrice.toLocaleString()}
         </p>
         <span
           className="text-xs px-2 py-1 rounded-full capitalize"
-          style={{ backgroundColor: `${statusColors[booking.status] || KAYAD_COLORS.softBlue}20`, color: statusColors[booking.status] || KAYAD_COLORS.softBlue }}
+          style={{ backgroundColor: `${statusColors[booking.status] || KAYARD_COLORS.softBlue}20`, color: statusColors[booking.status] || KAYARD_COLORS.softBlue }}
         >
           {booking.status.replace('_', ' ')}
         </span>
@@ -546,15 +546,15 @@ function BookingCard({ booking }: { booking: Booking }) {
 function EarningsRow({ label, value, isBold = false, isNegative = false, highlight = false }: any) {
   return (
     <div className="flex justify-between">
-      <span style={{ color: KAYAD_COLORS.softBlue }}>{label}</span>
+      <span style={{ color: KAYARD_COLORS.softBlue }}>{label}</span>
       <span
         className={`font-medium ${isBold ? 'font-bold text-lg' : ''}`}
         style={{
           color: isNegative
-            ? KAYAD_COLORS.mutedTerracotta
+            ? KAYARD_COLORS.mutedTerracotta
             : highlight
-              ? KAYAD_COLORS.emerald
-              : KAYAD_COLORS.lightNavy
+              ? KAYARD_COLORS.emerald
+              : KAYARD_COLORS.lightNavy
         }}
       >
         {value}
@@ -569,7 +569,7 @@ function QuickAction({ icon, label, onClick }: { icon: React.ReactNode; label: s
       type="button"
       onClick={onClick}
       className="flex w-full min-h-[44px] items-center justify-between rounded-lg border border-[#D7E7E4] bg-[#F6FAF9] p-3 text-left hover:bg-[#EAF5F2] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#13B8A6]"
-      style={{ color: KAYAD_COLORS.lightNavy }}
+      style={{ color: KAYARD_COLORS.lightNavy }}
     >
       <span className="flex items-center gap-2">
         {icon}

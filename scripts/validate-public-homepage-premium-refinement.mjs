@@ -6,7 +6,7 @@ const hero = fs.readFileSync(heroPath, 'utf8');
 const premiumHero = fs.readFileSync('src/components/home/PremiumHero.tsx', 'utf8');
 const css = fs.readFileSync(cssPath, 'utf8');
 const checks = [
-  ['canonical VehicleMarketplace hero remains in place', hero.includes('<PremiumHero') && hero.includes('heroSourceVehicles') && premiumHero.includes('kayad-public-hero')],
+  ['canonical VehicleMarketplace hero remains in place', hero.includes('<PremiumHero') && hero.includes('heroSourceVehicles') && premiumHero.includes('kayard-public-hero')],
   ['real featured inventory remains the hero source', hero.includes('const heroSourceVehicles = heroPresentation.rotationMode') && hero.includes(': heroSelection.vehicles;') && hero.includes("getCars({ page: 1, limit: 24, featured: true")],
   ['hero copy remains admin-configurable', hero.includes('{heroHeadlineNode}') && hero.includes('{heroEyebrowDisplay}') && hero.includes('{heroSupportCopy}')],
   ['hero shortcuts are real buttons with accessible names (the two CTAs were replaced by the four-shortcut rail)', premiumHero.includes('<button key={item.label} type="button" onClick={item.onClick} aria-label={item.ariaLabel} className="kk-hero__shortcut"') && (hero.match(/ariaLabel: '/g) || []).length >= 4],
@@ -16,10 +16,10 @@ const checks = [
   ['image failures have an explicit fallback', hero.includes('!brokenHeroImages[heroLeftVehicle.id]') && hero.includes('onVehicleBroken=') && premiumHero.includes('requestedVehicle.broken') && premiumHero.includes("'empty'")],
   ['inventory retry remains wired to existing retry operation', hero.includes('onClick={retryInventory}') && hero.includes('setServerRetryKey')],
   ['search and filter controls remain in the existing search row', hero.includes('data-testid="mobile-search-row"') && hero.includes('onSearchChange(event.target.value)')],
-  ['premium mobile hero styles are scoped to the homepage', css.includes('.kayad-homepage .kayad-public-hero__mobile-card') && css.includes('.kayad-homepage .kayad-public-hero__vehicle-card')],
-  ['search controls have accessible focus treatment', css.includes('.kayad-homepage .kayad-search-bridge input:focus-visible')],
-  ['narrow phone typography is handled', css.includes('@media (max-width: 389px)') && css.includes('.kayad-public-hero__mobile-card h1')],
-  ['reduced-motion CSS avoids nonessential control transitions', css.includes('@media (prefers-reduced-motion: reduce)') && css.includes('.kayad-public-hero__primary-cta')],
+  ['premium mobile hero styles are scoped to the homepage', css.includes('.kayard-homepage .kayard-public-hero__mobile-card') && css.includes('.kayard-homepage .kayard-public-hero__vehicle-card')],
+  ['search controls have accessible focus treatment', css.includes('.kayard-homepage .kayard-search-bridge input:focus-visible')],
+  ['narrow phone typography is handled', css.includes('@media (max-width: 389px)') && css.includes('.kayard-public-hero__mobile-card h1')],
+  ['reduced-motion CSS avoids nonessential control transitions', css.includes('@media (prefers-reduced-motion: reduce)') && css.includes('.kayard-public-hero__primary-cta')],
   ['no duplicate homepage implementation introduced', !hero.includes('NewPublicHomepage')],
 ];
 let passed = 0;

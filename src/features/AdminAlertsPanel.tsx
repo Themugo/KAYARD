@@ -44,15 +44,15 @@ export default function AdminAlertsPanel() {
   }, []);
 
   return (
-    <section id="admin-alerts" className="kayad-command-panel kayad-command-rail-panel" aria-labelledby="right-rail-alerts-heading">
+    <section id="admin-alerts" className="kayard-command-panel kayard-command-rail-panel" aria-labelledby="right-rail-alerts-heading">
       <header><h2 id="right-rail-alerts-heading">System Alerts</h2><Link to="/admin/control-room">View All</Link></header>
       <div aria-live="polite">
-        {state.status === 'loading' && <p className="kayad-command-empty">Loading alerts…</p>}
-        {state.status === 'error' && <p className="kayad-command-empty">Alerts are unavailable right now. This is not a confirmation that there are none.</p>}
-        {state.status === 'restricted' && <p className="kayad-command-empty">Alerts are not included in your role. This is an access boundary, not an outage.</p>}
-        {state.status === 'ready' && state.rows.length === 0 && <p className="kayad-command-empty">No alerts were returned.</p>}
+        {state.status === 'loading' && <p className="kayard-command-empty">Loading alerts…</p>}
+        {state.status === 'error' && <p className="kayard-command-empty">Alerts are unavailable right now. This is not a confirmation that there are none.</p>}
+        {state.status === 'restricted' && <p className="kayard-command-empty">Alerts are not included in your role. This is an access boundary, not an outage.</p>}
+        {state.status === 'ready' && state.rows.length === 0 && <p className="kayard-command-empty">No alerts were returned.</p>}
         {state.status === 'ready' && state.rows.length > 0 && (
-          <ul className="kayad-command-alert-list">
+          <ul className="kayard-command-alert-list">
             {state.rows.map((row) => (
               <li key={row.id}>
                 <Bell size={14} aria-hidden="true" />
@@ -62,7 +62,7 @@ export default function AdminAlertsPanel() {
           </ul>
         )}
       </div>
-      <Link className="kayad-command-rail-primary" to="/admin/control-room">Operations control room <ChevronRight size={14} aria-hidden="true" /></Link>
+      <Link className="kayard-command-rail-primary" to="/admin/control-room">Operations control room <ChevronRight size={14} aria-hidden="true" /></Link>
     </section>
   );
 }

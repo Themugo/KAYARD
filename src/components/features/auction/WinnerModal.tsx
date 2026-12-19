@@ -32,11 +32,11 @@ export default function WinnerModal({ certificate, onClose, onDownload, onPayBal
   );
 
   return (
-    <div role="presentation" onClick={(e) => { if (e.target === e.currentTarget) onClose?.(); }} className="kayad-certificate-overlay"
+    <div role="presentation" onClick={(e) => { if (e.target === e.currentTarget) onClose?.(); }} className="kayard-certificate-overlay"
       style={{ position: 'fixed', inset: 0, background: 'rgba(10, 51, 64, 0.9)', backdropFilter: 'blur(12px)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 100, padding: 16, overflowY: 'auto' }}>
-      <div role="dialog" aria-modal="true" aria-label="Auction winner certificate" className="kayad-certificate"
+      <div role="dialog" aria-modal="true" aria-label="Auction winner certificate" className="kayard-certificate"
         style={{ position: 'relative', background: '#0a3340', border: '1px solid rgba(212,175,55,0.3)', padding: 28, borderRadius: '1.5rem', maxWidth: 480, width: '100%', textAlign: 'center', boxShadow: '0 0 50px rgba(212,175,55,0.2)' }}>
-        <button ref={closeRef} type="button" onClick={onClose} aria-label="Close certificate" className="kayad-no-print"
+        <button ref={closeRef} type="button" onClick={onClose} aria-label="Close certificate" className="kayard-no-print"
           style={{ position: 'absolute', top: 12, right: 12, width: 44, height: 44, display: 'grid', placeItems: 'center', background: 'transparent', border: 'none', color: 'white', cursor: 'pointer' }}>
           <X size={22} aria-hidden="true" />
         </button>
@@ -63,7 +63,7 @@ export default function WinnerModal({ certificate, onClose, onDownload, onPayBal
             {due && row('Pay by', due)}
           </div>
         </div>
-        <div className="kayad-no-print" style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
+        <div className="kayard-no-print" style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
           <button type="button" onClick={onDownload || (() => window.print())}
             style={{ flex: '1 1 140px', minHeight: 48, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 8, background: 'var(--brand)', color: 'black', fontWeight: 900, borderRadius: 12, border: 'none', cursor: 'pointer' }}>
             <Printer size={18} aria-hidden="true" /> Print / save as PDF

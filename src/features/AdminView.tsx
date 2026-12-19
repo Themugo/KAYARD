@@ -431,43 +431,43 @@ export const AdminView: React.FC<AdminViewProps> = ({ vehicles, onQuickViewVehic
 
   return (
     <div className="mx-auto w-full min-w-0 max-w-[1600px] space-y-5 sm:space-y-6" data-testid="admin-command-centre">
-      <section aria-labelledby="admin-command-centre-title" className="kayad-command-hero">
-        <div className="kayad-command-hero-content">
-          <div className="kayad-command-eyebrow"><ShieldCheck size={15} aria-hidden="true" /> KAYARD.KE BUSINESS COMMAND CENTRE</div>
+      <section aria-labelledby="admin-command-centre-title" className="kayard-command-hero">
+        <div className="kayard-command-hero-content">
+          <div className="kayard-command-eyebrow"><ShieldCheck size={15} aria-hidden="true" /> KAYARD.KE BUSINESS COMMAND CENTRE</div>
           <h1 id="admin-command-centre-title">Welcome back, <span>{(typeof sessionUser?.name === 'string' ? sessionUser.name.trim() : '') || 'Administrator'}</span></h1>
-          <p className="kayad-command-intro">Oversee your marketplace, team, operations and systems — all from one portal.</p>
-          <div className="kayad-command-statusrow">
-          <div className="kayad-command-identity" aria-label="Authenticated administrator">
-            <span className="kayad-command-identity-mark" aria-hidden="true">{(typeof sessionUser?.name === 'string' && sessionUser.name.trim() ? sessionUser.name.trim().split(/\s+/).slice(0, 2).map((part) => part.charAt(0)).join('').toUpperCase() : 'AD')}</span>
-            <span className="kayad-command-identity-copy">
+          <p className="kayard-command-intro">Oversee your marketplace, team, operations and systems — all from one portal.</p>
+          <div className="kayard-command-statusrow">
+          <div className="kayard-command-identity" aria-label="Authenticated administrator">
+            <span className="kayard-command-identity-mark" aria-hidden="true">{(typeof sessionUser?.name === 'string' && sessionUser.name.trim() ? sessionUser.name.trim().split(/\s+/).slice(0, 2).map((part) => part.charAt(0)).join('').toUpperCase() : 'AD')}</span>
+            <span className="kayard-command-identity-copy">
               <strong>{(typeof sessionUser?.name === 'string' && sessionUser.name.trim()) || 'Administrator'}</strong>
               <small>{adminRoleLabel(sessionUser?.role) ?? (isOwner ? 'Account Owner' : 'Authorized Administrator')}</small>
             </span>
           </div>
-          <div className="kayad-command-meta">
-            <span className="kayad-command-meta-item"><span className="kayad-command-meta-label">Nairobi time</span><time dateTime={now.toISOString()}>{new Intl.DateTimeFormat('en-KE', { weekday: 'short', day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'Africa/Nairobi' }).format(now)} EAT</time></span>
-            <span role="status" aria-live="polite" className={`kayad-command-data-state${error || restricted.length > 0 || statsStatus === 'error' ? ' is-limited' : loading ? ' is-loading' : ' is-ready'}`}><span aria-hidden="true" /><span className="kayad-command-data-copy"><strong>{error || restricted.length > 0 || statsStatus === 'error' ? 'Some operational data unavailable or restricted' : loading ? 'Loading operational data' : 'Operational data loaded'}</strong><small>{statsStatus === 'stale' ? 'Showing last successful statistics' : statsStatus === 'ready' ? (error ? 'Some admin data sources are unavailable' : 'Connected to current admin data sources') : 'Live data pending'}</small></span></span>
+          <div className="kayard-command-meta">
+            <span className="kayard-command-meta-item"><span className="kayard-command-meta-label">Nairobi time</span><time dateTime={now.toISOString()}>{new Intl.DateTimeFormat('en-KE', { weekday: 'short', day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'Africa/Nairobi' }).format(now)} EAT</time></span>
+            <span role="status" aria-live="polite" className={`kayard-command-data-state${error || restricted.length > 0 || statsStatus === 'error' ? ' is-limited' : loading ? ' is-loading' : ' is-ready'}`}><span aria-hidden="true" /><span className="kayard-command-data-copy"><strong>{error || restricted.length > 0 || statsStatus === 'error' ? 'Some operational data unavailable or restricted' : loading ? 'Loading operational data' : 'Operational data loaded'}</strong><small>{statsStatus === 'stale' ? 'Showing last successful statistics' : statsStatus === 'ready' ? (error ? 'Some admin data sources are unavailable' : 'Connected to current admin data sources') : 'Live data pending'}</small></span></span>
           </div>
           </div>
         </div>
         {/* Decorative showroom scene (brand imagery already shipped under /public/hero). No data, no controls, hidden from assistive tech. */}
-        <div className="kayad-command-hero-visual" aria-hidden="true" data-testid="hero-visual">
-          <img className="kayad-command-hero-car is-back" src="/hero/kayad-mercedes-gle-cutout.png" alt="" loading="eager" decoding="async" width="1028" height="610" />
-          <img className="kayad-command-hero-car is-front" src="/hero/kayad-land-cruiser-cutout.png" alt="" loading="eager" decoding="async" width="1021" height="634" />
+        <div className="kayard-command-hero-visual" aria-hidden="true" data-testid="hero-visual">
+          <img className="kayard-command-hero-car is-back" src="/hero/kayad-mercedes-gle-cutout.png" alt="" loading="eager" decoding="async" width="1028" height="610" />
+          <img className="kayard-command-hero-car is-front" src="/hero/kayad-land-cruiser-cutout.png" alt="" loading="eager" decoding="async" width="1021" height="634" />
         </div>
-        <div className="kayad-command-actions" aria-label="Quick Actions">
-          <div className="kayad-command-actions-heading"><strong>Quick Actions</strong><span>Common workspaces</span></div>
-          <div className="kayad-command-actions-grid">
-            {canOpen('/admin/staff') && <Link className="kayad-command-action-link is-staff" to="/admin/staff"><span className="kayad-command-action-icon"><Users size={16} aria-hidden="true" /></span><span className="kayad-command-action-label">Add Staff</span><ChevronRight className="kayad-command-action-chevron" size={14} aria-hidden="true" /></Link>}
-            {canOpen('/admin/dealer-verifications') && <Link className="kayad-command-action-link is-approval" to="/admin/dealer-verifications"><span className="kayad-command-action-icon"><CheckCircle2 size={16} aria-hidden="true" /></span><span className="kayad-command-action-label">Review Dealers</span><ChevronRight className="kayad-command-action-chevron" size={14} aria-hidden="true" /></Link>}
-            {canOpen('/admin/cars') && <Link className="kayad-command-action-link is-vehicles" to="/admin/cars"><span className="kayad-command-action-icon"><Car size={16} aria-hidden="true" /></span><span className="kayad-command-action-label">View Vehicles</span><ChevronRight className="kayad-command-action-chevron" size={14} aria-hidden="true" /></Link>}
-            {canOpen('/admin/reports') && <Link className="kayad-command-action-link is-reports" to="/admin/reports"><span className="kayad-command-action-icon"><Compass size={16} aria-hidden="true" /></span><span className="kayad-command-action-label">View Reports</span><ChevronRight className="kayad-command-action-chevron" size={14} aria-hidden="true" /></Link>}
+        <div className="kayard-command-actions" aria-label="Quick Actions">
+          <div className="kayard-command-actions-heading"><strong>Quick Actions</strong><span>Common workspaces</span></div>
+          <div className="kayard-command-actions-grid">
+            {canOpen('/admin/staff') && <Link className="kayard-command-action-link is-staff" to="/admin/staff"><span className="kayard-command-action-icon"><Users size={16} aria-hidden="true" /></span><span className="kayard-command-action-label">Add Staff</span><ChevronRight className="kayard-command-action-chevron" size={14} aria-hidden="true" /></Link>}
+            {canOpen('/admin/dealer-verifications') && <Link className="kayard-command-action-link is-approval" to="/admin/dealer-verifications"><span className="kayard-command-action-icon"><CheckCircle2 size={16} aria-hidden="true" /></span><span className="kayard-command-action-label">Review Dealers</span><ChevronRight className="kayard-command-action-chevron" size={14} aria-hidden="true" /></Link>}
+            {canOpen('/admin/cars') && <Link className="kayard-command-action-link is-vehicles" to="/admin/cars"><span className="kayard-command-action-icon"><Car size={16} aria-hidden="true" /></span><span className="kayard-command-action-label">View Vehicles</span><ChevronRight className="kayard-command-action-chevron" size={14} aria-hidden="true" /></Link>}
+            {canOpen('/admin/reports') && <Link className="kayard-command-action-link is-reports" to="/admin/reports"><span className="kayard-command-action-icon"><Compass size={16} aria-hidden="true" /></span><span className="kayard-command-action-label">View Reports</span><ChevronRight className="kayard-command-action-chevron" size={14} aria-hidden="true" /></Link>}
           </div>
         </div>
       </section>
-      <div className="kayad-command-toolbar"><div className="kayad-command-sync-copy"><span>{statsStatus === 'stale' ? 'Showing last successful statistics' : statsStatus === 'ready' ? (error ? 'Some admin data sources are unavailable' : 'Connected to current admin data sources') : 'Live data pending'}</span><small>{lastCheckedAt ? `Last checked ${new Intl.DateTimeFormat('en-KE', { timeZone: 'Africa/Nairobi', hour: '2-digit', minute: '2-digit', day: '2-digit', month: 'short' }).format(lastCheckedAt)} EAT` : 'Not yet synchronised'} · {autoSyncEnabled ? 'Auto-sync every 60 seconds' : 'Auto-sync paused'} · {['admin', 'superadmin'].includes(sessionUser?.role || '') ? (realtimeConnected ? 'Realtime transport connected' : 'Realtime reconnecting') : 'Role-scoped refresh'}</small></div><div className="kayad-command-sync-actions"><button type="button" className="kayad-command-specialists-toggle" onClick={() => setToolsOpen(!toolsOpen)} aria-expanded={toolsOpen} aria-controls="kayad-specialist-tools">{toolsOpen ? 'Hide' : 'Show'} specialist tools <ChevronRight className="inline h-4 w-4" aria-hidden="true" /></button><Button variant="outline" size="sm" onClick={() => setAutoSyncEnabled((value) => !value)} aria-pressed={autoSyncEnabled}>{autoSyncEnabled ? 'Pause auto-sync' : 'Resume auto-sync'}</Button><Button variant="outline" size="sm" onClick={() => void load()} disabled={loading} aria-label="Refresh administration data"><RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} /> Refresh</Button></div></div>
+      <div className="kayard-command-toolbar"><div className="kayard-command-sync-copy"><span>{statsStatus === 'stale' ? 'Showing last successful statistics' : statsStatus === 'ready' ? (error ? 'Some admin data sources are unavailable' : 'Connected to current admin data sources') : 'Live data pending'}</span><small>{lastCheckedAt ? `Last checked ${new Intl.DateTimeFormat('en-KE', { timeZone: 'Africa/Nairobi', hour: '2-digit', minute: '2-digit', day: '2-digit', month: 'short' }).format(lastCheckedAt)} EAT` : 'Not yet synchronised'} · {autoSyncEnabled ? 'Auto-sync every 60 seconds' : 'Auto-sync paused'} · {['admin', 'superadmin'].includes(sessionUser?.role || '') ? (realtimeConnected ? 'Realtime transport connected' : 'Realtime reconnecting') : 'Role-scoped refresh'}</small></div><div className="kayard-command-sync-actions"><button type="button" className="kayard-command-specialists-toggle" onClick={() => setToolsOpen(!toolsOpen)} aria-expanded={toolsOpen} aria-controls="kayard-specialist-tools">{toolsOpen ? 'Hide' : 'Show'} specialist tools <ChevronRight className="inline h-4 w-4" aria-hidden="true" /></button><Button variant="outline" size="sm" onClick={() => setAutoSyncEnabled((value) => !value)} aria-pressed={autoSyncEnabled}>{autoSyncEnabled ? 'Pause auto-sync' : 'Resume auto-sync'}</Button><Button variant="outline" size="sm" onClick={() => void load()} disabled={loading} aria-label="Refresh administration data"><RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} /> Refresh</Button></div></div>
       {(error || actionError) && (
-        <Card role="alert" className={`kayad-command-alert flex items-start gap-2 p-4 text-sm ${actionError ? 'is-error' : 'is-warning'}`}>
+        <Card role="alert" className={`kayard-command-alert flex items-start gap-2 p-4 text-sm ${actionError ? 'is-error' : 'is-warning'}`}>
           <AlertTriangle className="w-5 h-5 shrink-0 mt-0.5" />
           <span className="flex-1">
             {actionError && <span className="block"><strong>Action failed:</strong> {actionError}</span>}
@@ -481,10 +481,10 @@ export const AdminView: React.FC<AdminViewProps> = ({ vehicles, onQuickViewVehic
         <p role="note" className="text-xs text-[#58717A]">Not included in your role: {restricted.join(', ')}. This is an access boundary, not an outage.</p>
       )}
 
-      <div className="kayad-command-specialists">
-        {toolsOpen && <nav id="kayad-specialist-tools" className="kayad-command-tool-links" aria-label="Administration modules">
+      <div className="kayard-command-specialists">
+        {toolsOpen && <nav id="kayard-specialist-tools" className="kayard-command-tool-links" aria-label="Administration modules">
           {([['overview', 'Dashboard'], ['users', 'User review'], ['cars', 'Vehicle review'], ['audit', 'Audit records'], ['communications', 'Communications'], ['navigation', 'Navigation settings'], ['providers', 'Providers'], ['support', 'Support'], ['onboarding', 'Onboarding'], ['auctions', 'Auction verification'], ...(isOwner ? [['owners', 'Owner management'], ['departments', 'Departments']] : [])] as [typeof module, string][]).map(([key, label]) => <button type="button" key={key} className={module === key ? 'selected' : ''} aria-label={`${label} module`} aria-current={module === key ? 'page' : undefined} onClick={() => { setModule(key); setToolsOpen(false); }}>{label}</button>)}
-          {module !== 'overview' && <form className="kayad-command-search" role="search" aria-label="Search administration records" onSubmit={(event) => { event.preventDefault(); if (module !== 'audit') void load(queue); }}>
+          {module !== 'overview' && <form className="kayard-command-search" role="search" aria-label="Search administration records" onSubmit={(event) => { event.preventDefault(); if (module !== 'audit') void load(queue); }}>
             <Input aria-label="Search administration records" placeholder={module === 'audit' ? 'Search loaded audit records…' : 'Search records on server…'} value={search} onChange={(e) => setSearch(e.target.value)} />
             {module !== 'audit' && <Button type="submit" size="sm" variant="primary" disabled={loading}><Search className="h-4 w-4" aria-hidden="true" /> Search</Button>}
             {search && <Button type="button" size="sm" variant="outline" onClick={() => { setSearch(''); if (module !== 'audit') void load(queue, ''); }} aria-label="Clear administration search">Clear</Button>}
@@ -492,8 +492,8 @@ export const AdminView: React.FC<AdminViewProps> = ({ vehicles, onQuickViewVehic
         </nav>}
       </div>
       {module === 'overview' && (
-        <div className="kayad-command-overview">
-          <section aria-label="Marketplace metrics" className="kayad-command-kpis">
+        <div className="kayard-command-overview">
+          <section aria-label="Marketplace metrics" className="kayard-command-kpis">
             {[
               { label: 'Total Users', value: stat('totalUsers'), icon: <Users size={22} />, tone: 'blue', to: '/admin/users' },
               { label: 'Active Staff', value: stat('activeStaff'), icon: <ShieldCheck size={22} />, tone: 'teal', to: '/admin/staff' },
@@ -502,19 +502,19 @@ export const AdminView: React.FC<AdminViewProps> = ({ vehicles, onQuickViewVehic
               { label: 'Live Auctions', value: stat('activeAuctions'), icon: <FileCheck size={22} />, tone: 'green', to: '/admin/auctions' },
               { label: 'Open Escrows', value: stat('openEscrows'), icon: <ShieldCheck size={22} />, tone: 'amber', to: '/admin/escrows' },
             ].map(item => canOpen(item.to)
-              ? <Link to={item.to} className="kayad-command-kpi" key={item.label}><div className={`kayad-command-kpi-icon tone-${item.tone}`} aria-hidden="true">{item.icon}</div><div><small>{item.label}</small><strong className={kpiValueClass(item.value)}>{item.value}</strong></div></Link>
-              : <div className="kayad-command-kpi is-restricted" key={item.label}><div className={`kayad-command-kpi-icon tone-${item.tone}`} aria-hidden="true">{item.icon}</div><div><small>{item.label}</small><strong className={kpiValueClass(item.value)}>{item.value}</strong></div></div>)}
+              ? <Link to={item.to} className="kayard-command-kpi" key={item.label}><div className={`kayard-command-kpi-icon tone-${item.tone}`} aria-hidden="true">{item.icon}</div><div><small>{item.label}</small><strong className={kpiValueClass(item.value)}>{item.value}</strong></div></Link>
+              : <div className="kayard-command-kpi is-restricted" key={item.label}><div className={`kayard-command-kpi-icon tone-${item.tone}`} aria-hidden="true">{item.icon}</div><div><small>{item.label}</small><strong className={kpiValueClass(item.value)}>{item.value}</strong></div></div>)}
           </section>
-          <section className="kayad-command-business-flow" aria-labelledby="business-flow-heading" data-testid="business-flow-map">
-            <div className="kayad-command-business-flow-heading">
+          <section className="kayard-command-business-flow" aria-labelledby="business-flow-heading" data-testid="business-flow-map">
+            <div className="kayard-command-business-flow-heading">
               <div>
-                <span className="kayad-command-business-flow-eyebrow">MARKETPLACE LIFECYCLE</span>
+                <span className="kayard-command-business-flow-eyebrow">MARKETPLACE LIFECYCLE</span>
                 <h2 id="business-flow-heading">Business flow &amp; operational hand-offs</h2>
                 <p>Follow each record through the existing authorized workspace. These are navigation shortcuts, not a new workflow or source of business status.</p>
               </div>
-              <span className="kayad-command-flow-note"><ShieldCheck size={15} aria-hidden="true" /> Existing permissions apply</span>
+              <span className="kayard-command-flow-note"><ShieldCheck size={15} aria-hidden="true" /> Existing permissions apply</span>
             </div>
-            <div className="kayad-command-flow-steps">
+            <div className="kayard-command-flow-steps">
               {[
                 { title: 'Dealer onboarding', detail: 'Applications & verification', to: '/admin/dealer-verifications', icon: <Building2 size={19} aria-hidden="true" /> },
                 { title: 'Vehicle listings', detail: 'Review & moderation', to: '/admin/moderation', icon: <Car size={19} aria-hidden="true" /> },
@@ -524,20 +524,20 @@ export const AdminView: React.FC<AdminViewProps> = ({ vehicles, onQuickViewVehic
                 { title: 'Transactions', detail: 'Payment & transaction records', to: '/admin/transactions', icon: <Send size={19} aria-hidden="true" /> },
               ].filter((step) => canOpen(step.to)).map((step, index, steps) => (
                 <React.Fragment key={step.title}>
-                  <Link to={step.to} className="kayad-command-flow-step">
-                    <span className="kayad-command-flow-icon">{step.icon}</span>
-                    <span className="kayad-command-flow-copy"><strong>{step.title}</strong><small>{step.detail}</small></span>
-                    <ChevronRight className="kayad-command-flow-chevron" size={15} aria-hidden="true" />
+                  <Link to={step.to} className="kayard-command-flow-step">
+                    <span className="kayard-command-flow-icon">{step.icon}</span>
+                    <span className="kayard-command-flow-copy"><strong>{step.title}</strong><small>{step.detail}</small></span>
+                    <ChevronRight className="kayard-command-flow-chevron" size={15} aria-hidden="true" />
                   </Link>
-                  {index < steps.length - 1 && <span className="kayad-command-flow-connector" aria-hidden="true" />}
+                  {index < steps.length - 1 && <span className="kayard-command-flow-connector" aria-hidden="true" />}
                 </React.Fragment>
               ))}
             </div>
           </section>
-          <div className="kayad-command-main-grid">
-            <section className="kayad-command-panel" aria-labelledby="approval-workflows-heading" data-testid="approval-workbench">
+          <div className="kayard-command-main-grid">
+            <section className="kayard-command-panel" aria-labelledby="approval-workflows-heading" data-testid="approval-workbench">
               <header><h2 id="approval-workflows-heading">Review Queues</h2><Link to="/admin/dealer-verifications">View All</Link></header>
-              <div className="kayad-command-queue-tabs">
+              <div className="kayard-command-queue-tabs">
                 {[
                   { label: 'Dealers', href: '/admin/dealer-verifications', count: stat('pendingDealers') },
                   { label: 'Dealer Accounts', href: '/admin/sellers' },
@@ -547,45 +547,45 @@ export const AdminView: React.FC<AdminViewProps> = ({ vehicles, onQuickViewVehic
                   { label: 'Inspections', href: '/admin/inspections' },
                 ].filter((item) => canOpen(item.href)).map((item) => <Link key={item.href} to={item.href} aria-label={`Open ${item.label.toLowerCase()} review queue`}>{item.label}{item.count !== undefined && <b>{item.count}</b>}</Link>)}
               </div>
-              <p className="kayad-command-empty">Each workflow retains its own domain rules and permissions; this panel only links to them.</p>
-              <div className="kayad-command-approval-list" aria-live="polite">
-                {pendingDealerUsers.map(u => <div key={u._id}><div><strong>{u.name || 'Dealer application'}</strong><small>{u.email || 'No email provided'}</small></div><span className="kayad-command-pending">Pending Review</span><button type="button" aria-label={`Review dealer application for ${u.name || u.email || 'dealer'}`} onClick={() => { setQueue('pendingDealers'); setModule('users'); void load('pendingDealers'); }}>Review</button></div>)}
-                {!pendingDealerUsers.length && <p className="kayad-command-empty">{loading ? 'Loading approval records…' : restricted.includes('pending dealer queue') || restricted.includes('user records') ? 'Dealer records are restricted for this role. Use the authorized dealer verification workspace.' : down('pending dealer queue') ? 'Approval records may be unavailable. Open the dealer verification queue for the authoritative list.' : 'No pending dealers returned by the server-filtered queue. View all to inspect the full queue.'}</p>}
+              <p className="kayard-command-empty">Each workflow retains its own domain rules and permissions; this panel only links to them.</p>
+              <div className="kayard-command-approval-list" aria-live="polite">
+                {pendingDealerUsers.map(u => <div key={u._id}><div><strong>{u.name || 'Dealer application'}</strong><small>{u.email || 'No email provided'}</small></div><span className="kayard-command-pending">Pending Review</span><button type="button" aria-label={`Review dealer application for ${u.name || u.email || 'dealer'}`} onClick={() => { setQueue('pendingDealers'); setModule('users'); void load('pendingDealers'); }}>Review</button></div>)}
+                {!pendingDealerUsers.length && <p className="kayard-command-empty">{loading ? 'Loading approval records…' : restricted.includes('pending dealer queue') || restricted.includes('user records') ? 'Dealer records are restricted for this role. Use the authorized dealer verification workspace.' : down('pending dealer queue') ? 'Approval records may be unavailable. Open the dealer verification queue for the authoritative list.' : 'No pending dealers returned by the server-filtered queue. View all to inspect the full queue.'}</p>}
               </div>
             </section>
             {userHasPermission(sessionUser as any, PERM.VIEW_SYSTEM_HEALTH) && (
-              <section className="kayad-command-panel" aria-labelledby="system-health-heading">
+              <section className="kayard-command-panel" aria-labelledby="system-health-heading">
                 <header><h2 id="system-health-heading">System Health</h2>{canOpen('/admin/control-room') && <Link to="/admin/control-room">View All</Link>}</header>
                 <AdminSystemHealthPanel allowed />
               </section>
             )}
-            <section className="kayad-command-panel" aria-labelledby="recent-submissions-heading">
+            <section className="kayard-command-panel" aria-labelledby="recent-submissions-heading">
               <header><h2 id="recent-submissions-heading">Recent Listings</h2>{canOpen('/admin/cars') && <Link to="/admin/cars">View All</Link>}</header>
-              <div className="kayad-command-vehicles">
-                {cars.slice(0, 4).map(car => { const firstImage = car.images?.[0]; const imageUrl = (typeof firstImage === 'string' ? firstImage : firstImage?.thumb || firstImage?.url) || car.imageUrl || car.image; return <div key={car._id} className="kayad-command-vehicle"><div className="kayad-command-vehicle-art">{imageUrl && !failedVehicleImages.includes(`${car._id}:${imageUrl}`) ? <img src={imageUrl} alt={car.title || 'Vehicle submission'} loading="lazy" onError={() => setFailedVehicleImages((current) => current.includes(`${car._id}:${imageUrl}`) ? current : [...current, `${car._id}:${imageUrl}`])} /> : <Car size={32} aria-hidden="true" />}</div><strong>{car.title || 'Untitled vehicle'}</strong><small>{car.year ? `${car.year} · ` : ''}{typeof car.price === 'number' ? `KES ${car.price.toLocaleString()}` : 'Price not provided'}</small><span>{car.status || 'Status unavailable'}</span></div>; })}
-                {cars.length > 0 && <p className="kayad-command-data-note" data-testid="vehicles-scope-note">{carsTotal !== null ? `Newest ${Math.min(4, cars.length)} of ${carsTotal} vehicle record${carsTotal === 1 ? '' : 's'} (server count, newest first)` : `Newest ${Math.min(4, cars.length)} loaded vehicle records (total unavailable)`}{(search.trim() || queue === 'pendingVehicles') ? ' matching the current filter' : ''}.</p>}
-                {!cars.length && <p className="kayad-command-empty">{loading ? 'Loading submissions…' : restricted.includes('vehicle records') ? 'Vehicle records are restricted for this role.' : down('vehicle records') ? 'Vehicle records unavailable.' : 'No vehicle submissions in the loaded records.'}</p>}
+              <div className="kayard-command-vehicles">
+                {cars.slice(0, 4).map(car => { const firstImage = car.images?.[0]; const imageUrl = (typeof firstImage === 'string' ? firstImage : firstImage?.thumb || firstImage?.url) || car.imageUrl || car.image; return <div key={car._id} className="kayard-command-vehicle"><div className="kayard-command-vehicle-art">{imageUrl && !failedVehicleImages.includes(`${car._id}:${imageUrl}`) ? <img src={imageUrl} alt={car.title || 'Vehicle submission'} loading="lazy" onError={() => setFailedVehicleImages((current) => current.includes(`${car._id}:${imageUrl}`) ? current : [...current, `${car._id}:${imageUrl}`])} /> : <Car size={32} aria-hidden="true" />}</div><strong>{car.title || 'Untitled vehicle'}</strong><small>{car.year ? `${car.year} · ` : ''}{typeof car.price === 'number' ? `KES ${car.price.toLocaleString()}` : 'Price not provided'}</small><span>{car.status || 'Status unavailable'}</span></div>; })}
+                {cars.length > 0 && <p className="kayard-command-data-note" data-testid="vehicles-scope-note">{carsTotal !== null ? `Newest ${Math.min(4, cars.length)} of ${carsTotal} vehicle record${carsTotal === 1 ? '' : 's'} (server count, newest first)` : `Newest ${Math.min(4, cars.length)} loaded vehicle records (total unavailable)`}{(search.trim() || queue === 'pendingVehicles') ? ' matching the current filter' : ''}.</p>}
+                {!cars.length && <p className="kayard-command-empty">{loading ? 'Loading submissions…' : restricted.includes('vehicle records') ? 'Vehicle records are restricted for this role.' : down('vehicle records') ? 'Vehicle records unavailable.' : 'No vehicle submissions in the loaded records.'}</p>}
               </div>
             </section>
-            <section className="kayad-command-panel" aria-labelledby="customer-risk-heading">
+            <section className="kayard-command-panel" aria-labelledby="customer-risk-heading">
               <header><h2 id="customer-risk-heading">Customer &amp; Risk Operations</h2>{canOpen('/admin/support-tickets') && <Link to="/admin/support-tickets" aria-label="Open support queue">View Support</Link>}</header>
-              <p className="kayad-command-empty">Review customer support demand and route operational issues through the existing authorized workspaces.</p>
-              <div className="kayad-command-risk-links">
+              <p className="kayard-command-empty">Review customer support demand and route operational issues through the existing authorized workspaces.</p>
+              <div className="kayard-command-risk-links">
                 {canOpen('/admin/support-tickets') && <Link to="/admin/support-tickets" aria-label="Open support tickets queue"><LifeBuoy size={16} /> Support queue <ChevronRight size={14} /></Link>}
                 {canOpen('/admin/escrows') && <Link to="/admin/escrows" aria-label="Open escrow operations"><ShieldCheck size={16} /> Escrow operations <ChevronRight size={14} /></Link>}
               </div>
             </section>
-            <section className="kayad-command-panel" aria-labelledby="live-auctions-heading">
+            <section className="kayard-command-panel" aria-labelledby="live-auctions-heading">
               <header><h2 id="live-auctions-heading">Live Auctions</h2>{canOpen('/admin/auctions') && <Link to="/admin/auctions">View All</Link>}</header>
-              <p className="kayad-command-data-note" data-testid="live-auctions-total">Platform total (server count): {stat('activeAuctions')}. Rows below come from the latest vehicle records loaded here and may not list every live auction.</p>
-              {cars.filter(car => (car.auctionStatus || car.auction_status || '').toLowerCase() === 'live').slice(0, 4).map(car => <div className="kayad-command-auction-row" key={car._id}><div className="kayad-command-auction-thumb"><Car size={20}/></div><div className="kayad-command-auction-info"><strong>{car.title || 'Live vehicle auction'}</strong><small>{typeof (car.currentBid ?? car.current_bid) === 'number' ? `KES ${(car.currentBid ?? car.current_bid as number).toLocaleString()}` : typeof car.price === 'number' ? `Starting price KES ${car.price.toLocaleString()}` : 'Current bid unavailable'}</small></div><span className="kayad-command-live">Live</span></div>)}
-              {!cars.some(car => (car.auctionStatus || car.auction_status || '').toLowerCase() === 'live') && <p className="kayad-command-empty">{loading ? 'Loading auction records…' : restricted.includes('vehicle records') ? 'Auction details are restricted with the vehicle records for this role.' : down('vehicle records') ? 'Auction records may be unavailable.' : 'No live auctions in the loaded vehicle records. Open the auction workspace for the authoritative list.'}</p>}
-              <Link className="kayad-command-inline-link" to="/admin/auctions">Open live auction operations <ChevronRight size={14}/></Link>
+              <p className="kayard-command-data-note" data-testid="live-auctions-total">Platform total (server count): {stat('activeAuctions')}. Rows below come from the latest vehicle records loaded here and may not list every live auction.</p>
+              {cars.filter(car => (car.auctionStatus || car.auction_status || '').toLowerCase() === 'live').slice(0, 4).map(car => <div className="kayard-command-auction-row" key={car._id}><div className="kayard-command-auction-thumb"><Car size={20}/></div><div className="kayard-command-auction-info"><strong>{car.title || 'Live vehicle auction'}</strong><small>{typeof (car.currentBid ?? car.current_bid) === 'number' ? `KES ${(car.currentBid ?? car.current_bid as number).toLocaleString()}` : typeof car.price === 'number' ? `Starting price KES ${car.price.toLocaleString()}` : 'Current bid unavailable'}</small></div><span className="kayard-command-live">Live</span></div>)}
+              {!cars.some(car => (car.auctionStatus || car.auction_status || '').toLowerCase() === 'live') && <p className="kayard-command-empty">{loading ? 'Loading auction records…' : restricted.includes('vehicle records') ? 'Auction details are restricted with the vehicle records for this role.' : down('vehicle records') ? 'Auction records may be unavailable.' : 'No live auctions in the loaded vehicle records. Open the auction workspace for the authoritative list.'}</p>}
+              <Link className="kayard-command-inline-link" to="/admin/auctions">Open live auction operations <ChevronRight size={14}/></Link>
             </section>
-            <section className="kayad-command-panel" aria-labelledby="recent-activity-heading">
+            <section className="kayard-command-panel" aria-labelledby="recent-activity-heading">
               <header><h2 id="recent-activity-heading">Recent Activity</h2>{canOpen('/admin/security-log') && <Link to="/admin/security-log">View All</Link>}</header>
               {auditLogs.length > 0 ? (
-                <ul className="kayad-command-activity-list">
+                <ul className="kayard-command-activity-list">
                   {auditLogs.slice(0, 4).map((log, i) => {
                     const when = log.createdAt || log.timestamp;
                     const valid = typeof when === 'string' && !Number.isNaN(Date.parse(when));
@@ -598,38 +598,38 @@ export const AdminView: React.FC<AdminViewProps> = ({ vehicles, onQuickViewVehic
                   })}
                 </ul>
               ) : (
-                <p className="kayad-command-empty">{loading ? 'Loading audit activity…' : restricted.includes('audit log') ? 'Audit activity is restricted for this role.' : down('audit log') ? 'Audit activity is unavailable right now. This is not a confirmation that nothing happened.' : 'No audit activity was returned.'}</p>
+                <p className="kayard-command-empty">{loading ? 'Loading audit activity…' : restricted.includes('audit log') ? 'Audit activity is restricted for this role.' : down('audit log') ? 'Audit activity is unavailable right now. This is not a confirmation that nothing happened.' : 'No audit activity was returned.'}</p>
               )}
             </section>
-            <section className="kayad-command-panel" aria-labelledby="team-heading" data-testid="team-panel"><header><h2 id="team-heading">Team Members</h2>{canOpen('/admin/staff') && <Link to="/admin/staff">View All</Link>}</header>{activeStaffList.slice(0, 3).map(u => <div className="kayad-command-team-row" key={u._id}><span className="kayad-command-team-avatar">{(u.name || u.email || 'S').charAt(0).toUpperCase()}</span><div><strong>{u.name || 'Staff member'}</strong><small>{String(u.role || 'Staff role unavailable').replace(/_/g, ' ')}</small></div></div>)}{staffList && activeStaffList.length > 0 && <p className="kayad-command-data-note" data-testid="team-scope-note">Showing {Math.min(3, activeStaffList.length)} of {activeStaffList.length} active KAYARD platform staff (complete staff list). Dealership team members are managed by their dealerships and are not shown here.</p>}{!staffList && <p className="kayad-command-empty">{loading ? 'Loading team records…' : !canOpen('/admin/staff') ? 'The platform staff list is restricted to the Super Admin.' : down('staff list') ? 'Staff list unavailable. Open staff management for the authoritative list.' : 'Platform staff list not loaded.'}</p>}{staffList && !activeStaffList.length && <p className="kayad-command-empty">No active platform staff accounts were returned.</p>}{canOpen('/admin/staff') && <Link className="kayad-command-inline-link" to="/admin/staff">Manage staff <ChevronRight size={14}/></Link>}</section>
-            <section className="kayad-command-panel" aria-labelledby="rbac-heading" data-testid="rbac-panel"><header><h2 id="rbac-heading">Role-Based Access Control</h2><Link to="/admin/staff-permissions">Manage Roles</Link></header>{staffList ? <div className="kayad-command-role-summary">{staffRoleCounts.slice(0, 4).map(([role, count]) => <div key={role}><span>{role.replace(/_/g, ' ')}</span><b>{count}</b></div>)}</div> : null}<p className="kayad-command-data-note" data-testid="rbac-scope-note">{staffList ? `Active KAYARD platform staff by role, from the complete staff list${staffRoleCounts.length > 4 ? ` (top 4 of ${staffRoleCounts.length} roles shown)` : ''}. Customer, dealer and dealership team accounts are not roles here.` : !canOpen('/admin/staff') ? 'Role membership counts are restricted to the Super Admin; none are shown here.' : loading ? 'Loading role membership…' : 'Role membership counts are unavailable right now; none are shown.'}</p><Link className="kayad-command-inline-link" to="/admin/staff-permissions">Review permissions <ChevronRight size={14}/></Link></section>
+            <section className="kayard-command-panel" aria-labelledby="team-heading" data-testid="team-panel"><header><h2 id="team-heading">Team Members</h2>{canOpen('/admin/staff') && <Link to="/admin/staff">View All</Link>}</header>{activeStaffList.slice(0, 3).map(u => <div className="kayard-command-team-row" key={u._id}><span className="kayard-command-team-avatar">{(u.name || u.email || 'S').charAt(0).toUpperCase()}</span><div><strong>{u.name || 'Staff member'}</strong><small>{String(u.role || 'Staff role unavailable').replace(/_/g, ' ')}</small></div></div>)}{staffList && activeStaffList.length > 0 && <p className="kayard-command-data-note" data-testid="team-scope-note">Showing {Math.min(3, activeStaffList.length)} of {activeStaffList.length} active KAYARD platform staff (complete staff list). Dealership team members are managed by their dealerships and are not shown here.</p>}{!staffList && <p className="kayard-command-empty">{loading ? 'Loading team records…' : !canOpen('/admin/staff') ? 'The platform staff list is restricted to the Super Admin.' : down('staff list') ? 'Staff list unavailable. Open staff management for the authoritative list.' : 'Platform staff list not loaded.'}</p>}{staffList && !activeStaffList.length && <p className="kayard-command-empty">No active platform staff accounts were returned.</p>}{canOpen('/admin/staff') && <Link className="kayard-command-inline-link" to="/admin/staff">Manage staff <ChevronRight size={14}/></Link>}</section>
+            <section className="kayard-command-panel" aria-labelledby="rbac-heading" data-testid="rbac-panel"><header><h2 id="rbac-heading">Role-Based Access Control</h2><Link to="/admin/staff-permissions">Manage Roles</Link></header>{staffList ? <div className="kayard-command-role-summary">{staffRoleCounts.slice(0, 4).map(([role, count]) => <div key={role}><span>{role.replace(/_/g, ' ')}</span><b>{count}</b></div>)}</div> : null}<p className="kayard-command-data-note" data-testid="rbac-scope-note">{staffList ? `Active KAYARD platform staff by role, from the complete staff list${staffRoleCounts.length > 4 ? ` (top 4 of ${staffRoleCounts.length} roles shown)` : ''}. Customer, dealer and dealership team accounts are not roles here.` : !canOpen('/admin/staff') ? 'Role membership counts are restricted to the Super Admin; none are shown here.' : loading ? 'Loading role membership…' : 'Role membership counts are unavailable right now; none are shown.'}</p><Link className="kayard-command-inline-link" to="/admin/staff-permissions">Review permissions <ChevronRight size={14}/></Link></section>
           </div>
-          <aside className="kayad-command-rail" aria-label="Account and system information" data-testid="admin-right-rail">
-            <section className="kayad-command-panel kayad-command-rail-panel" aria-labelledby="right-rail-account-heading">
+          <aside className="kayard-command-rail" aria-label="Account and system information" data-testid="admin-right-rail">
+            <section className="kayard-command-panel kayard-command-rail-panel" aria-labelledby="right-rail-account-heading">
               <header><h2 id="right-rail-account-heading">My Account</h2></header>
-              <div className="kayad-command-account">
-                <div className="kayad-command-avatar" aria-hidden="true">{typeof sessionUser?.name === 'string' && sessionUser.name.trim() ? sessionUser.name.trim().charAt(0).toUpperCase() : '—'}</div>
-                <div className="kayad-command-account-copy">
+              <div className="kayard-command-account">
+                <div className="kayard-command-avatar" aria-hidden="true">{typeof sessionUser?.name === 'string' && sessionUser.name.trim() ? sessionUser.name.trim().charAt(0).toUpperCase() : '—'}</div>
+                <div className="kayard-command-account-copy">
                   <strong>{typeof sessionUser?.name === 'string' && sessionUser.name.trim() ? sessionUser.name.trim() : 'Account name unavailable'}</strong>
                   <small>{adminRoleLabel(sessionUser?.role) ?? 'Role unavailable'}</small>
                 </div>
               </div>
-              <nav className="kayad-command-rail-links" aria-label="Account shortcuts">
+              <nav className="kayard-command-rail-links" aria-label="Account shortcuts">
                 <Link to="/admin">Operations Dashboard <ChevronRight size={14} aria-hidden="true" /></Link>
                 <Link to="/admin/settings">Account Settings <ChevronRight size={14} aria-hidden="true" /></Link>
                 <Link to="/admin/security-log">Audit &amp; Logs <ChevronRight size={14} aria-hidden="true" /></Link>
               </nav>
             </section>
-            <section className="kayad-command-panel kayad-command-rail-panel" aria-labelledby="right-rail-department-heading">
+            <section className="kayard-command-panel kayard-command-rail-panel" aria-labelledby="right-rail-department-heading">
               <header><h2 id="right-rail-department-heading">Department Overview</h2><Link to="/admin/staff">View All</Link></header>
-              <div className="kayad-command-rail-summary"><Building2 size={17} aria-hidden="true" /><p className="kayad-command-empty">Department information is managed in the existing staff and departmental workspace.</p></div>
-              <Link className="kayad-command-rail-primary" to="/admin/staff">Staff &amp; Departments <ChevronRight size={14} aria-hidden="true" /></Link>
+              <div className="kayard-command-rail-summary"><Building2 size={17} aria-hidden="true" /><p className="kayard-command-empty">Department information is managed in the existing staff and departmental workspace.</p></div>
+              <Link className="kayard-command-rail-primary" to="/admin/staff">Staff &amp; Departments <ChevronRight size={14} aria-hidden="true" /></Link>
             </section>
             <AdminAlertsPanel />
-            <section className="kayad-command-panel kayad-command-rail-panel" aria-labelledby="right-rail-provider-heading">
+            <section className="kayard-command-panel kayard-command-rail-panel" aria-labelledby="right-rail-provider-heading">
               <header><h2 id="right-rail-provider-heading">Provider Status</h2><Link to="/admin/provider-governance">View All</Link></header>
-              <div className="kayad-command-rail-summary"><ProvidersIcon size={17} aria-hidden="true" /><p className="kayad-command-empty">Live connectivity is not verified in this summary. Review provider governance for the available records and verification state.</p></div>
-              <Link className="kayad-command-rail-primary" to="/admin/provider-governance">Providers &amp; Integrations <ChevronRight size={14} aria-hidden="true" /></Link>
+              <div className="kayard-command-rail-summary"><ProvidersIcon size={17} aria-hidden="true" /><p className="kayard-command-empty">Live connectivity is not verified in this summary. Review provider governance for the available records and verification state.</p></div>
+              <Link className="kayard-command-rail-primary" to="/admin/provider-governance">Providers &amp; Integrations <ChevronRight size={14} aria-hidden="true" /></Link>
             </section>
           </aside>
         </div>

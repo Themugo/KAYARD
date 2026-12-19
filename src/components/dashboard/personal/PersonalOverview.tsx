@@ -42,7 +42,7 @@ const time = (l: BackendCar) => { const a = l as any; const t = Date.parse(a.upd
 
 function MetricCard({ title, metric, icon: Icon, onClick, density }: { title: string; metric: Metric; icon: React.ElementType; onClick: () => void; density: Props['density'] }) {
   return (
-    <button type="button" onClick={onClick} className={`${card} ${density === 'compact' ? 'p-3' : 'p-4'} text-left transition hover:border-[#11B8A6]`} data-kayad-metric={title}>
+    <button type="button" onClick={onClick} className={`${card} ${density === 'compact' ? 'p-3' : 'p-4'} text-left transition hover:border-[#11B8A6]`} data-kayard-metric={title}>
       <div className="flex items-center justify-between gap-2"><span className={label}>{title}</span><Icon size={18} className="shrink-0 text-[#11B8A6]" aria-hidden="true" /></div>
       <p className={`mt-2 font-black text-[#082B40] ${metric.state === 'ready' ? 'text-2xl' : 'text-base'}`}>{show(metric)}</p>
     </button>
@@ -56,7 +56,7 @@ function VehicleRow({ l, onManage }: { l: BackendCar; onManage: () => void }) {
   const place = l.location_city || l.city;
   const facts = [l.year, typeof l.mileage === 'number' ? `${l.mileage.toLocaleString('en-KE')} km` : null, l.fuel, place].filter(Boolean).join(' · ');
   return (
-    <li className="flex gap-3 rounded-xl border border-[#DCE9E7] p-3" data-kayad-vehicle-summary={l.id}>
+    <li className="flex gap-3 rounded-xl border border-[#DCE9E7] p-3" data-kayard-vehicle-summary={l.id}>
       <div className="h-20 w-28 shrink-0 overflow-hidden rounded-lg bg-[#E1EDEB]">
         {photo ? <img src={photo} alt={`${l.brand} ${l.model}`} loading="lazy" className="h-full w-full object-cover" /> : <div className="grid h-full place-items-center text-[#5B7480]"><Car size={22} aria-hidden="true" /></div>}
       </div>
@@ -98,10 +98,10 @@ export default function PersonalOverview({ density, sourceError, listings, listi
     : <span className="inline-flex items-center gap-1 rounded-full bg-[#F4F9F8] px-2 py-0.5 text-[11px] font-bold text-[#475569] ring-1 ring-inset ring-[#DCE9E7]"><CircleAlert size={12} aria-hidden="true" />{text}</span>;
 
   return (
-    <div className="space-y-4" data-kayad-personal-overview="true">
+    <div className="space-y-4" data-kayard-personal-overview="true">
       {sourceError && <div role="alert" className="rounded-xl border border-[#B8D9D6] bg-[#F5FBFA] p-3 text-xs font-semibold text-[#0A3545]">{sourceError}</div>}
       {attention.length > 0 && (
-        <section className="rounded-xl border border-[#F2D9A6] bg-[#FFFBF0] p-3 sm:p-4" aria-labelledby="overview-attention-title" data-kayad-attention="true">
+        <section className="rounded-xl border border-[#F2D9A6] bg-[#FFFBF0] p-3 sm:p-4" aria-labelledby="overview-attention-title" data-kayard-attention="true">
           <div className="flex items-center gap-2"><Bell size={15} className="text-[#9A5B13]" aria-hidden="true" /><h2 id="overview-attention-title" className="text-sm font-black text-[#5C3A0B]">Needs your attention</h2></div>
           <ul className="mt-2 divide-y divide-[#F2D9A6]/70">
             {attention.map((a) => (
@@ -165,7 +165,7 @@ export default function PersonalOverview({ density, sourceError, listings, listi
             </div>
           </section>
 
-          <section className="rounded-xl border border-[#DCE9E7] bg-[#F4F9F8] p-4 sm:p-5" aria-labelledby="overview-trust-title" data-kayad-account-trust="true">
+          <section className="rounded-xl border border-[#DCE9E7] bg-[#F4F9F8] p-4 sm:p-5" aria-labelledby="overview-trust-title" data-kayard-account-trust="true">
             <p className={label}>Account</p><h2 id="overview-trust-title" className="text-lg font-black text-[#082B40]">Account & trust</h2>
             <dl className="mt-3 space-y-2 text-sm">
               <div className="flex items-center justify-between gap-3"><dt className="text-[#475569]">Email</dt><dd>{chip(trust.emailVerified === true, trust.emailVerified === true ? 'Verified' : trust.emailVerified === false ? 'Not verified' : 'Status unavailable')}</dd></div>

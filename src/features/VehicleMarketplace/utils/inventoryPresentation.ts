@@ -2,7 +2,7 @@ export type InventoryGridColumns = 1 | 2 | 3 | 4 | 5;
 
 /**
  * Columns actually rendered for the result area's width. Mirrors the CSS
- * container queries in index.css (.kayad-inventory-grid):
+ * container queries in index.css (.kayard-inventory-grid):
  *   <320 -> 1, <760 -> 2, <940 -> 3, <1280 -> at most 4, >=1280 -> requested.
  * Phones get two columns (approved mobile design) whenever the result area is at least 320px wide; narrower areas keep one.
  */

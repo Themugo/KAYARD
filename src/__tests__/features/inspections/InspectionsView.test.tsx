@@ -21,7 +21,7 @@ vi.mock('../../../context/SocketContext', () => ({ useSocket: () => ({ joinInspe
 import InspectionsView from '../../../features/InspectionsView';
 
 const user = { id: 'u1', name: 'Amina' } as never;
-const kayadDone = { id: 'ord-done', status: 'completed', overallScore: 82, conditionRating: 'good', inspectorNotes: 'Solid car', car: { id: 'c1', title: 'Prado' }, inspector: { id: 'i', name: 'Jane' }, createdAt: '2026-10-01T00:00:00Z', completedAt: '2026-10-02T00:00:00Z' };
+const kayardDone = { id: 'ord-done', status: 'completed', overallScore: 82, conditionRating: 'good', inspectorNotes: 'Solid car', car: { id: 'c1', title: 'Prado' }, inspector: { id: 'i', name: 'Jane' }, createdAt: '2026-10-01T00:00:00Z', completedAt: '2026-10-02T00:00:00Z' };
 const booking = { id: 'bk1', reference: 'INS-100', status: 'booked', paymentStatus: 'pending', vehicle: { year: 2019, make: 'Subaru', model: 'Outback' }, totalPrice: 4500, currency: 'KES', createdAt: '2026-10-05T00:00:00Z', provider: { name: 'AutoCheck' } };
 
 const renderView = (props: Record<string, unknown> = {}) =>
@@ -60,7 +60,7 @@ describe('InspectionsView', () => {
   });
 
   it('merges both sources, newest first, with real statuses and actions', async () => {
-    getMy.mockResolvedValue({ success: true, orders: [kayadDone] });
+    getMy.mockResolvedValue({ success: true, orders: [kayardDone] });
     getBookings.mockResolvedValue({ bookings: [booking] });
     renderView({ viewMode: 'account', initialTab: 'mine' });
     const items = await screen.findAllByRole('listitem').then((l) => l.filter((x) => x.querySelector('h3')));
@@ -94,7 +94,7 @@ describe('InspectionsView', () => {
   });
 
   it('opens a KAYAD report with only stored facts', async () => {
-    getMy.mockResolvedValue({ success: true, orders: [kayadDone] });
+    getMy.mockResolvedValue({ success: true, orders: [kayardDone] });
     getBookings.mockResolvedValue({ bookings: [] });
     renderView({ viewMode: 'account', initialTab: 'reports' });
     fireEvent.click(await screen.findByRole('button', { name: /View report/ }));
@@ -133,7 +133,7 @@ describe('InspectionsView', () => {
   });
 
   it('masks the previous account records immediately when the signed-in identity changes', async () => {
-    getMy.mockResolvedValueOnce({ success: true, orders: [kayadDone] }).mockImplementation(() => new Promise(() => {}));
+    getMy.mockResolvedValueOnce({ success: true, orders: [kayardDone] }).mockImplementation(() => new Promise(() => {}));
     getBookings.mockResolvedValueOnce({ bookings: [] }).mockImplementation(() => new Promise(() => {}));
     const view = renderView({ viewMode: 'account', initialTab: 'mine' });
     expect(await screen.findByText('Prado')).toBeTruthy();

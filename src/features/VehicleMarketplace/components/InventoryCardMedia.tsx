@@ -34,7 +34,7 @@ const InventoryCardMedia: React.FC<Props> = ({ title, images = [], thumbs, class
 
   return (
     <>
-      <div className={`kayad-vc-media relative bg-[#EEF2F3] shrink-0 overflow-hidden ${className}`}>
+      <div className={`kayard-vc-media relative bg-[#EEF2F3] shrink-0 overflow-hidden ${className}`}>
         <VehicleImage
           src={images[current]}
           alt={title}

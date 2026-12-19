@@ -43,20 +43,20 @@ export default function ResetPasswordPage() {
   return (
     <PremiumAuthShell mode="signin" eyebrow="Account recovery" title="Choose a new password" description="Pick a strong password you do not use anywhere else.">
       {done ? (
-        <div className="kayad-auth-form">
-          <div className="kayad-auth-notice" role="status">Your password has been reset. Sign in with the new password.</div>
-          <Link to={loginPath} className="kayad-auth-submit text-center">Continue to sign in</Link>
+        <div className="kayard-auth-form">
+          <div className="kayard-auth-notice" role="status">Your password has been reset. Sign in with the new password.</div>
+          <Link to={loginPath} className="kayard-auth-submit text-center">Continue to sign in</Link>
         </div>
       ) : (
-        <form onSubmit={submit} className="kayad-auth-form" noValidate>
+        <form onSubmit={submit} className="kayard-auth-form" noValidate>
           {errors.form && (
-            <div className="kayad-auth-error" role="alert">
+            <div className="kayard-auth-error" role="alert">
               {errors.form} <Link to="/forgot-password" className="font-bold underline">Request a new link</Link>
             </div>
           )}
           <PasswordField label="New password" autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} error={errors.password} showRules required />
           <PasswordField label="Confirm password" autoComplete="new-password" value={confirm} onChange={(e) => setConfirm(e.target.value)} error={errors.confirm} required />
-          <button className="kayad-auth-submit" type="submit" disabled={loading || !token}>{loading ? 'Updating…' : 'Update password'}</button>
+          <button className="kayard-auth-submit" type="submit" disabled={loading || !token}>{loading ? 'Updating…' : 'Update password'}</button>
         </form>
       )}
     </PremiumAuthShell>

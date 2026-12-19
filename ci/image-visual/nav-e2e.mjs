@@ -23,15 +23,15 @@ async function session(w, logoutMode) {
     return json(route, { success: true, data: [], leads: [], enquiries: [] });
   });
   await page.goto(`http://127.0.0.1:${PORT}/?nav=dashboard`, { waitUntil: 'domcontentloaded' });
-  await page.waitForSelector('[data-kayad-personal-banner="overview"]', { timeout: 60000 }); await page.waitForTimeout(1500);
+  await page.waitForSelector('[data-kayard-personal-banner="overview"]', { timeout: 60000 }); await page.waitForTimeout(1500);
   return { ctx, page, state };
 }
-const nav = (page) => page.evaluate(() => { const b = (l) => document.querySelector(`nav[aria-label="Page navigation"] button[aria-label="${l}"]`); return { back: b('Go to previous page')?.disabled, fwd: b('Go forward to next page')?.disabled, crumb: document.querySelector('[aria-label="Breadcrumb"]')?.textContent, url: location.search, banner: document.querySelector('[data-kayad-personal-banner]')?.getAttribute('data-kayad-personal-banner') }; });
+const nav = (page) => page.evaluate(() => { const b = (l) => document.querySelector(`nav[aria-label="Page navigation"] button[aria-label="${l}"]`); return { back: b('Go to previous page')?.disabled, fwd: b('Go forward to next page')?.disabled, crumb: document.querySelector('[aria-label="Breadcrumb"]')?.textContent, url: location.search, banner: document.querySelector('[data-kayard-personal-banner]')?.getAttribute('data-kayard-personal-banner') }; });
 for (const w of [390, 1280]) {
   // --- navigation
   let { ctx, page } = await session(w, 'ok');
   const n0 = await nav(page); ok(`[${w}] overview loads, breadcrumb shows Overview`, /Overview/.test(n0.crumb || ''), JSON.stringify(n0));
-  const bb = await page.locator('nav[aria-label="Page navigation"]').boundingBox(); const bar = await page.locator('[data-kayad-personal-banner]').boundingBox();
+  const bb = await page.locator('nav[aria-label="Page navigation"]').boundingBox(); const bar = await page.locator('[data-kayard-personal-banner]').boundingBox();
   ok(`[${w}] nav bar sits above the banner, inside the viewport`, bb && bar && bb.y + bb.height <= bar.y + 1 && bb.x >= 0 && bb.x + bb.width <= w, JSON.stringify({ nav: bb, banner: bar && bar.y }));
   await page.getByRole('button', { name: /^Create listing/ }).first().click(); await page.waitForTimeout(1200);
   const n1 = await nav(page); ok(`[${w}] opening a section shows section banner + back enabled`, n1.banner === 'section' && n1.back === false, JSON.stringify(n1));

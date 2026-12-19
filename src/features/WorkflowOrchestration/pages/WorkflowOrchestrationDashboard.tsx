@@ -30,7 +30,7 @@ import {
   ChevronRight,
 } from 'lucide-react';
 
-const KAYAD_COLORS = {
+const KAYARD_COLORS = {
   lightNavy: '#12576D',
   warmBeige: '#EEF7F5',
   white: '#ffffff',
@@ -98,14 +98,14 @@ export default function WorkflowOrchestrationDashboard() {
   ];
 
   return (
-    <div className="min-h-screen" style={{ backgroundColor: KAYAD_COLORS.warmBeige }}>
+    <div className="min-h-screen" style={{ backgroundColor: KAYARD_COLORS.warmBeige }}>
       {/* Header */}
-      <header className="shadow-md" style={{ backgroundColor: KAYAD_COLORS.lightNavy }}>
+      <header className="shadow-md" style={{ backgroundColor: KAYARD_COLORS.lightNavy }}>
         <div className="max-w-7xl mx-auto px-6 py-4">
           <div className="flex justify-between items-center">
             <div className="flex items-center gap-4">
               <div className="p-2 rounded-lg" style={{ backgroundColor: 'rgba(255,255,255,0.1)' }}>
-                <Workflow size={32} color={KAYAD_COLORS.white} />
+                <Workflow size={32} color={KAYARD_COLORS.white} />
               </div>
               <div>
                 <h1 className="text-xl font-bold text-white">Workflow Orchestration Engine</h1>
@@ -113,7 +113,7 @@ export default function WorkflowOrchestrationDashboard() {
               </div>
             </div>
             <div className="flex items-center gap-4">
-              <span className="px-3 py-1 rounded-full text-sm font-medium" style={{ backgroundColor: KAYAD_COLORS.emerald, color: KAYAD_COLORS.white }}>
+              <span className="px-3 py-1 rounded-full text-sm font-medium" style={{ backgroundColor: KAYARD_COLORS.emerald, color: KAYARD_COLORS.white }}>
                 Health: {ORCHESTRATION_DATA.healthScore}%
               </span>
               <span className="text-sm" style={{ color: 'rgba(255,255,255,0.7)' }}>
@@ -135,14 +135,14 @@ export default function WorkflowOrchestrationDashboard() {
                 activeTab === tab.id ? 'text-white' : ''
               }`}
               style={{
-                backgroundColor: activeTab === tab.id ? KAYAD_COLORS.lightNavy : KAYAD_COLORS.white,
-                color: activeTab === tab.id ? KAYAD_COLORS.white : KAYAD_COLORS.lightNavy,
+                backgroundColor: activeTab === tab.id ? KAYARD_COLORS.lightNavy : KAYARD_COLORS.white,
+                color: activeTab === tab.id ? KAYARD_COLORS.white : KAYARD_COLORS.lightNavy,
               }}
             >
               {tab.icon}
               {tab.label}
               {tab.badge && (
-                <span className="px-2 py-0.5 rounded-full text-xs" style={{ backgroundColor: activeTab === tab.id ? 'rgba(255,255,255,0.2)' : KAYAD_COLORS.amber, color: KAYAD_COLORS.white }}>
+                <span className="px-2 py-0.5 rounded-full text-xs" style={{ backgroundColor: activeTab === tab.id ? 'rgba(255,255,255,0.2)' : KAYARD_COLORS.amber, color: KAYARD_COLORS.white }}>
                   {tab.badge}
                 </span>
               )}
@@ -183,8 +183,8 @@ export default function WorkflowOrchestrationDashboard() {
             </div>
 
             {/* Module Status Grid */}
-            <div className="rounded-xl p-6 shadow-md" style={{ backgroundColor: KAYAD_COLORS.white }}>
-              <h3 className="font-semibold mb-4" style={{ color: KAYAD_COLORS.lightNavy }}>Module Integration Status</h3>
+            <div className="rounded-xl p-6 shadow-md" style={{ backgroundColor: KAYARD_COLORS.white }}>
+              <h3 className="font-semibold mb-4" style={{ color: KAYARD_COLORS.lightNavy }}>Module Integration Status</h3>
               <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                 {MODULES.map((module, index) => (
                   <motion.div
@@ -193,16 +193,16 @@ export default function WorkflowOrchestrationDashboard() {
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: index * 0.05 }}
                     className="p-4 rounded-lg border-2 cursor-pointer hover:shadow-md transition-shadow"
-                    style={{ borderColor: module.status === 'active' ? KAYAD_COLORS.emerald : KAYAD_COLORS.amber }}
+                    style={{ borderColor: module.status === 'active' ? KAYARD_COLORS.emerald : KAYARD_COLORS.amber }}
                   >
                     <div className="flex items-center gap-3 mb-3">
-                      <div className="p-2 rounded-lg" style={{ backgroundColor: `${KAYAD_COLORS.lightNavy}15` }}>
+                      <div className="p-2 rounded-lg" style={{ backgroundColor: `${KAYARD_COLORS.lightNavy}15` }}>
                         {module.icon}
                       </div>
-                      <span className="w-2 h-2 rounded-full" style={{ backgroundColor: module.status === 'active' ? KAYAD_COLORS.emerald : KAYAD_COLORS.amber }} />
+                      <span className="w-2 h-2 rounded-full" style={{ backgroundColor: module.status === 'active' ? KAYARD_COLORS.emerald : KAYARD_COLORS.amber }} />
                     </div>
-                    <h4 className="font-medium mb-2" style={{ color: KAYAD_COLORS.lightNavy }}>{module.name}</h4>
-                    <div className="text-xs space-y-1" style={{ color: KAYAD_COLORS.softBlue }}>
+                    <h4 className="font-medium mb-2" style={{ color: KAYARD_COLORS.lightNavy }}>{module.name}</h4>
+                    <div className="text-xs space-y-1" style={{ color: KAYARD_COLORS.softBlue }}>
                       {Object.entries(module.metrics).slice(0, 2).map(([key, value]) => (
                         <p key={key}>{key.replace('_', ' ')}: {String(value)}</p>
                       ))}
@@ -215,23 +215,23 @@ export default function WorkflowOrchestrationDashboard() {
             {/* Journey Funnel & Active Workflows */}
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
               {/* Journey Funnel */}
-              <div className="rounded-xl p-6 shadow-md" style={{ backgroundColor: KAYAD_COLORS.white }}>
-                <h3 className="font-semibold mb-4" style={{ color: KAYAD_COLORS.lightNavy }}>Journey Conversion</h3>
+              <div className="rounded-xl p-6 shadow-md" style={{ backgroundColor: KAYARD_COLORS.white }}>
+                <h3 className="font-semibold mb-4" style={{ color: KAYARD_COLORS.lightNavy }}>Journey Conversion</h3>
                 <div className="space-y-4">
                   {Object.entries(JOURNEY_STATS).map(([type, stats]) => (
                     <div key={type} className="flex items-center gap-4">
-                      <div className="w-20 text-sm capitalize" style={{ color: KAYAD_COLORS.softBlue }}>{type}</div>
+                      <div className="w-20 text-sm capitalize" style={{ color: KAYARD_COLORS.softBlue }}>{type}</div>
                       <div className="flex-1">
-                        <div className="h-6 rounded-full overflow-hidden flex" style={{ backgroundColor: KAYAD_COLORS.warmBeige }}>
+                        <div className="h-6 rounded-full overflow-hidden flex" style={{ backgroundColor: KAYARD_COLORS.warmBeige }}>
                           <div
                             className="h-full rounded-full flex items-center justify-end pr-2"
-                            style={{ width: `${stats.conversion}%`, backgroundColor: KAYAD_COLORS.emerald }}
+                            style={{ width: `${stats.conversion}%`, backgroundColor: KAYARD_COLORS.emerald }}
                           >
                             <span className="text-xs font-medium text-white">{stats.conversion}%</span>
                           </div>
                         </div>
                       </div>
-                      <div className="text-sm" style={{ color: KAYAD_COLORS.softBlue }}>
+                      <div className="text-sm" style={{ color: KAYARD_COLORS.softBlue }}>
                         {stats.completed}/{stats.started}
                       </div>
                     </div>
@@ -240,10 +240,10 @@ export default function WorkflowOrchestrationDashboard() {
               </div>
 
               {/* Active Workflows */}
-              <div className="rounded-xl p-6 shadow-md" style={{ backgroundColor: KAYAD_COLORS.white }}>
+              <div className="rounded-xl p-6 shadow-md" style={{ backgroundColor: KAYARD_COLORS.white }}>
                 <div className="flex justify-between items-center mb-4">
-                  <h3 className="font-semibold" style={{ color: KAYAD_COLORS.lightNavy }}>Active Workflows</h3>
-                  <span className="text-sm px-2 py-1 rounded" style={{ backgroundColor: `${KAYAD_COLORS.emerald}20`, color: KAYAD_COLORS.emerald }}>
+                  <h3 className="font-semibold" style={{ color: KAYARD_COLORS.lightNavy }}>Active Workflows</h3>
+                  <span className="text-sm px-2 py-1 rounded" style={{ backgroundColor: `${KAYARD_COLORS.emerald}20`, color: KAYARD_COLORS.emerald }}>
                     {ACTIVE_WORKFLOWS.length} Active
                   </span>
                 </div>
@@ -255,22 +255,22 @@ export default function WorkflowOrchestrationDashboard() {
                       animate={{ opacity: 1, x: 0 }}
                       transition={{ delay: index * 0.1 }}
                       className="p-3 rounded-lg flex items-center justify-between"
-                      style={{ backgroundColor: KAYAD_COLORS.warmBeige }}
+                      style={{ backgroundColor: KAYARD_COLORS.warmBeige }}
                     >
                       <div className="flex items-center gap-3">
-                        <div className="w-8 h-8 rounded-full flex items-center justify-center" style={{ backgroundColor: `${KAYAD_COLORS.lightNavy}20` }}>
-                          <Workflow size={16} style={{ color: KAYAD_COLORS.lightNavy }} />
+                        <div className="w-8 h-8 rounded-full flex items-center justify-center" style={{ backgroundColor: `${KAYARD_COLORS.lightNavy}20` }}>
+                          <Workflow size={16} style={{ color: KAYARD_COLORS.lightNavy }} />
                         </div>
                         <div>
-                          <p className="text-sm font-medium" style={{ color: KAYAD_COLORS.lightNavy }}>{workflow.vehicle}</p>
-                          <p className="text-xs capitalize" style={{ color: KAYAD_COLORS.softBlue }}>{workflow.type} Journey</p>
+                          <p className="text-sm font-medium" style={{ color: KAYARD_COLORS.lightNavy }}>{workflow.vehicle}</p>
+                          <p className="text-xs capitalize" style={{ color: KAYARD_COLORS.softBlue }}>{workflow.type} Journey</p>
                         </div>
                       </div>
                       <div className="text-right">
-                        <p className="text-xs" style={{ color: KAYAD_COLORS.softBlue }}>{workflow.startedAt}</p>
+                        <p className="text-xs" style={{ color: KAYARD_COLORS.softBlue }}>{workflow.startedAt}</p>
                         <div className="flex items-center gap-1">
-                          <span className="w-2 h-2 rounded-full animate-pulse" style={{ backgroundColor: KAYAD_COLORS.emerald }} />
-                          <span className="text-xs" style={{ color: KAYAD_COLORS.emerald }}>{workflow.currentStep.replace('_', ' ')}</span>
+                          <span className="w-2 h-2 rounded-full animate-pulse" style={{ backgroundColor: KAYARD_COLORS.emerald }} />
+                          <span className="text-xs" style={{ color: KAYARD_COLORS.emerald }}>{workflow.currentStep.replace('_', ' ')}</span>
                         </div>
                       </div>
                     </motion.div>
@@ -280,8 +280,8 @@ export default function WorkflowOrchestrationDashboard() {
             </div>
 
             {/* Recent Activity */}
-            <div className="rounded-xl p-6 shadow-md" style={{ backgroundColor: KAYAD_COLORS.white }}>
-              <h3 className="font-semibold mb-4" style={{ color: KAYAD_COLORS.lightNavy }}>Recent Orchestration Activity</h3>
+            <div className="rounded-xl p-6 shadow-md" style={{ backgroundColor: KAYARD_COLORS.white }}>
+              <h3 className="font-semibold mb-4" style={{ color: KAYARD_COLORS.lightNavy }}>Recent Orchestration Activity</h3>
               <div className="space-y-3">
                 {RECENT_ACTIVITY.map((activity, index) => (
                   <motion.div
@@ -290,16 +290,16 @@ export default function WorkflowOrchestrationDashboard() {
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: index * 0.05 }}
                     className="flex items-center gap-4 py-2 border-b last:border-0"
-                    style={{ borderColor: KAYAD_COLORS.warmBeige }}
+                    style={{ borderColor: KAYARD_COLORS.warmBeige }}
                   >
-                    <div className="p-2 rounded-lg" style={{ backgroundColor: `${KAYAD_COLORS.emerald}15`, color: KAYAD_COLORS.emerald }}>
+                    <div className="p-2 rounded-lg" style={{ backgroundColor: `${KAYARD_COLORS.emerald}15`, color: KAYARD_COLORS.emerald }}>
                       {activity.icon}
                     </div>
                     <div className="flex-1">
-                      <p className="text-sm" style={{ color: KAYAD_COLORS.lightNavy }}>{activity.action}</p>
-                      <p className="text-xs" style={{ color: KAYAD_COLORS.softBlue }}>{activity.entity}</p>
+                      <p className="text-sm" style={{ color: KAYARD_COLORS.lightNavy }}>{activity.action}</p>
+                      <p className="text-xs" style={{ color: KAYARD_COLORS.softBlue }}>{activity.entity}</p>
                     </div>
-                    <span className="text-xs" style={{ color: KAYAD_COLORS.softBlue }}>{activity.time}</span>
+                    <span className="text-xs" style={{ color: KAYARD_COLORS.softBlue }}>{activity.time}</span>
                   </motion.div>
                 ))}
               </div>
@@ -311,9 +311,9 @@ export default function WorkflowOrchestrationDashboard() {
         {activeTab === 'workflows' && (
           <div className="space-y-6">
             <div className="flex justify-between items-center">
-              <h2 className="text-xl font-bold" style={{ color: KAYAD_COLORS.lightNavy }}>Workflow Instances</h2>
+              <h2 className="text-xl font-bold" style={{ color: KAYARD_COLORS.lightNavy }}>Workflow Instances</h2>
               <div className="flex gap-2">
-                <button className="px-4 py-2 rounded-lg flex items-center gap-2" style={{ backgroundColor: KAYAD_COLORS.white, color: KAYAD_COLORS.lightNavy }}>
+                <button className="px-4 py-2 rounded-lg flex items-center gap-2" style={{ backgroundColor: KAYARD_COLORS.white, color: KAYARD_COLORS.lightNavy }}>
                   <Search size={18} />
                   Search
                 </button>
@@ -328,35 +328,35 @@ export default function WorkflowOrchestrationDashboard() {
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: index * 0.1 }}
                   className="rounded-xl p-6 shadow-md"
-                  style={{ backgroundColor: KAYAD_COLORS.white }}
+                  style={{ backgroundColor: KAYARD_COLORS.white }}
                 >
                   <div className="flex justify-between items-start mb-4">
                     <div>
                       <div className="flex items-center gap-3 mb-2">
-                        <span className="px-3 py-1 rounded-full text-xs font-medium capitalize" style={{ backgroundColor: `${KAYAD_COLORS.lightNavy}15`, color: KAYAD_COLORS.lightNavy }}>
+                        <span className="px-3 py-1 rounded-full text-xs font-medium capitalize" style={{ backgroundColor: `${KAYARD_COLORS.lightNavy}15`, color: KAYARD_COLORS.lightNavy }}>
                           {workflow.type}
                         </span>
-                        <span className="text-sm font-mono" style={{ color: KAYAD_COLORS.softBlue }}>{workflow.code}</span>
+                        <span className="text-sm font-mono" style={{ color: KAYARD_COLORS.softBlue }}>{workflow.code}</span>
                       </div>
-                      <h3 className="font-semibold text-lg" style={{ color: KAYAD_COLORS.lightNavy }}>{workflow.vehicle}</h3>
-                      <p className="text-sm" style={{ color: KAYAD_COLORS.softBlue }}>Started by {workflow.initiator} • {workflow.startedAt}</p>
+                      <h3 className="font-semibold text-lg" style={{ color: KAYARD_COLORS.lightNavy }}>{workflow.vehicle}</h3>
+                      <p className="text-sm" style={{ color: KAYARD_COLORS.softBlue }}>Started by {workflow.initiator} • {workflow.startedAt}</p>
                     </div>
                     <div className="flex gap-2">
-                      <button className="p-2 rounded-lg" style={{ backgroundColor: KAYAD_COLORS.warmBeige }}>
-                        <Pause size={18} style={{ color: KAYAD_COLORS.lightNavy }} />
+                      <button className="p-2 rounded-lg" style={{ backgroundColor: KAYARD_COLORS.warmBeige }}>
+                        <Pause size={18} style={{ color: KAYARD_COLORS.lightNavy }} />
                       </button>
-                      <button className="p-2 rounded-lg" style={{ backgroundColor: KAYAD_COLORS.warmBeige }}>
-                        <SkipForward size={18} style={{ color: KAYAD_COLORS.lightNavy }} />
+                      <button className="p-2 rounded-lg" style={{ backgroundColor: KAYARD_COLORS.warmBeige }}>
+                        <SkipForward size={18} style={{ color: KAYARD_COLORS.lightNavy }} />
                       </button>
-                      <button className="p-2 rounded-lg" style={{ backgroundColor: `${KAYAD_COLORS.emerald}15` }}>
-                        <ChevronRight size={18} style={{ color: KAYAD_COLORS.emerald }} />
+                      <button className="p-2 rounded-lg" style={{ backgroundColor: `${KAYARD_COLORS.emerald}15` }}>
+                        <ChevronRight size={18} style={{ color: KAYARD_COLORS.emerald }} />
                       </button>
                     </div>
                   </div>
 
                   {/* Workflow Progress */}
                   <div className="relative">
-                    <div className="absolute left-0 right-0 top-1/2 h-0.5 -translate-y-1/2" style={{ backgroundColor: KAYAD_COLORS.warmBeige }} />
+                    <div className="absolute left-0 right-0 top-1/2 h-0.5 -translate-y-1/2" style={{ backgroundColor: KAYARD_COLORS.warmBeige }} />
                     <div className="relative flex justify-between">
                       {['start', 'search', 'view', 'inspect', 'finance', 'reserve', 'purchase', 'complete'].map((step, i) => {
                         const isActive = step === workflow.currentStep.split('_')[0];
@@ -366,13 +366,13 @@ export default function WorkflowOrchestrationDashboard() {
                             <div
                               className="w-8 h-8 rounded-full flex items-center justify-center z-10"
                               style={{
-                                backgroundColor: isCompleted ? KAYAD_COLORS.emerald : isActive ? KAYAD_COLORS.lightNavy : KAYAD_COLORS.warmBeige,
-                                color: isCompleted || isActive ? KAYAD_COLORS.white : KAYAD_COLORS.softBlue,
+                                backgroundColor: isCompleted ? KAYARD_COLORS.emerald : isActive ? KAYARD_COLORS.lightNavy : KAYARD_COLORS.warmBeige,
+                                color: isCompleted || isActive ? KAYARD_COLORS.white : KAYARD_COLORS.softBlue,
                               }}
                             >
                               {isCompleted ? <CheckCircle size={16} /> : <span className="text-xs">{i + 1}</span>}
                             </div>
-                            <span className="text-xs mt-1 capitalize" style={{ color: KAYAD_COLORS.softBlue }}>{step}</span>
+                            <span className="text-xs mt-1 capitalize" style={{ color: KAYARD_COLORS.softBlue }}>{step}</span>
                           </div>
                         );
                       })}
@@ -387,7 +387,7 @@ export default function WorkflowOrchestrationDashboard() {
         {/* Journeys Tab */}
         {activeTab === 'journeys' && (
           <div className="space-y-6">
-            <h2 className="text-xl font-bold" style={{ color: KAYAD_COLORS.lightNavy }}>User Journey Analytics</h2>
+            <h2 className="text-xl font-bold" style={{ color: KAYARD_COLORS.lightNavy }}>User Journey Analytics</h2>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {Object.entries(JOURNEY_STATS).map(([type, stats]) => (
                 <motion.div
@@ -395,32 +395,32 @@ export default function WorkflowOrchestrationDashboard() {
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
                   className="rounded-xl p-6 shadow-md"
-                  style={{ backgroundColor: KAYAD_COLORS.white }}
+                  style={{ backgroundColor: KAYARD_COLORS.white }}
                 >
                   <div className="flex items-center gap-3 mb-4">
-                    <div className="p-3 rounded-lg" style={{ backgroundColor: `${KAYAD_COLORS.lightNavy}15` }}>
-                      <ArrowRight size={24} style={{ color: KAYAD_COLORS.lightNavy }} />
+                    <div className="p-3 rounded-lg" style={{ backgroundColor: `${KAYARD_COLORS.lightNavy}15` }}>
+                      <ArrowRight size={24} style={{ color: KAYARD_COLORS.lightNavy }} />
                     </div>
-                    <h3 className="font-semibold capitalize" style={{ color: KAYAD_COLORS.lightNavy }}>{type} Journey</h3>
+                    <h3 className="font-semibold capitalize" style={{ color: KAYARD_COLORS.lightNavy }}>{type} Journey</h3>
                   </div>
                   <div className="space-y-4">
                     <div className="flex justify-between items-center">
-                      <span className="text-sm" style={{ color: KAYAD_COLORS.softBlue }}>Started</span>
-                      <span className="font-semibold" style={{ color: KAYAD_COLORS.lightNavy }}>{stats.started}</span>
+                      <span className="text-sm" style={{ color: KAYARD_COLORS.softBlue }}>Started</span>
+                      <span className="font-semibold" style={{ color: KAYARD_COLORS.lightNavy }}>{stats.started}</span>
                     </div>
                     <div className="flex justify-between items-center">
-                      <span className="text-sm" style={{ color: KAYAD_COLORS.softBlue }}>Completed</span>
-                      <span className="font-semibold" style={{ color: KAYAD_COLORS.emerald }}>{stats.completed}</span>
+                      <span className="text-sm" style={{ color: KAYARD_COLORS.softBlue }}>Completed</span>
+                      <span className="font-semibold" style={{ color: KAYARD_COLORS.emerald }}>{stats.completed}</span>
                     </div>
                     <div>
                       <div className="flex justify-between items-center mb-2">
-                        <span className="text-sm" style={{ color: KAYAD_COLORS.softBlue }}>Conversion Rate</span>
-                        <span className="font-semibold" style={{ color: KAYAD_COLORS.lightNavy }}>{stats.conversion}%</span>
+                        <span className="text-sm" style={{ color: KAYARD_COLORS.softBlue }}>Conversion Rate</span>
+                        <span className="font-semibold" style={{ color: KAYARD_COLORS.lightNavy }}>{stats.conversion}%</span>
                       </div>
-                      <div className="h-3 rounded-full overflow-hidden" style={{ backgroundColor: KAYAD_COLORS.warmBeige }}>
+                      <div className="h-3 rounded-full overflow-hidden" style={{ backgroundColor: KAYARD_COLORS.warmBeige }}>
                         <div
                           className="h-full rounded-full"
-                          style={{ width: `${stats.conversion}%`, backgroundColor: KAYAD_COLORS.emerald }}
+                          style={{ width: `${stats.conversion}%`, backgroundColor: KAYARD_COLORS.emerald }}
                         />
                       </div>
                     </div>
@@ -434,7 +434,7 @@ export default function WorkflowOrchestrationDashboard() {
         {/* Modules Tab */}
         {activeTab === 'modules' && (
           <div className="space-y-6">
-            <h2 className="text-xl font-bold" style={{ color: KAYAD_COLORS.lightNavy }}>Connected Modules</h2>
+            <h2 className="text-xl font-bold" style={{ color: KAYARD_COLORS.lightNavy }}>Connected Modules</h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               {MODULES.map((module, index) => (
                 <motion.div
@@ -443,30 +443,30 @@ export default function WorkflowOrchestrationDashboard() {
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: index * 0.05 }}
                   className="rounded-xl p-6 shadow-md"
-                  style={{ backgroundColor: KAYAD_COLORS.white }}
+                  style={{ backgroundColor: KAYARD_COLORS.white }}
                 >
                   <div className="flex items-start justify-between mb-4">
                     <div className="flex items-center gap-3">
-                      <div className="p-3 rounded-lg" style={{ backgroundColor: `${KAYAD_COLORS.lightNavy}15` }}>
+                      <div className="p-3 rounded-lg" style={{ backgroundColor: `${KAYARD_COLORS.lightNavy}15` }}>
                         {module.icon}
                       </div>
                       <div>
-                        <h3 className="font-semibold" style={{ color: KAYAD_COLORS.lightNavy }}>{module.name}</h3>
+                        <h3 className="font-semibold" style={{ color: KAYARD_COLORS.lightNavy }}>{module.name}</h3>
                         <div className="flex items-center gap-2 mt-1">
-                          <span className="w-2 h-2 rounded-full" style={{ backgroundColor: KAYAD_COLORS.emerald }} />
-                          <span className="text-xs" style={{ color: KAYAD_COLORS.softBlue }}>Connected</span>
+                          <span className="w-2 h-2 rounded-full" style={{ backgroundColor: KAYARD_COLORS.emerald }} />
+                          <span className="text-xs" style={{ color: KAYARD_COLORS.softBlue }}>Connected</span>
                         </div>
                       </div>
                     </div>
-                    <button className="px-3 py-1 rounded-lg text-sm font-medium" style={{ backgroundColor: KAYAD_COLORS.warmBeige, color: KAYAD_COLORS.lightNavy }}>
+                    <button className="px-3 py-1 rounded-lg text-sm font-medium" style={{ backgroundColor: KAYARD_COLORS.warmBeige, color: KAYARD_COLORS.lightNavy }}>
                       Configure
                     </button>
                   </div>
                   <div className="grid grid-cols-2 gap-4">
                     {Object.entries(module.metrics).map(([key, value]) => (
-                      <div key={key} className="p-3 rounded-lg" style={{ backgroundColor: KAYAD_COLORS.warmBeige }}>
-                        <p className="text-2xl font-bold" style={{ color: KAYAD_COLORS.lightNavy }}>{String(value)}</p>
-                        <p className="text-xs capitalize" style={{ color: KAYAD_COLORS.softBlue }}>{key.replace('_', ' ')}</p>
+                      <div key={key} className="p-3 rounded-lg" style={{ backgroundColor: KAYARD_COLORS.warmBeige }}>
+                        <p className="text-2xl font-bold" style={{ color: KAYARD_COLORS.lightNavy }}>{String(value)}</p>
+                        <p className="text-xs capitalize" style={{ color: KAYARD_COLORS.softBlue }}>{key.replace('_', ' ')}</p>
                       </div>
                     ))}
                   </div>
@@ -492,24 +492,24 @@ function MetricCard({ icon, label, value, subValue, alert }: {
     <motion.div
       whileHover={{ y: -2 }}
       className="rounded-xl p-4 shadow-md"
-      style={{ backgroundColor: KAYAD_COLORS.white }}
+      style={{ backgroundColor: KAYARD_COLORS.white }}
     >
       <div className="flex items-center gap-3 mb-2">
         <div
           className="p-2 rounded-lg"
-          style={{ backgroundColor: alert ? `${KAYAD_COLORS.amber}20` : `${KAYAD_COLORS.softBlue}15` }}
+          style={{ backgroundColor: alert ? `${KAYARD_COLORS.amber}20` : `${KAYARD_COLORS.softBlue}15` }}
         >
           {icon}
         </div>
         {alert && (
-          <span className="w-2 h-2 rounded-full animate-pulse" style={{ backgroundColor: KAYAD_COLORS.amber }} />
+          <span className="w-2 h-2 rounded-full animate-pulse" style={{ backgroundColor: KAYARD_COLORS.amber }} />
         )}
       </div>
-      <p className="text-2xl font-bold" style={{ color: KAYAD_COLORS.lightNavy }}>{value}</p>
+      <p className="text-2xl font-bold" style={{ color: KAYARD_COLORS.lightNavy }}>{value}</p>
       <div className="flex justify-between items-center mt-1">
-        <span className="text-sm" style={{ color: KAYAD_COLORS.softBlue }}>{label}</span>
+        <span className="text-sm" style={{ color: KAYARD_COLORS.softBlue }}>{label}</span>
         {subValue && (
-          <span className="text-xs" style={{ color: KAYAD_COLORS.softBlue }}>{subValue}</span>
+          <span className="text-xs" style={{ color: KAYARD_COLORS.softBlue }}>{subValue}</span>
         )}
       </div>
     </motion.div>

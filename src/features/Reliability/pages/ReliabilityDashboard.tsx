@@ -25,7 +25,7 @@ import {
   Settings,
 } from 'lucide-react';
 
-const KAYAD_COLORS = {
+const KAYARD_COLORS = {
   lightNavy: '#12576D',
   warmBeige: '#EEF7F5',
   white: '#ffffff',
@@ -99,14 +99,14 @@ export default function ReliabilityDashboard() {
   };
 
   return (
-    <div className="min-h-screen" style={{ backgroundColor: KAYAD_COLORS.warmBeige }}>
+    <div className="min-h-screen" style={{ backgroundColor: KAYARD_COLORS.warmBeige }}>
       {/* Header */}
-      <header className="shadow-md" style={{ backgroundColor: KAYAD_COLORS.lightNavy }}>
+      <header className="shadow-md" style={{ backgroundColor: KAYARD_COLORS.lightNavy }}>
         <div className="max-w-7xl mx-auto px-6 py-4">
           <div className="flex justify-between items-center">
             <div className="flex items-center gap-4">
               <div className="p-2 rounded-lg" style={{ backgroundColor: 'rgba(255,255,255,0.1)' }}>
-                <Shield size={32} color={KAYAD_COLORS.white} />
+                <Shield size={32} color={KAYARD_COLORS.white} />
               </div>
               <div>
                 <h1 className="text-xl font-bold text-white">Reliability Platform</h1>
@@ -114,12 +114,12 @@ export default function ReliabilityDashboard() {
               </div>
             </div>
             <div className="flex items-center gap-4">
-              <span className="px-3 py-1 rounded-full text-sm font-medium flex items-center gap-2" style={{ backgroundColor: KAYAD_COLORS.emerald, color: KAYAD_COLORS.white }}>
+              <span className="px-3 py-1 rounded-full text-sm font-medium flex items-center gap-2" style={{ backgroundColor: KAYARD_COLORS.emerald, color: KAYARD_COLORS.white }}>
                 <CheckCircle size={16} />
                 All Systems Operational
               </span>
               <button onClick={handleRefresh} className="p-2 rounded-lg" style={{ backgroundColor: 'rgba(255,255,255,0.1)' }}>
-                <RefreshCw size={20} color={KAYAD_COLORS.white} />
+                <RefreshCw size={20} color={KAYARD_COLORS.white} />
               </button>
               <p className="text-xs text-white opacity-60">Last updated: {lastRefresh.toLocaleTimeString()}</p>
             </div>
@@ -138,8 +138,8 @@ export default function ReliabilityDashboard() {
                 activeTab === tab.id ? 'text-white' : ''
               }`}
               style={{
-                backgroundColor: activeTab === tab.id ? KAYAD_COLORS.lightNavy : KAYAD_COLORS.white,
-                color: activeTab === tab.id ? KAYAD_COLORS.white : KAYAD_COLORS.lightNavy,
+                backgroundColor: activeTab === tab.id ? KAYARD_COLORS.lightNavy : KAYARD_COLORS.white,
+                color: activeTab === tab.id ? KAYARD_COLORS.white : KAYARD_COLORS.lightNavy,
               }}
             >
               {tab.icon}
@@ -165,25 +165,25 @@ export default function ReliabilityDashboard() {
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: i * 0.05 }}
                   className="rounded-xl p-4 shadow-md"
-                  style={{ backgroundColor: KAYAD_COLORS.white }}
+                  style={{ backgroundColor: KAYARD_COLORS.white }}
                 >
                   <div className="flex items-center justify-between mb-2">
-                    <div style={{ color: KAYAD_COLORS.softBlue }}>{slo.icon}</div>
+                    <div style={{ color: KAYARD_COLORS.softBlue }}>{slo.icon}</div>
                     <span
                       className="px-2 py-0.5 rounded-full text-xs font-medium"
                       style={{
-                        backgroundColor: slo.status === 'healthy' ? `${KAYAD_COLORS.emerald}20` : `${KAYAD_COLORS.amber}20`,
-                        color: slo.status === 'healthy' ? KAYAD_COLORS.emerald : KAYAD_COLORS.amber
+                        backgroundColor: slo.status === 'healthy' ? `${KAYARD_COLORS.emerald}20` : `${KAYARD_COLORS.amber}20`,
+                        color: slo.status === 'healthy' ? KAYARD_COLORS.emerald : KAYARD_COLORS.amber
                       }}
                     >
                       {slo.status}
                     </span>
                   </div>
-                  <p className="text-2xl font-bold" style={{ color: KAYAD_COLORS.lightNavy }}>
+                  <p className="text-2xl font-bold" style={{ color: KAYARD_COLORS.lightNavy }}>
                     {slo.current.toFixed(2)}{slo.unit}
                   </p>
-                  <p className="text-sm" style={{ color: KAYAD_COLORS.softBlue }}>{slo.label}</p>
-                  <p className="text-xs mt-1" style={{ color: KAYAD_COLORS.softBlue }}>
+                  <p className="text-sm" style={{ color: KAYARD_COLORS.softBlue }}>{slo.label}</p>
+                  <p className="text-xs mt-1" style={{ color: KAYARD_COLORS.softBlue }}>
                     Target: {slo.target}{slo.unit}
                   </p>
                 </motion.div>
@@ -191,26 +191,26 @@ export default function ReliabilityDashboard() {
             </div>
 
             {/* Service Health */}
-            <div className="rounded-xl p-6 shadow-md" style={{ backgroundColor: KAYAD_COLORS.white }}>
-              <h3 className="font-semibold mb-4" style={{ color: KAYAD_COLORS.lightNavy }}>Service Health</h3>
+            <div className="rounded-xl p-6 shadow-md" style={{ backgroundColor: KAYARD_COLORS.white }}>
+              <h3 className="font-semibold mb-4" style={{ color: KAYARD_COLORS.lightNavy }}>Service Health</h3>
               <div className="space-y-3">
                 {SERVICE_HEALTH.map((service) => (
-                  <div key={service.name} className="flex items-center justify-between p-3 rounded-lg" style={{ backgroundColor: KAYAD_COLORS.warmBeige }}>
+                  <div key={service.name} className="flex items-center justify-between p-3 rounded-lg" style={{ backgroundColor: KAYARD_COLORS.warmBeige }}>
                     <div className="flex items-center gap-3">
                       <div
                         className="w-3 h-3 rounded-full"
-                        style={{ backgroundColor: service.status === 'healthy' ? KAYAD_COLORS.emerald : KAYAD_COLORS.amber }}
+                        style={{ backgroundColor: service.status === 'healthy' ? KAYARD_COLORS.emerald : KAYARD_COLORS.amber }}
                       />
-                      <span style={{ color: KAYAD_COLORS.lightNavy }}>{service.name}</span>
+                      <span style={{ color: KAYARD_COLORS.lightNavy }}>{service.name}</span>
                     </div>
                     <div className="flex items-center gap-6">
                       <div className="text-right">
-                        <p className="text-sm font-medium" style={{ color: KAYAD_COLORS.lightNavy }}>{service.latency}ms</p>
-                        <p className="text-xs" style={{ color: KAYAD_COLORS.softBlue }}>Latency</p>
+                        <p className="text-sm font-medium" style={{ color: KAYARD_COLORS.lightNavy }}>{service.latency}ms</p>
+                        <p className="text-xs" style={{ color: KAYARD_COLORS.softBlue }}>Latency</p>
                       </div>
                       <div className="text-right">
-                        <p className="text-sm font-medium" style={{ color: KAYAD_COLORS.emerald }}>{service.uptime}%</p>
-                        <p className="text-xs" style={{ color: KAYAD_COLORS.softBlue }}>Uptime</p>
+                        <p className="text-sm font-medium" style={{ color: KAYARD_COLORS.emerald }}>{service.uptime}%</p>
+                        <p className="text-xs" style={{ color: KAYARD_COLORS.softBlue }}>Uptime</p>
                       </div>
                     </div>
                   </div>
@@ -219,22 +219,22 @@ export default function ReliabilityDashboard() {
             </div>
 
             {/* Alerts */}
-            <div className="rounded-xl p-6 shadow-md" style={{ backgroundColor: KAYAD_COLORS.white }}>
-              <h3 className="font-semibold mb-4" style={{ color: KAYAD_COLORS.lightNavy }}>Recent Alerts</h3>
+            <div className="rounded-xl p-6 shadow-md" style={{ backgroundColor: KAYARD_COLORS.white }}>
+              <h3 className="font-semibold mb-4" style={{ color: KAYARD_COLORS.lightNavy }}>Recent Alerts</h3>
               <div className="space-y-3">
                 {ALERTS.map((alert) => (
-                  <div key={alert.id} className="flex items-start gap-3 p-3 rounded-lg" style={{ backgroundColor: KAYAD_COLORS.warmBeige }}>
+                  <div key={alert.id} className="flex items-start gap-3 p-3 rounded-lg" style={{ backgroundColor: KAYARD_COLORS.warmBeige }}>
                     <AlertTriangle
                       size={18}
                       style={{
-                        color: alert.severity === 'warning' ? KAYAD_COLORS.amber :
-                               alert.severity === 'success' ? KAYAD_COLORS.emerald : KAYAD_COLORS.softBlue,
+                        color: alert.severity === 'warning' ? KAYARD_COLORS.amber :
+                               alert.severity === 'success' ? KAYARD_COLORS.emerald : KAYARD_COLORS.softBlue,
                         marginTop: 2
                       }}
                     />
                     <div className="flex-1">
-                      <p style={{ color: KAYAD_COLORS.lightNavy }}>{alert.message}</p>
-                      <p className="text-xs mt-1" style={{ color: KAYAD_COLORS.softBlue }}>{alert.time}</p>
+                      <p style={{ color: KAYARD_COLORS.lightNavy }}>{alert.message}</p>
+                      <p className="text-xs mt-1" style={{ color: KAYARD_COLORS.softBlue }}>{alert.time}</p>
                     </div>
                   </div>
                 ))}
@@ -254,19 +254,19 @@ export default function ReliabilityDashboard() {
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: i * 0.05 }}
                   className="rounded-xl p-4 shadow-md"
-                  style={{ backgroundColor: KAYAD_COLORS.white }}
+                  style={{ backgroundColor: KAYARD_COLORS.white }}
                 >
-                  <p className="text-sm mb-1" style={{ color: KAYAD_COLORS.softBlue }}>{metric.name}</p>
-                  <p className="text-2xl font-bold" style={{ color: KAYAD_COLORS.lightNavy }}>
+                  <p className="text-sm mb-1" style={{ color: KAYARD_COLORS.softBlue }}>{metric.name}</p>
+                  <p className="text-2xl font-bold" style={{ color: KAYARD_COLORS.lightNavy }}>
                     {metric.value.toLocaleString()}{metric.unit || ''}
                   </p>
                   <div className="flex items-center gap-1 mt-1">
                     {metric.change >= 0 ? (
-                      <TrendingUp size={14} style={{ color: KAYAD_COLORS.emerald }} />
+                      <TrendingUp size={14} style={{ color: KAYARD_COLORS.emerald }} />
                     ) : (
-                      <TrendingDown size={14} style={{ color: KAYAD_COLORS.red }} />
+                      <TrendingDown size={14} style={{ color: KAYARD_COLORS.red }} />
                     )}
-                    <span className="text-xs" style={{ color: metric.change >= 0 ? KAYAD_COLORS.emerald : KAYAD_COLORS.red }}>
+                    <span className="text-xs" style={{ color: metric.change >= 0 ? KAYARD_COLORS.emerald : KAYARD_COLORS.red }}>
                       {Math.abs(metric.change)}%
                     </span>
                   </div>
@@ -276,16 +276,16 @@ export default function ReliabilityDashboard() {
 
             {/* Performance Charts Placeholder */}
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-              <div className="rounded-xl p-6 shadow-md" style={{ backgroundColor: KAYAD_COLORS.white }}>
-                <h3 className="font-semibold mb-4" style={{ color: KAYAD_COLORS.lightNavy }}>Response Time Trend</h3>
-                <div className="h-48 rounded-lg flex items-center justify-center" style={{ backgroundColor: KAYAD_COLORS.warmBeige }}>
-                  <p style={{ color: KAYAD_COLORS.softBlue }}>Response time chart (24h)</p>
+              <div className="rounded-xl p-6 shadow-md" style={{ backgroundColor: KAYARD_COLORS.white }}>
+                <h3 className="font-semibold mb-4" style={{ color: KAYARD_COLORS.lightNavy }}>Response Time Trend</h3>
+                <div className="h-48 rounded-lg flex items-center justify-center" style={{ backgroundColor: KAYARD_COLORS.warmBeige }}>
+                  <p style={{ color: KAYARD_COLORS.softBlue }}>Response time chart (24h)</p>
                 </div>
               </div>
-              <div className="rounded-xl p-6 shadow-md" style={{ backgroundColor: KAYAD_COLORS.white }}>
-                <h3 className="font-semibold mb-4" style={{ color: KAYAD_COLORS.lightNavy }}>Request Volume</h3>
-                <div className="h-48 rounded-lg flex items-center justify-center" style={{ backgroundColor: KAYAD_COLORS.warmBeige }}>
-                  <p style={{ color: KAYAD_COLORS.softBlue }}>Request volume chart (24h)</p>
+              <div className="rounded-xl p-6 shadow-md" style={{ backgroundColor: KAYARD_COLORS.white }}>
+                <h3 className="font-semibold mb-4" style={{ color: KAYARD_COLORS.lightNavy }}>Request Volume</h3>
+                <div className="h-48 rounded-lg flex items-center justify-center" style={{ backgroundColor: KAYARD_COLORS.warmBeige }}>
+                  <p style={{ color: KAYARD_COLORS.softBlue }}>Request volume chart (24h)</p>
                 </div>
               </div>
             </div>
@@ -301,19 +301,19 @@ export default function ReliabilityDashboard() {
                 { label: 'Memory Usage', value: INFRASTRUCTURE_STATUS.memory.usage, total: INFRASTRUCTURE_STATUS.memory.total },
                 { label: 'Storage Usage', value: INFRASTRUCTURE_STATUS.storage.usage, total: INFRASTRUCTURE_STATUS.storage.total },
               ].map((resource) => (
-                <div key={resource.label} className="rounded-xl p-4 shadow-md" style={{ backgroundColor: KAYAD_COLORS.white }}>
-                  <p className="text-sm mb-2" style={{ color: KAYAD_COLORS.softBlue }}>{resource.label}</p>
-                  <p className="text-2xl font-bold" style={{ color: KAYAD_COLORS.lightNavy }}>{resource.value}%</p>
-                  <div className="mt-2 h-2 rounded-full overflow-hidden" style={{ backgroundColor: KAYAD_COLORS.warmBeige }}>
+                <div key={resource.label} className="rounded-xl p-4 shadow-md" style={{ backgroundColor: KAYARD_COLORS.white }}>
+                  <p className="text-sm mb-2" style={{ color: KAYARD_COLORS.softBlue }}>{resource.label}</p>
+                  <p className="text-2xl font-bold" style={{ color: KAYARD_COLORS.lightNavy }}>{resource.value}%</p>
+                  <div className="mt-2 h-2 rounded-full overflow-hidden" style={{ backgroundColor: KAYARD_COLORS.warmBeige }}>
                     <div
                       className="h-full rounded-full"
                       style={{
                         width: `${resource.value}%`,
-                        backgroundColor: resource.value > 80 ? KAYAD_COLORS.red : resource.value > 60 ? KAYAD_COLORS.amber : KAYAD_COLORS.emerald
+                        backgroundColor: resource.value > 80 ? KAYARD_COLORS.red : resource.value > 60 ? KAYARD_COLORS.amber : KAYARD_COLORS.emerald
                       }}
                     />
                   </div>
-                  <p className="text-xs mt-1" style={{ color: KAYAD_COLORS.softBlue }}>
+                  <p className="text-xs mt-1" style={{ color: KAYARD_COLORS.softBlue }}>
                     {resource.total}{resource.label.includes('Storage') ? 'GB' : resource.label.includes('Memory') ? 'GB' : 'cores'}
                   </p>
                 </div>
@@ -321,22 +321,22 @@ export default function ReliabilityDashboard() {
             </div>
 
             {/* Network Stats */}
-            <div className="rounded-xl p-6 shadow-md" style={{ backgroundColor: KAYAD_COLORS.white }}>
-              <h3 className="font-semibold mb-4" style={{ color: KAYAD_COLORS.lightNavy }}>Network Traffic</h3>
+            <div className="rounded-xl p-6 shadow-md" style={{ backgroundColor: KAYARD_COLORS.white }}>
+              <h3 className="font-semibold mb-4" style={{ color: KAYARD_COLORS.lightNavy }}>Network Traffic</h3>
               <div className="grid grid-cols-2 gap-6">
-                <div className="p-4 rounded-lg" style={{ backgroundColor: KAYAD_COLORS.warmBeige }}>
+                <div className="p-4 rounded-lg" style={{ backgroundColor: KAYARD_COLORS.warmBeige }}>
                   <div className="flex items-center gap-2 mb-2">
-                    <Wifi size={20} style={{ color: KAYAD_COLORS.softBlue }} />
-                    <span style={{ color: KAYAD_COLORS.lightNavy }}>Incoming</span>
+                    <Wifi size={20} style={{ color: KAYARD_COLORS.softBlue }} />
+                    <span style={{ color: KAYARD_COLORS.lightNavy }}>Incoming</span>
                   </div>
-                  <p className="text-2xl font-bold" style={{ color: KAYAD_COLORS.lightNavy }}>{INFRASTRUCTURE_STATUS.network.in} MB/s</p>
+                  <p className="text-2xl font-bold" style={{ color: KAYARD_COLORS.lightNavy }}>{INFRASTRUCTURE_STATUS.network.in} MB/s</p>
                 </div>
-                <div className="p-4 rounded-lg" style={{ backgroundColor: KAYAD_COLORS.warmBeige }}>
+                <div className="p-4 rounded-lg" style={{ backgroundColor: KAYARD_COLORS.warmBeige }}>
                   <div className="flex items-center gap-2 mb-2">
-                    <Wifi size={20} style={{ color: KAYAD_COLORS.softBlue }} />
-                    <span style={{ color: KAYAD_COLORS.lightNavy }}>Outgoing</span>
+                    <Wifi size={20} style={{ color: KAYARD_COLORS.softBlue }} />
+                    <span style={{ color: KAYARD_COLORS.lightNavy }}>Outgoing</span>
                   </div>
-                  <p className="text-2xl font-bold" style={{ color: KAYAD_COLORS.lightNavy }}>{INFRASTRUCTURE_STATUS.network.out} MB/s</p>
+                  <p className="text-2xl font-bold" style={{ color: KAYARD_COLORS.lightNavy }}>{INFRASTRUCTURE_STATUS.network.out} MB/s</p>
                 </div>
               </div>
             </div>
@@ -346,34 +346,34 @@ export default function ReliabilityDashboard() {
         {/* Background Jobs Tab */}
         {activeTab === 'jobs' && (
           <div className="space-y-6">
-            <div className="rounded-xl p-6 shadow-md" style={{ backgroundColor: KAYAD_COLORS.white }}>
-              <h3 className="font-semibold mb-4" style={{ color: KAYAD_COLORS.lightNavy }}>Background Job Queues</h3>
+            <div className="rounded-xl p-6 shadow-md" style={{ backgroundColor: KAYARD_COLORS.white }}>
+              <h3 className="font-semibold mb-4" style={{ color: KAYARD_COLORS.lightNavy }}>Background Job Queues</h3>
               <div className="space-y-4">
                 {BACKGROUND_JOBS.map((job) => (
-                  <div key={job.name} className="p-4 rounded-lg" style={{ backgroundColor: KAYAD_COLORS.warmBeige }}>
+                  <div key={job.name} className="p-4 rounded-lg" style={{ backgroundColor: KAYARD_COLORS.warmBeige }}>
                     <div className="flex justify-between items-center mb-3">
                       <div className="flex items-center gap-3">
-                        <RefreshCw size={20} style={{ color: KAYAD_COLORS.softBlue }} />
-                        <span className="font-medium" style={{ color: KAYAD_COLORS.lightNavy }}>{job.name}</span>
+                        <RefreshCw size={20} style={{ color: KAYARD_COLORS.softBlue }} />
+                        <span className="font-medium" style={{ color: KAYARD_COLORS.lightNavy }}>{job.name}</span>
                       </div>
                       {job.failed > 0 && (
-                        <span className="px-2 py-0.5 rounded text-xs font-medium" style={{ backgroundColor: `${KAYAD_COLORS.red}20`, color: KAYAD_COLORS.red }}>
+                        <span className="px-2 py-0.5 rounded text-xs font-medium" style={{ backgroundColor: `${KAYARD_COLORS.red}20`, color: KAYARD_COLORS.red }}>
                           {job.failed} failed
                         </span>
                       )}
                     </div>
                     <div className="grid grid-cols-3 gap-4 text-center">
                       <div>
-                        <p className="text-xl font-bold" style={{ color: KAYAD_COLORS.lightNavy }}>{job.pending}</p>
-                        <p className="text-xs" style={{ color: KAYAD_COLORS.softBlue }}>Pending</p>
+                        <p className="text-xl font-bold" style={{ color: KAYARD_COLORS.lightNavy }}>{job.pending}</p>
+                        <p className="text-xs" style={{ color: KAYARD_COLORS.softBlue }}>Pending</p>
                       </div>
                       <div>
-                        <p className="text-xl font-bold" style={{ color: KAYAD_COLORS.emerald }}>{job.processing}</p>
-                        <p className="text-xs" style={{ color: KAYAD_COLORS.softBlue }}>Processing</p>
+                        <p className="text-xl font-bold" style={{ color: KAYARD_COLORS.emerald }}>{job.processing}</p>
+                        <p className="text-xs" style={{ color: KAYARD_COLORS.softBlue }}>Processing</p>
                       </div>
                       <div>
-                        <p className="text-xl font-bold" style={{ color: KAYAD_COLORS.softBlue }}>{job.pending + job.processing}</p>
-                        <p className="text-xs" style={{ color: KAYAD_COLORS.softBlue }}>Total</p>
+                        <p className="text-xl font-bold" style={{ color: KAYARD_COLORS.softBlue }}>{job.pending + job.processing}</p>
+                        <p className="text-xs" style={{ color: KAYARD_COLORS.softBlue }}>Total</p>
                       </div>
                     </div>
                   </div>

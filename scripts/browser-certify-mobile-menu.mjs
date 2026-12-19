@@ -56,7 +56,7 @@ async function layoutChecks(page, vp, role) {
   const rowStats = await rows.evaluateAll((els) => els.map((e) => ({ h: e.getBoundingClientRect().height, clipped: e.querySelector('.kmm-row__label').scrollWidth > e.querySelector('.kmm-row__label').clientWidth + 1, wrap: e.querySelector('.kmm-row__label').getBoundingClientRect().height > 30 })));
   log(`${tag}: rows >=44px high, no clipped or wrapped labels`, rowStats.every((r) => r.h >= 44 && !r.clipped && !r.wrap), JSON.stringify(rowStats));
   log(`${tag}: page behind is scroll-locked`, await page.evaluate(() => getComputedStyle(document.body).overflow === 'hidden' && getComputedStyle(document.documentElement).overflow === 'hidden'));
-  const dock = page.locator('nav.kayad-mobile-bottom-nav');
+  const dock = page.locator('nav.kayard-mobile-bottom-nav');
   if (await dock.count()) {
     const k = await box(dock);
     log(`${tag}: menu ends at the dock and never overlaps it`, d.b <= k.y + 1, JSON.stringify({ menuBottom: d.b, dockTop: k.y }));
@@ -79,12 +79,12 @@ async function run() {
       {
         const dlgv = page.getByRole('dialog');
         log(`guest @${vp.w}px: tagline is exactly VEHICLE MARKETPLACE`, (await dlgv.locator('.kmm-brand__tagline').innerText()).trim() === 'VEHICLE MARKETPLACE');
-        log(`guest @${vp.w}px: no Quick Access section`, !/quick access/i.test(await dlgv.innerText()) && await dlgv.locator('#kayad-drawer-quick-access').count() === 0);
+        log(`guest @${vp.w}px: no Quick Access section`, !/quick access/i.test(await dlgv.innerText()) && await dlgv.locator('#kayard-drawer-quick-access').count() === 0);
         const how = dlgv.getByRole('link', { name: 'How It Works' }); const about = dlgv.getByRole('link', { name: 'About KAYARD.KE' });
         await how.scrollIntoViewIfNeeded();
         const hb = await box(how); const ab = await box(about);
         log(`guest @${vp.w}px: How It Works and About buttons are >=44px, inside the viewport, hrefs real`, hb.h >= 44 && ab.h >= 44 && hb.x >= 0 && hb.r <= vp.w && ab.r <= vp.w && (await how.getAttribute('href')) === '/how-it-works' && (await about.getAttribute('href')) === '/about', JSON.stringify({ hb, ab }));
-        const dk = await box(page.locator('nav.kayad-mobile-bottom-nav'));
+        const dk = await box(page.locator('nav.kayard-mobile-bottom-nav'));
         log(`guest @${vp.w}px: secondary buttons are not hidden behind the dock`, ab.b <= dk.y + 1 || (await dlgv.locator('.kmm-scroll').evaluate((e) => e.scrollHeight > e.clientHeight)), JSON.stringify({ aboutBottom: ab.b, dockTop: dk.y }));
         await dlgv.locator('.kmm-scroll').evaluate((e) => { e.scrollTop = 0; });
       }
@@ -92,14 +92,14 @@ async function run() {
       await page.keyboard.press('Escape');
       log(`guest @${vp.w}px: Escape closes the menu and returns focus to the menu button`, (await page.getByRole('dialog').count()) === 0 && await hamburger(page).evaluate((b) => b === document.activeElement));
       log(`guest @${vp.w}px: scroll lock released`, await page.evaluate(() => getComputedStyle(document.body).overflow !== 'hidden'));
-      const dock = page.locator('nav.kayad-mobile-bottom-nav');
+      const dock = page.locator('nav.kayard-mobile-bottom-nav');
       log(`guest @${vp.w}px: dock shows exactly Home, Buy/Sell, Auctions, Services, Account`, JSON.stringify(await dock.locator('button').allTextContents()) === JSON.stringify(['Home', 'Buy/Sell', 'Auctions', 'Services', 'Account']));
       const btns = await dock.locator('button').evaluateAll((els) => els.map((e) => { const r = e.getBoundingClientRect(); return { w: r.width, h: r.height, clip: e.scrollWidth > e.clientWidth + 1 }; }));
       log(`guest @${vp.w}px: dock targets >=44px and labels not clipped`, btns.every((b) => b.w >= 44 && b.h >= 44 && !b.clip), JSON.stringify(btns));
       await page.screenshot({ path: `${OUT}/dock-guest-${vp.w}.png` });
     } else {
       const ham = await hamburger(page).count() ? await hamburger(page).isVisible() : false;
-      log(`guest @${vp.w}px desktop: hamburger, mobile menu and dock are not shown`, !ham && (await page.locator('nav.kayad-mobile-bottom-nav').isVisible().catch(() => false)) === false);
+      log(`guest @${vp.w}px desktop: hamburger, mobile menu and dock are not shown`, !ham && (await page.locator('nav.kayard-mobile-bottom-nav').isVisible().catch(() => false)) === false);
       log(`guest @${vp.w}px desktop: primary navigation present with the five destinations`, (await page.locator('nav[aria-label="Primary"]').first().innerText()).match(/Marketplace[\s\S]*Auctions[\s\S]*(Auto Services|Services)[\s\S]*Escrow[\s\S]*Support/) !== null);
       if (vp.w === 1280 || vp.w === 768) await page.screenshot({ path: `${OUT}/desktop-${vp.w}.png` });
     }
@@ -152,23 +152,23 @@ async function run() {
   dlg = page.getByRole('dialog');
   log('390 guest: How It Works / About buttons exist only as real links to existing routes (no placeholder buttons)', (await dlg.getByRole('link', { name: /how it works|about kayard/i }).evaluateAll((els) => els.map((e) => e.getAttribute('href')))).join() === '/how-it-works,/about' && (await dlg.locator('button', { hasText: /how it works|about kayard/i }).count()) === 0);
   // focus management + trap
-  const focusIn = await page.evaluate(() => document.getElementById('kayad-mobile-drawer')?.contains(document.activeElement));
+  const focusIn = await page.evaluate(() => document.getElementById('kayard-mobile-drawer')?.contains(document.activeElement));
   log('390 guest: focus moves into the menu on open', focusIn === true);
-  let stayed = true; for (let i = 0; i < 18; i++) { await page.keyboard.press('Tab'); if (!(await page.evaluate(() => document.getElementById('kayad-mobile-drawer')?.contains(document.activeElement)))) { stayed = false; break; } }
+  let stayed = true; for (let i = 0; i < 18; i++) { await page.keyboard.press('Tab'); if (!(await page.evaluate(() => document.getElementById('kayard-mobile-drawer')?.contains(document.activeElement)))) { stayed = false; break; } }
   log('390 guest: Tab never leaves the open menu', stayed);
   await page.keyboard.press('Escape'); await page.waitForTimeout(150);
   // dock destinations
   const dockNav = { 'Home': 'marketplace', 'Buy/Sell': 'marketplace', 'Auctions': 'discovery', 'Services': 'inspections' };
   for (const [label, nav] of Object.entries(dockNav)) {
     await page.goto(BASE + '/?nav=support', { waitUntil: 'domcontentloaded' }); await page.waitForTimeout(500);
-    await page.locator('nav.kayad-mobile-bottom-nav').getByRole('button', { name: label, exact: false }).click(); await page.waitForTimeout(600);
+    await page.locator('nav.kayard-mobile-bottom-nav').getByRole('button', { name: label, exact: false }).click(); await page.waitForTimeout(600);
     const got = new URL(page.url()).searchParams.get('nav') || 'marketplace';
-    const active = await page.locator('nav.kayad-mobile-bottom-nav [aria-current="page"]').allTextContents();
+    const active = await page.locator('nav.kayard-mobile-bottom-nav [aria-current="page"]').allTextContents();
     log(`390 dock › ${label}: opens ${nav} and marks itself current`, got === nav || (nav === 'marketplace' && !new URL(page.url()).searchParams.get('nav')) , `url=${page.url()} current=${active}`);
   }
   // dock while menu open: choosing a dock item closes the menu
   await page.goto(BASE + '/', { waitUntil: 'domcontentloaded' }); await page.waitForTimeout(500); await openMenu(page);
-  await page.locator('nav.kayad-mobile-bottom-nav').getByRole('button', { name: 'Services' }).click(); await page.waitForTimeout(500);
+  await page.locator('nav.kayard-mobile-bottom-nav').getByRole('button', { name: 'Services' }).click(); await page.waitForTimeout(500);
   log('390 dock with menu open: choosing a destination closes the menu and navigates', (await page.getByRole('dialog').count()) === 0 && /nav=inspections/.test(page.url()), page.url());
   await page.context().close();
 
@@ -182,12 +182,12 @@ async function run() {
       log('390 buyer: personal workspace entries present (My Account, Messages, Notifications, Payment History); no Sign In button', /My Account/.test(t) && /Messages/.test(t) && /Notifications/.test(t) && /Payment History/.test(t) && !/Sign In \/ Create Account/.test(t));
       log('390 buyer: Sell Vehicle present; Quick Access (Price Alerts/Compare shortcuts) removed; Messages kept', /Sell Vehicle/.test(t) && !/Price Alerts/.test(t) && !/Compare Vehicles/.test(t) && /Messages/.test(t));
       await d.locator('.kmm-primary .kmm-row', { hasText: 'Marketplace' }).click();
-      const kids = await pg.locator('#kayad-drawer-links-marketplace a').allTextContents();
+      const kids = await pg.locator('#kayard-drawer-links-marketplace a').allTextContents();
       log('390 buyer: signed-in submenu keeps Saved vehicles', kids.includes('Saved vehicles'), kids.join(', '));
     }
     if (role === 'dealer') {
       log('390 dealer: dealer workspace entries present; no personal-only items', /Inventory/.test(t) && /Leads/.test(t) && /Analytics/.test(t) && !/Payment History/.test(t));
-      log('390 dealer: the personal dock is not shown (dealer keeps its own workspace navigation)', await pg.locator('nav.kayad-mobile-bottom-nav').count() === 0);
+      log('390 dealer: the personal dock is not shown (dealer keeps its own workspace navigation)', await pg.locator('nav.kayard-mobile-bottom-nav').count() === 0);
       const dd = await box(d); log('390 dealer: menu extends to the bottom with no dock', dd.b >= 844 - 1, JSON.stringify(dd));
     }
     if (role === 'admin') log('390 admin: Admin Console entry present', /Admin Console/.test(t));

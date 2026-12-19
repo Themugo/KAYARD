@@ -87,7 +87,7 @@ export default function AdminTrafficAnalytics() {
     try {
       const blob = await adminAPI.trafficExport({ ...params, kind });
       const url = URL.createObjectURL(blob); const a = document.createElement('a');
-      a.href = url; a.download = `kayad-traffic-${kind}.csv`; a.click(); URL.revokeObjectURL(url);
+      a.href = url; a.download = `kayard-traffic-${kind}.csv`; a.click(); URL.revokeObjectURL(url);
     } catch { setState({ status: 'error', message: 'The export could not be created.' }); }
   };
 

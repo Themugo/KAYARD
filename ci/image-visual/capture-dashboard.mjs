@@ -30,10 +30,10 @@ for (const w of widths) {
     return route.continue();
   });
   await page.goto(`http://127.0.0.1:${PORT}/?nav=dashboard`, { waitUntil: 'domcontentloaded' });
-  await page.waitForSelector('[data-kayad-personal-banner]', { timeout: 60000 }).catch(() => {});
+  await page.waitForSelector('[data-kayard-personal-banner]', { timeout: 60000 }).catch(() => {});
   await page.waitForTimeout(3500);
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth + 1);
-  const found = await page.evaluate(() => ({ banner: !!document.querySelector('[data-kayad-personal-banner]'), attention: !!document.querySelector('[data-kayad-attention]'), crumb: document.querySelector('[aria-label="Breadcrumb"]')?.textContent }));
+  const found = await page.evaluate(() => ({ banner: !!document.querySelector('[data-kayard-personal-banner]'), attention: !!document.querySelector('[data-kayard-attention]'), crumb: document.querySelector('[aria-label="Breadcrumb"]')?.textContent }));
   await page.screenshot({ path: path.join(outDir, `${label}-${w}.png`), fullPage: true });
   report.push({ width: w, overflow, ...found, text: (await page.evaluate(() => document.body.innerText)).slice(0, 200), logs: logs.slice(0, 6) }); await ctx.close();
 }

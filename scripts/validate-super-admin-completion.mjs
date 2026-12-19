@@ -6,8 +6,8 @@ import path from 'node:path';
 const read = (p) => fs.readFileSync(p, 'utf8');
 const layout = read('src/components/admin/AdminLayout.tsx');
 const sidebar = read('src/components/admin/AdminSidebar.tsx') + '\n' + read('src/components/admin/adminNavigation.ts');
-const shellCss = read('src/styles/kayad-admin-shell.css');
-const legacyCss = read('src/styles/kayad-admin-legacy-surface.css');
+const shellCss = read('src/styles/kayard-admin-shell.css');
+const legacyCss = read('src/styles/kayard-admin-legacy-surface.css');
 const view = read('src/features/AdminView.tsx');
 
 const definedTokens = new Set([...(shellCss + legacyCss).matchAll(/(--admin-[a-z0-9-]+)\s*:/g)].map((m) => m[1]));
@@ -28,16 +28,16 @@ const noText = (file, texts) => texts.every((t) => !read(file).includes(t));
 const iconFor = [...sidebar.matchAll(/icon: (\w+), members:/g)].map((m) => m[1]);
 
 const checks = [
-  ['Admin legacy surface stylesheet is imported by the canonical shell', layout.includes("kayad-admin-legacy-surface.css")],
-  ['Every selector in the legacy surface is scoped to the admin shell (no public/global leakage)', legacySelectors.length > 40 && legacySelectors.every((s) => s.startsWith('.kayad-admin-shell'))],
+  ['Admin legacy surface stylesheet is imported by the canonical shell', layout.includes("kayard-admin-legacy-surface.css")],
+  ['Every selector in the legacy surface is scoped to the admin shell (no public/global leakage)', legacySelectors.length > 40 && legacySelectors.every((s) => s.startsWith('.kayard-admin-shell'))],
   ['Legacy surface uses only defined admin tokens', usedTokens.length > 50 && usedTokens.every((t) => definedTokens.has(t))],
   ['Legacy surface introduces no raw brand hex values', !/#(0A3340|12576D|176B87|13B8A6|5AAFA4|F6FAF9|DDF4F0|D7E7E4|1E293B)/i.test(legacyCss)],
-  ['Admin content canvas is light and the header and sidebar are sticky', /\.kayad-admin-shell__content \{[^}]*background: var\(--admin-canvas\)/.test(legacyCss) && /\.kayad-admin-header \{[^}]*position: sticky/.test(shellCss) && /\.admin-sidebar \{ position: sticky/.test(shellCss)],
+  ['Admin content canvas is light and the header and sidebar are sticky', /\.kayard-admin-shell__content \{[^}]*background: var\(--admin-canvas\)/.test(legacyCss) && /\.kayard-admin-header \{[^}]*position: sticky/.test(shellCss) && /\.admin-sidebar \{ position: sticky/.test(shellCss)],
   ['Sidebar destinations each have a distinct icon', iconFor.length >= 16 && new Set(iconFor).size === iconFor.length],
   ['Sidebar offers a route back to the marketplace', sidebar.includes('View marketplace') && /<Link className="admin-sidebar__link" to="\/"/.test(sidebar)],
-  ['Breadcrumb is a labelled navigation with readable acronym labels', layout.includes('<nav className="kayad-admin-header__breadcrumb" aria-label="Breadcrumb">') && layout.includes('crumbLabel(segment)')],
+  ['Breadcrumb is a labelled navigation with readable acronym labels', layout.includes('<nav className="kayard-admin-header__breadcrumb" aria-label="Breadcrumb">') && layout.includes('crumbLabel(segment)')],
   ['Dashboard hero identity and role regexes are single-escaped (they match)', !/\\\\s|\\\\b|\\\\w/.test(view.split('\n').filter((l) => /split\(\/|replace\(\//.test(l)).join('\n'))],
-  ['Dashboard announces data state with a status role and exposes labelled module navigation', /role="status" aria-live="polite" className=\{`kayad-command-data-state/.test(view) && view.includes('aria-label="Administration modules"')],
+  ['Dashboard announces data state with a status role and exposes labelled module navigation', /role="status" aria-live="polite" className=\{`kayard-command-data-state/.test(view) && view.includes('aria-label="Administration modules"')],
   ['Dashboard alerts panel reads the existing alerts source and never invents entries', read('src/features/AdminAlertsPanel.tsx').includes('adminAPI as any).alerts') && view.includes('<AdminAlertsPanel />')],
   ['Users and Listings tables render a row per declared column', read('src/pages/admin/AdminUsers.jsx').includes('function UserRow') && read('src/pages/admin/AdminCars.jsx').includes('function CarRow')],
   ['AI builder defines the send handler its input calls', read('src/pages/admin/ai/AIPlatformBuilder.jsx').includes('const handleSend = async')],
@@ -74,11 +74,11 @@ const checks = [
     const panel = read('src/features/AdminSystemHealthPanel.tsx'); const view = read('src/features/AdminView.tsx');
     return panel.includes('getInfrastructureHealth') && !/uptime/i.test(panel) && panel.includes('No status is assumed without a health check') && view.includes('<AdminSystemHealthPanel') && view.includes('id="recent-activity-heading"') && view.includes('Actor not recorded') && view.includes('System Health');
   })()],
-  ['Quick actions and KPI links are offered only for destinations the role may open', (() => { const v = read('src/features/AdminView.tsx'); return v.includes('const canOpen') && v.includes('canOpenAdminPage') && /canOpen\('\/admin\/staff'\) && <Link [^>]*to="\/admin\/staff"/.test(v) && /canOpen\('\/admin\/reports'\) && <Link [^>]*to="\/admin\/reports"/.test(v) && v.includes('kayad-command-kpi is-restricted'); })()],
+  ['Quick actions and KPI links are offered only for destinations the role may open', (() => { const v = read('src/features/AdminView.tsx'); return v.includes('const canOpen') && v.includes('canOpenAdminPage') && /canOpen\('\/admin\/staff'\) && <Link [^>]*to="\/admin\/staff"/.test(v) && /canOpen\('\/admin\/reports'\) && <Link [^>]*to="\/admin\/reports"/.test(v) && v.includes('kayard-command-kpi is-restricted'); })()],
   ['The toast fallback is one stable module-level object (no per-render identity change)', (() => { const t = read('src/context/ToastContext.tsx'); return t.includes('const NOOP_TOAST_CONTEXT') && t.includes('return NOOP_TOAST_CONTEXT;'); })()],
   ['Studio pages do not nest a second <main> inside the shell main', (() => { const dir = 'src/pages/admin'; const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)]); return walk(dir).filter((f) => /\.(jsx|tsx)$/.test(f)).every((f) => !/<main\b/.test(read(f))); })()],
-  ['Studio sub-navigation and fixed grids collapse on narrow screens', (() => { const c = read('src/styles/kayad-admin-legacy-surface.css'); return c.includes(':has(> aside[class*="border-r"])') && c.includes('grid-cols-6') && c.includes('grid-template-columns: 1fr 1fr'); })()],
-  ['The closed mobile navigation drawer is hidden from keyboard focus (visibility:hidden unless .open)', (() => { const c = read('src/styles/kayad-admin-shell.css'); return /transform: translateX\(-105%\);\s*visibility: hidden;/.test(c) && c.includes('.admin-sidebar.open { transform: translateX(0); visibility: visible; }'); })()],
+  ['Studio sub-navigation and fixed grids collapse on narrow screens', (() => { const c = read('src/styles/kayard-admin-legacy-surface.css'); return c.includes(':has(> aside[class*="border-r"])') && c.includes('grid-cols-6') && c.includes('grid-template-columns: 1fr 1fr'); })()],
+  ['The closed mobile navigation drawer is hidden from keyboard focus (visibility:hidden unless .open)', (() => { const c = read('src/styles/kayard-admin-shell.css'); return /transform: translateX\(-105%\);\s*visibility: hidden;/.test(c) && c.includes('.admin-sidebar.open { transform: translateX(0); visibility: visible; }'); })()],
 ];
 
 let failed = 0;

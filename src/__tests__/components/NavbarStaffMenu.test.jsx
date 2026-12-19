@@ -36,7 +36,7 @@ describe('profile control and the retired account dropdown', () => {
     expect(avatar.hasAttribute('aria-controls')).toBe(false);
     fireEvent.click(avatar);
     expect(props.onNavClick).toHaveBeenCalledWith('profile');
-    expect(document.getElementById('kayad-account-panel')).toBeNull();
+    expect(document.getElementById('kayard-account-panel')).toBeNull();
     expect(screen.queryByRole('menu')).toBeNull();
     expect(document.querySelectorAll('[role="dialog"]').length).toBe(0);
   });
