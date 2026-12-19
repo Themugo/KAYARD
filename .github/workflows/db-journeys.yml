@@ -42,8 +42,11 @@ jobs:
       - name: Install redis and psql client
         run: sudo apt-get update && sudo apt-get install -y redis-server postgresql-client
       - name: Install PostgREST (pinned)
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          curl -fsSL -o postgrest.tar.xz "https://github.com/PostgREST/postgrest/releases/download/${POSTGREST_VERSION}/postgrest-${POSTGREST_VERSION}-linux-static-x86-64.tar.xz"
+          # Resolve the Linux static build by pattern so a change in the release's file naming (x64 vs x86-64) cannot 404 the job.
+          gh release download "${POSTGREST_VERSION}" --repo PostgREST/postgrest --pattern 'postgrest-*linux-static-x*64*.tar.xz' --output postgrest.tar.xz --clobber
           tar -xJf postgrest.tar.xz && sudo mv postgrest /usr/local/bin/postgrest && postgrest --version
       - name: Run journeys
         run: ci/db-journeys/run.sh
