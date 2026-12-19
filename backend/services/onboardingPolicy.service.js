@@ -26,6 +26,7 @@
 // Writes are compare-and-swap on the row's revision AND updated_at, so two
 // concurrent editors cannot silently overwrite each other.
 // ─────────────────────────────────────────────────────────────────────────
+import { PERM, userHasPermission } from "../config/roles.js";
 import * as supabaseModule from "../utils/supabase.js";
 import * as loggerModule from "../infrastructure/logging/index.js";
 
@@ -50,6 +51,16 @@ export const POLICY_FIELDS = Object.freeze({
   listingModeration: Object.freeze(["auto_publish"]),
   dealerDecisionAuthority: Object.freeze(["owner_only", "admins"]),
   listingDecisionAuthority: Object.freeze(["owner_only", "admins"]),
+});
+
+/**
+ * Values that may be WRITTEN. Narrower than POLICY_FIELDS (which also lists legacy values so old rows stay readable).
+ * Paid package modes need catalogue, pricing, verified checkout, entitlements, expiry and refunds before they can be active;
+ * until then the backend refuses to store them rather than accepting a mode that only blocks selling.
+ */
+export const WRITABLE_FIELDS = Object.freeze({
+  ...POLICY_FIELDS,
+  privateSellerPackageMode: Object.freeze(["free"]),
 });
 
 /** Deliberate initial configuration: dealers may self-onboard and prepare private drafts; public publishing requires administrator approval. */
@@ -126,7 +137,10 @@ export function validatePolicyChanges(input) {
   const changes = {};
   for (const [k, v] of Object.entries(input)) {
     if (!Object.hasOwn(POLICY_FIELDS, k)) { errors.push(`unknown setting: ${k}`); continue; }
-    if (typeof v !== "string" || !POLICY_FIELDS[k].includes(v)) { errors.push(`${k} must be one of: ${POLICY_FIELDS[k].join(", ")}`); continue; }
+    if (typeof v !== "string" || !WRITABLE_FIELDS[k].includes(v)) {
+      errors.push(POLICY_FIELDS[k].includes(v) ? `${k}=${v} is not available yet: its dependencies (checkout, entitlements) are not implemented` : `${k} must be one of: ${WRITABLE_FIELDS[k].join(", ")}`);
+      continue;
+    }
     changes[k] = v;
   }
   if (!errors.length && !Object.keys(changes).length) errors.push("no changes supplied");
@@ -280,17 +294,44 @@ export function publicRegistrationView(result) {
   };
 }
 
-/** Pure: may `user` take an approve/reject decision in `domain` under `result`? */
+const isVerifiedOwner = (user) => user?.effectiveRole === "webhoist" && user.emailVerified === true;
+
+/**
+ * Pure: may `user` take an approve/reject decision in `domain` under `result`?
+ *  - dealer: the verified platform owner, or an account explicitly granted `dealer_application_approve` (owner decision 2).
+ *    The legacy dealerDecisionAuthority setting no longer widens this: "admins" does NOT grant approval to every administrator.
+ *    If the policy store cannot be trusted, only the owner may decide (fail closed).
+ *  - listing: unchanged (owner_only | admins).
+ */
 export function mayDecide(user, domain, result) {
   if (!user) return false;
-  const authority = domain === "listing" ? result.policy.listingDecisionAuthority : result.policy.dealerDecisionAuthority;
   // The owner is identified by EMAIL (config/owners.js) and is exempt from the generic email-verification gate.
   // If the owner's account did not exist, anyone could register that address and inherit owner power. So for
   // owner-only authority we additionally require that the owner's own email is VERIFIED.
-  const isOwner = user.effectiveRole === "webhoist" && user.emailVerified === true;
+  const isOwner = isVerifiedOwner(user);
+  if (domain !== "listing") {
+    if (isOwner) return true;
+    if (!isPolicyTrusted(result)) return false;
+    return user.emailVerified === true && userHasPermission(user, PERM.DEALER_APPLICATION_APPROVE);
+  }
+  const authority = result.policy.listingDecisionAuthority;
   if (authority === "admins") return isOwner || user.role === "admin" || user.role === "superadmin";
   return isOwner; // owner_only (and any untrusted policy): only the verified platform owner
 }
+
+/** Pure: may `user` inspect dealer applications and request corrections? Independent of approval. */
+export function mayReviewDealerApplications(user) {
+  if (!user) return false;
+  if (isVerifiedOwner(user)) return true;
+  return user.emailVerified === true && userHasPermission(user, PERM.DEALER_APPLICATION_REVIEW);
+}
+
+/** Express middleware: review permission (inspect + request corrections), enforced server-side. */
+export const requireDealerApplicationReview = (req, res, next) => {
+  if (mayReviewDealerApplications(req.user)) return next();
+  logWarn("Dealer application review blocked: permission missing", { userId: req.user?.id, role: req.user?.role });
+  return res.status(403).json({ success: false, code: "DEALER_APPLICATION_REVIEW_REQUIRED", message: "You have not been granted permission to review dealer applications." });
+};
 
 /** Express middleware: enforce the owner's decision-authority setting server-side. */
 export const requireDecisionAuthority = (domain) => async (req, res, next) => {
@@ -303,7 +344,7 @@ export const requireDecisionAuthority = (domain) => async (req, res, next) => {
       code: "DECISION_AUTHORITY_REQUIRED",
       message: domain === "listing"
         ? "Listing approval and rejection are reserved for the platform owner under the current onboarding settings."
-        : "Dealer and seller approval and rejection are reserved for the platform owner under the current onboarding settings.",
+        : "Approving or rejecting a dealer application needs the dealer-application approval permission, assigned individually by the platform owner.",
     });
   } catch (err) {
     logError("Decision authority check failed — denying", { error: err?.message, code: "DECISION_AUTHORITY_CHECK_FAILED" });

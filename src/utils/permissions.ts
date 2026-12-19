@@ -34,6 +34,9 @@ export const PERM = {
   MANAGE_PLATFORM:    "manage_platform",
   BYPASS_RATE_LIMIT:  "bypass_rate_limit",
   PLATFORM_RECOVERY:  "platform_recovery",
+  PERSONAL_AUCTION_GRANT:     "personal_auction_grant",
+  DEALER_APPLICATION_REVIEW:  "dealer_application_review",
+  DEALER_APPLICATION_APPROVE: "dealer_application_approve",
   FULL_ACCESS:        "full_access",
 } as const;
 
@@ -61,7 +64,7 @@ export const ROLE_PERMISSIONS: Record<string, Permission[]> = {
                        PERM.MANAGE_SUPPORT, PERM.SUPPORT_OVERSIGHT, PERM.MANAGE_FINANCE, PERM.MANAGE_STAFF,
                        PERM.VIEW_LOGS, PERM.VIEW_ANALYTICS, PERM.MANAGE_INSPECTIONS,
                        PERM.MANAGE_PLATFORM, PERM.BYPASS_RATE_LIMIT],
-  superadmin:         Object.values(PERM),
+  superadmin:         Object.values(PERM).filter((p) => p !== PERM.DEALER_APPLICATION_REVIEW && p !== PERM.DEALER_APPLICATION_APPROVE),
 };
 
 export const ASSIGNABLE_PERMISSIONS: Permission[] = [
@@ -72,6 +75,7 @@ export const ASSIGNABLE_PERMISSIONS: Permission[] = [
   PERM.MANAGE_ADS, PERM.MANAGE_MODERATION, PERM.MANAGE_SUPPORT, PERM.SUPPORT_AGENT, PERM.SUPPORT_OVERSIGHT, PERM.MANAGE_FINANCE,
   PERM.MANAGE_STAFF, PERM.VIEW_LOGS, PERM.VIEW_SYSTEM_HEALTH, PERM.VIEW_ANALYTICS, PERM.MANAGE_INSPECTIONS,
   PERM.MANAGE_PLATFORM, PERM.BYPASS_RATE_LIMIT, PERM.PLATFORM_RECOVERY,
+  PERM.DEALER_APPLICATION_REVIEW, PERM.DEALER_APPLICATION_APPROVE, PERM.PERSONAL_AUCTION_GRANT,
 ];
 
 export interface PermLabel {
@@ -107,6 +111,9 @@ export const PERM_LABELS: Record<Permission, PermLabel> = {
   [PERM.VIEW_SYSTEM_HEALTH]: { label: "View System Health", desc: "Read platform and service health status (technical staff; granted individually)", group: "Operations" },
   [PERM.MANAGE_PLATFORM]:    { label: "Platform Settings",  desc: "Edit platform-wide settings",               group: "System" },
   [PERM.BYPASS_RATE_LIMIT]:  { label: "Bypass Rate Limit",  desc: "Exempt from API rate limiting",             group: "System" },
+  [PERM.PERSONAL_AUCTION_GRANT]: { label: "Grant personal-account auctions", desc: "Switch auctions on or off for an individual personal account (reason required, audited). Does not skip the per-vehicle safety steps.", group: "Marketplace" },
+  [PERM.DEALER_APPLICATION_REVIEW]: { label: "Review dealer applications", desc: "Inspect submitted dealer applications and request corrections or more information. Cannot approve or reject.", group: "Dealer onboarding" },
+  [PERM.DEALER_APPLICATION_APPROVE]: { label: "Approve or reject dealer applications", desc: "Record the one-time approval or rejection decision. Does not include inspection or any control over approved dealers.", group: "Dealer onboarding" },
   [PERM.PLATFORM_RECOVERY]:  { label: "Platform Recovery",  desc: "Sign in during maintenance and end it (status + recover only; cannot start or scope maintenance)", group: "System" },
   [PERM.FULL_ACCESS]:        { label: "Full Access",        desc: "Unrestricted access to all features",       group: "System" },
 };

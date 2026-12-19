@@ -26,6 +26,7 @@ import NotificationsPage from './pages/NotificationsPage';
 import DealerOnboarding from './pages/dealer/DealerOnboarding';
 import DealerTeamInvite from './pages/dealer/DealerTeamInvite';
 import DealerAuctionSetupWizard from './pages/dealer/DealerAuctionSetupWizard';
+import PersonalAuctionSetup from './pages/account/PersonalAuctionSetup';
 import DealerAuctionMoney from './pages/dealer/DealerAuctionMoney';
 import DealerBalanceMethods from './pages/dealer/DealerBalanceMethods';
 import DealerAuctionOperations from './pages/dealer/DealerAuctionOperations';
@@ -33,6 +34,8 @@ import DealerAuctionOperationCase from './pages/dealer/DealerAuctionOperationCas
 import Profile from './pages/Profile';
 import { AuctionMobileDock, AuctionSurfaceReveal } from './components/auction/AuctionInteractionLayer';
 import MobileBottomNav from './components/MobileBottomNav';
+import { isSellIntentSection, sellDestinationFor } from './utils/sellDestination';
+import { permittedAdminPaths } from './components/admin/adminNavigation';
 // STAGE 12 PHASE D: SkipLink already existed in src/components/ui/SkipLink.tsx
 // (default targetId="main-content", default label="Skip to main content")
 // but was never imported or rendered anywhere in the app -- confirmed by
@@ -208,8 +211,26 @@ function AppInner() {
   // A dealer account works only in the independent Dealer workspace. Legacy personal-account links are redirected there instead of exposing personal controls to the business identity.
   useEffect(() => {
     if (authLoading || !isAuth || authUser?.role !== 'dealer') return;
-    if (DEALER_REDIRECTED_NAVS.has(activeNav)) openDealerSection(activeNav === 'profile' ? 'settings' : 'overview');
-  }, [activeNav, authLoading, isAuth, authUser?.role, openDealerSection]);
+    if (!DEALER_REDIRECTED_NAVS.has(activeNav)) return;
+    // Homepage "Sell a Car" / "Sell Your Vehicle" carry a personal-dashboard section; a dealer lists from the business workspace.
+    const requestedSection = new URLSearchParams(window.location.search).get('section'); // history is already updated; the router state may lag one render
+    if (activeNav === 'dashboard' && isSellIntentSection(requestedSection)) {
+      const target = sellDestinationFor('dealer', requestedSection);
+      if (target.kind === 'dealer') { openDealerSection(target.section, target.mode); return; }
+    }
+    openDealerSection(activeNav === 'profile' ? 'settings' : 'overview');
+  }, [activeNav, authLoading, isAuth, authUser?.role, location.search, openDealerSection]);
+
+  // Staff accounts do not own personal listings: the personal Create Listing section does not exist for them and used to fall
+  // through to the generic operations dashboard. Send them to the admin screen that serves listings, or their admin home.
+  useEffect(() => {
+    if (authLoading || !isAuth || activeNav !== 'dashboard') return;
+    const requestedSection = new URLSearchParams(window.location.search).get('section');
+    if (!isSellIntentSection(requestedSection)) return;
+    if (sellDestinationFor(authUser?.role, requestedSection).kind !== 'staff') return;
+    const allowed = permittedAdminPaths(authUser as never);
+    navigate(allowed.has('/admin/cars') ? '/admin/cars' : '/admin', { replace: true });
+  }, [activeNav, authLoading, isAuth, authUser, location.search, navigate]);
 
   useEffect(() => {
     if (authLoading) return;
@@ -994,7 +1015,10 @@ function AuthRouteSurface() {
   // Public on purpose: a person with no account yet must see the invitation and be taken to create one (the page itself requires sign-in to ACCEPT).
   if (path === '/dealer/setup') return <DealerJourneySurface><DealerTeamInvite /></DealerJourneySurface>;
   if (path === '/dealer/onboarding') return <RequireAuth><RequireDealerApplicant><DealerJourneySurface><DealerOnboarding /></DealerJourneySurface></RequireDealerApplicant></RequireAuth>;
-  if (path === '/dealer/auction-setup') return <RequireAuth><RequireDealer><DealerJourneySurface><DealerAuctionSetupWizard /></DealerJourneySurface></RequireDealer></RequireAuth>;
+  // The dealership owner, or a staff member the dealer has given the "manage auctions" permission (the server enforces it on every call).
+  if (path === '/dealer/auction-setup') return <RequireAuth><RequireDealerOrTeamMember><DealerJourneySurface><DealerAuctionSetupWizard /></DealerJourneySurface></RequireDealerOrTeamMember></RequireAuth>;
+  // Personal accounts: available once KAYARD.KE has switched auctions on for the account (the page explains when it has not).
+  if (path === '/account/auction-setup') return <RequireAuth><div className="min-h-screen min-w-0 bg-[#F6FAF9]"><PageJourneyNavigation fallbackHref="/" /><PersonalAuctionSetup /></div></RequireAuth>;
   if (path === '/dealer/payment-methods') return <RequireAuth><RequireDealerOrTeamMember><DealerJourneySurface><DealerBalanceMethods /></DealerJourneySurface></RequireDealerOrTeamMember></RequireAuth>;
   if (path === '/dealer/auction-money') return <RequireAuth><RequireDealer><DealerJourneySurface><DealerAuctionMoney /></DealerJourneySurface></RequireDealer></RequireAuth>;
   if (path === '/dealer/auction-operations') return <RequireAuth><RequireDealer><DealerJourneySurface><DealerAuctionOperations /></DealerJourneySurface></RequireDealer></RequireAuth>;

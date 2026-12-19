@@ -56,8 +56,13 @@ describe("dealer team route -> policy matrix (source)", () => {
     expect(policy["post /team/invite"]).toMatch(/createLimiter/); // invitation creation is rate limited per account
   });
   test("permission catalogue is the single existing list", () => {
-    expect([...DEALER_TEAM_PERMISSIONS].sort()).toEqual(["canApproveDeals", "canChatBuyers", "canDeleteCars", "canEditCars", "canEditSettings", "canListCars", "canManageTeam", "canViewEarnings"]);
+    expect([...DEALER_TEAM_PERMISSIONS].sort()).toEqual(["canApproveDeals", "canChatBuyers", "canDeleteCars", "canEditCars", "canEditSettings", "canListCars", "canManageAuctions", "canManageTeam", "canViewEarnings"]);
     expect(Object.isFrozen(DEALER_TEAM_PERMISSIONS)).toBe(true);
+  });
+  test("canManageAuctions is OFF in every built-in role (activated per staff member by the dealer)", async () => {
+    const { BUILTIN_ROLES, PERMISSION_LABELS } = await import("../../services/dealerTeamRoles.service.js");
+    for (const r of BUILTIN_ROLES) expect(r.permissions.canManageAuctions).toBe(false);
+    expect(PERMISSION_LABELS.canManageAuctions).toMatch(/auction/i);
   });
 });
 

@@ -3,6 +3,7 @@ import { logActionFromReq } from '../utils/securityLogger.js';
 import { normalizeAuctionSetup, validateConfig, vehicleReadiness } from './auctionSetup.contract.js';
 import { getAuctionPlatformPolicy, enforceAuctionPlatformPolicy, getDealerAuctionCapabilities } from './auctionPlatformPolicy.service.js';
 import { assertPrivateSellerAuctionEligible } from './privateSellerAuctionEligibility.service.js';
+import { assertOwnerMayAuction } from './personalAuctionGrant.service.js';
 
 // Phase 14.9: an auction configuration may only be created or changed while the vehicle is a live, unsold, unreserved listing with no
 // auction already running or finished (and no bids). Soft-deleted vehicles do not exist for this API at all. This protects an active
@@ -35,6 +36,7 @@ export async function saveAuctionSetup({ carId, userId, body, req }) {
   if (!car) throw Object.assign(new Error("Vehicle not found"), { status: 404 });
   if (String(car.dealer) !== String(userId) && String(car.dealer_id) !== String(userId)) throw Object.assign(new Error("Not authorized for this vehicle"), { status: 403 });
   assertAuctionSetupAllowed(car);
+  await assertOwnerMayAuction(userId); // personal accounts need the per-account grant; dealers are unaffected
 
   const existing = await findOne("auction_setups", { car_id: carId });
   if (existing?.publication_status === "published") throw Object.assign(new Error("Published auction setup is immutable; submit a controlled amendment"), { status: 409 });
@@ -61,6 +63,7 @@ export async function publishAuctionSetup({ carId, userId, req }) {
   if (!car) throw Object.assign(new Error("Vehicle not found"), { status: 404 });
   if (String(car.dealer) !== String(userId) && String(car.dealer_id) !== String(userId)) throw Object.assign(new Error("Not authorized for this vehicle"), { status: 403 });
   if (isDeleted(car)) throw Object.assign(new Error("Vehicle not found"), { status: 404 });
+  await assertOwnerMayAuction(userId);
   await assertPrivateSellerAuctionEligible(car);
   const setup = await findOne("auction_setups", { car_id: carId });
   if (!setup) throw Object.assign(new Error("Auction setup has not been created"), { status: 400 });

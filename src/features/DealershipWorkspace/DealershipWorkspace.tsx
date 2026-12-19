@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { Car, MessageSquare, Users, ArrowLeft, LayoutDashboard } from 'lucide-react';
+import { Car, MessageSquare, Users, ArrowLeft, LayoutDashboard, Gavel } from 'lucide-react';
+import DealerAuctionSetupWizard from '../../pages/dealer/DealerAuctionSetupWizard';
 import { useMyDealership, resetMyDealershipCache, selectDealership } from './useMyDealership';
 import StaffProfile from './StaffProfile';
 import { getInventory, getLeads, getCustomers, updateLead, getCommandCentre } from '../../services/dealerPlatformApi';
@@ -7,7 +8,7 @@ import TeamOverview, { hasOverviewContent } from './TeamOverview';
 import type { CommandCentreData } from '../../pages/dealer/dashboard/CommandCentrePanel';
 
 type Props = { user: any; onNavigate: (nav: string) => void; onOpenAuth?: () => void };
-type Tab = 'profile' | 'overview' | 'inventory' | 'leads' | 'customers';
+type Tab = 'profile' | 'overview' | 'inventory' | 'leads' | 'customers' | 'auctions';
 
 const has = (perms: string[], any: string[]) => any.some((p) => perms.includes(p));
 const STAGES = ['new', 'contacted', 'viewing', 'negotiating', 'sold', 'lost'];
@@ -30,6 +31,7 @@ export default function DealershipWorkspace({ user, onNavigate, onOpenAuth }: Pr
   const { loading, membership, ambiguous, choices } = useMyDealership(user?.id, user?.role);
   const perms = membership?.permissions || [];
   const canInv = has(perms, ['canListCars', 'canEditCars', 'canDeleteCars']);
+  const canAuctions = has(perms, ['canManageAuctions']); // switched on per staff member by the dealer
   const canLeads = has(perms, ['canChatBuyers']);
   // The overview is whatever the SERVER returns for this member's permissions (403 for a role with none, which keeps today's behaviour).
   const [overview, setOverview] = useState<{ loading: boolean; data: CommandCentreData | null }>({ loading: true, data: null });
@@ -43,6 +45,7 @@ export default function DealershipWorkspace({ user, onNavigate, onOpenAuth }: Pr
   const tabs: { id: Tab; label: string; icon: React.ElementType }[] = [
     ...(showOverview ? [{ id: 'overview' as Tab, label: 'Overview', icon: LayoutDashboard }] : []),
     ...(canInv ? [{ id: 'inventory' as Tab, label: 'Inventory', icon: Car }] : []),
+    ...(canAuctions ? [{ id: 'auctions' as Tab, label: 'Auctions', icon: Gavel }] : []),
     ...(canLeads ? [{ id: 'leads' as Tab, label: 'Leads', icon: MessageSquare }, { id: 'customers' as Tab, label: 'Customers', icon: Users }] : []),
     // Every ACTIVE member (Basic Staff Access included) has their own staff profile; it is the landing view until they are given working access.
     { id: 'profile' as Tab, label: 'My staff profile', icon: Users },
@@ -93,7 +96,8 @@ export default function DealershipWorkspace({ user, onNavigate, onOpenAuth }: Pr
             {tabs.map((t) => { const I = t.icon; return <button key={t.id} role="tab" aria-selected={active === t.id} onClick={() => setTab(t.id)} className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-black ${active === t.id ? 'bg-[#0A3340] text-white' : 'border border-[#D7E7E4] text-[#12576D]'}`}><I size={14} />{t.label}</button>; })}
           </div>
           {active === 'profile' && <StaffProfile />}
-          {active === 'overview' && overview.data && <TeamOverview data={overview.data} tabs={tabs.map((t) => t.id).filter((t): t is 'inventory' | 'leads' | 'customers' => t !== 'overview' && t !== 'profile')} onOpenTab={(t) => setTab(t)} />}
+          {active === 'auctions' && <DealerAuctionSetupWizard />}
+          {active === 'overview' && overview.data && <TeamOverview data={overview.data} tabs={tabs.map((t) => t.id).filter((t): t is 'inventory' | 'leads' | 'customers' => t !== 'overview' && t !== 'profile' && t !== 'auctions')} onOpenTab={(t) => setTab(t)} />}
           {active === 'inventory' && <List s={inv} empty="No vehicles listed yet." render={(c) => <div className="flex justify-between gap-3"><span className="font-bold">{c.title || [c.make, c.model, c.year].filter(Boolean).join(' ') || 'Vehicle'}</span><span className="text-[#64748B]">{c.status || ''}{c.price ? ` · KES ${Number(c.price).toLocaleString()}` : ''}</span></div>} />}
           {active === 'leads' && (<>{leadError && <p role="alert" className="mb-2 text-sm text-[#7A271A]">{leadError}</p>}<List s={leads} empty="No enquiries yet." render={(l) => <div className="flex flex-wrap items-center justify-between gap-2"><span className="font-bold">{l.buyerName || l.name || 'Buyer enquiry'}{l.carTitle ? ` — ${l.carTitle}` : ''}</span><label className="text-xs">Stage <select aria-label="Lead stage" className="ml-1 rounded border border-[#D7E7E4] p-1" value={l.stage || 'new'} onChange={(e) => changeStage(l.id || l._id, e.target.value)}>{STAGES.map((s) => <option key={s} value={s}>{s}</option>)}</select></label></div>} /></>)}
           {active === 'customers' && <List s={customers} empty="No customers yet." render={(c) => <span className="font-bold">{c.name || c.buyerName || 'Customer'}</span>} />}

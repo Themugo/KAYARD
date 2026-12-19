@@ -10,7 +10,8 @@ const DEFAULT_RULES = Object.freeze({
   enabled: false,
   privateSellerRequirement: "mandatory", // mandatory | optional | disabled
   fundingMethods: ["bank_transfer"],
-  releaseDays: 3,
+  releaseDays: 1,
+  releaseOnBuyerConfirmation: false,
   minimumAmount: 0,
   maximumAmount: null,
   commissionPct: 0,
@@ -22,6 +23,18 @@ const mergeRules = (rules = {}) => ({ ...DEFAULT_RULES, ...rules, fundingMethods
 export async function getEscrowRules() {
   const config = await findOne("platform_config", {});
   return mergeRules(config?.escrowRules || config?.escrow_rules || {});
+}
+
+/** Persist the release policy (days and/or release-on-buyer-confirmation) into platform_config.escrow_rules (merge: other rules untouched). Returns the saved rules. */
+export async function saveEscrowReleasePolicy(changes) {
+  const config = await findOne("platform_config", {});
+  if (!config?.id) throw Object.assign(new Error("Platform configuration row is missing"), { status: 503 });
+  const current = config.escrowRules || config.escrow_rules || {};
+  const next = { ...current };
+  if (changes.releaseDays !== undefined) next.releaseDays = changes.releaseDays;
+  if (changes.releaseOnBuyerConfirmation !== undefined) next.releaseOnBuyerConfirmation = changes.releaseOnBuyerConfirmation;
+  await update("platform_config", config.id, { escrowRules: next });
+  return mergeRules(next);
 }
 
 export async function getActiveEscrowAccounts() {

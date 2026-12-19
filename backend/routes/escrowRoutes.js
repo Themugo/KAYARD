@@ -14,6 +14,7 @@ import { createLimiter } from "../middleware/rateLimiter.js";
 import { escrowAdminOnly, escrowViewOnly, escrowOperateOnly, escrowReleaseOnly, escrowRefundOnly, escrowSettlementOnly, escrowReconcileOnly, requireEscrowPermission, canViewEscrow } from "../utils/escrowAccess.js";
 import { idempotencyCheck } from "../middleware/idempotency.js";
 import { findById } from "../db/index.js";
+import { resolveEscrowReleasePolicy, releaseDaysForEscrow } from "../services/escrowReleasePolicy.service.js";
 import { getEscrowRules, getPrimaryEscrowAccount, sanitizeEscrowAccount, verifyEscrowFunding } from "../services/escrowConfiguration.service.js";
 import { getEscrowOperationsDashboard, getEscrowOperationsCase, runEscrowReconciliation, runEscrowAnomalyScan, initiateEscrowPayout } from "../controllers/escrowOperationsController.js";
 
@@ -43,13 +44,14 @@ const router = express.Router();
 // =============================
 router.get("/program", asyncHandler(async (req, res) => {
   const rules = await getEscrowRules();
+  const releasePolicy = await resolveEscrowReleasePolicy();
   res.set("Cache-Control", "public, max-age=60");
   res.json({
     success: true,
     data: {
       enabled: rules.enabled === true,
       fundingMethods: rules.fundingMethods,
-      releaseDays: Number(rules.releaseDays),
+      releaseDays: releasePolicy.releaseDays,
       minimumAmount: Number(rules.minimumAmount || 0),
       maximumAmount: rules.maximumAmount == null ? null : Number(rules.maximumAmount),
       currency: "KES",
@@ -314,8 +316,9 @@ router.get("/:id/funding-instructions", protect, validateObjectId, asyncHandler(
   if (!escrow) return res.status(404).json({ success: false, message: "Escrow not found" });
   if (!canViewEscrow(escrow, req.user)) return res.status(403).json({ success: false, message: "Not authorized" });
   const rules = await getEscrowRules();
+  const releaseDays = await releaseDaysForEscrow(escrow); // this escrow's own recorded terms, never a later policy change
   const account = await getPrimaryEscrowAccount();
-  return res.json({ success: true, data: { fundingMethod: "bank_transfer", rules: { releaseDays: rules.releaseDays, minimumAmount: rules.minimumAmount, maximumAmount: rules.maximumAmount }, account: sanitizeEscrowAccount(account), amount: escrow.amount, reference: escrow.fundingReference || `KAYAD-ESCROW-${escrow.id}` } });
+  return res.json({ success: true, data: { fundingMethod: "bank_transfer", rules: { releaseDays, minimumAmount: rules.minimumAmount, maximumAmount: rules.maximumAmount }, account: sanitizeEscrowAccount(account), amount: escrow.amount, reference: escrow.fundingReference || `KAYAD-ESCROW-${escrow.id}` } });
 }));
 
 router.post("/:id/verify-funding", protect, escrowReconcileOnly, idempotencyCheck, validateObjectId, asyncHandler(async (req, res) => {

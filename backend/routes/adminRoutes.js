@@ -59,7 +59,11 @@ import { inspectAccountDeletion, accountDeletionBlockedBody } from "../utils/acc
 import RefreshToken from "../models/RefreshToken.js";
 import { invalidateUserCache } from "../middleware/auth.js";
 import { emitCommunication, COMMUNICATION_EVENTS } from "../services/communicationEvents.service.js";
-import { getEscrowRules, getActiveEscrowAccounts, saveEscrowAccount, removeEscrowAccount } from "../services/escrowConfiguration.service.js";
+import { logActionFromReq } from "../utils/securityLogger.js";
+import { resolveEscrowReleasePolicy, validateReleasePolicyInput } from "../services/escrowReleasePolicy.service.js";
+import { validateGrantInput } from "../utils/personalAuctionRules.js";
+import { setPersonalAuctionGrant, getPersonalAuctionGrant, listPersonalAuctionGrants } from "../services/personalAuctionGrant.service.js";
+import { saveEscrowReleasePolicy, getEscrowRules, getActiveEscrowAccounts, saveEscrowAccount, removeEscrowAccount } from "../services/escrowConfiguration.service.js";
 import { setSellerEscrowCapability, getSellerEscrowCapabilityStatus } from "../services/escrowCapability.service.js";
 import { setEscrowCapabilitySchema } from "../validation/escrow.schema.js";
 import { moderationBlockedReason } from "../utils/carModerationGuard.js";
@@ -3170,8 +3174,52 @@ const sanitizeAdminEscrowAccount = (account) => account ? ({
   notes: account.notes || null,
 }) : null;
 
+// Personal-account auction grant (owner decision 2026-12-18): per account, revocable, reason required, audited. Admin needs the delegated
+// permission personal_auction_grant; superadmin and the owner hold it by default. The per-vehicle safety steps still apply afterwards.
+router.get("/personal-auction-grants", requirePermission(PERMISSIONS.PERSONAL_AUCTION_GRANT), asyncHandler(async (req, res) => {
+  res.set("Cache-Control", "no-store");
+  res.json({ success: true, data: await listPersonalAuctionGrants({ status: req.query.status === "granted" || req.query.status === "revoked" ? req.query.status : undefined }) });
+}));
+router.get("/users/:id/personal-auction", requirePermission(PERMISSIONS.PERSONAL_AUCTION_GRANT), validateObjectId, asyncHandler(async (req, res) => {
+  res.set("Cache-Control", "no-store");
+  const row = await getPersonalAuctionGrant(req.params.id);
+  res.json({ success: true, data: { userId: req.params.id, status: row?.status || "none", grantedAt: row?.granted_at || null, revokedAt: row?.revoked_at || null, reason: row?.reason || null } });
+}));
+router.put("/users/:id/personal-auction", requirePermission(PERMISSIONS.PERSONAL_AUCTION_GRANT), validateObjectId, asyncHandler(async (req, res) => {
+  const checked = validateGrantInput(req.body);
+  if (!checked.ok) return res.status(400).json({ success: false, code: "PERSONAL_AUCTION_GRANT_INVALID", message: checked.errors.join("; "), errors: checked.errors });
+  const target = await User.findById(req.params.id).select("name email role status").lean();
+  if (!target) return res.status(404).json({ success: false, message: "User not found" });
+  if (String(target.id ?? target._id) === String(req.user.id)) return res.status(403).json({ success: false, code: "SELF_GRANT_FORBIDDEN", message: "You cannot change your own auction access." });
+  const result = await setPersonalAuctionGrant({ targetUser: { ...target, id: target.id ?? target._id ?? req.params.id }, actorId: req.user.id, enabled: checked.value.enabled, reason: checked.value.reason });
+  await logActionFromReq(req, checked.value.enabled ? "personal_auction_granted" : "personal_auction_revoked", {
+    target: req.params.id, targetModel: "User",
+    details: { before: result.before, after: result.after, changed: result.changed, reason: checked.value.reason, note: "applies to new proposals, setups and auction starts; a live auction runs to completion" },
+  });
+  res.json({ success: true, data: result, message: result.changed ? (checked.value.enabled ? "Auctions switched on for this account." : "Auctions switched off for this account.") : "No change: the account was already in that state." });
+}));
+
 router.get("/escrow/config", requirePermission(PERMISSIONS.VIEW_ESCROW), asyncHandler(async (req, res) => {
   res.json({ success: true, data: await getEscrowRules() });
+}));
+
+// Escrow release period: the single persisted policy (owner decision 1). Same resolver as the cron and buyer/seller escrow views.
+router.get("/escrow/release-policy", requirePermission(PERMISSIONS.VIEW_ESCROW), asyncHandler(async (_req, res) => {
+  res.set("Cache-Control", "no-store");
+  res.json({ success: true, data: await resolveEscrowReleasePolicy() });
+}));
+
+router.put("/escrow/release-policy", requirePermission(PERMISSIONS.CONFIGURE_ESCROW), asyncHandler(async (req, res) => {
+  const checked = validateReleasePolicyInput(req.body);
+  if (!checked.ok) return res.status(400).json({ success: false, code: "ESCROW_RELEASE_POLICY_INVALID", message: checked.errors.join("; "), errors: checked.errors });
+  const before = await resolveEscrowReleasePolicy();
+  await saveEscrowReleasePolicy(checked.value);
+  const after = await resolveEscrowReleasePolicy();
+  await logActionFromReq(req, "escrow_release_policy_changed", {
+    target: "escrow_rules.releaseDays", targetModel: "PlatformConfig",
+    details: { before: { releaseDays: before.releaseDays, releaseOnBuyerConfirmation: before.releaseOnBuyerConfirmation, source: before.source, version: before.version }, after: { releaseDays: after.releaseDays, releaseOnBuyerConfirmation: after.releaseOnBuyerConfirmation, source: after.source, version: after.version }, reason: checked.value.reason, appliesTo: "new escrows only; existing escrows keep their recorded terms" },
+  });
+  res.json({ success: true, data: after, message: "Saved. New escrows use this release policy; existing escrows keep the terms recorded on them." });
 }));
 
 router.get("/escrow/accounts", requirePermission(PERMISSIONS.CONFIGURE_ESCROW), asyncHandler(async (req, res) => {

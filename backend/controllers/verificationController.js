@@ -156,9 +156,8 @@ const transition = async (req, res, status, message) => {
       if (userStatus) await updateMany("users", { id: targetUserId }, { status: userStatus });
       await sendNotification({ userId: targetUserId, title: message.title, message: message.body(verification), type: "verification" }).catch((e) => logError("Verification notification failed", e));
       if (status === "approved") {
-        // Dealer approval and listing approval are separate decisions.
-        // Mark the dealer trust attribute, but never publish pending inventory as a side effect
-        // of approving the business. Each listing must pass its own moderation/readiness workflow.
+        // Approval is a one-time onboarding decision. Mark the dealer trust attribute only; the dealer publishes their own drafts
+        // (no per-listing approval). Platform fraud/safety enforcement and suspension remain separate.
         await updateMany("cars", { dealer: targetUserId }, { isVerifiedDealer: true });
       }
     }
@@ -170,7 +169,7 @@ const transition = async (req, res, status, message) => {
 };
 
 export const approveVerification = (req, res) => transition(req, res, "approved", {
-  success: "Verification approved successfully", title: "Verification Approved", body: () => "Your dealer application has been approved. Your listings are published according to the platform\'s listing review process.",
+  success: "Verification approved successfully", title: "Verification Approved", body: () => "Your dealer application has been approved. You can now publish listings, add staff and run your dealership yourself; KAYARD.KE does not approve individual listings or team changes.",
 });
 export const rejectVerification = (req, res) => transition(req, res, "rejected", {
   success: "Verification rejected", title: "Verification Rejected", body: (v) => `Your dealer verification was rejected: ${v.rejectionReason || "Please update your documents and resubmit."}`,

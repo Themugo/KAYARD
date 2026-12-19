@@ -5,6 +5,7 @@ import App from './App';
 import { BrandingProvider } from './context/BrandingContext';
 import './index.css';
 import './styles/dark-theme.generated.css';
+import './styles/mobile-type-floor.css';
 import { prefetchCars } from './services/vehicleApi';
 import ReleaseUpdateBanner from './components/ReleaseUpdateBanner';
 

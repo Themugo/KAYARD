@@ -12,6 +12,7 @@ import { sendNotification } from "./notification.service.js";
 import { logInfo, logWarn, logError } from "../utils/logger.js";
 import { findAll, findById, findOne, create, update, aggregate } from "../db/index.js";
 import { getSupabase } from "../utils/supabase.js";
+import { getCommissionPolicy } from "./commission.service.js";
 
 export const generateReportId = () => `RECON-${Date.now()}-${Math.random().toString(36).slice(2, 8).toUpperCase()}`;
 
@@ -706,9 +707,13 @@ export const reconcileCommissions = async (startDate, endDate, report) => {
     let feeMismatchTotal = 0;
 
     for (const payment of payments) {
-      const platformConfig = await findOne("platform_config");
-      const rate = platformConfig?.dealerCommission ? platformConfig.dealerCommission / 100 : 0.05;
-      const expectedCommission = payment.amount * rate;
+      // Historical terms are preserved: an escrow-backed payment is judged against the commission recorded on its escrow
+      // at creation; only payments with no recorded commission use the rate in force now (services/commission.service.js).
+      const linkedEscrow = await findOne("escrows", { payment: payment.id }).catch(() => null);
+      const recordedCommission = linkedEscrow && linkedEscrow.commission != null ? Number(linkedEscrow.commission) : null;
+      const expectedCommission = Number.isFinite(recordedCommission) && recordedCommission !== null
+        ? recordedCommission
+        : (payment.amount * (await getCommissionPolicy()).pct) / 100; // unrounded, exactly as before: only the SOURCE of the rate changed
       const actualCommission = payment.platformFee;
       const diff = actualCommission - expectedCommission;
 

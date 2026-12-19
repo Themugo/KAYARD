@@ -8,7 +8,7 @@ const STAFF_BYPASS = new Set(["admin", "superadmin"]);
 
 export const DEALER_TEAM_PERMISSIONS = Object.freeze([
   "canListCars", "canEditCars", "canDeleteCars", "canViewEarnings",
-  "canManageTeam", "canApproveDeals", "canChatBuyers", "canEditSettings",
+  "canManageTeam", "canApproveDeals", "canChatBuyers", "canEditSettings", "canManageAuctions",
 ]);
 
 export async function resolveDealerOrg(req) {

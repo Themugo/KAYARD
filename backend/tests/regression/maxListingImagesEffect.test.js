@@ -17,3 +17,21 @@ describe("effectiveMaxListingImages (consumer of the maxListingImages setting)",
   test.each([[undefined], [0], [21], [-1], [2.5], ["abc"], [null]])("invalid/unset %p falls back to the ceiling of 20", async (v) => { cfg = { maxListingImages: v }; expect(await mod.effectiveMaxListingImages()).toBe(20); });
   test("unreadable config never blocks uploads", async () => { throwCfg = true; expect(await mod.effectiveMaxListingImages()).toBe(20); });
 });
+
+describe("imageCapViolation (shared by create, update and add-photos)", () => {
+  test("a listing within the cap is allowed", async () => {
+    const { imageCapViolation } = await import("../../config/listingLimits.js");
+    expect(imageCapViolation({ max: 5, incomingTotal: 5, existingCount: 0 })).toBeNull();
+  });
+  test("creating or growing past the cap is refused", async () => {
+    const { imageCapViolation } = await import("../../config/listingLimits.js");
+    expect(imageCapViolation({ max: 5, incomingTotal: 6, existingCount: 0 })?.message).toMatch(/Maximum 5/);
+    expect(imageCapViolation({ max: 5, incomingTotal: 8, existingCount: 4 })).not.toBeNull();
+  });
+  test("an existing listing above a lowered cap keeps its photos but cannot grow", async () => {
+    const { imageCapViolation } = await import("../../config/listingLimits.js");
+    expect(imageCapViolation({ max: 5, incomingTotal: 9, existingCount: 9 })).toBeNull();
+    expect(imageCapViolation({ max: 5, incomingTotal: 7, existingCount: 9 })).toBeNull();
+    expect(imageCapViolation({ max: 5, incomingTotal: 10, existingCount: 9 })).not.toBeNull();
+  });
+});

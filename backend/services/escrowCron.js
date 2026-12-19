@@ -7,7 +7,7 @@
 // machine transitions.
 //
 // ENV:
-//   ESCROW_AUTO_RELEASE_DAYS=7   (default: 7)
+//   ESCROW_AUTO_RELEASE_DAYS=N    (fallback ONLY when no valid persisted release policy exists)
 //   ESCROW_CRON_ENABLED=true     (default: true)
 //   ESCROW_AUTO_RELEASE_ENABLED=false (default: false) - automatic release of funds is OFF unless an owner explicitly sets "true"
 //     (FIN-1: until now it was off only by accident, because the warnings query failed and aborted the run before release).
@@ -19,9 +19,14 @@ import { addNotificationJob } from "../queues/notificationQueue.js";
 import { STATES } from "./escrowStateMachine.js";
 import { findAll, findOne, create, update } from "../db/index.js";
 import { autoReleaseEscrow } from "./escrow.service.js";
+import { resolveEscrowReleasePolicy } from "./escrowReleasePolicy.service.js";
+import { escrowDueAt } from "../utils/escrowReleaseTerms.js";
 import { isSupabaseConnected } from "../utils/supabase.js";
 
-const RELEASE_DAYS = parseInt(process.env.ESCROW_AUTO_RELEASE_DAYS || "7");
+// The release period is NOT read from the environment here any more: see services/escrowReleasePolicy.service.js
+// (persisted policy first, ESCROW_AUTO_RELEASE_DAYS only as a fallback). Funded escrows are judged by their own recorded terms.
+// DELIVERED_DISPUTE_WINDOW_DAYS is a separate, pre-existing window that starts when delivery is confirmed; it is not the release period.
+const DELIVERED_DISPUTE_WINDOW_DAYS = 3;
 const ENABLED = process.env.ESCROW_CRON_ENABLED !== "false";
 const QUEUE_MODE = process.env.QUEUE_MODE === "true";
 const AUTO_RELEASE_ENABLED = process.env.ESCROW_AUTO_RELEASE_ENABLED === "true";
@@ -45,12 +50,12 @@ const notify = async (userId, title, message, type = "escrow") => {
 // runAutoRelease() was ever reached, so neither ran.
 // ── AUTO-RELEASE ────────────────────────────────────────────
 const runAutoRelease = async () => {
-  const cutoff = new Date(Date.now() - RELEASE_DAYS * 86_400_000).toISOString();
-  const deliverCutoff = new Date(Date.now() - 3 * 86_400_000).toISOString();
+  const policy = await resolveEscrowReleasePolicy();
+  const RELEASE_DAYS = policy.releaseDays;
+  const deliverCutoff = new Date(Date.now() - DELIVERED_DISPUTE_WINDOW_DAYS * 86_400_000).toISOString();
 
-  const funded = await findAll("escrows", {
-    filters: { status: [STATES.FUNDED, STATES.VEHICLE_CONFIRMED], createdAt: { $lte: cutoff } },
-  });
+  const fundedAll = await findAll("escrows", { filters: { status: [STATES.FUNDED, STATES.VEHICLE_CONFIRMED] } });
+  const funded = fundedAll.filter((e) => escrowDueAt(e, RELEASE_DAYS).getTime() <= Date.now());
   const delivered = await findAll("escrows", {
     filters: { status: STATES.DELIVERED, deliveredAt: { $lte: deliverCutoff } },
   });
@@ -94,12 +99,13 @@ const runAutoRelease = async () => {
 
 // ── DISPUTE WARNINGS ────────────────────────────────────────
 const runDisputeWarnings = async () => {
-  const warningDate = new Date(Date.now() - (RELEASE_DAYS - 2) * 86_400_000).toISOString();
+  const RELEASE_DAYS = (await resolveEscrowReleasePolicy()).releaseDays;
   const deliverWarningDate = new Date(Date.now() - 1 * 86_400_000).toISOString();
 
-  const funded = await findAll("escrows", {
-    filters: { status: [STATES.FUNDED, STATES.VEHICLE_CONFIRMED], createdAt: { $lte: warningDate }, warningSent: { $ne: true } },
+  const fundedAll = await findAll("escrows", {
+    filters: { status: [STATES.FUNDED, STATES.VEHICLE_CONFIRMED], warningSent: { $ne: true } },
   });
+  const funded = fundedAll.filter((e) => escrowDueAt(e, RELEASE_DAYS).getTime() - 2 * 86_400_000 <= Date.now());
   const delivered = await findAll("escrows", {
     filters: { status: STATES.DELIVERED, deliveredAt: { $lte: deliverWarningDate }, warningSent: { $ne: true } },
   });
@@ -187,7 +193,7 @@ export const startEscrowCron = () => {
 
   run();
   _cronHandle = setInterval(run, INTERVAL_MS);
-  logInfo("EscrowCron started", { autoReleaseDays: RELEASE_DAYS });
+  logInfo("EscrowCron started", { releasePolicy: "resolved per run from persisted policy; env is fallback only" });
   return _cronHandle;
 };
 

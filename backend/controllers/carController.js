@@ -2,7 +2,7 @@ import Car from "../models/Car.js";
 import { bodyTypeInCondition } from "../utils/bodyTypeAliases.js";
 import User from "../models/User.js";
 import PlatformConfig from "../models/PlatformConfig.js";
-import { MAX_LISTING_IMAGES_CEILING, MAX_LISTING_IMAGES_PER_REQUEST } from "../config/listingLimits.js";
+import { MAX_LISTING_IMAGES_CEILING, MAX_LISTING_IMAGES_PER_REQUEST, imageCapViolation } from "../config/listingLimits.js";
 
 export { MAX_LISTING_IMAGES_CEILING };
 export async function effectiveMaxListingImages() {
@@ -485,6 +485,12 @@ async function dealerMayPublishInDatabase(userId) {
   } catch { return null; }
 }
 
+const DRAFT_MESSAGES = Object.freeze({
+  chosen: "Saved as a private draft. Press Publish on the listing when you are ready; no KAYARD.KE approval is needed.",
+  unconfirmed: "Saved as a private draft because your approval status could not be confirmed just now. Open the listing and press Publish; no new approval is needed.",
+  awaiting_approval: "Saved as a private draft. It will be publishable once your dealership is approved.",
+});
+
 // Translate a database/PostgREST error from a listing write into a user-facing 4xx, or null when it is not a known input problem.
 const FIELD_LABELS = { model: "Model", year: "Year", price: "Price", title: "Title", brand: "Brand", mileage: "Mileage" };
 export function describeListingDbError(err) {
@@ -588,6 +594,12 @@ export const createCar = async (req, res) => {
     const dbBlocksPublish = isDealer && databaseApproval !== true;
     const policyBlocksPublish = isDealer && applicationApproval !== true;
     const draftMode = isDealer && (req.draftOnly === true || dbBlocksPublish || policyBlocksPublish || [true, "true", "1", 1].includes(req.body?.saveAsDraft));
+    // Why this became a draft decides what the dealer is told: approval outstanding, approval could not be confirmed just now,
+    // or the dealer simply chose "save as draft". An approved dealer must never be told they are waiting for approval.
+    const draftReason = !draftMode ? null
+      : ([true, "true", "1", 1].includes(req.body?.saveAsDraft) && !dbBlocksPublish && !policyBlocksPublish) ? "chosen"
+        : databaseApproval === null && applicationApproval === true && req.draftOnly !== true ? "unconfirmed"
+          : "awaiting_approval";
     if (draftMode) {
       freeDealerListing = true; // use the plain insert path: no subscription capacity is consumed by a draft
       shouldIncrementListingCount = false;
@@ -705,6 +717,12 @@ export const createCar = async (req, res) => {
         success: false,
         message: "At least one image is required.",
       });
+    }
+
+    // The admin photo cap applies to creation too (it was only enforced on the add-photos route), before any upload happens.
+    {
+      const violation = imageCapViolation({ max: await effectiveMaxListingImages(), incomingTotal: req.files.length, existingCount: 0 });
+      if (violation) { cleanupFiles(req.files); return res.status(400).json({ success: false, code: "IMAGE_LIMIT_EXCEEDED", message: violation.message }); }
     }
 
     // Upload every selected photo to durable object storage BEFORE the listing
@@ -863,7 +881,7 @@ export const createCar = async (req, res) => {
     res.status(201).json({
       success: true,
       data: car,
-      ...(draftMode && isDealer ? { savedAsDraft: true, message: "Saved as a private draft. It will be publishable once your dealership is approved." } : {}),
+      ...(draftMode && isDealer ? { savedAsDraft: true, draftReason, message: DRAFT_MESSAGES[draftReason] || DRAFT_MESSAGES.awaiting_approval } : {}),
     });
 
 
@@ -939,6 +957,12 @@ export const updateCar = async (req, res) => {
     if (!isStaff) await assertPersonalListingMutationAllowed({ car, owner: req.user, action: "edit" });
     if (!isStaff && String(req.user?.role || "").toLowerCase() === "user" && req.body && ("images" in req.body || "coverImage" in req.body)) {
       return res.status(400).json({ success: false, code: "PERSONAL_PHOTO_ROUTE_REQUIRED", message: "Manage listing photos through the dedicated photo-management actions." });
+    }
+
+    // The admin photo cap also applies when a dealer or staff edit sends an images array (personal accounts are refused above).
+    if (Array.isArray(req.body?.images)) {
+      const violation = imageCapViolation({ max: await effectiveMaxListingImages(), incomingTotal: req.body.images.length, existingCount: (car.images || []).length });
+      if (violation) return res.status(400).json({ success: false, code: "IMAGE_LIMIT_EXCEEDED", message: violation.message });
     }
 
     // ── ESCROW ENFORCEMENT ON UPDATE ─────────────────────

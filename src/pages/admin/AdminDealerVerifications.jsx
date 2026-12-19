@@ -201,6 +201,10 @@ export default function AdminDealerVerifications() {
       setActionError(actionModal.action === 'reinstate_request' ? 'Confirm that you understand this submits a request and does not reinstate the dealer.' : 'Confirm that you understand this submits a request and does not suspend the dealer.');
       return;
     }
+    if (actionModal.action === 'approve' && actionNotes.trim().length < 5) {
+      setActionError('Record a reason for the approval (at least 5 characters).');
+      return;
+    }
     setActionError('');
     setProcessing(true);
     try {

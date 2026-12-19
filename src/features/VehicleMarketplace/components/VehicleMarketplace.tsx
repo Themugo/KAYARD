@@ -12,6 +12,7 @@ import { SlidersHorizontal, Search, RotateCcw, Grid, List as ListIcon, ArrowRigh
 import { usePrefersReducedMotion } from '../../../hooks/useMediaQuery';
 import { Select, Button, Card, SkeletonGrid } from '../../../components/ui';
 import { isEscrowApplicable } from '../../../utils/escrow';
+import { resolveHomeLink } from '../../../utils/homeLink';
 import MarketingCard, { MarketingCardData } from '../../../components/MarketingCard';
 import FloatingAdRail from '../../../components/FloatingAdRail';
 import { getVisibleHeroSlides, HeroSlide } from '../../../services/heroApi';
@@ -839,7 +840,16 @@ export const VehicleMarketplace: React.FC<VehicleMarketplaceProps> = ({
   // switching rotation off for them silently made the carousel look broken.
   // Global duration 0 = "no automatic rotation" unless an administrator has given at least one car its own screen time.
   const heroAnyCarTiming = heroSourceVehicles.some((vehicle) => resolveHeroVehicleDwellMs(heroCardContent[vehicle.id]?.displaySeconds, 0) > 0);
-  const heroAutoplayAllowed = !prefersReducedMotion && heroRotationSwitchOn && (heroRotationMs > 0 || heroAnyCarTiming) && heroPairCount > 1;
+    // Opens a hero call-to-action target: a known app destination, an internal path or an https address. Anything else
+  // falls back to `fallback` instead of writing an unknown value into the URL (which rendered a blank page).
+  const followHomeLink = (raw: string | undefined, fallback: () => void) => {
+    const link = resolveHomeLink(raw);
+    if (link.kind === 'nav') onNavigate(link.nav);
+    else if (link.kind === 'path') { window.history.pushState({}, '', link.path); window.dispatchEvent(new PopStateEvent('popstate')); }
+    else if (link.kind === 'external') window.open(link.url, '_blank', 'noopener,noreferrer');
+    else fallback();
+  };
+const heroAutoplayAllowed = !prefersReducedMotion && heroRotationSwitchOn && (heroRotationMs > 0 || heroAnyCarTiming) && heroPairCount > 1;
   const heroPaused = heroUserPaused || heroPointerInside || heroFocusInside;
 
   useEffect(() => {
@@ -1220,8 +1230,8 @@ export const VehicleMarketplace: React.FC<VehicleMarketplaceProps> = ({
           primaryAria={`${heroPrimaryLabel} — browse KAYARD.KE inventory`}
           secondaryLabel={heroSecondaryLabelSafe}
           secondaryAria={`${heroSecondaryLabel} — KAYARD.KE`}
-          onPrimary={() => activeHeroSlide?.ctaPrimaryLink ? onNavigate(activeHeroSlide.ctaPrimaryLink) : document.getElementById('market-results')?.scrollIntoView({ behavior: 'smooth' })}
-          onSecondary={() => onNavigate(activeHeroSlide?.ctaSecondaryLink || 'dashboard:create-listing')}
+          onPrimary={() => followHomeLink(activeHeroSlide?.ctaPrimaryLink, () => document.getElementById('market-results')?.scrollIntoView({ behavior: 'smooth' }))}
+          onSecondary={() => followHomeLink(activeHeroSlide?.ctaSecondaryLink, () => onNavigate('dashboard:create-listing'))}
           vehicle={heroPresentationState === 'featured' && heroLeftVehicle && heroCandidateImage ? (() => {
             const v = heroLeftVehicle;
             const showcase = isShowcaseHeroVehicle(v);

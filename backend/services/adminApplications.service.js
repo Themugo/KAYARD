@@ -11,7 +11,7 @@
 //
 // Personal accounts are deliberately NOT listed: the owner decision is that personal accounts are free with no manual approval.
 import { getSupabase } from "../utils/supabase.js";
-import { mayDecide } from "./onboardingPolicy.service.js";
+import { mayDecide, mayReviewDealerApplications } from "./onboardingPolicy.service.js";
 
 export const APPLICATION_KINDS = Object.freeze(["dealer", "inspection_company", "garage_business"]);
 export const APPLICATION_STATUSES = Object.freeze(["registered", "pending", "info_requested", "approved", "rejected", "suspended"]);
@@ -61,7 +61,7 @@ export function allowedActionsFor({ kind, status, caller, policy, hasVerificatio
       if (status === "pending" || status === "info_requested") actions.push("approve", "reject");
       if (status === "rejected") actions.push("approve");
     }
-    if (hasVerification && status === "pending") actions.push("request_info");
+    if (hasVerification && status === "pending" && mayReviewDealerApplications(caller)) actions.push("request_info");
     // Suspension: only a super admin suspends/reinstates directly; admin staff submit a request (existing workflow).
     if (hasVerification && status === "approved") actions.push(caller.role === "superadmin" ? "suspend" : "request_suspension");
     if (hasVerification && status === "suspended") actions.push(caller.role === "superadmin" ? "reinstate" : "request_reinstatement");
@@ -144,7 +144,8 @@ export async function listApplications({ caller, policy, kind, status, source, q
   if (kind && kind !== "all" && !APPLICATION_KINDS.includes(kind)) throw Object.assign(new Error("Unsupported application type"), { statusCode: 400 });
   if (status && status !== "all" && !APPLICATION_STATUSES.includes(status)) throw Object.assign(new Error("Unsupported application status"), { statusCode: 400 });
   if (source && source !== "all" && source !== "self_registration") throw Object.assign(new Error("Unsupported application source"), { statusCode: 400 });
-  const wantDealer = !kind || kind === "all" || kind === "dealer";
+  // Inspecting dealer applications needs the dealer_application_review permission (owner decision 2).
+  const wantDealer = (!kind || kind === "all" || kind === "dealer") && mayReviewDealerApplications(caller);
   const wantProvider = !kind || kind === "all" || kind === "inspection_company" || kind === "garage_business";
   const [dealers, providers] = await Promise.all([wantDealer ? loadDealers() : { rows: [], truncated: false }, wantProvider ? loadProviders() : { rows: [], truncated: false }]);
   const all = [...dealers.rows, ...providers.rows].filter((r) => (!kind || kind === "all" || r.kind === kind));
@@ -168,6 +169,7 @@ export async function listApplications({ caller, policy, kind, status, source, q
 /** One application with its decision history (audit_logs for dealers, inspection_status_history for providers). */
 export async function getApplication({ caller, policy, kind, id }) {
   if (!APPLICATION_KINDS.includes(kind)) throw Object.assign(new Error("Unsupported application type"), { statusCode: 400 });
+  if (kind === "dealer" && !mayReviewDealerApplications(caller)) throw Object.assign(new Error("You have not been granted permission to review dealer applications."), { statusCode: 403 });
   const loader = kind === "dealer" ? loadDealers : loadProviders;
   const { rows } = await loader();
   const row = rows.find((r) => r.kind === kind && r.id === String(id));

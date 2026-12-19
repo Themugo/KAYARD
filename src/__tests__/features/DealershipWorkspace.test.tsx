@@ -6,6 +6,7 @@ const api = vi.hoisted(() => ({
 }));
 vi.mock('../../services/dealerPlatformApi', () => api);
 
+vi.mock('../../pages/dealer/DealerAuctionSetupWizard', () => ({ default: () => <div>auction-wizard-stub</div> }));
 import DealershipWorkspace from '../../features/DealershipWorkspace/DealershipWorkspace';
 import { resetMyDealershipCache } from '../../features/DealershipWorkspace/useMyDealership';
 
@@ -23,6 +24,20 @@ describe('Dealership workspace entry screen', () => {
     expect(await screen.findByText('Toyota Prado')).toBeTruthy();
     expect(screen.queryByRole('tab', { name: /Leads/ })).toBeNull();
     expect(screen.queryByText(/banking|settings/i, { selector: 'button' })).toBeNull();
+  });
+
+  it('shows the Auctions tab ONLY to staff the dealer has activated for auctions', async () => {
+    api.getMyWorkspace.mockResolvedValue(member(['canListCars', 'canEditCars']));
+    api.getInventory.mockResolvedValue({ items: [] });
+    const { unmount } = render(<DealershipWorkspace user={user} onNavigate={() => {}} />);
+    await screen.findByText('Prime Motors Ltd');
+    expect(screen.queryByRole('tab', { name: /Auctions/ })).toBeNull();
+    unmount(); resetMyDealershipCache();
+    api.getMyWorkspace.mockResolvedValue(member(['canManageAuctions']));
+    render(<DealershipWorkspace user={user} onNavigate={() => {}} />);
+    const tab = await screen.findByRole('tab', { name: /Auctions/ });
+    fireEvent.click(tab);
+    expect(await screen.findByText('auction-wizard-stub')).toBeTruthy();
   });
 
   it('lets a member with the leads permission move a lead stage', async () => {

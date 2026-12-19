@@ -135,7 +135,7 @@ afterAll(() => new Promise((r) => server.close(r)));
 beforeEach(() => {
   world.users = {}; world.dealers = {}; world.verifications = {}; world.rpcCalls = []; world.dbAudit = []; world.rpcFail = null; world.notifications = []; world.settings = {};
   auditCreate.mockClear(); rpc.mockClear();
-  staff("admin-1", "admin"); staff("super-1", "superadmin");
+  staff("admin-1", "admin", { grantedPermissions: ["dealer_application_approve"] }); staff("admin-2", "admin"); staff("super-1", "superadmin", { email: "owner@example.test" }); staff("super-2", "superadmin");
   staff("owner-1", "user", { email: "owner@example.test" });
   __setOnboardingPolicyForTests({ dealerDecisionAuthority: "admins" });
   __setDealerPaperworkForTests(null);
@@ -239,7 +239,7 @@ describe("D. configuration routes: owner-only writes, revisioned, audited", () =
     expect(r.body.canChange).toBe(false);
     expect(r.body.revision).toBe(0);
   });
-  test.each(["admin-1", "super-1"])("%s cannot WRITE (owner-only), nothing is stored", async (who) => {
+  test.each(["admin-1", "super-2"])("%s cannot WRITE (owner-only), nothing is stored", async (who) => {
     const r = await call("PUT", "/api/admin/settings/dealer-paperwork", who, { expectedRevision: 0, items });
     expect(r.status).toBe(403);
     expect(world.settings.dealer_paperwork_policy).toBeUndefined();

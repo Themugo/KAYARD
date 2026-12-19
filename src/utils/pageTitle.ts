@@ -40,6 +40,7 @@ const PATH_TITLES: Array<[RegExp, string]> = [
   [/^\/auction\/[^/]+\/?$/, 'Live auction'],
   [/^\/notifications\/?$/, 'Notifications'],
   [/^\/dealer\/auction-setup\/?$/, 'Set up an auction'],
+  [/^\/account\/auction-setup\/?$/, 'Auction your vehicle'],
   [/^\/dealer\/auction-operations(\/|$)/, 'Auction operations'],
   [/^\/dealer\/onboarding\/?$/, 'Dealer application'],
   [/^\/dealer\/setup\/?$/, 'Join a dealer team'],

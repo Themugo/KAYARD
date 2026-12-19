@@ -18,6 +18,7 @@ import { logEscrowReleased, logEscrowRefunded } from "../services/auditService.j
 import { logEscrowAction } from "../services/escrowAuditService.js";
 import {
   confirmVehicle,
+  autoReleaseEscrow,
   deliverEscrow,
   releaseEscrow as serviceRelease,
   refundEscrow as serviceRefund,
@@ -28,6 +29,7 @@ import { STATES, getAllowedTransitions } from "../services/escrowStateMachine.js
 import { logInfo, logWarn, logError } from "../utils/logger.js";
 import { toIdString, isEscrowParty, isEscrowBuyer, isEscrowSeller, canViewEscrow, canViewAnyEscrow, canActAsEscrowAdmin } from "../utils/escrowAccess.js";
 import { projectEscrowForViewer, summarizeForViewer, canRequestRelease } from "../utils/escrowViewModel.js";
+import { releasesOnBuyerConfirmation } from "../utils/escrowReleaseTerms.js";
 
 // =============================
 // 📄 GET ALL (ADMIN)
@@ -171,7 +173,27 @@ export const confirmVehicleHandler = async (req, res) => {
       details: { carId: escrow.car, amount: escrow.amount }, severity: "info",
     });
 
-    res.json({ success: true, message: "Vehicle inspection confirmed", data: updated });
+    // Owner switch "release when the buyer confirms": applies only when THE BUYER confirms and only to escrows whose
+    // own recorded terms had the switch on. Any failure leaves the escrow confirmed; the scheduled release still covers it.
+    let result = updated;
+    let releasedNow = false;
+    if (isEscrowBuyer(escrow, req.user.id) && releasesOnBuyerConfirmation(updated)) {
+      try {
+        result = await autoReleaseEscrow(escrow._id);
+        releasedNow = true;
+        logActionFromReq(req, "escrow.released_on_buyer_confirmation", {
+          target: escrow._id, targetModel: "Escrow", resourceId: req.params.id,
+          details: { amount: escrow.amount, policyVersion: updated.releaseTerms?.policyVersion }, severity: "info",
+        });
+      } catch (releaseErr) {
+        logActionFromReq(req, "escrow.release_on_confirmation_failed", {
+          target: escrow._id, targetModel: "Escrow", resourceId: req.params.id,
+          details: { error: String(releaseErr?.message || releaseErr).slice(0, 200) }, severity: "warning",
+        });
+      }
+    }
+
+    res.json({ success: true, message: releasedNow ? "Vehicle confirmed and payment released to the seller" : "Vehicle inspection confirmed", data: result, releasedOnConfirmation: releasedNow });
   } catch (err) {
     res.status(400).json({ success: false, message: err.message || "Confirmation failed" });
   }
