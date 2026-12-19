@@ -190,13 +190,13 @@ export default function OnboardingFlow({ onComplete, onClose }: Props) {
               <p className="m-0">{nextStep}</p>
             </div>
             <div className="flex flex-wrap gap-3">
-              <Link to={signInPath} className="kayad-auth-submit inline-flex items-center justify-center px-6 no-underline">Go to sign in</Link>
-              <button type="button" className="kayad-auth-secondary-action px-5" onClick={doResend} disabled={resend === 'sending'}>
+              <Link to={signInPath} className="kayard-auth-submit inline-flex items-center justify-center px-6 no-underline">Go to sign in</Link>
+              <button type="button" className="kayard-auth-secondary-action px-5" onClick={doResend} disabled={resend === 'sending'}>
                 {resend === 'sending' ? 'Sending…' : 'Resend verification email'}
               </button>
             </div>
-            {resend === 'sent' && <p className="kayad-auth-notice m-0" role="status">If that account exists and is not yet verified, a new link is on its way.</p>}
-            {resend === 'failed' && <p className="kayad-auth-error m-0" role="alert">We could not send that just now. Please try again in a minute.</p>}
+            {resend === 'sent' && <p className="kayard-auth-notice m-0" role="status">If that account exists and is not yet verified, a new link is on its way.</p>}
+            {resend === 'failed' && <p className="kayard-auth-error m-0" role="alert">We could not send that just now. Please try again in a minute.</p>}
             <p className="m-0 text-xs text-[#64748B]">Can’t find it? Check spam. The link works for 24 hours.</p>
           </div>
         </PremiumAuthShell>
@@ -211,7 +211,7 @@ export default function OnboardingFlow({ onComplete, onClose }: Props) {
               <p className="m-0">KAYARD.KE reviews applications by hand. If yours is approved we email {form.email.trim() || 'you'} a link to set your password (valid for 72 hours); then you can sign in. Nothing is activated until then.</p>
             </div>
             <p className="m-0 text-xs text-[#64748B]">If you work for a garage or inspection company that is already on KAYARD.KE, you do not need to apply on your own: create an account and ask the business to confirm you.</p>
-            <Link to="/" className="kayad-auth-secondary-action px-5 no-underline">Back to KAYARD.KE</Link>
+            <Link to="/" className="kayard-auth-secondary-action px-5 no-underline">Back to KAYARD.KE</Link>
           </div>
         </PremiumAuthShell>
       );
@@ -221,7 +221,7 @@ export default function OnboardingFlow({ onComplete, onClose }: Props) {
         <PremiumAuthShell {...common} eyebrow="Already applied" title="You already have an application waiting." description="KAYARD.KE has an application for this email address that is still being reviewed.">
           <div className="space-y-4" role="status">
             <p className="m-0 text-sm text-[#64748B]">You do not need to apply again. If approved, an email with a link to set your password will be sent to that address.</p>
-            <Link to="/" className="kayad-auth-secondary-action px-5 no-underline">Back to KAYARD.KE</Link>
+            <Link to="/" className="kayard-auth-secondary-action px-5 no-underline">Back to KAYARD.KE</Link>
           </div>
         </PremiumAuthShell>
       );
@@ -232,12 +232,12 @@ export default function OnboardingFlow({ onComplete, onClose }: Props) {
           <div className="space-y-4">
             {outcome.afterUncertainty && <p className="m-0 text-sm text-[#12576D]" role="status">Your connection dropped on an earlier try, so we cannot tell whether this account is one you just created. If it is yours, sign in or resend the verification email; if not, use a different email.</p>}
             <div className="flex flex-wrap gap-3">
-              <Link to={buildAuthPath('login', { next: destination, intent: role?.intent })} state={{ email: form.email.trim() }} className="kayad-auth-submit inline-flex items-center justify-center px-6 no-underline">Sign in</Link>
-              <Link to="/forgot-password" className="kayad-auth-secondary-action px-5 no-underline">Reset password</Link>
-              <button type="button" className="kayad-auth-secondary-action px-5" onClick={doResend} disabled={resend === 'sending'}>{resend === 'sending' ? 'Sending…' : 'Resend verification email'}</button>
+              <Link to={buildAuthPath('login', { next: destination, intent: role?.intent })} state={{ email: form.email.trim() }} className="kayard-auth-submit inline-flex items-center justify-center px-6 no-underline">Sign in</Link>
+              <Link to="/forgot-password" className="kayard-auth-secondary-action px-5 no-underline">Reset password</Link>
+              <button type="button" className="kayard-auth-secondary-action px-5" onClick={doResend} disabled={resend === 'sending'}>{resend === 'sending' ? 'Sending…' : 'Resend verification email'}</button>
             </div>
-            {resend === 'sent' && <p className="kayad-auth-notice m-0" role="status">If that account exists and is not yet verified, a new link is on its way.</p>}
-            {resend === 'failed' && <p className="kayad-auth-error m-0" role="alert">We could not send that just now. Please try again in a minute.</p>}
+            {resend === 'sent' && <p className="kayard-auth-notice m-0" role="status">If that account exists and is not yet verified, a new link is on its way.</p>}
+            {resend === 'failed' && <p className="kayard-auth-error m-0" role="alert">We could not send that just now. Please try again in a minute.</p>}
             {role && role.route !== 'account' && <p className="m-0 text-xs text-[#64748B]">Signing in with your existing account is how you continue as {role.title.toLowerCase()}; you do not need a second account.</p>}
             <button type="button" className="inline-flex min-h-[44px] items-center text-xs font-bold text-[#176B87] underline" onClick={() => setOutcome(null)}>Use a different email</button>
           </div>
@@ -250,8 +250,8 @@ export default function OnboardingFlow({ onComplete, onClose }: Props) {
           <div className="space-y-4" role="alert">
             <p className="m-0 text-sm text-[#12576D]">Your details are still in the form. Please try again in a few minutes.</p>
             <div className="flex flex-wrap gap-3">
-              <button type="button" className="kayad-auth-submit px-6" onClick={() => setOutcome(null)}>Go back and try again</button>
-              <Link to="/" className="kayad-auth-secondary-action px-5 no-underline">Back to KAYARD.KE</Link>
+              <button type="button" className="kayard-auth-submit px-6" onClick={() => setOutcome(null)}>Go back and try again</button>
+              <Link to="/" className="kayard-auth-secondary-action px-5 no-underline">Back to KAYARD.KE</Link>
             </div>
           </div>
         </PremiumAuthShell>
@@ -262,8 +262,8 @@ export default function OnboardingFlow({ onComplete, onClose }: Props) {
         <div className="space-y-4" role="alert">
           <p className="m-0 text-sm text-[#12576D]">Nothing is duplicated if you try again: KAYARD.KE refuses a second account or application for the same email. If you already received a verification email, you are done - just sign in.</p>
           <div className="flex flex-wrap gap-3">
-            <button type="button" className="kayad-auth-submit px-6" onClick={() => setOutcome(null)}>Go back and try again</button>
-            <Link to={buildAuthPath('login', { next: destination, intent: role?.intent })} state={{ email: form.email.trim() }} className="kayad-auth-secondary-action px-5 no-underline">I may already have an account</Link>
+            <button type="button" className="kayard-auth-submit px-6" onClick={() => setOutcome(null)}>Go back and try again</button>
+            <Link to={buildAuthPath('login', { next: destination, intent: role?.intent })} state={{ email: form.email.trim() }} className="kayard-auth-secondary-action px-5 no-underline">I may already have an account</Link>
           </div>
         </div>
       </PremiumAuthShell>
@@ -287,7 +287,7 @@ export default function OnboardingFlow({ onComplete, onClose }: Props) {
         <div role="radiogroup" aria-label="How you will use KAYARD.KE" className="grid gap-3">
           {PUBLIC_ROLES.map((r, i) => (
             <button
-              key={r.id} type="button" role="radio" aria-checked={false} className="kayad-role-card" tabIndex={i === 0 ? 0 : -1}
+              key={r.id} type="button" role="radio" aria-checked={false} className="kayard-role-card" tabIndex={i === 0 ? 0 : -1}
               onClick={() => choose(r.id)}
               onKeyDown={(e) => {
                 const items = Array.from((e.currentTarget.parentElement as HTMLElement).querySelectorAll<HTMLButtonElement>('[role=radio]'));
@@ -338,14 +338,14 @@ export default function OnboardingFlow({ onComplete, onClose }: Props) {
       {inviteToken && invite?.status === 'unavailable' && <p className="mb-5 text-sm text-[#7A2E0E]" role="alert" data-testid="register-invite-unavailable">We could not check the invitation just now. You can still register; your invitation link will bring you back to it afterwards.</p>}
 
       {(
-        <form onSubmit={submit} noValidate className="kayad-auth-form" aria-busy={submitting}>
+        <form onSubmit={submit} noValidate className="kayard-auth-form" aria-busy={submitting}>
           {errorKeys.length > 0 && (
-            <div className="kayad-auth-error" role="alert">
+            <div className="kayard-auth-error" role="alert">
               <strong>Please fix {errorKeys.length === 1 ? 'one thing' : `${errorKeys.length} things`} to continue.</strong>
               <ul className="m-0 mt-1 list-disc pl-5">{errorKeys.map((k) => <li key={k}>{errors[k]}</li>)}</ul>
             </div>
           )}
-          {serverError && <div className="kayad-auth-error" role="alert">{serverError}</div>}
+          {serverError && <div className="kayard-auth-error" role="alert">{serverError}</div>}
 
           <TextField ref={(el) => { refs.current.name = el; }} label="Full name" value={form.name} onChange={set('name')} autoComplete="name" error={errors.name} disabled={submitting} />
           <TextField ref={(el) => { refs.current.email = el; }} label="Email" type="email" inputMode="email" value={form.email} onChange={set('email')} autoComplete="email" error={errors.email} disabled={submitting} readOnly={inviteLocked} aria-readonly={inviteLocked || undefined} hint={inviteLocked ? 'Locked to the address the invitation was sent to.' : undefined} data-testid="register-email" />
@@ -364,7 +364,7 @@ export default function OnboardingFlow({ onComplete, onClose }: Props) {
           )}
 
           <p className="m-0 text-[11px] text-[#64748B]" data-testid="onboarding-consent">By continuing you agree to the <a href="/terms" target="_blank" rel="noopener noreferrer" className="font-semibold text-[#12576D] underline">Terms of Service</a> and the <a href="/privacy" target="_blank" rel="noopener noreferrer" className="font-semibold text-[#12576D] underline">Privacy Policy</a>.</p>
-          <button type="submit" className="kayad-auth-submit" disabled={submitting}>{submitting ? <><span className="kayad-auth-spinner" aria-hidden="true" /> Working…</> : submitLabel}</button>
+          <button type="submit" className="kayard-auth-submit" disabled={submitting}>{submitting ? <><span className="kayard-auth-spinner" aria-hidden="true" /> Working…</> : submitLabel}</button>
           <p className="m-0 text-[11px] text-[#64748B]"><Mail className="mr-1 inline h-3 w-3" aria-hidden="true" />We will email you a link to confirm your address.</p>
         </form>
       )}

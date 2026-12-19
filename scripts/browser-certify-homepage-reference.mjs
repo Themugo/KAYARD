@@ -59,11 +59,11 @@ const geometry = (page) => page.evaluate(() => {
   const cards = [...document.querySelectorAll('[data-testid="inventory-grid"] > *')].map(R);
   const cols = new Set(cards.map((c) => Math.round(c.x))).size;
   const clipped = [];
-  for (const sel of ['.kk-hero h1', '.kk-hero__panel-title', '.kk-hero__panel-eyebrow', '.kk-hero__shortcut', '.kayad-toolbar-head h2', '.kayad-inventory-search-field input']) {
+  for (const sel of ['.kk-hero h1', '.kk-hero__panel-title', '.kk-hero__panel-eyebrow', '.kk-hero__shortcut', '.kayard-toolbar-head h2', '.kayard-inventory-search-field input']) {
     const e = q(sel); if (e && e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).overflow !== 'hidden' && !/truncate|line-clamp/.test(e.className)) clipped.push(sel);
   }
-  const kids = [...document.querySelectorAll('.kayad-vehicle-card')].filter((c) => c.scrollWidth > c.clientWidth + 1).length;
-  const nav = q('[aria-label="KAYARD.KE mobile navigation"], nav.kayad-mobile-nav, [data-testid="mobile-bottom-nav"]');
+  const kids = [...document.querySelectorAll('.kayard-vehicle-card')].filter((c) => c.scrollWidth > c.clientWidth + 1).length;
+  const nav = q('[aria-label="KAYARD.KE mobile navigation"], nav.kayard-mobile-nav, [data-testid="mobile-bottom-nav"]');
   return {
     docOverflow: document.documentElement.scrollWidth > innerWidth + 0.5, vw: innerWidth, vh: innerHeight,
     hero: R(hero), frame: R(frame), img: R(img), panel: R(panel), tiles, ctl,
@@ -71,8 +71,8 @@ const geometry = (page) => page.evaluate(() => {
     nat: img ? { w: img.naturalWidth, h: img.naturalHeight } : null,
     fit: cs?.objectFit, transform: cs?.transform, mask: cs?.maskImage || 'none', filter: cs?.filter,
     cards: cards.length, cols, cardW: cards[0]?.w, cardH: cards[0]?.h, cardsOverflow: kids, clipped,
-    chips: [...document.querySelectorAll('.kayad-home-category-strip button')].map((b) => R(b).h),
-    search: R(q('.kayad-inventory-search-row')), header: R(q('header')), panelInv: R(q('.kayad-inventory-panel')),
+    chips: [...document.querySelectorAll('.kayard-home-category-strip button')].map((b) => R(b).h),
+    search: R(q('.kayard-inventory-search-row')), header: R(q('header')), panelInv: R(q('.kayard-inventory-panel')),
     brokenImg: [...document.querySelectorAll('.kk-hero img')].some((i) => i.complete && i.naturalWidth === 0),
     dock: nav ? R(nav) : null,
   };
@@ -103,7 +103,7 @@ async function viewportChecks(browser) {
     if (SHOTS.has(tag)) {
       await page.screenshot({ path: path.join(OUT, `home-${w}-full.png`), fullPage: true });
       await page.evaluate(() => scrollTo(0, 0)); await page.screenshot({ path: path.join(OUT, `home-${w}-hero.png`) });
-      await page.evaluate(() => document.querySelector('.kayad-inventory-column')?.scrollIntoView({ block: 'start' })); await page.waitForTimeout(300);
+      await page.evaluate(() => document.querySelector('.kayard-inventory-column')?.scrollIntoView({ block: 'start' })); await page.waitForTimeout(300);
       await page.screenshot({ path: path.join(OUT, `home-${w}-catalogue.png`) });
     }
     await page.context().close();
@@ -167,7 +167,7 @@ async function journeys(browser, authed, w, h) {
   }
   // categories
   const chip = (n) => page.getByRole('button', { name: `${n} category`, exact: true });
-  const countText = async () => (await page.locator('.kayad-toolbar-count, .kayad-inventory-panel [class*="count"]').first().textContent().catch(() => ''))?.trim();
+  const countText = async () => (await page.locator('.kayard-toolbar-count, .kayard-inventory-panel [class*="count"]').first().textContent().catch(() => ''))?.trim();
   const cardCount = () => page.locator('[data-testid="inventory-grid"] > *').count();
   const all = await cardCount();
   await chip('SUV').click(); await page.waitForTimeout(500);
@@ -195,13 +195,13 @@ async function journeys(browser, authed, w, h) {
   // view toggle keeps state
   await chip('SUV').click(); await page.waitForTimeout(300); const keep = await cardCount();
   await page.getByRole('button', { name: 'List view' }).click(); await page.waitForTimeout(400);
-  const listOk = (await page.locator('.kayad-vehicle-card[data-layout="list"]').count()) > 0 && (await cardCount()) === keep && (await chip('SUV').getAttribute('aria-pressed')) === 'true';
+  const listOk = (await page.locator('.kayard-vehicle-card[data-layout="list"]').count()) > 0 && (await cardCount()) === keep && (await chip('SUV').getAttribute('aria-pressed')) === 'true';
   await page.getByRole('button', { name: 'Grid view' }).click(); await page.waitForTimeout(400);
-  log(`[${tag}] grid/list toggle keeps category, results and sort`, listOk && (await page.locator('.kayad-vehicle-card[data-layout="grid"]').count()) === keep && (await sort.inputValue()) !== '');
+  log(`[${tag}] grid/list toggle keeps category, results and sort`, listOk && (await page.locator('.kayard-vehicle-card[data-layout="grid"]').count()) === keep && (await sort.inputValue()) !== '');
   // count + view all
-  const heading = await page.locator('.kayad-toolbar-head').first().innerText();
-  log(`[${tag}] inventory heading and dynamic count`, /Vehicle Inventory/i.test(heading) && /\d+\s+vehicle/i.test(await page.locator('.kayad-inventory-panel').first().innerText()), heading.replace(/\s+/g, ' '));
-  await page.locator('.kayad-toolbar-viewall').click(); await page.waitForTimeout(500);
+  const heading = await page.locator('.kayard-toolbar-head').first().innerText();
+  log(`[${tag}] inventory heading and dynamic count`, /Vehicle Inventory/i.test(heading) && /\d+\s+vehicle/i.test(await page.locator('.kayard-inventory-panel').first().innerText()), heading.replace(/\s+/g, ' '));
+  await page.locator('.kayard-toolbar-viewall').click(); await page.waitForTimeout(500);
   log(`[${tag}] View All clears filters`, (await cardCount()) === all && (await chip('SUV').getAttribute('aria-pressed')) === 'false');
   // favourite + gallery indicator + detail
   const save = page.getByRole('button', { name: /^Save / }).first();
@@ -210,8 +210,8 @@ async function journeys(browser, authed, w, h) {
     log(`[${tag}] favourite ${authed ? 'sends a save request' : 'prompts sign-in or saves locally'}`, authed ? page.__writes.length > w0 : (prompted || page.__writes.length >= w0), `writes: ${page.__writes.slice(w0).join(', ') || 'none'}; prompted=${prompted}`);
     await page.goto(BASE + '/'); await page.waitForSelector('[data-testid="inventory-grid"]'); await page.waitForTimeout(600); }
   else log(`[${tag}] favourite control present`, false);
-  log(`[${tag}] gallery indicator on cards (phone thumbnails; desktop shows the photo itself by existing design)`, (w >= 640 ? (await page.locator('.kayad-vehicle-card .kayad-vc-media img').count()) > 0 : (await page.locator('.kayad-vehicle-card').first().getByRole('button', { name: /Show photo 1 of \d+/ }).count()) > 0) || /\d\s*\/\s*\d/.test(await page.locator('.kayad-vehicle-card').first().innerText()));
-  await page.locator('.kayad-vehicle-card').first().locator('button, a').first().click(); await page.waitForTimeout(900);
+  log(`[${tag}] gallery indicator on cards (phone thumbnails; desktop shows the photo itself by existing design)`, (w >= 640 ? (await page.locator('.kayard-vehicle-card .kayard-vc-media img').count()) > 0 : (await page.locator('.kayard-vehicle-card').first().getByRole('button', { name: /Show photo 1 of \d+/ }).count()) > 0) || /\d\s*\/\s*\d/.test(await page.locator('.kayard-vehicle-card').first().innerText()));
+  await page.locator('.kayard-vehicle-card').first().locator('button, a').first().click(); await page.waitForTimeout(900);
   log(`[${tag}] card opens vehicle detail`, page.url() !== BASE + '/' || (await page.locator('h1').count()) > 0, page.url());
   await page.goto(BASE + '/'); await page.waitForSelector('[data-testid="premium-hero"]');
   // bottom nav

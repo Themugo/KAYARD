@@ -7,6 +7,6 @@ import { resolve } from 'node:path';
 describe('Admin command centre overview grid', () => {
   const css = readFileSync(resolve(__dirname, '../../features/admin-command-centre.css'), 'utf8');
   it('spans the business-flow block across both overview columns', () => {
-    expect(css).toMatch(/\.kayad-command-overview>\.kayad-command-business-flow\s*\{\s*grid-column\s*:\s*1\s*\/\s*-1\s*\}/);
+    expect(css).toMatch(/\.kayard-command-overview>\.kayard-command-business-flow\s*\{\s*grid-column\s*:\s*1\s*\/\s*-1\s*\}/);
   });
 });

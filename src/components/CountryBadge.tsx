@@ -30,9 +30,9 @@ export default function CountryBadge({ show, text, className = '' }: { show?: bo
   if (show === false) return null;
   const label = badgeLabel(text);
   return (
-    <span className={`kayad-country-badge ${className}`} data-testid="country-badge" aria-label={`${label} - Kenya`} role="img">
-      <span className="kayad-country-badge__label" aria-hidden="true">{label}</span>
-      <span className="kayad-country-badge__window" aria-hidden="true"><KenyaFlag className="kayad-country-badge__flag" /></span>
+    <span className={`kayard-country-badge ${className}`} data-testid="country-badge" aria-label={`${label} - Kenya`} role="img">
+      <span className="kayard-country-badge__label" aria-hidden="true">{label}</span>
+      <span className="kayard-country-badge__window" aria-hidden="true"><KenyaFlag className="kayard-country-badge__flag" /></span>
     </span>
   );
 }

@@ -389,7 +389,7 @@ export default function DealerHub({ children, user }) {
   };
 
   return (
-    <div className="dealer-hub kayad-portal kayad-portal--dealer" data-kayad-portal="dealer">
+    <div className="dealer-hub kayard-portal kayard-portal--dealer" data-kayard-portal="dealer">
       {/* Header */}
       <header className="dealer-hub__header">
         <div className="dealer-hub__header-inner">

@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
-const menuCss = (await import('node:fs')).readFileSync('src/styles/kayad-mobile-menu.css', 'utf8');
+const menuCss = (await import('node:fs')).readFileSync('src/styles/kayard-mobile-menu.css', 'utf8');
 const dockSrc = (await import('node:fs')).readFileSync('src/components/MobileBottomNav.tsx', 'utf8');
 const navbarSrc = (await import('node:fs')).readFileSync('src/components/Navbar.tsx', 'utf8');
 const read = (p) => fs.readFileSync(p, 'utf8');
@@ -19,10 +19,10 @@ const checks = [
   ['Legacy sell URLs and old seller paths redirect into My Vehicles/Create Listing', app.includes("if (path === '/sell' || path === '/sell-car' || path === '/sell-vehicle') return <Navigate to=\"/?nav=dashboard&section=create-listing\"") && app.includes("path === '/seller-platform' || path === '/seller-dashboard'")],
   ['Legacy buyer and seller nav IDs normalize to DashboardHub sections', /'buyer-platform': 'dashboard'/.test(nav) && /'seller-platform': 'dashboard'/.test(nav) && /'buyer-platform': 'buying'/.test(nav) && /'seller-platform': 'my-vehicles'/.test(nav)],
   ['Seller capability and email verification remain backend enforced', /sellerListingAccess/.test(read('backend/routes/carRoutes.js')) && /EMAIL_VERIFICATION_REQUIRED/.test(read('backend/middleware/sellerCapability.js'))],
-  ['Personal selling module contains no standalone account-choice or dashboard flow', !seller.includes('CHOOSE YOUR SELLING WORKSPACE') && !seller.includes('kayad-sell-entry') && !seller.includes('seller-dashboard-title')],
+  ['Personal selling module contains no standalone account-choice or dashboard flow', !seller.includes('CHOOSE YOUR SELLING WORKSPACE') && !seller.includes('kayard-sell-entry') && !seller.includes('seller-dashboard-title')],
   ['Personal selling module retains real listing creation and draft persistence', /kayad\.privateSeller\.listingDraft\.v1/.test(seller) && /createCar\(/.test(seller) && /getMyListings\(\)/.test(hub)],
   ['Selling module has no duplicate seller escrow dashboard; deals use participant desk', !seller.includes('EscrowCenterSection') && !seller.includes('getMyEscrows') && /ParticipantEscrowDesk/.test(buyer)],
-  ['Buying module is content-only and has no second dashboard hero', /data-kayad-personal-buying-module/.test(buyer) && !buyer.includes('Welcome{user.name') && !buyer.includes('Buying activity summary')],
+  ['Buying module is content-only and has no second dashboard hero', /data-kayard-personal-buying-module/.test(buyer) && !buyer.includes('Welcome{user.name') && !buyer.includes('Buying activity summary')],
   ['Buying module retains saved vehicles, bids, ownership, inspections, financing and participant escrow', /savedVehiclesSessionUserId/.test(buyer) && /savedVehicles=\{savedVehiclesList\}/.test(hub) && /fetchMyBids/.test(buyer) && /personal-owned-vehicles/.test(buyer) && /InspectionsView/.test(buyer) && /FinanceMarketplace/.test(buyer) && /ParticipantEscrowDesk/.test(buyer)],
   ['Ownership dashboard snapshot is shared from DashboardHub instead of fetched twice', /ownershipDashboard=\{snapshot\}/.test(hub) && /ownershipDashboardLoading=\{loading\}/.test(hub) && /getOwnershipDashboard\(\)/.test(hub)],
   ['Personal listing data is loaded once by the unified shell and passed into selling tools', /getMyListings\(\)/.test(hub) && /listings=\{personalListings\}/.test(hub) && !/getMyListings\(\)/.test(seller)],

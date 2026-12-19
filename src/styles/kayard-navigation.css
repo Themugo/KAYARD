@@ -1,0 +1,698 @@
+/* KAYARD global header — brand field | navigation field | utility field.
+   Colours reuse the established KAYARD teal/navy tokens already used by the
+   existing Navbar (#0A3340 deep navy, #12576D, #13B8A6 teal accent,
+   #D7E7E4 line). Presentation only. */
+
+.kayard-header{--kn-ink:#0A3340;--kn-deep:#062E3A;--kn-mid:#0E4B5A;--kn-teal:#13B8A6;--kn-line:#D7E7E4;--kn-soft:#E7F5F2;position:sticky;top:0;z-index:50;background:var(--navbar-bg,rgba(255,255,255,.96));backdrop-filter:blur(18px);border-bottom:1px solid var(--kn-line);box-shadow:0 6px 22px rgba(10,51,64,.06);color:#1e293b}
+.kayard-header__bar{display:flex;align-items:center;gap:12px;width:100%;max-width:1440px;margin:0 auto;min-height:60px;padding:0 12px}
+@media(min-width:640px){.kayard-header__bar{padding:0 20px;gap:14px}}
+@media(min-width:1024px){.kayard-header__bar{min-height:72px;padding:0 28px;gap:18px}}
+
+/* Brand field — its own visual authority, never a menu item. */
+.kayard-brand{display:flex;align-items:center;gap:10px;flex-shrink:0;min-width:0;border-radius:14px;padding:4px 6px 4px 0;text-decoration:none}
+.kayard-brand:focus-visible,.kayard-nav__link:focus-visible,.kayard-nav__toggle:focus-visible,.kayard-menu__item:focus-visible,.kayard-util:focus-visible{outline:2px solid #0F766E;box-shadow:0 0 0 4px #fff;outline-offset:2px}
+.kayard-brand__mark{display:grid;place-items:center;width:40px;height:40px;flex-shrink:0;border-radius:13px;background:linear-gradient(135deg,var(--kn-ink),var(--kn-mid));color:#fff;box-shadow:0 6px 16px rgba(10,51,64,.22),inset 0 1px 0 rgba(255,255,255,.14);transition:transform .2s ease}
+.kayard-brand:hover .kayard-brand__mark{transform:translateY(-1px)}
+.kayard-brand__text{display:flex;flex-direction:column;min-width:0;text-align:left;line-height:1}
+.kayard-brand__word{display:flex;align-items:center;gap:6px;font-family:var(--font-display);font-weight:900;font-size:clamp(1.25rem,2vw,1.6rem);letter-spacing:-.035em;color:var(--navbar-text,var(--kn-ink))}
+.kayard-brand__ea{font-family:var(--font-sans);font-size:9px;font-weight:800;letter-spacing:.04em;padding:2px 6px;border-radius:6px;background:#DDF4F0;color:#12576D;border:1px solid #BDE5DE}
+.kayard-brand__tag{margin-top:5px;font-size:8.5px;font-weight:700;letter-spacing:.10em;text-transform:uppercase;color:#64748b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:260px}.kayard-brand__tag--reserved{display:block!important;max-width:190px;line-height:1.25}
+@media(max-width:1279px){.kayard-brand__tag:not(.kayard-brand__tag--reserved){display:none}}
+@media(min-width:640px) and (max-width:1023px){.kayard-brand__tag{display:block;max-width:170px}}
+@media(max-width:379px){.kayard-brand__mark{width:36px;height:36px;border-radius:11px}.kayard-brand__tag--reserved{max-width:112px;font-size:7px;letter-spacing:.04em;white-space:normal}}
+
+/* Navigation field — a distinct deep-teal capsule. */
+.kayard-navfield{display:none;flex:1 1 auto;min-width:0;align-items:center;height:50px;padding:0 6px;border-radius:16px;background:var(--navbar-nav-bg,linear-gradient(135deg,var(--kn-deep) 0%,var(--kn-ink) 55%,var(--kn-mid) 100%));box-shadow:0 10px 26px rgba(6,46,58,.18),inset 0 1px 0 rgba(255,255,255,.08)}
+@media(min-width:1024px){.kayard-navfield{display:flex}}
+.kayard-navfield>ul{display:flex;align-items:center;gap:2px;margin:0;padding:0;list-style:none;min-width:0}
+.kayard-nav__group{position:relative;display:flex;align-items:center}
+.kayard-nav__link{position:relative;display:inline-flex;align-items:center;gap:7px;height:38px;padding:0 11px;border-radius:11px;color:rgba(255,255,255,.82);font-size:12.5px;font-weight:650;letter-spacing:.005em;white-space:nowrap;text-decoration:none;transition:background .18s ease,color .18s ease}
+.kayard-nav__link:hover{background:rgba(255,255,255,.09);color:#fff}
+.kayard-nav__link svg{opacity:.8;flex-shrink:0}
+.kayard-nav__group.has-children .kayard-nav__link{padding-right:4px;border-top-right-radius:0;border-bottom-right-radius:0}
+.kayard-nav__toggle{display:inline-grid;place-items:center;width:28px;height:38px;margin-left:0;border:0;background:transparent;color:rgba(255,255,255,.7);border-radius:0 11px 11px 0;cursor:pointer;transition:background .18s ease,color .18s ease}
+.kayard-nav__toggle:hover,.kayard-nav__group.is-open .kayard-nav__toggle{background:rgba(255,255,255,.09);color:#fff}
+.kayard-nav__toggle svg{transition:transform .2s ease}
+.kayard-nav__group.is-open .kayard-nav__toggle svg{transform:rotate(180deg)}
+.kayard-nav__group.is-active .kayard-nav__link,.kayard-nav__group.is-active .kayard-nav__toggle{color:#fff;background:rgba(255,255,255,.12)}
+.kayard-nav__group.is-active::after{content:"";position:absolute;left:12px;right:12px;bottom:3px;height:2px;border-radius:2px;background:var(--kn-teal)}
+.kayard-nav__label-compact{display:inline}.kayard-nav__label-full{display:none}
+@media(min-width:1280px){.kayard-nav__label-compact{display:none}.kayard-nav__label-full{display:inline}.kayard-nav__link{padding:0 13px;font-size:13px}.kayard-navfield>ul{gap:4px}}
+@media(max-width:1279px){.kayard-nav__link{padding:0 9px;font-size:12px;gap:6px}.kayard-nav__link .kayard-nav__icon{display:none}}
+
+/* Dropdown panel — white, compact, link rows with a one-line description. */
+.kayard-menu{position:absolute;left:0;top:calc(100% + 12px);z-index:70;width:320px;max-width:calc(100vw - 24px);padding:8px;border:1px solid var(--kn-line);border-radius:18px;background:#fff;box-shadow:0 24px 60px rgba(6,46,58,.2),0 4px 14px rgba(6,46,58,.08);animation:kaMenuIn .16s ease both}
+.kayard-menu::before{content:"";position:absolute;left:0;right:0;top:-14px;height:14px}
+.kayard-menu__title{margin:2px 8px 6px;font-size:9px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:#64808a}
+.kayard-menu ul{display:flex;flex-direction:column;align-items:stretch;gap:2px;margin:0;padding:0;list-style:none}
+.kayard-menu__item{display:flex;align-items:center;gap:12px;padding:9px 10px;border-radius:12px;color:var(--kn-ink);text-decoration:none;transition:background .15s ease}
+.kayard-menu__item:hover{background:#F0FAF8}
+.kayard-menu__item[aria-current="page"]{background:var(--kn-soft)}
+.kayard-menu__icon{display:grid;place-items:center;width:34px;height:34px;flex-shrink:0;border-radius:11px;background:var(--kn-soft);color:#12576D}
+.kayard-menu__item:hover .kayard-menu__icon,.kayard-menu__item[aria-current="page"] .kayard-menu__icon{background:var(--kn-ink);color:#fff}
+.kayard-menu__label{display:block;font-size:13px;font-weight:750;line-height:1.2}
+.kayard-menu__desc{display:block;margin-top:2px;font-size:11.5px;line-height:1.35;color:#64748b}
+@keyframes kaMenuIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+
+/* Utility field — separated from primary navigation. */
+.kayard-utilities{display:flex;align-items:center;gap:6px;margin-left:auto;flex-shrink:0}
+@media(min-width:1024px){.kayard-utilities{margin-left:0;gap:8px}}
+.kayard-util{position:relative;display:inline-grid;place-items:center;width:40px;height:40px;border-radius:12px;color:#64748b;background:transparent;border:0;cursor:pointer;transition:background .18s ease,color .18s ease}
+.kayard-util:hover{background:#F0FAF8;color:var(--kn-ink)}
+.kayard-util.is-active{background:var(--kn-ink);color:#fff}
+.kayard-hamburger{width:44px;height:44px}
+@media(max-width:639px){.kayard-util.kayard-hide-sm{display:none}}
+@media(min-width:1024px){.kayard-hamburger{display:none}}
+.kayard-util__divider{display:none;width:1px;height:26px;background:var(--kn-line);margin:0 2px}
+@media(min-width:1024px){.kayard-hamburger{width:44px;height:44px}
+@media(max-width:639px){.kayard-util.kayard-hide-sm{display:none}}
+@media(min-width:1024px){.kayard-hamburger{display:none}}
+.kayard-util__divider{display:block}}
+.kayard-cta{display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:0 13px;border:0;border-radius:12px;background:#176B87;color:#fff;font-size:12px;font-weight:800;cursor:pointer;box-shadow:0 8px 18px rgba(23,107,135,.22);transition:background .18s ease,transform .18s ease}
+.kayard-cta:hover{background:#12576D}.kayard-cta:active{transform:scale(.98)}
+.kayard-cta:focus-visible{outline:2px solid #0F766E;box-shadow:0 0 0 4px #fff;outline-offset:2px}
+.kayard-signin{display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:0 13px;border:1px solid var(--kn-ink);border-radius:12px;background:#fff;color:var(--kn-ink);font-size:11.5px;font-weight:800;white-space:nowrap;cursor:pointer;transition:background .18s ease,color .18s ease}
+.kayard-signin:hover{background:var(--kn-ink);color:#fff}
+.kayard-signin:focus-visible{outline:2px solid #0F766E;box-shadow:0 0 0 4px #fff;outline-offset:2px}
+@media(min-width:1280px){.kayard-signin{font-size:12px;padding:0 15px}.kayard-cta{padding:0 16px}}
+
+/* Mobile drawer — grouped destinations from the same canonical config. */
+
+/* Ticker relationship: a thin teal rule ties the notice strip to the header
+   without altering its admin-controlled content, colours or height. */
+.kayard-top-ticker{border-bottom:1px solid rgba(19,184,166,.4)!important}
+
+@media(prefers-reduced-motion:reduce){.kayard-menu{animation:none}.kayard-brand__mark,.kayard-nav__toggle svg,.kayard-nav__link,.kayard-menu__item,.kayard-cta,.kayard-util,.kayard-signin{transition:none}.kayard-brand:hover .kayard-brand__mark{transform:none}}
+
+
+/* Stage 23 — mobile navigation cohesion and icon legibility. One drawer surface,
+   consistent destination cards, and no floating dock over an open menu. */
+@media(max-width:380px) {
+  .kayard-header__bar { gap:7px; padding-inline:9px; }
+  .kayard-brand { gap:6px; max-width:42%; }
+  .kayard-brand__mark { width:35px;height:35px; }
+  .kayard-brand__word { font-size:1.18rem; }
+  .kayard-brand__ea { font-size:8px;padding:2px 5px; }
+  .kayard-cta { min-height:44px;padding-inline:9px;gap:5px;font-size:11px; }
+  .kayard-hamburger { width:42px;height:44px; }
+}
+
+/* Stage 29: semantic mobile icon colors. Icons remain real Lucide vectors;
+   color communicates destination, while shape and labels preserve clarity. */
+
+/* Stage 32 — compact premium mobile drawer and non-duplicated dock.
+   The top hamburger remains the single menu opener; the bottom dock uses Saved. */
+
+/* Stage 33 — master brand lockup. Logo art, business name and descriptor remain
+   independent/admin-editable controls, but share one responsive visual system. */
+.kayard-brand {
+  flex: 0 1 clamp(248px, 29vw, 380px);
+  width: clamp(248px, 29vw, 380px);
+  max-width: min(38vw, 380px);
+  min-width: 0;
+  gap: 12px;
+  padding: 5px 8px 5px 0;
+  border-radius: 14px;
+  align-items: center;
+}
+.kayard-brand__image {
+  display: block;
+  width: clamp(54px, 5vw, 72px);
+  height: clamp(46px, 4.5vw, 62px);
+  flex: 0 0 auto;
+  object-fit: contain;
+  object-position: center;
+  filter: drop-shadow(0 3px 6px rgba(10,51,64,.12));
+}
+.kayard-brand__mark {
+  width: clamp(54px, 5vw, 72px);
+  height: clamp(46px, 4.5vw, 62px);
+  flex: 0 0 auto;
+  border-radius: 15px;
+  background: linear-gradient(145deg,#E9FAF7 0%,#D5F1EC 48%,#FFFFFF 100%);
+  color: #12576D;
+  border: 1px solid #CDE7E3;
+  box-shadow: 0 5px 14px rgba(10,51,64,.09), inset 0 1px 0 rgba(255,255,255,.9);
+}
+.kayard-brand__text {
+  min-width: 0;
+  flex: 1 1 auto;
+  gap: 5px;
+  line-height: 1.05;
+}
+.kayard-brand__word {
+  display: block;
+  color: #0A3340;
+  font-family: var(--font-display, 'Montserrat', 'Poppins', sans-serif);
+  font-size: clamp(1.38rem, 1.85vw, 1.82rem);
+  font-weight: 950;
+  line-height: .98;
+  letter-spacing: -.055em;
+  white-space: nowrap;
+  text-rendering: geometricPrecision;
+  -webkit-font-smoothing: antialiased;
+}
+.kayard-brand__tag,
+.kayard-brand__tag--reserved {
+  display: block !important;
+  max-width: 100%;
+  margin-top: 0;
+  overflow: visible;
+  color: #176B87;
+  font-family: var(--font-sans, 'Inter', 'Montserrat', sans-serif);
+  font-size: clamp(8px, .72vw, 10.5px);
+  font-weight: 750;
+  line-height: 1.25;
+  letter-spacing: .065em;
+  text-transform: uppercase;
+  white-space: normal;
+  text-overflow: clip;
+  text-wrap: balance;
+}
+@media (min-width: 1280px) {
+  .kayard-brand { flex-basis: 340px; width: 340px; max-width: 340px; gap: 13px; }
+  .kayard-brand__image,.kayard-brand__mark { width: 70px; height: 60px; }
+  .kayard-brand__word { font-size: 1.75rem; }
+  .kayard-brand__tag { font-size: 9px; letter-spacing: .075em; }
+}
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .kayard-brand { flex-basis: 250px; width: 250px; max-width: 27vw; gap: 9px; }
+  .kayard-brand__image,.kayard-brand__mark { width: 52px; height: 48px; }
+  .kayard-brand__word { font-size: 1.42rem; }
+  .kayard-brand__tag { font-size: 7.5px; letter-spacing: .045em; }
+}
+@media (min-width: 640px) and (max-width: 1023px) {
+  .kayard-brand { flex: 0 1 250px; width: 250px; max-width: 40vw; gap: 9px; }
+  .kayard-brand__image,.kayard-brand__mark { width: 48px; height: 46px; }
+  .kayard-brand__word { font-size: 1.34rem; }
+  .kayard-brand__tag { font-size: 7.5px; letter-spacing: .035em; }
+}
+@media (max-width: 639px) {
+  .kayard-header__bar { gap: 8px; }
+  .kayard-brand { flex: 0 1 44%; width: 44%; max-width: 44%; gap: 7px; padding-right: 2px; }
+  .kayard-brand__image,.kayard-brand__mark { width: 42px; height: 42px; border-radius: 11px; }
+  .kayard-brand__word { font-size: clamp(1.12rem, 5vw, 1.42rem); letter-spacing: -.05em; }
+  .kayard-brand__tag { max-width: 100%; font-size: clamp(6.5px, 1.85vw, 8px); letter-spacing: .025em; line-height: 1.18; }
+}
+@media (max-width: 380px) {
+  .kayard-header__bar { gap: 6px; padding-inline: 8px; }
+  .kayard-brand { flex-basis: 43%; width: 43%; max-width: 43%; gap: 6px; }
+  .kayard-brand__image,.kayard-brand__mark { width: 36px; height: 38px; }
+  .kayard-brand__word { font-size: 1.05rem; }
+  .kayard-brand__tag { font-size: 6.2px; letter-spacing: .01em; }
+  .kayard-cta { padding-inline: 8px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kayard-brand__image,.kayard-brand__mark { transition: none !important; }
+}
+
+
+/* Stage 34 — mobile drawer alignment and control hierarchy. The drawer anchors
+   directly beneath the visible navigation bar; the public dock never floats
+   above modal navigation, and narrow phones use a clear vertical destination list. */
+
+/* ── Premium mobile menu refinement ─────────────────────────────────────────
+   Fixes the unreadable active chip (dark text on a dark tile, e.g. "Browse vehicles"),
+   lifts tiny 9-10px text to a readable size, and gives the drawer a clear hierarchy:
+   account card → destinations → personal shortcuts → primary action. */
+
+/* Account card */
+
+/* Section labels */
+
+/* Destination cards */
+
+/* Child links: legible at rest, clearly filled when current */
+
+/* Personal shortcuts */
+
+/* Primary action */
+#mobile-cta-sell-car { min-height: 60px; border-radius: 20px; box-shadow: 0 16px 34px rgba(19,184,166,.22); }
+#mobile-cta-sell-car strong { font-size: 15px; }
+#mobile-cta-sell-car small { font-size: 12px; color: rgba(255,255,255,.75); }
+
+/* ===== Premium mobile menu (final layer) =====
+   One authoritative pass over the drawer: calmer surface, compact welcome card, destination
+   groups with wrapping pills (about half the height of the previous stacked tiles), a clearly
+   readable active state, consistent 44px+ tap targets and tidy section labels. */
+
+/* Welcome / account card */
+
+/* Section labels with a hairline */
+
+/* Destination groups */
+
+/* Your KAYARD shortcuts */
+
+/* Primary call to action */
+
+/* Country badge: a small flag window beside the wordmark with the country label (default KE) sitting on top of it. */
+.kayard-country-badge{display:inline-flex;flex-direction:column;align-items:center;gap:2px;flex:none;margin-left:2px;line-height:1;align-self:center}
+.kayard-country-badge__label{font-size:10px;font-weight:900;letter-spacing:.16em;padding-left:.16em;color:var(--navbar-text,var(--kn-ink,#0A3340))}
+.kayard-country-badge__window{display:block;width:36px;height:24px;border-radius:6px;padding:2px;background:#fff;border:1px solid rgba(10,51,64,.16);box-shadow:0 3px 8px rgba(10,51,64,.18),inset 0 0 0 1px rgba(255,255,255,.8);overflow:hidden}
+.kayard-country-badge__flag{display:block;width:100%;height:100%;border-radius:3px}
+@media (max-width:639px){
+  .kayard-country-badge__label{font-size:9px}
+  .kayard-country-badge__window{width:30px;height:20px;border-radius:5px}
+}
+@media (max-width:359px){ .kayard-country-badge{display:none} }
+
+/* KAYARD mobile menu — clean editorial navigation pass (Frameworks reference).
+   Keep the canonical nav config, role-aware destinations, handlers and focus model;
+   this layer changes presentation only. */
+
+
+/* KAYARD premium public-home refinement — single shared navigation, no duplicate shell. */
+@media (max-width: 639px) {
+  .kayard-header { box-shadow: 0 4px 18px rgba(6, 46, 58, .07); }
+  .kayard-header__bar { min-height: 76px; padding: 8px 14px; gap: 8px; }
+  .kayard-brand { gap: 9px; max-width: min(58vw, 310px); }
+  .kayard-brand__image, .kayard-brand__mark { width: 48px; height: 48px; border-radius: 13px; }
+  .kayard-brand__text { min-width: 0; }
+  .kayard-brand__word { font-size: clamp(17px, 4.8vw, 21px); letter-spacing: -.045em; white-space: nowrap; }
+  .kayard-brand__tag { display: block; max-width: 180px; font-size: 8px; line-height: 1.2; letter-spacing: .08em; white-space: normal; }
+  .kayard-utilities { gap: 7px; }
+  .kayard-cta { min-height: 44px; padding: 0 12px; border-radius: 14px; font-size: 11px; white-space: nowrap; }
+  .kayard-hamburger { width: 42px; height: 44px; border-radius: 13px; }
+}
+@media (min-width: 640px) and (max-width: 1023px) {
+  .kayard-header__bar { min-height: 82px; padding: 10px 20px; }
+  .kayard-brand__image, .kayard-brand__mark { width: 54px; height: 54px; }
+}
+
+
+/* KAYARD-KE header refinement — compact mark, separate wordmark and descriptor,
+   balanced primary action, and a single clear mobile menu control. */
+.kayard-header {
+  --kn-ink: #0A3340;
+  --kn-deep: #062E3A;
+  --kn-mid: #176B87;
+  --kn-teal: #13B8A6;
+  --kn-line: #D7E7E4;
+  background: rgba(255,255,255,.97);
+  border-bottom: 1px solid rgba(10,51,64,.10);
+  box-shadow: 0 5px 20px rgba(10,51,64,.055);
+}
+.kayard-header__bar {
+  min-height: 82px;
+  gap: 16px;
+  padding: 10px clamp(14px, 2.4vw, 30px);
+}
+.kayard-brand {
+  flex: 0 1 310px;
+  width: auto;
+  max-width: min(34vw, 360px);
+  min-width: 0;
+  gap: 11px;
+  padding: 3px 8px 3px 0;
+  align-items: center;
+}
+.kayard-brand__image {
+  display: block;
+  width: 54px;
+  height: 54px;
+  flex: 0 0 54px;
+  object-fit: contain;
+  filter: none;
+}
+.kayard-brand__text {
+  display: flex;
+  flex: 1 1 auto;
+  min-width: 0;
+  flex-direction: column;
+  gap: 5px;
+}
+.kayard-brand__word {
+  display: flex;
+  align-items: baseline;
+  gap: 0;
+  color: #0A3340;
+  font-size: clamp(1.35rem, 1.8vw, 1.72rem);
+  font-weight: 950;
+  letter-spacing: -.065em;
+  line-height: .98;
+  white-space: nowrap;
+}
+.kayard-brand__word-ke { color: #0F766E; }
+.kayard-brand__tag--reserved {
+  display: block !important;
+  max-width: 220px;
+  margin: 0;
+  color: #55727C;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: .105em;
+  line-height: 1.25;
+  white-space: normal;
+  text-wrap: balance;
+}
+.kayard-brand__country {
+  flex: 0 0 auto;
+  margin-left: 1px;
+}
+.kayard-navfield {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 48px;
+  border-radius: 15px;
+  box-shadow: 0 6px 18px rgba(6,46,58,.13), inset 0 1px 0 rgba(255,255,255,.08);
+}
+.kayard-utilities {
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 8px;
+}
+.kayard-cta {
+  min-height: 46px;
+  padding-inline: 16px;
+  border-radius: 13px;
+  background: #176B87;
+  font-size: 13px;
+  box-shadow: 0 7px 16px rgba(23,107,135,.17);
+}
+.kayard-hamburger {
+  width: 44px;
+  height: 44px;
+  border: 1px solid #D7E7E4;
+  border-radius: 13px;
+  background: #F7FBFA;
+  color: #0A3340;
+}
+.kayard-hamburger:hover {
+  background: #E8F6F3;
+  color: #0A3340;
+}
+@media (min-width: 1024px) {
+  .kayard-header__bar { min-height: 84px; gap: 16px; }
+  .kayard-brand { flex-basis: 265px; max-width: 265px; }
+  .kayard-brand__image { width: 50px; height: 50px; flex-basis: 50px; }
+  .kayard-brand__word { font-size: 1.52rem; }
+  .kayard-brand__tag--reserved { font-size: 8px; letter-spacing: .08em; }
+}
+@media (min-width: 1280px) {
+  .kayard-header__bar { gap: 20px; }
+  .kayard-brand { flex-basis: 300px; max-width: 300px; }
+  .kayard-brand__image { width: 54px; height: 54px; flex-basis: 54px; }
+  .kayard-brand__word { font-size: 1.68rem; }
+  .kayard-brand__tag--reserved { font-size: 8.5px; }
+}
+@media (max-width: 1023px) {
+  .kayard-brand { flex: 1 1 auto; max-width: none; }
+  .kayard-navfield { display: none; }
+  .kayard-utilities { margin-left: auto; }
+}
+@media (max-width: 639px) {
+  .kayard-header__bar {
+    min-height: 78px;
+    gap: 8px;
+    padding: 9px 12px;
+  }
+  .kayard-brand {
+    flex: 1 1 0;
+    width: auto;
+    max-width: none;
+    min-width: 0;
+    gap: 8px;
+    padding: 0;
+  }
+  .kayard-brand__image {
+    width: 42px;
+    height: 42px;
+    flex-basis: 42px;
+  }
+  .kayard-brand__text { gap: 4px; }
+  .kayard-brand__word {
+    font-size: clamp(1.08rem, 4.9vw, 1.38rem);
+    letter-spacing: -.06em;
+  }
+  .kayard-brand__tag--reserved {
+    max-width: 160px;
+    font-size: 7px;
+    letter-spacing: .075em;
+    line-height: 1.2;
+  }
+  .kayard-brand__country { display: none; }
+  .kayard-utilities { gap: 7px; }
+  .kayard-cta {
+    min-height: 44px;
+    padding-inline: 11px;
+    border-radius: 12px;
+    gap: 6px;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+  .kayard-hamburger {
+    width: 42px;
+    height: 42px;
+    flex: 0 0 42px;
+    border-radius: 12px;
+  }
+}
+@media (max-width: 380px) {
+  .kayard-header__bar { min-height: 72px; gap: 6px; padding-inline: 9px; }
+  .kayard-brand { gap: 6px; }
+  .kayard-brand__image { width: 37px; height: 37px; flex-basis: 37px; }
+  .kayard-brand__word { font-size: 1.05rem; }
+  .kayard-brand__tag--reserved { max-width: 120px; font-size: 6.5px; letter-spacing: .045em; }
+  .kayard-utilities { gap: 5px; }
+  .kayard-cta { min-height: 42px; padding-inline: 8px; font-size: 11px; }
+  .kayard-hamburger { width: 40px; height: 40px; flex-basis: 40px; }
+}
+@media (max-width: 359px) {
+  .kayard-cta { width: 42px; min-width: 42px; padding: 0; justify-content: center; }
+  .kayard-cta > span { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kayard-brand__image, .kayard-cta, .kayard-hamburger { transition: none !important; }
+}
+
+@media (min-width: 640px) and (max-width: 1023px) {
+  .kayard-brand { flex: 0 1 360px; max-width: min(48vw, 360px); }
+  .kayard-brand__image { width: 48px; height: 48px; flex-basis: 48px; }
+  .kayard-brand__word { font-size: 1.45rem; }
+  .kayard-brand__tag--reserved { font-size: 8px; }
+}
+
+
+/* KAYARD-KE national identity lockup: the flag sits directly beneath the KE suffix. */
+.kayard-brand__word { align-items: center; }
+.kayard-brand__word-ke {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  line-height: .9;
+  white-space: nowrap;
+}
+.kayard-brand__kenya-flag {
+  display: block;
+  width: 23px;
+  height: 14px;
+  border: 1px solid rgba(10,51,64,.2);
+  border-radius: 2px;
+  box-shadow: 0 1px 3px rgba(10,51,64,.14);
+}
+@media (max-width: 639px) {
+  .kayard-brand__kenya-flag { width: 20px; height: 12px; }
+}
+@media (max-width: 359px) {
+  .kayard-brand__kenya-flag { width: 17px; height: 10px; }
+}
+
+
+/* Final mobile lockup balance: keep mark, KAYARD-KE + flag, descriptor,
+   Sell Vehicle and menu distinct without overlap at narrow widths. */
+.kayard-brand__text { flex: 1 1 auto; min-width: 0; }
+.kayard-brand__tag--reserved {
+  max-width: 220px;
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+}
+@media (max-width: 767px) {
+  .kayard-header__bar { gap: 8px; padding-inline: 10px; }
+  .kayard-brand { flex: 1 1 0%; width: auto; max-width: none; min-width: 0; gap: 7px; }
+  .kayard-brand__image,
+  .kayard-brand__mark { width: 44px; height: 44px; flex: 0 0 44px; }
+  .kayard-brand__text { flex: 1 1 auto; min-width: 0; }
+  .kayard-brand__word { gap: 3px; font-size: clamp(17px, 4.8vw, 22px); }
+  .kayard-brand__word-ke { font-size: .94em; }
+  .kayard-brand__kenya-flag { width: 19px; height: 12px; }
+  .kayard-brand__tag--reserved {
+    display: block !important;
+    max-width: 148px;
+    margin-top: 4px;
+    font-size: 7px;
+    letter-spacing: .055em;
+    line-height: 1.15;
+  }
+  .kayard-utilities { flex: 0 0 auto; gap: 6px; margin-left: 0; }
+  .kayard-cta { min-height: 42px; padding-inline: 10px; font-size: 11px; white-space: nowrap; }
+  .kayard-hamburger { width: 40px; height: 40px; flex: 0 0 40px; }
+}
+@media (max-width: 379px) {
+  .kayard-brand__image,
+  .kayard-brand__mark { width: 38px; height: 38px; flex-basis: 38px; }
+  .kayard-brand__word { font-size: 17px; }
+  .kayard-brand__tag--reserved { max-width: 124px; font-size: 6.5px; }
+  .kayard-cta { width: 40px; min-width: 40px; padding: 0; font-size: 0; }
+  .kayard-cta svg { width: 19px; height: 19px; }
+}
+
+
+/* KAYARD unified mobile menu — one continuous page, one readable list.
+   This final layer supersedes legacy two-column drawer experiments while
+   retaining the canonical route data, role gates and action handlers. */
+
+
+/* Unified menu accordions: keep each category header navigable while its
+   dedicated disclosure button expands/collapses child destinations. */
+
+
+/* ==========================================================================
+   KAYAD-KE official lockup (supplied logo hierarchy)
+   [icon]  KAYARD  KE | [flag]   — one baseline.
+   KAYAD dominant navy; KE smaller teal; flag at the far right, never below.
+   Placed last so it supersedes the earlier flag-under-KE lockup rules.
+   ========================================================================== */
+.kayard-brand__word {
+  display: flex;
+  align-items: center;
+  gap: .16em;
+  font-size: clamp(1.45rem, 1.9vw, 1.85rem);
+  font-weight: 900;
+  letter-spacing: -.045em;
+  line-height: 1;
+  color: #0A3340;
+  white-space: nowrap;
+}
+.kayard-brand__word-ke {
+  display: inline-block;
+  align-self: flex-end;           /* sits on KAYARD's baseline */
+  margin-left: .12em;
+  padding-right: .3em;
+  border-right: 1.5px solid rgba(10,51,64,.55); /* divider as in the supplied logo */
+  font-size: .5em;
+  font-weight: 900;
+  letter-spacing: -.01em;
+  line-height: 1;
+  color: #0F766E;
+  flex-direction: row;
+}
+.kayard-brand__kenya-flag {
+  display: block;
+  align-self: flex-end;
+  flex: 0 0 auto;
+  width: .66em;
+  height: .44em;
+  margin-left: .02em;
+  border: 0;
+  border-radius: 2px;
+  box-shadow: 0 1px 2px rgba(10,51,64,.2);
+}
+@media (max-width: 767px) {
+  .kayard-brand__word { font-size: clamp(17px, 5.4vw, 22px); gap: .12em; }
+}
+@media (max-width: 379px) {
+  .kayard-brand__word { font-size: 17px; }
+}
+.kayard-brand__image { object-fit: contain; border-radius: 12px; width: auto !important; aspect-ratio: 1 / 1; flex: 0 0 auto !important; }
+
+/* Desktop fit: five destinations + dropdown chevrons must never clip between 1024 and 1439px. */
+@media (min-width: 1024px) and (max-width: 1439px) {
+  .kayard-navfield > ul { gap: 1px; }
+  .kayard-nav__link { padding-inline: 8px !important; font-size: 12.5px !important; }
+  .kayard-brand__tag--reserved { max-width: 190px; font-size: 8.5px; letter-spacing: .04em; }
+  .kayard-brand { gap: 8px; }
+}
+@media (min-width: 1024px) and (max-width: 1099px) {
+  .kayard-nav__link { padding-inline: 6px !important; font-size: 12px !important; }
+  .kayard-header__bar { gap: 10px; }
+}
+@media (min-width: 1024px) and (max-width: 1439px) {
+  .kayard-nav__toggle { width: 18px; }
+  .kayard-nav__link { padding-inline: 6px !important; }
+}
+@media (min-width: 1024px) and (max-width: 1179px) {
+  /* Labels stay; decorative leading icons yield space so nothing clips or wraps. */
+  .kayard-nav__link > svg { display: none; }
+}
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .kayard-brand__image { width: 42px !important; }
+  .kayard-brand__image, .kayard-brand__mark { height: 42px !important; }
+  .kayard-brand__tag--reserved { max-width: 150px; }
+  .kayard-brand__word { font-size: 1.32rem; }
+}
+@media (min-width: 1280px) and (max-width: 1439px) {
+  .kayard-brand__tag--reserved { max-width: 170px; }
+  .kayard-nav__link { padding-inline: 5px !important; }
+}
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .kayard-brand { flex: 0 1 auto; max-width: none; }
+  .kayard-utilities { gap: 6px; }
+  .kayard-utilities .kayard-cta { padding-inline: 12px; }
+}
+@media (min-width: 1280px) and (max-width: 1439px) {
+  .kayard-brand { flex: 0 1 auto; max-width: none; }
+}
+
+/* Reference-led buyer dock: Home / Search / Sell / Messages / Account.
+   Secondary destinations (auctions, services, saved and compare) remain in
+   the existing navigation drawer and retain their original route handlers. */
+
+
+/* KAYARD.KE — 04D mobile navbar order.
+   The menu is the final sibling in the header bar, after the brand and utility actions. */
+@media (max-width: 767px) {
+  .kayard-header__bar > .kayard-brand { order: 1; }
+  .kayard-header__bar > .kayard-navfield { order: 2; }
+  .kayard-header__bar > .kayard-utilities {
+    order: 3;
+    flex: 0 0 auto;
+    margin-left: 0;
+  }
+  .kayard-header__bar > .kayard-hamburger {
+    order: 4;
+    flex: 0 0 40px;
+    margin-left: 2px;
+    margin-right: 0;
+    position: relative;
+    z-index: 1;
+  }
+  .kayard-header__bar > .kayard-brand { flex: 1 1 0%; }
+}
+@media (max-width: 379px) {
+  .kayard-header__bar > .kayard-hamburger { flex-basis: 40px; margin-left: 1px; }
+}
+
+/* ===== Wide logo lock-up (approved KAYARD.KE standalone logo) =====
+ * Applied when the admin-managed logo is a wide, self-contained lock-up (decided from the
+ * loaded image in Navbar.tsx). Natural aspect ratio, left-aligned, no live wordmark/tagline
+ * beside it (the lock-up already carries them). Square marks keep the original layout.
+ * !important is used only on the image box: older breakpoint rules in this file force a
+ * square 36-70px box on .kayard-brand__image. */
+.kayard-search-mobile { display: grid; place-items: center; width: 44px; height: 44px; flex: 0 0 44px; border-radius: 12px; border: 1px solid #D7E7E4; background: #fff; }
+@media (min-width: 1024px) { .kayard-search-mobile { display: none; } }
+/* Mobile/tablet order: brand (left) · utilities · search · menu (always the extreme right). */
+.kayard-header__bar > .kayard-search-mobile { order: 4; }
+.kayard-header__bar > .kayard-bell-mobile { order: 4; position: relative; }
+.kayard-bell-mobile__dot { position: absolute; top: 9px; right: 11px; width: 9px; height: 9px; border-radius: 999px; background: #f43f5e; border: 1.5px solid #fff; }
+.kayard-header__bar > .kayard-hamburger { order: 5; }
+
+.kayard-header .kayard-brand.kayard-brand--lockup { gap: 0; flex: 1 1 auto; width: auto; max-width: none; min-width: 0; justify-content: flex-start; }
+@media (min-width: 1024px) { .kayard-header .kayard-brand.kayard-brand--lockup { flex: 0 0 auto; } }
+.kayard-header .kayard-brand--lockup .kayard-brand__text { display: none; }
+.kayard-header .kayard-brand--lockup .kayard-brand__image {
+  width: auto !important; height: 44px !important; max-width: min(46vw, 190px) !important; aspect-ratio: auto;
+  object-fit: contain; border-radius: 0; background: none; box-shadow: none; padding: 0; flex: 0 0 auto;
+}
+@media (min-width: 640px) { .kayard-header .kayard-brand--lockup .kayard-brand__image { height: 52px !important; max-width: 210px !important; } }
+@media (min-width: 1024px) {
+  .kayard-header--lockup .kayard-header__bar { min-height: 84px; }
+  .kayard-header .kayard-brand--lockup .kayard-brand__image { height: 64px !important; max-width: 240px !important; }
+}
+@media (max-width: 359px) { .kayard-header .kayard-brand--lockup .kayard-brand__image { height: 38px !important; } }
+/* Phones: Sell stays one tap away in the mobile dock and drawer, so the bar is not crowded. */
+@media (max-width: 639px) { .kayard-header--lockup .kayard-cta { display: none; } .kayard-header--lockup .kayard-utilities { display: none; } }
+@media (max-width: 1023px) { .kayard-header--lockup .kayard-header__bar > .kayard-hamburger { width: 44px; height: 44px; flex: 0 0 44px; } }

@@ -20,10 +20,10 @@ const finance = read('src/features/FinancePlatform/pages/FinanceMarketplace.tsx'
 const packageJson = JSON.parse(read('package.json'));
 
 // Shared brand and accessibility contract.
-check('canonical public palette remains centralized', ['--kayad-public-bg', '--kayad-public-card', '--kayad-public-border', '--kayad-public-ink', '--kayad-role-buyer', '--kayad-role-seller', '--kayad-role-dealer'].every((token) => css.includes(token)));
-check('public shell uses shared soft surface and avoids width overflow', css.includes('.kayad-public-shell') && css.includes('background-color: var(--public-surface-soft)') && css.includes('min-width: 0'));
-check('public controls retain visible keyboard focus', css.includes('.kayad-public-shell :where(button, a, input, select, textarea):focus-visible'));
-check('public shell respects reduced-motion preferences', css.includes('@media (prefers-reduced-motion: reduce) { .kayad-public-shell'));
+check('canonical public palette remains centralized', ['--kayard-public-bg', '--kayard-public-card', '--kayard-public-border', '--kayard-public-ink', '--kayard-role-buyer', '--kayard-role-seller', '--kayard-role-dealer'].every((token) => css.includes(token)));
+check('public shell uses shared soft surface and avoids width overflow', css.includes('.kayard-public-shell') && css.includes('background-color: var(--public-surface-soft)') && css.includes('min-width: 0'));
+check('public controls retain visible keyboard focus', css.includes('.kayard-public-shell :where(button, a, input, select, textarea):focus-visible'));
+check('public shell respects reduced-motion preferences', css.includes('@media (prefers-reduced-motion: reduce) { .kayard-public-shell'));
 check('shared loading spinner uses KAYARD.KE mint instead of legacy amber', read('src/components/ui/index.tsx').includes('border-t-[#13B8A6]') && !read('src/components/ui/index.tsx').includes('border-t-amber-500'));
 
 // Public navigation and directory entry.

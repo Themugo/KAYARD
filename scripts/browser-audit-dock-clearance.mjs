@@ -19,7 +19,7 @@ for (const w of [320, 360, 390, 430]) for (const role of [null, 'user']) for (co
   await page.goto(BASE + path); await page.waitForTimeout(1200);
   await page.evaluate(async () => { for (let i = 0; i < 12; i++) { scrollTo(0, document.documentElement.scrollHeight); await new Promise((r) => setTimeout(r, 120)); } });
   const m = await page.evaluate(() => {
-    const dock = document.querySelector('.kayad-mobile-bottom-nav');
+    const dock = document.querySelector('.kayard-mobile-bottom-nav');
     if (!dock || getComputedStyle(dock).display === 'none') return { dock: false };
     const d = dock.getBoundingClientRect();
     // last visible content element in flow (footer text, buttons, cards)

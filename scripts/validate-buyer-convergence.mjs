@@ -19,7 +19,7 @@ const checks = [
   ['Participant escrow summary is supplied by the unified dashboard without a duplicate initial fetch', /escrowOverview=\{personalEscrowOverview\}/.test(hub) && /initialData=\{escrowOverview\}/.test(buyer) && /initialDataLoading/.test(escrow)],
   ['Saved vehicle and owned-vehicle data are masked by account identity', /savedVehiclesSessionUserId === userId/.test(buyer) && /ownershipSessionKey === userId/.test(buyer) && /visibleFavorites = userId && savedVehiclesSessionUserId === userId/.test(buyer)],
   ['Unavailable bid history is not presented as a false empty list', buyer.includes('bid history is temporarily unavailable')],
-  ['No second buyer dashboard hero or summary panel remains', !buyer.includes('Welcome{user.name') && !buyer.includes('Buying activity summary') && buyer.includes('data-kayad-personal-buying-module')],
+  ['No second buyer dashboard hero or summary panel remains', !buyer.includes('Welcome{user.name') && !buyer.includes('Buying activity summary') && buyer.includes('data-kayard-personal-buying-module')],
 ];
 let failures = 0;
 for (const [label, passed] of checks) { console.log(`${passed ? 'PASS' : 'FAIL'} ${label}`); if (!passed) failures++; }

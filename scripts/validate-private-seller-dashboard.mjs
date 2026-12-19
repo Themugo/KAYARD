@@ -7,8 +7,8 @@ const buyer = read('src/features/OwnershipPlatform/pages/PersonalBuyingModule.ts
 const app = read('src/App.tsx');
 const vehicleApi = read('src/services/vehicleApi.ts');
 const checks = [
-  ['DashboardHub is the only personal dashboard shell', /data-kayad-unified-personal-dashboard/.test(hub) && !/activeNav === 'seller-platform'/.test(app)],
-  ['Personal selling module is a section, not a standalone dashboard', /data-kayad-personal-selling-module/.test(seller) && !/seller-dashboard-title|kayad-sell-entry|SellerHomeSection/.test(seller)],
+  ['DashboardHub is the only personal dashboard shell', /data-kayard-unified-personal-dashboard/.test(hub) && !/activeNav === 'seller-platform'/.test(app)],
+  ['Personal selling module is a section, not a standalone dashboard', /data-kayard-personal-selling-module/.test(seller) && !/seller-dashboard-title|kayard-sell-entry|SellerHomeSection/.test(seller)],
   ['Personal selling module is mounted only from DashboardHub', /PersonalSellingTools/.test(hub) && !/PersonalSellingModule/.test(app)],
   ['Seller listings use the authenticated seller-scoped API once in the shell', /getMyListings\(\)/.test(hub) && /listings=\{personalListings\}/.test(hub) && !/getMyListings\(\)/.test(seller) && /\/api\/cars\/my-listings/.test(vehicleApi)],
   ['Listing wizard preserves canonical create API and draft persistence', /createCar\(/.test(seller) && /kayad\.privateSeller\.listingDraft\.v1/.test(seller) && /onPublished=\{onRefreshListings\}/.test(seller)],

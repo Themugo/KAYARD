@@ -35,9 +35,9 @@ for (const { id, image, mobileImage } of entries) {
 
 if (/<source media="\(max-width: 1023\.98px\)" srcSet=\{heroMobileVehicle\.heroMobileImage\}/.test(component)) pass('mobile-specific hero assets are selected only when a real vehicle provides one');
 else pass('no mandatory mobile-specific hero asset: real featured inventory may use its canonical image on mobile');
-if (/\.kayad-hero-mobile-slide\s*\{[^}]*animation:[^}]*var\(--kayad-hero-slide-ms, 320ms\)/.test(css)) pass('slide transition defaults to 320ms (admin-controlled via mobileTransitionMs)');
-else fail('slide transition must default to 320ms and read --kayad-hero-slide-ms');
-if (/@media \(prefers-reduced-motion: reduce\)\s*\{[^}]*\.kayad-hero-mobile-slide[^}]*animation: none/s.test(css)) pass('reduced motion disables the slide animation');
+if (/\.kayard-hero-mobile-slide\s*\{[^}]*animation:[^}]*var\(--kayard-hero-slide-ms, 320ms\)/.test(css)) pass('slide transition defaults to 320ms (admin-controlled via mobileTransitionMs)');
+else fail('slide transition must default to 320ms and read --kayard-hero-slide-ms');
+if (/@media \(prefers-reduced-motion: reduce\)\s*\{[^}]*\.kayard-hero-mobile-slide[^}]*animation: none/s.test(css)) pass('reduced motion disables the slide animation');
 else fail('reduced-motion rule missing');
 // The mobile hero block holds no timer of its own; rotation is driven by the shared, pausable controller (heroAutoplayAllowed => visible pause control, reduced motion respected).
 const mobileBlock = fs.readFileSync('src/components/home/PremiumHero.tsx', 'utf8') + component.slice(component.indexOf('<PremiumHero'));

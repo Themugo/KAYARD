@@ -1,6 +1,6 @@
 #!/bin/bash
 # scripts/backup-database.sh
-# Supabase/PostgreSQL backup helper for KAYAD
+# Supabase/PostgreSQL backup helper for KAYARD
 
 set -euo pipefail
 

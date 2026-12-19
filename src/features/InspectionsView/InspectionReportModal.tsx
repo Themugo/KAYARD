@@ -4,7 +4,7 @@ import { Button } from '../../components/ui';
 import { Modal } from '../../components/ui/Modal';
 import { inspectionApi } from '../InspectionMarketplace/services/api';
 import type { InspectionReport } from '../InspectionMarketplace/types/inspection';
-import { InspectionRecord, kayadReportView } from './inspectionJourney';
+import { InspectionRecord, kayardReportView } from './inspectionJourney';
 
 interface InspectionReportModalProps {
   record: InspectionRecord | null;
@@ -84,7 +84,7 @@ export const InspectionReportModal: React.FC<InspectionReportModalProps> = ({ re
 
 const KayadReport: React.FC<{ record: InspectionRecord }> = ({ record }) => {
   if (record.report?.kind !== 'kayad') return null;
-  const view = kayadReportView(record.report.order);
+  const view = kayardReportView(record.report.order);
   return (
     <div className="space-y-5">
       <ScoreBlock score={view.score} condition={view.conditionRating} />
@@ -94,13 +94,13 @@ const KayadReport: React.FC<{ record: InspectionRecord }> = ({ record }) => {
         <Fact label="Carried out by" value={view.businessName} />
         <Fact label="Completed" value={view.completedOn} />
       </dl>
-      <section aria-labelledby="kayad-report-notes" className="space-y-1.5">
-        <h3 id="kayad-report-notes" className="text-xs font-bold uppercase tracking-wider text-[#176B87]">Inspector’s notes</h3>
+      <section aria-labelledby="kayard-report-notes" className="space-y-1.5">
+        <h3 id="kayard-report-notes" className="text-xs font-bold uppercase tracking-wider text-[#176B87]">Inspector’s notes</h3>
         <p className="text-sm text-[#12576D] leading-relaxed rounded-xl border border-[#D7E7E4] bg-white p-4 whitespace-pre-line">{view.notes || 'The inspector did not leave notes on this report.'}</p>
       </section>
       {view.checklist.length > 0 && (
-        <section aria-labelledby="kayad-report-checklist" className="space-y-1.5">
-          <h3 id="kayad-report-checklist" className="text-xs font-bold uppercase tracking-wider text-[#176B87]">Checklist ({view.checklist.length})</h3>
+        <section aria-labelledby="kayard-report-checklist" className="space-y-1.5">
+          <h3 id="kayard-report-checklist" className="text-xs font-bold uppercase tracking-wider text-[#176B87]">Checklist ({view.checklist.length})</h3>
           <ul className="divide-y divide-[#D7E7E4] rounded-xl border border-[#D7E7E4] bg-white text-sm">
             {view.checklist.map((item, i) => (
               <li key={`${item.label}-${i}`} className="flex justify-between gap-3 px-4 py-2.5"><span className="text-[#12576D]">{item.label}</span>{item.result && <span className="font-semibold text-[#0A3340]">{item.result}</span>}</li>
@@ -109,8 +109,8 @@ const KayadReport: React.FC<{ record: InspectionRecord }> = ({ record }) => {
         </section>
       )}
       {view.photos.length > 0 && (
-        <section aria-labelledby="kayad-report-photos" className="space-y-1.5">
-          <h3 id="kayad-report-photos" className="text-xs font-bold uppercase tracking-wider text-[#176B87]">Inspection photos ({view.photos.length})</h3>
+        <section aria-labelledby="kayard-report-photos" className="space-y-1.5">
+          <h3 id="kayard-report-photos" className="text-xs font-bold uppercase tracking-wider text-[#176B87]">Inspection photos ({view.photos.length})</h3>
           <ul className="grid grid-cols-2 sm:grid-cols-3 gap-2">
             {view.photos.map((url, i) => (
               <li key={url}><a href={url} target="_blank" rel="noopener noreferrer"><img src={url} loading="lazy" alt={`Inspection photo ${i + 1} of ${record.vehicleTitle}`} className="aspect-[4/3] w-full rounded-lg object-cover border border-[#D7E7E4]" /></a></li>

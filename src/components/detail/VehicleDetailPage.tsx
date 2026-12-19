@@ -147,7 +147,7 @@ export const VehicleDetailPage: FC = () => {
     return (
       <div className="py-20 text-center max-w-xl mx-auto space-y-4 px-4">
         <div className="w-16 h-16 rounded-3xl bg-navy-600/10 text-navy-600 flex items-center justify-center mx-auto">
-          <Info className="w-8 h-8 text-[var(--kayad-cyan)]" />
+          <Info className="w-8 h-8 text-[var(--kayard-cyan)]" />
         </div>
         <h2 className="text-2xl font-black text-navy-600 font-serif">Vehicle Not Selected</h2>
         <p className="text-[#64748B] font-medium text-sm">Please select a vehicle from our showroom inventory to view full specifications and inspection reports.</p>
@@ -303,8 +303,8 @@ export const VehicleDetailPage: FC = () => {
 
       {/* Toast Notification Floating Alert */}
       {toastMessage && (
-        <div className="fixed top-20 right-4 z-50 bg-navy-600 text-white px-4 py-3 rounded-2xl shadow-2xl border border-[var(--kayad-cyan)]/40 flex items-center gap-2.5 text-xs font-bold animate-in fade-in slide-in-from-top-4 duration-200">
-          <Sparkles className="w-4 h-4 text-[var(--kayad-cyan)] shrink-0" />
+        <div className="fixed top-20 right-4 z-50 bg-navy-600 text-white px-4 py-3 rounded-2xl shadow-2xl border border-[var(--kayard-cyan)]/40 flex items-center gap-2.5 text-xs font-bold animate-in fade-in slide-in-from-top-4 duration-200">
+          <Sparkles className="w-4 h-4 text-[var(--kayard-cyan)] shrink-0" />
           <span>{toastMessage}</span>
         </div>
       )}
@@ -326,7 +326,7 @@ export const VehicleDetailPage: FC = () => {
             <span>/</span>
             <span>{vehicle.make}</span>
             <span>/</span>
-            <span className="text-[var(--kayad-cyan)] font-bold">{vehicle.year} {vehicle.model}</span>
+            <span className="text-[var(--kayard-cyan)] font-bold">{vehicle.year} {vehicle.model}</span>
           </div>
 
           <h1 className="text-2xl sm:text-3xl md:text-4xl font-black text-navy-600 tracking-tight font-serif leading-tight">
@@ -351,10 +351,10 @@ export const VehicleDetailPage: FC = () => {
             {isEscrowApplicable(vehicle) && (
               <button
                 onClick={() => navigateTo('escrow')}
-                className="px-3 py-1.5 rounded-xl bg-[var(--kayad-cyan)]/15 hover:bg-[var(--kayad-cyan)]/25 text-navy-600 border border-[var(--kayad-cyan)]/40 text-xs font-black flex items-center gap-1.5 transition-all cursor-pointer group shadow-2xs"
+                className="px-3 py-1.5 rounded-xl bg-[var(--kayard-cyan)]/15 hover:bg-[var(--kayard-cyan)]/25 text-navy-600 border border-[var(--kayard-cyan)]/40 text-xs font-black flex items-center gap-1.5 transition-all cursor-pointer group shadow-2xs"
                 title="Review current escrow availability and terms"
               >
-                <Lock className="w-3.5 h-3.5 text-[var(--kayad-cyan)] group-hover:scale-110 transition-transform" />
+                <Lock className="w-3.5 h-3.5 text-[var(--kayard-cyan)] group-hover:scale-110 transition-transform" />
                 <span>{getEscrowBadgeLabel(vehicle)}</span>
                 <ChevronRight className="w-3 h-3 text-navy-600/60" />
               </button>
@@ -398,9 +398,9 @@ export const VehicleDetailPage: FC = () => {
               className="px-3 py-1.5 rounded-xl bg-navy-600 hover:bg-navy-900 text-white border border-navy-600 text-xs font-black flex items-center gap-1.5 transition-all cursor-pointer group shadow-2xs"
               title={vehicle.inspectionPassed ? 'Click to view the 150-Point Inspection report' : 'Click to book a 150-Point Pre-Purchase Inspection'}
             >
-              <Wrench className="w-3.5 h-3.5 text-[var(--kayad-cyan)] group-hover:scale-110 transition-transform" />
+              <Wrench className="w-3.5 h-3.5 text-[var(--kayard-cyan)] group-hover:scale-110 transition-transform" />
               <span>{vehicle.inspectionPassed ? '150-Point Inspected' : 'Book Inspection'}</span>
-              <ChevronRight className="w-3 h-3 text-[var(--kayad-cyan)]" />
+              <ChevronRight className="w-3 h-3 text-[var(--kayard-cyan)]" />
             </button>
 
             {/* Availability Status — never claims delivery-readiness for
@@ -416,7 +416,7 @@ export const VehicleDetailPage: FC = () => {
 
           <div className="flex flex-wrap items-center gap-3 mt-2 text-xs text-[#176b87]">
             <span className="flex items-center gap-1 font-semibold">
-              <MapPin className="w-3.5 h-3.5 text-[var(--kayad-cyan)]" />
+              <MapPin className="w-3.5 h-3.5 text-[var(--kayard-cyan)]" />
               {vehicle.location}
             </span>
             <span className="text-[#D7E7E4]">•</span>
@@ -452,19 +452,19 @@ export const VehicleDetailPage: FC = () => {
             onClick={() => setIsAlertModalOpen(true)}
             className={`px-3.5 py-2.5 rounded-xl border font-bold text-xs flex items-center gap-2 transition-all cursor-pointer shadow-2xs ${
               existingAlert
-                ? 'bg-navy-600 text-white border-navy-600 ring-2 ring-[var(--kayad-cyan)]/50'
-                : 'border-[#D7E7E4] bg-white text-navy-600 hover:border-[var(--kayad-cyan)] hover:bg-[#EEF7F5]'
+                ? 'bg-navy-600 text-white border-navy-600 ring-2 ring-[var(--kayard-cyan)]/50'
+                : 'border-[#D7E7E4] bg-white text-navy-600 hover:border-[var(--kayard-cyan)] hover:bg-[#EEF7F5]'
             }`}
             title={existingAlert ? `Price Alert Active (< KSh ${existingAlert.targetPrice.toLocaleString()})` : "Set Price Alert"}
           >
             {existingAlert ? (
               <>
-                <BellRing className="w-4 h-4 text-[var(--kayad-cyan)] animate-bounce" />
+                <BellRing className="w-4 h-4 text-[var(--kayard-cyan)] animate-bounce" />
                 <span>Alert Active</span>
               </>
             ) : (
               <>
-                <Bell className="w-4 h-4 text-[var(--kayad-cyan)]" />
+                <Bell className="w-4 h-4 text-[var(--kayard-cyan)]" />
                 <span>Price Alert</span>
               </>
             )}
@@ -492,7 +492,7 @@ export const VehicleDetailPage: FC = () => {
 
           <button
             onClick={() => openChat(vehicle.id)}
-            className="px-4 py-2.5 rounded-xl bg-[var(--kayad-cyan)] text-navy-600 font-black text-xs flex items-center gap-2 shadow-xs hover:bg-[var(--kayad-cyan)] transition-all uppercase tracking-wider cursor-pointer"
+            className="px-4 py-2.5 rounded-xl bg-[var(--kayard-cyan)] text-navy-600 font-black text-xs flex items-center gap-2 shadow-xs hover:bg-[var(--kayard-cyan)] transition-all uppercase tracking-wider cursor-pointer"
           >
             <MessageSquareText className="w-4 h-4" />
             <span>Chat Dealer</span>
@@ -526,7 +526,7 @@ export const VehicleDetailPage: FC = () => {
               {!hasImages ? (
                 <div className="w-full h-full flex flex-col items-center justify-center p-8 text-center bg-[#12576D] text-white space-y-3">
                   <div className="w-16 h-16 rounded-3xl bg-white/10 border border-white/20 flex items-center justify-center">
-                    <Info className="w-8 h-8 text-[var(--kayad-cyan)]" />
+                    <Info className="w-8 h-8 text-[var(--kayard-cyan)]" />
                   </div>
                   <h2 className="text-lg font-serif font-black">Vehicle photos unavailable</h2>
                   <p className="text-xs text-[#BDE5DE] max-w-sm">No vehicle images were supplied by the authoritative listing record.</p>
@@ -558,7 +558,7 @@ export const VehicleDetailPage: FC = () => {
                 />
               ) : (
                 <div className="w-full h-full flex flex-col items-center justify-center p-8 text-center bg-gradient-to-br from-navy-600 to-navy-900 text-white space-y-3">
-                  <div className="w-16 h-16 rounded-3xl bg-[var(--kayad-cyan)]/20 border border-[var(--kayad-cyan)]/40 flex items-center justify-center text-[var(--kayad-cyan)]">
+                  <div className="w-16 h-16 rounded-3xl bg-[var(--kayard-cyan)]/20 border border-[var(--kayard-cyan)]/40 flex items-center justify-center text-[var(--kayard-cyan)]">
                     <ShieldCheck className="w-8 h-8" />
                   </div>
                   <h2 className="text-lg font-serif font-black">{formattedFullTitle}</h2>
@@ -607,13 +607,13 @@ export const VehicleDetailPage: FC = () => {
                   className="p-2 rounded-full bg-navy-600/90 backdrop-blur-md hover:bg-navy-900 text-white border border-white/20 shadow-sm transition-all cursor-pointer"
                   title="Fullscreen Lightbox Mode"
                 >
-                  <Maximize2 className="w-4 h-4 text-[var(--kayad-cyan)]" />
+                  <Maximize2 className="w-4 h-4 text-[var(--kayard-cyan)]" />
                 </button>
               </div>
 
               {/* Zoom Magnifier Lens Badge Indicator */}
               <div className="absolute bottom-4 left-4 bg-navy-600/85 backdrop-blur-md px-3 py-1.5 rounded-2xl text-[11px] font-bold text-white border border-white/20 z-10 flex items-center gap-2 shadow-md pointer-events-none">
-                <ZoomIn className="w-3.5 h-3.5 text-[var(--kayad-cyan)]" />
+                <ZoomIn className="w-3.5 h-3.5 text-[var(--kayard-cyan)]" />
                 <span>{isDoubleTapZoomed ? 'Double Tap / Click to Reset' : 'Hover or Tap to Magnify'}</span>
               </div>
 
@@ -650,7 +650,7 @@ export const VehicleDetailPage: FC = () => {
                   onClick={() => selectImage(idx)}
                   className={`relative w-24 sm:w-28 h-16 sm:h-20 rounded-2xl overflow-hidden border-2 transition-all shrink-0 cursor-pointer ${
                     activeImgIndex === idx
-                      ? 'border-[var(--kayad-cyan)] scale-105 shadow-md ring-2 ring-[var(--kayad-cyan)]/30'
+                      ? 'border-[var(--kayard-cyan)] scale-105 shadow-md ring-2 ring-[var(--kayard-cyan)]/30'
                       : 'border-transparent opacity-70 hover:opacity-100'
                   }`}
                 >
@@ -667,7 +667,7 @@ export const VehicleDetailPage: FC = () => {
           <div className="p-6 rounded-3xl bg-white border border-[#D7E7E4] space-y-4 shadow-xs">
             <h2 className="text-lg font-bold text-navy-600 font-serif flex items-center justify-between">
               <span>Technical Specifications</span>
-              <span className="text-xs font-mono font-bold text-[var(--kayad-cyan)]">KAYARD.KE Verified</span>
+              <span className="text-xs font-mono font-bold text-[var(--kayard-cyan)]">KAYARD.KE Verified</span>
             </h2>
 
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
@@ -745,7 +745,7 @@ export const VehicleDetailPage: FC = () => {
             <div className="p-6 rounded-3xl bg-navy-600 text-white border border-navy-600 space-y-4 shadow-md relative overflow-hidden">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-white/10 pb-4">
                 <div className="flex items-center gap-3">
-                  <div className="w-12 h-12 rounded-2xl bg-[var(--kayad-cyan)]/20 border border-[var(--kayad-cyan)]/40 flex items-center justify-center text-[var(--kayad-cyan)] shrink-0">
+                  <div className="w-12 h-12 rounded-2xl bg-[var(--kayard-cyan)]/20 border border-[var(--kayard-cyan)]/40 flex items-center justify-center text-[var(--kayard-cyan)] shrink-0">
                     <CheckCircle2 className="w-7 h-7" />
                   </div>
                   <div>
@@ -763,7 +763,7 @@ export const VehicleDetailPage: FC = () => {
                   </div>
                 </div>
                 <div className="text-left sm:text-right shrink-0">
-                  <span className="text-3xl sm:text-4xl font-black text-[var(--kayad-cyan)] font-serif block">
+                  <span className="text-3xl sm:text-4xl font-black text-[var(--kayard-cyan)] font-serif block">
                     {vehicle.inspection.score}/100
                   </span>
                   <span className="text-[10px] font-mono uppercase tracking-wider text-emerald-400 font-bold block">
@@ -775,15 +775,15 @@ export const VehicleDetailPage: FC = () => {
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-center">
                 <div className="p-3.5 rounded-2xl bg-white/10 border border-white/10 space-y-1">
                   <span className="text-[10px] text-[#BDE5DE] font-bold block uppercase tracking-wider">Engine & Powertrain</span>
-                  <span className="text-xs font-extrabold text-[var(--kayad-cyan)]">{vehicle.inspection.engineHealth}</span>
+                  <span className="text-xs font-extrabold text-[var(--kayard-cyan)]">{vehicle.inspection.engineHealth}</span>
                 </div>
                 <div className="p-3.5 rounded-2xl bg-white/10 border border-white/10 space-y-1">
                   <span className="text-[10px] text-[#BDE5DE] font-bold block uppercase tracking-wider">Body & Chassis Integrity</span>
-                  <span className="text-xs font-extrabold text-[var(--kayad-cyan)]">{vehicle.inspection.bodyCondition}</span>
+                  <span className="text-xs font-extrabold text-[var(--kayard-cyan)]">{vehicle.inspection.bodyCondition}</span>
                 </div>
                 <div className="p-3.5 rounded-2xl bg-white/10 border border-white/10 space-y-1">
                   <span className="text-[10px] text-[#BDE5DE] font-bold block uppercase tracking-wider">Electronics & Systems</span>
-                  <span className="text-xs font-extrabold text-[var(--kayad-cyan)]">{vehicle.inspection.interiorHealth}</span>
+                  <span className="text-xs font-extrabold text-[var(--kayard-cyan)]">{vehicle.inspection.interiorHealth}</span>
                 </div>
               </div>
             </div>
@@ -791,28 +791,28 @@ export const VehicleDetailPage: FC = () => {
 
           {/* KAYARD.KE Guarantees & Buyer Protection - Redesigned with Brand Theme Colors */}
           <div className="p-6 rounded-3xl bg-navy-600 text-white border border-navy-600 space-y-4 shadow-xl relative overflow-hidden">
-            <div className="absolute top-0 right-0 w-32 h-32 bg-[var(--kayad-cyan)]/15 rounded-full blur-2xl pointer-events-none" />
+            <div className="absolute top-0 right-0 w-32 h-32 bg-[var(--kayard-cyan)]/15 rounded-full blur-2xl pointer-events-none" />
 
             <div className="flex items-center justify-between gap-3 border-b border-white/10 pb-3.5 relative z-10">
               <h2 className="text-base font-bold text-white font-serif flex items-center gap-2.5">
-                <ShieldCheck className="w-5 h-5 text-[var(--kayad-cyan)]" />
+                <ShieldCheck className="w-5 h-5 text-[var(--kayard-cyan)]" />
                 <span>Before You Buy</span>
               </h2>
-              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold bg-[var(--kayad-cyan)]/20 text-[var(--kayad-cyan)] border border-[var(--kayad-cyan)]/40">
+              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold bg-[var(--kayard-cyan)]/20 text-[var(--kayard-cyan)] border border-[var(--kayard-cyan)]/40">
                 Check each claim
               </span>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs relative z-10">
-              <div className="p-3.5 rounded-2xl bg-white/10 border border-white/15 flex items-start gap-3 hover:border-[var(--kayad-cyan)]/40 transition-colors">
-                <CheckCircle2 className="w-4 h-4 text-[var(--kayad-cyan)] shrink-0 mt-0.5" />
+              <div className="p-3.5 rounded-2xl bg-white/10 border border-white/15 flex items-start gap-3 hover:border-[var(--kayard-cyan)]/40 transition-colors">
+                <CheckCircle2 className="w-4 h-4 text-[var(--kayard-cyan)] shrink-0 mt-0.5" />
                 <div>
                   <span className="font-extrabold text-white block">Verify ownership documents</span>
                   <span className="text-[#BDE5DE] text-[11px] leading-relaxed">Check the logbook and ownership details through the appropriate official process before payment.</span>
                 </div>
               </div>
 
-              <div className="p-3.5 rounded-2xl bg-white/10 border border-white/15 flex items-start gap-3 hover:border-[var(--kayad-cyan)]/40 transition-colors">
+              <div className="p-3.5 rounded-2xl bg-white/10 border border-white/15 flex items-start gap-3 hover:border-[var(--kayard-cyan)]/40 transition-colors">
                 <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
                 <div>
                   <span className="font-extrabold text-white block">Review inspection findings</span>
@@ -820,16 +820,16 @@ export const VehicleDetailPage: FC = () => {
                 </div>
               </div>
 
-              <div className="p-3.5 rounded-2xl bg-white/10 border border-white/15 flex items-start gap-3 hover:border-[var(--kayad-cyan)]/40 transition-colors">
-                <Lock className="w-4 h-4 text-[var(--kayad-cyan)] shrink-0 mt-0.5" />
+              <div className="p-3.5 rounded-2xl bg-white/10 border border-white/15 flex items-start gap-3 hover:border-[var(--kayard-cyan)]/40 transition-colors">
+                <Lock className="w-4 h-4 text-[var(--kayard-cyan)] shrink-0 mt-0.5" />
                 <div>
                   <span className="font-extrabold text-white block">Confirm payment arrangements</span>
                   <span className="text-[#BDE5DE] text-[11px] leading-relaxed">Use escrow only when the current programme and this listing explicitly allow it. Never assume a payment is protected.</span>
                 </div>
               </div>
 
-              <div className="p-3.5 rounded-2xl bg-white/10 border border-white/15 flex items-start gap-3 hover:border-[var(--kayad-cyan)]/40 transition-colors">
-                <FileText className="w-4 h-4 text-[var(--kayad-cyan)] shrink-0 mt-0.5" />
+              <div className="p-3.5 rounded-2xl bg-white/10 border border-white/15 flex items-start gap-3 hover:border-[var(--kayard-cyan)]/40 transition-colors">
+                <FileText className="w-4 h-4 text-[var(--kayard-cyan)] shrink-0 mt-0.5" />
                 <div>
                   <span className="font-extrabold text-white block">Ask for service history</span>
                   <span className="text-[#BDE5DE] text-[11px] leading-relaxed">Request supporting records and verify mileage, maintenance and vehicle history independently.</span>
@@ -842,11 +842,11 @@ export const VehicleDetailPage: FC = () => {
           <div className="p-6 rounded-3xl bg-navy-900 text-white border border-white/10 space-y-4 shadow-lg relative overflow-hidden">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-white/10 pb-4">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-2xl bg-[var(--kayad-cyan)]/20 border border-[var(--kayad-cyan)]/40 flex items-center justify-center text-[var(--kayad-cyan)] shrink-0">
+                <div className="w-10 h-10 rounded-2xl bg-[var(--kayard-cyan)]/20 border border-[var(--kayard-cyan)]/40 flex items-center justify-center text-[var(--kayard-cyan)] shrink-0">
                   <Wrench className="w-5 h-5" />
                 </div>
                 <div>
-                  <div className="text-[10px] font-mono font-extrabold uppercase text-[var(--kayad-cyan)] tracking-wider">
+                  <div className="text-[10px] font-mono font-extrabold uppercase text-[var(--kayard-cyan)] tracking-wider">
                     GHOST CHECK VERIFICATION
                   </div>
                   <h2 className="text-lg font-black text-white font-serif">
@@ -855,7 +855,7 @@ export const VehicleDetailPage: FC = () => {
                 </div>
               </div>
 
-              <span className="px-3 py-1 rounded-full bg-[var(--kayad-cyan)]/20 text-[var(--kayad-cyan)] text-xs font-mono font-bold border border-[var(--kayad-cyan)]/30 w-fit">
+              <span className="px-3 py-1 rounded-full bg-[var(--kayard-cyan)]/20 text-[var(--kayard-cyan)] text-xs font-mono font-bold border border-[var(--kayard-cyan)]/30 w-fit">
                 Pricing shown before booking
               </span>
             </div>
@@ -867,7 +867,7 @@ export const VehicleDetailPage: FC = () => {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
               <button
                 onClick={() => navigateTo('ghost_check', vehicle.id)}
-                className="w-full py-3 px-4 rounded-xl bg-[var(--kayad-cyan)] hover:bg-[var(--kayad-cyan)] text-navy-600 font-black text-xs flex items-center justify-center gap-2 shadow-md transition-all uppercase tracking-wider cursor-pointer"
+                className="w-full py-3 px-4 rounded-xl bg-[var(--kayard-cyan)] hover:bg-[var(--kayard-cyan)] text-navy-600 font-black text-xs flex items-center justify-center gap-2 shadow-md transition-all uppercase tracking-wider cursor-pointer"
               >
                 <Wrench className="w-4 h-4" />
                 <span>Book Inspection Now</span>
@@ -877,7 +877,7 @@ export const VehicleDetailPage: FC = () => {
                 onClick={() => navigateTo('ghost_check', vehicle.id)}
                 className="w-full py-3 px-4 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold text-xs flex items-center justify-center gap-2 border border-white/20 transition-all cursor-pointer"
               >
-                <FileText className="w-4 h-4 text-[var(--kayad-cyan)]" />
+                <FileText className="w-4 h-4 text-[var(--kayard-cyan)]" />
                 <span>Explore inspection options</span>
               </button>
             </div>
@@ -916,7 +916,7 @@ export const VehicleDetailPage: FC = () => {
                 onClick={handlePurchaseAction}
                 className="w-full py-3.5 px-4 rounded-xl bg-navy-600 hover:bg-navy-900 text-white font-extrabold text-xs tracking-wider uppercase flex items-center justify-center gap-2 transition-all shadow-md border border-navy-600 cursor-pointer mt-2"
               >
-                <Lock className="w-4 h-4 text-[var(--kayad-cyan)]" />
+                <Lock className="w-4 h-4 text-[var(--kayard-cyan)]" />
                 <span>{isEscrowApplicable(vehicle) ? 'Review escrow availability' : 'Contact seller to arrange purchase'}</span>
               </button>
 
@@ -930,17 +930,17 @@ export const VehicleDetailPage: FC = () => {
                 onClick={() => setIsAlertModalOpen(true)}
                 className={`w-full py-2.5 px-3 rounded-2xl border text-xs font-bold flex items-center justify-between transition-all cursor-pointer mt-1 ${
                   existingAlert
-                    ? 'bg-[var(--kayad-cyan)]/15 text-navy-600 border-[var(--kayad-cyan)]/40 hover:bg-[var(--kayad-cyan)]/25'
+                    ? 'bg-[var(--kayard-cyan)]/15 text-navy-600 border-[var(--kayard-cyan)]/40 hover:bg-[var(--kayard-cyan)]/25'
                     : 'bg-[#EEF7F5] text-navy-600 border-[#D7E7E4] hover:bg-[#D7E7E4]'
                 }`}
               >
                 <div className="flex items-center gap-2">
-                  <BellRing className={`w-4 h-4 ${existingAlert ? 'text-[var(--kayad-cyan)] animate-pulse' : 'text-[#64748b]'}`} />
+                  <BellRing className={`w-4 h-4 ${existingAlert ? 'text-[var(--kayard-cyan)] animate-pulse' : 'text-[#64748b]'}`} />
                   <span className="truncate">
                     {existingAlert ? `Price Alert: < KSh ${existingAlert.targetPrice.toLocaleString()}` : 'Get notified if price drops'}
                   </span>
                 </div>
-                <span className="text-[10px] font-black uppercase tracking-wider text-[var(--kayad-cyan)] underline shrink-0">
+                <span className="text-[10px] font-black uppercase tracking-wider text-[var(--kayard-cyan)] underline shrink-0">
                   {existingAlert ? 'Manage' : 'Set Alert'}
                 </span>
               </button>
@@ -987,7 +987,7 @@ export const VehicleDetailPage: FC = () => {
                       driven by the awaited placeBid() result from Stage 11
                       Phase F. */}
                   {bidSuccess && (
-                    <p role="status" aria-live="polite" className="text-xs font-bold text-navy-600 bg-[var(--kayad-cyan)]/20 p-2.5 rounded-xl border border-[var(--kayad-cyan)]/40">
+                    <p role="status" aria-live="polite" className="text-xs font-bold text-navy-600 bg-[var(--kayard-cyan)]/20 p-2.5 rounded-xl border border-[var(--kayard-cyan)]/40">
                       {bidSuccess}
                     </p>
                   )}
@@ -1010,7 +1010,7 @@ export const VehicleDetailPage: FC = () => {
                       type="submit"
                       disabled={placingDetailBid}
                       aria-busy={placingDetailBid}
-                      className="w-full py-3.5 rounded-xl bg-[var(--kayad-cyan)] hover:bg-[var(--kayad-cyan)] text-navy-600 font-extrabold text-xs tracking-wider uppercase transition-all shadow-md cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
+                      className="w-full py-3.5 rounded-xl bg-[var(--kayard-cyan)] hover:bg-[var(--kayard-cyan)] text-navy-600 font-extrabold text-xs tracking-wider uppercase transition-all shadow-md cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
                     >
                       {placingDetailBid ? 'Placing bid…' : 'Place Binding Bid'}
                     </button>
@@ -1056,7 +1056,7 @@ export const VehicleDetailPage: FC = () => {
                   onClick={handlePurchaseAction}
                   className="w-full py-3.5 rounded-xl bg-navy-600 hover:bg-navy-900 text-white font-extrabold text-xs tracking-wider uppercase flex items-center justify-center gap-2 transition-all shadow-md border border-navy-600 cursor-pointer"
                 >
-                  <Lock className="w-4 h-4 text-[var(--kayad-cyan)]" />
+                  <Lock className="w-4 h-4 text-[var(--kayard-cyan)]" />
                   <span>{isEscrowApplicable(vehicle) ? 'Review escrow availability' : 'Contact seller to arrange purchase'}</span>
                 </button>
                 <p className="text-[11px] text-[#64748b] text-center leading-normal font-medium">
@@ -1069,14 +1069,14 @@ export const VehicleDetailPage: FC = () => {
           {/* Verified Dealer Card */}
           <div className="p-6 rounded-3xl bg-navy-600 text-white border border-navy-600 space-y-4 shadow-md">
             <div className="flex items-center gap-3">
-              <div className="w-12 h-12 rounded-2xl bg-[var(--kayad-cyan)]/20 border border-[var(--kayad-cyan)]/40 flex items-center justify-center text-[var(--kayad-cyan)] shrink-0 font-bold text-xl font-serif">
+              <div className="w-12 h-12 rounded-2xl bg-[var(--kayard-cyan)]/20 border border-[var(--kayard-cyan)]/40 flex items-center justify-center text-[var(--kayard-cyan)] shrink-0 font-bold text-xl font-serif">
                 {vehicle.sellerName.charAt(0)}
               </div>
               <div>
                 <p className="text-xs text-[#BDE5DE] font-semibold">Listed by {vehicle.sellerType || 'Seller'}</p>
                 <h2 className="text-base font-bold text-white font-serif">{vehicle.sellerName}</h2>
                 {vehicle.sellerRating > 0 ? (
-                  <p className="text-xs text-[var(--kayad-cyan)] font-bold">★ {vehicle.sellerRating}</p>
+                  <p className="text-xs text-[var(--kayard-cyan)] font-bold">★ {vehicle.sellerRating}</p>
                 ) : (
                   <p className="text-xs text-[#BDE5DE] font-medium">Seller rating not yet available</p>
                 )}
@@ -1086,7 +1086,7 @@ export const VehicleDetailPage: FC = () => {
             <div className="grid grid-cols-2 gap-2 pt-1">
               <button
                 onClick={() => openChat(vehicle.id)}
-                className="py-2.5 px-3 rounded-xl bg-[var(--kayad-cyan)] hover:bg-[var(--kayad-cyan)] text-navy-600 font-extrabold text-xs flex items-center justify-center gap-1.5 transition-all shadow-xs cursor-pointer"
+                className="py-2.5 px-3 rounded-xl bg-[var(--kayard-cyan)] hover:bg-[var(--kayard-cyan)] text-navy-600 font-extrabold text-xs flex items-center justify-center gap-1.5 transition-all shadow-xs cursor-pointer"
               >
                 <MessageSquareText className="w-3.5 h-3.5" />
                 <span>Chat Dealer</span>
@@ -1097,7 +1097,7 @@ export const VehicleDetailPage: FC = () => {
                   href={`tel:${vehicle.sellerPhone}`}
                   className="py-2.5 px-3 rounded-xl bg-white/10 hover:bg-white/20 text-white font-extrabold text-xs flex items-center justify-center gap-1.5 border border-white/20 transition-all cursor-pointer"
                 >
-                  <Phone className="w-3.5 h-3.5 text-[var(--kayad-cyan)]" />
+                  <Phone className="w-3.5 h-3.5 text-[var(--kayard-cyan)]" />
                   <span>Call Seller</span>
                 </a>
               ) : (
@@ -1123,7 +1123,7 @@ export const VehicleDetailPage: FC = () => {
           {/* Financing Estimator */}
           <div className="p-6 rounded-3xl bg-white border border-[#D7E7E4] space-y-4 shadow-xs">
             <div className="flex items-center gap-2 font-bold text-navy-600 text-sm font-serif">
-              <Calculator className="w-4 h-4 text-[var(--kayad-cyan)]" />
+              <Calculator className="w-4 h-4 text-[var(--kayard-cyan)]" />
               <span>Financing Calculator (KSh)</span>
             </div>
 
@@ -1134,7 +1134,7 @@ export const VehicleDetailPage: FC = () => {
                   type="number"
                   value={downPayment}
                   onChange={e => setDownPayment(e.target.value)}
-                  className="w-full p-2.5 bg-[#EEF7F5] border border-[#D7E7E4] rounded-xl font-bold text-navy-600 focus:outline-none focus:ring-1 focus:ring-[var(--kayad-cyan)]"
+                  className="w-full p-2.5 bg-[#EEF7F5] border border-[#D7E7E4] rounded-xl font-bold text-navy-600 focus:outline-none focus:ring-1 focus:ring-[var(--kayard-cyan)]"
                 />
               </div>
               <div className="grid grid-cols-2 gap-2">
@@ -1143,7 +1143,7 @@ export const VehicleDetailPage: FC = () => {
                   <select
                     value={loanTerm}
                     onChange={e => setLoanTerm(parseInt(e.target.value))}
-                    className="w-full p-2.5 bg-[#EEF7F5] border border-[#D7E7E4] rounded-xl font-bold text-navy-600 focus:outline-none focus:ring-1 focus:ring-[var(--kayad-cyan)]"
+                    className="w-full p-2.5 bg-[#EEF7F5] border border-[#D7E7E4] rounded-xl font-bold text-navy-600 focus:outline-none focus:ring-1 focus:ring-[var(--kayard-cyan)]"
                   >
                     <option value={36}>36 Months</option>
                     <option value={48}>48 Months</option>
@@ -1158,7 +1158,7 @@ export const VehicleDetailPage: FC = () => {
                     step="0.1"
                     value={interestRate}
                     onChange={e => setInterestRate(parseFloat(e.target.value))}
-                    className="w-full p-2.5 bg-[#EEF7F5] border border-[#D7E7E4] rounded-xl font-bold text-navy-600 focus:outline-none focus:ring-1 focus:ring-[var(--kayad-cyan)]"
+                    className="w-full p-2.5 bg-[#EEF7F5] border border-[#D7E7E4] rounded-xl font-bold text-navy-600 focus:outline-none focus:ring-1 focus:ring-[var(--kayard-cyan)]"
                   />
                 </div>
               </div>
@@ -1176,7 +1176,7 @@ export const VehicleDetailPage: FC = () => {
       {/* Floating Bottom Action Bar for Mobile Devices */}
       <div className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-navy-600/95 backdrop-blur-lg border-t border-white/10 p-3.5 shadow-2xl flex items-center justify-between gap-3">
         <div>
-          <span className="text-[10px] font-mono text-[var(--kayad-cyan)] font-bold block uppercase">Price</span>
+          <span className="text-[10px] font-mono text-[var(--kayard-cyan)] font-bold block uppercase">Price</span>
           <span className="text-base font-black text-white font-serif">
             KSh {(vehicle.buyNowPrice || vehicle.price).toLocaleString()}
           </span>
@@ -1188,12 +1188,12 @@ export const VehicleDetailPage: FC = () => {
             className="p-3 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/20 font-bold text-xs flex items-center justify-center cursor-pointer"
             title="Chat Dealer"
           >
-            <MessageSquareText className="w-4 h-4 text-[var(--kayad-cyan)]" />
+            <MessageSquareText className="w-4 h-4 text-[var(--kayard-cyan)]" />
           </button>
 
           <button
             onClick={handlePurchaseAction}
-            className="py-3 px-4 rounded-xl bg-[var(--kayad-cyan)] hover:bg-[var(--kayad-cyan)] text-navy-600 font-black text-xs flex items-center gap-1.5 shadow-md uppercase tracking-wider cursor-pointer"
+            className="py-3 px-4 rounded-xl bg-[var(--kayard-cyan)] hover:bg-[var(--kayard-cyan)] text-navy-600 font-black text-xs flex items-center gap-1.5 shadow-md uppercase tracking-wider cursor-pointer"
           >
             <Lock className="w-3.5 h-3.5" />
             <span>{isEscrowApplicable(vehicle) ? 'Review escrow availability' : 'Contact seller'}</span>
@@ -1211,7 +1211,7 @@ export const VehicleDetailPage: FC = () => {
               <h3 className="text-sm sm:text-base font-extrabold font-serif text-white">
                 {vehicle.title}
               </h3>
-              <p className="text-xs text-[var(--kayad-cyan)] font-mono font-bold">
+              <p className="text-xs text-[var(--kayard-cyan)] font-mono font-bold">
                 Picture {activeImgIndex + 1} of {totalImages} • Use ← → or Esc keys
               </p>
             </div>
@@ -1222,7 +1222,7 @@ export const VehicleDetailPage: FC = () => {
                 className="p-2.5 rounded-full bg-white/10 hover:bg-white/20 text-white transition-all cursor-pointer"
                 title={isZoomed ? "Zoom Out" : "Zoom In"}
               >
-                {isZoomed ? <ZoomOut className="w-5 h-5 text-[var(--kayad-cyan)]" /> : <ZoomIn className="w-5 h-5 text-[var(--kayad-cyan)]" />}
+                {isZoomed ? <ZoomOut className="w-5 h-5 text-[var(--kayard-cyan)]" /> : <ZoomIn className="w-5 h-5 text-[var(--kayard-cyan)]" />}
               </button>
 
               <button
@@ -1277,7 +1277,7 @@ export const VehicleDetailPage: FC = () => {
                 onClick={() => setActiveImgIndex(idx)}
                 className={`relative w-20 h-14 rounded-xl overflow-hidden border-2 transition-all shrink-0 cursor-pointer ${
                   activeImgIndex === idx
-                    ? 'border-[var(--kayad-cyan)] scale-105 shadow-lg ring-2 ring-[var(--kayad-cyan)]/50'
+                    ? 'border-[var(--kayard-cyan)] scale-105 shadow-lg ring-2 ring-[var(--kayard-cyan)]/50'
                     : 'border-transparent opacity-50 hover:opacity-100'
                 }`}
               >

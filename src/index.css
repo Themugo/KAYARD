@@ -1,22 +1,22 @@
 @import "./styles/auction-experience-2.css";
 @import "./styles/auction-premium.css";
 @import "tailwindcss";
-@import "./styles/kayad-theme-convergence.css";
+@import "./styles/kayard-theme-convergence.css";
 @custom-variant dark (&:where([data-theme="dark"][data-dark-ready="true"], [data-theme="dark"][data-dark-ready="true"] *));
 
 :root {
   /* KAYARD Slate Teal — single shared brand contract */
-  --kayad-brand-deep: #0A3340;
-  --kayad-brand-dark: #12576D;
-  --kayad-brand: #176B87;
-  --kayad-brand-accent: #13B8A6;
-  --kayad-brand-muted: #5AAFA4;
-  --kayad-brand-soft: #DDF4F0;
-  --kayad-brand-surface: #F6FAF9;
-  --kayad-brand-border: #D7E7E4;
-  --kayad-ink: #1E293B;
-  --kayad-overlay: rgba(10, 51, 64, 0.72);
-  --kayad-shadow: rgba(10, 51, 64, 0.12);
+  --kayard-brand-deep: #0A3340;
+  --kayard-brand-dark: #12576D;
+  --kayard-brand: #176B87;
+  --kayard-brand-accent: #13B8A6;
+  --kayard-brand-muted: #5AAFA4;
+  --kayard-brand-soft: #DDF4F0;
+  --kayard-brand-surface: #F6FAF9;
+  --kayard-brand-border: #D7E7E4;
+  --kayard-ink: #1E293B;
+  --kayard-overlay: rgba(10, 51, 64, 0.72);
+  --kayard-shadow: rgba(10, 51, 64, 0.12);
   /* Stable Slate Teal defaults before remote branding config hydrates. */
   --brand: #176B87;
   --brand-light: #13B8A6;
@@ -81,19 +81,19 @@
 
   --shadow-card: 0 2px 8px -1px rgba(10, 51, 64, 0.06), 0 1px 4px -1px rgba(10, 51, 64, 0.04);
   --shadow-card-hover: 0 12px 24px -4px rgba(10, 51, 64, 0.12), 0 4px 8px -2px rgba(10, 51, 64, 0.06);
-  --kayad-navy: #0A3340;
-  --kayad-deep-navy: #12576D;
-  --kayad-blue: #176B87;
-  --kayad-cyan: #13B8A6;
-  --kayad-surface: #F6FAF9;
-  --kayad-card: #FFFFFF;
-  --kayad-border: #D7E7E4;
-  --kayad-brand-deep: #0A3340;
-  --kayad-brand-dark: #12576D;
-  --kayad-brand: #176B87;
-  --kayad-brand-accent: #13B8A6;
-  --kayad-brand-muted: #5AAFA4;
-  --kayad-brand-soft: #DDF4F0;
+  --kayard-navy: #0A3340;
+  --kayard-deep-navy: #12576D;
+  --kayard-blue: #176B87;
+  --kayard-cyan: #13B8A6;
+  --kayard-surface: #F6FAF9;
+  --kayard-card: #FFFFFF;
+  --kayard-border: #D7E7E4;
+  --kayard-brand-deep: #0A3340;
+  --kayard-brand-dark: #12576D;
+  --kayard-brand: #176B87;
+  --kayard-brand-accent: #13B8A6;
+  --kayard-brand-muted: #5AAFA4;
+  --kayard-brand-soft: #DDF4F0;
 }
 
 @layer base {
@@ -157,108 +157,108 @@
 
 /* KAYARD homepage typography system: larger, clearer, consistent type across
    hero, search, inventory controls, filters, vehicle cards and supporting cards. */
-.kayad-homepage {
+.kayard-homepage {
   font-family: var(--font-sans);
   font-size: 15px;
-  color: var(--kayad-navy);
-  background: var(--kayad-surface);
+  color: var(--kayard-navy);
+  background: var(--kayard-surface);
   line-height: 1.5;
   letter-spacing: -0.005em;
 }
-.kayad-homepage h1,
-.kayad-homepage h2,
-.kayad-homepage h3,
-.kayad-homepage h4,
-.kayad-homepage h5,
-.kayad-homepage h6 {
+.kayard-homepage h1,
+.kayard-homepage h2,
+.kayard-homepage h3,
+.kayard-homepage h4,
+.kayard-homepage h5,
+.kayard-homepage h6 {
   font-family: var(--font-display);
   letter-spacing: -0.025em;
 }
-.kayad-homepage p {
+.kayard-homepage p {
   line-height: 1.55;
 }
-.kayad-homepage input,
-.kayad-homepage select,
-.kayad-homepage button {
+.kayard-homepage input,
+.kayard-homepage select,
+.kayard-homepage button {
   font-family: var(--font-sans);
 }
-.kayad-homepage input,
-.kayad-homepage select {
+.kayard-homepage input,
+.kayard-homepage select {
   font-size: 13px;
 }
-.kayad-homepage article h3 {
+.kayard-homepage article h3 {
   font-size: 15px;
   line-height: 1.25;
   font-weight: 800;
 }
-.kayad-homepage article p {
+.kayard-homepage article p {
   line-height: 1.45;
 }
-.kayad-homepage [data-testid="inventory-grid"] article {
+.kayard-homepage [data-testid="inventory-grid"] article {
   min-width: 0;
 }
-.kayad-homepage [data-testid="inventory-grid"] article .text-\[9px\] {
+.kayard-homepage [data-testid="inventory-grid"] article .text-\[9px\] {
   font-size: 10px;
 }
 @media (min-width: 1024px) {
-  .kayad-homepage {
+  .kayard-homepage {
     font-size: 15.5px;
   }
 }
 
 /* Homepage responsive visual system: keep existing controls usable at every width. */
-.kayad-homepage .homepage-control-group {
+.kayard-homepage .homepage-control-group {
   min-width: 0;
 }
-.kayad-homepage .homepage-control-group select,
-.kayad-homepage .homepage-control-group button {
+.kayard-homepage .homepage-control-group select,
+.kayard-homepage .homepage-control-group button {
   min-height: 40px;
 }
 
 /* KAYARD Slate Teal visual system: softer than the previous electric-blue treatment. */
-.kayad-homepage {
-  --kayad-navy: #0A3340;
-  --kayad-blue: #176B87;
-  --kayad-cyan: #13B8A6;
-  --kayad-surface: #F6FAF9;
-  --kayad-border: #D7E7E4;
-  --kayad-brand-deep: #0A3340;
-  --kayad-brand-dark: #12576D;
-  --kayad-brand: #176B87;
-  --kayad-brand-accent: #13B8A6;
-  --kayad-brand-muted: #5AAFA4;
-  --kayad-brand-soft: #DDF4F0;
+.kayard-homepage {
+  --kayard-navy: #0A3340;
+  --kayard-blue: #176B87;
+  --kayard-cyan: #13B8A6;
+  --kayard-surface: #F6FAF9;
+  --kayard-border: #D7E7E4;
+  --kayard-brand-deep: #0A3340;
+  --kayard-brand-dark: #12576D;
+  --kayard-brand: #176B87;
+  --kayard-brand-accent: #13B8A6;
+  --kayard-brand-muted: #5AAFA4;
+  --kayard-brand-soft: #DDF4F0;
   color: #0A3340;
 }
-.kayad-homepage .font-display {
+.kayard-homepage .font-display {
   letter-spacing: -0.035em;
 }
-.kayad-homepage .kayad-inventory-results {
+.kayard-homepage .kayard-inventory-results {
   overflow: visible;
 }
-.kayad-homepage .kayad-market-toolbar {
+.kayard-homepage .kayard-market-toolbar {
   min-width: 0;
 }
-.kayad-homepage .kayad-market-toolbar > * {
+.kayard-homepage .kayard-market-toolbar > * {
   min-width: 0;
 }
-.kayad-homepage .kayad-vehicle-card {
+.kayard-homepage .kayard-vehicle-card {
   min-width: 0;
 }
-.kayad-homepage .kayad-vehicle-card img {
+.kayard-homepage .kayard-vehicle-card img {
   max-width: 100%;
 }
 @media (max-width: 639px) {
-  .kayad-homepage { font-size: 14px; }
-  .kayad-homepage .kayad-market-toolbar { gap: .625rem; }
-  .kayad-homepage .kayad-market-toolbar .kayad-toolbar-control { width: 100%; }
-  .kayad-homepage .kayad-market-toolbar .kayad-toolbar-control > * { width: 100%; }
+  .kayard-homepage { font-size: 14px; }
+  .kayard-homepage .kayard-market-toolbar { gap: .625rem; }
+  .kayard-homepage .kayard-market-toolbar .kayard-toolbar-control { width: 100%; }
+  .kayard-homepage .kayard-market-toolbar .kayard-toolbar-control > * { width: 100%; }
 }
 @media (min-width: 640px) and (max-width: 1023px) {
-  .kayad-homepage .kayad-market-toolbar { align-items: stretch; }
+  .kayard-homepage .kayard-market-toolbar { align-items: stretch; }
 }
 @media (min-width: 1024px) {
-  .kayad-homepage .kayad-vehicle-card { min-height: 100%; }
+  .kayard-homepage .kayard-vehicle-card { min-height: 100%; }
 }
 
 /* KAYARD marketplace inventory grid contract.
@@ -268,15 +268,15 @@
  * below is now the query container and the actual grid is its descendant.
  * This makes the 3/4/5 selector work with the real width left after the
  * mandatory desktop filter sidebar, not merely the browser viewport. */
-.kayad-inventory-results {
+.kayard-inventory-results {
   container-type: inline-size;
-  container-name: kayad-inventory-results;
+  container-name: kayard-inventory-results;
   min-width: 0;
   width: 100%;
 }
 
-.kayad-inventory-grid {
-  --kayad-grid-columns: 4;
+.kayard-inventory-grid {
+  --kayard-grid-columns: 4;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   min-width: 0;
@@ -287,27 +287,27 @@
 /* Phones: two compact cards once the result area is >= 320px (approved mobile design), one below that.
  * Thresholds mirror getEffectiveGridColumns() in inventoryPresentation.ts:
  * <320 -> 1, <760 -> 2, <940 -> 3, <1280 -> max 4, >=1280 -> requested. */
-@container kayad-inventory-results (min-width: 320px) {
-  .kayad-inventory-grid {
+@container kayard-inventory-results (min-width: 320px) {
+  .kayard-inventory-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
-@container kayad-inventory-results (min-width: 760px) {
-  .kayad-inventory-grid {
+@container kayard-inventory-results (min-width: 760px) {
+  .kayard-inventory-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 
-@container kayad-inventory-results (min-width: 940px) {
-  .kayad-inventory-grid[data-columns="4"],
-  .kayad-inventory-grid[data-columns="5"] {
+@container kayard-inventory-results (min-width: 940px) {
+  .kayard-inventory-grid[data-columns="4"],
+  .kayard-inventory-grid[data-columns="5"] {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
 
-@container kayad-inventory-results (min-width: 1280px) {
-  .kayad-inventory-grid[data-columns="5"] {
+@container kayard-inventory-results (min-width: 1280px) {
+  .kayard-inventory-grid[data-columns="5"] {
     grid-template-columns: repeat(5, minmax(0, 1fr));
   }
 }
@@ -317,7 +317,7 @@
  * [image | title + key specs | price + actions]. Below 640px the standard
  * stacked mobile card is used. */
 @media (min-width: 640px) {
-  .kayad-vehicle-card[data-layout="list"] .kayad-vc-body {
+  .kayard-vehicle-card[data-layout="list"] .kayard-vc-body {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(190px, 220px);
     grid-template-areas: "title price" "specs actions";
@@ -326,16 +326,16 @@
     align-content: space-between;
     align-items: start;
   }
-  .kayad-vehicle-card[data-layout="list"] .kayad-vc-main { display: contents; }
-  .kayad-vehicle-card[data-layout="list"] .kayad-vc-main > div:first-child { grid-area: title; }
-  .kayad-vehicle-card[data-layout="list"] .kayad-vc-price { grid-area: price; margin: 0; text-align: right; }
-  .kayad-vehicle-card[data-layout="list"] .kayad-vc-specs { grid-area: specs; margin: 0; grid-template-columns: repeat(auto-fit, minmax(110px, max-content)); gap: 6px 18px; }
-  .kayad-vehicle-card[data-layout="list"] .kayad-vc-actions { grid-area: actions; margin: 0; padding: 0; flex-direction: column; align-self: end; }
-  .kayad-vehicle-card[data-layout="list"] .kayad-vc-cta { width: 100%; }
+  .kayard-vehicle-card[data-layout="list"] .kayard-vc-main { display: contents; }
+  .kayard-vehicle-card[data-layout="list"] .kayard-vc-main > div:first-child { grid-area: title; }
+  .kayard-vehicle-card[data-layout="list"] .kayard-vc-price { grid-area: price; margin: 0; text-align: right; }
+  .kayard-vehicle-card[data-layout="list"] .kayard-vc-specs { grid-area: specs; margin: 0; grid-template-columns: repeat(auto-fit, minmax(110px, max-content)); gap: 6px 18px; }
+  .kayard-vehicle-card[data-layout="list"] .kayard-vc-actions { grid-area: actions; margin: 0; padding: 0; flex-direction: column; align-self: end; }
+  .kayard-vehicle-card[data-layout="list"] .kayard-vc-cta { width: 100%; }
 }
 
 /* Premium authentication experience: shared sign-in / sign-up surface. */
-.kayad-auth-page {
+.kayard-auth-page {
   --auth-ink: #0A3340;
   --auth-brand: #176B87;
   --auth-accent: #13B8A6;
@@ -350,7 +350,7 @@
     linear-gradient(135deg, #f9fcfb 0%, #f3f9f8 52%, #eef7f5 100%);
   color: #172a32;
 }
-.kayad-auth-page::before {
+.kayard-auth-page::before {
   content: '';
   position: absolute;
   inset: 0;
@@ -359,100 +359,100 @@
   background-size: 44px 44px;
   mask-image: linear-gradient(to bottom, black, transparent 82%);
 }
-.kayad-auth-orb { position: absolute; border-radius: 999px; filter: blur(2px); pointer-events: none; }
-.kayad-auth-orb-one { width: 220px; height: 220px; right: -90px; top: 22%; background: rgba(19,184,166,.09); }
-.kayad-auth-orb-two { width: 170px; height: 170px; left: -80px; bottom: 12%; background: rgba(23,107,135,.08); }
-.kayad-auth-header, .kayad-auth-footer, .kayad-auth-layout { position: relative; z-index: 1; }
-.kayad-auth-header { max-width: 1240px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 18px; padding: 2px 0 28px; }
-.kayad-auth-brand { display: inline-flex; align-items: center; gap: 10px; color: var(--auth-ink); text-decoration: none; font-weight: 900; letter-spacing: -.04em; font-size: 1.2rem; }
-.kayad-auth-brand-mark { width: 38px; height: 38px; display: grid; place-items: center; border-radius: 12px; color: white; background: linear-gradient(145deg, var(--auth-ink), var(--auth-brand)); box-shadow: 0 10px 25px rgba(10,51,64,.16); }
-.kayad-auth-header-action { display: flex; align-items: center; gap: 10px; font-size: 12px; color: #647983; }
-.kayad-auth-header-link { display: inline-flex; align-items: center; gap: 4px; color: var(--auth-ink); font-weight: 900; text-decoration: none; }
-.kayad-auth-header-link:hover { color: var(--auth-brand); }
-.kayad-auth-layout { max-width: 1240px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1.02fr) minmax(360px, .98fr); gap: 22px; align-items: stretch; }
-.kayad-auth-card-wrap { min-width: 0; }
-.kayad-auth-card { height: 100%; min-height: 650px; border: 1px solid rgba(10,51,64,.09); border-radius: 30px; background: rgba(255,255,255,.94); box-shadow: 0 30px 80px rgba(10,51,64,.11), 0 5px 18px rgba(10,51,64,.05); padding: clamp(28px, 4vw, 52px); backdrop-filter: blur(16px); }
-.kayad-auth-intro { max-width: 570px; margin-bottom: 30px; }
-.kayad-auth-eyebrow { display: inline-flex; align-items: center; gap: 6px; color: var(--auth-brand); font-size: 10px; font-weight: 900; text-transform: uppercase; letter-spacing: .16em; }
-.kayad-auth-intro h1 { margin: 9px 0 9px; color: var(--auth-ink); font-size: clamp(2rem, 4vw, 3.25rem); line-height: .98; letter-spacing: -.055em; font-weight: 900; }
-.kayad-auth-intro p { margin: 0; max-width: 560px; color: #657982; font-size: 14px; line-height: 1.75; }
-.kayad-auth-form { display: grid; gap: 20px; max-width: 560px; }
-.kayad-auth-field { display: grid; gap: 8px; }
-.kayad-auth-field label { color: #25414b; font-size: 12px; font-weight: 800; }
-.kayad-auth-field-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
-.kayad-auth-field-row a { color: var(--auth-brand); font-size: 11px; font-weight: 800; text-decoration: none; }
-.kayad-auth-field-row a:hover { text-decoration: underline; }
-.kayad-auth-input { width: 100%; min-height: 52px; border: 1px solid #d7e4e2; border-radius: 14px; background: #fbfdfd; color: #17313b; padding: 0 15px; outline: none; font: inherit; font-size: 13px; transition: border-color .18s, box-shadow .18s, background .18s; box-sizing: border-box; }
-.kayad-auth-input::placeholder { color: #9aabb0; }
-.kayad-auth-input:focus { border-color: var(--auth-brand); background: white; box-shadow: 0 0 0 4px rgba(23,107,135,.09); }
-.kayad-auth-password-wrap { position: relative; }
-.kayad-auth-password-wrap .kayad-auth-input { padding-right: 72px; }
-.kayad-auth-password-toggle { position: absolute; right: 9px; top: 7px; bottom: 7px; min-width: 54px; border: 0; border-radius: 10px; background: #eef7f5; color: var(--auth-brand); font-size: 11px; font-weight: 900; cursor: pointer; }
-.kayad-auth-submit { min-height: 54px; margin-top: 2px; border: 0; border-radius: 15px; background: linear-gradient(135deg, #0A3340 0%, #176B87 58%, #0e7c79 100%); color: white; font: inherit; font-size: 13px; font-weight: 900; letter-spacing: -.01em; cursor: pointer; box-shadow: 0 13px 28px rgba(10,51,64,.18); transition: transform .18s, box-shadow .18s, opacity .18s; }
-.kayad-auth-submit:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 17px 32px rgba(10,51,64,.22); }
-.kayad-auth-submit:disabled { opacity: .62; cursor: wait; }
-.kayad-auth-spinner { display: inline-block; width: 15px; height: 15px; margin-right: 8px; border: 2px solid rgba(255,255,255,.35); border-top-color: white; border-radius: 50%; animation: kayad-auth-spin .7s linear infinite; vertical-align: -2px; }
-@keyframes kayad-auth-spin { to { transform: rotate(360deg); } }
-.kayad-auth-divider { display: flex; align-items: center; gap: 12px; margin: 25px 0 13px; color: #90a0a5; font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: .14em; }
-.kayad-auth-divider::before, .kayad-auth-divider::after { content: ''; height: 1px; flex: 1; background: #e3ecea; }
-.kayad-auth-secondary-action { min-height: 50px; display: grid; place-items: center; border: 1px solid #d7e4e2; border-radius: 14px; color: var(--auth-ink); background: white; text-decoration: none; font-size: 12px; font-weight: 900; transition: border-color .18s, background .18s, transform .18s; }
-.kayad-auth-secondary-action:hover { border-color: #9ccbc3; background: #f7fbfa; transform: translateY(-1px); }
-.kayad-auth-trust-row { display: flex; flex-wrap: wrap; gap: 14px 20px; margin-top: 23px; color: #70838a; font-size: 10px; font-weight: 800; }
-.kayad-auth-trust-row span { display: inline-flex; align-items: center; gap: 5px; }
-.kayad-auth-trust-row svg { color: var(--auth-brand); }
-.kayad-auth-alert { margin-bottom: 20px; padding: 15px; border: 1px solid #bde5de; border-radius: 15px; background: #f3faf9; color: #12576d; }
-.kayad-auth-alert-title { font-size: 12px; font-weight: 900; }
-.kayad-auth-alert p { margin: 5px 0 11px; font-size: 11px; line-height: 1.55; color: #176b87; }
-.kayad-auth-alert-button { min-height: 39px; padding: 0 13px; border: 1px solid #91cec5; border-radius: 10px; background: white; color: #12576d; font-size: 11px; font-weight: 900; cursor: pointer; }
-.kayad-auth-alert-button:disabled { opacity: .6; }
-.kayad-auth-footer { max-width: 1240px; margin: 17px auto 0; display: flex; justify-content: space-between; gap: 12px; color: #84969c; font-size: 9px; font-weight: 700; }
-.kayad-register-content { max-width: 720px; }
-.kayad-register-progress { color: #8a9a9f; }
-.kayad-register-role-grid button { min-height: 145px; }
-.kayad-register-role-grid button:hover { box-shadow: 0 12px 28px rgba(10,51,64,.08); transform: translateY(-1px); }
-.kayad-register-complete { display: grid; place-items: center; min-height: 360px; text-align: center; }
-.kayad-register-complete > div { max-width: 560px; }
+.kayard-auth-orb { position: absolute; border-radius: 999px; filter: blur(2px); pointer-events: none; }
+.kayard-auth-orb-one { width: 220px; height: 220px; right: -90px; top: 22%; background: rgba(19,184,166,.09); }
+.kayard-auth-orb-two { width: 170px; height: 170px; left: -80px; bottom: 12%; background: rgba(23,107,135,.08); }
+.kayard-auth-header, .kayard-auth-footer, .kayard-auth-layout { position: relative; z-index: 1; }
+.kayard-auth-header { max-width: 1240px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 18px; padding: 2px 0 28px; }
+.kayard-auth-brand { display: inline-flex; align-items: center; gap: 10px; color: var(--auth-ink); text-decoration: none; font-weight: 900; letter-spacing: -.04em; font-size: 1.2rem; }
+.kayard-auth-brand-mark { width: 38px; height: 38px; display: grid; place-items: center; border-radius: 12px; color: white; background: linear-gradient(145deg, var(--auth-ink), var(--auth-brand)); box-shadow: 0 10px 25px rgba(10,51,64,.16); }
+.kayard-auth-header-action { display: flex; align-items: center; gap: 10px; font-size: 12px; color: #647983; }
+.kayard-auth-header-link { display: inline-flex; align-items: center; gap: 4px; color: var(--auth-ink); font-weight: 900; text-decoration: none; }
+.kayard-auth-header-link:hover { color: var(--auth-brand); }
+.kayard-auth-layout { max-width: 1240px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1.02fr) minmax(360px, .98fr); gap: 22px; align-items: stretch; }
+.kayard-auth-card-wrap { min-width: 0; }
+.kayard-auth-card { height: 100%; min-height: 650px; border: 1px solid rgba(10,51,64,.09); border-radius: 30px; background: rgba(255,255,255,.94); box-shadow: 0 30px 80px rgba(10,51,64,.11), 0 5px 18px rgba(10,51,64,.05); padding: clamp(28px, 4vw, 52px); backdrop-filter: blur(16px); }
+.kayard-auth-intro { max-width: 570px; margin-bottom: 30px; }
+.kayard-auth-eyebrow { display: inline-flex; align-items: center; gap: 6px; color: var(--auth-brand); font-size: 10px; font-weight: 900; text-transform: uppercase; letter-spacing: .16em; }
+.kayard-auth-intro h1 { margin: 9px 0 9px; color: var(--auth-ink); font-size: clamp(2rem, 4vw, 3.25rem); line-height: .98; letter-spacing: -.055em; font-weight: 900; }
+.kayard-auth-intro p { margin: 0; max-width: 560px; color: #657982; font-size: 14px; line-height: 1.75; }
+.kayard-auth-form { display: grid; gap: 20px; max-width: 560px; }
+.kayard-auth-field { display: grid; gap: 8px; }
+.kayard-auth-field label { color: #25414b; font-size: 12px; font-weight: 800; }
+.kayard-auth-field-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.kayard-auth-field-row a { color: var(--auth-brand); font-size: 11px; font-weight: 800; text-decoration: none; }
+.kayard-auth-field-row a:hover { text-decoration: underline; }
+.kayard-auth-input { width: 100%; min-height: 52px; border: 1px solid #d7e4e2; border-radius: 14px; background: #fbfdfd; color: #17313b; padding: 0 15px; outline: none; font: inherit; font-size: 13px; transition: border-color .18s, box-shadow .18s, background .18s; box-sizing: border-box; }
+.kayard-auth-input::placeholder { color: #9aabb0; }
+.kayard-auth-input:focus { border-color: var(--auth-brand); background: white; box-shadow: 0 0 0 4px rgba(23,107,135,.09); }
+.kayard-auth-password-wrap { position: relative; }
+.kayard-auth-password-wrap .kayard-auth-input { padding-right: 72px; }
+.kayard-auth-password-toggle { position: absolute; right: 9px; top: 7px; bottom: 7px; min-width: 54px; border: 0; border-radius: 10px; background: #eef7f5; color: var(--auth-brand); font-size: 11px; font-weight: 900; cursor: pointer; }
+.kayard-auth-submit { min-height: 54px; margin-top: 2px; border: 0; border-radius: 15px; background: linear-gradient(135deg, #0A3340 0%, #176B87 58%, #0e7c79 100%); color: white; font: inherit; font-size: 13px; font-weight: 900; letter-spacing: -.01em; cursor: pointer; box-shadow: 0 13px 28px rgba(10,51,64,.18); transition: transform .18s, box-shadow .18s, opacity .18s; }
+.kayard-auth-submit:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 17px 32px rgba(10,51,64,.22); }
+.kayard-auth-submit:disabled { opacity: .62; cursor: wait; }
+.kayard-auth-spinner { display: inline-block; width: 15px; height: 15px; margin-right: 8px; border: 2px solid rgba(255,255,255,.35); border-top-color: white; border-radius: 50%; animation: kayard-auth-spin .7s linear infinite; vertical-align: -2px; }
+@keyframes kayard-auth-spin { to { transform: rotate(360deg); } }
+.kayard-auth-divider { display: flex; align-items: center; gap: 12px; margin: 25px 0 13px; color: #90a0a5; font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: .14em; }
+.kayard-auth-divider::before, .kayard-auth-divider::after { content: ''; height: 1px; flex: 1; background: #e3ecea; }
+.kayard-auth-secondary-action { min-height: 50px; display: grid; place-items: center; border: 1px solid #d7e4e2; border-radius: 14px; color: var(--auth-ink); background: white; text-decoration: none; font-size: 12px; font-weight: 900; transition: border-color .18s, background .18s, transform .18s; }
+.kayard-auth-secondary-action:hover { border-color: #9ccbc3; background: #f7fbfa; transform: translateY(-1px); }
+.kayard-auth-trust-row { display: flex; flex-wrap: wrap; gap: 14px 20px; margin-top: 23px; color: #70838a; font-size: 10px; font-weight: 800; }
+.kayard-auth-trust-row span { display: inline-flex; align-items: center; gap: 5px; }
+.kayard-auth-trust-row svg { color: var(--auth-brand); }
+.kayard-auth-alert { margin-bottom: 20px; padding: 15px; border: 1px solid #bde5de; border-radius: 15px; background: #f3faf9; color: #12576d; }
+.kayard-auth-alert-title { font-size: 12px; font-weight: 900; }
+.kayard-auth-alert p { margin: 5px 0 11px; font-size: 11px; line-height: 1.55; color: #176b87; }
+.kayard-auth-alert-button { min-height: 39px; padding: 0 13px; border: 1px solid #91cec5; border-radius: 10px; background: white; color: #12576d; font-size: 11px; font-weight: 900; cursor: pointer; }
+.kayard-auth-alert-button:disabled { opacity: .6; }
+.kayard-auth-footer { max-width: 1240px; margin: 17px auto 0; display: flex; justify-content: space-between; gap: 12px; color: #84969c; font-size: 9px; font-weight: 700; }
+.kayard-register-content { max-width: 720px; }
+.kayard-register-progress { color: #8a9a9f; }
+.kayard-register-role-grid button { min-height: 145px; }
+.kayard-register-role-grid button:hover { box-shadow: 0 12px 28px rgba(10,51,64,.08); transform: translateY(-1px); }
+.kayard-register-complete { display: grid; place-items: center; min-height: 360px; text-align: center; }
+.kayard-register-complete > div { max-width: 560px; }
 @media (max-width: 900px) {
-  .kayad-auth-layout { grid-template-columns: 1fr; }
-  .kayad-auth-card { min-height: 0; }
+  .kayard-auth-layout { grid-template-columns: 1fr; }
+  .kayard-auth-card { min-height: 0; }
 }
 @media (max-width: 560px) {
-  .kayad-auth-page { padding: 16px 12px 14px; }
-  .kayad-auth-header { padding-bottom: 17px; }
-  .kayad-auth-header-action > span { display: none; }
-  .kayad-auth-card { border-radius: 22px; padding: 22px; }
-  .kayad-auth-intro h1 { font-size: 2.25rem; }
-  .kayad-auth-footer { flex-wrap: wrap; justify-content: center; }
-  .kayad-auth-footer span:last-child { display: none; }
-  .kayad-register-role-grid { grid-template-columns: 1fr; }
+  .kayard-auth-page { padding: 16px 12px 14px; }
+  .kayard-auth-header { padding-bottom: 17px; }
+  .kayard-auth-header-action > span { display: none; }
+  .kayard-auth-card { border-radius: 22px; padding: 22px; }
+  .kayard-auth-intro h1 { font-size: 2.25rem; }
+  .kayard-auth-footer { flex-wrap: wrap; justify-content: center; }
+  .kayard-auth-footer span:last-child { display: none; }
+  .kayard-register-role-grid { grid-template-columns: 1fr; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .kayad-auth-submit, .kayad-auth-secondary-action, .kayad-register-role-grid button { transition: none; }
-  .kayad-auth-spinner { animation: none; }
+  .kayard-auth-submit, .kayard-auth-secondary-action, .kayard-register-role-grid button { transition: none; }
+  .kayard-auth-spinner { animation: none; }
 }
 
 /* 2026-10-01 premium presentation refinement — existing surfaces only. */
-.kayad-auth-page { padding-top: 18px; }
-.kayad-auth-brand { font-size: 1.35rem; letter-spacing: -.055em; }
-.kayad-auth-brand-copy { display: grid; gap: 2px; line-height: 1; }
-.kayad-auth-brand-copy strong { font-size: 1.35rem; letter-spacing: -.055em; }
-.kayad-auth-brand-copy small { color: #7b8f96; font-size: 7px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; white-space: nowrap; }
-.kayad-auth-card { min-height: 620px; border-color: rgba(10,51,64,.075); box-shadow: 0 34px 90px rgba(10,51,64,.13), 0 8px 24px rgba(10,51,64,.055); }
-.kayad-auth-intro { margin-bottom: 26px; }
-.kayad-auth-intro h1 { font-size: clamp(2.15rem, 4vw, 3.05rem); }
-.kayad-auth-form { gap: 17px; }
-.kayad-auth-input { min-height: 54px; border-radius: 15px; }
+.kayard-auth-page { padding-top: 18px; }
+.kayard-auth-brand { font-size: 1.35rem; letter-spacing: -.055em; }
+.kayard-auth-brand-copy { display: grid; gap: 2px; line-height: 1; }
+.kayard-auth-brand-copy strong { font-size: 1.35rem; letter-spacing: -.055em; }
+.kayard-auth-brand-copy small { color: #7b8f96; font-size: 7px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; white-space: nowrap; }
+.kayard-auth-card { min-height: 620px; border-color: rgba(10,51,64,.075); box-shadow: 0 34px 90px rgba(10,51,64,.13), 0 8px 24px rgba(10,51,64,.055); }
+.kayard-auth-intro { margin-bottom: 26px; }
+.kayard-auth-intro h1 { font-size: clamp(2.15rem, 4vw, 3.05rem); }
+.kayard-auth-form { gap: 17px; }
+.kayard-auth-input { min-height: 54px; border-radius: 15px; }
 /* iOS Safari zooms the viewport when a focused input is under 16px, which shifts the sign-in/registration card on phones. Touch-width screens only; desktop keeps the 13px field text. */
-@media (max-width: 820px) { .kayad-auth-input { font-size: 16px; } }
-.kayad-auth-submit { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 56px; border-radius: 16px; }
-.kayad-auth-submit svg { transition: transform .18s ease; }
-.kayad-auth-submit:hover:not(:disabled) svg { transform: translateX(2px); }
+@media (max-width: 820px) { .kayard-auth-input { font-size: 16px; } }
+.kayard-auth-submit { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 56px; border-radius: 16px; }
+.kayard-auth-submit svg { transition: transform .18s ease; }
+.kayard-auth-submit:hover:not(:disabled) svg { transform: translateX(2px); }
 
 /* Premium hero stage: preserve the existing 390/420px footprint and behavior. */
-.kayad-homepage section:first-of-type .group { will-change: transform; }
+.kayard-homepage section:first-of-type .group { will-change: transform; }
 @media (prefers-reduced-motion: reduce) {
-  .kayad-homepage section:first-of-type .group,
-  .kayad-auth-submit svg { transition: none !important; }
+  .kayard-homepage section:first-of-type .group,
+  .kayard-auth-submit svg { transition: none !important; }
 }
 
 /* 2026-10-02 — unified Marketplace / Auction / Escrow visual language.
@@ -475,49 +475,49 @@
    letting the featured card, slide controls and primary actions collide on
    narrow phones. */
 @media (max-width: 639px) {
-  .kayad-homepage {
+  .kayard-homepage {
     overflow-x: clip;
   }
 
-  .kayad-homepage .kayad-market-toolbar .kayad-toolbar-control {
+  .kayard-homepage .kayard-market-toolbar .kayard-toolbar-control {
     min-height: 44px;
   }
 
-  .kayad-homepage .kayad-market-toolbar select,
-  .kayad-homepage .kayad-market-toolbar button,
-  .kayad-homepage .kayad-market-toolbar input {
+  .kayard-homepage .kayard-market-toolbar select,
+  .kayard-homepage .kayard-market-toolbar button,
+  .kayard-homepage .kayard-market-toolbar input {
     min-height: 40px;
   }
 
-  .kayad-homepage .kayad-inventory-grid {
+  .kayard-homepage .kayard-inventory-grid {
     grid-template-columns: minmax(0, 1fr) !important;
   }
 
-  .kayad-homepage .kayad-vehicle-card button {
+  .kayard-homepage .kayard-vehicle-card button {
     min-height: 44px;
   }
 
-  .kayad-homepage [id="market-results"] {
+  .kayard-homepage [id="market-results"] {
     scroll-margin-top: 78px;
   }
 }
 
 /* KAYARD broadcast ticker: preserve admin height on desktop, compact the same canonical strip on phones. */
 @media (max-width: 639px) {
-  .kayad-top-ticker { height: min(var(--kayad-ticker-height, 36px), 30px) !important; }
-  .kayad-top-ticker .animate-marquee span { padding-top: 4px; padding-bottom: 4px; font-size: 9px; }
+  .kayard-top-ticker { height: min(var(--kayard-ticker-height, 36px), 30px) !important; }
+  .kayard-top-ticker .animate-marquee span { padding-top: 4px; padding-bottom: 4px; font-size: 9px; }
 }
 
 /* Mobile hero carousel: restrained fade + slight horizontal slide for the active vehicle.
    Direction comes from data-direction (set from the existing mobile carousel index).
    Reduced motion: immediate swap, no animation. */
-@keyframes kayad-hero-slide-in-next { from { opacity: 0; transform: translate3d(18px, 0, 0); } to { opacity: 1; transform: none; } }
-@keyframes kayad-hero-slide-in-prev { from { opacity: 0; transform: translate3d(-18px, 0, 0); } to { opacity: 1; transform: none; } }
-.kayad-hero-mobile-slide { animation: kayad-hero-slide-in-next var(--kayad-hero-slide-ms, 320ms) cubic-bezier(.22, .61, .36, 1) both; }
-.kayad-hero-mobile-slide[data-direction="prev"] { animation-name: kayad-hero-slide-in-prev; }
+@keyframes kayard-hero-slide-in-next { from { opacity: 0; transform: translate3d(18px, 0, 0); } to { opacity: 1; transform: none; } }
+@keyframes kayard-hero-slide-in-prev { from { opacity: 0; transform: translate3d(-18px, 0, 0); } to { opacity: 1; transform: none; } }
+.kayard-hero-mobile-slide { animation: kayard-hero-slide-in-next var(--kayard-hero-slide-ms, 320ms) cubic-bezier(.22, .61, .36, 1) both; }
+.kayard-hero-mobile-slide[data-direction="prev"] { animation-name: kayard-hero-slide-in-prev; }
 @media (prefers-reduced-motion: reduce) {
-  .kayad-hero-mobile-slide,
-  .kayad-hero-mobile-slide[data-direction="prev"] { animation: none; }
+  .kayard-hero-mobile-slide,
+  .kayard-hero-mobile-slide[data-direction="prev"] { animation: none; }
 }
 
 
@@ -525,80 +525,80 @@
    Presentation-only: fixes overlap, mobile density controls, inspection visual
    language and menu grouping without changing routes or business logic. */
 @media (max-width: 639px) {
-  .kayad-homepage .kayad-search-bridge {
+  .kayard-homepage .kayard-search-bridge {
     margin-top: 12px !important;
   }
 
-  .kayad-homepage .kayad-search-bridge > div {
+  .kayard-homepage .kayard-search-bridge > div {
     border-radius: 20px;
     box-shadow: 0 12px 30px rgba(10,51,64,.08);
   }
 
-  .kayad-homepage .kayad-search-bridge select,
-  .kayad-homepage .kayad-search-bridge input,
-  .kayad-homepage .kayad-search-bridge button {
+  .kayard-homepage .kayard-search-bridge select,
+  .kayard-homepage .kayard-search-bridge input,
+  .kayard-homepage .kayard-search-bridge button {
     min-height: 44px;
     border-radius: 12px;
   }
 
-  .kayad-homepage [aria-label="Desktop grid columns"] {
+  .kayard-homepage [aria-label="Desktop grid columns"] {
     display: none !important;
   }
 
-  .kayad-homepage .kayad-market-toolbar {
+  .kayard-homepage .kayard-market-toolbar {
     border-radius: 22px;
   }
 
-  .kayad-homepage .kayad-market-toolbar > div {
+  .kayard-homepage .kayard-market-toolbar > div {
     gap: 12px;
   }
 
-  .kayad-homepage .kayad-market-toolbar .kayad-toolbar-control {
+  .kayard-homepage .kayard-market-toolbar .kayard-toolbar-control {
     min-height: 44px;
   }
 
-  .kayad-homepage .kayad-market-toolbar .kayad-toolbar-control[aria-label="Results per page"] {
+  .kayard-homepage .kayard-market-toolbar .kayard-toolbar-control[aria-label="Results per page"] {
     width: 100%;
     justify-content: space-between;
   }
 
-  .kayad-homepage .kayad-market-toolbar .kayad-toolbar-control[aria-label="Results per page"] button {
+  .kayard-homepage .kayard-market-toolbar .kayard-toolbar-control[aria-label="Results per page"] button {
     flex: 1;
   }
 
-  .kayad-homepage .kayad-market-toolbar label.kayad-toolbar-control {
+  .kayard-homepage .kayard-market-toolbar label.kayard-toolbar-control {
     width: 100%;
     min-height: 44px;
     justify-content: space-between;
   }
 
-  .kayad-homepage .kayad-market-toolbar label.kayad-toolbar-control select {
+  .kayard-homepage .kayard-market-toolbar label.kayard-toolbar-control select {
     min-width: 0;
     flex: 1;
     text-align: right;
   }
 
-  .kayad-homepage .kayad-market-toolbar > div > .kayad-toolbar-control[aria-label="Inventory view"] {
+  .kayard-homepage .kayard-market-toolbar > div > .kayard-toolbar-control[aria-label="Inventory view"] {
     width: 100%;
     justify-content: stretch;
   }
 
-  .kayad-homepage .kayad-market-toolbar > div > .kayad-toolbar-control[aria-label="Inventory view"] button {
+  .kayard-homepage .kayard-market-toolbar > div > .kayard-toolbar-control[aria-label="Inventory view"] button {
     flex: 1;
     justify-content: center;
   }
 
-  .kayad-homepage .kayad-market-toolbar button.lg\:hidden {
+  .kayard-homepage .kayard-market-toolbar button.lg\:hidden {
     min-height: 44px;
   }
 }
 
 /* Inspection is a service workflow, not an editorial/news surface. */
-.kayad-inspection-page {
+.kayard-inspection-page {
   font-family: var(--font-sans);
 }
 
-.kayad-inspection-page .kayad-inspection-hero {
+.kayard-inspection-page .kayard-inspection-hero {
   background:
     radial-gradient(circle at 88% 12%, rgba(19,184,166,.18), transparent 30%),
     linear-gradient(145deg, #073944 0%, #0A5963 58%, #176B87 100%);
@@ -606,77 +606,77 @@
   box-shadow: 0 20px 55px rgba(7,57,68,.16);
 }
 
-.kayad-inspection-page .kayad-inspection-hero h1 {
+.kayard-inspection-page .kayard-inspection-hero h1 {
   letter-spacing: -.045em;
 }
 
-.kayad-inspection-page .kayad-inspection-process {
+.kayard-inspection-page .kayard-inspection-process {
   border-color: rgba(189,229,222,.20);
   background: rgba(255,255,255,.075);
   box-shadow: inset 0 1px 0 rgba(255,255,255,.08);
 }
 
-.kayad-inspection-page .kayad-inspection-process > div {
+.kayard-inspection-page .kayard-inspection-process > div {
   min-width: 0;
 }
 
-.kayad-inspection-page .kayad-inspection-tabs {
+.kayard-inspection-page .kayard-inspection-tabs {
   background: rgba(255,255,255,.96);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
 }
 
-.kayad-inspection-page .kayad-inspection-tabs nav {
+.kayard-inspection-page .kayard-inspection-tabs nav {
   scrollbar-width: none;
 }
 
-.kayad-inspection-page .kayad-inspection-tabs nav::-webkit-scrollbar {
+.kayard-inspection-page .kayard-inspection-tabs nav::-webkit-scrollbar {
   display: none;
 }
 
 @media (max-width: 639px) {
-  .kayad-inspection-page {
+  .kayard-inspection-page {
     padding-bottom: 0;
   }
 
-  .kayad-inspection-page .kayad-inspection-hero {
+  .kayard-inspection-page .kayard-inspection-hero {
     margin-inline: 0;
     border-radius: 0 0 24px 24px;
     padding-top: 24px;
     padding-bottom: 26px;
   }
 
-  .kayad-inspection-page .kayad-inspection-hero h1 {
+  .kayard-inspection-page .kayard-inspection-hero h1 {
     font-size: clamp(2rem, 9vw, 2.7rem);
     line-height: .98;
   }
 
-  .kayad-inspection-page .kayad-inspection-hero p {
+  .kayard-inspection-page .kayard-inspection-hero p {
     font-size: 13px;
     line-height: 1.65;
   }
 
-  .kayad-inspection-page .kayad-inspection-process {
+  .kayard-inspection-page .kayard-inspection-process {
     grid-template-columns: 1fr;
     gap: 10px;
     border-radius: 18px;
   }
 
-  .kayad-inspection-page .kayad-inspection-process > div {
+  .kayard-inspection-page .kayard-inspection-process > div {
     padding: 8px 2px;
   }
 
-  .kayad-inspection-page .kayad-inspection-tabs {
+  .kayard-inspection-page .kayard-inspection-tabs {
     top: 0;
     border-radius: 0 0 18px 18px;
   }
 
-  .kayad-inspection-page .kayad-inspection-tabs nav {
+  .kayard-inspection-page .kayard-inspection-tabs nav {
     padding-top: 8px;
     padding-bottom: 8px;
   }
 
-  .kayad-inspection-page .kayad-inspection-tabs button {
+  .kayard-inspection-page .kayard-inspection-tabs button {
     min-height: 42px;
   }
 }
@@ -685,174 +685,174 @@
 
 
 /* 2026-10-07 — premium mobile navigation refinement. */
-@keyframes kayad-mobile-menu-in { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes kayard-mobile-menu-in { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
 
 
 /* 2026-10-09 identity convergence: one focused task per screen. The former
    advertising panel is gone; wide (registration) layouts get a "what happens
    next" rail instead, and phones get a single column. */
-.kayad-auth-layout { grid-template-columns: minmax(0, 560px); justify-content: center; }
-.kayad-auth-layout[data-wide="true"] { grid-template-columns: minmax(0, 1.35fr) minmax(280px, .65fr); max-width: 1080px; justify-content: stretch; }
-.kayad-auth-card { min-height: 0; height: auto; }
-.kayad-auth-intro h1 { font-size: clamp(1.75rem, 3.4vw, 2.5rem); line-height: 1.05; }
-.kayad-auth-rail { align-self: start; position: sticky; top: 18px; border: 1px solid rgba(10,51,64,.09); border-radius: 24px; background: rgba(255,255,255,.72); padding: 22px; color: #25414b; }
-.kayad-auth-rail h2 { margin: 0 0 12px; font-size: 13px; font-weight: 900; color: var(--auth-ink); }
-.kayad-auth-rail ol { margin: 0; padding: 0; list-style: none; display: grid; gap: 12px; counter-reset: rail; }
-.kayad-auth-rail li { display: grid; grid-template-columns: 26px 1fr; gap: 10px; font-size: 12px; line-height: 1.5; counter-increment: rail; }
-.kayad-auth-rail li::before { content: counter(rail); display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: #e7f4f1; color: var(--auth-brand); font-size: 11px; font-weight: 900; }
-.kayad-auth-rail li strong { display: block; color: var(--auth-ink); font-size: 12px; }
-.kayad-auth-rail p { margin: 14px 0 0; font-size: 11px; line-height: 1.55; color: #647983; }
-.kayad-auth-field-error { color: #b4233c; font-size: 11px; font-weight: 700; }
-.kayad-auth-input[aria-invalid="true"] { border-color: #d6455d; background: #fff7f8; }
-.kayad-auth-input:focus-visible, .kayad-auth-submit:focus-visible, .kayad-auth-secondary-action:focus-visible, .kayad-auth-password-toggle:focus-visible { outline: 3px solid #0F766E; outline-offset: 2px; }
-.kayad-auth-submit, .kayad-auth-secondary-action, .kayad-auth-password-toggle, .kayad-auth-alert-button { min-height: 44px; }
-.kayad-auth-error { margin-bottom: 18px; padding: 13px 15px; border: 1px solid #f0c2c9; border-radius: 14px; background: #fff5f6; color: #8f1d31; font-size: 12px; font-weight: 700; line-height: 1.5; }
-.kayad-auth-notice { margin-bottom: 18px; padding: 13px 15px; border: 1px solid #cfe5e1; border-radius: 14px; background: #f2faf8; color: #14504b; font-size: 12px; line-height: 1.55; }
-.kayad-role-card { display: grid; gap: 4px; text-align: left; width: 100%; min-height: 96px; padding: 15px 16px; border: 1px solid #d7e4e2; border-radius: 16px; background: #fff; color: var(--auth-ink); cursor: pointer; transition: border-color .15s, box-shadow .15s; }
-.kayad-role-card:hover { border-color: #9ccbc3; box-shadow: 0 10px 24px rgba(10,51,64,.07); }
-.kayad-role-card[aria-checked="true"] { border-color: var(--auth-ink); box-shadow: 0 0 0 2px var(--auth-ink); background: #f6fbfa; }
-.kayad-role-card:focus-visible { outline: 3px solid #0F766E; outline-offset: 2px; }
-.kayad-role-card strong { font-size: 14px; font-weight: 900; }
-.kayad-role-card span { font-size: 12px; line-height: 1.5; color: #55707a; }
-.kayad-role-card em { font-style: normal; font-size: 10px; font-weight: 900; letter-spacing: .08em; text-transform: uppercase; color: var(--auth-brand); }
+.kayard-auth-layout { grid-template-columns: minmax(0, 560px); justify-content: center; }
+.kayard-auth-layout[data-wide="true"] { grid-template-columns: minmax(0, 1.35fr) minmax(280px, .65fr); max-width: 1080px; justify-content: stretch; }
+.kayard-auth-card { min-height: 0; height: auto; }
+.kayard-auth-intro h1 { font-size: clamp(1.75rem, 3.4vw, 2.5rem); line-height: 1.05; }
+.kayard-auth-rail { align-self: start; position: sticky; top: 18px; border: 1px solid rgba(10,51,64,.09); border-radius: 24px; background: rgba(255,255,255,.72); padding: 22px; color: #25414b; }
+.kayard-auth-rail h2 { margin: 0 0 12px; font-size: 13px; font-weight: 900; color: var(--auth-ink); }
+.kayard-auth-rail ol { margin: 0; padding: 0; list-style: none; display: grid; gap: 12px; counter-reset: rail; }
+.kayard-auth-rail li { display: grid; grid-template-columns: 26px 1fr; gap: 10px; font-size: 12px; line-height: 1.5; counter-increment: rail; }
+.kayard-auth-rail li::before { content: counter(rail); display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: #e7f4f1; color: var(--auth-brand); font-size: 11px; font-weight: 900; }
+.kayard-auth-rail li strong { display: block; color: var(--auth-ink); font-size: 12px; }
+.kayard-auth-rail p { margin: 14px 0 0; font-size: 11px; line-height: 1.55; color: #647983; }
+.kayard-auth-field-error { color: #b4233c; font-size: 11px; font-weight: 700; }
+.kayard-auth-input[aria-invalid="true"] { border-color: #d6455d; background: #fff7f8; }
+.kayard-auth-input:focus-visible, .kayard-auth-submit:focus-visible, .kayard-auth-secondary-action:focus-visible, .kayard-auth-password-toggle:focus-visible { outline: 3px solid #0F766E; outline-offset: 2px; }
+.kayard-auth-submit, .kayard-auth-secondary-action, .kayard-auth-password-toggle, .kayard-auth-alert-button { min-height: 44px; }
+.kayard-auth-error { margin-bottom: 18px; padding: 13px 15px; border: 1px solid #f0c2c9; border-radius: 14px; background: #fff5f6; color: #8f1d31; font-size: 12px; font-weight: 700; line-height: 1.5; }
+.kayard-auth-notice { margin-bottom: 18px; padding: 13px 15px; border: 1px solid #cfe5e1; border-radius: 14px; background: #f2faf8; color: #14504b; font-size: 12px; line-height: 1.55; }
+.kayard-role-card { display: grid; gap: 4px; text-align: left; width: 100%; min-height: 96px; padding: 15px 16px; border: 1px solid #d7e4e2; border-radius: 16px; background: #fff; color: var(--auth-ink); cursor: pointer; transition: border-color .15s, box-shadow .15s; }
+.kayard-role-card:hover { border-color: #9ccbc3; box-shadow: 0 10px 24px rgba(10,51,64,.07); }
+.kayard-role-card[aria-checked="true"] { border-color: var(--auth-ink); box-shadow: 0 0 0 2px var(--auth-ink); background: #f6fbfa; }
+.kayard-role-card:focus-visible { outline: 3px solid #0F766E; outline-offset: 2px; }
+.kayard-role-card strong { font-size: 14px; font-weight: 900; }
+.kayard-role-card span { font-size: 12px; line-height: 1.5; color: #55707a; }
+.kayard-role-card em { font-style: normal; font-size: 10px; font-weight: 900; letter-spacing: .08em; text-transform: uppercase; color: var(--auth-brand); }
 @media (max-width: 900px) {
-  .kayad-auth-layout[data-wide="true"] { grid-template-columns: minmax(0, 1fr); }
-  .kayad-auth-rail { position: static; }
+  .kayard-auth-layout[data-wide="true"] { grid-template-columns: minmax(0, 1fr); }
+  .kayard-auth-rail { position: static; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .kayad-role-card { transition: none; }
+  .kayard-role-card { transition: none; }
 }
 
 
 /* 2026-10-12 Stage 21 — unified public surfaces and role-specific portal identity.
-   Accent variants are intentionally derived from KAYAD's existing teal/mint family;
+   Accent variants are intentionally derived from KAYARD's existing teal/mint family;
    they distinguish workflows without introducing unrelated brand palettes. */
 :root {
-  --kayad-public-bg: var(--kayad-brand-surface, #F6FAF9);
-  --kayad-public-card: #FFFFFF;
-  --kayad-public-border: var(--kayad-brand-border, #D7E7E4);
-  --kayad-public-ink: var(--kayad-brand-deep, #0A3340);
-  --kayad-public-muted: #64748B;
-  --kayad-role-buyer: #176B87;
-  --kayad-role-seller: #13B8A6;
-  --kayad-role-dealer: #12576D;
-  --kayad-role-professional: #5AAFA4;
-  --kayad-role-operations: #0A3340;
+  --kayard-public-bg: var(--kayard-brand-surface, #F6FAF9);
+  --kayard-public-card: #FFFFFF;
+  --kayard-public-border: var(--kayard-brand-border, #D7E7E4);
+  --kayard-public-ink: var(--kayard-brand-deep, #0A3340);
+  --kayard-public-muted: #64748B;
+  --kayard-role-buyer: #176B87;
+  --kayard-role-seller: #13B8A6;
+  --kayard-role-dealer: #12576D;
+  --kayard-role-professional: #5AAFA4;
+  --kayard-role-operations: #0A3340;
 }
-.kayad-portal { --kayad-portal-accent: var(--kayad-role-buyer); --kayad-portal-accent-soft: rgba(23,107,135,.10); }
-.kayad-portal[data-kayad-portal="user"] { --kayad-portal-accent: var(--kayad-role-buyer); --kayad-portal-accent-soft: rgba(23,107,135,.10); }
-.kayad-portal[data-kayad-portal="personal-selling"] { --kayad-portal-accent: var(--kayad-role-seller); --kayad-portal-accent-soft: rgba(19,184,166,.13); }
-.kayad-portal--dealer, .kayad-portal[data-kayad-portal="dealer"] { --kayad-portal-accent: var(--kayad-role-dealer); --kayad-portal-accent-soft: rgba(18,87,109,.11); }
-.kayad-portal--ghost_checker, .kayad-portal[data-kayad-portal="ghost_checker"] { --kayad-portal-accent: var(--kayad-role-professional); --kayad-portal-accent-soft: rgba(90,175,164,.14); }
-.kayad-portal--admin, .kayad-portal--superadmin, .kayad-portal--marketing, .kayad-portal--technical_support, .kayad-portal--hr, .kayad-portal--accounts, .kayad-portal--escrow_officer, .kayad-portal--ad_manager, .kayad-portal--moderator { --kayad-portal-accent: var(--kayad-role-operations); --kayad-portal-accent-soft: rgba(10,51,64,.08); }
-.auction-dashboard-experience .group > div > svg { color: var(--kayad-portal-accent) !important; }
-.auction-dashboard-experience .group:hover { border-color: color-mix(in srgb, var(--kayad-portal-accent) 24%, #D7E7E4); }
+.kayard-portal { --kayard-portal-accent: var(--kayard-role-buyer); --kayard-portal-accent-soft: rgba(23,107,135,.10); }
+.kayard-portal[data-kayard-portal="user"] { --kayard-portal-accent: var(--kayard-role-buyer); --kayard-portal-accent-soft: rgba(23,107,135,.10); }
+.kayard-portal[data-kayard-portal="personal-selling"] { --kayard-portal-accent: var(--kayard-role-seller); --kayard-portal-accent-soft: rgba(19,184,166,.13); }
+.kayard-portal--dealer, .kayard-portal[data-kayard-portal="dealer"] { --kayard-portal-accent: var(--kayard-role-dealer); --kayard-portal-accent-soft: rgba(18,87,109,.11); }
+.kayard-portal--ghost_checker, .kayard-portal[data-kayard-portal="ghost_checker"] { --kayard-portal-accent: var(--kayard-role-professional); --kayard-portal-accent-soft: rgba(90,175,164,.14); }
+.kayard-portal--admin, .kayard-portal--superadmin, .kayard-portal--marketing, .kayard-portal--technical_support, .kayard-portal--hr, .kayard-portal--accounts, .kayard-portal--escrow_officer, .kayard-portal--ad_manager, .kayard-portal--moderator { --kayard-portal-accent: var(--kayard-role-operations); --kayard-portal-accent-soft: rgba(10,51,64,.08); }
+.auction-dashboard-experience .group > div > svg { color: var(--kayard-portal-accent) !important; }
+.auction-dashboard-experience .group:hover { border-color: color-mix(in srgb, var(--kayard-portal-accent) 24%, #D7E7E4); }
 
-.kayad-sell-entry { width: 100%; max-width: 1160px; margin: 0 auto; padding: clamp(16px, 3vw, 32px) 0 44px; color: var(--kayad-public-ink); }
-.kayad-sell-entry__hero { position: relative; overflow: hidden; isolation: isolate; padding: clamp(28px, 5vw, 58px); border: 1px solid rgba(255,255,255,.14); border-radius: 30px; color: #fff; background: radial-gradient(circle at 88% 4%, rgba(19,184,166,.28), transparent 34%), linear-gradient(125deg, #0A3340 0%, #12576D 60%, #176B87 100%); box-shadow: 0 22px 55px rgba(10,51,64,.16); }
-.kayad-sell-entry__hero::after { content: ''; position: absolute; z-index: -1; right: -80px; bottom: -180px; width: 360px; height: 360px; border: 1px solid rgba(221,244,240,.18); border-radius: 50%; box-shadow: 0 0 0 38px rgba(221,244,240,.035), 0 0 0 76px rgba(221,244,240,.025); }
-.kayad-sell-entry__eyebrow { display: inline-flex; align-items: center; gap: 8px; padding: 7px 11px; border: 1px solid rgba(221,244,240,.24); border-radius: 999px; color: #BDE5DE; background: rgba(255,255,255,.07); font-size: 10px; font-weight: 900; letter-spacing: .15em; }
-.kayad-sell-entry__hero h1 { max-width: 760px; margin: 22px 0 12px; color: #fff; font-size: clamp(2rem, 5.3vw, 4.25rem); line-height: .99; letter-spacing: -.055em; font-weight: 900; }
-.kayad-sell-entry__hero > p { max-width: 690px; margin: 0; color: #DDF4F0; font-size: clamp(13px, 1.4vw, 16px); line-height: 1.8; }
-.kayad-sell-entry__trust-row { display: flex; flex-wrap: wrap; gap: 10px 20px; margin-top: 26px; }
-.kayad-sell-entry__trust-row span { display: inline-flex; align-items: center; gap: 7px; color: #EAF8F5; font-size: 12px; font-weight: 700; }
-.kayad-sell-entry__trust-row svg { color: #64D9C8; }
-.kayad-sell-entry__content { margin-top: 24px; padding: clamp(20px, 3.4vw, 36px); border: 1px solid var(--kayad-public-border); border-radius: 26px; background: var(--kayad-public-card); box-shadow: 0 12px 35px rgba(10,51,64,.055); }
-.kayad-sell-entry__intro > span { color: #176B87; font-size: 10px; font-weight: 900; letter-spacing: .16em; }
-.kayad-sell-entry__intro h2 { margin: 8px 0 7px; color: var(--kayad-public-ink); font-size: clamp(1.45rem, 3vw, 2rem); font-weight: 900; letter-spacing: -.04em; }
-.kayad-sell-entry__intro p { max-width: 680px; margin: 0; color: var(--kayad-public-muted); font-size: 13px; line-height: 1.7; }
-.kayad-sell-entry__choices { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 14px; margin-top: 24px; }
-.kayad-sell-choice { display: grid; grid-template-columns: 46px minmax(0,1fr) 24px; align-items: start; gap: 14px; min-height: 150px; padding: 20px; border: 1px solid var(--kayad-public-border); border-radius: 20px; background: #FAFDFC; color: var(--kayad-public-ink); text-align: left; cursor: pointer; transition: border-color .18s, background .18s, box-shadow .18s, transform .18s; }
-.kayad-sell-choice:hover { transform: translateY(-2px); border-color: #9CCBC3; box-shadow: 0 14px 28px rgba(10,51,64,.07); }
-.kayad-sell-choice.is-selected { border-color: #13B8A6; background: #F0FBF8; box-shadow: 0 0 0 2px rgba(19,184,166,.16); }
-.kayad-sell-choice--dealer.is-selected { border-color: #176B87; background: #F1F8FA; box-shadow: 0 0 0 2px rgba(23,107,135,.12); }
-.kayad-sell-choice__icon { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 15px; color: #13B8A6; background: #0A3340; }
-.kayad-sell-choice--dealer .kayad-sell-choice__icon { color: #fff; background: #176B87; }
-.kayad-sell-choice__copy { display: grid; gap: 7px; }
-.kayad-sell-choice__copy strong { color: var(--kayad-public-ink); font-size: 16px; font-weight: 900; }
-.kayad-sell-choice__copy small { color: #526A73; font-size: 12px; line-height: 1.6; }
-.kayad-sell-choice__copy em { color: #176B87; font-size: 10px; line-height: 1.5; font-style: normal; font-weight: 800; }
-.kayad-sell-choice__check { display: grid; place-items: center; width: 22px; height: 22px; border: 1px solid #B7D7D1; border-radius: 50%; color: #fff; font-size: 13px; font-weight: 900; }
-.kayad-sell-choice.is-selected .kayad-sell-choice__check { border-color: #13B8A6; background: #13B8A6; color: #0A3340; }
-.kayad-sell-entry__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 22px; margin-top: 24px; }
-.kayad-sell-entry__primary { display: inline-flex; align-items: center; justify-content: center; gap: 12px; min-height: 50px; padding: 0 22px; border: 0; border-radius: 14px; color: #fff; background: linear-gradient(120deg, #0A3340, #176B87); box-shadow: 0 10px 24px rgba(10,51,64,.16); font-size: 12px; font-weight: 900; cursor: pointer; transition: transform .18s, box-shadow .18s; }
-.kayad-sell-entry__primary:hover { transform: translateY(-1px); box-shadow: 0 14px 28px rgba(10,51,64,.2); }
-.kayad-sell-entry__signin { color: #176B87; font-size: 12px; font-weight: 800; text-decoration: underline; text-underline-offset: 3px; }
-.kayad-sell-entry__disclaimer { margin: 20px 0 0; padding-top: 16px; border-top: 1px solid #E4EFEC; color: #64748B; font-size: 11px; line-height: 1.65; }
-.kayad-sell-entry button:focus-visible, .kayad-sell-entry a:focus-visible { outline: 3px solid #0F766E; outline-offset: 3px; }
-@media (max-width: 680px) { .kayad-sell-entry__hero { border-radius: 22px; } .kayad-sell-entry__content { border-radius: 20px; } .kayad-sell-entry__choices { grid-template-columns: 1fr; } .kayad-sell-choice { min-height: 0; padding: 16px; } .kayad-sell-entry__actions { align-items: stretch; flex-direction: column; } .kayad-sell-entry__primary { width: 100%; } .kayad-sell-entry__signin { text-align: center; } }
-@media (prefers-reduced-motion: reduce) { .kayad-sell-choice, .kayad-sell-entry__primary { transition: none; } .kayad-sell-choice:hover, .kayad-sell-entry__primary:hover { transform: none; } }
+.kayard-sell-entry { width: 100%; max-width: 1160px; margin: 0 auto; padding: clamp(16px, 3vw, 32px) 0 44px; color: var(--kayard-public-ink); }
+.kayard-sell-entry__hero { position: relative; overflow: hidden; isolation: isolate; padding: clamp(28px, 5vw, 58px); border: 1px solid rgba(255,255,255,.14); border-radius: 30px; color: #fff; background: radial-gradient(circle at 88% 4%, rgba(19,184,166,.28), transparent 34%), linear-gradient(125deg, #0A3340 0%, #12576D 60%, #176B87 100%); box-shadow: 0 22px 55px rgba(10,51,64,.16); }
+.kayard-sell-entry__hero::after { content: ''; position: absolute; z-index: -1; right: -80px; bottom: -180px; width: 360px; height: 360px; border: 1px solid rgba(221,244,240,.18); border-radius: 50%; box-shadow: 0 0 0 38px rgba(221,244,240,.035), 0 0 0 76px rgba(221,244,240,.025); }
+.kayard-sell-entry__eyebrow { display: inline-flex; align-items: center; gap: 8px; padding: 7px 11px; border: 1px solid rgba(221,244,240,.24); border-radius: 999px; color: #BDE5DE; background: rgba(255,255,255,.07); font-size: 10px; font-weight: 900; letter-spacing: .15em; }
+.kayard-sell-entry__hero h1 { max-width: 760px; margin: 22px 0 12px; color: #fff; font-size: clamp(2rem, 5.3vw, 4.25rem); line-height: .99; letter-spacing: -.055em; font-weight: 900; }
+.kayard-sell-entry__hero > p { max-width: 690px; margin: 0; color: #DDF4F0; font-size: clamp(13px, 1.4vw, 16px); line-height: 1.8; }
+.kayard-sell-entry__trust-row { display: flex; flex-wrap: wrap; gap: 10px 20px; margin-top: 26px; }
+.kayard-sell-entry__trust-row span { display: inline-flex; align-items: center; gap: 7px; color: #EAF8F5; font-size: 12px; font-weight: 700; }
+.kayard-sell-entry__trust-row svg { color: #64D9C8; }
+.kayard-sell-entry__content { margin-top: 24px; padding: clamp(20px, 3.4vw, 36px); border: 1px solid var(--kayard-public-border); border-radius: 26px; background: var(--kayard-public-card); box-shadow: 0 12px 35px rgba(10,51,64,.055); }
+.kayard-sell-entry__intro > span { color: #176B87; font-size: 10px; font-weight: 900; letter-spacing: .16em; }
+.kayard-sell-entry__intro h2 { margin: 8px 0 7px; color: var(--kayard-public-ink); font-size: clamp(1.45rem, 3vw, 2rem); font-weight: 900; letter-spacing: -.04em; }
+.kayard-sell-entry__intro p { max-width: 680px; margin: 0; color: var(--kayard-public-muted); font-size: 13px; line-height: 1.7; }
+.kayard-sell-entry__choices { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 14px; margin-top: 24px; }
+.kayard-sell-choice { display: grid; grid-template-columns: 46px minmax(0,1fr) 24px; align-items: start; gap: 14px; min-height: 150px; padding: 20px; border: 1px solid var(--kayard-public-border); border-radius: 20px; background: #FAFDFC; color: var(--kayard-public-ink); text-align: left; cursor: pointer; transition: border-color .18s, background .18s, box-shadow .18s, transform .18s; }
+.kayard-sell-choice:hover { transform: translateY(-2px); border-color: #9CCBC3; box-shadow: 0 14px 28px rgba(10,51,64,.07); }
+.kayard-sell-choice.is-selected { border-color: #13B8A6; background: #F0FBF8; box-shadow: 0 0 0 2px rgba(19,184,166,.16); }
+.kayard-sell-choice--dealer.is-selected { border-color: #176B87; background: #F1F8FA; box-shadow: 0 0 0 2px rgba(23,107,135,.12); }
+.kayard-sell-choice__icon { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 15px; color: #13B8A6; background: #0A3340; }
+.kayard-sell-choice--dealer .kayard-sell-choice__icon { color: #fff; background: #176B87; }
+.kayard-sell-choice__copy { display: grid; gap: 7px; }
+.kayard-sell-choice__copy strong { color: var(--kayard-public-ink); font-size: 16px; font-weight: 900; }
+.kayard-sell-choice__copy small { color: #526A73; font-size: 12px; line-height: 1.6; }
+.kayard-sell-choice__copy em { color: #176B87; font-size: 10px; line-height: 1.5; font-style: normal; font-weight: 800; }
+.kayard-sell-choice__check { display: grid; place-items: center; width: 22px; height: 22px; border: 1px solid #B7D7D1; border-radius: 50%; color: #fff; font-size: 13px; font-weight: 900; }
+.kayard-sell-choice.is-selected .kayard-sell-choice__check { border-color: #13B8A6; background: #13B8A6; color: #0A3340; }
+.kayard-sell-entry__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 22px; margin-top: 24px; }
+.kayard-sell-entry__primary { display: inline-flex; align-items: center; justify-content: center; gap: 12px; min-height: 50px; padding: 0 22px; border: 0; border-radius: 14px; color: #fff; background: linear-gradient(120deg, #0A3340, #176B87); box-shadow: 0 10px 24px rgba(10,51,64,.16); font-size: 12px; font-weight: 900; cursor: pointer; transition: transform .18s, box-shadow .18s; }
+.kayard-sell-entry__primary:hover { transform: translateY(-1px); box-shadow: 0 14px 28px rgba(10,51,64,.2); }
+.kayard-sell-entry__signin { color: #176B87; font-size: 12px; font-weight: 800; text-decoration: underline; text-underline-offset: 3px; }
+.kayard-sell-entry__disclaimer { margin: 20px 0 0; padding-top: 16px; border-top: 1px solid #E4EFEC; color: #64748B; font-size: 11px; line-height: 1.65; }
+.kayard-sell-entry button:focus-visible, .kayard-sell-entry a:focus-visible { outline: 3px solid #0F766E; outline-offset: 3px; }
+@media (max-width: 680px) { .kayard-sell-entry__hero { border-radius: 22px; } .kayard-sell-entry__content { border-radius: 20px; } .kayard-sell-entry__choices { grid-template-columns: 1fr; } .kayard-sell-choice { min-height: 0; padding: 16px; } .kayard-sell-entry__actions { align-items: stretch; flex-direction: column; } .kayard-sell-entry__primary { width: 100%; } .kayard-sell-entry__signin { text-align: center; } }
+@media (prefers-reduced-motion: reduce) { .kayard-sell-choice, .kayard-sell-entry__primary { transition: none; } .kayard-sell-choice:hover, .kayard-sell-entry__primary:hover { transform: none; } }
 
 /* Shared public-page shell: the marketplace keeps its full-bleed layout, while
    all other public modules inherit the same calm surface and brand tokens. */
-.kayad-public-shell { --public-ink: #0A3340; --public-brand: #176B87; --public-accent: #13B8A6; --public-surface: #FFFFFF; --public-surface-soft: #F6FAF9; --public-border: #D7E7E4; --public-muted: #64748B; min-width: 0; color: var(--public-ink); background-color: var(--public-surface-soft); }
-.kayad-public-shell :where(button, a, input, select, textarea):focus-visible { outline-color: #0F766E; outline-offset: 3px; box-shadow: 0 0 0 6px rgba(255, 255, 255, 0.9); }
-.kayad-public-shell :where(img, video, canvas) { max-width: 100%; }
-.kayad-public-shell :where(button, a, input, select, textarea) { scroll-margin-block: 5rem; }
-.kayad-public-shell :where(p, li) { overflow-wrap: anywhere; }
-@media (prefers-reduced-motion: reduce) { .kayad-public-shell :where(.transition-all, .transition-colors, .transition-transform, .animate-pulse, .animate-spin) { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; } }
-.kayad-public-shell[data-kayad-surface="marketplace"], .kayad-public-shell[data-kayad-surface="saved"] { background: #F6FAF9; }
-.kayad-portal[data-dashboard-role="dealer"] { --kayad-portal-accent: #12576D; --kayad-portal-accent-soft: rgba(18,87,109,.11); }
+.kayard-public-shell { --public-ink: #0A3340; --public-brand: #176B87; --public-accent: #13B8A6; --public-surface: #FFFFFF; --public-surface-soft: #F6FAF9; --public-border: #D7E7E4; --public-muted: #64748B; min-width: 0; color: var(--public-ink); background-color: var(--public-surface-soft); }
+.kayard-public-shell :where(button, a, input, select, textarea):focus-visible { outline-color: #0F766E; outline-offset: 3px; box-shadow: 0 0 0 6px rgba(255, 255, 255, 0.9); }
+.kayard-public-shell :where(img, video, canvas) { max-width: 100%; }
+.kayard-public-shell :where(button, a, input, select, textarea) { scroll-margin-block: 5rem; }
+.kayard-public-shell :where(p, li) { overflow-wrap: anywhere; }
+@media (prefers-reduced-motion: reduce) { .kayard-public-shell :where(.transition-all, .transition-colors, .transition-transform, .animate-pulse, .animate-spin) { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; } }
+.kayard-public-shell[data-kayard-surface="marketplace"], .kayard-public-shell[data-kayard-surface="saved"] { background: #F6FAF9; }
+.kayard-portal[data-dashboard-role="dealer"] { --kayard-portal-accent: #12576D; --kayard-portal-accent-soft: rgba(18,87,109,.11); }
 
-.kayad-portal[data-dashboard-role="ghost_checker"] { --kayad-portal-accent: #5AAFA4; --kayad-portal-accent-soft: rgba(90,175,164,.14); }
-.kayad-portal[data-dashboard-role="admin"], .kayad-portal[data-dashboard-role="superadmin"], .kayad-portal[data-dashboard-role="marketing"], .kayad-portal[data-dashboard-role="technical_support"], .kayad-portal[data-dashboard-role="hr"], .kayad-portal[data-dashboard-role="accounts"], .kayad-portal[data-dashboard-role="escrow_officer"], .kayad-portal[data-dashboard-role="ad_manager"], .kayad-portal[data-dashboard-role="moderator"] { --kayad-portal-accent: #5AAFA4; --kayad-portal-accent-soft: rgba(90,175,164,.14); }
+.kayard-portal[data-dashboard-role="ghost_checker"] { --kayard-portal-accent: #5AAFA4; --kayard-portal-accent-soft: rgba(90,175,164,.14); }
+.kayard-portal[data-dashboard-role="admin"], .kayard-portal[data-dashboard-role="superadmin"], .kayard-portal[data-dashboard-role="marketing"], .kayard-portal[data-dashboard-role="technical_support"], .kayard-portal[data-dashboard-role="hr"], .kayard-portal[data-dashboard-role="accounts"], .kayard-portal[data-dashboard-role="escrow_officer"], .kayard-portal[data-dashboard-role="ad_manager"], .kayard-portal[data-dashboard-role="moderator"] { --kayard-portal-accent: #5AAFA4; --kayard-portal-accent-soft: rgba(90,175,164,.14); }
 
 
 /* Stage 23 phone polish: keep the bottom dock out of modal/menu layering and
    give every tab a readable, stable hit area at 320–430px widths. */
 @media(max-width:639px) {
-  .kayad-header__bar { min-height:58px; }
-  .kayad-cta { min-height:44px; }
+  .kayard-header__bar { min-height:58px; }
+  .kayard-cta { min-height:44px; }
   /* Phase 17: the brand takes the space the (non-shrinking) Sell Vehicle + menu controls leave free, so the
      descriptor wraps onto two readable lines instead of four 7px lines inside a fixed 42% box. */
-  .kayad-brand { gap:6px; flex:1 1 0; width:auto; max-width:none; min-width:0; }
-  .kayad-brand > img { width:clamp(64px,19vw,92px); height:auto; max-height:44px; object-fit:contain; object-position:left center; }
-  .kayad-brand__text { max-width:none; }
-  .kayad-brand__tag--reserved { display:block!important; max-width:none; white-space:normal; font-size:8px; line-height:1.2; letter-spacing:.02em; margin-top:2px; text-wrap:balance; }
+  .kayard-brand { gap:6px; flex:1 1 0; width:auto; max-width:none; min-width:0; }
+  .kayard-brand > img { width:clamp(64px,19vw,92px); height:auto; max-height:44px; object-fit:contain; object-position:left center; }
+  .kayard-brand__text { max-width:none; }
+  .kayard-brand__tag--reserved { display:block!important; max-width:none; white-space:normal; font-size:8px; line-height:1.2; letter-spacing:.02em; margin-top:2px; text-wrap:balance; }
 }
 
 
 /* KAYARD identity and homepage polish — presentation-only, preserving existing routes and state. */
-.kayad-brand__image {
+.kayard-brand__image {
   object-fit: contain;
   flex: 0 0 auto;
   filter: drop-shadow(0 3px 7px rgba(10, 51, 64, .16));
 }
-.kayad-brand:hover .kayad-brand__image {
+.kayard-brand:hover .kayard-brand__image {
   transform: translateY(-1px);
 }
-.kayad-home-hero__stage {
+.kayard-home-hero__stage {
   isolation: isolate;
   background-color: #062A36;
   box-shadow: 0 16px 34px rgba(6, 42, 54, .12);
 }
-.kayad-home-hero__stage > img {
+.kayard-home-hero__stage > img {
   backface-visibility: hidden;
 }
-.kayad-home-hero__title {
+.kayard-home-hero__title {
   max-width: 14ch;
   text-wrap: balance;
   letter-spacing: -.035em;
 }
-.kayad-home-hero__eyebrow {
+.kayard-home-hero__eyebrow {
   box-shadow: 0 8px 24px rgba(2, 20, 28, .18);
 }
-.kayad-home-hero__stage button:focus-visible {
+.kayard-home-hero__stage button:focus-visible {
   outline: 2px solid #6DE4D8;
   outline-offset: 3px;
 }
 @media (max-width: 639px) {
-  .kayad-home-hero__title {
+  .kayard-home-hero__title {
     max-width: 12ch;
     letter-spacing: -.025em;
   }
-  .kayad-home-hero__stage {
+  .kayard-home-hero__stage {
     box-shadow: none;
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .kayad-home-hero__stage img,
-  .kayad-home-hero__stage button {
+  .kayard-home-hero__stage img,
+  .kayard-home-hero__stage button {
     scroll-behavior: auto;
     transition-duration: .01ms !important;
   }
@@ -896,129 +896,129 @@
 @media (max-width: 640px) { .owner-tbl td:empty { display: none; } }
 
 /* Public homepage premium refinement — scoped to the canonical marketplace.
-   Keep the established KAYAD identity while tightening mobile hierarchy and controls. */
-.kayad-homepage .kayad-public-hero {
+   Keep the established KAYARD identity while tightening mobile hierarchy and controls. */
+.kayard-homepage .kayard-public-hero {
   isolation: isolate;
-  --kayad-hero-ink: #0A3340;
-  --kayad-hero-teal: #0B817A;
-  --kayad-hero-accent: #13B8A6;
+  --kayard-hero-ink: #0A3340;
+  --kayard-hero-teal: #0B817A;
+  --kayard-hero-accent: #13B8A6;
 }
-.kayad-homepage .kayad-public-hero__mobile-card {
+.kayard-homepage .kayard-public-hero__mobile-card {
   border-color: rgba(255,255,255,.9);
   box-shadow: 0 18px 42px rgba(3,19,27,.2), 0 2px 8px rgba(10,51,64,.08);
 }
-.kayad-homepage .kayad-public-hero__mobile-card h1 {
+.kayard-homepage .kayard-public-hero__mobile-card h1 {
   color: #0A3340;
   text-wrap: balance;
 }
-.kayad-homepage .kayad-public-hero__mobile-card p {
+.kayard-homepage .kayard-public-hero__mobile-card p {
   color: #526D77;
   text-wrap: pretty;
 }
-.kayad-homepage .kayad-public-hero__primary-cta {
+.kayard-homepage .kayard-public-hero__primary-cta {
   color: #07313D;
   border: 1px solid rgba(7,49,61,.08);
   transition: transform .18s ease, box-shadow .18s ease, filter .18s ease;
 }
-.kayad-homepage .kayad-public-hero__primary-cta:hover {
+.kayard-homepage .kayard-public-hero__primary-cta:hover {
   filter: saturate(1.06) brightness(.98);
   box-shadow: 0 10px 24px rgba(19,184,166,.26);
   transform: translateY(-1px);
 }
-.kayad-homepage .kayad-public-hero__secondary-cta {
+.kayard-homepage .kayard-public-hero__secondary-cta {
   border-color: #C7DAD8;
   color: #0A3340;
   transition: background-color .18s ease, border-color .18s ease, transform .18s ease;
 }
-.kayad-homepage .kayad-public-hero__secondary-cta:hover {
+.kayard-homepage .kayard-public-hero__secondary-cta:hover {
   background: #F3FAF8;
   border-color: #8BCFC6;
   transform: translateY(-1px);
 }
-.kayad-homepage .kayad-public-hero__vehicle-card {
+.kayard-homepage .kayard-public-hero__vehicle-card {
   background: linear-gradient(180deg, rgba(8,45,57,.16), rgba(7,31,42,.4));
   border-color: rgba(255,255,255,.28);
   box-shadow: 0 8px 20px rgba(3,19,27,.08);
 }
-.kayad-homepage .kayad-public-hero__vehicle-card > div:last-child {
+.kayard-homepage .kayard-public-hero__vehicle-card > div:last-child {
   border-color: rgba(255,255,255,.14);
   box-shadow: 0 4px 12px rgba(10,51,64,.08);
 }
-.kayad-homepage #market-journey { min-height: 0; padding-top: 4px; padding-bottom: 4px; color: #315D68; }
-.kayad-homepage #market-journey [data-inventory-state="loading"] {
+.kayard-homepage #market-journey { min-height: 0; padding-top: 4px; padding-bottom: 4px; color: #315D68; }
+.kayard-homepage #market-journey [data-inventory-state="loading"] {
   color: #526D77;
   background: #F7FBFA;
 }
-.kayad-homepage #market-journey [data-inventory-state]:not([data-inventory-state="loading"]) {
+.kayard-homepage #market-journey [data-inventory-state]:not([data-inventory-state="loading"]) {
   max-width: min(54vw, 260px);
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.kayad-homepage .kayad-search-bridge input:focus-visible,
-.kayad-homepage .kayad-search-bridge select:focus-visible,
-.kayad-homepage .kayad-search-bridge button:focus-visible {
+.kayard-homepage .kayard-search-bridge input:focus-visible,
+.kayard-homepage .kayard-search-bridge select:focus-visible,
+.kayard-homepage .kayard-search-bridge button:focus-visible {
   outline: 3px solid rgba(19,184,166,.5);
   outline-offset: 2px;
 }
-.kayad-homepage .kayad-search-bridge input,
-.kayad-homepage .kayad-search-bridge select {
+.kayard-homepage .kayard-search-bridge input,
+.kayard-homepage .kayard-search-bridge select {
   min-height: 44px;
   border-radius: 10px;
   color: #0A3340;
 }
-.kayad-homepage .kayad-search-bridge input::placeholder {
+.kayard-homepage .kayard-search-bridge input::placeholder {
   color: #789099;
   opacity: 1;
 }
-.kayad-homepage [aria-label="Vehicle categories"] button[aria-pressed="true"] {
+.kayard-homepage [aria-label="Vehicle categories"] button[aria-pressed="true"] {
   box-shadow: 0 4px 12px rgba(10,51,64,.14);
 }
 @media (max-width: 389px) {
-  .kayad-homepage .kayad-public-hero__mobile-card {
+  .kayard-homepage .kayard-public-hero__mobile-card {
     border-radius: 20px;
     padding: 14px 12px;
   }
-  .kayad-homepage .kayad-public-hero__mobile-card h1 {
+  .kayard-homepage .kayard-public-hero__mobile-card h1 {
     font-size: clamp(1.65rem, 7vw, 1.9rem);
     line-height: 1.04;
   }
-  .kayad-homepage .kayad-public-hero__mobile-card p {
+  .kayard-homepage .kayard-public-hero__mobile-card p {
     font-size: 12px;
     line-height: 1.4rem;
   }
-  .kayad-homepage .kayad-public-hero__vehicle-card {
+  .kayard-homepage .kayard-public-hero__vehicle-card {
     border-radius: 13px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .kayad-homepage .kayad-public-hero__primary-cta,
-  .kayad-homepage .kayad-public-hero__secondary-cta,
-  .kayad-homepage .kayad-public-hero__vehicle-card {
+  .kayard-homepage .kayard-public-hero__primary-cta,
+  .kayard-homepage .kayard-public-hero__secondary-cta,
+  .kayard-homepage .kayard-public-hero__vehicle-card {
     transition: none !important;
   }
 }
-.kayad-auth-brand-name { font-size: 1.35rem; letter-spacing: -.055em; color: var(--auth-ink); }
-.kayad-auth-brand [data-testid="brand-mark"] small { color: #7b8f96; opacity: 1; font-size: 7px !important; }
+.kayard-auth-brand-name { font-size: 1.35rem; letter-spacing: -.055em; color: var(--auth-ink); }
+.kayard-auth-brand [data-testid="brand-mark"] small { color: #7b8f96; opacity: 1; font-size: 7px !important; }
 
 /* Mobile polish (phones, < 1024px): a compact, professional hero and a slimmer dock.
    The hero previously took ~530px of a 844px phone screen before any vehicle was visible. */
 @media (max-width: 1023.98px) {
-  .kayad-homepage .kayad-public-hero .kayad-public-hero__mobile-card {
+  .kayard-homepage .kayard-public-hero .kayard-public-hero__mobile-card {
     padding: 12px 14px 14px;
     border-radius: 20px;
     max-width: 520px;
   }
-  .kayad-homepage .kayad-public-hero .kayad-public-hero__mobile-card > span:first-child {
+  .kayard-homepage .kayard-public-hero .kayard-public-hero__mobile-card > span:first-child {
     padding: 3px 9px;
     font-size: 9px;
     letter-spacing: .08em;
   }
-  .kayad-homepage .kayad-public-hero .kayad-public-hero__mobile-card h1 {
+  .kayard-homepage .kayard-public-hero .kayard-public-hero__mobile-card h1 {
     margin-top: 8px;
     font-size: clamp(1.4rem, 6.2vw, 1.8rem);
     line-height: 1.08;
   }
-  .kayad-homepage .kayad-public-hero .kayad-public-hero__mobile-card p {
+  .kayard-homepage .kayard-public-hero .kayard-public-hero__mobile-card p {
     margin-top: 6px;
     font-size: 12px;
     line-height: 1.35rem;
@@ -1027,78 +1027,78 @@
     -webkit-box-orient: vertical;
     overflow: hidden;
   }
-  .kayad-homepage .kayad-public-hero .kayad-public-hero__primary-cta,
-  .kayad-homepage .kayad-public-hero .kayad-public-hero__secondary-cta {
+  .kayard-homepage .kayard-public-hero .kayard-public-hero__primary-cta,
+  .kayard-homepage .kayard-public-hero .kayard-public-hero__secondary-cta {
     min-height: 42px;
     flex: 1 1 0;
     white-space: nowrap;
   }
   /* Vehicle images keep the admin-configured bounds but never exceed a compact height. */
-  .kayad-homepage .kayad-public-hero [data-testid="hero-pair-image-stage"] { max-height: 112px; }
-  .kayad-homepage .kayad-public-hero .kayad-public-hero__vehicle-card > div:last-child { padding: 6px 8px; }
-  .kayad-homepage .kayad-search-bridge { margin-top: -22px; }
+  .kayard-homepage .kayard-public-hero [data-testid="hero-pair-image-stage"] { max-height: 112px; }
+  .kayard-homepage .kayard-public-hero .kayard-public-hero__vehicle-card > div:last-child { padding: 6px 8px; }
+  .kayard-homepage .kayard-search-bridge { margin-top: -22px; }
 
   /* Slimmer, flatter bottom dock with larger, clearer tap targets. */
 }
 @media (max-width: 639px) {
-  .kayad-header .kayad-cta { min-height: 38px; padding: 0 11px; font-size: 12px; border-radius: 11px; gap: 5px; }
+  .kayard-header .kayard-cta { min-height: 38px; padding: 0 11px; font-size: 12px; border-radius: 11px; gap: 5px; }
 }
 
 /* Phone inventory scaling (2026-11-03): one compact toolbar row and compact
    photo-left vehicle cards, so a phone shows several vehicles per screen
    instead of one card per screen. Presentation only - same data, same handlers. */
 @media (max-width: 639px) {
-  .kayad-homepage .kayad-market-toolbar { margin-bottom: .75rem; border-radius: 18px; }
-  .kayad-homepage .kayad-market-toolbar > div:first-child { gap: .625rem; padding: .75rem; }
-  .kayad-homepage .kayad-market-toolbar .kayad-toolbar-blurb,
-  .kayad-homepage .kayad-market-toolbar [aria-label="Results per page"] { display: none !important; }
-  .kayad-homepage .kayad-market-toolbar h2 { margin-top: .25rem; font-size: 1.125rem; }
-  .kayad-homepage .kayad-market-toolbar .kayad-market-toolbar-controls { display: flex !important; flex-wrap: nowrap; gap: .5rem; width: 100%; }
-  .kayad-homepage .kayad-market-toolbar .kayad-market-toolbar-controls > * { width: auto; }
-  .kayad-homepage .kayad-market-toolbar .kayad-market-toolbar-controls > label.kayad-toolbar-control {
+  .kayard-homepage .kayard-market-toolbar { margin-bottom: .75rem; border-radius: 18px; }
+  .kayard-homepage .kayard-market-toolbar > div:first-child { gap: .625rem; padding: .75rem; }
+  .kayard-homepage .kayard-market-toolbar .kayard-toolbar-blurb,
+  .kayard-homepage .kayard-market-toolbar [aria-label="Results per page"] { display: none !important; }
+  .kayard-homepage .kayard-market-toolbar h2 { margin-top: .25rem; font-size: 1.125rem; }
+  .kayard-homepage .kayard-market-toolbar .kayard-market-toolbar-controls { display: flex !important; flex-wrap: nowrap; gap: .5rem; width: 100%; }
+  .kayard-homepage .kayard-market-toolbar .kayard-market-toolbar-controls > * { width: auto; }
+  .kayard-homepage .kayard-market-toolbar .kayard-market-toolbar-controls > label.kayard-toolbar-control {
     flex: 1 1 0; min-width: 0; width: auto; height: 42px; min-height: 42px; padding: 0 .625rem; gap: .5rem; justify-content: flex-start;
   }
-  .kayad-homepage .kayad-market-toolbar label.kayad-toolbar-control > span { width: auto; flex: 0 0 auto; }
-  .kayad-homepage .kayad-market-toolbar label.kayad-toolbar-control > select {
+  .kayard-homepage .kayard-market-toolbar label.kayard-toolbar-control > span { width: auto; flex: 0 0 auto; }
+  .kayard-homepage .kayard-market-toolbar label.kayard-toolbar-control > select {
     width: auto; flex: 1 1 0; min-width: 0; min-height: 0; height: 100%; text-align: left; color: #0A3340; font-size: 12px; text-overflow: ellipsis;
   }
-  .kayad-homepage .kayad-market-toolbar .kayad-market-toolbar-controls > [aria-label="Inventory view"] { flex: 0 0 auto; width: auto; height: 42px; min-height: 42px; }
-  .kayad-homepage .kayad-market-toolbar [aria-label="Inventory view"] button { min-height: 0; height: 34px; width: 38px; padding: 0; justify-content: center; }
-  .kayad-homepage .kayad-market-toolbar [aria-label="Inventory view"] button span { display: none; }
-  .kayad-homepage .kayad-market-toolbar [aria-label="Open inventory filters"] { flex: 0 0 auto; width: auto; height: 42px; min-height: 42px; padding: 0 .75rem; }
+  .kayard-homepage .kayard-market-toolbar .kayard-market-toolbar-controls > [aria-label="Inventory view"] { flex: 0 0 auto; width: auto; height: 42px; min-height: 42px; }
+  .kayard-homepage .kayard-market-toolbar [aria-label="Inventory view"] button { min-height: 0; height: 34px; width: 38px; padding: 0; justify-content: center; }
+  .kayard-homepage .kayard-market-toolbar [aria-label="Inventory view"] button span { display: none; }
+  .kayard-homepage .kayard-market-toolbar [aria-label="Open inventory filters"] { flex: 0 0 auto; width: auto; height: 42px; min-height: 42px; padding: 0 .75rem; }
 
-  .kayad-homepage .kayad-inventory-grid,
-  .kayad-homepage [data-testid="inventory-grid"][data-view-mode="list"] { gap: .625rem; }
+  .kayard-homepage .kayard-inventory-grid,
+  .kayard-homepage [data-testid="inventory-grid"][data-view-mode="list"] { gap: .625rem; }
   /* Phone vehicle card (2026-11-06 approved mockup): a full-width card with the whole photo fitted
      on a neutral stage, a thumbnail strip beneath it, price beside a spec grid, and two actions. */
-  .kayad-homepage .kayad-vehicle-card { display: flex !important; flex-direction: column; border-radius: 22px; box-shadow: 0 6px 20px rgba(10, 51, 64, .08); }
-  .kayad-homepage .kayad-vehicle-card:hover { transform: none; }
-  .kayad-homepage .kayad-vehicle-card .kayad-vc-media { height: auto !important; width: 100% !important; aspect-ratio: 16 / 10; min-height: 0; }
-  .kayad-homepage .kayad-vehicle-card .kayad-vc-body { padding: .875rem 1rem 1rem; }
-  .kayad-homepage .kayad-vehicle-card .kayad-vc-kicker { margin-bottom: .125rem; font-size: 11px; letter-spacing: 0; }
-  .kayad-homepage .kayad-vehicle-card .kayad-vc-specs > span { white-space: nowrap; }
-  .kayad-homepage .kayad-vehicle-card .kayad-vc-inspection { display: none; }
+  .kayard-homepage .kayard-vehicle-card { display: flex !important; flex-direction: column; border-radius: 22px; box-shadow: 0 6px 20px rgba(10, 51, 64, .08); }
+  .kayard-homepage .kayard-vehicle-card:hover { transform: none; }
+  .kayard-homepage .kayard-vehicle-card .kayard-vc-media { height: auto !important; width: 100% !important; aspect-ratio: 16 / 10; min-height: 0; }
+  .kayard-homepage .kayard-vehicle-card .kayard-vc-body { padding: .875rem 1rem 1rem; }
+  .kayard-homepage .kayard-vehicle-card .kayard-vc-kicker { margin-bottom: .125rem; font-size: 11px; letter-spacing: 0; }
+  .kayard-homepage .kayard-vehicle-card .kayard-vc-specs > span { white-space: nowrap; }
+  .kayard-homepage .kayard-vehicle-card .kayard-vc-inspection { display: none; }
 }
 
 /* Very narrow phones (320px): the title/price and the spec grid stack so nothing clips. */
 @media (max-width: 359px) {
-  .kayad-homepage .kayad-vehicle-card .kayad-vc-main { grid-template-columns: minmax(0, 1fr); row-gap: .625rem; }
-  .kayad-homepage .kayad-vehicle-card .kayad-vc-specs { grid-column: 1; grid-row: auto; border-left: 0; padding-left: 0; padding-top: .625rem; border-top: 1px solid #D7E7E4; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem .75rem; }
-  .kayad-homepage .kayad-vehicle-card .kayad-vc-actions { grid-template-columns: minmax(0, 1fr); }
+  .kayard-homepage .kayard-vehicle-card .kayard-vc-main { grid-template-columns: minmax(0, 1fr); row-gap: .625rem; }
+  .kayard-homepage .kayard-vehicle-card .kayard-vc-specs { grid-column: 1; grid-row: auto; border-left: 0; padding-left: 0; padding-top: .625rem; border-top: 1px solid #D7E7E4; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem .75rem; }
+  .kayard-homepage .kayard-vehicle-card .kayard-vc-actions { grid-template-columns: minmax(0, 1fr); }
 }
 
 
 /* Desktop toolbar: headline on one row, controls on their own row, so Show / Sort / Columns / View never wrap raggedly. */
 @media (min-width: 1024px) and (max-width: 1439px) {
-  .kayad-homepage .kayad-market-toolbar > div:first-child { flex-direction: column; align-items: stretch; gap: .875rem; }
-  .kayad-homepage .kayad-market-toolbar .kayad-market-toolbar-controls { justify-content: flex-start; }
+  .kayard-homepage .kayard-market-toolbar > div:first-child { flex-direction: column; align-items: stretch; gap: .875rem; }
+  .kayard-homepage .kayard-market-toolbar .kayard-market-toolbar-controls { justify-content: flex-start; }
 }
 
 /* Touch targets (2026-11-04): text links and chips that were 15-35px tall on phones now meet a ~40-44px tap size
    without changing how they look on desktop. */
 @media (max-width: 639px) {
   footer a, footer button { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding-inline: .5rem; }
-  .kayad-homepage .kayad-search-bridge button { min-height: 40px; }
+  .kayard-homepage .kayard-search-bridge button { min-height: 40px; }
   a[href="/forgot-password"], a[href="/login"], a[href="/register"] { display: inline-flex; align-items: center; min-height: 40px; }
   .btn.btn-sm { min-height: 40px; }
 }
@@ -1106,95 +1106,95 @@
 /* Winner certificate: print only the certificate card. */
 @media print {
   body * { visibility: hidden !important; }
-  .kayad-certificate, .kayad-certificate * { visibility: visible !important; }
-  .kayad-certificate-overlay { position: static !important; background: #fff !important; backdrop-filter: none !important; }
-  .kayad-certificate { position: absolute; left: 0; top: 0; width: 100%; max-width: none !important; box-shadow: none !important; }
-  .kayad-no-print { display: none !important; }
+  .kayard-certificate, .kayard-certificate * { visibility: visible !important; }
+  .kayard-certificate-overlay { position: static !important; background: #fff !important; backdrop-filter: none !important; }
+  .kayard-certificate { position: absolute; left: 0; top: 0; width: 100%; max-width: none !important; box-shadow: none !important; }
+  .kayard-no-print { display: none !important; }
 }
 
 
 /* KAYARD private-seller workspace: one shell, one navigation system, responsive containment. */
-.kayad-portal--seller {
+.kayard-portal--seller {
   width: 100%;
   min-width: 0;
   max-width: 100%;
   overflow-x: clip;
   box-sizing: border-box;
 }
-.kayad-portal--seller *,
-.kayad-portal--seller *::before,
-.kayad-portal--seller *::after {
+.kayard-portal--seller *,
+.kayard-portal--seller *::before,
+.kayard-portal--seller *::after {
   box-sizing: border-box;
 }
-.kayad-portal--seller > aside {
+.kayard-portal--seller > aside {
   flex: 0 0 16rem;
   min-width: 16rem;
   max-width: 16rem;
   z-index: 20;
 }
-.kayad-portal--seller > main {
+.kayard-portal--seller > main {
   min-width: 0;
   width: 100%;
   max-width: 100%;
   overflow-x: clip;
 }
-.kayad-portal--seller [data-testid="private-seller-listing-wizard"] {
+.kayard-portal--seller [data-testid="private-seller-listing-wizard"] {
   width: 100%;
   min-width: 0;
   max-width: 64rem;
   margin-inline: auto;
 }
-.kayad-portal--seller [data-testid="private-seller-listing-wizard"] > section,
-.kayad-portal--seller [data-testid="private-seller-listing-wizard"] label,
-.kayad-portal--seller [data-testid="private-seller-listing-wizard"] input,
-.kayad-portal--seller [data-testid="private-seller-listing-wizard"] textarea,
-.kayad-portal--seller [data-testid="private-seller-listing-wizard"] select {
+.kayard-portal--seller [data-testid="private-seller-listing-wizard"] > section,
+.kayard-portal--seller [data-testid="private-seller-listing-wizard"] label,
+.kayard-portal--seller [data-testid="private-seller-listing-wizard"] input,
+.kayard-portal--seller [data-testid="private-seller-listing-wizard"] textarea,
+.kayard-portal--seller [data-testid="private-seller-listing-wizard"] select {
   min-width: 0;
   max-width: 100%;
 }
 @media (max-width: 1023px) {
-  .kayad-portal--seller {
+  .kayard-portal--seller {
     display: block;
     padding-top: 4rem;
   }
-  .kayad-portal--seller > main {
+  .kayard-portal--seller > main {
     min-height: calc(100dvh - 4rem);
     padding-top: 0;
     padding-bottom: max(1rem, env(safe-area-inset-bottom));
   }
-  .kayad-portal--seller [data-testid="private-seller-listing-wizard"] {
+  .kayard-portal--seller [data-testid="private-seller-listing-wizard"] {
     padding-inline: 0;
   }
-  .kayad-portal--seller [data-testid="private-seller-listing-wizard"] > section {
+  .kayard-portal--seller [data-testid="private-seller-listing-wizard"] > section {
     border-radius: 1rem;
   }
-  .kayad-portal--seller [data-testid="private-seller-listing-wizard"] input,
-  .kayad-portal--seller [data-testid="private-seller-listing-wizard"] textarea,
-  .kayad-portal--seller [data-testid="private-seller-listing-wizard"] select {
+  .kayard-portal--seller [data-testid="private-seller-listing-wizard"] input,
+  .kayard-portal--seller [data-testid="private-seller-listing-wizard"] textarea,
+  .kayard-portal--seller [data-testid="private-seller-listing-wizard"] select {
     font-size: 16px;
   }
 }
 @media (max-width: 420px) {
-  .kayad-portal--seller > main > div {
+  .kayard-portal--seller > main > div {
     padding-inline: .75rem;
   }
-  .kayad-portal--seller [data-testid="private-seller-listing-wizard"] > section {
+  .kayard-portal--seller [data-testid="private-seller-listing-wizard"] > section {
     padding: .875rem;
   }
 }
 
 /* Public notice ticker: pause motion whenever a visitor points at it or
    tabs into it, and suppress decorative motion for reduced-motion users. */
-.kayad-top-ticker:hover .animate-marquee,
-.kayad-top-ticker:focus-within .animate-marquee {
+.kayard-top-ticker:hover .animate-marquee,
+.kayard-top-ticker:focus-within .animate-marquee {
   animation-play-state: paused !important;
 }
 @media (prefers-reduced-motion: reduce) {
-  .kayad-top-ticker .animate-marquee {
+  .kayard-top-ticker .animate-marquee {
     animation: none !important;
     transform: none !important;
   }
-  .kayad-top-ticker .transition-all {
+  .kayard-top-ticker .transition-all {
     transition: none !important;
   }
 }
@@ -1203,8 +1203,8 @@
    result column is too narrow to honour them. The toolbar and grid share
    this container, so the control follows usable content width rather than
    the outer viewport alone. */
-@container kayad-inventory-results (max-width: 679px) {
-  .kayad-toolbar-control[aria-label="Desktop grid columns"] {
+@container kayard-inventory-results (max-width: 679px) {
+  .kayard-toolbar-control[aria-label="Desktop grid columns"] {
     display: none !important;
   }
 }
@@ -1216,33 +1216,33 @@
    List becomes a compact horizontal result with the image on the left. Both
    modes continue to render the same canonical vehicle card and action handlers. */
 @media (max-width: 639px) {
-  .kayad-homepage [data-testid="inventory-grid"][data-view-mode="grid"] {
+  .kayard-homepage [data-testid="inventory-grid"][data-view-mode="grid"] {
     display: grid !important;
     grid-template-columns: minmax(0, 1fr) !important;
     align-items: stretch;
     gap: .75rem;
   }
   /* Approved mobile design: two compact cards when the result area is >= 320px. */
-  @container kayad-inventory-results (min-width: 320px) {
-    .kayad-homepage [data-testid="inventory-grid"][data-view-mode="grid"] {
+  @container kayard-inventory-results (min-width: 320px) {
+    .kayard-homepage [data-testid="inventory-grid"][data-view-mode="grid"] {
       grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
       gap: 10px;
     }
   }
 
-  .kayad-homepage [data-testid="inventory-grid"][data-view-mode="grid"] .kayad-vehicle-card {
+  .kayard-homepage [data-testid="inventory-grid"][data-view-mode="grid"] .kayard-vehicle-card {
     display: flex !important;
     flex-direction: column !important;
     width: 100%;
   }
 
-  .kayad-homepage [data-testid="inventory-grid"][data-view-mode="list"] {
+  .kayard-homepage [data-testid="inventory-grid"][data-view-mode="list"] {
     display: flex !important;
     flex-direction: column !important;
     gap: .625rem;
   }
 
-  .kayad-homepage [data-testid="inventory-grid"][data-view-mode="list"] .kayad-vehicle-card {
+  .kayard-homepage [data-testid="inventory-grid"][data-view-mode="list"] .kayard-vehicle-card {
     display: flex !important;
     flex-direction: row !important;
     align-items: stretch;
@@ -1251,7 +1251,7 @@
     border-radius: 16px;
   }
 
-  .kayad-homepage [data-testid="inventory-grid"][data-view-mode="list"] .kayad-vehicle-card > .kayad-vc-media {
+  .kayard-homepage [data-testid="inventory-grid"][data-view-mode="list"] .kayard-vehicle-card > .kayard-vc-media {
     flex: 0 0 36%;
     width: 36% !important;
     min-width: 104px;
@@ -1262,22 +1262,22 @@
     align-self: stretch;
   }
 
-  .kayad-homepage [data-testid="inventory-grid"][data-view-mode="list"] .kayad-vehicle-card > [data-testid="card-thumbnails"] {
+  .kayard-homepage [data-testid="inventory-grid"][data-view-mode="list"] .kayard-vehicle-card > [data-testid="card-thumbnails"] {
     display: none !important;
   }
 
-  .kayad-homepage [data-testid="inventory-grid"][data-view-mode="list"] .kayad-vehicle-card .kayad-vc-body {
+  .kayard-homepage [data-testid="inventory-grid"][data-view-mode="list"] .kayard-vehicle-card .kayard-vc-body {
     flex: 1 1 0;
     width: 0;
     min-width: 0;
     padding: .7rem .75rem;
   }
 
-  .kayad-homepage [data-testid="inventory-grid"][data-view-mode="list"] .kayad-vehicle-card .kayad-vc-loc {
+  .kayard-homepage [data-testid="inventory-grid"][data-view-mode="list"] .kayard-vehicle-card .kayard-vc-loc {
     display: none !important;
   }
 
-  .kayad-homepage [data-testid="inventory-grid"][data-view-mode="list"] .kayad-vehicle-card .kayad-vc-main {
+  .kayard-homepage [data-testid="inventory-grid"][data-view-mode="list"] .kayard-vehicle-card .kayard-vc-main {
     display: flex !important;
     flex-direction: column !important;
     align-items: stretch;
@@ -1285,28 +1285,28 @@
     min-width: 0;
   }
 
-  .kayad-homepage [data-testid="inventory-grid"][data-view-mode="list"] .kayad-vehicle-card .kayad-vc-main > div:first-child {
+  .kayard-homepage [data-testid="inventory-grid"][data-view-mode="list"] .kayard-vehicle-card .kayard-vc-main > div:first-child {
     min-width: 0;
   }
 
-  .kayad-homepage [data-testid="inventory-grid"][data-view-mode="list"] .kayad-vehicle-card .kayad-vc-kicker {
+  .kayard-homepage [data-testid="inventory-grid"][data-view-mode="list"] .kayard-vehicle-card .kayard-vc-kicker {
     font-size: 9px;
     line-height: 1.2;
   }
 
-  .kayad-homepage [data-testid="inventory-grid"][data-view-mode="list"] .kayad-vehicle-card .kayad-vc-main h3 {
+  .kayard-homepage [data-testid="inventory-grid"][data-view-mode="list"] .kayard-vehicle-card .kayard-vc-main h3 {
     font-size: 13px !important;
     line-height: 1.25;
     text-transform: none;
   }
 
-  .kayad-homepage [data-testid="inventory-grid"][data-view-mode="list"] .kayad-vehicle-card .kayad-vc-price {
+  .kayard-homepage [data-testid="inventory-grid"][data-view-mode="list"] .kayard-vehicle-card .kayard-vc-price {
     margin-top: .25rem;
     font-size: 18px !important;
     line-height: 1.2;
   }
 
-  .kayad-homepage [data-testid="inventory-grid"][data-view-mode="list"] .kayad-vehicle-card .kayad-vc-specs {
+  .kayard-homepage [data-testid="inventory-grid"][data-view-mode="list"] .kayard-vehicle-card .kayard-vc-specs {
     display: grid !important;
     grid-template-columns: minmax(0, 1fr) !important;
     grid-column: auto !important;
@@ -1318,18 +1318,18 @@
     font-size: 10px !important;
   }
 
-  .kayad-homepage [data-testid="inventory-grid"][data-view-mode="list"] .kayad-vehicle-card .kayad-vc-specs > span {
+  .kayard-homepage [data-testid="inventory-grid"][data-view-mode="list"] .kayard-vehicle-card .kayard-vc-specs > span {
     min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
 
-  .kayad-homepage [data-testid="inventory-grid"][data-view-mode="list"] .kayad-vehicle-card .kayad-vc-inspection {
+  .kayard-homepage [data-testid="inventory-grid"][data-view-mode="list"] .kayard-vehicle-card .kayard-vc-inspection {
     display: none !important;
   }
 
-  .kayad-homepage [data-testid="inventory-grid"][data-view-mode="list"] .kayad-vehicle-card .kayad-vc-actions {
+  .kayard-homepage [data-testid="inventory-grid"][data-view-mode="list"] .kayard-vehicle-card .kayard-vc-actions {
     display: grid !important;
     grid-template-columns: minmax(0, 1fr) !important;
     gap: .35rem;
@@ -1337,7 +1337,7 @@
     padding-top: .5rem;
   }
 
-  .kayad-homepage [data-testid="inventory-grid"][data-view-mode="list"] .kayad-vehicle-card .kayad-vc-actions button {
+  .kayard-homepage [data-testid="inventory-grid"][data-view-mode="list"] .kayard-vehicle-card .kayard-vc-actions button {
     min-width: 0;
     min-height: 40px;
     padding: .45rem .5rem;
@@ -1348,7 +1348,7 @@
   /* Keep the Grid/List switch visibly available and comfortably tappable on
      phones. Earlier toolbar rules gave this group a 40px button height and
      could let surrounding responsive control rules shrink it. */
-  .kayad-homepage .kayad-market-toolbar [data-testid="inventory-view-controls"] {
+  .kayard-homepage .kayard-market-toolbar [data-testid="inventory-view-controls"] {
     display: flex !important;
     flex: 0 0 auto;
     align-items: center;
@@ -1364,7 +1364,7 @@
     border-radius: 12px;
   }
 
-  .kayad-homepage .kayad-market-toolbar [data-testid="inventory-view-controls"] button {
+  .kayard-homepage .kayard-market-toolbar [data-testid="inventory-view-controls"] button {
     display: inline-flex !important;
     align-items: center;
     justify-content: center;
@@ -1380,13 +1380,13 @@
 }
 
 @media (max-width: 359px) {
-  .kayad-homepage [data-testid="inventory-grid"][data-view-mode="list"] .kayad-vehicle-card > .kayad-vc-media {
+  .kayard-homepage [data-testid="inventory-grid"][data-view-mode="list"] .kayard-vehicle-card > .kayard-vc-media {
     flex-basis: 34%;
     width: 34% !important;
     min-width: 92px;
   }
 
-  .kayad-homepage [data-testid="inventory-grid"][data-view-mode="list"] .kayad-vehicle-card .kayad-vc-body {
+  .kayard-homepage [data-testid="inventory-grid"][data-view-mode="list"] .kayard-vehicle-card .kayard-vc-body {
     padding: .6rem;
   }
 }

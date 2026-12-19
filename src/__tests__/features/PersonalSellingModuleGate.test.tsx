@@ -24,13 +24,13 @@ describe('Personal selling module inside the unified account', () => {
     getMySellerCapability.mockResolvedValue(cap(st));
     mount('user', 'listing-quality');
     expect(await screen.findByLabelText('My vehicles and selling tools')).toBeTruthy();
-    expect(screen.queryByTestId('kayad-seller-access-state')).toBeNull();
+    expect(screen.queryByTestId('kayard-seller-access-state')).toBeNull();
   });
 
   it.each(['pending', 'rejected', 'suspended', 'revoked'])('%s capability still gates creating a new listing', async (st) => {
     getMySellerCapability.mockResolvedValue(cap(st));
     mount('user', 'listing-wizard');
-    expect(await screen.findByTestId('kayad-seller-access-state')).toBeTruthy();
+    expect(await screen.findByTestId('kayard-seller-access-state')).toBeTruthy();
     expect(screen.queryByTestId('personal-account-listing-wizard')).toBeNull();
   });
 
@@ -38,27 +38,27 @@ describe('Personal selling module inside the unified account', () => {
     getMySellerCapability.mockResolvedValue(cap('suspended'));
     mount('user', 'trust-center');
     expect(await screen.findByText('Your verification status')).toBeTruthy();
-    expect(screen.queryByTestId('kayad-seller-access-state')).toBeNull();
+    expect(screen.queryByTestId('kayard-seller-access-state')).toBeNull();
   });
 
   it('keeps Help & Support accessible when selling capability is restricted', async () => {
     getMySellerCapability.mockResolvedValue(cap('suspended'));
     mount('user', 'help');
     expect(await screen.findByText(/Need help with your account/i)).toBeTruthy();
-    expect(screen.queryByTestId('kayad-seller-access-state')).toBeNull();
+    expect(screen.queryByTestId('kayard-seller-access-state')).toBeNull();
   });
   it('free policy default admits personal accounts without seller application or package', async () => {
     getMySellerCapability.mockResolvedValue({ ...cap('approved'), source: 'policy_default', canApply: false, canList: true });
     mount('user');
     expect(await screen.findByLabelText('My vehicles and selling tools')).toBeTruthy();
-    expect(screen.queryByTestId('kayad-seller-access-state')).toBeNull();
+    expect(screen.queryByTestId('kayard-seller-access-state')).toBeNull();
   });
 
   it.each(['buyer', 'individual_seller', 'broker'])('the retired %s role is not a personal account: no selling module and no capability lookup', async (retired) => {
     mount(retired, 'listing-wizard');
     await new Promise((r) => setTimeout(r, 50));
     expect(screen.queryByLabelText('My vehicles and selling tools')).toBeNull();
-    expect(screen.queryByTestId('kayad-seller-access-state')).toBeNull();
+    expect(screen.queryByTestId('kayard-seller-access-state')).toBeNull();
     expect(getMySellerCapability).not.toHaveBeenCalled();
   });
 
@@ -73,13 +73,13 @@ describe('Personal selling module inside the unified account', () => {
     getMySellerCapability.mockResolvedValue(cap('approved'));
     mount('user');
     expect(await screen.findByLabelText('My vehicles and selling tools')).toBeTruthy();
-    expect(screen.queryByTestId('kayad-seller-access-state')).toBeNull();
+    expect(screen.queryByTestId('kayard-seller-access-state')).toBeNull();
   });
   it('an existing personal account keeps the workspace while the status loads (no regression)', async () => {
     getMySellerCapability.mockReturnValue(new Promise(() => {}));
     mount('user');
     expect(await screen.findByLabelText('My vehicles and selling tools')).toBeTruthy();
-    expect(screen.queryByTestId('kayad-seller-access-state')).toBeNull();
+    expect(screen.queryByTestId('kayard-seller-access-state')).toBeNull();
   });
   it('a suspended personal seller can still inspect existing vehicle history', async () => {
     getMySellerCapability.mockResolvedValue(cap('suspended'));
@@ -89,12 +89,12 @@ describe('Personal selling module inside the unified account', () => {
   it('a pending personal seller is blocked when approval is explicitly required', async () => {
     getMySellerCapability.mockResolvedValue({ ...cap('pending'), approvalRequired: true });
     mount('user', 'listing-wizard');
-    await screen.findByTestId('kayad-seller-access-state');
+    await screen.findByTestId('kayard-seller-access-state');
     expect(screen.queryByText('My Listings')).toBeNull();
   });
   it('staff roles never see the personal application', async () => {
     mount('admin');
     expect(getMySellerCapability).not.toHaveBeenCalled();
-    expect(screen.queryByTestId('kayad-seller-access-state')).toBeNull();
+    expect(screen.queryByTestId('kayard-seller-access-state')).toBeNull();
   });
 });

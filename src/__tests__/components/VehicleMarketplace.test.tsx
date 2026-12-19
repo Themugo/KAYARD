@@ -102,15 +102,15 @@ describe('VehicleMarketplace - real inventory grid (redesigned layout)', () => {
 
   it('keeps the mobile toolbar controls grouped for responsive layout', async () => {
     await renderMarketplace({ ...baseProps });
-    expect(document.querySelector('.kayad-market-toolbar-controls')).toBeInTheDocument();
-    expect(document.querySelector('.kayad-inventory-search-row')).toBeInTheDocument();
+    expect(document.querySelector('.kayard-market-toolbar-controls')).toBeInTheDocument();
+    expect(document.querySelector('.kayard-inventory-search-row')).toBeInTheDocument();
   });
 
 
   it('catalogue cards carry no inspection banner or booking CTA (inspection lives on vehicle details)', async () => {
     await renderMarketplace({ ...baseProps });
     await screen.findByTestId('inventory-grid');
-    expect(document.querySelector('.kayad-vc-inspection')).toBeNull();
+    expect(document.querySelector('.kayard-vc-inspection')).toBeNull();
     const grid = screen.getByTestId('inventory-grid');
     expect(grid.textContent).not.toMatch(/No inspection report yet/i);
     expect(within(grid).queryByRole('button', { name: /^Request/ })).toBeNull();
@@ -134,9 +134,9 @@ describe('VehicleMarketplace - real inventory grid (redesigned layout)', () => {
   it('list mode is a distinct row layout hook (not just a column change) and grid restores columns', async () => {
     await renderMarketplace({ ...baseProps });
     await screen.findByTestId('inventory-grid');
-    expect(document.querySelector('.kayad-vehicle-card')?.getAttribute('data-layout')).toBe('grid');
+    expect(document.querySelector('.kayard-vehicle-card')?.getAttribute('data-layout')).toBe('grid');
     fireEvent.click(screen.getByRole('button', { name: 'List view' }));
-    await waitFor(() => expect(document.querySelector('.kayad-vehicle-card')?.getAttribute('data-layout')).toBe('list'));
+    await waitFor(() => expect(document.querySelector('.kayard-vehicle-card')?.getAttribute('data-layout')).toBe('list'));
     expect(screen.getByTestId('inventory-grid').hasAttribute('data-columns')).toBe(false);
     expect(screen.queryByRole('group', { name: 'Desktop grid columns' })).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Grid view' }));
@@ -165,12 +165,12 @@ describe('VehicleMarketplace - real inventory grid (redesigned layout)', () => {
       pagination: { page: 1, limit: 24, total: 1, pages: 1 },
     });
     await renderMarketplace({ ...baseProps, vehicles: [] });
-    await waitFor(() => expect(document.querySelectorAll('.kayad-vehicle-card').length).toBe(1));
-    const card = document.querySelector('.kayad-vehicle-card') as HTMLElement;
-    ['kayad-vc-media', 'kayad-vc-body', 'kayad-vc-price', 'kayad-vc-specs', 'kayad-vc-cta'].forEach((c) => expect(card.querySelector('.' + c)).toBeTruthy());
+    await waitFor(() => expect(document.querySelectorAll('.kayard-vehicle-card').length).toBe(1));
+    const card = document.querySelector('.kayard-vehicle-card') as HTMLElement;
+    ['kayard-vc-media', 'kayard-vc-body', 'kayard-vc-price', 'kayard-vc-specs', 'kayard-vc-cta'].forEach((c) => expect(card.querySelector('.' + c)).toBeTruthy());
     expect(card.textContent).not.toMatch(/\b0 km\b/);
-    expect(card.querySelector('.kayad-vc-specs')?.textContent).toContain('Nairobi');
-    expect(document.querySelector('.kayad-toolbar-blurb')).toBeInTheDocument();
+    expect(card.querySelector('.kayard-vc-specs')?.textContent).toContain('Nairobi');
+    expect(document.querySelector('.kayard-toolbar-blurb')).toBeInTheDocument();
   });
 
   it('a dealer showroom queries that dealer only and shows a clearable Dealer chip', async () => {
@@ -537,8 +537,8 @@ describe('VehicleMarketplace - real inventory grid (redesigned layout)', () => {
       const inventoryGrid = screen.getByTestId('inventory-grid');
       expect(inventoryGrid.getAttribute('data-view-mode')).toBe('grid');
       expect(inventoryGrid.getAttribute('data-columns')).toBe('4');
-      expect(inventoryGrid.className).toContain('kayad-inventory-grid');
-      expect(inventoryGrid.style.getPropertyValue('--kayad-grid-columns')).toBe('4');
+      expect(inventoryGrid.className).toContain('kayard-inventory-grid');
+      expect(inventoryGrid.style.getPropertyValue('--kayard-grid-columns')).toBe('4');
     }, { timeout: 2000 });
   });
 
@@ -592,12 +592,12 @@ describe('VehicleMarketplace - real inventory grid (redesigned layout)', () => {
     await renderMarketplace({ ...baseProps, onSearchChange, isHomePage: true });
     const search = screen.getByRole('searchbox', { name: /Search vehicles by make, model or keyword/i });
     const row = screen.getByTestId('mobile-search-row');
-    const toolbar = screen.getByRole('heading', { name: /Vehicle Inventory/i }).closest('.kayad-market-toolbar');
+    const toolbar = screen.getByRole('heading', { name: /Vehicle Inventory/i }).closest('.kayard-market-toolbar');
     expect(toolbar).toBeTruthy();
     // Reference layout: search + Filters sit directly above the white inventory panel that holds the toolbar.
     expect(row.compareDocumentPosition(toolbar!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(row.parentElement).toHaveClass('kayad-inventory-column');
-    expect(row.nextElementSibling).toHaveClass('kayad-inventory-panel');
+    expect(row.parentElement).toHaveClass('kayard-inventory-column');
+    expect(row.nextElementSibling).toHaveClass('kayard-inventory-panel');
     expect(row.contains(search)).toBe(true);
     fireEvent.change(search, { target: { value: 'Mazda' } });
     expect(onSearchChange).toHaveBeenCalledWith('Mazda');
@@ -617,8 +617,8 @@ describe('VehicleMarketplace - real inventory grid (redesigned layout)', () => {
         fireEvent.click(screen.getByRole('button', { name: new RegExp(`^${columns} columns`) }));
         const grid = screen.getByTestId('inventory-grid');
         expect(grid.getAttribute('data-columns')).toBe(String(columns));
-        expect(grid.className).toContain('kayad-inventory-grid');
-        expect(grid.style.getPropertyValue('--kayad-grid-columns')).toBe(String(columns));
+        expect(grid.className).toContain('kayard-inventory-grid');
+        expect(grid.style.getPropertyValue('--kayard-grid-columns')).toBe(String(columns));
         expect(screen.getByRole('button', { name: new RegExp(`^${columns} columns`) }).getAttribute('aria-pressed')).toBe('true');
       });
     }
@@ -732,10 +732,10 @@ describe('VehicleMarketplace - real inventory grid (redesigned layout)', () => {
 
     const firstVehicle = INITIAL_VEHICLES[0];
     const assertCardActions = () => {
-      const card = document.querySelector('.kayad-vehicle-card');
+      const card = document.querySelector('.kayard-vehicle-card');
       expect(card).toBeTruthy();
-      expect(card?.querySelector('.kayad-vc-media')).toBeTruthy();
-      expect(card?.querySelector('.kayad-vc-body')).toBeTruthy();
+      expect(card?.querySelector('.kayard-vc-media')).toBeTruthy();
+      expect(card?.querySelector('.kayard-vc-body')).toBeTruthy();
       expect(within(card as HTMLElement).getByRole('button', { name: new RegExp(`Save ${firstVehicle.title}`) })).toBeInTheDocument();
       expect(within(card as HTMLElement).getByRole('button', { name: /View vehicle details/i })).toBeInTheDocument();
       expect(within(card as HTMLElement).getByRole('button', { name: new RegExp(`Contact seller about ${firstVehicle.title}`) })).toBeInTheDocument();
@@ -746,7 +746,7 @@ describe('VehicleMarketplace - real inventory grid (redesigned layout)', () => {
     await waitFor(() => expect(screen.getByTestId('inventory-grid')).toHaveAttribute('data-view-mode', 'list'));
     assertCardActions();
 
-    const card = document.querySelector('.kayad-vehicle-card') as HTMLElement;
+    const card = document.querySelector('.kayard-vehicle-card') as HTMLElement;
     fireEvent.click(within(card).getByRole('button', { name: new RegExp(`Save ${firstVehicle.title}`) }));
     expect(onToggleSave).toHaveBeenCalledWith(firstVehicle.id);
     fireEvent.click(within(card).getByRole('button', { name: /View vehicle details/i }));
@@ -799,7 +799,7 @@ describe('VehicleMarketplace - real inventory grid (redesigned layout)', () => {
       const grid = screen.getByTestId('inventory-grid');
       expect(grid.getAttribute('data-view-mode')).toBe('grid');
       expect(grid.getAttribute('data-columns')).toBe('4');
-      expect(grid.style.getPropertyValue('--kayad-grid-columns')).toBe('4');
+      expect(grid.style.getPropertyValue('--kayard-grid-columns')).toBe('4');
     });
 
     fireEvent.change(screen.getByRole('combobox', { name: /Sort inventory/i }), { target: { value: 'price-asc' } });

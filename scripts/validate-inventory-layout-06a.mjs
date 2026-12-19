@@ -15,22 +15,22 @@ check('3/4/5 controls all update the same canonical gridColumns state', () => {
   assert.match(component, /getAvailableGridColumns\(inventoryResultsWidth\)|availableGridColumns\.map\(\(n\)\s*=>/);
   assert.match(component, /onClick=\{\(\)\s*=>\s*setGridColumns\(n\)\}/);
   assert.match(component, /data-columns=\{viewMode === 'grid' \? gridColumns : undefined\}/);
-  assert.match(component, /'--kayad-grid-columns': gridColumns/);
+  assert.match(component, /'--kayard-grid-columns': gridColumns/);
 });
 
 check('4-column selection has a real container-query rule at desktop result widths', () => {
-  assert.match(css, /@container kayad-inventory-results \(min-width: 940px\)[\s\S]*?\.kayad-inventory-grid\[data-columns="4"\][\s\S]*?grid-template-columns:\s*repeat\(4,\s*minmax\(0,\s*1fr\)\)/);
+  assert.match(css, /@container kayard-inventory-results \(min-width: 940px\)[\s\S]*?\.kayard-inventory-grid\[data-columns="4"\][\s\S]*?grid-template-columns:\s*repeat\(4,\s*minmax\(0,\s*1fr\)\)/);
 });
 
 check('5-column selection upgrades to five only when the result container is wide enough', () => {
-  assert.match(css, /@container kayad-inventory-results \(min-width: 1280px\)[\s\S]*?\.kayad-inventory-grid\[data-columns="5"\][\s\S]*?grid-template-columns:\s*repeat\(5,\s*minmax\(0,\s*1fr\)\)/);
+  assert.match(css, /@container kayard-inventory-results \(min-width: 1280px\)[\s\S]*?\.kayard-inventory-grid\[data-columns="5"\][\s\S]*?grid-template-columns:\s*repeat\(5,\s*minmax\(0,\s*1fr\)\)/);
 });
 
 check('tablet and mobile retain responsive fallback grids without exposing desktop column controls', () => {
   assert.match(component, /aria-label="Desktop grid columns"/);
   assert.match(component, /className="[^"]*hidden[^"]*lg:flex"[^>]*role="group" aria-label="Desktop grid columns"/);
   assert.match(responsive, /@media \(min-width: 640px\) and \(max-width: 1023px\)[\s\S]*?inventory-grid[\s\S]*?grid-template-columns:\s*repeat\(2,\s*minmax\(0,\s*1fr\)\)/);
-  assert.match(css, /@media \(max-width: 639px\)[\s\S]*?\.kayad-homepage \.kayad-inventory-grid[\s\S]*?grid-template-columns:\s*minmax\(0,\s*1fr\)/);
+  assert.match(css, /@media \(max-width: 639px\)[\s\S]*?\.kayard-homepage \.kayard-inventory-grid[\s\S]*?grid-template-columns:\s*minmax\(0,\s*1fr\)/);
 });
 
 check('switching grid/list retains the chosen column preference', () => {
@@ -48,7 +48,7 @@ check('grid and list controls expose stable accessible names and pressed state',
 check('mobile grid remains image-first while mobile list becomes a horizontal compact card', () => {
   assert.match(css, /data-view-mode="grid"[\s\S]*?flex-direction:\s*column\s*!important/);
   assert.match(css, /data-view-mode="list"[\s\S]*?flex-direction:\s*row\s*!important/);
-  assert.match(css, /data-view-mode="list"[\s\S]*?kayad-vc-media[\s\S]*?flex:\s*0\s+0\s+36%/);
+  assert.match(css, /data-view-mode="list"[\s\S]*?kayard-vc-media[\s\S]*?flex:\s*0\s+0\s+36%/);
   assert.match(css, /data-view-mode="list"[\s\S]*?card-thumbnails[\s\S]*?display:\s*none\s*!important/);
 });
 

@@ -5,7 +5,7 @@ const read = (p) => fs.readFileSync(path.join(dist, p), 'utf8');
 const html = read('index.html');
 const rel = JSON.parse(read('release.json'));
 if (!rel.releaseId) fail.push('release.json has no releaseId'); else ok(`release.json releaseId=${rel.releaseId} commit=${rel.commit}`);
-const meta = html.match(/<meta name="kayad-release" content="([^"]+)"/)?.[1];
+const meta = html.match(/<meta name="kayard-release" content="([^"]+)"/)?.[1];
 if (meta !== rel.releaseId) fail.push(`index.html meta (${meta}) != release.json (${rel.releaseId})`); else ok('index.html meta matches release.json');
 const sw = read('sw.js');
 if (sw.includes('__KAYAD_RELEASE_ID__')) fail.push('sw.js contains an unresolved release placeholder'); else ok('sw.js is release-independent (no reinstall churn per deploy)');

@@ -92,8 +92,8 @@ describe('PremiumHero responsive composition', () => {
 
   it('overlaps the desktop cards across the hero-to-inventory boundary', () => {
     expect(css).toContain('--kk-vpcs-card-bottom: 61px');
-    expect(css).toMatch(/\.kk-hero--showcase \+ \.kayad-home-category-strip\s*\{[\s\S]*?background:\s*var\(--kk-vpcs-mint\)/);
-    expect(css).toMatch(/\.kk-hero--showcase \+ \.kayad-home-category-strip[\s\S]*?padding-top:\s*86px/);
+    expect(css).toMatch(/\.kk-hero--showcase \+ \.kayard-home-category-strip\s*\{[\s\S]*?background:\s*var\(--kk-vpcs-mint\)/);
+    expect(css).toMatch(/\.kk-hero--showcase \+ \.kayard-home-category-strip[\s\S]*?padding-top:\s*86px/);
   });
 
   it('keeps the phone stage between 158px and 202px and tablet stage at 210px', () => {

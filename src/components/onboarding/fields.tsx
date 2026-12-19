@@ -19,14 +19,14 @@ export const TextField = forwardRef<HTMLInputElement, InputProps>(function TextF
   const fieldId = id || auto;
   const describedBy = [error ? `${fieldId}-error` : '', hint ? `${fieldId}-hint` : ''].filter(Boolean).join(' ') || undefined;
   return (
-    <div className="kayad-auth-field">
+    <div className="kayard-auth-field">
       <label htmlFor={fieldId}>{label}{optional && <span className="font-medium text-[#64748B]"> (optional)</span>}</label>
       <input
-        ref={ref} id={fieldId} className={`kayad-auth-input ${className || ''}`.trim()}
+        ref={ref} id={fieldId} className={`kayard-auth-input ${className || ''}`.trim()}
         aria-invalid={error ? true : undefined} aria-describedby={describedBy} {...rest}
       />
       {hint && !error && <p id={`${fieldId}-hint`} className="m-0 text-[11px] text-[#64748B]">{hint}</p>}
-      {error && <p id={`${fieldId}-error`} className="kayad-auth-field-error m-0">{error}</p>}
+      {error && <p id={`${fieldId}-error`} className="kayard-auth-field-error m-0">{error}</p>}
     </div>
   );
 });
@@ -40,16 +40,16 @@ export const PasswordField = forwardRef<HTMLInputElement, Omit<InputProps, 'type
   const [show, setShow] = useState(false);
   const text = String(value ?? '');
   return (
-    <div className="kayad-auth-field">
+    <div className="kayard-auth-field">
       <label htmlFor={fieldId}>{label}</label>
-      <div className="kayad-auth-password-wrap">
+      <div className="kayard-auth-password-wrap">
         <input
-          ref={ref} id={fieldId} className="kayad-auth-input" type={show ? 'text' : 'password'} value={value}
+          ref={ref} id={fieldId} className="kayard-auth-input" type={show ? 'text' : 'password'} value={value}
           aria-invalid={error ? true : undefined}
           aria-describedby={[error ? `${fieldId}-error` : '', showRules ? `${fieldId}-rules` : ''].filter(Boolean).join(' ') || undefined}
           {...rest}
         />
-        <button type="button" className="kayad-auth-password-toggle" aria-pressed={show} aria-controls={fieldId} onClick={() => setShow((v) => !v)}>
+        <button type="button" className="kayard-auth-password-toggle" aria-pressed={show} aria-controls={fieldId} onClick={() => setShow((v) => !v)}>
           {show ? 'Hide' : 'Show'}<span className="sr-only"> password</span>
         </button>
       </div>
@@ -61,7 +61,7 @@ export const PasswordField = forwardRef<HTMLInputElement, Omit<InputProps, 'type
           })}
         </ul>
       )}
-      {error && <p id={`${fieldId}-error`} className="kayad-auth-field-error m-0">{error}</p>}
+      {error && <p id={`${fieldId}-error`} className="kayard-auth-field-error m-0">{error}</p>}
     </div>
   );
 });

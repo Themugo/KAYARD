@@ -41,7 +41,7 @@ add('auth-gated entries are presentation only (App protectedNavs + backend remai
 add('ticker is still rendered above the navigation', app.indexOf('<TopNoticeStrip />') > -1 && app.indexOf('<TopNoticeStrip />') < app.indexOf('<Navbar'));
 add('navigation adds no network call', !/adminAPI|fetch\(|axios|getPublicConfig/.test(navbar) && !/fetch\(|axios/.test(cfg));
 add('dropdowns are disclosure buttons with aria-expanded/aria-controls, not ARIA menus', navbar.includes('aria-expanded={isOpen}') && navbar.includes('aria-controls={panelId}') && !/role="menu"|role="menuitem"/.test(navbar));
-add('Escape closes dropdowns and the drawer, returning focus to the hamburger; no separate account menu exists', navbar.includes("e.key !== 'Escape'") && navbar.includes('hamburgerRef.current?.focus()') && !navbar.includes('showUserDropdown') && !navbar.includes('kayad-account-panel'));
+add('Escape closes dropdowns and the drawer, returning focus to the hamburger; no separate account menu exists', navbar.includes("e.key !== 'Escape'") && navbar.includes('hamburgerRef.current?.focus()') && !navbar.includes('showUserDropdown') && !navbar.includes('kayard-account-panel'));
 add('mobile drawer is a labelled modal dialog with focus handling', navbar.includes('role="dialog"') && navbar.includes('aria-modal="true"') && navbar.includes("e.key !== 'Tab'"));
 add('primary nav is a labelled landmark of real links', navbar.includes('aria-label="Primary"') && navbar.includes('href={item.href}'));
 // Stage 32 deliberately dropped the dock's duplicate 'menu' tab (replaced
@@ -52,7 +52,7 @@ add('primary nav is a labelled landmark of real links', navbar.includes('aria-la
 // dock itself carries a 'menu' key.
 add('single mobile navigation system retained (bottom dock + one drawer)', !mobile.includes("key: 'menu'") && (navbar.match(/role="dialog"/g) || []).length === 1);
 add('deleted MobileCarCard architecture not resurrected', !fs.existsSync(path.join(root, 'src/components/MobileCarCard.jsx')) && !/MobileCarCard/.test(navbar));
-add('reduced-motion rules cover the new header', read('src/styles/kayad-navigation.css').includes('prefers-reduced-motion:reduce'));
+add('reduced-motion rules cover the new header', read('src/styles/kayard-navigation.css').includes('prefers-reduced-motion:reduce'));
 add('sign-in/sign-up routes keep canonical /login entry', navbar.includes("handleAuthNavigation('/login')") && /Sign In \/ Sign Up/.test(navbar));
 
 // ── Stage 14A: admin navigation authority ─────────────────────────────────

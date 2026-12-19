@@ -4,11 +4,11 @@ import assert from 'node:assert/strict';
 const read = (path) => fs.readFileSync(new URL(path, import.meta.url), 'utf8');
 const layout = read('../src/components/admin/AdminLayout.tsx');
 const sidebar = read('../src/components/admin/AdminSidebar.tsx') + '\n' + read('../src/components/admin/adminNavigation.ts');
-const shellCss = read('../src/styles/kayad-admin-shell.css');
+const shellCss = read('../src/styles/kayard-admin-shell.css');
 const dashboardCss = read('../src/features/admin-command-centre.css');
 
 const checks = [
-  ['document is the single vertical scroll owner', layout.includes('scrollPositions.current.set(activeKey.current, window.scrollY)') && !layout.includes('contentRef.current.scrollTop') && shellCss.includes('.kayad-admin-shell__content {') && shellCss.includes('overflow: visible;')],
+  ['document is the single vertical scroll owner', layout.includes('scrollPositions.current.set(activeKey.current, window.scrollY)') && !layout.includes('contentRef.current.scrollTop') && shellCss.includes('.kayard-admin-shell__content {') && shellCss.includes('overflow: visible;')],
   ['scroll restoration preserves per-history-entry positions', layout.includes("navigationType === 'POP'") && layout.includes('window.scrollTo({ top: target')],
   ['drawer navigation has bounded flex sizing', shellCss.includes('min-height: 0;') && shellCss.includes('flex: 1 1 0%;') && shellCss.includes('overflow-y: auto;')],
   ['drawer supports touch and contained overscroll', shellCss.includes('-webkit-overflow-scrolling: touch;') && shellCss.includes('overscroll-behavior-y: contain;') && shellCss.includes('touch-action: pan-y;')],

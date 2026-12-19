@@ -16,12 +16,12 @@ const tests = read("src/__tests__/pages/ProfileAccountSettings.test.tsx");
 assert.ok(!/aria-label="My Account sections"/.test(profile), "My Account has no independent nested navigation panel");
 assert.ok(!/useState\('overview'\)/.test(profile), "My Account no longer keeps tab state");
 for (const section of ["personal", "notifications", "security"]) {
-  assert.ok(profile.includes(`data-kayad-account-section="${section}"`), `My Account keeps the ${section} section`);
+  assert.ok(profile.includes(`data-kayard-account-section="${section}"`), `My Account keeps the ${section} section`);
 }
 for (const heading of ["Personal Information", "Notification Preferences", "Security"]) {
   assert.ok(profile.includes(heading), `My Account keeps the ${heading} area`);
 }
-assert.match(profile, /data-kayad-my-account-overview="true"/, "Account overview has a stable test/analytics hook");
+assert.match(profile, /data-kayard-my-account-overview="true"/, "Account overview has a stable test/analytics hook");
 assert.match(profile, /NotificationPreferences/, "Notification preferences remain part of My Account");
 assert.match(profile, /ChangePasswordForm/, "Password change remains part of My Account security");
 assert.match(profile, /PhoneVerification/, "Phone verification remains available under Personal Information");

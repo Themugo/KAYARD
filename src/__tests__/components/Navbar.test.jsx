@@ -55,9 +55,9 @@ describe('Navbar', () => {
 
   it('places the mobile menu as the final header control after the brand and utility actions', () => {
     render(<MemoryRouter><Navbar {...guestProps} /></MemoryRouter>);
-    const headerBar = document.querySelector('.kayad-header__bar');
-    const brand = headerBar?.querySelector(':scope > .kayad-brand');
-    const utilities = headerBar?.querySelector(':scope > .kayad-utilities');
+    const headerBar = document.querySelector('.kayard-header__bar');
+    const brand = headerBar?.querySelector(':scope > .kayard-brand');
+    const utilities = headerBar?.querySelector(':scope > .kayard-utilities');
     const menu = screen.getByRole('button', { name: /toggle navigation menu/i });
     expect(headerBar).toBeTruthy();
     expect(brand).toBeTruthy();
@@ -75,18 +75,18 @@ describe('Navbar', () => {
 
   it('draws a wide admin-managed logo alone at its natural ratio and keeps square marks with the live wordmark', () => {
     render(<MemoryRouter><Navbar {...guestProps} /></MemoryRouter>);
-    const img = document.querySelector('.kayad-brand__image');
+    const img = document.querySelector('.kayard-brand__image');
     expect(img).toBeTruthy();
     Object.defineProperty(img, 'naturalWidth', { value: 1200, configurable: true });
     Object.defineProperty(img, 'naturalHeight', { value: 403, configurable: true });
     fireEvent.load(img);
-    expect(document.querySelector('.kayad-brand--lockup')).toBeTruthy();
-    expect(document.querySelector('.kayad-header--lockup')).toBeTruthy();
+    expect(document.querySelector('.kayard-brand--lockup')).toBeTruthy();
+    expect(document.querySelector('.kayard-header--lockup')).toBeTruthy();
     expect(img.getAttribute('alt')).toMatch(/KAYA/);
     Object.defineProperty(img, 'naturalWidth', { value: 512, configurable: true });
     Object.defineProperty(img, 'naturalHeight', { value: 512, configurable: true });
     fireEvent.load(img);
-    expect(document.querySelector('.kayad-brand--lockup')).toBeNull();
+    expect(document.querySelector('.kayard-brand--lockup')).toBeNull();
   });
 
   it('uses the supplied authoritative unread count for the Messages badge', () => {
@@ -178,7 +178,7 @@ describe('Navbar', () => {
     render(<MemoryRouter initialEntries={['/']}><Navbar {...guestProps} /></MemoryRouter>);
     fireEvent.click(screen.getByRole('button', { name: /toggle navigation menu/i }));
     const drawer = screen.getByRole('dialog');
-    expect(drawer.querySelector('#kayad-drawer-quick-access')).toBeNull();
+    expect(drawer.querySelector('#kayard-drawer-quick-access')).toBeNull();
     expect(drawer.textContent).not.toMatch(/quick access/i);
     expect(drawer.querySelector('.kmm-brand__tagline')?.textContent).toBe('VEHICLE MARKETPLACE');
     expect(drawer.querySelector('.kmm-brand')?.getAttribute('aria-label')).toMatch(/Vehicle Marketplace$/);
@@ -192,8 +192,8 @@ describe('Navbar', () => {
     render(<MemoryRouter initialEntries={['/']}><Navbar {...guestProps} /></MemoryRouter>);
     fireEvent.click(screen.getByRole('button', { name: /toggle navigation menu/i }));
     const drawer = screen.getByRole('dialog');
-    expect(drawer.querySelector('#kayad-drawer-quick-access')).toBeNull();
-    expect(drawer.querySelector('#kayad-drawer-workspace')).toBeNull();
+    expect(drawer.querySelector('#kayard-drawer-quick-access')).toBeNull();
+    expect(drawer.querySelector('#kayard-drawer-workspace')).toBeNull();
   });
 
   it('signed-in buyer keeps Messages in the drawer and has no Quick Access', () => {
@@ -201,10 +201,10 @@ describe('Navbar', () => {
     render(<MemoryRouter><Navbar {...buyer} /></MemoryRouter>);
     fireEvent.click(screen.getByRole('button', { name: /toggle navigation menu/i }));
     const drawer = screen.getByRole('dialog');
-    const workspace = drawer.querySelector('#kayad-drawer-workspace')?.parentElement;
+    const workspace = drawer.querySelector('#kayard-drawer-workspace')?.parentElement;
     expect(workspace).toBeTruthy();
     expect(workspace.textContent).toContain('Messages');
-    expect(drawer.querySelector('#kayad-drawer-quick-access')).toBeNull();
+    expect(drawer.querySelector('#kayard-drawer-quick-access')).toBeNull();
   });
 
   it('mobile menu is a single readable list with an always-visible close control', () => {
@@ -260,16 +260,16 @@ describe('Navbar', () => {
     // The row itself is the expander (it never navigates); the current section opens with the menu, the others stay collapsed.
     const marketplaceToggle = within(drawer).getByRole('button', { name: /^marketplace$/i });
     expect(marketplaceToggle.getAttribute('aria-expanded')).toBe('true');
-    expect(drawer.querySelector('#kayad-drawer-links-marketplace')).toBeTruthy();
+    expect(drawer.querySelector('#kayard-drawer-links-marketplace')).toBeTruthy();
 
     const auctionToggle = within(drawer).getByRole('button', { name: /^auctions$/i });
     expect(auctionToggle.getAttribute('aria-expanded')).toBe('false');
-    expect(drawer.querySelector('#kayad-drawer-links-auction')?.hasAttribute('hidden')).toBe(true);
+    expect(drawer.querySelector('#kayard-drawer-links-auction')?.hasAttribute('hidden')).toBe(true);
     fireEvent.click(auctionToggle);
     expect(within(drawer).getByRole('button', { name: /^auctions$/i }).getAttribute('aria-expanded')).toBe('true');
-    expect(drawer.querySelector('#kayad-drawer-links-auction')?.hasAttribute('hidden')).toBe(false);
+    expect(drawer.querySelector('#kayard-drawer-links-auction')?.hasAttribute('hidden')).toBe(false);
     // nothing that was reachable is lost: the auctions landing page is listed first alongside the existing destinations
-    const labels = Array.from(drawer.querySelectorAll('#kayad-drawer-links-auction a')).map((a) => a.textContent);
+    const labels = Array.from(drawer.querySelectorAll('#kayard-drawer-links-auction a')).map((a) => a.textContent);
     expect(labels).toEqual(['All Auctions', 'Live now', 'Starting soon', 'Completed']);
     expect(auctionToggle.tagName).toBe('BUTTON');
   });

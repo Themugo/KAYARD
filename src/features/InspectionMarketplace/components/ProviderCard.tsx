@@ -7,7 +7,7 @@ import { Star, MapPin, Clock, Shield, CheckCircle, Car, ChevronRight } from 'luc
 import type { InspectionProvider, ServiceTaxonomy } from '../types/inspection';
 import CapabilityBadges from './CapabilityBadges';
 
-const KAYAD_COLORS = {
+const KAYARD_COLORS = {
   lightNavy: '#12576D',
   warmBeige: '#F5F8F8',
   white: '#ffffff',
@@ -44,20 +44,20 @@ export default function ProviderCard({ provider, onSelect, taxonomy = null }: Pr
     <motion.div
       whileHover={{ y: -4 }}
       className="rounded-xl overflow-hidden shadow-md h-full flex flex-col"
-      style={{ backgroundColor: KAYAD_COLORS.white }}
+      style={{ backgroundColor: KAYARD_COLORS.white }}
     >
       {/* Header with Logo */}
       <div
         className="h-32 relative"
-        style={{ backgroundColor: KAYAD_COLORS.lightNavy }}
+        style={{ backgroundColor: KAYARD_COLORS.lightNavy }}
       >
         {/* Logo */}
         <div className="absolute -bottom-8 left-4">
           <div
             className="w-16 h-16 rounded-full border-4 flex items-center justify-center text-xl font-bold"
             style={{
-              backgroundColor: KAYAD_COLORS.white,
-              borderColor: KAYAD_COLORS.warmBeige
+              backgroundColor: KAYARD_COLORS.white,
+              borderColor: KAYARD_COLORS.warmBeige
             }}
           >
             {logo ? (
@@ -67,7 +67,7 @@ export default function ProviderCard({ provider, onSelect, taxonomy = null }: Pr
                 className="w-full h-full rounded-full object-cover"
               />
             ) : (
-              <span style={{ color: KAYAD_COLORS.lightNavy }}>
+              <span style={{ color: KAYARD_COLORS.lightNavy }}>
                 {(companyName ?? "?").charAt(0)}
               </span>
             )}
@@ -78,7 +78,7 @@ export default function ProviderCard({ provider, onSelect, taxonomy = null }: Pr
         {verification?.status === 'verified' && (
           <div
             className="absolute top-3 right-3 flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium"
-            style={{ backgroundColor: KAYAD_COLORS.emerald, color: KAYAD_COLORS.white }}
+            style={{ backgroundColor: KAYARD_COLORS.emerald, color: KAYARD_COLORS.white }}
           >
             <Shield size={12} />
             Verified business
@@ -92,7 +92,7 @@ export default function ProviderCard({ provider, onSelect, taxonomy = null }: Pr
         <div className="mb-3">
           <h3
             className="text-lg font-bold mb-1"
-            style={{ color: KAYAD_COLORS.lightNavy }}
+            style={{ color: KAYARD_COLORS.lightNavy }}
           >
             {companyName}
           </h3>
@@ -100,7 +100,7 @@ export default function ProviderCard({ provider, onSelect, taxonomy = null }: Pr
             <span
               data-testid="provider-business-model"
               className="inline-block text-xs font-semibold px-2 py-0.5 rounded-full mb-1"
-              style={{ backgroundColor: KAYAD_COLORS.warmBeige, color: KAYAD_COLORS.lightNavy, border: `1px solid ${KAYAD_COLORS.mutedTerracotta}` }}
+              style={{ backgroundColor: KAYARD_COLORS.warmBeige, color: KAYARD_COLORS.lightNavy, border: `1px solid ${KAYARD_COLORS.mutedTerracotta}` }}
             >
               {provider.businessModel.label}
             </span>
@@ -112,7 +112,7 @@ export default function ProviderCard({ provider, onSelect, taxonomy = null }: Pr
           )}
           <div
             className="flex items-center gap-1 text-sm"
-            style={{ color: KAYAD_COLORS.softBlue }}
+            style={{ color: KAYARD_COLORS.softBlue }}
           >
             <MapPin size={14} />
             <span>{[location?.town, location?.county].filter(Boolean).join(", ")}</span>
@@ -123,15 +123,15 @@ export default function ProviderCard({ provider, onSelect, taxonomy = null }: Pr
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1 mb-3">
           {(stats?.totalReviews ?? 0) > 0 && stats?.averageRating != null ? (
             <div className="flex items-center gap-1">
-              <Star size={16} fill={KAYAD_COLORS.mutedTerracotta} color={KAYAD_COLORS.mutedTerracotta} aria-hidden />
-              <span className="font-semibold" style={{ color: KAYAD_COLORS.lightNavy }}>{Number(stats!.averageRating).toFixed(1)}</span>
-              <span style={{ color: KAYAD_COLORS.softBlue }}>({stats!.totalReviews} {stats!.totalReviews === 1 ? 'review' : 'reviews'})</span>
+              <Star size={16} fill={KAYARD_COLORS.mutedTerracotta} color={KAYARD_COLORS.mutedTerracotta} aria-hidden />
+              <span className="font-semibold" style={{ color: KAYARD_COLORS.lightNavy }}>{Number(stats!.averageRating).toFixed(1)}</span>
+              <span style={{ color: KAYARD_COLORS.softBlue }}>({stats!.totalReviews} {stats!.totalReviews === 1 ? 'review' : 'reviews'})</span>
             </div>
           ) : (
-            <span className="text-sm" style={{ color: KAYAD_COLORS.softBlue }}>No reviews yet</span>
+            <span className="text-sm" style={{ color: KAYARD_COLORS.softBlue }}>No reviews yet</span>
           )}
           {(stats?.completedInspections ?? 0) > 0 && (
-            <div className="flex items-center gap-1 text-sm" style={{ color: KAYAD_COLORS.softBlue }}>
+            <div className="flex items-center gap-1 text-sm" style={{ color: KAYARD_COLORS.softBlue }}>
               <CheckCircle size={14} className="text-[#13B8A6]" aria-hidden />
               <span>{stats!.completedInspections} inspections completed</span>
             </div>
@@ -144,7 +144,7 @@ export default function ProviderCard({ provider, onSelect, taxonomy = null }: Pr
         </div>
 
         {typeof provider.distanceKm === 'number' && (
-          <p className="text-xs mb-3" style={{ color: KAYAD_COLORS.softBlue }}>
+          <p className="text-xs mb-3" style={{ color: KAYARD_COLORS.softBlue }}>
             About {provider.distanceKm} km away in a straight line
             {provider.withinServiceRadius === true && ' · inside their stated service area'}
             {provider.withinServiceRadius === false && ' · outside their stated service area'}
@@ -161,22 +161,22 @@ export default function ProviderCard({ provider, onSelect, taxonomy = null }: Pr
         </div>
 
         {/* Experience */}
-        <div className="text-sm mb-4" style={{ color: KAYAD_COLORS.softBlue }}>
+        <div className="text-sm mb-4" style={{ color: KAYARD_COLORS.softBlue }}>
           {(experience?.yearsInBusiness ?? 0) > 0 && (
             <span>{experience!.yearsInBusiness} years in business (as stated by the business)</span>
           )}
         </div>
 
         {/* Price and CTA */}
-        <div className="mt-auto pt-4 border-t flex items-center justify-between" style={{ borderColor: KAYAD_COLORS.warmBeige }}>
+        <div className="mt-auto pt-4 border-t flex items-center justify-between" style={{ borderColor: KAYARD_COLORS.warmBeige }}>
           <div>
             {lowestPrice ? (
               <>
-                <p className="text-sm" style={{ color: KAYAD_COLORS.softBlue }}>Inspection from (set by the business)</p>
-                <p className="text-xl font-bold" style={{ color: KAYAD_COLORS.lightNavy }}>KES {lowestPrice.toLocaleString()}</p>
+                <p className="text-sm" style={{ color: KAYARD_COLORS.softBlue }}>Inspection from (set by the business)</p>
+                <p className="text-xl font-bold" style={{ color: KAYARD_COLORS.lightNavy }}>KES {lowestPrice.toLocaleString()}</p>
               </>
             ) : (
-              <p className="text-sm font-medium" style={{ color: KAYAD_COLORS.softBlue }}>Prices set by the business</p>
+              <p className="text-sm font-medium" style={{ color: KAYARD_COLORS.softBlue }}>Prices set by the business</p>
             )}
           </div>
           <button
@@ -185,7 +185,7 @@ export default function ProviderCard({ provider, onSelect, taxonomy = null }: Pr
             className="flex items-center gap-1 px-4 py-2 rounded-lg font-medium transition-colors"
             style={{
               backgroundColor: '#0F766E',
-              color: KAYAD_COLORS.white
+              color: KAYARD_COLORS.white
             }}
           >
             View business
@@ -201,7 +201,7 @@ function SpecializationBadge({ icon, label }: { icon: React.ReactNode; label: st
   return (
     <span
       className="inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium"
-      style={{ backgroundColor: KAYAD_COLORS.warmBeige, color: KAYAD_COLORS.lightNavy }}
+      style={{ backgroundColor: KAYARD_COLORS.warmBeige, color: KAYARD_COLORS.lightNavy }}
     >
       {icon}
       {label}

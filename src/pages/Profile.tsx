@@ -127,9 +127,9 @@ export default function Profile({ setPage, authUser, focus, showSignOut = true }
   );
 
   return (
-    <div className="w-full min-w-0 space-y-4" data-kayad-personal-account-profile="true" data-kayad-my-account-workspace="true">
+    <div className="w-full min-w-0 space-y-4" data-kayard-personal-account-profile="true" data-kayard-my-account-workspace="true">
       {/* Identity */}
-      <section className={`${card} flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:p-5`} aria-labelledby="my-account-identity-title" data-kayad-my-account-overview="true">
+      <section className={`${card} flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:p-5`} aria-labelledby="my-account-identity-title" data-kayard-my-account-overview="true">
         <div className="grid h-14 w-14 shrink-0 place-items-center overflow-hidden rounded-full bg-[#DDF4F0] text-xl font-black text-[#0D766F]">
           {user.avatar ? <img src={user.avatar} alt={user.name || 'Profile'} className="h-full w-full object-cover" /> : (user.name?.charAt(0) || 'U')}
         </div>
@@ -154,7 +154,7 @@ export default function Profile({ setPage, authUser, focus, showSignOut = true }
       <div className="grid gap-4 xl:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
         <div className="min-w-0 space-y-4">
           {/* Personal information */}
-          <section ref={personalRef} id="account-personal-information" aria-labelledby="account-personal-title" className={`${card} scroll-mt-24 p-4 sm:p-6`} data-kayad-account-section="personal">
+          <section ref={personalRef} id="account-personal-information" aria-labelledby="account-personal-title" className={`${card} scroll-mt-24 p-4 sm:p-6`} data-kayard-account-section="personal">
             <p className={sectionLabel}>Profile</p>
             <h2 id="account-personal-title" className="mt-1 text-xl font-black text-[#082B40]">Personal Information</h2>
             <p className="mt-1 text-sm text-[#475569]">The details used for buying and privately selling on KAYARD.KE.</p>
@@ -176,7 +176,7 @@ export default function Profile({ setPage, authUser, focus, showSignOut = true }
           </section>
 
           {/* Notifications */}
-          <section ref={notificationsRef} id="account-notifications" aria-labelledby="account-notifications-title" className={`${card} scroll-mt-24 p-4 sm:p-6`} data-kayad-account-section="notifications">
+          <section ref={notificationsRef} id="account-notifications" aria-labelledby="account-notifications-title" className={`${card} scroll-mt-24 p-4 sm:p-6`} data-kayard-account-section="notifications">
             <p className={sectionLabel}>Communication</p>
             <h2 id="account-notifications-title" className="mt-1 flex items-center gap-2 text-xl font-black text-[#082B40]"><Bell size={18} aria-hidden="true" className="text-[#176B87]" /> Notification Preferences</h2>
             <div className="mt-5"><NotificationPreferences /></div>
@@ -188,7 +188,7 @@ export default function Profile({ setPage, authUser, focus, showSignOut = true }
 
         {/* Security */}
         <div className="min-w-0 space-y-4">
-          <section ref={securityRef} id="account-security" aria-labelledby="account-security-title" className={`${card} scroll-mt-24 p-4 sm:p-6`} data-kayad-account-section="security">
+          <section ref={securityRef} id="account-security" aria-labelledby="account-security-title" className={`${card} scroll-mt-24 p-4 sm:p-6`} data-kayard-account-section="security">
             <p className={sectionLabel}>Protection</p>
             <h2 id="account-security-title" className="mt-1 flex items-center gap-2 text-xl font-black text-[#082B40]"><Lock size={18} aria-hidden="true" className="text-[#176B87]" /> Security</h2>
             <p className="mt-1 text-sm text-[#475569]">Change your password and review sign-in security.</p>

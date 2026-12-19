@@ -620,7 +620,7 @@
 @media (prefers-reduced-motion: reduce) {
   .kk-hero--showcase .kk-hero__shortcut { transition: none; }
 }
-.kk-hero--showcase + .kayad-home-category-strip {
+.kk-hero--showcase + .kayard-home-category-strip {
   position: relative;
   z-index: 1;
   padding-top: 86px !important;
@@ -628,7 +628,7 @@
   background: var(--kk-vpcs-mint) !important;
 }
 @media (max-width: 899.98px) {
-  .kk-hero--showcase + .kayad-home-category-strip { padding-top: 14px !important; }
+  .kk-hero--showcase + .kayard-home-category-strip { padding-top: 14px !important; }
 }
 @media (prefers-reduced-motion: reduce) {
   .kk-hero--showcase .kk-hero__shortcut { transition: none; }

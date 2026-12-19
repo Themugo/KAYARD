@@ -8,8 +8,8 @@ import { Link, useLocation, useNavigationType, Navigate } from 'react-router-dom
 import { Bell, ChevronRight, Menu } from 'lucide-react';
 import { adminAPI } from '../../api/api';
 import { ADMIN_ROLE_LABELS as ROLE_LABELS } from './adminRoleLabels';
-import '../../styles/kayad-admin-shell.css';
-import '../../styles/kayad-admin-legacy-surface.css';
+import '../../styles/kayard-admin-shell.css';
+import '../../styles/kayard-admin-legacy-surface.css';
 import PageJourneyNavigation from '../navigation/PageJourneyNavigation';
 import SkipLink from '../ui/SkipLink';
 import { useAdminModalBehavior } from './useAdminModalBehavior';
@@ -156,12 +156,12 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
   const initials = displayName.split(/\s+/).filter(Boolean).slice(0, 2).map(part => part[0]).join('').toUpperCase() || 'A';
 
   return (
-    <div className="kayad-admin-shell">
+    <div className="kayard-admin-shell">
       <SkipLink />
       <AdminSidebar mobileOpen={sidebarOpen} onToggle={closeSidebar} />
-      <div ref={mainRef} className="kayad-admin-shell__main">
-        <header className="kayad-admin-header">
-          <nav className="kayad-admin-header__breadcrumb" aria-label="Breadcrumb">
+      <div ref={mainRef} className="kayard-admin-shell__main">
+        <header className="kayard-admin-header">
+          <nav className="kayard-admin-header__breadcrumb" aria-label="Breadcrumb">
             <button
               ref={sidebarToggleRef}
               type="button"
@@ -173,9 +173,9 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
             >
               <Menu size={19} aria-hidden="true" />
             </button>
-            <span className="kayad-admin-header__brand"><BrandMark tone="dark" size={22} nameClassName="kayad-admin-header__brand-name" /></span>
+            <span className="kayard-admin-header__brand"><BrandMark tone="dark" size={22} nameClassName="kayard-admin-header__brand-name" /></span>
             {segments.map((segment, index) => (
-              <span className="kayad-admin-header__crumb" key={`${segment}-${index}`}>
+              <span className="kayard-admin-header__crumb" key={`${segment}-${index}`}>
                 <ChevronRight size={13} aria-hidden="true" />
                 {index === 0 && segment === 'admin' && segments.length > 1 ? (
                   <Link to="/admin">Dashboard</Link>
@@ -187,21 +187,21 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
               </span>
             ))}
           </nav>
-          <nav className="kayad-admin-header__context" aria-label="Workspaces">
-            <span className="kayad-admin-header__workspace" aria-current="true">Admin Console</span>
+          <nav className="kayard-admin-header__context" aria-label="Workspaces">
+            <span className="kayard-admin-header__workspace" aria-current="true">Admin Console</span>
             <Link to="/">Marketplace</Link>
             <Link to="/?nav=auctions">Auctions</Link>
             <Link to="/?nav=inspections">Vehicle inspections</Link>
           </nav>
-          <Link to="/admin#admin-alerts" className="kayad-admin-header__bell" aria-label={unreadAlerts ? `Notifications, ${unreadAlerts} unread` : 'Notifications'}>
+          <Link to="/admin#admin-alerts" className="kayard-admin-header__bell" aria-label={unreadAlerts ? `Notifications, ${unreadAlerts} unread` : 'Notifications'}>
             <Bell size={18} aria-hidden="true" />
-            {unreadAlerts ? <b className="kayad-admin-header__bell-count" data-testid="header-bell-count">{unreadAlerts > 99 ? '99+' : unreadAlerts}</b> : null}
+            {unreadAlerts ? <b className="kayard-admin-header__bell-count" data-testid="header-bell-count">{unreadAlerts > 99 ? '99+' : unreadAlerts}</b> : null}
           </Link>
-          <div className="kayad-admin-header__identity" role="group" aria-label={`Signed in as ${displayName}, ${roleLabel}`}>
+          <div className="kayard-admin-header__identity" role="group" aria-label={`Signed in as ${displayName}, ${roleLabel}`}>
             <AdminAccountMenu displayName={displayName} roleLabel={roleLabel} initials={initials} />
           </div>
         </header>
-        <main id="main-content" className="kayad-admin-shell__content">
+        <main id="main-content" className="kayard-admin-shell__content">
           <PageJourneyNavigation fallbackHref="/admin" dashboardHref="/admin" />
           {children}
         </main>

@@ -27,7 +27,7 @@ add('Unified drawer has exactly one Admin Console entry and no duplicate Admin P
 add('System Management remains a distinct admin-console destination (not duplicated in the public navbar)', sidebar.includes('/admin/settings') && !navbar.includes("handleAdminRoute('/admin/settings')"));
 add('Profile image uses a real source with deterministic initials fallback and error recovery', navbar.includes('function AccountAvatar') && navbar.includes('onError={() => setFailed(true)}') && navbar.includes('if (!src || failed)'));
 add('Mobile admin drawer has semantic backdrop, Escape close, focus return and body overflow cleanup', sidebar.includes('<button type="button" className="admin-sidebar-backdrop"') && read('src/components/admin/AdminLayout.tsx').includes("event.key === 'Escape'") && read('src/components/admin/AdminLayout.tsx').includes('previousBodyOverflow') && read('src/components/admin/AdminLayout.tsx').includes("event.key !== 'Tab'") && read('src/components/admin/AdminLayout.tsx').includes("main.setAttribute('inert', '')"));
-add('Responsive admin shell stylesheet defines mobile drawer and reduced-motion behaviour', read('src/styles/kayad-admin-shell.css').includes('@media (max-width: 767px)') && read('src/styles/kayad-admin-shell.css').includes('prefers-reduced-motion'));
+add('Responsive admin shell stylesheet defines mobile drawer and reduced-motion behaviour', read('src/styles/kayard-admin-shell.css').includes('@media (max-width: 767px)') && read('src/styles/kayard-admin-shell.css').includes('prefers-reduced-motion'));
 
 let failed = 0;
 for (const [label, ok] of checks) { console.log(`${ok ? 'PASS' : 'FAIL'}: ${label}`); if (!ok) failed++; }

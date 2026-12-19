@@ -3,7 +3,7 @@ import fs from 'node:fs';
 const read = (path) => fs.readFileSync(path, 'utf8');
 const sidebar = read('src/components/admin/AdminSidebar.tsx') + '\n' + read('src/components/admin/adminNavigation.ts');
 const layout = read('src/components/admin/AdminLayout.tsx');
-const styles = read('src/styles/kayad-admin-shell.css');
+const styles = read('src/styles/kayard-admin-shell.css');
 const permissions = read('src/utils/permissions.ts');
 const compatibilityLayout = read('src/components/layout/AdminLayout.tsx');
 const compatibilitySidebar = read('src/components/layout/AdminSidebar.tsx');

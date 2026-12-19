@@ -74,7 +74,7 @@ for (const file of surfaceFiles) {
 const indexCss = fs.readFileSync(path.join(sourceRoot, 'index.css'), 'utf8');
 for (const token of [
   '--brand: #176B87', '--brand-light: #13B8A6', '--brand-dark: #0A3340',
-  '--brand-100: #DDF4F0', '--kayad-overlay: rgba(10, 51, 64, 0.72)',
+  '--brand-100: #DDF4F0', '--kayard-overlay: rgba(10, 51, 64, 0.72)',
   '--blue: var(--brand)', '--orange: var(--brand)', '--gold: var(--brand)',
 ]) {
   if (!indexCss.includes(token)) violations.push(`src/index.css: missing canonical token ${token}`);

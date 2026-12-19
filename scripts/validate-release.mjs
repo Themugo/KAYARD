@@ -115,5 +115,5 @@ for (const file of maintainedValidators) {
 }
 
 try { fs.rmSync(path.join(root, 'api-governance-report.json'), { force: true }); } catch {}
-console.log(`\nKAYAD release gate: ${failures.length === 0 ? 'PASS' : `FAIL (${failures.length})`}`);
+console.log(`\nKAYARD release gate: ${failures.length === 0 ? 'PASS' : `FAIL (${failures.length})`}`);
 if (failures.length) process.exit(1);

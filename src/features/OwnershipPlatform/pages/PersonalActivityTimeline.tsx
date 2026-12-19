@@ -176,7 +176,7 @@ export default function PersonalActivityTimeline({ userId, role, listings, listi
   const categoryLabel: Record<Category, string> = { selling: 'Selling', buying: 'Buying', transactions: 'Transactions', auctions: 'Auctions' };
 
   return (
-    <section className="space-y-4" data-kayad-personal-activity="true" aria-labelledby="personal-activity-title">
+    <section className="space-y-4" data-kayard-personal-activity="true" aria-labelledby="personal-activity-title">
       <header className="flex flex-wrap items-center justify-between gap-3">
         <div><p className="text-[10px] font-black uppercase tracking-[.16em] text-[#0D766F]">One personal account · Confirmed records</p><h2 id="personal-activity-title" className="mt-1 text-xl font-black text-[#0A3340]">Personal activity</h2><p className="mt-1 text-sm text-[#64748B]">A combined view of your selling, buying, offers, auctions and escrow activity.</p></div>
         <button type="button" onClick={refresh} disabled={loading} className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-[#D7E7E4] bg-white px-3 text-xs font-bold text-[#12576D] disabled:opacity-50"><RefreshCw size={14} className={loading ? 'animate-spin' : ''}/> Refresh activity</button>

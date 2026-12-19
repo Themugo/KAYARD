@@ -127,7 +127,7 @@ export default function PremiumHero(p: PremiumHeroProps) {
 
   return (
     <section
-      className={`kayad-public-hero kk-hero ${showcase ? 'kk-hero--showcase' : ''} relative left-1/2 w-screen -translate-x-1/2 overflow-hidden text-white`}
+      className={`kayard-public-hero kk-hero ${showcase ? 'kk-hero--showcase' : ''} relative left-1/2 w-screen -translate-x-1/2 overflow-hidden text-white`}
       aria-roledescription="carousel"
       aria-label="Featured vehicles"
       data-hero-environment={p.environment}

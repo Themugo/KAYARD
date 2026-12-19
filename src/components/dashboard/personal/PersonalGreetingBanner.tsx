@@ -30,7 +30,7 @@ export default function PersonalGreetingBanner({ variant, title, firstName, refr
   const navigate = useNavigate();
   const overview = variant === 'overview';
   return (
-    <header className={`rounded-2xl bg-gradient-to-r from-[#082B40] via-[#0A4A5C] to-[#0D766F] text-white shadow-sm ${overview ? 'p-5 sm:p-7' : 'p-5 sm:p-6'}`} data-kayad-personal-banner={variant}>
+    <header className={`rounded-2xl bg-gradient-to-r from-[#082B40] via-[#0A4A5C] to-[#0D766F] text-white shadow-sm ${overview ? 'p-5 sm:p-7' : 'p-5 sm:p-6'}`} data-kayard-personal-banner={variant}>
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="min-w-0">
           <p className="text-[10px] font-black uppercase tracking-[.18em] text-[#9FE9E1]">KAYARD.KE · Personal account</p>

@@ -7,7 +7,7 @@ const app = fs.readFileSync('src/App.tsx', 'utf8');
 // mounted buyer financing surface converged onto FinancePlatform. It is
 // deliberately excluded from both lists below.
 const imports = [
-  './features/AuctionsView','./features/EscrowView','./features/InspectionsView','./features/DealersView','./features/ChatView','./features/AdminView','./features/SupportView','./features/PaymentHistoryView','./pages/KAYADLive','./pages/dealer/dashboard/DealerDashboard','./features/FinancePlatform','./features/InspectionMarketplace/pages/InspectionMarketplacePage'
+  './features/AuctionsView','./features/EscrowView','./features/InspectionsView','./features/DealersView','./features/ChatView','./features/AdminView','./features/SupportView','./features/PaymentHistoryView','./pages/KAYARDLive','./pages/dealer/dashboard/DealerDashboard','./features/FinancePlatform','./features/InspectionMarketplace/pages/InspectionMarketplacePage'
 ];
 let failed=0;
 for(const path of imports){const ok=app.includes(`React.lazy(() => import('${path}')`); console.log(`${ok?'PASS':'FAIL'} lazy ${path}`); if(!ok) failed++;}
@@ -17,6 +17,6 @@ for(const part of ['PersonalBuyingTools','PersonalSellingTools']){const ok=new R
 const canonicalDiscovery = app.includes("{activeNav === 'discovery' && (") && app.includes('<AuctionsView user={user} onOpenAuth={handleOpenAuth} />');
 console.log(`${canonicalDiscovery?'PASS':'FAIL'} discovery uses canonical AuctionsView surface`); if(!canonicalDiscovery) failed++;
 const okSusp=app.includes('<Suspense fallback='); console.log(`${okSusp?'PASS':'FAIL'} Suspense boundary`); if(!okSusp) failed++;
-const eager=['AuctionsView','EscrowView','InspectionsView','DealersView','ChatView','AdminView','SupportView','PaymentHistoryView','KAYADLive','PrivateSellerPlatform','DealerDashboard','InspectionMarketplacePage'];
+const eager=['AuctionsView','EscrowView','InspectionsView','DealersView','ChatView','AdminView','SupportView','PaymentHistoryView','KAYARDLive','PrivateSellerPlatform','DealerDashboard','InspectionMarketplacePage'];
 for(const name of eager){const ok=!new RegExp(`import\\s+${name}\\s+from`).test(app); console.log(`${ok?'PASS':'FAIL'} no eager import ${name}`); if(!ok) failed++;}
 if(failed) process.exit(1); console.log(`\nCode splitting validation: PASS`);

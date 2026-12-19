@@ -37,7 +37,7 @@ describe('KAYARD.KE brand migration (user-visible surfaces)', () => {
   });
   it('no user-visible "KAYAD" literal remains in navbar/footer/hero/marketplace components', () => {
     for (const f of ['src/components/Navbar.tsx', 'src/components/Footer.tsx', 'src/components/home/PremiumHero.tsx', 'src/features/VehicleMarketplace/components/VehicleMarketplace.tsx']) {
-      const bad = read(f).split('\n').filter((l) => /\bKAYAD\b(?! EA)/.test(l) && !/^\s*(\/\/|\*|\{?\/\*)/.test(l) && !/KAYAD EA|kayad[_-]|KAYADLive|KAYAD_|\/\/.*KAYAD/.test(l));
+      const bad = read(f).split('\n').filter((l) => /\bKAYAD\b(?! EA)/.test(l) && !/^\s*(\/\/|\*|\{?\/\*)/.test(l) && !/KAYAD EA|kayad[_-]|KAYARDLive|KAYAD_|\/\/.*KAYAD/.test(l));
       expect(bad, f).toEqual([]);
     }
   });

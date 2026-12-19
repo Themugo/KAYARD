@@ -32,7 +32,7 @@ export default function BuyerNegotiationsPanel({ onOpenConversation = null } = {
   }, []);
 
   return (
-    <section aria-label="My offers and negotiations" className="rounded-2xl border border-[#D7E7E4] bg-white p-4 sm:p-5" data-kayad-buyer-negotiations="true">
+    <section aria-label="My offers and negotiations" className="rounded-2xl border border-[#D7E7E4] bg-white p-4 sm:p-5" data-kayard-buyer-negotiations="true">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2">
           <span className="grid h-9 w-9 place-items-center rounded-xl bg-[#E8F7F3] text-[#0D766F]"><MessageSquareText size={17}/></span>

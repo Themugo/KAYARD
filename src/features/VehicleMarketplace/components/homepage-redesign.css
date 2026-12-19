@@ -1,13 +1,13 @@
 
 /* KAYARD home page: premium automotive hierarchy, preserving existing data and route contracts. */
-.kayad-public-hero { isolation: isolate; }
-.kayad-public-hero__mobile-card {
+.kayard-public-hero { isolation: isolate; }
+.kayard-public-hero__mobile-card {
   border-color: rgba(255,255,255,.88) !important;
   box-shadow: 0 16px 42px rgba(3, 30, 42, .20) !important;
 }
-.kayad-public-hero__mobile-card h1 { color: #062E3A; }
-.kayad-public-hero__vehicle-card { min-width: 0; }
-.kayad-home-quick-actions {
+.kayard-public-hero__mobile-card h1 { color: #062E3A; }
+.kayard-public-hero__vehicle-card { min-width: 0; }
+.kayard-home-quick-actions {
   position: relative;
   z-index: 5;
   display: grid;
@@ -20,7 +20,7 @@
   background: rgba(255,255,255,.97);
   box-shadow: 0 12px 30px rgba(6,46,58,.10);
 }
-.kayad-home-quick-action {
+.kayard-home-quick-action {
   display: flex;
   min-width: 0;
   min-height: 92px;
@@ -36,91 +36,91 @@
   text-align: center;
   cursor: pointer;
 }
-.kayad-home-quick-action:last-child { border-right: 0; }
-.kayad-home-quick-action__icon {
+.kayard-home-quick-action:last-child { border-right: 0; }
+.kayard-home-quick-action__icon {
   display: grid;
   width: 38px;
   height: 36px;
   place-items: center;
   color: #087E79;
 }
-.kayad-home-quick-action__title { font-size: 12px; font-weight: 850; line-height: 1.15; }
-.kayad-home-quick-action__desc { color: #647985; font-size: 9px; font-weight: 550; line-height: 1.2; }
-.kayad-home-quick-action:focus-visible { outline: 2px solid #0F766E; outline-offset: -2px; border-radius: 12px; }
-.kayad-home-quick-action:active { background: #EFFAF7; }
-.kayad-home-category-strip > div { scrollbar-width: none; }
-.kayad-home-category-strip > div::-webkit-scrollbar { display: none; }
+.kayard-home-quick-action__title { font-size: 12px; font-weight: 850; line-height: 1.15; }
+.kayard-home-quick-action__desc { color: #647985; font-size: 9px; font-weight: 550; line-height: 1.2; }
+.kayard-home-quick-action:focus-visible { outline: 2px solid #0F766E; outline-offset: -2px; border-radius: 12px; }
+.kayard-home-quick-action:active { background: #EFFAF7; }
+.kayard-home-category-strip > div { scrollbar-width: none; }
+.kayard-home-category-strip > div::-webkit-scrollbar { display: none; }
 @media (max-width: 359px) {
-  .kayad-home-quick-actions { width: calc(100% - 20px); padding: 7px 4px; border-radius: 18px; }
-  .kayad-home-quick-action { min-height: 82px; }
-  .kayad-home-quick-action__title { font-size: 10px; }
-  .kayad-home-quick-action__desc { font-size: 8px; }
-  .kayad-public-hero__mobile-card { padding: 13px 10px !important; }
-  .kayad-public-hero__primary-cta, .kayad-public-hero__secondary-cta { padding-left: 10px !important; padding-right: 10px !important; font-size: 10px !important; }
+  .kayard-home-quick-actions { width: calc(100% - 20px); padding: 7px 4px; border-radius: 18px; }
+  .kayard-home-quick-action { min-height: 82px; }
+  .kayard-home-quick-action__title { font-size: 10px; }
+  .kayard-home-quick-action__desc { font-size: 8px; }
+  .kayard-public-hero__mobile-card { padding: 13px 10px !important; }
+  .kayard-public-hero__primary-cta, .kayard-public-hero__secondary-cta { padding-left: 10px !important; padding-right: 10px !important; font-size: 10px !important; }
 }
 @media (min-width: 640px) {
-  .kayad-home-quick-actions { margin-top: 16px; padding: 12px 14px; }
-  .kayad-home-quick-action { min-height: 108px; }
-  .kayad-home-quick-action__title { font-size: 14px; }
-  .kayad-home-quick-action__desc { font-size: 11px; }
+  .kayard-home-quick-actions { margin-top: 16px; padding: 12px 14px; }
+  .kayard-home-quick-action { min-height: 108px; }
+  .kayard-home-quick-action__title { font-size: 14px; }
+  .kayard-home-quick-action__desc { font-size: 11px; }
 }
 @media (min-width: 1024px) {
-  .kayad-home-quick-actions { margin-top: 22px; }
+  .kayard-home-quick-actions { margin-top: 22px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .kayad-home-quick-action { transition: none; }
+  .kayard-home-quick-action { transition: none; }
 }
 
 /* Phones: the inventory comes first. The four quick-action tiles duplicate the bottom dock and are hidden below 640px. */
 @media (max-width: 639.98px) {
-  .kayad-home-quick-actions { display: none; }
-  .kayad-public-hero__mobile-card p { display: none; }
-  .kayad-public-hero__mobile-card { padding: 10px 10px !important; }
-  .kayad-home-category-strip { position: sticky; top: 0; z-index: 20; }
+  .kayard-home-quick-actions { display: none; }
+  .kayard-public-hero__mobile-card p { display: none; }
+  .kayard-public-hero__mobile-card { padding: 10px 10px !important; }
+  .kayard-home-category-strip { position: sticky; top: 0; z-index: 20; }
 }
 
 /* Inventory refresh: thin sliding bar while results update; the previous results stay readable. */
-.kayad-refresh-bar > span { animation: kayad-refresh-slide 1s ease-in-out infinite; }
-@keyframes kayad-refresh-slide { 0% { transform: translateX(-100%); } 100% { transform: translateX(300%); } }
-.kayad-inventory-results[aria-busy="true"] > .grid, .kayad-inventory-results[aria-busy="true"] > div:not(.kayad-refresh-bar) { opacity: .72; transition: opacity .15s ease; }
-@media (prefers-reduced-motion: reduce) { .kayad-refresh-bar > span { animation: none; width: 100%; } }
+.kayard-refresh-bar > span { animation: kayard-refresh-slide 1s ease-in-out infinite; }
+@keyframes kayard-refresh-slide { 0% { transform: translateX(-100%); } 100% { transform: translateX(300%); } }
+.kayard-inventory-results[aria-busy="true"] > .grid, .kayard-inventory-results[aria-busy="true"] > div:not(.kayard-refresh-bar) { opacity: .72; transition: opacity .15s ease; }
+@media (prefers-reduced-motion: reduce) { .kayard-refresh-bar > span { animation: none; width: 100%; } }
 
 
 /* 2026-11-14 — responsive homepage polish pass.
    Presentation-only: retain the existing API, vehicle selection, filters,
    navigation actions, admin configuration and listing lifecycle contracts. */
-.kayad-homepage {
+.kayard-homepage {
   color: #0A3340;
   background: linear-gradient(180deg, #F7FBFA 0%, #F1F7F6 42%, #F7FBFA 100%);
 }
-.kayad-public-hero {
+.kayard-public-hero {
   min-height: 0;
   box-shadow: inset 0 -1px 0 rgba(255,255,255,.48);
 }
-.kayad-public-hero [data-testid="hero-desktop-vehicle"] img {
+.kayard-public-hero [data-testid="hero-desktop-vehicle"] img {
   filter: drop-shadow(0 24px 32px rgba(3,19,27,.34));
 }
-.kayad-public-hero__mobile-card {
+.kayard-public-hero__mobile-card {
   border: 1px solid rgba(255,255,255,.94) !important;
   box-shadow: 0 18px 44px rgba(3,30,42,.18), 0 2px 8px rgba(3,30,42,.06) !important;
 }
-.kayad-public-hero__mobile-card h1 {
+.kayard-public-hero__mobile-card h1 {
   letter-spacing: -.052em;
   text-wrap: balance;
 }
-.kayad-public-hero__mobile-card p {
+.kayard-public-hero__mobile-card p {
   display: block !important;
   color: #526D77;
 }
-.kayad-public-hero__primary-cta,
-.kayad-public-hero__secondary-cta {
+.kayard-public-hero__primary-cta,
+.kayard-public-hero__secondary-cta {
   min-width: 0;
   white-space: nowrap;
   transition: transform .18s ease, box-shadow .18s ease, background-color .18s ease;
 }
-.kayad-public-hero__primary-cta:hover,
-.kayad-public-hero__secondary-cta:hover { transform: translateY(-1px); }
-.kayad-public-hero__mobile-stage {
+.kayard-public-hero__primary-cta:hover,
+.kayard-public-hero__secondary-cta:hover { transform: translateY(-1px); }
+.kayard-public-hero__mobile-stage {
   position: relative;
   padding: 7px;
   border: 1px solid rgba(255,255,255,.24);
@@ -128,116 +128,116 @@
   background: linear-gradient(145deg, rgba(7,43,54,.22), rgba(7,43,54,.06));
   box-shadow: inset 0 1px 0 rgba(255,255,255,.18);
 }
-.kayad-public-hero__mobile-stage .kayad-public-hero__vehicle-card {
+.kayard-public-hero__mobile-stage .kayard-public-hero__vehicle-card {
   min-height: 0;
   border-color: rgba(255,255,255,.28);
   background: rgba(7,43,54,.18);
   border-radius: 16px;
 }
-.kayad-public-hero__mobile-stage [data-testid="hero-pair-image-stage"] {
+.kayard-public-hero__mobile-stage [data-testid="hero-pair-image-stage"] {
   height: clamp(108px, 34vw, 164px) !important;
 }
-.kayad-public-hero__mobile-stage picture img {
+.kayard-public-hero__mobile-stage picture img {
   width: 100%;
   object-fit: contain;
   object-position: center bottom;
 }
-.kayad-public-hero__mobile-stage .kayad-public-hero__vehicle-card > div:last-child {
+.kayard-public-hero__mobile-stage .kayard-public-hero__vehicle-card > div:last-child {
   min-height: 56px;
   border-radius: 12px;
   padding: 8px 7px;
 }
-.kayad-home-quick-actions {
+.kayard-home-quick-actions {
   margin-top: 18px;
   margin-bottom: 4px;
   box-shadow: 0 14px 34px rgba(6,46,58,.085);
 }
-.kayad-home-category-strip {
+.kayard-home-category-strip {
   position: relative !important;
   top: auto !important;
   z-index: 1 !important;
   box-shadow: 0 4px 16px rgba(10,51,64,.035);
 }
-.kayad-home-category-strip > div { padding-top: 12px; padding-bottom: 12px; }
-.kayad-market-toolbar {
+.kayard-home-category-strip > div { padding-top: 12px; padding-bottom: 12px; }
+.kayard-market-toolbar {
   border-radius: 22px;
   box-shadow: 0 12px 32px rgba(11,29,58,.055);
 }
-.kayad-filter-panel {
+.kayard-filter-panel {
   box-shadow: 0 12px 32px rgba(10,51,64,.075);
 }
-.kayad-inventory-results > .grid { align-items: stretch; }
-.kayad-vehicle-card {
+.kayard-inventory-results > .grid { align-items: stretch; }
+.kayard-vehicle-card {
   border-radius: 18px;
   box-shadow: 0 7px 24px rgba(11,29,58,.055);
 }
-.kayad-vehicle-card:hover {
+.kayard-vehicle-card:hover {
   box-shadow: 0 16px 36px rgba(11,29,58,.11);
 }
-.kayad-vc-body { gap: 0; }
-.kayad-vc-price { color: #12576D; }
-.kayad-vc-cta { min-height: 44px; }
+.kayard-vc-body { gap: 0; }
+.kayard-vc-price { color: #12576D; }
+.kayard-vc-cta { min-height: 44px; }
 
 @media (min-width: 1024px) {
-  .kayad-public-hero > div[style*="--hero-stage-h"] { min-height: 430px; }
-  .kayad-public-hero__mobile-card { display: none; }
-  .kayad-home-category-strip > div { gap: 10px; }
-  .kayad-home-category-strip button { padding-left: 18px; padding-right: 18px; }
-  .kayad-market-toolbar { margin-bottom: 22px; }
-  .kayad-inventory-results { scroll-margin-top: 96px; }
+  .kayard-public-hero > div[style*="--hero-stage-h"] { min-height: 430px; }
+  .kayard-public-hero__mobile-card { display: none; }
+  .kayard-home-category-strip > div { gap: 10px; }
+  .kayard-home-category-strip button { padding-left: 18px; padding-right: 18px; }
+  .kayard-market-toolbar { margin-bottom: 22px; }
+  .kayard-inventory-results { scroll-margin-top: 96px; }
 }
 
 @media (max-width: 639.98px) {
-  .kayad-public-hero { padding-bottom: 12px; }
-  .kayad-public-hero__mobile-card {
+  .kayard-public-hero { padding-bottom: 12px; }
+  .kayard-public-hero__mobile-card {
     padding: 15px 12px !important;
     border-radius: 21px !important;
   }
-  .kayad-public-hero__mobile-card h1 {
+  .kayard-public-hero__mobile-card h1 {
     margin-top: 11px;
     font-size: clamp(1.55rem, 7.1vw, 2rem);
     line-height: 1.04;
   }
-  .kayad-public-hero__mobile-card p {
+  .kayard-public-hero__mobile-card p {
     display: block !important;
     margin-top: 8px;
     font-size: 12px;
     line-height: 1.45;
   }
-  .kayad-public-hero__mobile-card > span { font-size: 8px; letter-spacing: .045em; }
-  .kayad-public-hero__mobile-card > div:last-child { margin-top: 12px; }
-  .kayad-public-hero__primary-cta,
-  .kayad-public-hero__secondary-cta { min-height: 43px; padding-left: 12px !important; padding-right: 12px !important; font-size: 10px !important; }
-  .kayad-public-hero__mobile-stage { margin-top: 10px; }
-  .kayad-home-category-strip > div { padding-top: 9px; padding-bottom: 9px; }
-  .kayad-home-category-strip button { min-height: 38px; padding: 7px 13px; font-size: 10px; }
-  .kayad-market-toolbar { margin-bottom: 14px; border-radius: 18px; }
-  .kayad-market-toolbar > div { gap: 10px; padding: 12px; }
-  .kayad-market-toolbar-controls { display: grid; grid-template-columns: minmax(0,1fr) auto; width: 100%; }
-  .kayad-market-toolbar-controls > * { min-width: 0; }
-  .kayad-market-toolbar-controls .kayad-toolbar-control { max-width: 100%; }
-  .kayad-inventory-results { min-height: 260px; }
-  .kayad-vehicle-card { border-radius: 16px; }
-  .kayad-vc-body { padding: 12px !important; }
-  .kayad-vc-price { font-size: clamp(20px, 6vw, 27px) !important; }
-  .kayad-vc-actions { gap: 7px; }
+  .kayard-public-hero__mobile-card > span { font-size: 8px; letter-spacing: .045em; }
+  .kayard-public-hero__mobile-card > div:last-child { margin-top: 12px; }
+  .kayard-public-hero__primary-cta,
+  .kayard-public-hero__secondary-cta { min-height: 43px; padding-left: 12px !important; padding-right: 12px !important; font-size: 10px !important; }
+  .kayard-public-hero__mobile-stage { margin-top: 10px; }
+  .kayard-home-category-strip > div { padding-top: 9px; padding-bottom: 9px; }
+  .kayard-home-category-strip button { min-height: 38px; padding: 7px 13px; font-size: 10px; }
+  .kayard-market-toolbar { margin-bottom: 14px; border-radius: 18px; }
+  .kayard-market-toolbar > div { gap: 10px; padding: 12px; }
+  .kayard-market-toolbar-controls { display: grid; grid-template-columns: minmax(0,1fr) auto; width: 100%; }
+  .kayard-market-toolbar-controls > * { min-width: 0; }
+  .kayard-market-toolbar-controls .kayard-toolbar-control { max-width: 100%; }
+  .kayard-inventory-results { min-height: 260px; }
+  .kayard-vehicle-card { border-radius: 16px; }
+  .kayard-vc-body { padding: 12px !important; }
+  .kayard-vc-price { font-size: clamp(20px, 6vw, 27px) !important; }
+  .kayard-vc-actions { gap: 7px; }
 }
 
 @media (max-width: 379px) {
-  .kayad-public-hero__mobile-stage { padding: 5px; border-radius: 17px; }
-  .kayad-public-hero__mobile-stage .kayad-public-hero__vehicle-card { padding-left: 4px; padding-right: 4px; }
-  .kayad-public-hero__mobile-stage [data-testid="hero-pair-image-stage"] { height: 108px !important; }
-  .kayad-public-hero__mobile-stage .kayad-public-hero__vehicle-card > div:last-child { padding: 6px 5px; }
-  .kayad-public-hero__mobile-stage .kayad-public-hero__vehicle-card > div:last-child div { font-size: 8px; }
-  .kayad-public-hero__mobile-card > div:last-child { gap: 6px; }
-  .kayad-public-hero__primary-cta,
-  .kayad-public-hero__secondary-cta { padding-left: 9px !important; padding-right: 9px !important; font-size: 9px !important; }
-  .kayad-market-toolbar-controls { grid-template-columns: minmax(0,1fr); }
+  .kayard-public-hero__mobile-stage { padding: 5px; border-radius: 17px; }
+  .kayard-public-hero__mobile-stage .kayard-public-hero__vehicle-card { padding-left: 4px; padding-right: 4px; }
+  .kayard-public-hero__mobile-stage [data-testid="hero-pair-image-stage"] { height: 108px !important; }
+  .kayard-public-hero__mobile-stage .kayard-public-hero__vehicle-card > div:last-child { padding: 6px 5px; }
+  .kayard-public-hero__mobile-stage .kayard-public-hero__vehicle-card > div:last-child div { font-size: 8px; }
+  .kayard-public-hero__mobile-card > div:last-child { gap: 6px; }
+  .kayard-public-hero__primary-cta,
+  .kayard-public-hero__secondary-cta { padding-left: 9px !important; padding-right: 9px !important; font-size: 9px !important; }
+  .kayard-market-toolbar-controls { grid-template-columns: minmax(0,1fr); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .kayad-public-hero__primary-cta,
-  .kayad-public-hero__secondary-cta { transition: none; }
+  .kayard-public-hero__primary-cta,
+  .kayard-public-hero__secondary-cta { transition: none; }
 }
 
 
@@ -245,7 +245,7 @@
    Presentation-only: keep configured hero content, live inventory, filters,
    category actions and retry behavior intact while reducing vertical travel. */
 @media (max-width: 639.98px) {
-  .kayad-homepage { padding-bottom: calc(5.5rem + env(safe-area-inset-bottom)); }
+  .kayard-homepage { padding-bottom: calc(5.5rem + env(safe-area-inset-bottom)); }
   #market-journey {
     padding-top: 7px;
     padding-bottom: 7px;
@@ -255,84 +255,84 @@
   #market-journey [role="group"] { gap: 4px; }
   #market-journey [role="group"] > * { padding: 4px 8px; font-size: 8px; }
 
-  .kayad-public-hero { padding-bottom: 7px; }
-  .kayad-public-hero__mobile-card {
+  .kayard-public-hero { padding-bottom: 7px; }
+  .kayard-public-hero__mobile-card {
     padding: 12px 11px !important;
     border-radius: 18px !important;
     box-shadow: 0 10px 26px rgba(3,30,42,.14) !important;
   }
-  .kayad-public-hero__mobile-card h1 {
+  .kayard-public-hero__mobile-card h1 {
     margin-top: 8px !important;
     font-size: clamp(1.45rem, 6.2vw, 1.85rem) !important;
     line-height: 1.02 !important;
   }
-  .kayad-public-hero__mobile-card p {
+  .kayard-public-hero__mobile-card p {
     margin-top: 6px !important;
     font-size: 11px !important;
     line-height: 1.35 !important;
   }
-  .kayad-public-hero__mobile-card > div:last-child { margin-top: 9px !important; }
-  .kayad-public-hero__primary-cta,
-  .kayad-public-hero__secondary-cta {
+  .kayard-public-hero__mobile-card > div:last-child { margin-top: 9px !important; }
+  .kayard-public-hero__primary-cta,
+  .kayard-public-hero__secondary-cta {
     min-height: 39px !important;
     font-size: 10px !important;
   }
-  .kayad-public-hero__mobile-stage {
+  .kayard-public-hero__mobile-stage {
     margin-top: 7px !important;
     padding: 5px !important;
     border-radius: 16px !important;
   }
-  .kayad-public-hero__mobile-stage [data-testid="hero-pair-image-stage"] {
+  .kayard-public-hero__mobile-stage [data-testid="hero-pair-image-stage"] {
     height: clamp(88px, 27vw, 116px) !important;
   }
-  .kayad-public-hero__mobile-stage .kayad-public-hero__vehicle-card > div:last-child {
+  .kayard-public-hero__mobile-stage .kayard-public-hero__vehicle-card > div:last-child {
     min-height: 45px !important;
     padding: 5px 6px !important;
   }
-  .kayad-public-hero__mobile-stage .kayad-public-hero__vehicle-card > div:last-child div {
+  .kayard-public-hero__mobile-stage .kayard-public-hero__vehicle-card > div:last-child div {
     font-size: 9px;
     line-height: 1.15;
   }
 
-  .kayad-home-category-strip > div { padding-top: 7px !important; padding-bottom: 7px !important; }
-  .kayad-home-category-strip button { min-height: 34px !important; padding: 6px 11px !important; }
+  .kayard-home-category-strip > div { padding-top: 7px !important; padding-bottom: 7px !important; }
+  .kayard-home-category-strip button { min-height: 34px !important; padding: 6px 11px !important; }
 
   #market-results { padding-top: 10px !important; }
-  .kayad-market-toolbar { margin-bottom: 10px !important; }
-  .kayad-market-toolbar > div { gap: 8px !important; padding: 10px !important; }
-  .kayad-market-toolbar h1,
-  .kayad-market-toolbar h2 { font-size: 19px !important; line-height: 1.15 !important; }
-  .kayad-toolbar-blurb { margin-top: 3px !important; font-size: 10px !important; line-height: 1.35 !important; }
-  .kayad-inventory-results { min-height: 220px !important; }
-  .kayad-inventory-results [role="status"] {
+  .kayard-market-toolbar { margin-bottom: 10px !important; }
+  .kayard-market-toolbar > div { gap: 8px !important; padding: 10px !important; }
+  .kayard-market-toolbar h1,
+  .kayard-market-toolbar h2 { font-size: 19px !important; line-height: 1.15 !important; }
+  .kayard-toolbar-blurb { margin-top: 3px !important; font-size: 10px !important; line-height: 1.35 !important; }
+  .kayard-inventory-results { min-height: 220px !important; }
+  .kayard-inventory-results [role="status"] {
     padding: 24px 16px !important;
     border-radius: 18px !important;
   }
-  .kayad-inventory-results [role="status"] h2,
-  .kayad-inventory-results [role="status"] h3 { font-size: 17px !important; }
-  .kayad-inventory-results [role="status"] p { font-size: 13px !important; line-height: 1.5 !important; }
-  .kayad-inventory-results [role="status"] button { min-height: 44px; }
+  .kayard-inventory-results [role="status"] h2,
+  .kayard-inventory-results [role="status"] h3 { font-size: 17px !important; }
+  .kayard-inventory-results [role="status"] p { font-size: 13px !important; line-height: 1.5 !important; }
+  .kayard-inventory-results [role="status"] button { min-height: 44px; }
 }
 @media (max-width: 379px) {
-  .kayad-public-hero__mobile-card p { max-width: 290px; }
-  .kayad-public-hero__mobile-stage [data-testid="hero-pair-image-stage"] { height: 88px !important; }
-  .kayad-public-hero__mobile-stage .kayad-public-hero__vehicle-card > div:last-child { min-height: 42px !important; }
+  .kayard-public-hero__mobile-card p { max-width: 290px; }
+  .kayard-public-hero__mobile-stage [data-testid="hero-pair-image-stage"] { height: 88px !important; }
+  .kayard-public-hero__mobile-stage .kayard-public-hero__vehicle-card > div:last-child { min-height: 42px !important; }
 }
 
 @media (max-width: 639.98px) {
-  .kayad-mobile-filter-sheet > div:first-child { padding: 10px 14px !important; }
-  .kayad-mobile-filter-sheet > div:nth-child(2) { padding: 12px 14px 104px !important; }
-  .kayad-mobile-filter-sheet [data-testid="mobile-filter-panel"] { gap: 11px !important; }
-  .kayad-mobile-filter-sheet [data-testid="mobile-filter-panel"] fieldset { margin: 0; }
-  .kayad-mobile-filter-sheet [data-testid="mobile-filter-panel"] input {
+  .kayard-mobile-filter-sheet > div:first-child { padding: 10px 14px !important; }
+  .kayard-mobile-filter-sheet > div:nth-child(2) { padding: 12px 14px 104px !important; }
+  .kayard-mobile-filter-sheet [data-testid="mobile-filter-panel"] { gap: 11px !important; }
+  .kayard-mobile-filter-sheet [data-testid="mobile-filter-panel"] fieldset { margin: 0; }
+  .kayard-mobile-filter-sheet [data-testid="mobile-filter-panel"] input {
     min-height: 39px !important;
     height: 39px !important;
     border-radius: 10px !important;
     font-size: 12px !important;
   }
-  .kayad-mobile-filter-sheet [data-testid="mobile-filter-panel"] label,
-  .kayad-mobile-filter-sheet [data-testid="mobile-filter-panel"] legend { font-size: 9px !important; }
-  .kayad-mobile-filter-sheet [data-testid="mobile-filter-panel"] [role="group"] button {
+  .kayard-mobile-filter-sheet [data-testid="mobile-filter-panel"] label,
+  .kayard-mobile-filter-sheet [data-testid="mobile-filter-panel"] legend { font-size: 9px !important; }
+  .kayard-mobile-filter-sheet [data-testid="mobile-filter-panel"] [role="group"] button {
     padding: 5px 9px !important;
     font-size: 10px !important;
   }
@@ -343,62 +343,62 @@
    Keep the existing data/actions and theme; reduce vertical travel and protect
    the fixed mobile dock from covering the last actionable inventory content. */
 @media (max-width: 639.98px) {
-  .kayad-homepage {
+  .kayard-homepage {
     padding-bottom: calc(96px + env(safe-area-inset-bottom)) !important;
   }
-  .kayad-public-hero {
+  .kayard-public-hero {
     padding-top: 8px !important;
     padding-bottom: 5px !important;
   }
-  .kayad-public-hero__mobile-card {
+  .kayard-public-hero__mobile-card {
     max-width: 520px;
     padding: 11px 12px !important;
     border-radius: 18px !important;
   }
-  .kayad-public-hero__mobile-card h1 {
+  .kayard-public-hero__mobile-card h1 {
     margin-top: 7px !important;
     font-size: clamp(1.42rem, 6vw, 1.82rem) !important;
     line-height: 1.02 !important;
   }
-  .kayad-public-hero__mobile-card p {
+  .kayard-public-hero__mobile-card p {
     max-width: 34rem;
     margin-top: 5px !important;
     font-size: 11px !important;
     line-height: 1.32 !important;
   }
-  .kayad-public-hero__mobile-card > div:last-child {
+  .kayard-public-hero__mobile-card > div:last-child {
     margin-top: 8px !important;
     gap: 7px !important;
   }
-  .kayad-public-hero__primary-cta,
-  .kayad-public-hero__secondary-cta {
+  .kayard-public-hero__primary-cta,
+  .kayard-public-hero__secondary-cta {
     min-height: 40px !important;
     padding-inline: 11px !important;
     font-size: 10px !important;
   }
-  .kayad-public-hero__mobile-stage {
+  .kayard-public-hero__mobile-stage {
     max-width: 520px;
     margin-top: 6px !important;
     padding: 5px !important;
     border-radius: 15px !important;
   }
-  .kayad-public-hero__mobile-stage [data-testid="hero-pair-image-stage"] {
+  .kayard-public-hero__mobile-stage [data-testid="hero-pair-image-stage"] {
     height: clamp(86px, 25vw, 108px) !important;
   }
-  .kayad-public-hero__mobile-stage .kayad-public-hero__vehicle-card > div:last-child {
+  .kayard-public-hero__mobile-stage .kayard-public-hero__vehicle-card > div:last-child {
     min-height: 42px !important;
     padding: 5px !important;
   }
-  .kayad-public-hero__mobile-stage .kayad-public-hero__vehicle-card > div:last-child div {
+  .kayard-public-hero__mobile-stage .kayard-public-hero__vehicle-card > div:last-child div {
     font-size: 9px !important;
     line-height: 1.15 !important;
   }
-  .kayad-home-category-strip > div {
+  .kayard-home-category-strip > div {
     padding-top: 6px !important;
     padding-bottom: 6px !important;
     gap: 6px !important;
   }
-  .kayad-home-category-strip button {
+  .kayard-home-category-strip button {
     min-height: 32px !important;
     padding: 5px 10px !important;
     font-size: 10px !important;
@@ -407,91 +407,91 @@
     padding-top: 8px !important;
     scroll-margin-top: 76px;
   }
-  .kayad-market-toolbar {
+  .kayard-market-toolbar {
     margin-bottom: 8px !important;
     border-radius: 17px !important;
   }
-  .kayad-market-toolbar > div {
+  .kayard-market-toolbar > div {
     gap: 7px !important;
     padding: 9px !important;
   }
-  .kayad-market-toolbar h1,
-  .kayad-market-toolbar h2 {
+  .kayard-market-toolbar h1,
+  .kayard-market-toolbar h2 {
     font-size: 18px !important;
     line-height: 1.12 !important;
   }
-  .kayad-toolbar-blurb {
+  .kayard-toolbar-blurb {
     margin-top: 2px !important;
     font-size: 10px !important;
     line-height: 1.3 !important;
   }
-  .kayad-market-toolbar-controls {
+  .kayard-market-toolbar-controls {
     display: grid !important;
     grid-template-columns: minmax(0, 1fr) auto;
     gap: 6px !important;
     width: 100%;
   }
-  .kayad-market-toolbar-controls > * { min-width: 0; }
-  .kayad-market-toolbar-controls .kayad-toolbar-control {
+  .kayard-market-toolbar-controls > * { min-width: 0; }
+  .kayard-market-toolbar-controls .kayard-toolbar-control {
     max-width: 100%;
     min-width: 0;
   }
-  .kayad-inventory-results {
+  .kayard-inventory-results {
     min-height: 190px !important;
     scroll-margin-bottom: calc(104px + env(safe-area-inset-bottom));
   }
-  .kayad-inventory-results [role="status"] {
+  .kayard-inventory-results [role="status"] {
     padding: 20px 13px !important;
   }
-  .kayad-inventory-results [role="status"] button {
+  .kayard-inventory-results [role="status"] button {
     min-height: 44px !important;
   }
-  .kayad-vehicle-card { min-width: 0; }
+  .kayard-vehicle-card { min-width: 0; }
 }
 @media (max-width: 379px) {
-  .kayad-public-hero__mobile-card { padding: 9px 9px !important; }
-  .kayad-public-hero__mobile-card > span {
+  .kayard-public-hero__mobile-card { padding: 9px 9px !important; }
+  .kayard-public-hero__mobile-card > span {
     max-width: 100%;
     font-size: 7px !important;
     letter-spacing: .035em !important;
   }
-  .kayad-public-hero__mobile-card h1 {
+  .kayard-public-hero__mobile-card h1 {
     font-size: clamp(1.32rem, 6vw, 1.52rem) !important;
   }
-  .kayad-public-hero__mobile-card p {
+  .kayard-public-hero__mobile-card p {
     max-width: 260px;
     font-size: 10px !important;
   }
-  .kayad-public-hero__mobile-card > div:last-child { gap: 5px !important; }
-  .kayad-public-hero__primary-cta,
-  .kayad-public-hero__secondary-cta {
+  .kayard-public-hero__mobile-card > div:last-child { gap: 5px !important; }
+  .kayard-public-hero__primary-cta,
+  .kayard-public-hero__secondary-cta {
     min-height: 38px !important;
     padding-inline: 8px !important;
     font-size: 9px !important;
   }
-  .kayad-public-hero__mobile-stage [data-testid="hero-pair-image-stage"] {
+  .kayard-public-hero__mobile-stage [data-testid="hero-pair-image-stage"] {
     height: 82px !important;
   }
-  .kayad-public-hero__mobile-stage .kayad-public-hero__vehicle-card > div:last-child div {
+  .kayard-public-hero__mobile-stage .kayard-public-hero__vehicle-card > div:last-child div {
     font-size: 8px !important;
   }
-  .kayad-market-toolbar-controls {
+  .kayard-market-toolbar-controls {
     grid-template-columns: minmax(0, 1fr) !important;
   }
 }
 @media (min-width: 380px) and (max-width: 430px) {
-  .kayad-public-hero__mobile-stage [data-testid="hero-pair-image-stage"] {
+  .kayard-public-hero__mobile-stage [data-testid="hero-pair-image-stage"] {
     height: 100px !important;
   }
 }
 
 /* ──────────────────────────────────────────────────────────────────────────────────────────────────
-   KAYAD premium showroom environment (procedural, no photography, no baked-in vehicles).
+   KAYARD premium showroom environment (procedural, no photography, no baked-in vehicles).
    Layers: graphite back wall with glazing piers and a teal cove-light line, a polished perspective
    floor with soft light pools under each vehicle lane, and a restrained vignette. Real featured
    inventory is always rendered on top of this; nothing here depicts a vehicle.
    ────────────────────────────────────────────────────────────────────────────────────────────────── */
-.kayad-showroom-stage {
+.kayard-showroom-stage {
   --showroom-wall-top: #1f2f35;
   --showroom-wall-bottom: #17252b;
   --showroom-floor-near: #0f1b20;
@@ -504,10 +504,10 @@
     radial-gradient(ellipse 70% 46% at 50% 30%, rgba(120, 146, 150, .20), transparent 72%),
     linear-gradient(180deg, var(--showroom-wall-top) 0%, var(--showroom-wall-bottom) 58%, #101c21 59%, var(--showroom-floor-near) 100%);
 }
-.kayad-showroom-stage::before,
-.kayad-showroom-stage::after { position: absolute; z-index: 0; pointer-events: none; content: ""; }
+.kayard-showroom-stage::before,
+.kayard-showroom-stage::after { position: absolute; z-index: 0; pointer-events: none; content: ""; }
 /* Back wall: tall glazing piers with warm-grey mullion highlights and a thin teal cove-light line at the ceiling. */
-.kayad-showroom-stage::before {
+.kayard-showroom-stage::before {
   inset: 0 0 41% 0;
   background:
     linear-gradient(180deg, rgba(19, 184, 166, .55) 0 1px, rgba(19, 184, 166, .10) 1px 6px, transparent 6px 100%),
@@ -516,7 +516,7 @@
   border-bottom: 1px solid rgba(190, 180, 168, .22);
 }
 /* Floor: polished graphite in true perspective, seams converge toward the horizon, fading into a reflective sheen. */
-.kayad-showroom-stage::after {
+.kayard-showroom-stage::after {
   inset: 59% -30% -70% -30%;
   transform-origin: 50% 0;
   transform: perspective(620px) rotateX(58deg);
@@ -525,34 +525,34 @@
     repeating-linear-gradient(90deg, transparent 0 11.1%, rgba(206, 214, 210, .10) 11.1% 11.25%, transparent 11.25% 22.2%),
     repeating-linear-gradient(0deg, transparent 0 15%, rgba(206, 214, 210, .07) 15% 15.3%, transparent 15.3% 30%);
 }
-.kayad-showroom-stage__custom-background { z-index: 0; }
-.kayad-showroom-stage > .kayad-showroom-stage__vignette {
+.kayard-showroom-stage__custom-background { z-index: 0; }
+.kayard-showroom-stage > .kayard-showroom-stage__vignette {
   position: absolute; inset: 0; z-index: 1; pointer-events: none;
   background: radial-gradient(ellipse at 50% 55%, transparent 52%, rgba(3, 10, 13, .46) 100%);
 }
-.kayad-showroom-stage [data-testid="hero-stage"] { position: relative; z-index: 2; }
+.kayard-showroom-stage [data-testid="hero-stage"] { position: relative; z-index: 2; }
 /* Vehicle grounding: tight contact shadow plus a soft wider falloff, no floating drop-shadow. */
-.kayad-hero-vehicle__contact-shadow {
+.kayard-hero-vehicle__contact-shadow {
   height: 9%;
   border-radius: 50%;
   background: radial-gradient(ellipse at 50% 50%, rgba(3, 19, 27, .78) 0%, rgba(3, 19, 27, .42) 38%, rgba(3, 19, 27, 0) 72%);
   filter: blur(4px);
   transform: translateY(35%);
 }
-.kayad-hero-vehicle__img { filter: drop-shadow(0 6px 10px rgba(3, 19, 27, .35)); }
-.kayad-hero-ctl:focus-visible { outline: 2px solid #49D5C6; outline-offset: 2px; }
+.kayard-hero-vehicle__img { filter: drop-shadow(0 6px 10px rgba(3, 19, 27, .35)); }
+.kayard-hero-ctl:focus-visible { outline: 2px solid #49D5C6; outline-offset: 2px; }
 @media (max-width: 1023px) {
-  .kayad-showroom-stage { background-image: linear-gradient(180deg, var(--showroom-wall-top) 0%, var(--showroom-wall-bottom) 46%, #101c21 47%, var(--showroom-floor-near) 100%); }
-  .kayad-showroom-stage::before { inset: 0 0 56% 0; opacity: .85; }
-  .kayad-showroom-stage::after { inset: 45% -40% -80% -40%; transform: perspective(520px) rotateX(60deg); }
+  .kayard-showroom-stage { background-image: linear-gradient(180deg, var(--showroom-wall-top) 0%, var(--showroom-wall-bottom) 46%, #101c21 47%, var(--showroom-floor-near) 100%); }
+  .kayard-showroom-stage::before { inset: 0 0 56% 0; opacity: .85; }
+  .kayard-showroom-stage::after { inset: 45% -40% -80% -40%; transform: perspective(520px) rotateX(60deg); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .kayad-showroom-stage img, .kayad-hero-vehicle__img { transition: none !important; }
+  .kayard-showroom-stage img, .kayard-hero-vehicle__img { transition: none !important; }
 }
 
 /* R-06: hero CTAs always meet the 44px touch target, wrap long administrator labels instead of clipping, and never drop below 11px. */
-.kayad-homepage .kayad-public-hero .kayad-public-hero__primary-cta,
-.kayad-homepage .kayad-public-hero .kayad-public-hero__secondary-cta {
+.kayard-homepage .kayard-public-hero .kayard-public-hero__primary-cta,
+.kayard-homepage .kayard-public-hero .kayard-public-hero__secondary-cta {
   min-height: 44px !important;
   height: auto !important;
   white-space: normal !important;
@@ -562,59 +562,59 @@
   padding-block: 8px !important;
   min-width: 0;
 }
-.kayad-homepage .kayad-public-hero .kayad-hero-ctl { min-width: 44px; min-height: 44px; }
+.kayard-homepage .kayard-public-hero .kayard-hero-ctl { min-width: 44px; min-height: 44px; }
 
 /* R-05: between 1024px and 1279px there is not enough width for card + two vehicle lanes side by side, so the stage reflows:
    the card sits on top at a readable width and the vehicles stand side by side beneath it. Nothing overlaps at any width. */
 @media (min-width: 1024px) and (max-width: 1279px) {
-  .kayad-hero-desktop-layer { min-height: 0 !important; flex-wrap: wrap; align-content: flex-start; justify-content: center; gap: 18px 2%; padding-bottom: 72px; }
-  .kayad-hero-desktop-layer > .kayad-hero-card-wrap { order: -1; flex: 0 0 100%; justify-content: center !important; padding-left: 0 !important; }
-  .kayad-hero-desktop-layer > .kayad-hero-card-wrap .kayad-hero-card { width: min(560px, 100%) !important; }
-  .kayad-hero-desktop-layer > .kayad-hero-vehicle { position: relative !important; inset: auto !important; top: auto !important; left: auto !important; right: auto !important; --tw-translate-y: 0px !important; --tw-translate-x: 0px !important; transform: none !important; width: 46% !important; }
-  .kayad-hero-desktop-layer[data-hero-composition="single"] > .kayad-hero-vehicle { width: 56% !important; }
-  .kayad-hero-desktop-layer > .kayad-hero-vehicle > div { height: 300px; }
+  .kayard-hero-desktop-layer { min-height: 0 !important; flex-wrap: wrap; align-content: flex-start; justify-content: center; gap: 18px 2%; padding-bottom: 72px; }
+  .kayard-hero-desktop-layer > .kayard-hero-card-wrap { order: -1; flex: 0 0 100%; justify-content: center !important; padding-left: 0 !important; }
+  .kayard-hero-desktop-layer > .kayard-hero-card-wrap .kayard-hero-card { width: min(560px, 100%) !important; }
+  .kayard-hero-desktop-layer > .kayard-hero-vehicle { position: relative !important; inset: auto !important; top: auto !important; left: auto !important; right: auto !important; --tw-translate-y: 0px !important; --tw-translate-x: 0px !important; transform: none !important; width: 46% !important; }
+  .kayard-hero-desktop-layer[data-hero-composition="single"] > .kayard-hero-vehicle { width: 56% !important; }
+  .kayard-hero-desktop-layer > .kayard-hero-vehicle > div { height: 300px; }
 }
 
 /* 2026-11-16 — Stage 4 compact single-vehicle hero.
    This is a presentation-only layout contract: one real/illustrative subject per slide,
    with source precedence, campaign order, admin controls and navigation unchanged. */
 @media (min-width: 1024px) {
-  .kayad-public-hero .kayad-hero-desktop-layer[data-hero-composition="single"] {
+  .kayard-public-hero .kayard-hero-desktop-layer[data-hero-composition="single"] {
     min-height: 360px;
     padding-top: 12px;
     padding-bottom: 42px;
   }
-  .kayad-public-hero .kayad-hero-desktop-layer[data-hero-composition="single"] [data-testid="hero-desktop-vehicle"] {
+  .kayard-public-hero .kayard-hero-desktop-layer[data-hero-composition="single"] [data-testid="hero-desktop-vehicle"] {
     height: 310px;
   }
-  .kayad-public-hero .kayad-hero-desktop-layer[data-hero-composition="single"] .kayad-hero-card > div {
+  .kayard-public-hero .kayard-hero-desktop-layer[data-hero-composition="single"] .kayard-hero-card > div {
     padding: 22px !important;
     border-radius: 24px !important;
   }
-  .kayad-public-hero .kayad-hero-desktop-layer[data-hero-composition="single"] .kayad-hero-card h1 {
+  .kayard-public-hero .kayard-hero-desktop-layer[data-hero-composition="single"] .kayard-hero-card h1 {
     margin-top: 12px;
     font-size: clamp(1.8rem, 2.8vw, 2.65rem);
   }
-  .kayad-public-hero .kayad-hero-desktop-layer[data-hero-composition="single"] .kayad-hero-card dl {
+  .kayard-public-hero .kayard-hero-desktop-layer[data-hero-composition="single"] .kayard-hero-card dl {
     margin-top: 16px;
     padding-top: 12px;
   }
 }
-.kayad-public-hero__mobile-stage[data-hero-composition="single"] {
+.kayard-public-hero__mobile-stage[data-hero-composition="single"] {
   max-width: 460px;
   margin-top: 8px;
 }
-.kayad-public-hero__mobile-stage[data-hero-composition="single"] [data-testid="hero-pair-image-stage"] {
+.kayard-public-hero__mobile-stage[data-hero-composition="single"] [data-testid="hero-pair-image-stage"] {
   min-height: 112px;
 }
 @media (max-width: 389.98px) {
-  .kayad-public-hero__mobile-stage[data-hero-composition="single"] [data-testid="hero-pair-image-stage"] {
+  .kayard-public-hero__mobile-stage[data-hero-composition="single"] [data-testid="hero-pair-image-stage"] {
     height: 112px !important;
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .kayad-public-hero .kayad-hero-desktop-layer[data-hero-composition="single"] *,
-  .kayad-public-hero__mobile-stage[data-hero-composition="single"] * {
+  .kayard-public-hero .kayard-hero-desktop-layer[data-hero-composition="single"] *,
+  .kayard-public-hero__mobile-stage[data-hero-composition="single"] * {
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
   }
@@ -623,19 +623,19 @@
 /* 2026-11-16 — Stage 5 desktop marketplace discovery layout.
    Existing query state, API requests, category actions and inventory cards remain canonical. */
 @media (min-width: 1024px) {
-  .kayad-homepage .kayad-public-hero .kayad-hero-desktop-layer[data-hero-composition="single"] {
+  .kayard-homepage .kayard-public-hero .kayard-hero-desktop-layer[data-hero-composition="single"] {
     min-height: 332px;
     padding-top: 8px;
     padding-bottom: 30px;
   }
-  .kayad-homepage .kayad-public-hero .kayad-hero-desktop-layer[data-hero-composition="single"] [data-testid="hero-desktop-vehicle"] {
+  .kayard-homepage .kayard-public-hero .kayard-hero-desktop-layer[data-hero-composition="single"] [data-testid="hero-desktop-vehicle"] {
     height: 286px;
   }
-  .kayad-home-category-strip > div {
+  .kayard-home-category-strip > div {
     min-height: 66px;
     gap: 10px;
   }
-  .kayad-home-category-strip button {
+  .kayard-home-category-strip button {
     min-height: 40px;
     padding-inline: 18px;
     font-size: 11px;
@@ -648,18 +648,18 @@
   #market-results > .flex-1 {
     padding-inline: clamp(22px, 2.1vw, 36px);
   }
-  .kayad-market-toolbar {
+  .kayard-market-toolbar {
     margin-bottom: 18px;
     border-radius: 18px;
     box-shadow: 0 8px 26px rgba(11,29,58,.055);
   }
-  .kayad-market-toolbar > div {
+  .kayard-market-toolbar > div {
     min-height: 92px;
     padding: 16px 18px;
     gap: 18px;
   }
-  .kayad-market-toolbar-controls { justify-content: flex-end; }
-  .kayad-filter-panel {
+  .kayard-market-toolbar-controls { justify-content: flex-end; }
+  .kayard-filter-panel {
     position: sticky;
     top: 88px;
     height: calc(100vh - 108px);
@@ -670,134 +670,134 @@
     scrollbar-width: thin;
     scrollbar-color: #b8d9d6 transparent;
   }
-  .kayad-filter-panel > div:last-child { padding-bottom: 22px; }
-  .kayad-inventory-results { min-width: 0; }
-  .kayad-inventory-results .kayad-market-toolbar { position: relative; }
+  .kayard-filter-panel > div:last-child { padding-bottom: 22px; }
+  .kayard-inventory-results { min-width: 0; }
+  .kayard-inventory-results .kayard-market-toolbar { position: relative; }
 }
 @media (min-width: 1024px) and (max-width: 1279px) {
   #market-results > .flex-1 { padding-inline: 20px; }
-  .kayad-filter-panel { min-height: 560px; }
-  .kayad-market-toolbar > div { align-items: flex-start; flex-direction: column; }
-  .kayad-market-toolbar-controls { width: 100%; justify-content: flex-start; }
+  .kayard-filter-panel { min-height: 560px; }
+  .kayard-market-toolbar > div { align-items: flex-start; flex-direction: column; }
+  .kayard-market-toolbar-controls { width: 100%; justify-content: flex-start; }
 }
 @media (min-width: 1280px) {
-  #market-results .kayad-filter-panel { width: 252px; }
-  #market-results .kayad-market-toolbar-controls { flex-wrap: nowrap; }
+  #market-results .kayard-filter-panel { width: 252px; }
+  #market-results .kayard-market-toolbar-controls { flex-wrap: nowrap; }
 }
 
 
 /* 2026-11-16 — Stage 6 mobile discovery and inventory refinement.
-   Preserve KAYAD navy/teal identity and the canonical five-destination dock.
+   Preserve KAYARD navy/teal identity and the canonical five-destination dock.
    Presentation only: all controls continue to use VehicleMarketplace state. */
 @media (max-width: 639px) {
-  .kayad-homepage .kayad-home-category-strip > div {
+  .kayard-homepage .kayard-home-category-strip > div {
     gap: 8px;
     padding: 10px 14px;
     scroll-snap-type: x proximity;
     -webkit-overflow-scrolling: touch;
   }
-  .kayad-homepage .kayad-home-category-strip button {
+  .kayard-homepage .kayard-home-category-strip button {
     min-height: 42px;
     padding-inline: 15px;
     font-size: 11px;
     scroll-snap-align: start;
   }
-  .kayad-homepage [data-testid="mobile-search-row"] {
+  .kayard-homepage [data-testid="mobile-search-row"] {
     gap: 7px;
     padding: 7px;
     border-radius: 16px;
     box-shadow: 0 7px 22px rgba(10,51,64,.07);
   }
-  .kayad-homepage [data-testid="mobile-search-row"] input {
+  .kayard-homepage [data-testid="mobile-search-row"] input {
     min-height: 44px;
     font-size: 13px;
   }
-  .kayad-homepage [data-testid="mobile-search-row"] button {
+  .kayard-homepage [data-testid="mobile-search-row"] button {
     min-height: 44px;
     padding-inline: 12px;
     background: #0A3340;
     color: #fff;
   }
-  .kayad-homepage #market-results {
+  .kayard-homepage #market-results {
     padding-top: 14px;
     padding-bottom: 28px;
     scroll-margin-top: 12px;
     scroll-margin-bottom: 120px;
   }
-  .kayad-homepage #market-results > .flex-1 {
+  .kayard-homepage #market-results > .flex-1 {
     padding-inline: 12px;
   }
-  .kayad-homepage .kayad-market-toolbar {
+  .kayard-homepage .kayard-market-toolbar {
     margin-bottom: 14px;
     border-radius: 17px;
     box-shadow: 0 7px 22px rgba(10,51,64,.055);
   }
-  .kayad-homepage .kayad-market-toolbar > div {
+  .kayard-homepage .kayard-market-toolbar > div {
     gap: 12px;
     padding: 13px;
   }
-  .kayad-homepage .kayad-market-toolbar h1,
-  .kayad-homepage .kayad-market-toolbar h2 {
+  .kayard-homepage .kayard-market-toolbar h1,
+  .kayard-homepage .kayard-market-toolbar h2 {
     font-size: 19px;
     line-height: 1.2;
   }
-  .kayad-homepage .kayad-toolbar-blurb {
+  .kayard-homepage .kayard-toolbar-blurb {
     max-width: 34rem;
     font-size: 11px;
     line-height: 1.5;
   }
-  .kayad-homepage .kayad-market-toolbar-controls {
+  .kayard-homepage .kayard-market-toolbar-controls {
     display: grid;
     grid-template-columns: minmax(0,1fr) minmax(0,1fr);
     align-items: stretch;
     gap: 8px;
     width: 100%;
   }
-  .kayad-homepage .kayad-market-toolbar-controls .kayad-toolbar-control {
+  .kayard-homepage .kayard-market-toolbar-controls .kayard-toolbar-control {
     min-width: 0;
     width: 100%;
     min-height: 44px;
     height: 44px;
     justify-content: center;
   }
-  .kayad-homepage .kayad-market-toolbar-controls .kayad-toolbar-control[aria-label="Results per page"] {
+  .kayard-homepage .kayard-market-toolbar-controls .kayard-toolbar-control[aria-label="Results per page"] {
     grid-column: 1 / -1;
     justify-content: flex-start;
   }
-  .kayad-homepage .kayad-market-toolbar-controls label.kayad-toolbar-control {
+  .kayard-homepage .kayard-market-toolbar-controls label.kayard-toolbar-control {
     grid-column: 1 / -1;
     padding-inline: 10px;
   }
-  .kayad-homepage .kayad-market-toolbar-controls label.kayad-toolbar-control select {
+  .kayard-homepage .kayard-market-toolbar-controls label.kayard-toolbar-control select {
     font-size: 12px;
   }
-  .kayad-homepage .kayad-market-toolbar-controls > [aria-label="Inventory view"] {
+  .kayard-homepage .kayard-market-toolbar-controls > [aria-label="Inventory view"] {
     grid-column: 1 / -1;
     justify-self: start;
     justify-content: center;
     min-height: 44px;
   }
   /* The search bridge already exposes the primary mobile Filters action; avoid a duplicate here. */
-  .kayad-homepage .kayad-market-toolbar-controls > button[aria-label="Open inventory filters"] { display: none; }
-  .kayad-homepage .kayad-market-toolbar-controls > button[title="Customize Home Page"],
-  .kayad-homepage .kayad-market-toolbar-controls > button[title="Manage Ads"],
-  .kayad-homepage .kayad-market-toolbar-controls > button[title="Edit Hero"] {
+  .kayard-homepage .kayard-market-toolbar-controls > button[aria-label="Open inventory filters"] { display: none; }
+  .kayard-homepage .kayard-market-toolbar-controls > button[title="Customize Home Page"],
+  .kayard-homepage .kayard-market-toolbar-controls > button[title="Manage Ads"],
+  .kayard-homepage .kayard-market-toolbar-controls > button[title="Edit Hero"] {
     grid-column: 1 / -1;
     min-height: 42px;
     justify-content: center;
   }
-  .kayad-homepage [data-testid="inventory-grid"] {
+  .kayard-homepage [data-testid="inventory-grid"] {
     gap: 12px;
   }
-  .kayad-homepage #market-results [data-testid="inventory-grid"] > * {
+  .kayard-homepage #market-results [data-testid="inventory-grid"] > * {
     min-width: 0;
   }
-  .kayad-homepage .kayad-mobile-filter-sheet {
+  .kayard-homepage .kayard-mobile-filter-sheet {
     padding-bottom: calc(22px + env(safe-area-inset-bottom));
     overscroll-behavior: contain;
     -webkit-overflow-scrolling: touch;
   }
-  .kayad-homepage .kayad-mobile-filter-sheet > div:first-child {
+  .kayard-homepage .kayard-mobile-filter-sheet > div:first-child {
     position: sticky;
     top: 0;
     z-index: 3;
@@ -807,58 +807,58 @@
 }
 
 @media (min-width: 640px) and (max-width: 1023px) {
-  .kayad-homepage #market-results { scroll-margin-top: 18px; scroll-margin-bottom: 124px; }
-  .kayad-homepage .kayad-market-toolbar-controls { gap: 8px; }
-  .kayad-homepage .kayad-market-toolbar-controls .kayad-toolbar-control { min-height: 44px; }
+  .kayard-homepage #market-results { scroll-margin-top: 18px; scroll-margin-bottom: 124px; }
+  .kayard-homepage .kayard-market-toolbar-controls { gap: 8px; }
+  .kayard-homepage .kayard-market-toolbar-controls .kayard-toolbar-control { min-height: 44px; }
 }
 
 @media (max-width: 360px) {
-  .kayad-homepage .kayad-market-toolbar-controls { grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 6px; }
-  .kayad-homepage .kayad-market-toolbar-controls .kayad-toolbar-control[aria-label="Results per page"] { overflow-x: auto; }
-  .kayad-homepage .kayad-market-toolbar-controls .kayad-toolbar-control[aria-label="Results per page"] > span { padding-inline: 6px; }
-  .kayad-homepage .kayad-market-toolbar-controls .kayad-toolbar-control[aria-label="Results per page"] button { min-width: 34px; padding-inline: 7px; }
-  .kayad-homepage .kayad-home-category-strip button { padding-inline: 13px; }
+  .kayard-homepage .kayard-market-toolbar-controls { grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 6px; }
+  .kayard-homepage .kayard-market-toolbar-controls .kayard-toolbar-control[aria-label="Results per page"] { overflow-x: auto; }
+  .kayard-homepage .kayard-market-toolbar-controls .kayard-toolbar-control[aria-label="Results per page"] > span { padding-inline: 6px; }
+  .kayard-homepage .kayard-market-toolbar-controls .kayard-toolbar-control[aria-label="Results per page"] button { min-width: 34px; padding-inline: 7px; }
+  .kayard-homepage .kayard-home-category-strip button { padding-inline: 13px; }
 }
 
 
 /* Stage 8 — responsive integration guardrails.
-   Keep the established KAYAD navy/teal/mint palette and existing component
+   Keep the established KAYARD navy/teal/mint palette and existing component
    behaviour. These rules only protect viewport fit, safe-area clearance and
    touch/focus access across the supported phone and tablet widths. */
 @media (max-width: 1023px) {
-  body:has(.kayad-mobile-bottom-nav) {
+  body:has(.kayard-mobile-bottom-nav) {
     padding-bottom: calc(104px + env(safe-area-inset-bottom, 0px));
   }
 
-  .kayad-homepage {
+  .kayard-homepage {
     max-width: 100%;
     overflow-x: clip;
     padding-bottom: calc(124px + env(safe-area-inset-bottom, 0px));
   }
 
-  .kayad-homepage #market-results,
-  .kayad-homepage .kayad-inventory-results {
+  .kayard-homepage #market-results,
+  .kayard-homepage .kayard-inventory-results {
     scroll-margin-bottom: calc(124px + env(safe-area-inset-bottom, 0px));
   }
 
-  .kayad-homepage [data-testid="inventory-grid"],
-  .kayad-homepage [data-testid="inventory-grid"] > *,
-  .kayad-homepage .kayad-vehicle-card {
+  .kayard-homepage [data-testid="inventory-grid"],
+  .kayard-homepage [data-testid="inventory-grid"] > *,
+  .kayard-homepage .kayard-vehicle-card {
     min-width: 0;
     max-width: 100%;
   }
 
-  .kayad-homepage .kayad-vehicle-card button,
-  .kayad-homepage .kayad-market-toolbar button,
-  .kayad-homepage .kayad-market-toolbar select,
-  .kayad-homepage [data-testid="mobile-search-row"] button {
+  .kayard-homepage .kayard-vehicle-card button,
+  .kayard-homepage .kayard-market-toolbar button,
+  .kayard-homepage .kayard-market-toolbar select,
+  .kayard-homepage [data-testid="mobile-search-row"] button {
     min-height: 44px;
   }
 
-  .kayad-homepage button:focus-visible,
-  .kayad-homepage a:focus-visible,
-  .kayad-homepage select:focus-visible,
-  .kayad-homepage input:focus-visible {
+  .kayard-homepage button:focus-visible,
+  .kayard-homepage a:focus-visible,
+  .kayard-homepage select:focus-visible,
+  .kayard-homepage input:focus-visible {
     outline: 2px solid #13B8A6;
     outline-offset: 2px;
   }
@@ -866,29 +866,29 @@
 
 @media (max-width: 359px) {
 
-  .kayad-homepage .kayad-home-category-strip {
+  .kayard-homepage .kayard-home-category-strip {
     max-width: 100%;
     overflow-x: auto;
     overscroll-behavior-x: contain;
   }
 
-  .kayad-homepage .kayad-market-toolbar-controls > * {
+  .kayard-homepage .kayard-market-toolbar-controls > * {
     min-width: 0;
   }
 }
 
 @media (min-width: 360px) and (max-width: 639px) {
-  .kayad-homepage .kayad-market-toolbar-controls {
+  .kayard-homepage .kayard-market-toolbar-controls {
     min-width: 0;
   }
 }
 
 @media (min-width: 640px) and (max-width: 1023px) {
-  .kayad-homepage #market-results > .flex-1 {
+  .kayard-homepage #market-results > .flex-1 {
     min-width: 0;
   }
 
-  .kayad-homepage [data-testid="inventory-grid"] {
+  .kayard-homepage [data-testid="inventory-grid"] {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
@@ -896,30 +896,30 @@
 /* KAYARD visual alignment pass — reference-led presentation only.
    All live inventory, filter state, hero feeds and card actions remain owned
    by their existing components and API contracts. */
-.kayad-public-hero {
+.kayard-public-hero {
   border-radius: 0 0 22px 22px;
   background-color: #062E3A;
 }
-.kayad-public-hero .kayad-hero-card > div {
+.kayard-public-hero .kayard-hero-card > div {
   background: linear-gradient(112deg, rgba(4,31,43,.96), rgba(7,65,75,.91)) !important;
   border: 1px solid rgba(91,220,205,.28) !important;
   color: #FFFFFF !important;
   text-align: left !important;
   box-shadow: 0 24px 60px rgba(1,18,27,.30) !important;
 }
-.kayad-public-hero .kayad-hero-card > div > span {
+.kayard-public-hero .kayard-hero-card > div > span {
   background: rgba(19,184,166,.13) !important;
   border-color: rgba(91,220,205,.38) !important;
   color: #8CE9DE !important;
 }
-.kayad-public-hero .kayad-hero-card > div > div:first-of-type { color: #8CE9DE !important; justify-content: flex-start !important; }
-.kayad-public-hero .kayad-hero-card > div > p { color: rgba(239,250,249,.82) !important; margin-left: 0 !important; }
-.kayad-public-hero .kayad-hero-card > div > div:last-of-type { justify-content: flex-start !important; }
-.kayad-public-hero .kayad-hero-card dl { border-color: rgba(255,255,255,.16) !important; }
-.kayad-public-hero .kayad-hero-card dl dt { color: #6DE0D2 !important; }
-.kayad-public-hero .kayad-hero-card dl dd { color: rgba(255,255,255,.72) !important; }
-.kayad-home-category-strip > div { gap: 10px; }
-.kayad-home-category-strip button {
+.kayard-public-hero .kayard-hero-card > div > div:first-of-type { color: #8CE9DE !important; justify-content: flex-start !important; }
+.kayard-public-hero .kayard-hero-card > div > p { color: rgba(239,250,249,.82) !important; margin-left: 0 !important; }
+.kayard-public-hero .kayard-hero-card > div > div:last-of-type { justify-content: flex-start !important; }
+.kayard-public-hero .kayard-hero-card dl { border-color: rgba(255,255,255,.16) !important; }
+.kayard-public-hero .kayard-hero-card dl dt { color: #6DE0D2 !important; }
+.kayard-public-hero .kayard-hero-card dl dd { color: rgba(255,255,255,.72) !important; }
+.kayard-home-category-strip > div { gap: 10px; }
+.kayard-home-category-strip button {
   min-height: 52px;
   padding-left: 22px; padding-right: 22px;
   border: 1px solid #DCE9E7;
@@ -929,57 +929,57 @@
   box-shadow: 0 4px 12px rgba(8,43,64,.05);
   transition: border-color .18s ease, background-color .18s ease, transform .18s ease, box-shadow .18s ease, color .18s ease;
 }
-.kayad-home-category-strip button:hover { transform: translateY(-2px); border-color: #11B8A6; background: #FFFFFF; box-shadow: 0 9px 20px rgba(8,43,64,.10); }
+.kayard-home-category-strip button:hover { transform: translateY(-2px); border-color: #11B8A6; background: #FFFFFF; box-shadow: 0 9px 20px rgba(8,43,64,.10); }
 /* Active category: solid brand navy with teal underline; never a light gradient that would hide the white label. */
-.kayad-home-category-strip button[aria-pressed="true"] {
+.kayard-home-category-strip button[aria-pressed="true"] {
   background: #082B40; border-color: #082B40; color: #FFFFFF;
   box-shadow: inset 0 -3px 0 #12D6CB, 0 8px 18px rgba(8,43,64,.22);
 }
-.kayad-home-category-strip button:focus-visible { outline: 3px solid #11B8A6; outline-offset: 2px; }
-.kayad-filter-panel { border-radius: 17px; }
-.kayad-filter-panel > div:first-child { background: linear-gradient(115deg,#063B45,#087D78) !important; }
-.kayad-market-toolbar { border-color: #E0ECEA; }
-.kayad-vehicle-card { border-color: #DCEAE8; box-shadow: 0 7px 20px rgba(6,46,58,.07); }
-.kayad-vehicle-card [data-testid="vehicle-card-image-stage"] { background: linear-gradient(145deg,#F4F9F8,#EAF4F2); }
-.kayad-vehicle-card .kayad-vc-cta { border-radius: 12px; font-weight: 800; }
+.kayard-home-category-strip button:focus-visible { outline: 3px solid #11B8A6; outline-offset: 2px; }
+.kayard-filter-panel { border-radius: 17px; }
+.kayard-filter-panel > div:first-child { background: linear-gradient(115deg,#063B45,#087D78) !important; }
+.kayard-market-toolbar { border-color: #E0ECEA; }
+.kayard-vehicle-card { border-color: #DCEAE8; box-shadow: 0 7px 20px rgba(6,46,58,.07); }
+.kayard-vehicle-card [data-testid="vehicle-card-image-stage"] { background: linear-gradient(145deg,#F4F9F8,#EAF4F2); }
+.kayard-vehicle-card .kayard-vc-cta { border-radius: 12px; font-weight: 800; }
 @media (min-width: 1024px) {
-  .kayad-homepage > #market-results { max-width: 1540px; }
-  .kayad-homepage .kayad-market-layout { grid-template-columns: 252px minmax(0,1fr); gap: 20px; }
-  .kayad-filter-panel { top: 92px; max-height: calc(100vh - 112px); overflow-y: auto; scrollbar-width: thin; }
-  .kayad-public-hero .kayad-hero-card { max-width: 560px; }
+  .kayard-homepage > #market-results { max-width: 1540px; }
+  .kayard-homepage .kayard-market-layout { grid-template-columns: 252px minmax(0,1fr); gap: 20px; }
+  .kayard-filter-panel { top: 92px; max-height: calc(100vh - 112px); overflow-y: auto; scrollbar-width: thin; }
+  .kayard-public-hero .kayard-hero-card { max-width: 560px; }
 }
 @media (max-width: 639.98px) {
-  .kayad-public-hero { border-radius: 0 0 18px 18px; }
-  .kayad-public-hero__mobile-card {
+  .kayard-public-hero { border-radius: 0 0 18px 18px; }
+  .kayard-public-hero__mobile-card {
     background: linear-gradient(125deg,#062E3A 0%,#084957 70%,#087A78 100%) !important;
     border-color: rgba(112,229,216,.32) !important;
     color: #FFFFFF !important;
     text-align: left !important;
     box-shadow: 0 16px 34px rgba(2,27,38,.28) !important;
   }
-  .kayad-public-hero__mobile-card h1 { color: #FFFFFF !important; }
-  .kayad-public-hero__mobile-card p { color: rgba(240,250,249,.82) !important; margin-left: 0 !important; }
-  .kayad-public-hero__mobile-card > span { background: rgba(19,184,166,.15) !important; border-color: rgba(112,229,216,.35) !important; color: #A0F1E7 !important; }
-  .kayad-public-hero__mobile-card > div:last-child { justify-content: flex-start !important; }
-  .kayad-home-category-strip button { min-height: 48px; border-radius: 12px; padding-left: 16px; padding-right: 16px; }
+  .kayard-public-hero__mobile-card h1 { color: #FFFFFF !important; }
+  .kayard-public-hero__mobile-card p { color: rgba(240,250,249,.82) !important; margin-left: 0 !important; }
+  .kayard-public-hero__mobile-card > span { background: rgba(19,184,166,.15) !important; border-color: rgba(112,229,216,.35) !important; color: #A0F1E7 !important; }
+  .kayard-public-hero__mobile-card > div:last-child { justify-content: flex-start !important; }
+  .kayard-home-category-strip button { min-height: 48px; border-radius: 12px; padding-left: 16px; padding-right: 16px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .kayad-home-category-strip button { transition: none !important; }
+  .kayard-home-category-strip button { transition: none !important; }
 }
 
 /* 2026-11-19 — Implementation 05A: consolidate search and bring inventory directly after categories.
    Presentation only: the canonical VehicleMarketplace search/filter state and drawer remain authoritative. */
-.kayad-homepage #market-results {
+.kayard-homepage #market-results {
   margin-top: 0;
   padding-top: 8px;
 }
-.kayad-homepage #market-results > .flex-1 {
+.kayard-homepage #market-results > .flex-1 {
   min-width: 0;
 }
-.kayad-homepage .kayad-market-toolbar {
+.kayard-homepage .kayard-market-toolbar {
   margin-bottom: 10px;
 }
-.kayad-inventory-search-row {
+.kayard-inventory-search-row {
   display: flex;
   width: 100%;
   min-width: 0;
@@ -987,7 +987,7 @@
   gap: 10px;
   margin: 0 0 18px;
 }
-.kayad-inventory-search-field {
+.kayard-inventory-search-field {
   display: flex;
   min-width: 0;
   min-height: 46px;
@@ -1001,12 +1001,12 @@
   color: #78939C;
   transition: border-color .16s ease, box-shadow .16s ease, background-color .16s ease;
 }
-.kayad-inventory-search-field:focus-within {
+.kayard-inventory-search-field:focus-within {
   border-color: #168D91;
   background: #FFFFFF;
   box-shadow: 0 0 0 3px rgba(19,184,166,.12);
 }
-.kayad-inventory-search-field input {
+.kayard-inventory-search-field input {
   width: 100%;
   min-width: 0;
   min-height: 44px;
@@ -1016,8 +1016,8 @@
   color: #0A3340;
   font-size: 13px;
 }
-.kayad-inventory-search-field input::placeholder { color: #809AA2; opacity: 1; }
-.kayad-inventory-search-filter {
+.kayard-inventory-search-field input::placeholder { color: #809AA2; opacity: 1; }
+.kayard-inventory-search-filter {
   display: inline-flex;
   min-height: 46px;
   flex: 0 0 auto;
@@ -1033,11 +1033,11 @@
   font-weight: 800;
   white-space: nowrap;
 }
-.kayad-inventory-search-filter:focus-visible {
+.kayard-inventory-search-filter:focus-visible {
   outline: 2px solid #13B8A6;
   outline-offset: 2px;
 }
-.kayad-inventory-filter-count {
+.kayard-inventory-filter-count {
   display: inline-grid;
   min-width: 19px;
   height: 19px;
@@ -1049,73 +1049,73 @@
   font-size: 10px;
   font-weight: 900;
 }
-.kayad-homepage .kayad-home-category-strip + #market-results { border-top: 0; }
-.kayad-homepage #market-results .kayad-market-layout { gap: 16px; }
+.kayard-homepage .kayard-home-category-strip + #market-results { border-top: 0; }
+.kayard-homepage #market-results .kayard-market-layout { gap: 16px; }
 
 @media (min-width: 1024px) {
-  .kayad-homepage #market-results { padding-top: 8px; }
-  .kayad-homepage .kayad-market-toolbar > div { min-height: 82px; padding: 14px 17px; gap: 14px; }
-  .kayad-inventory-search-row { margin-bottom: 16px; }
+  .kayard-homepage #market-results { padding-top: 8px; }
+  .kayard-homepage .kayard-market-toolbar > div { min-height: 82px; padding: 14px 17px; gap: 14px; }
+  .kayard-inventory-search-row { margin-bottom: 16px; }
 }
 @media (max-width: 1023.98px) {
-  .kayad-homepage #market-results { padding-top: 8px; }
-  .kayad-homepage #market-results > .flex-1 { padding-inline: 14px; }
-  .kayad-homepage .kayad-market-toolbar { margin-bottom: 9px; }
-  .kayad-homepage .kayad-market-toolbar > div { gap: 10px; padding: 12px; }
-  .kayad-inventory-search-row { margin-bottom: 14px; }
+  .kayard-homepage #market-results { padding-top: 8px; }
+  .kayard-homepage #market-results > .flex-1 { padding-inline: 14px; }
+  .kayard-homepage .kayard-market-toolbar { margin-bottom: 9px; }
+  .kayard-homepage .kayard-market-toolbar > div { gap: 10px; padding: 12px; }
+  .kayard-inventory-search-row { margin-bottom: 14px; }
 }
 @media (max-width: 639.98px) {
-  .kayad-homepage #market-results { padding-top: 6px; padding-bottom: 24px; }
-  .kayad-homepage #market-results > .flex-1 { padding-inline: 12px; }
-  .kayad-homepage .kayad-market-toolbar { margin-bottom: 8px; border-radius: 15px; }
-  .kayad-homepage .kayad-market-toolbar > div { gap: 9px; padding: 11px; }
-  .kayad-homepage .kayad-market-toolbar-controls { display: flex; width: 100%; flex-wrap: wrap; gap: 7px; }
-  .kayad-inventory-search-row { gap: 7px; margin-bottom: 12px; }
-  .kayad-inventory-search-field { min-height: 44px; gap: 7px; border-radius: 12px; padding-inline: 11px; }
-  .kayad-inventory-search-field input { min-height: 42px; font-size: 12px; }
-  .kayad-inventory-search-filter { min-height: 44px; gap: 5px; padding-inline: 11px; font-size: 11px; }
-  .kayad-homepage #market-results .kayad-market-layout { gap: 12px; }
+  .kayard-homepage #market-results { padding-top: 6px; padding-bottom: 24px; }
+  .kayard-homepage #market-results > .flex-1 { padding-inline: 12px; }
+  .kayard-homepage .kayard-market-toolbar { margin-bottom: 8px; border-radius: 15px; }
+  .kayard-homepage .kayard-market-toolbar > div { gap: 9px; padding: 11px; }
+  .kayard-homepage .kayard-market-toolbar-controls { display: flex; width: 100%; flex-wrap: wrap; gap: 7px; }
+  .kayard-inventory-search-row { gap: 7px; margin-bottom: 12px; }
+  .kayard-inventory-search-field { min-height: 44px; gap: 7px; border-radius: 12px; padding-inline: 11px; }
+  .kayard-inventory-search-field input { min-height: 42px; font-size: 12px; }
+  .kayard-inventory-search-filter { min-height: 44px; gap: 5px; padding-inline: 11px; font-size: 11px; }
+  .kayard-homepage #market-results .kayard-market-layout { gap: 12px; }
 }
 @media (max-width: 379px) {
-  .kayad-inventory-search-row { gap: 6px; }
-  .kayad-inventory-search-field { padding-inline: 9px; }
-  .kayad-inventory-search-field input { font-size: 11px; }
-  .kayad-inventory-search-filter { padding-inline: 9px; }
+  .kayard-inventory-search-row { gap: 6px; }
+  .kayard-inventory-search-field { padding-inline: 9px; }
+  .kayard-inventory-search-field input { font-size: 11px; }
+  .kayard-inventory-search-filter { padding-inline: 9px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .kayad-inventory-search-field { transition: none; }
+  .kayard-inventory-search-field { transition: none; }
 }
 
-.kayad-inventory-controls-stack {
+.kayard-inventory-controls-stack {
   display: flex;
   min-width: 0;
   flex-direction: column;
 }
-.kayad-inventory-controls-stack .kayad-market-toolbar { order: 1; }
-.kayad-inventory-controls-stack .kayad-inventory-search-row { order: 2; }
+.kayard-inventory-controls-stack .kayard-market-toolbar { order: 1; }
+.kayard-inventory-controls-stack .kayard-inventory-search-row { order: 2; }
 @media (max-width: 1023.98px) {
-  .kayad-inventory-controls-stack .kayad-inventory-search-row { order: 1; }
-  .kayad-inventory-controls-stack .kayad-market-toolbar { order: 2; }
+  .kayard-inventory-controls-stack .kayard-inventory-search-row { order: 1; }
+  .kayard-inventory-controls-stack .kayard-market-toolbar { order: 2; }
 }
 @media (min-width: 1024px) {
-  .kayad-inventory-search-filter { display: none; }
+  .kayard-inventory-search-filter { display: none; }
 }
 
 
 /* 2026-11-19 — Implementation 05B: premium filter rail alignment and scroll hierarchy.
    Keep one canonical filter component/state; the sidebar header stays visible while its fields scroll. */
 @media (min-width: 1024px) {
-  .kayad-homepage #market-results {
+  .kayard-homepage #market-results {
     padding-inline: 0;
   }
-  .kayad-homepage #market-results > .flex-1 {
+  .kayard-homepage #market-results > .flex-1 {
     padding-inline: clamp(12px, 1.15vw, 18px);
   }
-  .kayad-homepage .kayad-market-layout {
+  .kayard-homepage .kayard-market-layout {
     grid-template-columns: 252px minmax(0, 1fr);
     gap: 18px;
   }
-  .kayad-homepage .kayad-filter-panel {
+  .kayard-homepage .kayard-filter-panel {
     display: flex;
     flex-direction: column;
     position: sticky;
@@ -1129,13 +1129,13 @@
     background: #fff;
     box-shadow: 0 12px 30px rgba(10, 51, 64, .085);
   }
-  .kayad-homepage .kayad-filter-panel__header {
+  .kayard-homepage .kayard-filter-panel__header {
     position: relative;
     z-index: 2;
     flex: 0 0 auto;
     box-shadow: 0 5px 14px rgba(4, 39, 49, .10);
   }
-  .kayad-homepage .kayad-filter-panel__body {
+  .kayard-homepage .kayard-filter-panel__body {
     flex: 1 1 auto;
     min-height: 0;
     overflow-y: auto;
@@ -1144,39 +1144,39 @@
     scrollbar-color: #9fcac5 transparent;
     padding: 14px 14px 18px;
   }
-  .kayad-homepage .kayad-filter-panel__body::-webkit-scrollbar { width: 7px; }
-  .kayad-homepage .kayad-filter-panel__body::-webkit-scrollbar-thumb {
+  .kayard-homepage .kayard-filter-panel__body::-webkit-scrollbar { width: 7px; }
+  .kayard-homepage .kayard-filter-panel__body::-webkit-scrollbar-thumb {
     border: 2px solid #fff;
     border-radius: 999px;
     background: #9fcac5;
   }
 }
 @media (min-width: 1280px) {
-  .kayad-homepage .kayad-market-layout {
+  .kayard-homepage .kayard-market-layout {
     grid-template-columns: 276px minmax(0, 1fr);
     gap: 20px;
   }
-  .kayad-homepage .kayad-filter-panel { width: 276px; }
-  .kayad-homepage .kayad-filter-panel__body { padding-inline: 16px; }
+  .kayard-homepage .kayard-filter-panel { width: 276px; }
+  .kayard-homepage .kayard-filter-panel__body { padding-inline: 16px; }
 }
 @media (min-width: 1024px) and (max-width: 1279.98px) {
-  .kayad-homepage #market-results > .flex-1 { padding-inline: 12px; }
-  .kayad-homepage .kayad-market-layout { grid-template-columns: 252px minmax(0, 1fr); gap: 14px; }
-  .kayad-homepage .kayad-filter-panel { width: 252px; }
-  .kayad-homepage .kayad-filter-panel__body { padding-inline: 12px; }
+  .kayard-homepage #market-results > .flex-1 { padding-inline: 12px; }
+  .kayard-homepage .kayard-market-layout { grid-template-columns: 252px minmax(0, 1fr); gap: 14px; }
+  .kayard-homepage .kayard-filter-panel { width: 252px; }
+  .kayard-homepage .kayard-filter-panel__body { padding-inline: 12px; }
 }
 @media (max-width: 1023.98px) {
-  .kayad-homepage .kayad-filter-panel { display: none !important; }
+  .kayard-homepage .kayard-filter-panel { display: none !important; }
 }
 
 /* 2026-11-19 — 06E inventory grid, card rhythm and pagination polish.
    The canonical query, server pagination and card actions remain unchanged. */
-.kayad-homepage .kayad-market-toolbar > div:first-child {
+.kayard-homepage .kayard-market-toolbar > div:first-child {
   flex-direction: column;
   align-items: stretch;
   gap: 14px;
 }
-.kayad-homepage .kayad-market-toolbar .kayad-market-toolbar-controls {
+.kayard-homepage .kayard-market-toolbar .kayard-market-toolbar-controls {
   display: flex;
   width: 100%;
   min-width: 0;
@@ -1187,17 +1187,17 @@
   padding-top: 12px;
   border-top: 1px solid #E8F0EE;
 }
-.kayad-homepage .kayad-market-toolbar .kayad-market-toolbar-controls > * {
+.kayard-homepage .kayard-market-toolbar .kayard-market-toolbar-controls > * {
   flex: 0 0 auto;
   max-width: 100%;
 }
-.kayad-homepage .kayad-market-toolbar .kayad-toolbar-control {
+.kayard-homepage .kayard-market-toolbar .kayard-toolbar-control {
   min-width: 0;
 }
-.kayad-homepage .kayad-market-toolbar .kayad-toolbar-control[aria-label="Results per page"] {
+.kayard-homepage .kayard-market-toolbar .kayard-toolbar-control[aria-label="Results per page"] {
   width: auto;
 }
-.kayad-homepage .kayad-inventory-grid {
+.kayard-homepage .kayard-inventory-grid {
   width: 100%;
   min-width: 0;
   grid-auto-flow: row;
@@ -1205,12 +1205,12 @@
   align-items: stretch;
   justify-content: stretch;
 }
-.kayad-homepage .kayad-inventory-grid > .kayad-vehicle-card,
-.kayad-homepage .kayad-inventory-grid > * {
+.kayard-homepage .kayard-inventory-grid > .kayard-vehicle-card,
+.kayard-homepage .kayard-inventory-grid > * {
   min-width: 0;
   max-width: 100%;
 }
-.kayad-homepage .kayad-inventory-grid > .kayad-vehicle-card {
+.kayard-homepage .kayard-inventory-grid > .kayard-vehicle-card {
   display: flex;
   height: 100%;
   min-width: 0;
@@ -1219,7 +1219,7 @@
   border-radius: 18px;
   background: #FFFFFF;
 }
-.kayad-homepage .kayad-inventory-grid > .kayad-vehicle-card .kayad-vc-media {
+.kayard-homepage .kayard-inventory-grid > .kayard-vehicle-card .kayard-vc-media {
   flex: 0 0 auto;
   width: 100%;
   aspect-ratio: 4 / 3;
@@ -1227,7 +1227,7 @@
   overflow: hidden;
   background: #EEF5F3;
 }
-.kayad-homepage .kayad-inventory-grid > .kayad-vehicle-card .kayad-vc-body {
+.kayard-homepage .kayard-inventory-grid > .kayard-vehicle-card .kayard-vc-body {
   display: flex;
   min-width: 0;
   flex: 1 1 auto;
@@ -1235,97 +1235,97 @@
   gap: 0;
   padding: clamp(12px, 1.1vw, 17px);
 }
-.kayad-homepage .kayad-inventory-grid > .kayad-vehicle-card .kayad-vc-main {
+.kayard-homepage .kayard-inventory-grid > .kayard-vehicle-card .kayard-vc-main {
   display: flex;
   min-width: 0;
   flex-direction: column;
 }
-.kayad-homepage .kayad-inventory-grid > .kayad-vehicle-card .kayad-vc-main h3 {
+.kayard-homepage .kayard-inventory-grid > .kayard-vehicle-card .kayard-vc-main h3 {
   min-height: 2.65em;
   font-size: clamp(13px, .95vw, 15px);
   line-height: 1.35;
 }
-.kayad-homepage .kayad-inventory-grid > .kayad-vehicle-card .kayad-vc-price {
+.kayard-homepage .kayard-inventory-grid > .kayard-vehicle-card .kayard-vc-price {
   margin-top: 9px;
   color: #0B5965;
   font-size: clamp(17px, 1.2vw, 21px);
   line-height: 1.2;
 }
-.kayad-homepage .kayad-inventory-grid > .kayad-vehicle-card .kayad-vc-specs {
+.kayard-homepage .kayard-inventory-grid > .kayard-vehicle-card .kayard-vc-specs {
   min-width: 0;
   margin-top: 10px;
   row-gap: 7px;
 }
-.kayad-homepage .kayad-inventory-grid > .kayad-vehicle-card .kayad-vc-specs > span {
+.kayard-homepage .kayard-inventory-grid > .kayard-vehicle-card .kayard-vc-specs > span {
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.kayad-homepage .kayad-inventory-grid > .kayad-vehicle-card .kayad-vc-inspection {
+.kayard-homepage .kayard-inventory-grid > .kayard-vehicle-card .kayard-vc-inspection {
   margin-top: 12px;
   min-height: 42px;
   display: flex;
   align-items: center;
 }
-.kayad-homepage .kayad-inventory-grid > .kayad-vehicle-card .kayad-vc-actions {
+.kayard-homepage .kayard-inventory-grid > .kayard-vehicle-card .kayard-vc-actions {
   margin-top: auto;
   padding-top: 12px;
 }
-.kayad-homepage .kayad-inventory-grid > .kayad-vehicle-card .kayad-vc-cta {
+.kayard-homepage .kayard-inventory-grid > .kayard-vehicle-card .kayard-vc-cta {
   min-height: 44px;
   border-radius: 11px;
 }
 
-.kayad-homepage .kayad-inventory-pagination {
+.kayard-homepage .kayard-inventory-pagination {
   min-width: 0;
 }
-.kayad-homepage .kayad-pagination-page[aria-current="page"] {
+.kayard-homepage .kayard-pagination-page[aria-current="page"] {
   background: #0A3340;
   color: #FFFFFF;
 }
-.kayad-homepage .kayad-inventory-pagination button:focus-visible {
+.kayard-homepage .kayard-inventory-pagination button:focus-visible {
   outline: 2px solid #13B8A6;
   outline-offset: 2px;
 }
 @media (max-width: 639.98px) {
-  .kayad-homepage .kayad-market-toolbar > div:first-child {
+  .kayard-homepage .kayard-market-toolbar > div:first-child {
     gap: 10px;
     padding: 12px;
   }
-  .kayad-homepage .kayad-market-toolbar .kayad-market-toolbar-controls {
+  .kayard-homepage .kayard-market-toolbar .kayard-market-toolbar-controls {
     display: grid !important;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     gap: 7px;
     padding-top: 10px;
   }
-  .kayad-homepage .kayad-market-toolbar .kayad-market-toolbar-controls > * {
+  .kayard-homepage .kayard-market-toolbar .kayard-market-toolbar-controls > * {
     width: 100%;
     min-width: 0;
   }
-  .kayad-homepage .kayad-market-toolbar .kayad-market-toolbar-controls > [aria-label="Inventory view"] {
+  .kayard-homepage .kayard-market-toolbar .kayard-market-toolbar-controls > [aria-label="Inventory view"] {
     width: 100%;
     justify-content: center;
   }
-  .kayad-homepage .kayad-market-toolbar .kayad-market-toolbar-controls > label {
+  .kayard-homepage .kayard-market-toolbar .kayard-market-toolbar-controls > label {
     width: 100%;
   }
-  .kayad-homepage .kayad-inventory-pagination {
+  .kayard-homepage .kayard-inventory-pagination {
     padding: 12px;
   }
-  .kayad-homepage .kayad-inventory-pagination [data-testid="pagination-controls"] {
+  .kayard-homepage .kayard-inventory-pagination [data-testid="pagination-controls"] {
     width: 100%;
   }
-  .kayad-homepage .kayad-pagination-page:not([aria-current="page"]) {
+  .kayard-homepage .kayard-pagination-page:not([aria-current="page"]) {
     display: none;
   }
 }
 @media (min-width: 640px) and (max-width: 1023.98px) {
-  .kayad-homepage .kayad-market-toolbar .kayad-market-toolbar-controls {
+  .kayard-homepage .kayard-market-toolbar .kayard-market-toolbar-controls {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .kayad-homepage .kayad-market-toolbar .kayad-market-toolbar-controls > * {
+  .kayard-homepage .kayard-market-toolbar .kayard-market-toolbar-controls > * {
     width: 100%;
   }
 }
@@ -1336,73 +1336,73 @@
  * Grid: two compact cards whenever the result area is >= 320px (one card below, which keeps the earlier large card).
  * ═══════════════════════════════════════════════════════════════════════════════════════════════════ */
 @media (max-width: 639.98px) {
-  @container kayad-inventory-results (min-width: 320px) {
-    .kayad-homepage .kayad-inventory-grid { gap: 10px; grid-auto-rows: auto; }
-    .kayad-homepage .kayad-vehicle-card[data-layout="grid"] { border-radius: 16px; box-shadow: 0 4px 16px rgba(10, 51, 64, .07); transform: none; }
-    .kayad-homepage .kayad-vehicle-card[data-layout="grid"] .kayad-vc-media { aspect-ratio: 4 / 3; border-radius: 0; }
-    .kayad-homepage .kayad-vehicle-card[data-layout="grid"] .kayad-vc-media > img { padding: 0; } /* fit (cover / contain) is chosen per photo by VehicleImage */
-    .kayad-homepage .kayad-vehicle-card[data-layout="grid"] [data-testid="card-thumbnails"],
-    .kayad-homepage .kayad-vehicle-card[data-layout="grid"] .kayad-vc-media > button[aria-label^="Open "],
-    .kayad-homepage .kayad-vehicle-card[data-layout="grid"] .kayad-vc-loc,
-    .kayad-homepage .kayad-vehicle-card[data-layout="grid"] .kayad-vc-contact { display: none !important; }
-    .kayad-homepage .kayad-vehicle-card[data-layout="grid"] .kayad-vc-media > div:first-of-type { padding: 7px; }
-    .kayad-homepage .kayad-vehicle-card[data-layout="grid"] .kayad-vc-media > div:first-of-type span { font-size: 10.5px; padding: 3px 7px; }
-    .kayad-homepage .kayad-vehicle-card[data-layout="grid"] .kayad-vc-media > div:first-of-type button { width: 34px; height: 34px; }
-    .kayad-homepage .kayad-vehicle-card[data-layout="grid"] [data-testid="card-photo-counter"] { left: 7px; bottom: 7px; padding: 3px 8px; font-size: 11px; gap: 4px; }
-    .kayad-homepage .kayad-vehicle-card[data-layout="grid"] .kayad-vc-body { padding: 10px 10px 11px; }
-    .kayad-homepage .kayad-vehicle-card[data-layout="grid"] .kayad-vc-main { display: flex !important; flex-direction: column; align-items: stretch !important; }
-    .kayad-homepage .kayad-vehicle-card[data-layout="grid"] .kayad-vc-kicker { font-size: 11.5px; margin-bottom: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .kayad-homepage .kayad-vehicle-card[data-layout="grid"] .kayad-vc-main h3 {
+  @container kayard-inventory-results (min-width: 320px) {
+    .kayard-homepage .kayard-inventory-grid { gap: 10px; grid-auto-rows: auto; }
+    .kayard-homepage .kayard-vehicle-card[data-layout="grid"] { border-radius: 16px; box-shadow: 0 4px 16px rgba(10, 51, 64, .07); transform: none; }
+    .kayard-homepage .kayard-vehicle-card[data-layout="grid"] .kayard-vc-media { aspect-ratio: 4 / 3; border-radius: 0; }
+    .kayard-homepage .kayard-vehicle-card[data-layout="grid"] .kayard-vc-media > img { padding: 0; } /* fit (cover / contain) is chosen per photo by VehicleImage */
+    .kayard-homepage .kayard-vehicle-card[data-layout="grid"] [data-testid="card-thumbnails"],
+    .kayard-homepage .kayard-vehicle-card[data-layout="grid"] .kayard-vc-media > button[aria-label^="Open "],
+    .kayard-homepage .kayard-vehicle-card[data-layout="grid"] .kayard-vc-loc,
+    .kayard-homepage .kayard-vehicle-card[data-layout="grid"] .kayard-vc-contact { display: none !important; }
+    .kayard-homepage .kayard-vehicle-card[data-layout="grid"] .kayard-vc-media > div:first-of-type { padding: 7px; }
+    .kayard-homepage .kayard-vehicle-card[data-layout="grid"] .kayard-vc-media > div:first-of-type span { font-size: 10.5px; padding: 3px 7px; }
+    .kayard-homepage .kayard-vehicle-card[data-layout="grid"] .kayard-vc-media > div:first-of-type button { width: 34px; height: 34px; }
+    .kayard-homepage .kayard-vehicle-card[data-layout="grid"] [data-testid="card-photo-counter"] { left: 7px; bottom: 7px; padding: 3px 8px; font-size: 11px; gap: 4px; }
+    .kayard-homepage .kayard-vehicle-card[data-layout="grid"] .kayard-vc-body { padding: 10px 10px 11px; }
+    .kayard-homepage .kayard-vehicle-card[data-layout="grid"] .kayard-vc-main { display: flex !important; flex-direction: column; align-items: stretch !important; }
+    .kayard-homepage .kayard-vehicle-card[data-layout="grid"] .kayard-vc-kicker { font-size: 11.5px; margin-bottom: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .kayard-homepage .kayard-vehicle-card[data-layout="grid"] .kayard-vc-main h3 {
       font-size: 15px !important; line-height: 1.25; text-transform: none !important; min-height: 2.5em; overflow-wrap: anywhere; letter-spacing: -.005em;
     }
-    .kayad-homepage .kayad-vehicle-card[data-layout="grid"] .kayad-vc-price { margin-top: 3px; text-align: left !important; justify-content: flex-start !important; font-size: 21px !important; line-height: 1.1; color: #0F7F73 !important; overflow-wrap: anywhere; }
-    .kayad-homepage .kayad-vehicle-card[data-layout="grid"] .kayad-vc-specs {
+    .kayard-homepage .kayard-vehicle-card[data-layout="grid"] .kayard-vc-price { margin-top: 3px; text-align: left !important; justify-content: flex-start !important; font-size: 21px !important; line-height: 1.1; color: #0F7F73 !important; overflow-wrap: anywhere; }
+    .kayard-homepage .kayard-vehicle-card[data-layout="grid"] .kayard-vc-specs {
       display: grid !important; grid-template-columns: minmax(0, 1fr) !important; grid-column: auto !important; grid-row: auto !important; justify-items: start !important;
       margin: 6px 0 0 !important; padding: 0 !important; border: 0 !important; gap: 3px !important; font-size: 12px; color: #475569;
     }
-    .kayad-homepage .kayad-vehicle-card[data-layout="grid"] .kayad-vc-specs > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .kayad-homepage .kayad-vehicle-card[data-layout="grid"] .kayad-vc-actions { display: grid !important; grid-template-columns: minmax(0, 1fr) !important; margin-top: auto; padding-top: 9px; }
-    .kayad-homepage .kayad-vehicle-card[data-layout="grid"] .kayad-vc-cta { min-height: 40px !important; font-size: 12px !important; line-height: 1.15; border-radius: 999px; padding: 6px 8px; border-color: #0F7F73; color: #0A5C54; white-space: normal; width: 100% !important; max-width: none !important; justify-self: stretch !important; }
+    .kayard-homepage .kayard-vehicle-card[data-layout="grid"] .kayard-vc-specs > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .kayard-homepage .kayard-vehicle-card[data-layout="grid"] .kayard-vc-actions { display: grid !important; grid-template-columns: minmax(0, 1fr) !important; margin-top: auto; padding-top: 9px; }
+    .kayard-homepage .kayard-vehicle-card[data-layout="grid"] .kayard-vc-cta { min-height: 40px !important; font-size: 12px !important; line-height: 1.15; border-radius: 999px; padding: 6px 8px; border-color: #0F7F73; color: #0A5C54; white-space: normal; width: 100% !important; max-width: none !important; justify-self: stretch !important; }
   }
   /* Phone LIST view (>=360px): landscape thumbnail showing the WHOLE car (4:3, contain-friendly) beside the details, then the two actions side by side
      across the full card. Same DOM: the body wrapper is flattened with display:contents so media / main / actions can sit on one grid. */
   @media (min-width: 360px) {
-    .kayad-homepage [data-testid="inventory-grid"][data-view-mode="list"] .kayad-vehicle-card[data-layout="list"] {
+    .kayard-homepage [data-testid="inventory-grid"][data-view-mode="list"] .kayard-vehicle-card[data-layout="list"] {
       display: grid !important; flex-direction: initial !important; grid-template-columns: 42% minmax(0, 1fr); grid-template-rows: auto auto; column-gap: 10px; row-gap: 10px;
       align-items: start; padding: 10px; border-radius: 16px; min-height: 0;
     }
-    .kayad-homepage [data-testid="inventory-grid"][data-view-mode="list"] .kayad-vehicle-card[data-layout="list"] > .kayad-vc-media {
+    .kayard-homepage [data-testid="inventory-grid"][data-view-mode="list"] .kayard-vehicle-card[data-layout="list"] > .kayard-vc-media {
       grid-column: 1; grid-row: 1; width: 100% !important; min-width: 0; max-width: none; height: auto !important; min-height: 0; aspect-ratio: 4 / 3;
       align-self: start; border-radius: 12px; overflow: hidden;
     }
-    .kayad-homepage [data-testid="inventory-grid"][data-view-mode="list"] .kayad-vehicle-card[data-layout="list"] > .kayad-vc-media > img { padding: 0; }
-    .kayad-homepage [data-testid="inventory-grid"][data-view-mode="list"] .kayad-vehicle-card[data-layout="list"] > [data-testid="card-thumbnails"],
-    .kayad-homepage [data-testid="inventory-grid"][data-view-mode="list"] .kayad-vehicle-card[data-layout="list"] .kayad-vc-media > button[aria-label^="Open "],
-    .kayad-homepage [data-testid="inventory-grid"][data-view-mode="list"] .kayad-vehicle-card[data-layout="list"] .kayad-vc-loc { display: none !important; }
-    .kayad-homepage [data-testid="inventory-grid"][data-view-mode="list"] .kayad-vehicle-card[data-layout="list"] [data-testid="card-photo-counter"] { left: 5px; bottom: 5px; padding: 2px 7px; font-size: 11px; }
-    .kayad-homepage [data-testid="inventory-grid"][data-view-mode="list"] .kayad-vehicle-card[data-layout="list"] .kayad-vc-media > div:first-of-type { padding: 5px; }
-    .kayad-homepage [data-testid="inventory-grid"][data-view-mode="list"] .kayad-vehicle-card[data-layout="list"] .kayad-vc-media > div:first-of-type button { width: 30px; height: 30px; }
+    .kayard-homepage [data-testid="inventory-grid"][data-view-mode="list"] .kayard-vehicle-card[data-layout="list"] > .kayard-vc-media > img { padding: 0; }
+    .kayard-homepage [data-testid="inventory-grid"][data-view-mode="list"] .kayard-vehicle-card[data-layout="list"] > [data-testid="card-thumbnails"],
+    .kayard-homepage [data-testid="inventory-grid"][data-view-mode="list"] .kayard-vehicle-card[data-layout="list"] .kayard-vc-media > button[aria-label^="Open "],
+    .kayard-homepage [data-testid="inventory-grid"][data-view-mode="list"] .kayard-vehicle-card[data-layout="list"] .kayard-vc-loc { display: none !important; }
+    .kayard-homepage [data-testid="inventory-grid"][data-view-mode="list"] .kayard-vehicle-card[data-layout="list"] [data-testid="card-photo-counter"] { left: 5px; bottom: 5px; padding: 2px 7px; font-size: 11px; }
+    .kayard-homepage [data-testid="inventory-grid"][data-view-mode="list"] .kayard-vehicle-card[data-layout="list"] .kayard-vc-media > div:first-of-type { padding: 5px; }
+    .kayard-homepage [data-testid="inventory-grid"][data-view-mode="list"] .kayard-vehicle-card[data-layout="list"] .kayard-vc-media > div:first-of-type button { width: 30px; height: 30px; }
     /* Compact Verified badge on phone list photos: smaller type and padding so the vehicle stays the strongest element. */
-    .kayad-homepage [data-testid="inventory-grid"][data-view-mode="list"] .kayad-vehicle-card[data-layout="list"] .kayad-vc-media > div:first-of-type span { font-size: 10px; line-height: 1.1; padding: 2px 6px; gap: 3px; }
-    .kayad-homepage [data-testid="inventory-grid"][data-view-mode="list"] .kayad-vehicle-card[data-layout="list"] .kayad-vc-media > div:first-of-type span svg { width: 11px; height: 11px; }
-    .kayad-homepage [data-testid="inventory-grid"][data-view-mode="list"] .kayad-vehicle-card[data-layout="list"] .kayad-vc-body { display: contents !important; }
-    .kayad-homepage [data-testid="inventory-grid"][data-view-mode="list"] .kayad-vehicle-card[data-layout="list"] .kayad-vc-main {
+    .kayard-homepage [data-testid="inventory-grid"][data-view-mode="list"] .kayard-vehicle-card[data-layout="list"] .kayard-vc-media > div:first-of-type span { font-size: 10px; line-height: 1.1; padding: 2px 6px; gap: 3px; }
+    .kayard-homepage [data-testid="inventory-grid"][data-view-mode="list"] .kayard-vehicle-card[data-layout="list"] .kayard-vc-media > div:first-of-type span svg { width: 11px; height: 11px; }
+    .kayard-homepage [data-testid="inventory-grid"][data-view-mode="list"] .kayard-vehicle-card[data-layout="list"] .kayard-vc-body { display: contents !important; }
+    .kayard-homepage [data-testid="inventory-grid"][data-view-mode="list"] .kayard-vehicle-card[data-layout="list"] .kayard-vc-main {
       grid-column: 2; grid-row: 1; display: flex !important; flex-direction: column; align-items: stretch !important; min-width: 0; padding: 0; margin: 0;
     }
-    .kayad-homepage [data-testid="inventory-grid"][data-view-mode="list"] .kayad-vehicle-card[data-layout="list"] .kayad-vc-kicker { font-size: 11px; margin-bottom: 1px; }
-    .kayad-homepage [data-testid="inventory-grid"][data-view-mode="list"] .kayad-vehicle-card[data-layout="list"] .kayad-vc-main h3 { font-size: 15px !important; line-height: 1.2; text-transform: none !important; overflow-wrap: anywhere; }
-    .kayad-homepage [data-testid="inventory-grid"][data-view-mode="list"] .kayad-vehicle-card[data-layout="list"] .kayad-vc-price { margin-top: 2px; font-size: 19px !important; line-height: 1.1; color: #0F7F73 !important; text-align: left !important; overflow-wrap: anywhere; }
-    .kayad-homepage [data-testid="inventory-grid"][data-view-mode="list"] .kayad-vehicle-card[data-layout="list"] .kayad-vc-specs {
+    .kayard-homepage [data-testid="inventory-grid"][data-view-mode="list"] .kayard-vehicle-card[data-layout="list"] .kayard-vc-kicker { font-size: 11px; margin-bottom: 1px; }
+    .kayard-homepage [data-testid="inventory-grid"][data-view-mode="list"] .kayard-vehicle-card[data-layout="list"] .kayard-vc-main h3 { font-size: 15px !important; line-height: 1.2; text-transform: none !important; overflow-wrap: anywhere; }
+    .kayard-homepage [data-testid="inventory-grid"][data-view-mode="list"] .kayard-vehicle-card[data-layout="list"] .kayard-vc-price { margin-top: 2px; font-size: 19px !important; line-height: 1.1; color: #0F7F73 !important; text-align: left !important; overflow-wrap: anywhere; }
+    .kayard-homepage [data-testid="inventory-grid"][data-view-mode="list"] .kayard-vehicle-card[data-layout="list"] .kayard-vc-specs {
       display: grid !important; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important; grid-column: auto !important; grid-row: auto !important; justify-items: start !important;
       margin: 5px 0 0 !important; padding: 0 !important; border: 0 !important; gap: 3px 6px !important; font-size: 11.5px !important; color: #475569;
     }
-    .kayad-homepage [data-testid="inventory-grid"][data-view-mode="list"] .kayad-vehicle-card[data-layout="list"] .kayad-vc-specs > span { min-width: 0; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .kayad-homepage [data-testid="inventory-grid"][data-view-mode="list"] .kayad-vehicle-card[data-layout="list"] .kayad-vc-inspection { grid-column: 2; }
-    .kayad-homepage [data-testid="inventory-grid"][data-view-mode="list"] .kayad-vehicle-card[data-layout="list"] .kayad-vc-actions {
+    .kayard-homepage [data-testid="inventory-grid"][data-view-mode="list"] .kayard-vehicle-card[data-layout="list"] .kayard-vc-specs > span { min-width: 0; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .kayard-homepage [data-testid="inventory-grid"][data-view-mode="list"] .kayard-vehicle-card[data-layout="list"] .kayard-vc-inspection { grid-column: 2; }
+    .kayard-homepage [data-testid="inventory-grid"][data-view-mode="list"] .kayard-vehicle-card[data-layout="list"] .kayard-vc-actions {
       grid-column: 1 / -1; grid-row: 2; display: grid !important; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important; gap: 8px; padding: 0; margin: 0;
     }
-    .kayad-homepage [data-testid="inventory-grid"][data-view-mode="list"] .kayad-vehicle-card[data-layout="list"] .kayad-vc-cta,
-    .kayad-homepage [data-testid="inventory-grid"][data-view-mode="list"] .kayad-vehicle-card[data-layout="list"] .kayad-vc-contact {
+    .kayard-homepage [data-testid="inventory-grid"][data-view-mode="list"] .kayard-vehicle-card[data-layout="list"] .kayard-vc-cta,
+    .kayard-homepage [data-testid="inventory-grid"][data-view-mode="list"] .kayard-vehicle-card[data-layout="list"] .kayard-vc-contact {
       min-height: 40px !important; font-size: 12.5px !important; line-height: 1.1; border-radius: 999px; padding: 6px 8px; width: 100% !important; max-width: none !important; white-space: normal; display: inline-flex !important; justify-content: center;
     }
   }
@@ -1410,47 +1410,47 @@
 
 /* Phone LIST view (<360px): stacked card, whole-car 4:3 thumbnail on top */
 @media (max-width: 359.98px) {
-  .kayad-homepage [data-testid="inventory-grid"][data-view-mode="list"] .kayad-vehicle-card[data-layout="list"] {
+  .kayard-homepage [data-testid="inventory-grid"][data-view-mode="list"] .kayard-vehicle-card[data-layout="list"] {
     display: grid !important; flex-direction: initial !important; grid-template-columns: minmax(0, 1fr); row-gap: 8px; padding: 10px;
   }
-  .kayad-homepage [data-testid="inventory-grid"][data-view-mode="list"] .kayad-vehicle-card[data-layout="list"] .kayad-vc-media {
+  .kayard-homepage [data-testid="inventory-grid"][data-view-mode="list"] .kayard-vehicle-card[data-layout="list"] .kayard-vc-media {
     width: 100% !important; max-width: none !important; aspect-ratio: 4 / 3 !important; height: auto !important; min-height: 0 !important;
   }
-  .kayad-homepage [data-testid="inventory-grid"][data-view-mode="list"] .kayad-vehicle-card[data-layout="list"] .kayad-vc-media img {
+  .kayard-homepage [data-testid="inventory-grid"][data-view-mode="list"] .kayard-vehicle-card[data-layout="list"] .kayard-vc-media img {
     width: 100%; height: 100%;
   }
 }
 @media (max-width: 359.98px) {
-  .kayad-homepage [data-testid="inventory-grid"][data-view-mode="list"] .kayad-vehicle-card[data-layout="list"] .kayad-vc-body {
+  .kayard-homepage [data-testid="inventory-grid"][data-view-mode="list"] .kayard-vehicle-card[data-layout="list"] .kayard-vc-body {
     display: flex !important; flex-direction: column; width: 100% !important; min-width: 0; max-width: none !important; gap: 8px;
   }
-  .kayad-homepage [data-testid="inventory-grid"][data-view-mode="list"] .kayad-vehicle-card[data-layout="list"] .kayad-vc-main,
-  .kayad-homepage [data-testid="inventory-grid"][data-view-mode="list"] .kayad-vehicle-card[data-layout="list"] .kayad-vc-actions {
+  .kayard-homepage [data-testid="inventory-grid"][data-view-mode="list"] .kayard-vehicle-card[data-layout="list"] .kayard-vc-main,
+  .kayard-homepage [data-testid="inventory-grid"][data-view-mode="list"] .kayard-vehicle-card[data-layout="list"] .kayard-vc-actions {
     width: 100% !important; min-width: 0;
   }
-  .kayad-homepage [data-testid="inventory-grid"][data-view-mode="list"] .kayad-vehicle-card[data-layout="list"] .kayad-vc-main { flex-direction: column; }
+  .kayard-homepage [data-testid="inventory-grid"][data-view-mode="list"] .kayard-vehicle-card[data-layout="list"] .kayard-vc-main { flex-direction: column; }
 }
 
 /* 2026-11-22 Phone cards: compact favourite button so the car stays visible */
 @media (max-width: 639.98px) {
-  .kayad-homepage [data-testid="inventory-grid"] .kayad-vehicle-card .kayad-vc-media > div.absolute.inset-x-0.top-0 { padding: 6px !important; align-items: flex-start !important; }
-  .kayad-homepage [data-testid="inventory-grid"] .kayad-vehicle-card .kayad-vc-media button[aria-pressed] {
+  .kayard-homepage [data-testid="inventory-grid"] .kayard-vehicle-card .kayard-vc-media > div.absolute.inset-x-0.top-0 { padding: 6px !important; align-items: flex-start !important; }
+  .kayard-homepage [data-testid="inventory-grid"] .kayard-vehicle-card .kayard-vc-media button[aria-pressed] {
     width: 28px !important; height: 28px !important; min-width: 0 !important; min-height: 0 !important; padding: 0 !important; flex: none !important; align-self: flex-start; position: relative;
   }
-  .kayad-homepage [data-testid="inventory-grid"] .kayad-vehicle-card .kayad-vc-media button[aria-pressed] svg { width: 14px !important; height: 14px !important; }
+  .kayard-homepage [data-testid="inventory-grid"] .kayard-vehicle-card .kayard-vc-media button[aria-pressed] svg { width: 14px !important; height: 14px !important; }
   /* keep a 44px touch target without enlarging the visible circle */
-  .kayad-homepage [data-testid="inventory-grid"] .kayad-vehicle-card .kayad-vc-media button[aria-pressed]::after { content: ""; position: absolute; inset: -8px; }
+  .kayard-homepage [data-testid="inventory-grid"] .kayard-vehicle-card .kayard-vc-media button[aria-pressed]::after { content: ""; position: absolute; inset: -8px; }
 }
 @media (max-width: 639.98px) {
-  @container kayad-inventory-results (min-width: 320px) {
-    .kayad-homepage [data-testid="inventory-grid"][data-view-mode="grid"] .kayad-vehicle-card .kayad-vc-media img { background: transparent; }
+  @container kayard-inventory-results (min-width: 320px) {
+    .kayard-homepage [data-testid="inventory-grid"][data-view-mode="grid"] .kayard-vehicle-card .kayard-vc-media img { background: transparent; }
   }
 }
 
 /* Phone LIST view, 360-389px: the first spec column (mileage) must never lose its unit ("189,000 km" was clipped to "kr").
    Size the first column to its content and let the second (location/fuel) ellipsize instead. */
 @media (min-width: 360px) and (max-width: 389.98px) {
-  .kayad-homepage [data-testid="inventory-grid"][data-view-mode="list"] .kayad-vehicle-card[data-layout="list"] .kayad-vc-specs {
+  .kayard-homepage [data-testid="inventory-grid"][data-view-mode="list"] .kayard-vehicle-card[data-layout="list"] .kayard-vc-specs {
     grid-template-columns: max-content minmax(0, 1fr) !important; font-size: 11px !important; column-gap: 8px !important;
   }
 }

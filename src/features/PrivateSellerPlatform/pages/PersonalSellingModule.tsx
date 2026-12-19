@@ -277,7 +277,7 @@ export default function PersonalSellingModule({ user, onNavigate, initialSection
   // inspect their own inventory, access trust/verification, auction eligibility and support.
   if (!sellerWorkspaceAllowed && activeSection === 'listing-wizard') {
     return (
-      <section className="rounded-2xl border border-[#D7E7E4] bg-white p-5 shadow-sm" data-testid="kayad-seller-access-state" data-kayad-seller-access-state={capLoading ? 'loading' : capability?.status || 'unavailable'}>
+      <section className="rounded-2xl border border-[#D7E7E4] bg-white p-5 shadow-sm" data-testid="kayard-seller-access-state" data-kayard-seller-access-state={capLoading ? 'loading' : capability?.status || 'unavailable'}>
         {/* Reuse the canonical capability panel: it shows the REAL state (pending, rejected + reason, suspended, revoked, paid-package mode) and, where the server allows it, the application form. */}
         <SellerCapabilityPanel capability={capability} loading={capLoading} error={capError ? 'We could not confirm your selling access. Your personal buying account remains available.' : ''} onReload={reloadCap} onOpenWorkspace={() => onNavigate?.('dashboard:my-vehicles')} />
         {!capLoading && !capError && (!capability || capability.status === 'not_applicable' || (capability.status === 'none' && !capability.canApply)) && <div className="flex items-start gap-3"><ShieldCheck size={22} className="mt-0.5 text-[#0D9488]"/><div className="min-w-0"><h2 className="font-black text-[#0A3340]">Selling access</h2><p className="mt-1 text-sm leading-6 text-[#64748B]">Selling is currently restricted for this personal account. No separate seller account is required.</p></div></div>}
@@ -287,7 +287,7 @@ export default function PersonalSellingModule({ user, onNavigate, initialSection
   }
 
   return (
-      <section className="min-w-0 space-y-4" data-kayad-personal-selling-module="true" aria-label="My vehicles and selling tools">
+      <section className="min-w-0 space-y-4" data-kayard-personal-selling-module="true" aria-label="My vehicles and selling tools">
 
         <AnimatePresence mode="wait">
           <motion.div key={activeSection} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.16 }}>
@@ -463,7 +463,7 @@ function TrustCenterSection({ user }: { user?: (UserProfile & { emailVerified?: 
     { label: 'NTSA TIMS logbook', state: 'Not connected', detail: 'Vehicle ownership evidence is collected during listing submission where required.' },
   ];
   return (
-    <div className="space-y-4" data-kayad-personal-trust-center="true">
+    <div className="space-y-4" data-kayard-personal-trust-center="true">
       <div><h2 className="text-xl font-black text-[#0A3340]">Your verification status</h2><p className="mt-1 text-sm text-[#64748B]">Personal account checks that support safe buying and private selling.</p></div>
       <div className="grid gap-3 sm:grid-cols-2">{signals.map((signal) => {
         const verified = signal.state === 'Verified';
@@ -640,7 +640,7 @@ function ListingQualitySection({ listings, loading, error, onRefresh, onNavigate
   const visible = filter === 'all' ? listings : listings.filter((l) => getListingLifecycle(l.status, (l as any).sold).state === filter);
   const btn = 'inline-flex min-h-10 items-center justify-center rounded-lg border px-3 text-xs font-bold disabled:cursor-not-allowed disabled:opacity-50';
   return (
-    <div className="space-y-4" data-kayad-my-vehicles-management="true">
+    <div className="space-y-4" data-kayard-my-vehicles-management="true">
       <p className="text-sm text-[#475569]"><a className="font-bold text-[#12576D] underline" href="/account/auction-setup" data-testid="personal-auction-link">Want to sell by auction?</a> Auctions open to personal accounts once KAYARD.KE switches them on for your account.</p>
       <div className="flex flex-wrap items-center justify-between gap-3"><div><h2 className="text-xl font-black text-[#082B40]">Your listings</h2><p className="mt-1 text-sm text-[#475569]">Manage your personal listings from the same account you use to buy vehicles.</p></div></div>
       {error && listings.length > 0 && <div role="alert" className="rounded-lg border border-rose-200 bg-rose-50 p-3 text-xs text-rose-900">{error} Previously loaded listings remain visible. <button type="button" onClick={onRefresh} className="ml-1 font-bold underline">Retry</button></div>}
@@ -667,7 +667,7 @@ function ListingQualitySection({ listings, loading, error, onRefresh, onNavigate
         const facts = [typeof l.mileage === 'number' ? `${l.mileage.toLocaleString('en-KE')} km` : null, l.fuel, l.transmission, place].filter(Boolean).join(' · ');
         const busy = lifecycleBusyId === l.id;
         return (
-          <article key={l.id} data-kayad-listing-card={l.id} className="rounded-xl border border-[#DCE9E7] bg-white p-3 shadow-[0_1px_2px_rgba(8,43,64,.05)] transition-shadow hover:shadow-[0_6px_18px_rgba(8,43,64,.07)] sm:p-4">
+          <article key={l.id} data-kayard-listing-card={l.id} className="rounded-xl border border-[#DCE9E7] bg-white p-3 shadow-[0_1px_2px_rgba(8,43,64,.05)] transition-shadow hover:shadow-[0_6px_18px_rgba(8,43,64,.07)] sm:p-4">
             <div className="flex min-w-0 flex-row items-start gap-3 sm:gap-4">
               <ListingThumb src={l.images?.[0]?.thumb || l.images?.[0]?.url} fallback={l.images?.[0]?.url} alt={l.title || `${l.brand} ${l.model}`} count={l.images?.length || 0} className="h-24 w-28 sm:h-28 sm:w-40" />
               <div className="min-w-0 flex-1">
@@ -730,7 +730,7 @@ function HelpCenterSection({ onNavigate }: { onNavigate?: (nav: string) => void 
     { title: 'Using escrow', detail: 'Follow the deal status and instructions shown in the participant escrow workspace.' },
   ];
   return (
-    <div className="space-y-4" data-kayad-personal-help="true">
+    <div className="space-y-4" data-kayard-personal-help="true">
       <div><h2 className="text-xl font-black text-[#0A3340]">Guidance for your account</h2><p className="mt-1 text-sm text-[#64748B]">Guidance for buying and selling through your one personal account.</p></div>
       <div className="grid gap-3 sm:grid-cols-2">{topics.map((topic) => <article key={topic.title} className="rounded-xl border border-[#D7E7E4] bg-white p-4"><h2 className="text-sm font-bold text-[#0A3340]">{topic.title}</h2><p className="mt-2 text-xs leading-5 text-[#64748B]">{topic.detail}</p></article>)}</div>
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-[#F0F8F6] p-4"><div><p className="text-sm font-bold text-[#0A3340]">Need help with your account?</p><p className="mt-1 text-xs text-[#475569]">Open KAYARD.KE support for account or transaction assistance.</p></div><button type="button" onClick={() => onNavigate?.('support')} className="min-h-10 rounded-lg bg-[#0A3340] px-4 text-xs font-bold text-white">Contact support</button></div>

@@ -599,7 +599,7 @@ export interface InspectionPayment {
   buyerName: string;
   vehicleTitle: string;
   grossAmount: number;
-  kayadCommission: number;
+  kayardCommission: number;
   mechanicPayout: number;
   status: 'Held in Escrow' | 'Released' | 'Refunded';
   payoutRef: string;

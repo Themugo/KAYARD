@@ -4,7 +4,7 @@ import { Button } from '../../components/ui';
 import { Modal } from '../../components/ui/Modal';
 import { createInspectionOrder, InspectionApiError } from '../../services/inspectionApi';
 import type { Vehicle } from '../../types';
-import { InspectionRecord, isPlausiblePhone, kayadOrderToRecord } from './inspectionJourney';
+import { InspectionRecord, isPlausiblePhone, kayardOrderToRecord } from './inspectionJourney';
 
 interface RequestInspectionModalProps {
   isOpen: boolean;
@@ -85,7 +85,7 @@ export const RequestInspectionModal: React.FC<RequestInspectionModalProps> = ({
         setError({ message: result.message || 'KAYARD.KE could not create the inspection request. Please try again.' });
         return;
       }
-      const record = kayadOrderToRecord({ ...result.order, car: { ...result.order.car, title: result.order.car?.title || selected.title } });
+      const record = kayardOrderToRecord({ ...result.order, car: { ...result.order.car, title: result.order.car?.title || selected.title } });
       setConfirmed(record);
       onSubmitted(record);
     } catch (err) {

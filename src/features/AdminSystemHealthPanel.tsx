@@ -64,29 +64,29 @@ export default function AdminSystemHealthPanel({ allowed }: { allowed?: boolean 
 
   return (
     <div aria-live="polite">
-      {state.status === 'loading' && <p className="kayad-command-empty">Checking service health…</p>}
-      {state.status === 'error' && <p className="kayad-command-empty">Service health could not be checked, so the current state is unknown. No status is assumed without a health check.</p>}
-      {state.status === 'unverifiable' && <p className="kayad-command-empty">The health source returned no verifiable service checks, so the current state is unknown. No status is assumed without a health check.</p>}
-      {state.status === 'restricted' && <p className="kayad-command-empty">Service health is not included in your role. This is an access boundary, not an outage.</p>}
+      {state.status === 'loading' && <p className="kayard-command-empty">Checking service health…</p>}
+      {state.status === 'error' && <p className="kayard-command-empty">Service health could not be checked, so the current state is unknown. No status is assumed without a health check.</p>}
+      {state.status === 'unverifiable' && <p className="kayard-command-empty">The health source returned no verifiable service checks, so the current state is unknown. No status is assumed without a health check.</p>}
+      {state.status === 'restricted' && <p className="kayard-command-empty">Service health is not included in your role. This is an access boundary, not an outage.</p>}
       {state.status === 'ready' && (
         <>
-          <ul className="kayad-command-health-list">
+          <ul className="kayard-command-health-list">
             {state.services.map((service) => (
               <li key={service.label} data-status={service.status}>
-                <span className="kayad-command-health-dot" aria-hidden="true" />
+                <span className="kayard-command-health-dot" aria-hidden="true" />
                 <strong>{service.label}</strong>
                 <span>{STATUS_LABEL[service.status]}{service.latency !== null ? ` · ${Math.round(service.latency)} ms` : ''}</span>
               </li>
             ))}
           </ul>
-          <p className="kayad-command-data-note">
+          <p className="kayard-command-data-note">
             {state.checkedAt
               ? `Checked ${state.checkedAt.toLocaleString('en-KE', { timeZone: 'Africa/Nairobi', dateStyle: 'medium', timeStyle: 'short' })}.`
               : 'Check time not provided by the health source.'}
           </p>
         </>
       )}
-      <Link className="kayad-command-inline-link" to="/admin/control-room">Open system monitoring <ChevronRight size={14} aria-hidden="true" /></Link>
+      <Link className="kayard-command-inline-link" to="/admin/control-room">Open system monitoring <ChevronRight size={14} aria-hidden="true" /></Link>
     </div>
   );
 }

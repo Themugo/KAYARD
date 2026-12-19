@@ -9,4 +9,4 @@ for (const name of ['dist', 'build', 'coverage']) {
 for (const name of ['server.js', 'api-governance-report.json']) {
   fs.rmSync(path.join(root, name), { force: true });
 }
-console.log('KAYAD clean: generated build/test artifacts removed');
+console.log('KAYARD clean: generated build/test artifacts removed');

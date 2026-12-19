@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { House, CarFront, Gavel, ShieldCheck, UserRound } from 'lucide-react';
-import '../styles/kayad-mobile-menu.css';
+import '../styles/kayard-mobile-menu.css';
 import { usePrefersReducedMotion } from '../hooks/useMediaQuery';
 
 /** Event the Navbar listens for to open its existing mobile menu (single menu implementation). */
@@ -90,7 +90,7 @@ export default function MobileBottomNav({ authUser, activeNav, activeSection = '
   ];
 
   return (
-    <nav className="kayad-mobile-bottom-nav lg:hidden" aria-label="Personal account navigation">
+    <nav className="kayard-mobile-bottom-nav lg:hidden" aria-label="Personal account navigation">
       {items.map(({ key, label, icon: Icon, action }) => {
         const active = selectedTab === key;
         return (
@@ -98,10 +98,10 @@ export default function MobileBottomNav({ authUser, activeNav, activeSection = '
             key={key}
             type="button"
             onClick={action}
-            className={`kayad-mobile-bottom-nav__item kayad-mobile-bottom-nav__item--${key} ${active ? 'is-active' : ''}`}
+            className={`kayard-mobile-bottom-nav__item kayard-mobile-bottom-nav__item--${key} ${active ? 'is-active' : ''}`}
             aria-current={active ? 'page' : undefined}
           >
-            <span className="kayad-mobile-bottom-nav__icon" aria-hidden="true">
+            <span className="kayard-mobile-bottom-nav__icon" aria-hidden="true">
               <Icon size={24} strokeWidth={1.75} aria-hidden="true" />
             </span>
             <span>{label}</span>

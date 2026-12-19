@@ -27,7 +27,7 @@ vi.mock('../../components/auction/AuctionExperienceRail', () => ({ AuctionExperi
 const listing = (o = {}) => ({ id: 'c1', brand: 'Mazda', model: 'CX-5', year: 2017, price: 2100000, mileage: 91000, fuel: 'Petrol', city: 'Mombasa', status: 'available', views: 12, images: [{ url: 'https://img.test/a.jpg' }], updatedAt: new Date().toISOString(), ...o });
 const user = { id: 'u1', name: 'Wanjiru Kamau', role: 'user', emailVerified: true };
 const mount = (props = {}) => render(<MemoryRouter><DashboardHub user={user} vehicles={[]} savedVehicleCount={4} savedVehiclesSessionUserId="u1" savedVehiclesList={[]} initialSection="overview" onNavigate={props.onNavigate || (() => {})} {...props} /></MemoryRouter>);
-const metric = (title) => document.querySelector(`[data-kayad-metric="${title}"]`);
+const metric = (title) => document.querySelector(`[data-kayard-metric="${title}"]`);
 
 beforeEach(() => {
   mySellerEnquiries.mockResolvedValue({ enquiries: [{ id: 'e1', stage: 'new', createdAt: new Date().toISOString(), listing: { title: 'Mazda CX-5' } }, { id: 'e2', stage: 'lost', createdAt: new Date().toISOString() }] });
@@ -75,10 +75,10 @@ describe('personal overview', () => {
 
   it('lists my vehicles with real facts and the lifecycle label', async () => {
     mount();
-    const row = await waitFor(() => { const r = document.querySelector('[data-kayad-vehicle-summary="c1"]'); expect(r).toBeTruthy(); return r; });
+    const row = await waitFor(() => { const r = document.querySelector('[data-kayard-vehicle-summary="c1"]'); expect(r).toBeTruthy(); return r; });
     expect(row.textContent).toMatch(/Mazda CX-5/); expect(row.textContent).toMatch(/91,000 km/); expect(row.textContent).toMatch(/Mombasa/);
     expect(row.textContent).toMatch(/KES 2,100,000/); expect(row.textContent).toMatch(/Active/); expect(row.textContent).toMatch(/12 views/);
-    expect(document.querySelector('[data-kayad-vehicle-summary="c2"]').textContent).toMatch(/Draft/);
+    expect(document.querySelector('[data-kayard-vehicle-summary="c2"]').textContent).toMatch(/Draft/);
   });
 
   it('shows an empty state with a create-listing action when there are no listings', async () => {
@@ -90,14 +90,14 @@ describe('personal overview', () => {
 
   it('Account & trust only shows Verified for what the backend confirmed', async () => {
     mount({ user: { ...user, emailVerified: false } });
-    const trust = await waitFor(() => { const t = document.querySelector('[data-kayad-account-trust]'); expect(t.textContent).toMatch(/Not verified/); return t; });
+    const trust = await waitFor(() => { const t = document.querySelector('[data-kayard-account-trust]'); expect(t.textContent).toMatch(/Not verified/); return t; });
     expect(within(trust).queryByText('Verified')).toBeNull();
   });
 
   it('shows phone Verified only when the backend says so', async () => {
     getPhoneVerificationStatus.mockResolvedValue({ phone: '+254700000001', verified: true });
     mount();
-    await waitFor(() => expect(document.querySelector('[data-kayad-account-trust]').textContent).toMatch(/Phone\s*Verified/));
+    await waitFor(() => expect(document.querySelector('[data-kayard-account-trust]').textContent).toMatch(/Phone\s*Verified/));
   });
 
   it('recent activity is built from real records, newest first', async () => {
@@ -141,7 +141,7 @@ describe('enquiries received vs sent (Gate D)', () => {
   it('Buying delegates sent enquiries/offers to the negotiations panel: no second list and no second fetch (Phase 3C)', async () => {
     mount({ initialSection: 'buying' });
     expect(await screen.findByText('buying-tools')).toBeTruthy();
-    expect(document.querySelector('[data-kayad-personal-sent-enquiries]')).toBeNull();
+    expect(document.querySelector('[data-kayard-personal-sent-enquiries]')).toBeNull();
     expect(screen.queryByText(/Enquiries & offers you sent/i)).toBeNull();
     expect(myNegotiations).not.toHaveBeenCalled();
     expect(screen.queryByText(/Subaru Forester/)).toBeNull();
@@ -149,7 +149,7 @@ describe('enquiries received vs sent (Gate D)', () => {
 
   it('Seller enquiries shows only enquiries received on your listings, inside the same shell', async () => {
     mount({ initialSection: 'seller-enquiries' });
-    const sec = await waitFor(() => { const e = document.querySelector('[data-kayad-personal-seller-enquiries]'); expect(e.textContent).toMatch(/Mazda CX-5/); return e; });
+    const sec = await waitFor(() => { const e = document.querySelector('[data-kayard-personal-seller-enquiries]'); expect(e.textContent).toMatch(/Mazda CX-5/); return e; });
     expect(sec.textContent).not.toMatch(/Subaru Forester/);
     expect(screen.getByRole('navigation', { name: /personal dashboard sections/i })).toBeTruthy();
   });

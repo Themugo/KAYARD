@@ -271,7 +271,7 @@ async function journey2photos(browser) {
   await flt('Sold').click(); await page.waitForTimeout(200);
   check(J, 'a filter with no matches shows an honest empty state, not a blank page', /No sold listings/i.test(await text(page)));
   await flt('Active').click(); await page.waitForTimeout(200);
-  check(J, 'Active filter keeps live listings and shows lifecycle labels (not raw DB status)', /Active/.test(await text(page)) && !/\bavailable\b/.test(await page.locator('[data-kayad-listing-card]').first().innerText()));
+  check(J, 'Active filter keeps live listings and shows lifecycle labels (not raw DB status)', /Active/.test(await text(page)) && !/\bavailable\b/.test(await page.locator('[data-kayard-listing-card]').first().innerText()));
   await flt('All').click(); await page.waitForTimeout(200);
   const toggles = page.getByRole('button', { name: 'Manage photos' });
   check(J, 'each owned listing offers a Manage photos action (photo manager is closed by default)', (await toggles.count()) === 2 && (await page.getByLabel('Manage vehicle photos').count()) === 0);
@@ -363,7 +363,7 @@ async function journey5(browser) {
   const J = 'J5 personal activity';
   const db = freshDb(); const page = await session(browser, db);
   await go(page, 'dashboard'); await clickSection(page, 'Activity');
-  const timeline = page.locator('[data-kayad-personal-activity]');
+  const timeline = page.locator('[data-kayard-personal-activity]');
   await timeline.waitFor({ timeout: 8000 }).catch(() => {});
   let t = await timeline.innerText().catch(() => '');
   const kinds = { listing: /Personal listing created/, enquiry: /Seller enquiry activity/, buyerEnquiry: /Buyer enquiry opened/, offer: /Offer submitted/, bid: /Auction bid placed/, escrow: /Escrow transaction opened/ };
@@ -395,12 +395,12 @@ async function journey5(browser) {
   // empty
   const dbE = freshDb(); dbE.listings = []; dbE.sellerLeads = []; dbE.buyerLeads = []; dbE.bids = []; dbE.escrows = []; dbE.offers = {}; dbE.events = {};
   const pe = await session(browser, dbE); await go(pe, 'dashboard'); await clickSection(pe, 'Activity');
-  const te = await pe.locator('[data-kayad-personal-activity]').innerText().catch(() => '');
+  const te = await pe.locator('[data-kayard-personal-activity]').innerText().catch(() => '');
   check(J, 'genuinely empty account shows the empty state (not an error)', /No recorded activity/.test(te) && !/could not be fully loaded/.test(te));
   // all sources down
   const dbX = freshDb(); dbX.failing = new Set(['seller-enquiries', 'mine/offers', 'bids/my', 'escrow/my', 'my-listings']);
   const px = await session(browser, dbX); await go(px, 'dashboard'); await clickSection(px, 'Activity');
-  const tx = await px.locator('[data-kayad-personal-activity]').innerText().catch(() => '');
+  const tx = await px.locator('[data-kayard-personal-activity]').innerText().catch(() => '');
   check(J, 'all sources down shows "could not be fully loaded" + Retry (never a false empty history)', /could not be fully loaded/.test(tx) && /Retry activity/.test(tx) && !/No recorded activity/.test(tx));
   // another account's lead: API denies (participant-scoped)
   const denied = await page.evaluate(async () => fetch('/api/leads/99999999-9999-4999-8999-999999999999/offers').then((r) => r.status));

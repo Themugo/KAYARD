@@ -35,7 +35,7 @@ type ErrLike = {
   responseData?: { code?: unknown; message?: unknown; maintenance?: unknown };
   code?: unknown;
   message?: unknown;
-  kayadInvalidResponse?: boolean;
+  kayardInvalidResponse?: boolean;
 } | null | undefined;
 
 const REASONS: Record<AdminFailureKind, string> = {
@@ -76,7 +76,7 @@ export function classifyAdminFailure(error: unknown): AdminFailure {
   if (status === 404) return make('missing', false);
   if (status === 429) return make('rate_limited', true);
   if (status !== null) return make('server', status >= 500);
-  if (e?.kayadInvalidResponse) return make('invalid', true);
+  if (e?.kayardInvalidResponse) return make('invalid', true);
   if (e?.code === 'ECONNABORTED' || /timeout/i.test(String(e?.message ?? ''))) return make('timeout', true);
   if (e?.response) return make('server', true);
   // Errors thrown by our own response-shape guards (no `response`) are contract failures, not connectivity failures.

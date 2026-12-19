@@ -8,7 +8,7 @@ import { inspectionApi } from './InspectionMarketplace/services/api';
 import { useSocket } from '../context/SocketContext';
 import { Button } from '../components/ui';
 import {
-  INSPECTION_STAGES, InspectionRecord, kayadOrderToRecord, providerBookingToRecord, sortRecords,
+  INSPECTION_STAGES, InspectionRecord, kayardOrderToRecord, providerBookingToRecord, sortRecords,
 } from './InspectionsView/inspectionJourney';
 import { RequestInspectionModal } from './InspectionsView/RequestInspectionModal';
 import { InspectionReportModal } from './InspectionsView/InspectionReportModal';
@@ -59,14 +59,14 @@ const ACCOUNT_TABS: Array<{ id: InspectionsTab; label: string }> = [
 interface Loaded {
   ownerKey: string | null;
   records: InspectionRecord[];
-  kayadError: string | null;
+  kayardError: string | null;
   providerError: string | null;
 }
 
 /** Loads both canonical sources independently: one failing must not hide the other. */
 function useInspectionRecords(ownerKey: string | null) {
   const signedIn = Boolean(ownerKey);
-  const [state, setState] = useState<Loaded>({ ownerKey: null, records: [], kayadError: null, providerError: null });
+  const [state, setState] = useState<Loaded>({ ownerKey: null, records: [], kayardError: null, providerError: null });
   const [loading, setLoading] = useState(signedIn);
   const alive = useRef(true);
   const seq = useRef(0);
@@ -74,24 +74,24 @@ function useInspectionRecords(ownerKey: string | null) {
   const load = useCallback(async (quiet = false) => {
     if (!ownerKey) {
       seq.current += 1;
-      setState({ ownerKey: null, records: [], kayadError: null, providerError: null });
+      setState({ ownerKey: null, records: [], kayardError: null, providerError: null });
       setLoading(false);
       return;
     }
     const mine = ++seq.current;
     // Immediately bind the visible state to this account; records from a prior account must never linger.
-    setState((previous) => previous.ownerKey === ownerKey ? previous : { ownerKey, records: [], kayadError: null, providerError: null });
+    setState((previous) => previous.ownerKey === ownerKey ? previous : { ownerKey, records: [], kayardError: null, providerError: null });
     if (!quiet) setLoading(true);
     const [kayad, provider] = await Promise.allSettled([getMyInspections(), inspectionApi.getCustomerBookings()]);
     if (!alive.current || mine !== seq.current) return;
     const records: InspectionRecord[] = [];
-    let kayadError: string | null = null;
+    let kayardError: string | null = null;
     let providerError: string | null = null;
-    if (kayad.status === 'fulfilled') records.push(...(kayad.value?.orders || []).map(kayadOrderToRecord));
-    else kayadError = 'Your KAYARD.KE inspection requests could not be loaded.';
+    if (kayad.status === 'fulfilled') records.push(...(kayad.value?.orders || []).map(kayardOrderToRecord));
+    else kayardError = 'Your KAYARD.KE inspection requests could not be loaded.';
     if (provider.status === 'fulfilled') records.push(...(provider.value?.bookings || []).map(providerBookingToRecord));
     else providerError = 'Your provider bookings could not be loaded.';
-    setState({ ownerKey, records: sortRecords(records), kayadError, providerError });
+    setState({ ownerKey, records: sortRecords(records), kayardError, providerError });
     setLoading(false);
   }, [ownerKey]);
 
@@ -101,7 +101,7 @@ function useInspectionRecords(ownerKey: string | null) {
     return () => { alive.current = false; };
   }, [load]);
 
-  const visible = state.ownerKey === ownerKey ? state : { ownerKey, records: [] as InspectionRecord[], kayadError: null, providerError: null };
+  const visible = state.ownerKey === ownerKey ? state : { ownerKey, records: [] as InspectionRecord[], kayardError: null, providerError: null };
   return { ...visible, loading: ownerKey && state.ownerKey !== ownerKey ? true : loading, reload: () => load(false), refresh: () => load(true) };
 }
 
@@ -147,19 +147,19 @@ export const InspectionsView: React.FC<InspectionsViewProps> = ({
   const [reportRecord, setReportRecord] = useState<InspectionRecord | null>(null);
   const [payRecord, setPayRecord] = useState<InspectionRecord | null>(null);
   const [cancelRecord, setCancelRecord] = useState<InspectionRecord | null>(null);
-  const { records, kayadError, providerError, loading, reload, refresh } = useInspectionRecords(ownerKey);
+  const { records, kayardError, providerError, loading, reload, refresh } = useInspectionRecords(ownerKey);
 
   const reportRecords = useMemo(() => records.filter((r) => r.hasReport), [records]);
   const shown = tab === 'reports' ? reportRecords : records;
 
   // Realtime is only a reconcile signal: the API stays the source of truth.
-  const kayadIds = records.filter((r) => r.product === 'kayad').map((r) => r.reference).join(',');
+  const kayardIds = records.filter((r) => r.product === 'kayad').map((r) => r.reference).join(',');
   useEffect(() => {
-    if (!signedIn || !kayadIds) return;
-    const channels = kayadIds.split(',').map((id) => socket.joinInspection(id, { onUpdate: () => { void refresh(); } })).filter(Boolean);
+    if (!signedIn || !kayardIds) return;
+    const channels = kayardIds.split(',').map((id) => socket.joinInspection(id, { onUpdate: () => { void refresh(); } })).filter(Boolean);
     return () => channels.forEach((c) => c && socket.leaveChannel(c));
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [signedIn, kayadIds]);
+  }, [signedIn, kayardIds]);
 
   // Legacy cross-page event used by older entry points.
   useEffect(() => {
@@ -188,15 +188,15 @@ export const InspectionsView: React.FC<InspectionsViewProps> = ({
   };
 
   return (
-    <div className={`space-y-8 pb-16 ${viewMode === 'public' ? 'kayad-auto-services-view' : 'kayad-inspection-account-view'}`} data-kayad-surface="auto-services">
-      {viewMode === 'public' ? <section className="kayad-brand-hero kayad-auto-services-hero rounded-3xl text-white p-6 sm:p-10" aria-labelledby="insp-title">
-        <div className="kayad-services-hero-copy">
+    <div className={`space-y-8 pb-16 ${viewMode === 'public' ? 'kayard-auto-services-view' : 'kayard-inspection-account-view'}`} data-kayard-surface="auto-services">
+      {viewMode === 'public' ? <section className="kayard-brand-hero kayard-auto-services-hero rounded-3xl text-white p-6 sm:p-10" aria-labelledby="insp-title">
+        <div className="kayard-services-hero-copy">
           <p className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-[.16em] text-[#B8EEE7]">
             <Wrench className="h-4 w-4" aria-hidden="true" /> Automotive services · Kenya
           </p>
           <h1 id="insp-title" className="mt-3 text-2xl sm:text-4xl font-black font-display max-w-2xl">Find the right independent expert for your car</h1>
           <p className="mt-4 text-sm sm:text-base text-[#EEF7F5] max-w-2xl">KAYARD.KE is the platform connecting you with independent inspection businesses, garages and specialists. They carry out the work, not KAYARD.KE. Review each business and its service verification before you decide.</p>
-          <div className="kayad-services-trust-row mt-5 flex flex-wrap gap-2" aria-label="How automotive services work">
+          <div className="kayard-services-trust-row mt-5 flex flex-wrap gap-2" aria-label="How automotive services work">
             <span><ShieldCheck className="h-4 w-4" aria-hidden="true" /> Evidence reviewed</span>
             <span><UserCheck className="h-4 w-4" aria-hidden="true" /> Independent providers</span>
             <span><ClipboardCheck className="h-4 w-4" aria-hidden="true" /> Clear booking steps</span>
@@ -231,7 +231,7 @@ export const InspectionsView: React.FC<InspectionsViewProps> = ({
         {viewMode === 'public' ? (
           <div className="space-y-8">
             <div className="grid md:grid-cols-2 gap-5">
-              <article className="kayad-service-lane rounded-2xl border border-[#D7E7E4] bg-white p-6 sm:p-7 flex flex-col" aria-labelledby="lane-inspect">
+              <article className="kayard-service-lane rounded-2xl border border-[#D7E7E4] bg-white p-6 sm:p-7 flex flex-col" aria-labelledby="lane-inspect">
                 <ShieldCheck className="w-6 h-6 text-[#176B87]" aria-hidden="true" />
                 <h2 id="lane-inspect" className="mt-3 text-lg font-black text-[#12576d]">Inspect a car before you buy</h2>
                 <p className="mt-1.5 text-sm text-[#64748B]">An independent inspector checks the vehicle for you. Two ways to arrange it:</p>
@@ -244,7 +244,7 @@ export const InspectionsView: React.FC<InspectionsViewProps> = ({
                   <Button variant="secondary" className="min-h-[44px]" onClick={() => onOpenInspectionMarketplace?.('pre_purchase_inspection')}>Choose a provider <ArrowRight className="w-4 h-4" aria-hidden="true" /></Button>
                 </div>
               </article>
-              <article className="kayad-service-lane rounded-2xl border border-[#D7E7E4] bg-white p-6 sm:p-7 flex flex-col" aria-labelledby="lane-fix">
+              <article className="kayard-service-lane rounded-2xl border border-[#D7E7E4] bg-white p-6 sm:p-7 flex flex-col" aria-labelledby="lane-fix">
                 <Wrench className="w-6 h-6 text-[#176B87]" aria-hidden="true" />
                 <h2 id="lane-fix" className="mt-3 text-lg font-black text-[#12576d]">Repairs, diagnostics and roadside help</h2>
                 <p className="mt-1.5 text-sm text-[#64748B] flex-1">Find verified independent garages, mechanics and specialists by service, vehicle make and location. Not sure what is wrong? Describe the symptom and see which kind of specialist to look for. KAYARD.KE lists providers; it does not take repair bookings, take payments for them or dispatch roadside help yet, so you contact the provider yourself.</p>
@@ -255,7 +255,7 @@ export const InspectionsView: React.FC<InspectionsViewProps> = ({
               </article>
             </div>
 
-            <section aria-labelledby="insp-trust" className="kayad-service-info rounded-2xl border border-[#D7E7E4] bg-white p-6">
+            <section aria-labelledby="insp-trust" className="kayard-service-info rounded-2xl border border-[#D7E7E4] bg-white p-6">
               <h2 id="insp-trust" className="text-base font-black text-[#12576d]">What verified means here</h2>
               <ul className="mt-3 grid md:grid-cols-3 gap-4 text-sm text-[#64748B]">
                 <li><strong className="block text-[#0A3340]">The business is reviewed</strong>KAYARD.KE reviews a business’s identity and evidence before it is listed. It is not verified just by registering.</li>
@@ -264,7 +264,7 @@ export const InspectionsView: React.FC<InspectionsViewProps> = ({
               </ul>
             </section>
 
-            <section aria-labelledby="insp-next" className="kayad-service-info rounded-2xl border border-[#D7E7E4] bg-white p-6">
+            <section aria-labelledby="insp-next" className="kayard-service-info rounded-2xl border border-[#D7E7E4] bg-white p-6">
               <h2 id="insp-next" className="text-base font-black text-[#12576d]">After you request or book an inspection</h2>
               <ol className="mt-4 grid sm:grid-cols-2 lg:grid-cols-4 gap-4 text-sm">
                 {[
@@ -284,7 +284,7 @@ export const InspectionsView: React.FC<InspectionsViewProps> = ({
               </ol>
             </section>
 
-            <section aria-labelledby="insp-providers" className="kayad-provider-cta rounded-2xl border border-dashed border-[#BDE5DE] bg-[#F6FAF9] p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <section aria-labelledby="insp-providers" className="kayard-provider-cta rounded-2xl border border-dashed border-[#BDE5DE] bg-[#F6FAF9] p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
                 <h2 id="insp-providers" className="text-sm font-black text-[#12576d] flex items-center gap-2"><BriefcaseBusiness className="w-4 h-4" aria-hidden="true" />Run an inspection, garage or specialist business?</h2>
                 <p className="text-xs text-[#64748B] mt-1">Apply to be listed with the services you offer. Applications are reviewed by KAYARD.KE and do not grant access automatically.</p>
@@ -308,9 +308,9 @@ export const InspectionsView: React.FC<InspectionsViewProps> = ({
           </div>
         ) : (
           <div className="space-y-4">
-            {(kayadError || providerError) && (
+            {(kayardError || providerError) && (
               <div role="alert" className="rounded-xl border border-[#BDE5DE] bg-[#F3FAF9] p-4 text-sm text-[#0A3340] space-y-1">
-                {kayadError && <p>{kayadError}</p>}
+                {kayardError && <p>{kayardError}</p>}
                 {providerError && <p>{providerError}</p>}
                 {records.length > 0 && <p className="text-xs">Showing what could be loaded. The list above may be incomplete.</p>}
                 <Button size="sm" className="min-h-[44px]" variant="secondary" onClick={() => void reload()}><RefreshCw className="w-3.5 h-3.5" aria-hidden="true" /> Try again</Button>
@@ -319,7 +319,7 @@ export const InspectionsView: React.FC<InspectionsViewProps> = ({
             {loading ? (
               <p role="status" className="flex items-center justify-center gap-2 py-12 text-sm text-[#64748B]"><Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" /> Loading your inspections…</p>
             ) : shown.length === 0 ? (
-              !kayadError && !providerError && (
+              !kayardError && !providerError && (
                 <div className="rounded-2xl border border-[#D7E7E4] bg-white p-10 text-center space-y-3">
                   <p className="text-base font-bold text-[#0A3340]">{tab === 'reports' ? 'No reports yet' : 'No inspections yet'}</p>
                   <p className="text-sm text-[#64748B]">{tab === 'reports' ? 'A report appears here once an inspection you requested or booked is complete.' : 'Requests and bookings you make appear here with their progress.'}</p>

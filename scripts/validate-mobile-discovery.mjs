@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-const menuCss = (await import('node:fs')).readFileSync('src/styles/kayad-mobile-menu.css', 'utf8');
+const menuCss = (await import('node:fs')).readFileSync('src/styles/kayard-mobile-menu.css', 'utf8');
 const dockSrc = (await import('node:fs')).readFileSync('src/components/MobileBottomNav.tsx', 'utf8');
 const navbarSrc = (await import('node:fs')).readFileSync('src/components/Navbar.tsx', 'utf8');
 
@@ -25,7 +25,7 @@ check('Dock matches five approved destinations: Home, Buy/Sell, Auctions, Servic
 check('Buyer nav retains five-column layout', read('src/index.css').includes('grid-template-columns: repeat(5, minmax(0, 1fr))'));
 check('Mobile dock reserves safe-area-aware content space', nav.includes('calc(72px + env(safe-area-inset-bottom))'));
 check('Mobile discovery spacing targets 320–639px', css.includes('@media (max-width: 639px)') && css.includes('#market-results'));
-check('Mobile toolbar adapts controls to a two-column layout', css.includes('grid-template-columns: minmax(0,1fr) minmax(0,1fr)') && css.includes('.kayad-market-toolbar-controls'));
+check('Mobile toolbar adapts controls to a two-column layout', css.includes('grid-template-columns: minmax(0,1fr) minmax(0,1fr)') && css.includes('.kayard-market-toolbar-controls'));
 check('KAYAD navy/teal identity remains explicit', read('src/index.css').includes('#0A3340') && read('src/index.css').includes('#13B8A6') && css.includes('#0A3340'));
 check('Reduced-motion behaviour remains present for hero', css.includes('@media (prefers-reduced-motion: reduce)'));
 

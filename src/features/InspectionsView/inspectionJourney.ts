@@ -94,7 +94,7 @@ const UNKNOWN_STATUS: InspectionStatusView = {
 
 const humanise = (value: string) => value.replace(/_/g, ' ').replace(/^\w/, (c) => c.toUpperCase());
 
-export function kayadStatusView(status: string | undefined): InspectionStatusView {
+export function kayardStatusView(status: string | undefined): InspectionStatusView {
   if (!status) return UNKNOWN_STATUS;
   return KAYAD_STATUS[status] || { ...UNKNOWN_STATUS, label: humanise(status) };
 }
@@ -123,9 +123,9 @@ export function inspectorNameOf(inspector: BackendInspectionOrder['inspector']):
   return inspector.name || undefined;
 }
 
-export function kayadOrderToRecord(order: BackendInspectionOrder): InspectionRecord {
+export function kayardOrderToRecord(order: BackendInspectionOrder): InspectionRecord {
   const id = order.id || order._id || '';
-  const status = kayadStatusView(order.status);
+  const status = kayardStatusView(order.status);
   const completed = order.status === 'completed';
   return {
     key: `kayad:${id}`,
@@ -203,7 +203,7 @@ export interface KayadReportView {
   photos: string[];
 }
 
-export function kayadReportView(order: BackendInspectionOrder): KayadReportView {
+export function kayardReportView(order: BackendInspectionOrder): KayadReportView {
   const score = typeof order.overallScore === 'number' && Number.isFinite(order.overallScore) ? order.overallScore : undefined;
   const evidence = [...(order.images || []), ...(order.evidence || [])];
   const photos = [...new Set(evidence.map((e) => (typeof e === 'string' ? e : e?.url)).filter((u): u is string => typeof u === 'string' && /^https?:\/\//i.test(u)))];

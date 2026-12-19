@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
 const read = (p) => fs.readFileSync(p, 'utf8');
-const live = read('src/pages/KAYADLive.tsx');
+const live = read('src/pages/KAYARDLive.tsx');
 const cms = read('src/services/cmsContentApi.ts');
 const app = read('src/App.tsx');
 const ticker = read('src/components/TopNoticeStrip.tsx');
