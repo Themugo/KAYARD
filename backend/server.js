@@ -1089,7 +1089,7 @@ const startBackgroundServices = async (io) => {
   }
 
   logInfo("Background services started", {
-    escrowCron: `auto-release after ${process.env.ESCROW_AUTO_RELEASE_DAYS || 7} days`,
+    escrowCron: "auto-release uses the resolved escrow release policy",
     auctionReminderCron: "reminders active",
     savedSearchCron: `SAVED_SEARCH_JOB_MODE=${process.env.SAVED_SEARCH_JOB_MODE || "off(default)"}`,
     priceAlertCron: "15-min cycle",

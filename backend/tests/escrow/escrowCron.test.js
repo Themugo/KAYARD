@@ -16,6 +16,7 @@ const findAll = jest.fn(async (table, opts) => {
 const autoReleaseEscrow = jest.fn(async () => ({}));
 const userEmit = jest.fn(); const globalEmit = jest.fn(); const to = jest.fn(() => ({ emit: userEmit }));
 jest.unstable_mockModule("../../db/index.js", () => ({ findAll, findOne: jest.fn(async (t, f) => ({ id: f.id, title: "Car" })), create: jest.fn(async () => ({})), update: jest.fn(async () => ({})) }));
+jest.unstable_mockModule("../../services/escrowReleasePolicy.service.js", () => ({ resolveEscrowReleasePolicy: async () => ({ releaseDays: 3, source: "persisted", version: "t" }) }));
 jest.unstable_mockModule("../../services/escrow.service.js", () => ({ autoReleaseEscrow }));
 jest.unstable_mockModule("../../utils/io.js", () => ({ getIO: () => ({ to, emit: globalEmit }) }));
 jest.unstable_mockModule("../../queues/notificationQueue.js", () => ({ addNotificationJob: jest.fn() }));

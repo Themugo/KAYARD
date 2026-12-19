@@ -83,8 +83,20 @@ export const PERM = {
   // Explicit, per-account technical recovery authority (see config/maintenancePolicy.js). Never part of any role default; only a verified
   // System Owner can grant it, and it permits ONLY maintenance status + ending maintenance (never activating or scoping it).
   PLATFORM_RECOVERY: "platform_recovery",
+  // Dealer application delegation (owner decision 2, 2026-12-18). Two SEPARATE, individually assigned permissions.
+  // Held by NO role by default, including admin and superadmin; only the verified platform owner holds them implicitly.
+  // review  = inspect applications and request corrections/more information.
+  // approve = approve or reject applications. Does NOT imply review. Neither grants any control over an approved dealer's business.
+  DEALER_APPLICATION_REVIEW: "dealer_application_review",
+  DEALER_APPLICATION_APPROVE: "dealer_application_approve",
+  // Personal-account auction grant (owner decision 2026-12-18): grant/revoke a personal account's right to run auctions.
+  // Admins hold it only when the owner assigns it; superadmin and the owner hold it by default.
+  PERSONAL_AUCTION_GRANT: "personal_auction_grant",
   FULL_ACCESS: "full_access", // superadmin + webhoist only
 };
+
+/** Delegated-only permissions: never implied by a role, including superadmin. Only the owner (webhoist) holds them implicitly. */
+export const DELEGATED_ONLY_PERMISSIONS = Object.freeze([PERM.DEALER_APPLICATION_REVIEW, PERM.DEALER_APPLICATION_APPROVE]);
 
 // ─── Role → Permissions Mapping ──────────────────────────────
 export const ROLE_PERMISSIONS = {
@@ -137,7 +149,7 @@ export const ROLE_PERMISSIONS = {
     PERM.MANAGE_PLATFORM,
     PERM.BYPASS_RATE_LIMIT,
   ],
-  superadmin: Object.values(PERM),
+  superadmin: Object.values(PERM).filter((p) => !DELEGATED_ONLY_PERMISSIONS.includes(p)),
 };
 
 // ─── Helpers ──────────────────────────────────────────────────
@@ -229,10 +241,16 @@ export const ASSIGNABLE_PERMISSIONS = [
   PERM.MANAGE_PLATFORM,
   PERM.BYPASS_RATE_LIMIT,
   PERM.PLATFORM_RECOVERY,
+  PERM.DEALER_APPLICATION_REVIEW,
+  PERM.DEALER_APPLICATION_APPROVE,
+  PERM.PERSONAL_AUCTION_GRANT,
 ];
 
 // Human-readable labels + descriptions for the superadmin assignment UI.
 export const PERM_LABELS = {
+  [PERM.DEALER_APPLICATION_REVIEW]: { label: "Review dealer applications", desc: "Inspect submitted dealer applications and request corrections or more information. Cannot approve or reject.", group: "Dealer onboarding" },
+  [PERM.DEALER_APPLICATION_APPROVE]: { label: "Approve or reject dealer applications", desc: "Record the one-time approval or rejection decision. Does not include inspection or any control over approved dealers.", group: "Dealer onboarding" },
+  [PERM.PERSONAL_AUCTION_GRANT]: { label: "Grant personal-account auctions", desc: "Switch auctions on or off for an individual personal account (reason required, audited). Does not skip the per-vehicle safety steps.", group: "Marketplace" },
   [PERM.MANAGE_CARS]: { label: "Manage Listings", desc: "Approve, edit and remove car listings", group: "Marketplace" },
   [PERM.MANAGE_AUCTIONS]: {
     label: "Manage Auctions",
@@ -296,9 +314,8 @@ export const isPermissionEligibleForRole = (role, permission) => {
  */
 export const getEffectivePermissions = (user) => {
   if (!user) return [];
-  if (user.role === "superadmin" || user.role === WEBHOIST) {
-    return Object.values(PERM);
-  }
+  if (user.role === WEBHOIST || user.effectiveRole === WEBHOIST) return Object.values(PERM);
+  if (user.role === "superadmin") return Object.values(PERM).filter((p) => !DELEGATED_ONLY_PERMISSIONS.includes(p));
   const base = new Set(ROLE_PERMISSIONS[user.role] || []);
   for (const p of user.grantedPermissions || []) base.add(p);
   for (const p of user.revokedPermissions || []) base.delete(p);
@@ -311,6 +328,7 @@ export const getEffectivePermissions = (user) => {
  */
 export const userHasPermission = (user, permission) => {
   if (!user) return false;
-  if (user.role === "superadmin" || user.role === WEBHOIST) return true;
+  if (user.role === WEBHOIST || user.effectiveRole === WEBHOIST) return true;
+  if (user.role === "superadmin") return !DELEGATED_ONLY_PERMISSIONS.includes(permission);
   return getEffectivePermissions(user).includes(permission);
 };

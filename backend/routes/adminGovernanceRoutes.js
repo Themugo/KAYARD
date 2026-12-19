@@ -2,6 +2,7 @@
 import express from "express";
 import { allowRoles } from "../middleware/auth.js";
 import asyncHandler from "../middleware/asyncHandler.js";
+import { getPolicyProjection } from "../services/policyRegistry.service.js";
 import { listBusinesses, getBusiness, governanceOverview, privilegedAccounts, governanceAudit, securitySignals } from "../services/adminGovernance.service.js";
 
 const router = express.Router();
@@ -26,6 +27,12 @@ router.get("/governance/audit", allowRoles("superadmin"), asyncHandler(async (re
 }));
 router.get("/governance/security-signals", allowRoles("superadmin"), asyncHandler(async (req, res) => {
   try { res.json({ success: true, signals: await securitySignals(req.query.days) }); } catch (e) { fail(res, e); }
+}));
+
+// Platform Policy Centre: read-only registry + honest enforcement status. Superadmin only; changes still go through each policy's own audited API.
+router.get("/policies/enforcement-status", allowRoles("superadmin"), asyncHandler(async (_req, res) => {
+  res.set("Cache-Control", "no-store");
+  try { res.json({ success: true, ...(await getPolicyProjection()) }); } catch (e) { fail(res, e); }
 }));
 
 export default router;

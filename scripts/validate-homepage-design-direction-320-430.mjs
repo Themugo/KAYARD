@@ -17,7 +17,7 @@ const checks = [
   ['inventory has scroll margin above fixed dock', /kayad-inventory-results\s*\{[^}]*scroll-margin-bottom:\s*calc\(104px/s.test(css)],
   ['homepage reserves space for fixed dock and safe area', /kayad-homepage\s*\{[^}]*padding-bottom:\s*calc\(96px \+ env\(safe-area-inset-bottom\)\)/s.test(css)],
   ['bottom dock uses safe-area positioning and five columns', /kayad-mobile-bottom-nav\s*\{[^}]*grid-template-columns:\s*repeat\(5[^}]*env\(safe-area-inset-bottom\)/s.test(menuCss)],
-  ['all hero actions remain wired to real navigation/scroll actions', /onNavigate\(activeHeroSlide\.ctaPrimaryLink\)/.test(component) && /onNavigate\('discovery'\)|onNavigate\('seller-platform'\)/.test(component)],
+  ['all hero actions remain wired to real navigation/scroll actions', /followHomeLink\(activeHeroSlide\?\.ctaPrimaryLink/.test(component) && /resolveHomeLink/.test(component) && /if \(link\.kind === 'nav'\) onNavigate\(link\.nav\)/.test(component) && /onNavigate\('discovery'\)|onNavigate\('seller-platform'\)/.test(component)],
 ];
 let failures = 0;
 for (const [label, ok] of checks) {

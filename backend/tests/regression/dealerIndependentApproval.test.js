@@ -123,7 +123,7 @@ afterAll(() => new Promise((r) => server.close(r)));
 beforeEach(() => {
   world.users = {}; world.dealers = {}; world.verifications = {}; world.rpcCalls = []; world.dbAudit = []; world.rpcFail = null; world.notifications = [];
   auditCreate.mockClear(); rpc.mockClear();
-  staff("admin-1", "admin"); staff("super-1", "superadmin"); staff("mod-1", "moderator"); staff("buyer-1", "user");
+  staff("admin-1", "admin", { grantedPermissions: ["dealer_application_approve"] }); staff("admin-2", "admin"); staff("super-1", "superadmin", { email: "owner@example.test" }); staff("mod-1", "moderator"); staff("buyer-1", "user");
   staff("dealer-ok", "dealer", { status: "approved" });
   // The platform owner as it is in production: recognised by verified e-mail, but the database ROW is an ordinary account.
   staff("owner-1", "user", { email: "owner@example.test" });

@@ -245,6 +245,11 @@ export const adminAPI = {
   getConfig:      ()          => api.get('/admin/config').then(unwrap),
   getPublicConfig: ()         => api.get('/admin/public/config').then(unwrap).then(applyPreviewToPublicConfig),
   updateConfig:   (body: any)      => api.put('/admin/config', body).then(unwrap),
+  personalAuctionGrants:     (params?: any) => api.get('/admin/personal-auction-grants', { params }).then(unwrap),
+  getPersonalAuction:        (userId: string) => api.get(`/admin/users/${userId}/personal-auction`).then(unwrap),
+  setPersonalAuction:        (userId: string, body: any) => api.put(`/admin/users/${userId}/personal-auction`, body).then(unwrap),
+  getEscrowReleasePolicy:    ()            => api.get('/admin/escrow/release-policy').then(unwrap),
+  updateEscrowReleasePolicy: (body: any)   => api.put('/admin/escrow/release-policy', body).then(unwrap),
   getOnboardingSettings:    ()            => api.get('/admin/settings/onboarding').then(unwrap),
   updateOnboardingSettings: (body: any)   => api.put('/admin/settings/onboarding', body).then(unwrap),
   getDealerListingPolicy:   ()            => api.get('/admin/settings/dealer-listing-policy').then(unwrap),
@@ -493,6 +498,15 @@ export const auctionSetupAPI = {
   save:      (carId: string, body: any) => api.put(`/dealer/cars/${carId}/auction/setup`, body).then(unwrap),
   publish:   (carId: string) => api.post(`/dealer/cars/${carId}/auction/publish`).then(unwrap),
   amend:     (carId: string, body: any) => api.post(`/dealer/cars/${carId}/auction/amendments`, body).then(unwrap),
+};
+
+// Personal-account auctions (owner decision 2026-12-18): needs a per-account grant from KAYARD.KE; the platform fixes the rules.
+export const personalAuctionAPI = {
+  status:    ()                         => api.get('/dealer/personal-auction/status').then(unwrap),
+  myVehicles: ()                        => api.get('/cars/my-listings').then(unwrap),
+  save:      (carId: string, body: any) => api.put(`/dealer/cars/${carId}/auction/personal-setup`, body).then(unwrap),
+  publish:   (carId: string)            => api.post(`/dealer/cars/${carId}/auction/personal-publish`).then(unwrap),
+  getSetup:  (carId: string)            => api.get(`/dealer/cars/${carId}/auction/personal-setup`).then(unwrap),
 };
 
 export const dealerAuctionAPI = {

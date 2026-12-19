@@ -8,7 +8,7 @@ const routes = fs.readFileSync('backend/routes/verificationRoutes.js', 'utf8');
 const api = fs.readFileSync('src/api/api.exports.ts', 'utf8');
 const migration = fs.readFileSync('supabase/migrations/20261012140100_dealer_verification_suspended_status_r14.sql', 'utf8');
 const checks = [
-  ['Admin list endpoint is role protected', routes.includes('router.get("/admin/all", allowRoles("admin", "superadmin")')],
+  ['Admin list endpoint is protected by the dealer_application_review permission', routes.includes('router.get("/admin/all", requireDealerApplicationReview')],
   ['List response validates expected array before replacing records', ui.includes("if (!Array.isArray(data?.verifications)) throw new Error('Unexpected dealer verification response')")],
   ['Load errors are surfaced rather than treated as an empty queue', ui.includes('AdminLoadNotice error={loadError}') && ui.includes('onRetry={load}')],
   ['Retry and refresh controls exist', ui.includes('onClick={load}') && ui.includes('>Refresh</button>')],

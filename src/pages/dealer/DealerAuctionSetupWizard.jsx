@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Check, ChevronLeft, ChevronRight, Clock3, Gavel, LockKeyhole, RefreshCw, ShieldCheck } from 'lucide-react';
-import { dealerAPI, auctionSetupAPI } from '../../api/api';
+import { auctionSetupAPI } from '../../api/api';
+import { getInventory } from '../../services/dealerPlatformApi';
 import { AuctionPremiumHeader, AuctionPremiumStats } from '../../components/auction/AuctionPremiumSurface';
 import { useToast } from '../../context/ToastContext';
 
@@ -57,8 +58,9 @@ export default function DealerAuctionSetupWizard() {
   const loadCars = useCallback(async () => {
     setLoading(true);
     try {
-      const res = await dealerAPI.cars({ limit: 300 });
-      const all = res.cars || res.data || [];
+      // The dealership workspace inventory: the same list for the owner and for a staff member working in the dealership.
+      const res = await getInventory({ limit: 100 });
+      const all = res.items || res.cars || res.data || [];
       setCars(all.filter((item) => item.auctionStatus !== 'live' && item.auctionStatus !== 'ended'));
     } catch (err) {
       toast(err?.response?.data?.message || 'Failed to load vehicles', 'error');

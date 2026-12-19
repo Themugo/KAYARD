@@ -8,9 +8,11 @@ import { closeAuction } from "./auctionClose.service.js";
 import { emitCommunication, COMMUNICATION_EVENTS } from "./communicationEvents.service.js";
 import Car from "../models/Car.js";
 import { assertPrivateSellerAuctionEligible } from "./privateSellerAuctionEligibility.service.js";
+import { assertOwnerMayAuction } from "./personalAuctionGrant.service.js";
 
 export const startAuction = async ({ carId, durationMs, scheduledEndAt = null, startingBid, reservePrice = null, reserveMode = "none", req }) => {
   const carForEligibility = await Car.findById(carId).lean();
+  if (carForEligibility?.dealer) await assertOwnerMayAuction(carForEligibility.dealer); // personal-account grant (revoked => no NEW start)
   await assertPrivateSellerAuctionEligible(carForEligibility || carId);
   const result = scheduledEndAt
     ? await atomicStartScheduledAuction({ carId, scheduledEndAt, startingBid, reservePrice, reserveMode })

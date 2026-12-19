@@ -7,7 +7,7 @@ const EXACT = new Set([
   '/force-password-change', '/notifications', '/gallery', '/marketplace', '/auction', '/auctions', '/escrow', '/support',
   '/inspections', '/financing', '/sell', '/sell-car', '/sell-vehicle', '/saved', '/profile', '/payments', '/chat',
   '/account/ownership', '/dashboard', '/buyer-platform', '/seller-platform', '/seller-dashboard', '/dealer', '/inspector/dashboard', '/dealer/setup', '/dealer/onboarding',
-  '/dealer/auction-setup', '/dealer/auction-operations', '/dealer/auction-money', '/dealer/payment-methods', '/terms', '/privacy', '/how-it-works', '/about', '/admin',
+  '/dealer/auction-setup', '/account/auction-setup', '/dealer/auction-operations', '/dealer/auction-money', '/dealer/payment-methods', '/terms', '/privacy', '/how-it-works', '/about', '/admin',
 ]);
 const PREFIXES = ['/admin/', '/auction/', '/cars/', '/showroom/', '/dealer/auction-operations/'];
 

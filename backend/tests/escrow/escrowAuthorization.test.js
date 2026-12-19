@@ -25,7 +25,7 @@ jest.unstable_mockModule("../../utils/io.js", () => ({ getIO: () => null }));
 jest.unstable_mockModule("../../services/leadService.js", () => ({ findOrCreateLeadFromEscrow: jest.fn(), updateLeadStage: jest.fn() }));
 jest.unstable_mockModule("../../services/auditService.js", () => ({ logEscrowReleased: jest.fn(), logEscrowRefunded: jest.fn() }));
 jest.unstable_mockModule("../../services/escrow.service.js", () => ({
-  confirmVehicle: jest.fn(), deliverEscrow: jest.fn(), releaseEscrow: jest.fn(), refundEscrow: jest.fn(), disputeEscrow: jest.fn(), closeEscrow: jest.fn(),
+  confirmVehicle: jest.fn(), autoReleaseEscrow: jest.fn(), deliverEscrow: jest.fn(), releaseEscrow: jest.fn(), refundEscrow: jest.fn(), disputeEscrow: jest.fn(), closeEscrow: jest.fn(),
 }));
 jest.unstable_mockModule("../../utils/logger.js", () => ({ logInfo: jest.fn(), logWarn: jest.fn(), logError: jest.fn() }));
 

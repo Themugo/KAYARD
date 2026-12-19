@@ -11,19 +11,13 @@ import { atomicTransitionEscrow } from "../utils/atomicTransactions.js";
 import { recordEscrowDeposit } from "./ledgerService.js";
 import { syncPurchaseOutcomeFromEscrow } from "./marketplaceFulfilment.service.js";
 import { resolveEscrowCustody } from "./escrowConfiguration.service.js";
+import { buildReleaseTerms } from "./escrowReleasePolicy.service.js";
+import { calculateCommissionForAmount } from "./commission.service.js";
 
-const getCommissionRate = async () => {
-  try {
-    const config = await findOne("platform_config", {});
-    if (config?.dealerCommission) return config.dealerCommission / 100;
-  } catch {}
-  return 0.05;
-};
-
+// One commission calculation for escrow and reconciliation: services/commission.service.js (pure maths in utils/commission.js).
 const calculateCommission = async (amount) => {
-  const rate = await getCommissionRate();
-  const commission = Math.round(amount * rate);
-  return { commission, sellerAmount: amount - commission };
+  const { commission, sellerAmount } = await calculateCommissionForAmount(amount);
+  return { commission, sellerAmount };
 };
 
 export const createEscrow = async (data) => {
@@ -32,9 +26,11 @@ export const createEscrow = async (data) => {
     // Bind the custody account at creation unless the caller already did.
     const custody = data.custodianAccount ? {} : await resolveEscrowCustody({ amount: data.amount });
 
+    const releaseTerms = await buildReleaseTerms(); // recorded once; later policy changes never rewrite this escrow
     const escrow = await create("escrows", {
       ...custody,
       ...data,
+      releaseTerms,
       commission,
       sellerAmount,
       status: STATES.PENDING,

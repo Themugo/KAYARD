@@ -1,6 +1,6 @@
 import User from "../models/User.js";
 import AuditLog from "../models/AuditLog.js";
-import { PERM, ROLE_PERMISSIONS as CENTRAL_PERMISSIONS, WEBHOIST, getEffectivePermissions } from "../config/roles.js";
+import { PERM, ROLE_PERMISSIONS as CENTRAL_PERMISSIONS, WEBHOIST, getEffectivePermissions, DELEGATED_ONLY_PERMISSIONS } from "../config/roles.js";
 import { isOwnerUser } from "../config/owners.js";
 
 // Backward-compatible re-exports
@@ -9,6 +9,7 @@ export const PERMISSIONS = Object.freeze({
   MANAGE_CARS: PERM.MANAGE_CARS,
   MANAGE_AUCTIONS: PERM.MANAGE_AUCTIONS,
   MANAGE_BIDS: PERM.MANAGE_AUCTIONS,
+  PERSONAL_AUCTION_GRANT: PERM.PERSONAL_AUCTION_GRANT,
   MANAGE_ESCROWS: PERM.MANAGE_ESCROW,
   VIEW_ESCROW: PERM.VIEW_ESCROW,
   OPERATE_ESCROW: PERM.OPERATE_ESCROW,
@@ -66,7 +67,7 @@ export function isWebhoist(user) {
 
 export function hasPermission(user, permission) {
   if (isWebhoist(user)) return true;
-  if (user?.role === "superadmin") return true;
+  if (user?.role === "superadmin" && !DELEGATED_ONLY_PERMISSIONS.includes(permission)) return true;
   // Effective = role defaults ∪ granted − revoked (per-user assignments)
   return getEffectivePermissions(user).includes(permission);
 }

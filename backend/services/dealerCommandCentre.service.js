@@ -34,7 +34,7 @@ export function resolveAccess(org) {
     leads: has("canChatBuyers"),
     revenue: has("canViewEarnings"),
     team: has("canManageTeam"),
-    auctions: has("canListCars") || has("canEditCars"),
+    auctions: has("canListCars") || has("canEditCars") || has("canManageAuctions"),
     finance: owner,
   };
 }

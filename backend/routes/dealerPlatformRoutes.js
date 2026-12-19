@@ -107,7 +107,7 @@ router.get("/profile/:dealerId", optionalAuth, asyncHandler(getDealerProfile));
 router.put("/profile/:dealerId", protect, createLimiter, stepUpLimiter, asyncHandler(updateDealerProfile));
 
 // Inventory
-router.get("/inventory", protect, dealerWorkspaceAccess(["canListCars","canEditCars","canDeleteCars"]), requireDealerWorkspaceEligibility, asyncHandler(getInventory));
+router.get("/inventory", protect, dealerWorkspaceAccess(["canListCars","canEditCars","canDeleteCars","canManageAuctions"]), requireDealerWorkspaceEligibility, asyncHandler(getInventory));
 router.post("/inventory", protect, dealerWorkspaceAccess(["canListCars"]), requireDealerVerification, uploadLimiter, cleanupUploadsOnError, upload.array("images", 10), handleUploadError, validateCar, createLimiter, asyncHandler(createListing));
 router.put("/inventory/:listingId", protect, dealerWorkspaceAccess(["canEditCars"]), requireDealerWorkspaceEligibility, validateCar, createLimiter, asyncHandler(updateListing));
 router.delete("/inventory/:listingId", protect, dealerWorkspaceAccess(["canDeleteCars"]), requireDealerWorkspaceEligibility, createLimiter, asyncHandler(deleteListing));

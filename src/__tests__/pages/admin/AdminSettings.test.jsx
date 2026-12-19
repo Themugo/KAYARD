@@ -17,6 +17,8 @@ vi.mock('../../../context/AuthContext', () => ({ useAuth: () => ({ user: { role:
 vi.mock('../../../context/ToastContext', () => ({ useToast: () => ({ toast }) }));
 vi.mock('../../../pages/admin/AdminSettingsBranding', () => ({ default: () => <div>branding-child</div> }));
 vi.mock('../../../pages/admin/AdminSettingsOnboarding', () => ({ default: () => <div>onboarding-child</div> }));
+vi.mock('../../../pages/admin/AdminSettingsPersonalAuctions', () => ({ default: () => <div>personal-auctions-child</div> }));
+vi.mock('../../../pages/admin/AdminSettingsEscrowRelease', () => ({ default: () => <div>escrow-release-child</div> }));
 
 import AdminSettings from '../../../pages/admin/AdminSettings';
 
@@ -70,8 +72,12 @@ describe('AdminSettings safe loading and saving', () => {
     getConfig.mockResolvedValue({ success: true, config: { platformName: 'Saved KAYAD' } });
     render(<AdminSettings />);
     await screen.findByRole('button', { name: /Save General Settings/i });
-    expect(screen.getAllByText(/Recorded only/i).length).toBeGreaterThanOrEqual(3);
+    expect(screen.getAllByText(/Not applied/i).length).toBeGreaterThanOrEqual(1);
     expect(screen.queryByText('Require Dealer Approval')).toBeNull();
+    expect(screen.getByLabelText('Bid Commitment (%)')).toBeDisabled();
+    expect(screen.queryByLabelText('Escrow Release (days)')).toBeNull();
+    expect(screen.getByText('escrow-release-child')).toBeInTheDocument();
+    expect(screen.queryByText(/Allow Guest Browsing/i)).toBeNull();
   });
 
   it('never sends requireDealerApproval when saving', async () => {

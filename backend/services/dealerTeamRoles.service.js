@@ -16,6 +16,7 @@ export const PERMISSION_LABELS = Object.freeze({
   canApproveDeals: "Approve deals and offers",
   canChatBuyers: "Chat with buyers and handle leads",
   canEditSettings: "Change dealership settings",
+  canManageAuctions: "Set up and publish auctions for the dealership's vehicles",
 });
 
 const none = () => Object.fromEntries(DEALER_TEAM_PERMISSIONS.map((k) => [k, false]));

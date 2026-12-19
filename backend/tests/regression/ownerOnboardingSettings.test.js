@@ -158,7 +158,7 @@ describe("pure policy functions", () => {
     expect(svc.normalizePolicyValue(v).policy).toEqual(RESTRICTIVE);
   });
   test.each([
-    [{ dealerOnboardingMode: "open" }], [{ dealerOnboardingMode: "approval_required" }], [{ privateSellerRegistration: true }], [{ listingModeration: "auto" }], [{ privateSellerApprovalMode: "required" }],
+    [{ dealerOnboardingMode: "open" }], [{ dealerOnboardingMode: "invitation_only" }], [{ dealerOnboardingMode: "approval_required" }], [{ privateSellerRegistration: true }], [{ listingModeration: "auto" }], [{ privateSellerApprovalMode: "required" }],
     [{ nope: "x" }], [{}], [null], [[]], [{ revision: 99 }], [{ updatedBy: "attacker" }], [JSON.parse('{"__proto__":{"x":1}}')],
   ])("validatePolicyChanges rejects %j", (input) => {
     expect(svc.validatePolicyChanges(input).ok).toBe(false);
@@ -168,8 +168,13 @@ describe("pure policy functions", () => {
       dealerOnboardingMode: "self_onboarding",
       listingModeration: "auto_publish",
       privateSellerApprovalMode: "disabled",
-      privateSellerPackageMode: "optional",
+      privateSellerPackageMode: "free",
     })).toMatchObject({ ok: true });
+  });
+  test.each(["optional", "required"])("paid package mode %s is refused by the backend until checkout exists", (mode) => {
+    const r = svc.validatePolicyChanges({ privateSellerPackageMode: mode });
+    expect(r.ok).toBe(false);
+    expect(r.errors[0]).toMatch(/not available yet/);
   });
   test("mayDecide: owner_only admits the owner only; admins admits admin/superadmin; untrusted ⇒ owner only", () => {
     const owner = { role: "superadmin", effectiveRole: "webhoist", emailVerified: true };

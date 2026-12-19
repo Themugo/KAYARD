@@ -6,6 +6,8 @@ import { adminAPI } from '../../api/api';
 import AdminSettingsBranding from './AdminSettingsBranding';
 import AdminSettingsOnboarding from './AdminSettingsOnboarding';
 import AdminSettingsListing from './AdminSettingsListing';
+import AdminSettingsEscrowRelease from './AdminSettingsEscrowRelease';
+import AdminSettingsPersonalAuctions from './AdminSettingsPersonalAuctions';
 
 const DEFAULTS = {
   platformName: 'KAYARD.KE',
@@ -61,7 +63,7 @@ const Field = ({ label, hint, children }) => (
 export default function AdminSettings() {
   const { user, isSuperAdmin } = useAuth();
   const { toast } = useToast();
-  const [tab, setTab] = useState(() => { try { const t = new URLSearchParams(window.location.search).get('tab'); return ['general', 'onboarding', 'listing', 'branding', 'payments', 'reconciliation', 'audit'].includes(t) ? t : 'general'; } catch { return 'general'; } }); // ?tab= lets other screens link to a settings tab
+  const [tab, setTab] = useState(() => { try { const t = new URLSearchParams(window.location.search).get('tab'); return ['general', 'onboarding', 'listing', 'branding', 'auctions', 'payments', 'reconciliation', 'audit'].includes(t) ? t : 'general'; } catch { return 'general'; } }); // ?tab= lets other screens link to a settings tab
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
 
@@ -227,11 +229,12 @@ export default function AdminSettings() {
       { id: 'onboarding', label: 'Onboarding' },
       { id: 'listing', label: 'Listing & Plans' },
       { id: 'branding', label: 'Branding' },
+      { id: 'auctions', label: 'Auctions' },
       { id: 'payments', label: 'Payments' },
       { id: 'reconciliation', label: 'Reconciliation' },
       { id: 'audit', label: 'Audit Log' },
     ];
-    return isSuperAdmin ? all : all.filter((t) => ['general', 'onboarding', 'branding', 'payments'].includes(t.id));
+    return isSuperAdmin ? all : all.filter((t) => ['general', 'onboarding', 'branding', 'auctions', 'payments'].includes(t.id));
   }, [isSuperAdmin]);
 
   if (loading) {
@@ -321,31 +324,24 @@ export default function AdminSettings() {
                 {[
                   { key: 'dealerCommission', label: 'Dealer Commission (%)', type: 'number', min: 0, max: 50 },
                   { key: 'bidCommitmentPct', label: 'Bid Commitment (%)', type: 'number', min: 0, max: 100, recordedOnly: true },
-                  { key: 'escrowReleaseDays', label: 'Escrow Release (days)', type: 'number', min: 1, max: 30, recordedOnly: true },
                   { key: 'maxListingImages', label: 'Max Listing Images', type: 'number', min: 1, max: 20, note: 'Applied: the most photos one listing can hold (platform ceiling 20). Existing listings above the cap keep their photos; new uploads are refused past it.' },
                 ].map(f => (
                   <div key={f.key} className="input-group">
                     <label className="input-label">{f.label}</label>
-                    <input aria-label={f.label} className="input" type={f.type} min={f.min} max={f.max} value={config[f.key]}
+                    <input aria-label={f.label} className="input" type={f.type} min={f.min} max={f.max} value={config[f.key]} disabled={f.recordedOnly === true}
                       onChange={e => setConfig(p => ({ ...p, [f.key]: f.type === 'number' ? (e.target.value === '' ? '' : Number(e.target.value)) : e.target.value }))} />
                     {f.note && <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 4 }}>{f.note}</div>}
-                    {f.recordedOnly && <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 4 }}>Recorded only: this value is saved but the platform does not apply it yet.</div>}
+                    {f.recordedOnly && <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 4 }}>Not applied: this value has no effect yet, so it is locked. Commitment is set by the auction rules and server configuration. Escrow release is set in the Escrow release card below.</div>}
                   </div>
                 ))}
               </div>
             </div>
 
+            <AdminSettingsEscrowRelease />
+
             <div className="card" style={{ padding: 24 }}>
-              <h3 style={{ fontSize: '1rem', marginBottom: 20 }}>Toggle Options</h3>
-              {[
-                { key: 'allowGuestBrowsing', label: 'Allow Guest Browsing (recorded only; no effect: the public catalogue is always open without an account)' },
-              ].map(f => (
-                <label key={f.key} style={{ display: 'flex', alignItems: 'center', gap: 12, cursor: 'pointer', padding: '8px 0' }}>
-                  <input type="checkbox" checked={config[f.key]} onChange={e => setConfig(p => ({ ...p, [f.key]: e.target.checked }))}
-                    style={{ width: 18, height: 18, accentColor: 'var(--brand)' }} />
-                  <span style={{ fontSize: 14 }}>{f.label}</span>
-                </label>
-              ))}
+              <h3 style={{ fontSize: '1rem', marginBottom: 20 }}>Access</h3>
+              <p style={{ fontSize: 13 }}>The public vehicle catalogue is always open without an account, so there is no guest-browsing switch.</p>
               <p style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 8 }}>Dealer approval, dealer paperwork, seller registration and listing moderation are controlled in the <strong>Onboarding</strong> tab.</p>
               <div style={{ marginTop: 16 }}>
                 <button className="btn btn-gold" onClick={() => saveConfig('general')} disabled={saving || !configLoaded} style={{ width: '100%' }}>
@@ -358,6 +354,8 @@ export default function AdminSettings() {
         )}
 
         {/* ═══ PAYMENTS ═══ */}
+        {tab === 'auctions' && <AdminSettingsPersonalAuctions />}
+
         {tab === 'payments' && (
           <div style={{ display: 'grid', gap: 20 }}>
             <div className="card" style={{ padding: 24 }}>

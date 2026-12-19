@@ -11,7 +11,7 @@ import { validateObjectId } from "../middleware/validate.js";
 import { idempotencyCheck } from "../middleware/idempotency.js";
 import { logActionFromReq } from "../utils/securityLogger.js";
 import { findById } from "../db/index.js";
-import { requireDecisionAuthority } from "../services/onboardingPolicy.service.js"; // STAGE 5
+import { requireDecisionAuthority, requireDealerApplicationReview } from "../services/onboardingPolicy.service.js"; // STAGE 5
 import { submitRequest, listRequests, cancelRequest, decideRequest } from "../services/dealerSuspensionRequest.service.js";
 
 import {
@@ -87,7 +87,7 @@ router.post(
 // =============================
 
 // GET /api/verification/admin/all - Get all verifications (admin only)
-router.get("/admin/all", allowRoles("admin", "superadmin"), asyncHandler(getAllVerifications));
+router.get("/admin/all", requireDealerApplicationReview, asyncHandler(getAllVerifications));
 
 // ---- Dealer suspension: Admin staff REQUEST, Super Admin DECIDES --------------------------------------------------------------
 const reqFail = (res, e) => (e?.status ? res.status(e.status).json({ success: false, code: e.code, message: e.message }) : null);
@@ -131,14 +131,20 @@ router.post("/admin/:id/suspend-request", allowRoles("admin"), validateObjectId,
 }));
 
 // GET /api/verification/admin/:id - Get verification by ID (admin only)
-router.get("/admin/:id", allowRoles("admin", "superadmin"), validateObjectId, asyncHandler(getVerificationById));
+router.get("/admin/:id", requireDealerApplicationReview, validateObjectId, asyncHandler(getVerificationById));
 
 // POST /api/verification/admin/:id/approve - Approve verification (admin only, idempotent)
 router.post(
   "/admin/:id/approve",
-  allowRoles("admin", "superadmin"),
-  requireDecisionAuthority("dealer"), // STAGE 5
+  requireDecisionAuthority("dealer"), // owner decision 2: owner or an individually granted dealer_application_approve holder
   validateObjectId,
+  // Owner decision 2: every decision is recorded with a reason. Enforced here, not only in the form.
+  (req, res, next) => {
+    if (String(req.body?.adminNotes || "").trim().length < 5) {
+      return res.status(400).json({ success: false, code: "REASON_REQUIRED", message: "A reason of at least 5 characters is required to approve a dealer application." });
+    }
+    return next();
+  },
   // OD-2: "approve" must never be a back door that lifts a suspension. Admin staff reinstate only through a reinstatement REQUEST.
   asyncHandler(async (req, res, next) => {
     if (req.user?.role === "superadmin") return next();
@@ -160,8 +166,7 @@ router.post(
 // POST /api/verification/admin/:id/reject - Reject verification (admin only, idempotent)
 router.post(
   "/admin/:id/reject",
-  allowRoles("admin", "superadmin"),
-  requireDecisionAuthority("dealer"), // STAGE 5
+  requireDecisionAuthority("dealer"), // owner decision 2
   validateObjectId,
   // CORE PLATFORM: the screen required a reason but the server accepted none and silently stored "Verification rejected".
   // A rejection is shown to the applicant and is the only record of why; the rule is enforced here, not only in the form.
@@ -185,7 +190,7 @@ router.post(
 // POST /api/verification/admin/:id/request-info - ask the applicant for more information (application stays pending)
 router.post(
   "/admin/:id/request-info",
-  allowRoles("admin", "superadmin"), // reviewing is every admin's job; only approve/reject need the decision authority
+  requireDealerApplicationReview, // owner decision 2: review is an individually granted permission
   validateObjectId,
   idempotencyCheck,
   asyncHandler(async (req, res) => {

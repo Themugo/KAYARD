@@ -213,8 +213,10 @@ export async function createOptionalEscrowForOutcome({ outcomeId, actorId, req =
   if (!eligible) throw Object.assign(new Error("Escrow is not currently enabled for this seller and vehicle"), { status: 409, code: "ESCROW_NOT_ELIGIBLE" });
   const custody = await resolveEscrowCustody({ amount: Number(outcome.paymentDueAmount ?? outcome.winningAmount) });
 
+  const { buildReleaseTerms } = await import("./escrowReleasePolicy.service.js");
   const escrow = await create("escrows", {
     ...custody,
+    releaseTerms: await buildReleaseTerms(),
     car: outcome.carId,
     buyer: outcome.winnerUserId,
     seller: outcome.organizerId,

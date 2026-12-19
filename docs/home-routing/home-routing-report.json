@@ -1,0 +1,137 @@
+[
+  {
+    "name": "[anon] Sell a Car -> /login",
+    "pass": true,
+    "extra": "heading=\"Welcome back.\""
+  },
+  {
+    "name": "[user] Sell a Car -> /?nav=dashboard&section=create-listing",
+    "pass": true,
+    "extra": "heading=\"Create listing\""
+  },
+  {
+    "name": "[user] shows the personal listing workspace, not the operations dashboard",
+    "pass": true,
+    "extra": ""
+  },
+  {
+    "name": "[dealer] Sell a Car -> /?nav=dealer-dashboard&section=inventory&mode=new",
+    "pass": true,
+    "extra": "heading=\"\""
+  },
+  {
+    "name": "[dealer] stays in the dealer workspace, not the personal or operations dashboard",
+    "pass": true,
+    "extra": ""
+  },
+  {
+    "name": "[superadmin] Sell a Car -> /admin/cars",
+    "pass": true,
+    "extra": "heading=\"\""
+  },
+  {
+    "name": "[superadmin] lands on a real admin page, not a Create Listing breadcrumb over the ops dashboard",
+    "pass": true,
+    "extra": ""
+  },
+  {
+    "name": "[anon] mobile menu Sell/Add Vehicle -> /login",
+    "pass": true,
+    "extra": ""
+  },
+  {
+    "name": "[user] mobile menu Sell/Add Vehicle -> /?nav=dashboard&section=create-listing",
+    "pass": true,
+    "extra": ""
+  },
+  {
+    "name": "[dealer] mobile menu Sell/Add Vehicle -> /?nav=dealer-dashboard&section=inventory&mode=new",
+    "pass": true,
+    "extra": ""
+  },
+  {
+    "name": "[superadmin] mobile menu sell action present",
+    "pass": false,
+    "extra": ""
+  },
+  {
+    "name": "[anon] Auctions tile -> /?nav=discovery",
+    "pass": true,
+    "extra": "heading=\"Live auctions are temporarily unavailable\""
+  },
+  {
+    "name": "[anon] Verified tile -> /?nav=inspections",
+    "pass": true,
+    "extra": "heading=\"Find the right independent expert for your car\""
+  },
+  {
+    "name": "[user] Auctions tile -> /?nav=discovery",
+    "pass": true,
+    "extra": "heading=\"Live auctions are temporarily unavailable\""
+  },
+  {
+    "name": "[user] Verified tile -> /?nav=inspections",
+    "pass": true,
+    "extra": "heading=\"Find the right independent expert for your car\""
+  },
+  {
+    "name": "[anon] Find a Car scrolls to the inventory results and stays on the homepage",
+    "pass": true,
+    "extra": "top=12 url=/"
+  },
+  {
+    "name": "[anon] dock Auctions -> /?nav=discovery",
+    "pass": true,
+    "extra": ""
+  },
+  {
+    "name": "[anon] dock Services -> /?nav=inspections",
+    "pass": true,
+    "extra": ""
+  },
+  {
+    "name": "[anon] dock Account -> /login",
+    "pass": true,
+    "extra": ""
+  },
+  {
+    "name": "[anon] dock Home -> /",
+    "pass": true,
+    "extra": ""
+  },
+  {
+    "name": "[user] dock Auctions -> /?nav=discovery",
+    "pass": true,
+    "extra": ""
+  },
+  {
+    "name": "[user] dock Services -> /?nav=inspections",
+    "pass": true,
+    "extra": ""
+  },
+  {
+    "name": "[user] dock Account -> /?nav=dashboard&section=account",
+    "pass": true,
+    "extra": ""
+  },
+  {
+    "name": "[user] dock Home -> /",
+    "pass": true,
+    "extra": ""
+  },
+  {
+    "name": "Request an Inspection -> /?nav=inspections",
+    "pass": true,
+    "extra": ""
+  },
+  {
+    "name": "Sell Your Vehicle (user) -> /?nav=dashboard&section=my-vehicles",
+    "pass": true,
+    "extra": ""
+  },
+  {
+    "name": "[dealer] Sell Your Vehicle -> /?nav=dealer-dashboard&section=inventory",
+    "pass": true,
+    "extra": ""
+  }
+]

@@ -8,7 +8,7 @@ const ID = "44444444-4444-4444-8444-444444444444";
 
 const findById = jest.fn();
 const svc = {
-  confirmVehicle: jest.fn(async () => ({ id: ID })), deliverEscrow: jest.fn(async () => ({ id: ID })),
+  confirmVehicle: jest.fn(async () => ({ id: ID })), autoReleaseEscrow: jest.fn(), deliverEscrow: jest.fn(async () => ({ id: ID })),
   releaseEscrow: jest.fn(async () => ({ id: ID, sellerAmount: 1, commission: 1 })), refundEscrow: jest.fn(async () => ({ id: ID, amount: 1 })),
   disputeEscrow: jest.fn(async () => ({ id: ID })), closeEscrow: jest.fn(async () => ({ id: ID })),
 };

@@ -1185,7 +1185,7 @@ export default function DealerDashboard({ user, onOpenAuth, onNavigate }) {
             const newLeads = num(leadsOv?.new);
             const sold = num(leadsOv?.sold);
             const st = ov?.listingStatus;
-            const listingCaption = st ? [st.available != null ? `${st.available} live` : null, st.pending ? `${st.pending} pending review` : null, st.draft ? `${st.draft} draft` : null].filter(Boolean).join(' · ') : undefined;
+            const listingCaption = st ? [st.available != null ? `${st.available} live` : null, st.pending ? `${st.pending} on hold` : null, st.draft ? `${st.draft} draft` : null].filter(Boolean).join(' · ') : undefined;
             // Conversion is shown only when it can be calculated from real counts (at least one lead, and a real "sold" count).
             const conversion = totalLeads && totalLeads > 0 && sold != null ? Math.round((sold / totalLeads) * 100) : null;
             // A role that cannot read earnings/views is not shown a permanent "—" for them (the command centre already omits what that role may not see).

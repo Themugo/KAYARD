@@ -78,14 +78,14 @@ describe('AdminSettingsOnboarding', () => {
 
   test('a conflict (409) shows the latest values and asks the owner to review', async () => {
     getOnboardingSettings.mockResolvedValue({ policy: policy(), canChange: true });
-    updateOnboardingSettings.mockRejectedValue({ response: { status: 409, data: { current: policy({ revision: 7, source: 'database', dealerOnboardingMode: 'self_onboarding', dealerDecisionAuthority: 'admins' }) } } });
+    updateOnboardingSettings.mockRejectedValue({ response: { status: 409, data: { current: policy({ revision: 7, source: 'database', dealerOnboardingMode: 'self_onboarding', listingDecisionAuthority: 'admins' }) } } });
     render(<AdminSettingsOnboarding />);
     const user = userEvent.setup();
     await user.selectOptions(await screen.findByLabelText(/Dealer onboarding/i), 'closed');
     await user.click(screen.getByRole('button', { name: /Save 1 change/i }));
     expect(await screen.findByText(/changed by someone else/i)).toBeInTheDocument();
     expect(screen.getByLabelText(/Dealer onboarding/i)).toHaveValue('self_onboarding');
-    expect(screen.getByLabelText(/Who approves or rejects dealer business verification/i)).toHaveValue('admins');
+    expect(screen.getByLabelText(/Who can moderate legacy pending or flagged listings/i)).toHaveValue('admins');
   });
 
   test('unavailable settings are displayed as restrictive, never as open', async () => {
@@ -100,5 +100,29 @@ describe('AdminSettingsOnboarding', () => {
     render(<AdminSettingsOnboarding />);
     expect(await screen.findByRole('alert')).toHaveTextContent('nope');
     expect(screen.getByRole('button', { name: /retry/i })).toBeInTheDocument();
+  });
+
+  it('offers only real choices: no dead legacy switch, paid packages and invitation-only are shown but not selectable', async () => {
+    getOnboardingSettings.mockResolvedValue({ policy: policy(), canChange: true });
+    render(<AdminSettingsOnboarding />);
+    await screen.findByLabelText(/Dealer onboarding/i);
+    expect(screen.queryByLabelText(/legacy setting/i)).toBeNull();
+    const onboarding = screen.getByLabelText(/Dealer onboarding/i);
+    const inv = Array.from(onboarding.querySelectorAll('option')).find((o) => /Invitation only/i.test(o.textContent));
+    expect(inv).toBeTruthy();
+    expect(inv.disabled).toBe(true);
+    const pkg = screen.getByLabelText(/Personal account packages/i);
+    const paid = Array.from(pkg.querySelectorAll('option')).filter((o) => /Paid package/i.test(o.textContent));
+    expect(paid).toHaveLength(2);
+    expect(paid.every((o) => o.disabled)).toBe(true);
+  });
+
+  it('dealer approval authority is shown as the delegated permission, not as a setting that widens authority', async () => {
+    getOnboardingSettings.mockResolvedValue({ policy: policy(), canChange: true });
+    render(<AdminSettingsOnboarding />);
+    const box = await screen.findByTestId('dealer-approval-authority');
+    expect(box).toHaveTextContent(/Approve or reject dealer applications/);
+    expect(box).toHaveTextContent(/Nobody has either by default/);
+    expect(screen.queryByLabelText(/Who approves or rejects dealer business verification/i)).toBeNull();
   });
 });

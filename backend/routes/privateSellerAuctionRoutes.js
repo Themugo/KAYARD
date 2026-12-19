@@ -5,6 +5,7 @@ import express from "express";
 import { protect } from "../middleware/auth.js";
 import asyncHandler from "../middleware/asyncHandler.js";
 import { requirePermission, requireRole, PERMISSIONS } from "../middleware/rbac.js";
+import { assertPersonalAuctionGranted } from "../services/personalAuctionGrant.service.js";
 import { logActionFromReq } from "../utils/securityLogger.js";
 import {
   createProposal, applyEvent, applyCapabilityAction, requireIdempotencyKey,
@@ -25,9 +26,12 @@ const run = (actorRole, { audit = true } = {}) => asyncHandler(async (req, res) 
 
 // ---- seller -------------------------------------------------------------------------------------------------------------------
 // Owner decision (2026-11-29): personal accounts cannot run auctions yet (anti-scam). Dealers only. Switch on later with PRIVATE_SELLER_AUCTIONS_ENABLED=true.
-const personalAuctionsOpen = (req, res, next) => process.env.PRIVATE_SELLER_AUCTIONS_ENABLED === "true"
-  ? next()
-  : res.status(403).json({ success: false, code: "PERSONAL_AUCTIONS_NOT_OPEN", message: "Auctions are open to verified dealers only for now. You can still list your vehicle at a fixed price." });
+// Owner decision (2026-12-18) supersedes the global env switch: a personal account auctions only while an admin / super admin / the owner
+// has switched auctions ON for THAT account (personal_auction_grants). Fail closed (503) when the grant cannot be read.
+const personalAuctionsOpen = asyncHandler(async (req, res, next) => {
+  try { await assertPersonalAuctionGranted(req.user.id); return next(); }
+  catch (e) { return res.status(e.status || 503).json({ success: false, code: e.code || "PERSONAL_AUCTION_GRANT_UNAVAILABLE", message: e.message }); }
+});
 router.post("/seller/proposals", protect, personalAuctionsOpen, asyncHandler(async (req, res) => {
   const idem = requireIdempotencyKey(req);
   const result = await createProposal({ carId: req.body?.carId, sellerUserId: req.user.id, idem });

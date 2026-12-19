@@ -9,31 +9,22 @@ import AdminSettingsDealerPaperwork from './AdminSettingsDealerPaperwork';
 // a save worked: the saved state shown is whatever the server answered.
 const FIELDS = [
   {
-    key: 'privateSellerRegistration',
-    label: 'Personal account selling (legacy setting)',
-    help: 'Personal accounts are free, need no approval, and can both buy and sell on one account. This legacy switch is recorded for compatibility but registration does not currently enforce it; to restrict one account, use Personal Accounts. Seller features always require a verified email.',
-    options: { enabled: 'Open — personal accounts can sell', disabled: 'Closed — recorded only (not currently enforced)' },
-  },
-  {
     key: 'privateSellerPackageMode',
     label: 'Personal account packages',
     help: 'Free is the active launch mode. Paid package modes are reserved for rollout after package catalogue, pricing and provider-confirmed checkout are implemented; selecting them safely blocks selling rather than accepting unpaid listings.',
-    options: { free: 'Free — no package selection', optional: 'Paid packages optional (checkout integration required)', required: 'Paid package required (checkout integration required)' },
+    options: { free: 'Free (active)' },
+    // Not selectable: the server would block selling until a verified checkout exists. Shown so the owner can see what is planned.
+    comingLater: { optional: 'Paid packages optional (not available yet)', required: 'Paid package required (not available yet)' },
   },
   {
     key: 'dealerOnboardingMode',
     label: 'Dealer onboarding',
     help: 'Self-onboarding lets a dealer create an account and submit a business-verification application. While it is pending, the dealer may prepare private drafts visible only to the business owner. Publishing and approval-sensitive features remain locked until an authorised administrator approves the dealership. Approval never publishes drafts automatically. Rejected or suspended accounts remain blocked.',
     options: {
-      self_onboarding: 'Self-onboarding — prepare private drafts; publish after administrator approval',
-      closed: 'Closed — no new dealer registrations',
+      self_onboarding: 'Open for applications',
+      closed: 'Paused (no new applications)',
     },
-  },
-  {
-    key: 'dealerDecisionAuthority',
-    label: 'Who approves or rejects dealer business verification',
-    help: 'Owner only is the safest launch setting.',
-    options: { owner_only: 'Platform owner only', admins: 'Owner and administrators' },
+    comingLater: { invitation_only: 'Invitation only (not available yet)' },
   },
   {
     key: 'listingDecisionAuthority',
@@ -150,10 +141,20 @@ export default function AdminSettingsOnboarding() {
               style={{ width: '100%', maxWidth: 560, padding: '10px 12px', fontSize: 14, border: '1px solid #94A3B8', borderRadius: 8, background: '#fff' }}
             >
               {Object.entries(f.options).map(([v, text]) => <option key={v} value={v}>{text}</option>)}
+              {value(f.key) in f.options ? null : <option key={value(f.key)} value={value(f.key)} disabled>{`Current: ${value(f.key)} (not selectable)`}</option>}
+              {Object.entries(f.comingLater || {}).map(([v, text]) => <option key={v} value={v} disabled>{text}</option>)}
             </select>
             <div style={{ color: 'var(--text-muted)', fontSize: 12, marginTop: 4 }}>{f.help}</div>
           </div>
         ))}
+        <div data-testid="dealer-approval-authority">
+          <div style={{ fontWeight: 600, fontSize: 14, marginBottom: 4 }}>Who approves or rejects dealer applications</div>
+          <div style={{ fontSize: 14 }}>The platform owner, plus staff the owner has individually granted the permission <strong>Approve or reject dealer applications</strong>. Inspecting applications and requesting corrections is a separate permission, <strong>Review dealer applications</strong>. Nobody has either by default. Assign them under Staff &gt; Permissions.</div>
+        </div>
+        <div>
+          <div style={{ fontWeight: 600, fontSize: 14, marginBottom: 4 }}>Personal accounts</div>
+          <div style={{ fontSize: 14 }}>Always free, no approval, and one account can buy and sell. To restrict a single account use Personal Accounts.</div>
+        </div>
         <div>
           <div style={{ fontWeight: 600, fontSize: 14, marginBottom: 4 }}>Email verification for sellers</div>
           <div style={{ fontSize: 14 }}>Always required — this cannot be switched off.</div>

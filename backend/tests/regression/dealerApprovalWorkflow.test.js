@@ -130,7 +130,7 @@ afterAll(() => new Promise((r) => server.close(r)));
 beforeEach(() => {
   world.users = {}; world.dealers = {}; world.verifications = {}; world.rpcCalls = []; world.dbAudit = []; world.rpcFail = null; world.notifications = [];
   auditCreate.mockClear(); rpc.mockClear();
-  staff("admin-1", "admin"); staff("super-1", "superadmin"); staff("mod-1", "moderator"); staff("buyer-1", "user");
+  staff("admin-1", "admin", { grantedPermissions: ["dealer_application_approve"] }); staff("admin-2", "admin"); staff("super-1", "superadmin", { email: "owner@example.test" }); staff("mod-1", "moderator"); staff("buyer-1", "user");
   staff("dealer-ok", "dealer", { status: "approved" });
   // The platform owner as it is in production: recognised by verified e-mail, but the database ROW is an ordinary account.
   staff("owner-1", "user", { email: "owner@example.test" });
@@ -221,11 +221,11 @@ describe("who may approve (scenario 6)", () => {
     expect((await approve(UID(21), null)).status).toBe(401);
     expect(world.rpcCalls).toHaveLength(0);
   });
-  test("owner-only decision authority refuses a plain admin (server-side), before anything is read or written", async () => {
-    __setOnboardingPolicyForTests({ dealerDecisionAuthority: "owner_only" });
+  test("an admin WITHOUT the dealer_application_approve permission is refused (server-side), before anything is read or written", async () => {
+    __setOnboardingPolicyForTests({ dealerDecisionAuthority: "admins" }); // the legacy setting no longer widens authority
     registerDealer(UID(22));
     const before = snapshot();
-    const r = await approve(UID(22), "admin-1");
+    const r = await approve(UID(22), "admin-2");
     expect(r.status).toBe(403);
     expect(r.body.code).toBe("DECISION_AUTHORITY_REQUIRED");
     expect(snapshot()).toBe(before);
