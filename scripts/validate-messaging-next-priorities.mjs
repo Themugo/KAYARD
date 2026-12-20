@@ -6,10 +6,10 @@ const migration = read('supabase/migrations/20260907173000_chat_concurrency_inte
 const client = read('src/services/chatApi.ts');
 const auth = read('src/context/AuthContext.tsx');
 const app = read('src/App.tsx');
-assert.match(migration, /kayad_append_chat_message[\s\S]*?FOR UPDATE/);
-assert.match(migration, /kayad_mark_chat_seen[\s\S]*?FOR UPDATE/);
+assert.match(migration, /kayard_append_chat_message[\s\S]*?FOR UPDATE/);
+assert.match(migration, /kayard_mark_chat_seen[\s\S]*?FOR UPDATE/);
 assert.match(migration, /WITH ORDINALITY/);
-assert.match(controller, /kayad_append_chat_message/);
+assert.match(controller, /kayard_append_chat_message/);
 assert.match(controller, /CHAT_MESSAGE_PERSISTENCE_UNCONFIRMED/);
 assert.match(controller, /emit\("newMessage"/);
 assert.match(client, /pendingMessageKeys/);

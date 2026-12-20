@@ -31,7 +31,7 @@ if (process.env.E2E_ROLES) { const keep = process.env.E2E_ROLES.split(','); for 
       check(`${id}-form`, 'form shows without horizontal scroll', await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
       // client-side validation: empty submit shows errors and sends nothing
       await page.getByRole('button', { name: /^Create account/ }).click(); await wait(400);
-      check(`${id}-validate`, 'empty submit is blocked with visible errors and no request', regStatus.length === 0 && (await page.locator('[role=alert], .kayad-auth-error, [aria-invalid=true]').count()) > 0);
+      check(`${id}-validate`, 'empty submit is blocked with visible errors and no request', regStatus.length === 0 && (await page.locator('[role=alert], .kayard-auth-error, [aria-invalid=true]').count()) > 0);
       await page.getByLabel('Full name').fill(`UI ${R.key} ${w}`);
       await page.getByLabel('Email').fill(email);
       await page.getByLabel('Phone').fill('07' + String(Math.floor(10000000 + Math.random() * 89999999)));

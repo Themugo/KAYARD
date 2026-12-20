@@ -5,19 +5,19 @@
 set -uo pipefail
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"; HERE="$ROOT/ci/db-journeys"
 export PGHOST="${PGHOST:-127.0.0.1}" PGPORT="${PGPORT:-5432}" PGUSER="${PGUSER:-postgres}"
-DB="${KAYAD_CI_DB:-kayad_ci}"; OUT="${KAYAD_CI_OUT:-$ROOT/ci/db-journeys/out}"
+DB="${KAYARD_CI_DB:-kayard_ci}"; OUT="${KAYARD_CI_OUT:-$ROOT/ci/db-journeys/out}"
 PGRST_PORT="${PGRST_PORT:-54340}"; PROXY_PORT="${PROXY_PORT:-54341}"; REDIS_PORT="${REDIS_PORT:-6391}"; API_PORT="${API_PORT:-5065}"; STUB_PORT="${CLOUDINARY_STUB_PORT:-9443}"
 POSTGREST_BIN="${POSTGREST_BIN:-postgrest}"
 case "$PGHOST" in 127.0.0.1|localhost|::1) ;; *) echo "REFUSING: PGHOST=$PGHOST is not loopback"; exit 2;; esac
-[[ "$DB" =~ ^kayad_(t|ci|test|recon|journey) ]] || { echo "REFUSING: database name $DB is not a disposable name"; exit 2; }
+[[ "$DB" =~ ^kayard_(t|ci|test|recon|journey) ]] || { echo "REFUSING: database name $DB is not a disposable name"; exit 2; }
 env | grep -Eq '^(SUPABASE_URL|SUPABASE_SERVICE_ROLE_KEY)=.*supabase\.co' && { echo "REFUSING: a hosted Supabase URL/key is set in the environment"; exit 2; }
 mkdir -p "$OUT"; : > "$OUT/summary.txt"; PIDS=()
 cleanup() {
   for p in "${PIDS[@]:-}"; do kill "$p" 2>/dev/null; done; sleep 1
   { echo "cleanup $(date -u +%FT%TZ)"; for p in "${PIDS[@]:-}"; do kill -0 "$p" 2>/dev/null && echo "pid $p STILL RUNNING" || echo "pid $p stopped"; done
-    if [ "${KAYAD_CI_KEEP_DB:-0}" != 1 ] && [[ "$DB" =~ ^kayad_(ci|test|journey) ]]; then
+    if [ "${KAYARD_CI_KEEP_DB:-0}" != 1 ] && [[ "$DB" =~ ^kayard_(ci|test|journey) ]]; then
       $P -d postgres -c "select pg_terminate_backend(pid) from pg_stat_activity where datname='$DB'" >/dev/null 2>&1; $P -d postgres -c "drop database if exists $DB" >/dev/null 2>&1 && echo "database $DB dropped" || echo "database $DB drop FAILED"
-    else echo "database $DB kept (KAYAD_CI_KEEP_DB=1 or non-ephemeral name)"; fi
+    else echo "database $DB kept (KAYARD_CI_KEEP_DB=1 or non-ephemeral name)"; fi
     for port in $PGRST_PORT $PROXY_PORT $REDIS_PORT $API_PORT $STUB_PORT; do (exec 3<>/dev/tcp/127.0.0.1/$port) 2>/dev/null && echo "port $port STILL LISTENING" || echo "port $port closed"; done
   } >"$OUT/cleanup.txt" 2>&1
 }; trap cleanup EXIT
@@ -62,12 +62,12 @@ UP=0; for i in $(seq 1 60); do curl -s -m 2 "http://127.0.0.1:$API_PORT/api/heal
 [ "$UP" = 1 ] || { echo "backend did not become healthy"; tail -20 "$OUT/backend.log"; exit 2; }
 { echo "stack up $(date -u +%FT%TZ)"; echo "postgres: $($P -d postgres -At -c 'show server_version')"; echo "postgrest: $("$POSTGREST_BIN" --version 2>&1 | head -1)"; echo "node: $(node -v)"; echo "redis: $(redis-server --version 2>&1 | head -1)"; echo "ports: pgrst=$PGRST_PORT proxy=$PROXY_PORT redis=$REDIS_PORT api=$API_PORT"; echo "backend health: $(curl -s -m 2 http://127.0.0.1:$API_PORT/api/health | cut -c1-120)"; } >"$OUT/stack.txt" 2>&1
 $P -d "$DB" -c "notify pgrst, 'reload schema'"; sleep 2
-export KAYAD_JOURNEY_BASE="http://127.0.0.1:$API_PORT" KAYAD_JOURNEY_DB="$DB"
+export KAYARD_JOURNEY_BASE="http://127.0.0.1:$API_PORT" KAYARD_JOURNEY_DB="$DB"
 RC=0
 LEG="$ROOT/docs/handover/ALIGNMENT-VERIFICATION-20261121/evidence/journeys"
 # TEST-ONLY: flush the DISPOSABLE loopback redis before each journey so one journey cannot exhaust another one's rate-limit budget. Production limiters are never changed; no reset endpoint exists.
 run_j() { local name="$1"; shift; # browser journeys spawn their own vite dev server through npx; killing npx leaves the node child alive, which then answers on the next journey's fixed port with a stale API target. Reap them before every journey.
-  pkill -f 'node_modules/.bin/vite --port 51' >/dev/null 2>&1 || true; if [ "${KAYAD_CI_ISOLATE_LIMITERS:-1}" = 1 ]; then redis-cli -h 127.0.0.1 -p "$REDIS_PORT" flushall >/dev/null 2>&1 || true; fi; ( cd "$1" && shift && timeout "$([ "$name" = 35_write_endpoint_authorization ] && echo 900 || echo "${JOURNEY_TIMEOUT:-280}")" node "$@" ) >"$OUT/$name.log" 2>&1; local rc=$?; local fails; fails=$(grep -c '^FAIL' "$OUT/$name.log"); echo "$name exit=$rc fails=$fails" | tee -a "$OUT/summary.txt"; [ "$rc" = 0 ] && [ "$fails" = 0 ] || RC=1; }
+  pkill -f 'node_modules/.bin/vite --port 51' >/dev/null 2>&1 || true; if [ "${KAYARD_CI_ISOLATE_LIMITERS:-1}" = 1 ]; then redis-cli -h 127.0.0.1 -p "$REDIS_PORT" flushall >/dev/null 2>&1 || true; fi; ( cd "$1" && shift && timeout "$([ "$name" = 35_write_endpoint_authorization ] && echo 900 || echo "${JOURNEY_TIMEOUT:-280}")" node "$@" ) >"$OUT/$name.log" 2>&1; local rc=$?; local fails; fails=$(grep -c '^FAIL' "$OUT/$name.log"); echo "$name exit=$rc fails=$fails" | tee -a "$OUT/summary.txt"; [ "$rc" = 0 ] && [ "$fails" = 0 ] || RC=1; }
 # Legacy chain (state passes through state.json in the working dir): registration, personal listing + moderation, enquiry, offers, payments gate, inspection, dealer, capabilities.
 WORK="$(mktemp -d)"; cp "$LEG"/*.mjs "$WORK"/
 for j in j1_registration_idempotency j1_personal_register_login j2 j3 j4_offers j5 j6 j7 j8 j9_capabilities j10_legacy_and_dealer; do [ -n "${ONLY_JOURNEYS:-}" ] && continue; run_j "legacy-$j" "$WORK" "$j.mjs"; done
@@ -77,22 +77,22 @@ for j in 03_reconciliation_issues 05_offer_payment 07_personal_listing_managemen
 # auction money flow: drives the real API, and imports the success-fee service (needs the loopback key generated above)
 if [ -z "${ONLY_JOURNEYS:-}" ] || case " $ONLY_JOURNEYS " in *" 38_auction_money_flow "*) true;; *) false;; esac; then SUPABASE_URL="http://127.0.0.1:$PROXY_PORT" SUPABASE_SERVICE_ROLE_KEY="$SR_JWT" run_j 38_auction_money_flow "$HERE" 38_auction_money_flow.mjs; fi
 # auction communications: reads the loopback Brevo stub log; the journey process itself sends mail (services imported in-process), so it preloads the same stub
-if [ -z "${ONLY_JOURNEYS:-}" ] || case " $ONLY_JOURNEYS " in *" 39_auction_comms_delivery "*) true;; *) false;; esac; then BREVO_API_KEY=ci-stub-not-a-real-key BREVO_FROM_EMAIL=noreply@example.test FRONTEND_URL="http://127.0.0.1:5173" BREVO_STUB_LOG="$OUT/brevo-stub.log" BREVO_STUB_FAIL_FILE="$OUT/brevo-stub.fail" KAYAD_CI_OUT="$OUT" NODE_OPTIONS="--require $HERE/brevo_stub.cjs" SUPABASE_URL="http://127.0.0.1:$PROXY_PORT" SUPABASE_SERVICE_ROLE_KEY="$SR_JWT" run_j 39_auction_comms_delivery "$HERE" 39_auction_comms_delivery.mjs; fi
-if [ -z "${ONLY_JOURNEYS:-}" ] || case " $ONLY_JOURNEYS " in *" 40_payment_receipts "*) true;; *) false;; esac; then BREVO_API_KEY=ci-stub-not-a-real-key BREVO_FROM_EMAIL=noreply@example.test FRONTEND_URL="http://127.0.0.1:5173" BREVO_STUB_LOG="$OUT/brevo-stub.log" BREVO_STUB_FAIL_FILE="$OUT/brevo-stub.fail" KAYAD_CI_OUT="$OUT" NODE_OPTIONS="--require $HERE/brevo_stub.cjs" SUPABASE_URL="http://127.0.0.1:$PROXY_PORT" SUPABASE_SERVICE_ROLE_KEY="$SR_JWT" run_j 40_payment_receipts "$HERE" 40_payment_receipts.mjs; fi
-if [ -z "${ONLY_JOURNEYS:-}" ] || case " $ONLY_JOURNEYS " in *" 41_dealer_balance_methods "*) true;; *) false;; esac; then KAYAD_CI_OUT="$OUT" run_j 41_dealer_balance_methods "$HERE" 41_dealer_balance_methods.mjs; fi
-if [ -z "${ONLY_JOURNEYS:-}" ] || case " $ONLY_JOURNEYS " in *" 42_admin_delivery_ops "*) true;; *) false;; esac; then BREVO_STUB_LOG="$OUT/brevo-stub.log" KAYAD_CI_OUT="$OUT" run_j 42_admin_delivery_ops "$HERE" 42_admin_delivery_ops.mjs; fi
-if [ -z "${ONLY_JOURNEYS:-}" ] || case " $ONLY_JOURNEYS " in *" 44_auto_services_two_models "*) true;; *) false;; esac; then KAYAD_CI_OUT="$OUT" run_j 44_auto_services_two_models "$HERE" 44_auto_services_two_models.mjs; fi
-if [ -z "${ONLY_JOURNEYS:-}" ] || case " $ONLY_JOURNEYS " in *" 46_r15_legacy_inspector_and_tenant_isolation "*) true;; *) false;; esac; then KAYAD_CI_OUT="$OUT" run_j 46_r15_legacy_inspector_and_tenant_isolation "$HERE" 46_r15_legacy_inspector_and_tenant_isolation.mjs; fi
-if [ -z "${ONLY_JOURNEYS:-}" ] || case " $ONLY_JOURNEYS " in *" 49_r16_garage_and_professionals "*) true;; *) false;; esac; then KAYAD_CI_OUT="$OUT" run_j 49_r16_garage_and_professionals "$HERE" 49_r16_garage_and_professionals.mjs; fi
-if [ -z "${ONLY_JOURNEYS:-}" ] || case " $ONLY_JOURNEYS " in *" 51_r16b_professional_assignment_gate "*) true;; *) false;; esac; then KAYAD_CI_OUT="$OUT" run_j 51_r16b_professional_assignment_gate "$HERE" 51_r16b_professional_assignment_gate.mjs; fi
-if [ -z "${ONLY_JOURNEYS:-}" ] || case " $ONLY_JOURNEYS " in *" 52_r17_capacity_nearby_and_isolation "*) true;; *) false;; esac; then KAYAD_CI_OUT="$OUT" run_j 52_r17_capacity_nearby_and_isolation "$HERE" 52_r17_capacity_nearby_and_isolation.mjs; fi
-if [ -z "${ONLY_JOURNEYS:-}" ] || case " $ONLY_JOURNEYS " in *" 53_dealer_independence "*) true;; *) false;; esac; then KAYAD_CI_OUT="$OUT" run_j 53_dealer_independence "$HERE" 53_dealer_independence.mjs; fi
-if [ -z "${ONLY_JOURNEYS:-}" ] || case " $ONLY_JOURNEYS " in *" 54_public_content_cms "*) true;; *) false;; esac; then KAYAD_CI_OUT="$OUT" run_j 54_public_content_cms "$HERE" 54_public_content_cms.mjs; fi
-if [ -n "${KAYAD_CI_BROWSER:-}" ] && { [ -z "${ONLY_JOURNEYS:-}" ] || case " $ONLY_JOURNEYS " in *" 55_public_content_browser "*) true;; *) false;; esac; }; then JOURNEY_TIMEOUT=600 KAYAD_CI_OUT="$OUT" run_j 55_public_content_browser "$HERE" 55_public_content_browser.mjs; fi # real-browser journey: opt-in
-if [ -z "${ONLY_JOURNEYS:-}" ] || case " $ONLY_JOURNEYS " in *" 56_body_type_search "*) true;; *) false;; esac; then KAYAD_CI_OUT="$OUT" run_j 56_body_type_search "$HERE" 56_body_type_search.mjs; fi
-if [ -n "${KAYAD_CI_BROWSER:-}" ] && { [ -z "${ONLY_JOURNEYS:-}" ] || case " $ONLY_JOURNEYS " in *" 57_footer_onboarding_browser "*) true;; *) false;; esac; }; then JOURNEY_TIMEOUT=600 KAYAD_CI_OUT="$OUT" run_j 57_footer_onboarding_browser "$HERE" 57_footer_onboarding_browser.mjs; fi # real-browser journey: opt-in
-if [ -z "${ONLY_JOURNEYS:-}" ] || case " $ONLY_JOURNEYS " in *" 47_r15_migration_rehearsal "*) true;; *) false;; esac; then KAYAD_CI_OUT="$OUT" run_j 47_r15_migration_rehearsal "$HERE" 47_r15_migration_rehearsal.mjs; fi
-if [ -n "${KAYAD_CI_BROWSER:-}" ] && { [ -z "${ONLY_JOURNEYS:-}" ] || case " $ONLY_JOURNEYS " in *" 43_browser_ui "*) true;; *) false;; esac; }; then JOURNEY_TIMEOUT=600 KAYAD_CI_OUT="$OUT" run_j 43_browser_ui "$HERE" 43_browser_ui.mjs; fi # real-browser journey: opt-in (needs Chromium + Vite); set KAYAD_CI_BROWSER=1
+if [ -z "${ONLY_JOURNEYS:-}" ] || case " $ONLY_JOURNEYS " in *" 39_auction_comms_delivery "*) true;; *) false;; esac; then BREVO_API_KEY=ci-stub-not-a-real-key BREVO_FROM_EMAIL=noreply@example.test FRONTEND_URL="http://127.0.0.1:5173" BREVO_STUB_LOG="$OUT/brevo-stub.log" BREVO_STUB_FAIL_FILE="$OUT/brevo-stub.fail" KAYARD_CI_OUT="$OUT" NODE_OPTIONS="--require $HERE/brevo_stub.cjs" SUPABASE_URL="http://127.0.0.1:$PROXY_PORT" SUPABASE_SERVICE_ROLE_KEY="$SR_JWT" run_j 39_auction_comms_delivery "$HERE" 39_auction_comms_delivery.mjs; fi
+if [ -z "${ONLY_JOURNEYS:-}" ] || case " $ONLY_JOURNEYS " in *" 40_payment_receipts "*) true;; *) false;; esac; then BREVO_API_KEY=ci-stub-not-a-real-key BREVO_FROM_EMAIL=noreply@example.test FRONTEND_URL="http://127.0.0.1:5173" BREVO_STUB_LOG="$OUT/brevo-stub.log" BREVO_STUB_FAIL_FILE="$OUT/brevo-stub.fail" KAYARD_CI_OUT="$OUT" NODE_OPTIONS="--require $HERE/brevo_stub.cjs" SUPABASE_URL="http://127.0.0.1:$PROXY_PORT" SUPABASE_SERVICE_ROLE_KEY="$SR_JWT" run_j 40_payment_receipts "$HERE" 40_payment_receipts.mjs; fi
+if [ -z "${ONLY_JOURNEYS:-}" ] || case " $ONLY_JOURNEYS " in *" 41_dealer_balance_methods "*) true;; *) false;; esac; then KAYARD_CI_OUT="$OUT" run_j 41_dealer_balance_methods "$HERE" 41_dealer_balance_methods.mjs; fi
+if [ -z "${ONLY_JOURNEYS:-}" ] || case " $ONLY_JOURNEYS " in *" 42_admin_delivery_ops "*) true;; *) false;; esac; then BREVO_STUB_LOG="$OUT/brevo-stub.log" KAYARD_CI_OUT="$OUT" run_j 42_admin_delivery_ops "$HERE" 42_admin_delivery_ops.mjs; fi
+if [ -z "${ONLY_JOURNEYS:-}" ] || case " $ONLY_JOURNEYS " in *" 44_auto_services_two_models "*) true;; *) false;; esac; then KAYARD_CI_OUT="$OUT" run_j 44_auto_services_two_models "$HERE" 44_auto_services_two_models.mjs; fi
+if [ -z "${ONLY_JOURNEYS:-}" ] || case " $ONLY_JOURNEYS " in *" 46_r15_legacy_inspector_and_tenant_isolation "*) true;; *) false;; esac; then KAYARD_CI_OUT="$OUT" run_j 46_r15_legacy_inspector_and_tenant_isolation "$HERE" 46_r15_legacy_inspector_and_tenant_isolation.mjs; fi
+if [ -z "${ONLY_JOURNEYS:-}" ] || case " $ONLY_JOURNEYS " in *" 49_r16_garage_and_professionals "*) true;; *) false;; esac; then KAYARD_CI_OUT="$OUT" run_j 49_r16_garage_and_professionals "$HERE" 49_r16_garage_and_professionals.mjs; fi
+if [ -z "${ONLY_JOURNEYS:-}" ] || case " $ONLY_JOURNEYS " in *" 51_r16b_professional_assignment_gate "*) true;; *) false;; esac; then KAYARD_CI_OUT="$OUT" run_j 51_r16b_professional_assignment_gate "$HERE" 51_r16b_professional_assignment_gate.mjs; fi
+if [ -z "${ONLY_JOURNEYS:-}" ] || case " $ONLY_JOURNEYS " in *" 52_r17_capacity_nearby_and_isolation "*) true;; *) false;; esac; then KAYARD_CI_OUT="$OUT" run_j 52_r17_capacity_nearby_and_isolation "$HERE" 52_r17_capacity_nearby_and_isolation.mjs; fi
+if [ -z "${ONLY_JOURNEYS:-}" ] || case " $ONLY_JOURNEYS " in *" 53_dealer_independence "*) true;; *) false;; esac; then KAYARD_CI_OUT="$OUT" run_j 53_dealer_independence "$HERE" 53_dealer_independence.mjs; fi
+if [ -z "${ONLY_JOURNEYS:-}" ] || case " $ONLY_JOURNEYS " in *" 54_public_content_cms "*) true;; *) false;; esac; then KAYARD_CI_OUT="$OUT" run_j 54_public_content_cms "$HERE" 54_public_content_cms.mjs; fi
+if [ -n "${KAYARD_CI_BROWSER:-}" ] && { [ -z "${ONLY_JOURNEYS:-}" ] || case " $ONLY_JOURNEYS " in *" 55_public_content_browser "*) true;; *) false;; esac; }; then JOURNEY_TIMEOUT=600 KAYARD_CI_OUT="$OUT" run_j 55_public_content_browser "$HERE" 55_public_content_browser.mjs; fi # real-browser journey: opt-in
+if [ -z "${ONLY_JOURNEYS:-}" ] || case " $ONLY_JOURNEYS " in *" 56_body_type_search "*) true;; *) false;; esac; then KAYARD_CI_OUT="$OUT" run_j 56_body_type_search "$HERE" 56_body_type_search.mjs; fi
+if [ -n "${KAYARD_CI_BROWSER:-}" ] && { [ -z "${ONLY_JOURNEYS:-}" ] || case " $ONLY_JOURNEYS " in *" 57_footer_onboarding_browser "*) true;; *) false;; esac; }; then JOURNEY_TIMEOUT=600 KAYARD_CI_OUT="$OUT" run_j 57_footer_onboarding_browser "$HERE" 57_footer_onboarding_browser.mjs; fi # real-browser journey: opt-in
+if [ -z "${ONLY_JOURNEYS:-}" ] || case " $ONLY_JOURNEYS " in *" 47_r15_migration_rehearsal "*) true;; *) false;; esac; then KAYARD_CI_OUT="$OUT" run_j 47_r15_migration_rehearsal "$HERE" 47_r15_migration_rehearsal.mjs; fi
+if [ -n "${KAYARD_CI_BROWSER:-}" ] && { [ -z "${ONLY_JOURNEYS:-}" ] || case " $ONLY_JOURNEYS " in *" 43_browser_ui "*) true;; *) false;; esac; }; then JOURNEY_TIMEOUT=600 KAYARD_CI_OUT="$OUT" run_j 43_browser_ui "$HERE" 43_browser_ui.mjs; fi # real-browser journey: opt-in (needs Chromium + Vite); set KAYARD_CI_BROWSER=1
 # model-layer journey: talks to the disposable PostgREST directly (loopback key generated above)
 [ -n "${ONLY_JOURNEYS:-}" ] || SUPABASE_URL="http://127.0.0.1:$PROXY_PORT" SUPABASE_SERVICE_ROLE_KEY="$SR_JWT" run_j 06_aggregate_shim "$HERE" 06_aggregate_shim.mjs
 # Registration + e-mail verification + password recovery lifecycle (own line so it does not collide with the shared journey list above).

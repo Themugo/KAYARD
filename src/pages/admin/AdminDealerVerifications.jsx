@@ -104,7 +104,7 @@ function SuspensionRequests({ isSuper, refreshKey, onDecided }) {
       {rows && rows.length === 0 && <p style={{ fontSize: 12, margin: 0 }}>{isSuper ? 'No pending requests.' : 'You have not submitted any requests.'}</p>}
       {rows && rows.map((r) => (
         <article key={r.id} aria-label={`${r.requestType === 'reinstatement' ? 'Reinstatement' : 'Suspension'} request ${shortId(r.id)}`} style={{ borderTop: '1px solid var(--admin-border)', padding: '10px 0', fontSize: 12 }}>
-          <div><strong>{([...REASON_CATEGORIES, ...REINSTATE_CATEGORIES].find(([k]) => k === r.reasonCategory) || [, r.reasonCategory])[1]}</strong> · {r.requestType === 'reinstatement' ? 'Reinstatement' : 'Suspension'} · dealer verification {shortId(r.verificationId)} · {tone(r)}</div>
+          <div><strong>{([...REASON_CATEGORIES, ...REINSTATE_CATEGORIES].find(([k]) => k === r.reasonCategory) || [null, r.reasonCategory])[1]}</strong> · {r.requestType === 'reinstatement' ? 'Reinstatement' : 'Suspension'} · dealer verification {shortId(r.verificationId)} · {tone(r)}</div>
           <div style={{ margin: '4px 0', whiteSpace: 'pre-wrap' }}>{r.reason}</div>
           {r.evidenceReference && <div style={{ color: 'var(--admin-muted-content)' }}>Reference: {r.evidenceReference}</div>}
           <div style={{ color: 'var(--admin-muted-content)' }}>Submitted {new Date(r.createdAt).toLocaleString('en-KE')}{r.decisionReason ? ` · Decision: ${r.decisionReason}` : ''}</div>

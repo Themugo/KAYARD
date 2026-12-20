@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # PHASE 13F — real-database certification driver. DISPOSABLE LOCAL POSTGRESQL ONLY (refuses non-loopback hosts).
-# Usage: PGHOST=127.0.0.1 PGPORT=54329 PGUSER=postgres TEMPLATE_DB=kayad_local_pristine scripts/validate-capability-hardening-db.sh
+# Usage: PGHOST=127.0.0.1 PGPORT=54329 PGUSER=postgres TEMPLATE_DB=kayard_local_pristine scripts/validate-capability-hardening-db.sh
 # TEMPLATE_DB must already contain every migration in supabase/migrations (scripts/local-db/README.md section 1).
 # Steps: (1) lifecycle suite, (2) idempotent re-apply, (3) rollback safety, (4) migration-time reconciliation, (5) two-session concurrency.
 set -u
 case "${PGHOST:-}" in 127.0.0.1|localhost) ;; *) echo "REFUSING: PGHOST must be loopback"; exit 2;; esac
-TEMPLATE_DB="${TEMPLATE_DB:-kayad_local_pristine}"
+TEMPLATE_DB="${TEMPLATE_DB:-kayard_local_pristine}"
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 M13E1="$ROOT/supabase/migrations/20261025100000_private_seller_capability.sql"
 M13E2="$ROOT/supabase/migrations/20261025113000_private_seller_listing_visibility.sql"
@@ -16,7 +16,7 @@ R13F="$ROOT/supabase/rollbacks/20261025130000_private_seller_listing_visibility_
 pass=0; fail=0
 ok() { if [ "$2" = "0" ]; then echo "PASS $1"; pass=$((pass+1)); else echo "FAIL $1"; fail=$((fail+1)); fi; }
 q() { psql -X -q -A -t -d "$DB" -v ON_ERROR_STOP=1 -c "$1" 2>&1 | head -1; }
-fresh() { DB="kayad_13f_check"; dropdb --if-exists "$DB" >/dev/null 2>&1; createdb -T "$TEMPLATE_DB" "$DB" || { echo "cannot clone template"; exit 2; }; }
+fresh() { DB="kayard_13f_check"; dropdb --if-exists "$DB" >/dev/null 2>&1; createdb -T "$TEMPLATE_DB" "$DB" || { echo "cannot clone template"; exit 2; }; }
 mkuser() { q "INSERT INTO users(name,email,role,status,email_verified) VALUES('t','$(date +%s%N)$RANDOM@x.test','${1:-user}','approved',true) RETURNING id"; }
 mkcar() { q "INSERT INTO cars(title,brand,model,year,price,dealer_id,status,approved) VALUES('c','B','M',2020,1,'$1','${2:-available}',true) RETURNING id"; }
 

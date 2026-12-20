@@ -9,7 +9,7 @@ jest.unstable_mockModule("cloudinary", () => ({
     url: urlMock,
     uploader: {
       upload_stream: (options, cb) => ({
-        end: () => { uploads.push(options); cb(null, { public_id: "kayad/cars/abc", secure_url: "https://res.test/upload/orig/kayad/cars/abc", width: 4032, height: 3024, bytes: 3_400_000, format: "jpg", resource_type: "image" }); },
+        end: () => { uploads.push(options); cb(null, { public_id: "kayard/cars/abc", secure_url: "https://res.test/upload/orig/kayard/cars/abc", width: 4032, height: 3024, bytes: 3_400_000, format: "jpg", resource_type: "image" }); },
       }),
     },
   },
@@ -23,7 +23,7 @@ describe("vehicle photo upload preserves the original", () => {
   beforeEach(() => { uploads.length = 0; });
 
   it("sends no incoming transformation, quality or format conversion by default (original stored as received)", async () => {
-    await uploadImage(file, "kayad/cars", { generateVariants: true });
+    await uploadImage(file, "kayard/cars", { generateVariants: true });
     const o = uploads[0];
     expect(o.transformation).toBeUndefined();
     expect(o.quality).toBeUndefined();
@@ -32,22 +32,22 @@ describe("vehicle photo upload preserves the original", () => {
   });
 
   it("returns a derived full-size delivery url (<=1400x900), the untouched original url, and original dimensions", async () => {
-    const r = await uploadImage(file, "kayad/cars", { generateVariants: true });
+    const r = await uploadImage(file, "kayard/cars", { generateVariants: true });
     expect(r.url).toContain("1400");
     expect(r.url).toContain("limit");
     expect(r.url).not.toBe(r.original_url);
-    expect(r.original_url).toBe("https://res.test/upload/orig/kayad/cars/abc");
+    expect(r.original_url).toBe("https://res.test/upload/orig/kayard/cars/abc");
     expect(r.width).toBe(4032);
     expect(r.height).toBe(3024);
   });
 
   it("derives card/thumb/mobile/tablet/desktop renditions from the same asset instead of recompressing it", async () => {
-    const r = await uploadImage(file, "kayad/cars");
-    for (const k of ["card", "thumb", "mobile", "tablet", "desktop"]) expect(r[k]).toContain("kayad/cars/abc");
+    const r = await uploadImage(file, "kayard/cars");
+    for (const k of ["card", "thumb", "mobile", "tablet", "desktop"]) expect(r[k]).toContain("kayard/cars/abc");
   });
 
   it("keeps private uploads behind signed delivery and never exposes an unsigned original url", async () => {
-    const r = await uploadImage(file, "kayad/cars", { visibility: "private" });
+    const r = await uploadImage(file, "kayard/cars", { visibility: "private" });
     expect(r.original_url).toBeUndefined();
     expect(uploads[0].type).toBe("authenticated");
     const calls = urlMock.mock.calls.filter(([, o]) => o.type === "authenticated");
@@ -56,7 +56,7 @@ describe("vehicle photo upload preserves the original", () => {
   });
 
   it("only recompresses the stored asset when a caller explicitly opts out of preserveOriginal", async () => {
-    await uploadImage(file, "kayad/cars", { preserveOriginal: false });
+    await uploadImage(file, "kayard/cars", { preserveOriginal: false });
     expect(uploads[0].transformation).toBeDefined();
     expect(uploads[0].quality).toBe("auto:good");
   });

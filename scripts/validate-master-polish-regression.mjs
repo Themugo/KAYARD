@@ -3,7 +3,7 @@
 // (2026-10-12). Run with: node scripts/validate-master-polish-regression.mjs
 // Each check pins the specific defect found and fixed this pass so a future
 // change cannot silently reintroduce it. This is a source-text guard, not a
-// substitute for tsc/build/test — run those too (see KAYAD_VALIDATION_MATRIX.tsv).
+// substitute for tsc/build/test — run those too (see KAYARD_VALIDATION_MATRIX.tsv).
 import assert from 'node:assert';
 import { readFileSync } from 'node:fs';
 
@@ -24,8 +24,8 @@ const checks = [
     /visibleErrorKind:\s*'fetch' \| 'action' \| null\s*=/.test(notificationContext)],
 
   // F2: InspectionsView must guard both branches identically.
-  ['InspectionsView guards kayad.value the same way it guards provider.value (fixes unhandled rejection)',
-    /kayad\.value\?\.orders/.test(inspectionsView) && /provider\.value\?\.bookings/.test(inspectionsView)],
+  ['InspectionsView guards kayard.value the same way it guards provider.value (fixes unhandled rejection)',
+    /kayard\.value\?\.orders/.test(inspectionsView) && /provider\.value\?\.bookings/.test(inspectionsView)],
 
   // F3: the two "open dashboard" CTAs on the public escrow page must not share one accessible name.
   ['Public escrow page does not render two buttons both named "Open your dashboard"',

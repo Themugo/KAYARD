@@ -1,6 +1,6 @@
 ---
 name: Bug Report
-about: Report a bug to help us improve KAYAD
+about: Report a bug to help us improve KAYARD
 title: '[BUG] '
 labels: bug
 assignees: ''

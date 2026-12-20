@@ -1,9 +1,9 @@
--- RUNBOOK PATCH, not part of the migration chain (a second definition of kayad_register_identity_atomic in supabase/migrations is
+-- RUNBOOK PATCH, not part of the migration chain (a second definition of kayard_register_identity_atomic in supabase/migrations is
 -- forbidden by tests/regression/stage4IdentityLifecycle). Run once in the hosted SQL editor; safe to repeat; safe before or after the chain.
--- KAYAD: minimum database objects required to onboard a dealer end to end.
+-- KAYARD: minimum database objects required to onboard a dealer end to end.
 --
 -- WHY: the hosted database stops at migration 20260922. Without these objects:
---   * POST /api/auth/register (role=dealer) fails: kayad_register_identity_atomic does not exist;
+--   * POST /api/auth/register (role=dealer) fails: kayard_register_identity_atomic does not exist;
 --   * a dealer registered earlier has no `dealers` row, so User Management correctly refuses to approve them;
 --   * PUT /api/dealer/onboarding fails: dealers.bio / payment_details / onboarding_complete / onboarding_completed_at do not exist.
 --
@@ -51,7 +51,7 @@ FROM public.users u
 WHERE u.role = 'dealer'
 ON CONFLICT ("user") DO NOTHING;
 
-CREATE OR REPLACE FUNCTION public.kayad_register_identity_atomic(
+CREATE OR REPLACE FUNCTION public.kayard_register_identity_atomic(
   p_name TEXT,
   p_email TEXT,
   p_role TEXT,
@@ -100,8 +100,8 @@ BEGIN
 END;
 $$;
 
-REVOKE ALL ON FUNCTION public.kayad_register_identity_atomic(TEXT,TEXT,TEXT,TEXT,TEXT,TEXT,UUID,TEXT,TEXT,TIMESTAMPTZ) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION public.kayad_register_identity_atomic(TEXT,TEXT,TEXT,TEXT,TEXT,TEXT,UUID,TEXT,TEXT,TIMESTAMPTZ) TO service_role;
+REVOKE ALL ON FUNCTION public.kayard_register_identity_atomic(TEXT,TEXT,TEXT,TEXT,TEXT,TEXT,UUID,TEXT,TEXT,TIMESTAMPTZ) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.kayard_register_identity_atomic(TEXT,TEXT,TEXT,TEXT,TEXT,TEXT,UUID,TEXT,TEXT,TIMESTAMPTZ) TO service_role;
 
 -- Suspending a dealer writes 'suspended'; the live CHECK only allows pending/approved/rejected.
 ALTER TABLE public.dealer_verifications DROP CONSTRAINT IF EXISTS dealer_verifications_verification_status_check;

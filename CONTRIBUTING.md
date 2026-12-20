@@ -7,12 +7,12 @@ review-frequency: quarterly
 status: active
 tags: [general]
 ---
-# Contributing to Kayad
+# Contributing to Kayard
 
 ## Getting Started
 
 1. Fork the repository
-2. Clone your fork: `git clone https://github.com/YOUR_USERNAME/KAYAD.git`
+2. Clone your fork: `git clone https://github.com/YOUR_USERNAME/KAYARD.git`
 3. Install frontend deps: `npm install`
 4. Install backend deps: `cd backend && npm install`
 5. Copy `.env.example` to `.env` and fill in values

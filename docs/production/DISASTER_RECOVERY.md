@@ -1,4 +1,4 @@
-# KAYAD Disaster Recovery
+# KAYARD Disaster Recovery
 
 Source of truth for recovery targets and procedures. Each scenario has a detailed runbook under `runbooks/`; this page is the index and the decision summary. Written 2026-11-15 from the existing runbooks and backup scripts (the earlier copy was not in the supplied archive). The recovery targets below are copied from those runbooks; nothing here has been rehearsed against production.
 

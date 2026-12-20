@@ -4,7 +4,7 @@ No hosted connection (SQL, REST, deployment or provider dashboard) was made. Eve
 
 | # | Prerequisite | Needed by | Repo resolution | Status | To unblock |
 |---|---|---|---|---|---|
-| 1 | `kayad_register_identity_atomic` RPC | registration | `20261001090000…`, `20261001220000…` | BLOCKED | preflight §1 |
+| 1 | `kayard_register_identity_atomic` RPC | registration | `20261001090000…`, `20261001220000…` | BLOCKED | preflight §1 |
 | 2 | users security columns (`deactivated_at`, `granted_permissions`, `revoked_permissions`, `last_active`, login lock cols) | login, owner usable fn | `20261011090000…` | BLOCKED | preflight §2 |
 | 3 | case-insensitive unique email index | owner address protection | `20260930112000…` | BLOCKED | preflight §3 |
 | 4 | dealer onboarding fields (`bio`, `payment_details`, `onboarding_complete`, `onboarding_completed_at`) | dealer onboarding | see repo migrations | BLOCKED | preflight §4 |

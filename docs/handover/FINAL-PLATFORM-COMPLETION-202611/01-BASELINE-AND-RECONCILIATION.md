@@ -3,7 +3,7 @@
 ## Repository state (verified with git)
 | Item | Value |
 |---|---|
-| Remote | https://github.com/Themugo/KAYAD |
+| Remote | https://github.com/Themugo/KAYARD |
 | `origin/main` (after fetch) | **0400502** "Brand/admin consolidation: accessibility, admin dashboard layout fix, state coverage, D-16 legacy guard, reports" |
 | Parent | a652701 "Dealer account completion ... (#262)", before that 6960e02 (#261) |
 | Earlier worktree `/home/claude/p2` | detached at a652701 with 42 uncommitted files; its content tree hash equals 0400502 exactly (289e1bc8...), i.e. the user pushed the previous patch unchanged |

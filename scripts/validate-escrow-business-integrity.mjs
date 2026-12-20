@@ -18,10 +18,10 @@ const checks = [
   ['funding reference is unique', /uq_escrows_funding_reference/.test(read('supabase/migrations/20261002150000_escrow_business_integrity_sweep.sql'))],
   ['refund is reclassified, not falsely settled as cash', /'escrow-refund:'[\s\S]*'2000','2100'/.test(read('supabase/migrations/20261002150000_escrow_business_integrity_sweep.sql'))],
   ['refund settlement has separate cash-side ledger adapter', /recordRefundSettlement/.test(read('backend/services/ledgerService.js'))],
-  ['release/refund financial writes occur inside atomic transition SQL', /PERFORM public\.kayad_post_ledger_entry_atomic/.test(read('supabase/migrations/20261002150000_escrow_business_integrity_sweep.sql'))],
+  ['release/refund financial writes occur inside atomic transition SQL', /PERFORM public\.kayard_post_ledger_entry_atomic/.test(read('supabase/migrations/20261002150000_escrow_business_integrity_sweep.sql'))],
   ['bank custody funding has release eligibility window', /autoReleaseEligibleAt.*make_interval/.test(read('supabase/migrations/20261002150000_escrow_business_integrity_sweep.sql'))],
   ['payout callback records actual provider transaction id', /p_transaction_id: result\.transactionId/.test(read('backend/controllers/paymentController.js'))],
-  ['refund completion RPC exists', /kayad_complete_escrow_refund_atomic/.test(read('supabase/migrations/20261002150000_escrow_business_integrity_sweep.sql'))],
+  ['refund completion RPC exists', /kayard_complete_escrow_refund_atomic/.test(read('supabase/migrations/20261002150000_escrow_business_integrity_sweep.sql'))],
   ['refund completion route is admin/idempotent protected', /\/\:id\/refund\/\:refundId\/complete[\s\S]*escrowAdminOnly[\s\S]*idempotencyCheck/.test(read('backend/routes/escrowRoutes.js'))],
   ['refund provider references are unique', /uq_refunds_provider_reference/.test(read('supabase/migrations/20261002150000_escrow_business_integrity_sweep.sql'))],
 ];

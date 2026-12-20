@@ -6,23 +6,23 @@
 select p.proname, pg_get_function_identity_arguments(p.oid) as args, pg_get_functiondef(p.oid) || ';' as ddl
   from pg_proc p
  where p.pronamespace='public'::regnamespace and p.prokind in ('f','p')
-   and p.proname in ('kayad_add_inspection_dispute_evidence_atomic','kayad_add_service_job_dispute_evidence_atomic','kayad_admin_approve_action',
-     'kayad_admin_authorize_capability','kayad_admin_execute_auction_action','kayad_admin_execute_escrow_action','kayad_admin_execute_identity_action',
-     'kayad_admin_execute_listing_action','kayad_admin_execute_payment_action','kayad_admin_get_control_plane','kayad_admin_request_action',
-     'kayad_admin_resolve_inspection_dispute_atomic','kayad_admin_resolve_service_job_dispute_atomic','kayad_admin_set_control_state',
-     'kayad_admin_set_provider_status','kayad_audit_logs_append_only','kayad_create_private_listing_atomic','kayad_create_support_ticket_atomic',
-     'kayad_escrow_eligibility','kayad_get_inspection_quote','kayad_get_inspection_report_access','kayad_open_inspection_dispute_atomic',
-     'kayad_open_service_job_dispute_atomic','kayad_purchase_inspection_report_download','kayad_transition_service_job_atomic')
+   and p.proname in ('kayard_add_inspection_dispute_evidence_atomic','kayard_add_service_job_dispute_evidence_atomic','kayard_admin_approve_action',
+     'kayard_admin_authorize_capability','kayard_admin_execute_auction_action','kayard_admin_execute_escrow_action','kayard_admin_execute_identity_action',
+     'kayard_admin_execute_listing_action','kayard_admin_execute_payment_action','kayard_admin_get_control_plane','kayard_admin_request_action',
+     'kayard_admin_resolve_inspection_dispute_atomic','kayard_admin_resolve_service_job_dispute_atomic','kayard_admin_set_control_state',
+     'kayard_admin_set_provider_status','kayard_audit_logs_append_only','kayard_create_private_listing_atomic','kayard_create_support_ticket_atomic',
+     'kayard_escrow_eligibility','kayard_get_inspection_quote','kayard_get_inspection_report_access','kayard_open_inspection_dispute_atomic',
+     'kayard_open_service_job_dispute_atomic','kayard_purchase_inspection_report_download','kayard_transition_service_job_atomic')
  order by 1,2;
 -- 2) function owner, security mode, config, ACL, comment
 select p.proname, pg_get_userbyid(p.proowner) as owner, p.prosecdef as security_definer, p.proconfig, p.proacl::text as acl, obj_description(p.oid,'pg_proc') as comment
   from pg_proc p
- where p.pronamespace='public'::regnamespace and p.proname like 'kayad\_admin\_%' escape '\' or p.proname='kayad_audit_logs_append_only'
+ where p.pronamespace='public'::regnamespace and p.proname like 'kayard\_admin\_%' escape '\' or p.proname='kayard_audit_logs_append_only'
  order by 1;
 -- 3) triggers that use the hosted-only functions (e.g. trg_audit_logs_append_only)
 select t.tgname, t.tgrelid::regclass::text as on_table, t.tgenabled, pg_get_triggerdef(t.oid) as ddl
   from pg_trigger t join pg_proc p on p.oid=t.tgfoid
- where not t.tgisinternal and p.pronamespace='public'::regnamespace and p.proname like 'kayad\_%' escape '\' order by 1;
+ where not t.tgisinternal and p.pronamespace='public'::regnamespace and p.proname like 'kayard\_%' escape '\' order by 1;
 -- 4) hosted-only table DDL (columns)
 select c.relname, 'CREATE TABLE IF NOT EXISTS public.'||c.relname||E' (\n'||
   (select string_agg('  '||quote_ident(a.attname)||' '||format_type(a.atttypid,a.atttypmod)||case when a.attnotnull then ' NOT NULL' else '' end||
@@ -53,5 +53,5 @@ select * from public.admin_control_state;
 -- 11) objects that depend on the hosted-only functions (views/policies/triggers/defaults)
 select distinct d.classid::regclass::text as dependent_catalog, d.objid, p.proname as depends_on
   from pg_depend d join pg_proc p on p.oid=d.refobjid
- where d.refclassid='pg_proc'::regclass and p.pronamespace='public'::regnamespace and p.proname like 'kayad\_%' escape '\'
+ where d.refclassid='pg_proc'::regclass and p.pronamespace='public'::regnamespace and p.proname like 'kayard\_%' escape '\'
    and d.deptype='n' order by 3,1;

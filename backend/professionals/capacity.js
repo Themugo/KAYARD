@@ -3,7 +3,7 @@
 // VISIBILITY and CAPACITY are different facts:
 //   * a verified, active business may stay publicly listed with zero eligible professionals;
 //   * it must then NOT look operationally available: no bookable slots, no new booking, `acceptingAssignments:false`.
-// The number comes from ONE place, the database function kayad_provider_capacity(), which mirrors the assignment gate
+// The number comes from ONE place, the database function kayard_provider_capacity(), which mirrors the assignment gate
 // (confirmed + active + available member, approved account, role performs the profession, APPROVED + UNEXPIRED profile, active branch).
 // This module never recomputes it. Only a boolean (and a fixed message) is ever published, never a count or a person.
 // ============================================================
@@ -23,7 +23,7 @@ export async function capacitiesFor(providerIds) {
   const map = new Map(ids.map((id) => [id, 0]));
   if (!ids.length) return map;
   try {
-    const { data, error } = await getSupabase().rpc('kayad_provider_capacities', { p_providers: ids });
+    const { data, error } = await getSupabase().rpc('kayard_provider_capacities', { p_providers: ids });
     if (error) return map;   // closed: 0 everywhere; callers show "not accepting" rather than inventing capacity
     for (const [id, n] of Object.entries(data || {})) map.set(id, Number(n) || 0);
   } catch { /* closed */ }

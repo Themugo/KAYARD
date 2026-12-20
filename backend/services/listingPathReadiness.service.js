@@ -20,7 +20,7 @@ export const REQUIRED_COLUMNS = [
 ];
 export const REQUIRED_FUNCTIONS = [
   ["gov__dealer_may_publish", { p_user: "00000000-0000-0000-0000-000000000000" }, "20261213100000_gov_slice3_private_draft_inventory.sql"],
-  ["kayad_create_dealer_listing_atomic", null, "20261122120000_listing_creation_idempotency.sql"],
+  ["kayard_create_dealer_listing_atomic", null, "20261122120000_listing_creation_idempotency.sql"],
 ];
 
 async function defaultClient() { const { getSupabase } = await import("../utils/supabase.js"); return getSupabase(); }

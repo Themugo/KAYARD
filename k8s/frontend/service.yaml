@@ -1,10 +1,10 @@
 apiVersion: v1
 kind: Service
 metadata:
-  name: kayad-frontend
-  namespace: kayad
+  name: kayard-frontend
+  namespace: kayard
   labels:
-    app: kayad-frontend
+    app: kayard-frontend
 spec:
   type: ClusterIP
   ports:
@@ -13,4 +13,4 @@ spec:
     protocol: TCP
     name: http
   selector:
-    app: kayad-frontend
+    app: kayard-frontend

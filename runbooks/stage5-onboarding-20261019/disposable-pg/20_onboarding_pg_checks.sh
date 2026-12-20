@@ -12,9 +12,9 @@ bad() { fail=$((fail+1)); echo "FAIL  $1  -> $2"; }
 expect() { # name, expected-substring, actual
   case "$3" in *"$2"*) ok "$1";; *) bad "$1" "expected '$2' in: $(echo "$3" | head -c 300)";; esac; }
 
-RPC="select kayad_register_identity_atomic(%s)"
+RPC="select kayard_register_identity_atomic(%s)"
 reg() { # role email [password-hash]
-  Q -c "set role service_role; select kayad_register_identity_atomic('N','$2','$1','0700000000','Biz','Nairobi',null,'${3:-hash}','tokenhash',now()+interval '1 day')" ; }
+  Q -c "set role service_role; select kayard_register_identity_atomic('N','$2','$1','0700000000','Biz','Nairobi',null,'${3:-hash}','tokenhash',now()+interval '1 day')" ; }
 
 # ---- A. atomic registration RPC ----
 Q -c "delete from user_auth; delete from users where email like '%@s5.test'" >/dev/null
@@ -27,11 +27,11 @@ out=$(reg user buyer@s5.test); expect "A3 buyer approved" '"status": "approved"'
 for r in admin superadmin webhoist ghost_checker; do out=$(reg $r esc-$r@s5.test); expect "A4 role '$r' refused by the database" "Invalid self-registration role" "$out"; done
 out=$(reg user "BUYER@S5.TEST"); expect "A5 duplicate email (case) refused (unique violation)" "duplicate key" "$out"
 out=$(reg user " buyer@s5.test "); expect "A5b duplicate email (spaces) refused" "duplicate key" "$out"
-out=$(Q -c "set role service_role; select kayad_register_identity_atomic('N','nopw@s5.test','user',null,null,null,null,null,'t',now())")
+out=$(Q -c "set role service_role; select kayard_register_identity_atomic('N','nopw@s5.test','user',null,null,null,null,null,'t',now())")
 expect "A6 user_auth failure aborts the whole registration" "null value" "$out"
 n=$(Q -c "select count(*) from users where email='nopw@s5.test'"); expect "A6b no orphan user row after failed credential insert" "0" "$n"
-out=$(Q -c "set role anon; select kayad_register_identity_atomic('N','anon@s5.test','user',null,null,null,null,'h','t',now())"); expect "A7 anon cannot execute the RPC" "permission denied" "$out"
-out=$(Q -c "set role authenticated; select kayad_register_identity_atomic('N','auth@s5.test','user',null,null,null,null,'h','t',now())"); expect "A7b authenticated cannot execute the RPC" "permission denied" "$out"
+out=$(Q -c "set role anon; select kayard_register_identity_atomic('N','anon@s5.test','user',null,null,null,null,'h','t',now())"); expect "A7 anon cannot execute the RPC" "permission denied" "$out"
+out=$(Q -c "set role authenticated; select kayard_register_identity_atomic('N','auth@s5.test','user',null,null,null,null,'h','t',now())"); expect "A7b authenticated cannot execute the RPC" "permission denied" "$out"
 # concurrent duplicate registration: exactly one wins
 ( reg user race@s5.test > /tmp/s5_race1.$$ 2>&1 & reg user race@s5.test > /tmp/s5_race2.$$ 2>&1 & wait )
 w=$(cat /tmp/s5_race1.$$ /tmp/s5_race2.$$ | grep -c '"role": "user"'); l=$(cat /tmp/s5_race1.$$ /tmp/s5_race2.$$ | grep -c 'duplicate key'); rm -f /tmp/s5_race*.$$

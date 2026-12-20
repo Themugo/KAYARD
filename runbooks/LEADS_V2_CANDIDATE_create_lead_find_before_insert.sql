@@ -2,8 +2,8 @@
 -- NOT EXECUTED — REQUIRES EXPLICIT AUTHORIZATION
 -- CANDIDATE (Stage 3, 2026-10-13; NOT a migration, NOT applied anywhere but disposable local PostgreSQL 17.6 / 16.15).
 --
--- Purpose ......... Make public.kayad_create_lead_atomic actually idempotent on the business key it ALREADY defines.
--- Affected object . public.kayad_create_lead_atomic(uuid,uuid,uuid,text,text,numeric) — body only (CREATE OR REPLACE, same
+-- Purpose ......... Make public.kayard_create_lead_atomic actually idempotent on the business key it ALREADY defines.
+-- Affected object . public.kayard_create_lead_atomic(uuid,uuid,uuid,text,text,numeric) — body only (CREATE OR REPLACE, same
 --                   signature, same return type, same SECURITY INVOKER). No table, index, constraint, row or grant changes.
 -- Business key .... NOT invented here. It is the key the function itself computes (v_key) and looks up in 20260907200100:
 --                   (buyer, dealer, vehicle, source, source_reference), NULLs compared as equal. The original comment states the
@@ -35,7 +35,7 @@
 -- Transaction ..... Single transaction (BEGIN/COMMIT). Any precondition failure rolls everything back.
 -- Verification .... see the read-only queries at the end (run after COMMIT).
 -- Failure handling  On error nothing is changed (transactional DDL). Investigate, do not edit and retry piecemeal.
--- Rollback ........ Re-run the original CREATE OR REPLACE FUNCTION kayad_create_lead_atomic block from
+-- Rollback ........ Re-run the original CREATE OR REPLACE FUNCTION kayard_create_lead_atomic block from
 --                   supabase/migrations/20260907200100_lead_crm_domain_end_to_end.sql (restores the non-idempotent body).
 --                   No data is created or destroyed by this file, so rollback has no data component.
 -- Order ........... Independent of the onboarding chain. May run before or after 20261011093000 and LEADS_V1.
@@ -48,8 +48,8 @@ BEGIN
   IF to_regclass('public.leads') IS NULL THEN
     RAISE EXCEPTION 'LEADS_V2 precondition: public.leads is missing';
   END IF;
-  IF to_regprocedure('public.kayad_create_lead_atomic(uuid,uuid,uuid,text,text,numeric)') IS NULL THEN
-    RAISE EXCEPTION 'LEADS_V2 precondition: public.kayad_create_lead_atomic(uuid,uuid,uuid,text,text,numeric) is missing';
+  IF to_regprocedure('public.kayard_create_lead_atomic(uuid,uuid,uuid,text,text,numeric)') IS NULL THEN
+    RAISE EXCEPTION 'LEADS_V2 precondition: public.kayard_create_lead_atomic(uuid,uuid,uuid,text,text,numeric) is missing';
   END IF;
   IF (SELECT count(*) FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'leads'
         AND column_name IN ('buyer','dealer','vehicle','source','source_reference','estimated_value','last_activity_at','created_at')) <> 8 THEN
@@ -58,7 +58,7 @@ BEGIN
 END
 $pre$;
 
-CREATE OR REPLACE FUNCTION public.kayad_create_lead_atomic(
+CREATE OR REPLACE FUNCTION public.kayard_create_lead_atomic(
   p_buyer UUID,
   p_dealer UUID,
   p_vehicle UUID,
@@ -111,11 +111,11 @@ END $$;
 COMMIT;
 
 -- ── Read-only verification (run after COMMIT) ───────────────────────────────────────────────────────────────────────────
--- select position('Stage 3 find-before-insert' in pg_get_functiondef('public.kayad_create_lead_atomic(uuid,uuid,uuid,text,text,numeric)'::regprocedure)) > 0 as v2_body_installed;
--- select prosecdef as security_definer, proconfig from pg_proc where oid = 'public.kayad_create_lead_atomic(uuid,uuid,uuid,text,text,numeric)'::regprocedure;
--- select has_function_privilege('anon', 'public.kayad_create_lead_atomic(uuid,uuid,uuid,text,text,numeric)', 'execute') as anon_exec,
---        has_function_privilege('authenticated', 'public.kayad_create_lead_atomic(uuid,uuid,uuid,text,text,numeric)', 'execute') as auth_exec,
---        has_function_privilege('service_role', 'public.kayad_create_lead_atomic(uuid,uuid,uuid,text,text,numeric)', 'execute') as service_exec;
+-- select position('Stage 3 find-before-insert' in pg_get_functiondef('public.kayard_create_lead_atomic(uuid,uuid,uuid,text,text,numeric)'::regprocedure)) > 0 as v2_body_installed;
+-- select prosecdef as security_definer, proconfig from pg_proc where oid = 'public.kayard_create_lead_atomic(uuid,uuid,uuid,text,text,numeric)'::regprocedure;
+-- select has_function_privilege('anon', 'public.kayard_create_lead_atomic(uuid,uuid,uuid,text,text,numeric)', 'execute') as anon_exec,
+--        has_function_privilege('authenticated', 'public.kayard_create_lead_atomic(uuid,uuid,uuid,text,text,numeric)', 'execute') as auth_exec,
+--        has_function_privilege('service_role', 'public.kayard_create_lead_atomic(uuid,uuid,uuid,text,text,numeric)', 'execute') as service_exec;
 -- select count(*) as duplicate_key_groups from (select 1 from public.leads group by coalesce(buyer,'00000000-0000-0000-0000-000000000000'::uuid),
 --   coalesce(dealer,'00000000-0000-0000-0000-000000000000'::uuid), coalesce(vehicle,'00000000-0000-0000-0000-000000000000'::uuid),
 --   coalesce(source,''), coalesce(source_reference,'') having count(*) > 1) d;   -- informational; V2 tolerates historical duplicates

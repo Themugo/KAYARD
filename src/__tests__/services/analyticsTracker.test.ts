@@ -34,7 +34,7 @@ describe('analytics tracker', () => {
   test('local opt-out sends nothing and forgets the visitor id; opting back in works', async () => {
     t.getVisitorId(); t.setAnalyticsOptOut(true);
     t.trackPageView('/', ''); await flush(); expect(post).not.toHaveBeenCalled();
-    expect(localStorage.getItem('kayad_vid')).toBeNull();
+    expect(localStorage.getItem('kayard_vid')).toBeNull();
     t.setAnalyticsOptOut(false); t.trackPageView('/x', ''); await flush(); expect(post).toHaveBeenCalledTimes(1);
   });
   test('admin, api and token pages are never tracked', async () => {

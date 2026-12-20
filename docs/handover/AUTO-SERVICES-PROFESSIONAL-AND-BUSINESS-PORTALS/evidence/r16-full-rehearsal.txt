@@ -1,4 +1,4 @@
-NOTICE:  database "kayad_ci_rehearsal16b" does not exist, skipping
+NOTICE:  database "kayard_ci_rehearsal16b" does not exist, skipping
 pre-R16 migrations applied: 223
 before:   users=8 providers=3 staff=3 bookings=2 jobs=5 creds=1 apps=1 h=f515e05ace129ae690818a1ef291a89a
 PASS apply 20261201100000_garage_roles_and_professional_profiles (pass 1)

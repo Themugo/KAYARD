@@ -1,10 +1,10 @@
-PASS U1-desktop public home renders the KAYAD shell
+PASS U1-desktop public home renders the KAYARD shell
 PASS U2-desktop active vehicle detail opens with its title
 PASS U3-desktop soft-deleted vehicle is not shown publicly (deep link)
 PASS U4-desktop marketplace lists the active fixture and never the deleted one
 PASS U1-4-desktop no uncaught page errors
 PASS U1-4-desktop no 5xx API responses
-PASS U1-phone public home renders the KAYAD shell
+PASS U1-phone public home renders the KAYARD shell
 PASS U1-phone home has no horizontal overflow
 PASS U2-phone active vehicle detail opens with its title
 PASS U3-phone soft-deleted vehicle is not shown publicly (deep link)

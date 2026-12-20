@@ -8,7 +8,7 @@ case "${PGHOST:-}" in 127.0.0.1|localhost) ;; *) echo "REFUSING: PGHOST must be 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"; M="$ROOT/supabase/migrations/20261026100000_admin_alerts.sql"; R="$ROOT/supabase/rollbacks/20261026100000_admin_alerts.down.sql"
 pass=0; fail=0; ok() { if [ "$2" = "0" ]; then echo "PASS $1"; pass=$((pass+1)); else echo "FAIL $1"; fail=$((fail+1)); fi; }
 q() { psql -X -q -A -t -d "$DB" -v ON_ERROR_STOP=1 -c "$1" 2>&1 | head -1; }
-FULL=kayad_g_full; DB=$FULL
+FULL=kayard_g_full; DB=$FULL
 echo "== 1. complete migration chain on an empty database =="
 dropdb --if-exists $FULL >/dev/null 2>&1; createdb $FULL
 psql -X -q -d $FULL -f "$ROOT/scripts/local-db/supabase-shim.sql" >/dev/null 2>&1; psql -X -q -d $FULL -v ON_ERROR_STOP=1 -f "$ROOT/scripts/local-db/supabase-default-privileges.sql" >/dev/null 2>&1

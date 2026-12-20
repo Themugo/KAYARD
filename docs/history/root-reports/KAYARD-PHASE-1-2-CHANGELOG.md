@@ -1,6 +1,6 @@
 # KAYARD KE – Consolidated Personal Lifecycle & Brand Identity
 
-Updated from the supplied `KAYAD-PERSONAL-LIFECYCLE-CONSOLIDATED-20261117.zip`.
+Updated from the supplied `KAYARD-PERSONAL-LIFECYCLE-CONSOLIDATED-20261117.zip`.
 
 ## Preserved correction – Issue 1: Personal account identity
 
@@ -14,7 +14,7 @@ Updated from the supplied `KAYAD-PERSONAL-LIFECYCLE-CONSOLIDATED-20261117.zip`.
 
 - Added `public/branding/kayard-k-mark.png`, based on the approved geometric K-and-road icon direction.
 - Updated the central branding defaults to **KAYARD KE**, the new mark, navy/teal palette, and **KAYARD MOTOR HUB** footer attribution.
-- Added migration handling for the previous built-in KAYAD mark/name and old built-in logo paths. Explicitly uploaded admin logos remain untouched.
+- Added migration handling for the previous built-in KAYARD mark/name and old built-in logo paths. Explicitly uploaded admin logos remain untouched.
 - Updated the navbar and reusable `BrandMark` fallback to use the approved icon rather than a generic car glyph.
 - Updated the admin logo reset path and the admin branding defaults.
 - Updated public footer fallbacks, favicon reference, PWA app name, PWA PNG icons, and public metadata.

@@ -1,6 +1,6 @@
 # 03 — Dealer payment methods: real-browser test
 
-**Environment:** Chromium (Playwright, headless) → Vite dev server (port 5199) → disposable backend → disposable PostgreSQL 16 (221 migrations). Journey `ci/db-journeys/43_browser_ui.mjs`; run opt-in with `KAYAD_CI_BROWSER=1`. Sessions are real logins whose cookies are handed to the browser context. Date 2026-11-29. Evidence class: **browser + disposable DB**. Screenshots: `ci/db-journeys/out/browser/` (copied into the ZIP under `docs/handover/R14-…/browser-evidence/`).
+**Environment:** Chromium (Playwright, headless) → Vite dev server (port 5199) → disposable backend → disposable PostgreSQL 16 (221 migrations). Journey `ci/db-journeys/43_browser_ui.mjs`; run opt-in with `KAYARD_CI_BROWSER=1`. Sessions are real logins whose cookies are handed to the browser context. Date 2026-11-29. Evidence class: **browser + disposable DB**. Screenshots: `ci/db-journeys/out/browser/` (copied into the ZIP under `docs/handover/R14-…/browser-evidence/`).
 
 | Role | Route | Action | Result |
 |---|---|---|---|

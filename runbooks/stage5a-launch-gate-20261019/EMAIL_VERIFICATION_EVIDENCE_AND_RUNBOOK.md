@@ -9,7 +9,7 @@ No Brevo credentials, verified sender domain, or authorized test mailbox exist i
 | Adapter | `services/emailProvider.service.js` (existing Brevo adapter retained; no other provider introduced) |
 | Endpoint | hard-coded `https://api.brevo.com/v3/smtp/email`; not configurable by request data |
 | Credential | `BREVO_API_KEY` env only; never in config files, logs or responses (asserted by tests) |
-| Sender | `BREVO_FROM_EMAIL` / `BREVO_FROM_NAME`, defaults `noreply@kayad.space` / `KAYAD`. **The sender/domain must be verified in Brevo or delivery is rejected/spam-foldered.** |
+| Sender | `BREVO_FROM_EMAIL` / `BREVO_FROM_NAME`, defaults `noreply@kayad.space` / `KAYARD`. **The sender/domain must be verified in Brevo or delivery is rejected/spam-foldered.** |
 | Origins | link built from `FRONTEND_URL` (default `https://www.kayad.space`) → `/verify-email?token=…`; `FRONTEND_URL` and CORS origins must match the real site |
 | Timeout / errors | 30 s `AbortSignal`; provider failure is logged, response stays generic, the previous token is kept (new token only replaces the old after the provider accepts) |
 | Token | 32-byte random; only the SHA-256 hash is stored (`user_auth.email_verify_token`); 24 h expiry; consumed atomically (one-time); replay and invalid tokens → 400 generic message |

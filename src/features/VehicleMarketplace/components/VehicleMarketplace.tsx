@@ -45,7 +45,7 @@ const getInventoryPageItems = (currentPage: number, totalPages: number): Array<n
 };
 // Empty = the built-in procedural KAYARD showroom environment (see homepage-redesign.css). An administrator may still choose an allow-listed custom image.
 const KENYA_ROAD_HERO_BACKGROUND = '';
-const LEGACY_HERO_BACKGROUNDS = ['/hero/kayad-nairobi-kicc.jpg', 'https://commons.wikimedia.org/wiki/Special:FilePath/Nairobi%20skyline%20from%20Uhuru%20Park.jpg?width=2400', '/hero/kayad-kenyan-highlands-road.svg', '/hero/kayad-thika-expressway-no-signs.svg'];
+const LEGACY_HERO_BACKGROUNDS = ['/hero/kayard-nairobi-kicc.jpg', 'https://commons.wikimedia.org/wiki/Special:FilePath/Nairobi%20skyline%20from%20Uhuru%20Park.jpg?width=2400', '/hero/kayard-kenyan-highlands-road.svg', '/hero/kayard-thika-expressway-no-signs.svg'];
 
 interface VehicleMarketplaceProps {
   vehicles: Vehicle[];
@@ -159,8 +159,8 @@ export const VehicleMarketplace: React.FC<VehicleMarketplaceProps> = ({
     vehicleSource: 'featured',
     showcaseFallbackEnabled: false,
     showcaseVehicles: [
-      { id: 'showcase-land-cruiser', make: 'Toyota', model: 'Land Cruiser 300', year: 2026, image: '/hero/kayad-land-cruiser-cutout.png', mobileImage: '/hero/kayad-land-cruiser-mobile.webp', eyebrow: 'KAYARD.KE SELECT', tagline: 'Premium SUV · 4WD · Automatic', enabled: true },
-      { id: 'showcase-mercedes-gle', make: 'Mercedes-Benz', model: 'GLE', year: 2026, image: '/hero/kayad-mercedes-gle-cutout.png', mobileImage: '/hero/kayad-mercedes-gle-mobile.webp', eyebrow: 'KAYARD.KE SELECT', tagline: 'Luxury SUV · Automatic', enabled: true },
+      { id: 'showcase-land-cruiser', make: 'Toyota', model: 'Land Cruiser 300', year: 2026, image: '/hero/kayard-land-cruiser-cutout.png', mobileImage: '/hero/kayard-land-cruiser-mobile.webp', eyebrow: 'KAYARD.KE SELECT', tagline: 'Premium SUV · 4WD · Automatic', enabled: true },
+      { id: 'showcase-mercedes-gle', make: 'Mercedes-Benz', model: 'GLE', year: 2026, image: '/hero/kayard-mercedes-gle-cutout.png', mobileImage: '/hero/kayard-mercedes-gle-mobile.webp', eyebrow: 'KAYARD.KE SELECT', tagline: 'Luxury SUV · Automatic', enabled: true },
     ],
     floatingCards: [],
     ...HERO_EXTRAS_DEFAULTS,
@@ -518,7 +518,7 @@ export const VehicleMarketplace: React.FC<VehicleMarketplaceProps> = ({
       const filtered = prev.filter((id) => id !== vehicle.id);
       const updated = [vehicle.id, ...filtered].slice(0, 8); // keep last 8
       try {
-        localStorage.setItem('kayad_recently_viewed', JSON.stringify(updated));
+        localStorage.setItem('kayard_recently_viewed', JSON.stringify(updated));
       } catch (e) {
         // ignore storage errors
       }

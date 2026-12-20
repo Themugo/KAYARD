@@ -26,7 +26,7 @@ PASS 23 another dealership's membership is unaffected (Kim still active with a s
 PASS 24 history retained and ordered: invited, staff_number_assigned/accepted, role_changed, suspended, reinstated, terminated
 PASS 25 owner staff detail still shows the terminated employee with the staff number and history
 ERROR:  dealer_employment_events is append-only
-CONTEXT:  PL/pgSQL function kayad_employment_events_immutable() line 2 at RAISE
+CONTEXT:  PL/pgSQL function kayard_employment_events_immutable() line 2 at RAISE
 PASS 26 employment events are append-only (UPDATE refused by the database)
 PASS 27 re-hire invitation reuses the SAME record: starts at Basic, keeps the staff number, status invited
 PASS 28 a DIFFERENT account cannot accept the re-hire invitation (403/409)

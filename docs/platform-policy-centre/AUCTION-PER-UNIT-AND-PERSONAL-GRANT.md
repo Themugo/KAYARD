@@ -2,7 +2,7 @@
 
 ## Owner decisions applied
 - **Dealers:** set an auction per unit (per vehicle) with their own rules per unit. No admin approval per auction.
-- **Personal accounts:** may auction only while an admin / super admin / the owner has switched auctions ON for THAT account. After the grant, each car still passes the existing per-vehicle safety steps (inspection, custody, admin decision: `kayad_private_seller_gate`).
+- **Personal accounts:** may auction only while an admin / super admin / the owner has switched auctions ON for THAT account. After the grant, each car still passes the existing per-vehicle safety steps (inspection, custody, admin decision: `kayard_private_seller_gate`).
 - **Who grants:** new permission `personal_auction_grant`. Super admin and the owner hold it; an admin holds it only when the owner assigns it. Reason (5+ chars) required, audited with before/after, no self-grant.
 - **Rules for personal accounts:** fixed by KAYARD. The seller supplies price, optional reserve, dates, collection place and acceptance of terms; any other field is refused with 400.
 

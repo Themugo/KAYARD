@@ -54,8 +54,8 @@ const SURFACE_CSS_VARS: Record<(typeof SURFACE_COLOR_FIELDS)[number], string> = 
   navbarBg: '--navbar-bg', navbarText: '--navbar-text', navbarNavBg: '--navbar-nav-bg',
   footerBg: '--footer-bg', footerText: '--footer-text', footerAccent: '--footer-accent',
 };
-const BRANDING_CACHE_KEY = 'kayad_branding_cache_v1';
-export const BRANDING_UPDATED_EVENT = 'kayad:branding-updated';
+const BRANDING_CACHE_KEY = 'kayard_branding_cache_v1';
+export const BRANDING_UPDATED_EVENT = 'kayard:branding-updated';
 /** Tell the running site that branding was saved so it re-reads it now (no reload needed). */
 export function announceBrandingUpdated() {
   try { window.dispatchEvent(new Event(BRANDING_UPDATED_EVENT)); } catch { /* non-browser */ }
@@ -223,12 +223,12 @@ function normalizeBrandingConfig(config: Partial<Branding> | null | undefined): 
     const value = merged[field];
     if (typeof value === 'string') merged[field] = normalizeLegacyBrandColor(value, field) as never;
   }
-  // Migrate only built-in legacy Kayad marks and defaults; explicitly uploaded admin logos remain untouched.
-  if (['/branding/kayad-road-mark.svg', '/branding/kayad-road-mark-light.svg', '/branding/kayad-symbol.svg', '/branding/kayad-mark.png', '/branding/kayard-k-mark.png'].includes(merged.logoUrl)) merged.logoUrl = DEFAULT_LOGO_URL;
-  if (merged.logoText?.trim().toUpperCase() === 'KAYAD') merged.logoText = 'KAYARD.KE';
-  // Also repairs the other stored spellings ("KAYARD ", "kayad ke", doubled spaces) that the exact check above misses (DA-05).
+  // Migrate only built-in legacy Kayard marks and defaults; explicitly uploaded admin logos remain untouched.
+  if (['/branding/kayard-road-mark.svg', '/branding/kayard-road-mark-light.svg', '/branding/kayard-symbol.svg', '/branding/kayard-mark.png', '/branding/kayard-k-mark.png', '/branding/kayad-road-mark.svg', '/branding/kayad-road-mark-light.svg', '/branding/kayad-symbol.svg', '/branding/kayad-mark.png', '/branding/kayad-k-mark.png'].includes(merged.logoUrl)) merged.logoUrl = DEFAULT_LOGO_URL; // old kayad-* names are stored spellings from before the rename
+  if (['KAYARD', 'KAYAD'].includes(merged.logoText?.trim().toUpperCase() ?? '')) merged.logoText = 'KAYARD.KE';
+  // Also repairs the other stored spellings ("KAYARD ", "kayard ke", doubled spaces) that the exact check above misses (DA-05).
   merged.logoText = normalizeBrandName(merged.logoText) as typeof merged.logoText;
-  if (merged.footerCopyright?.includes('KAYAD Motors Kenya Ltd.')) merged.footerCopyright = 'Kayard Motor Hub. All rights reserved.';
+  if (merged.footerCopyright?.includes('KAYARD Motors Kenya Ltd.') || merged.footerCopyright?.includes('KAYAD Motors Kenya Ltd.')) merged.footerCopyright = 'Kayard Motor Hub. All rights reserved.';
   if (['kenya\'s trusted vehicle marketplace', 'premium vehicle marketplace', 'premium automotive marketplace', 'vehicle marketplace'].includes(merged.brandTagline?.trim().toLowerCase() ?? '')) merged.brandTagline = 'VEHICLE MARKETPLACE'; // exact approved brand tagline
   // The previous built-in descriptor is replaced by the approved one; any other custom tagline is untouched.
   merged.countryBadgeShow = merged.countryBadgeShow !== false;

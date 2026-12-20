@@ -2,9 +2,9 @@
 -- Rows marked (info) are informational. A false row names the migration/runbook that provides it.
 select * from (
 -- 1. Account creation
-select 1 n, 'signup: kayad_register_identity_atomic exists (migration 20261122200000 / 20261206090000)' chk, exists(select 1 from pg_proc where proname='kayad_register_identity_atomic' and pronamespace='public'::regnamespace) ok
+select 1 n, 'signup: kayard_register_identity_atomic exists (migration 20261122200000 / 20261206090000)' chk, exists(select 1 from pg_proc where proname='kayard_register_identity_atomic' and pronamespace='public'::regnamespace) ok
 union all select 1, 'signup: unique normalised email index', to_regclass('public.uq_users_email_normalized') is not null
-union all select 1, 'signup: refresh-token rotation function', exists(select 1 from pg_proc where proname='kayad_rotate_refresh_token' and pronamespace='public'::regnamespace)
+union all select 1, 'signup: refresh-token rotation function', exists(select 1 from pg_proc where proname='kayard_rotate_refresh_token' and pronamespace='public'::regnamespace)
 union all select 1, 'signup: dealer profile auto-created trigger', exists(select 1 from pg_trigger where tgname='trg_sync_dealer_profile_from_user' and not tgisinternal)
 union all select 1, 'signup: users.email_verified column', exists(select 1 from information_schema.columns where table_schema='public' and table_name='users' and column_name='email_verified')
 -- 2. Dealer application and approval
@@ -12,8 +12,8 @@ union all select 2, 'dealer: dealers.'||c, exists(select 1 from information_sche
   from unnest(array['business_name','location','approved','is_suspended','suspension_reason','onboarding_complete','logo_url']) c
 union all select 2, 'dealer: dealer_verifications.'||c, exists(select 1 from information_schema.columns where table_schema='public' and table_name='dealer_verifications' and column_name=c)
   from unnest(array['verification_status','documents','submitted_at','rejection_reason','reviewed_at','reviewed_by','info_requested_at']) c
-union all select 2, 'approval: kayad_apply_dealer_verification_atomic exists', exists(select 1 from pg_proc where proname='kayad_apply_dealer_verification_atomic' and pronamespace='public'::regnamespace)
-union all select 2, 'approval: only service_role may execute it', has_function_privilege('service_role','public.kayad_apply_dealer_verification_atomic(uuid,text,uuid,text)','execute') and not has_function_privilege('anon','public.kayad_apply_dealer_verification_atomic(uuid,text,uuid,text)','execute') and not has_function_privilege('authenticated','public.kayad_apply_dealer_verification_atomic(uuid,text,uuid,text)','execute')
+union all select 2, 'approval: kayard_apply_dealer_verification_atomic exists', exists(select 1 from pg_proc where proname='kayard_apply_dealer_verification_atomic' and pronamespace='public'::regnamespace)
+union all select 2, 'approval: only service_role may execute it', has_function_privilege('service_role','public.kayard_apply_dealer_verification_atomic(uuid,text,uuid,text)','execute') and not has_function_privilege('anon','public.kayard_apply_dealer_verification_atomic(uuid,text,uuid,text)','execute') and not has_function_privilege('authenticated','public.kayard_apply_dealer_verification_atomic(uuid,text,uuid,text)','execute')
 union all select 2, 'approval: draft-cannot-be-decided guard installed', exists(select 1 from pg_proc where proname='gov__guard_decision_needs_submission')
 union all select 2, 'approval: at least one approved admin/superadmin account exists', exists(select 1 from public.users where role in ('admin','superadmin') and status='approved')
 -- 3. Listing and release of held listings

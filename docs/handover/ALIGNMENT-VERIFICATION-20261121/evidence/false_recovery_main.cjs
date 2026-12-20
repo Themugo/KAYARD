@@ -1,6 +1,6 @@
 const { chromium } = require('/opt/npm-tools/node_modules/playwright');
 const { execSync } = require('child_process');
-const q=s=>execSync(`psql -h 127.0.0.1 -p 54329 -U postgres -d kayad_t -tAc "${s}"`).toString().trim();
+const q=s=>execSync(`psql -h 127.0.0.1 -p 54329 -U postgres -d kayard_t -tAc "${s}"`).toString().trim();
 (async()=>{
  const base='http://127.0.0.1:4192', email='other.owner@example.test';
  // 1. an UNRELATED person already owns this email (registered through the real API)

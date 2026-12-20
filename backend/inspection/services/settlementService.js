@@ -36,7 +36,7 @@ class SettlementService {
    * Process payment for booking
    */
   async processPayment(bookingId, paymentData) {
-    const { data, error } = await getSupabase().rpc('kayad_process_inspection_payment_atomic', {
+    const { data, error } = await getSupabase().rpc('kayard_process_inspection_payment_atomic', {
       p_booking_id: bookingId,
       p_payment_method: paymentData.method || null,
       p_payment_reference: paymentData.reference || null,
@@ -75,7 +75,7 @@ class SettlementService {
    * Generate settlement for provider
    */
   async generateSettlement(providerId, periodStart, periodEnd, userId = null) {
-    const { data, error } = await getSupabase().rpc('kayad_generate_inspection_settlement_atomic', {
+    const { data, error } = await getSupabase().rpc('kayard_generate_inspection_settlement_atomic', {
       p_provider_id: providerId,
       p_period_start: periodStart,
       p_period_end: periodEnd,
@@ -177,7 +177,7 @@ class SettlementService {
    * Mark settlement as paid
    */
   async markSettlementPaid(settlementId, paymentData, userId = null) {
-    const { data, error } = await getSupabase().rpc('kayad_mark_inspection_settlement_paid_atomic', {
+    const { data, error } = await getSupabase().rpc('kayard_mark_inspection_settlement_paid_atomic', {
       p_settlement_id: settlementId,
       p_payment_method: paymentData.method || null,
       p_payment_reference: paymentData.reference || null,

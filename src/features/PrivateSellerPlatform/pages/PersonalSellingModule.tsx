@@ -168,7 +168,7 @@ interface ListingDraft {
 // THEME CONSTANTS
 // ============================================================
 
-const KAYAD_THEME = {
+const KAYARD_THEME = {
   navy: '#0A3340',
   navyLight: '#12576D',
   gold: '#176B87',
@@ -225,7 +225,7 @@ export default function PersonalSellingModule({ user, onNavigate, initialSection
   // Listing drafts are private account data. Never share one browser-wide draft key
   // between different signed-in identities on a shared device.
   const personalAccountId = String(user?.id || '');
-  const listingDraftStorageKey = personalAccountId ? `kayad.privateSeller.listingDraft.v1:${personalAccountId}` : null;
+  const listingDraftStorageKey = personalAccountId ? `kayard.privateSeller.listingDraft.v1:${personalAccountId}` : null;
   const [listingDraft, setListingDraft] = useState<ListingDraft | null>(() => {
     if (!listingDraftStorageKey) return null;
     try {
@@ -322,7 +322,7 @@ function ListingCard({ listing, delay }: { listing: BackendCar; delay: number })
         <div className="min-w-0 flex-1">
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
-              <h3 className="truncate text-[15px] font-bold" style={{ color: KAYAD_THEME.navy }}>{title}</h3>
+              <h3 className="truncate text-[15px] font-bold" style={{ color: KAYARD_THEME.navy }}>{title}</h3>
               <ListingFacts className="mt-1" items={[
                 listing.mileage != null && `${listing.mileage.toLocaleString()} km`,
                 city,
@@ -331,7 +331,7 @@ function ListingCard({ listing, delay }: { listing: BackendCar; delay: number })
             </div>
             <ListingStatusBadge status={listing.status || 'draft'} label={listing.status || 'draft'} className="capitalize" />
           </div>
-          <p className="mt-3 text-xl font-extrabold" style={{ color: KAYAD_THEME.navy }}>KES {Number(listing.price || 0).toLocaleString('en-KE')}</p>
+          <p className="mt-3 text-xl font-extrabold" style={{ color: KAYARD_THEME.navy }}>KES {Number(listing.price || 0).toLocaleString('en-KE')}</p>
         </div>
       </div>
     </motion.div>

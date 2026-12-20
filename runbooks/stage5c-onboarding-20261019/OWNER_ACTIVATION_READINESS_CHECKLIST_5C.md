@@ -1,10 +1,10 @@
 # System-owner activation readiness checklist (Stage 5C)
 
-Designated identities: `kayadautomotives@gmail.com`, `jimmythemugo@gmail.com`.
+Designated identities: `kayardautomotives@gmail.com`, `jimmythemugo@gmail.com`.
 **Neither address is claimed active.** Nothing in this stage touched a real account, a hosted database or a real mailbox. A successful bootstrap CLI run alone is not "active"; active = invitation accepted by the mailbox holder + `owner_memberships.status='active'` verified + login + owner dashboard reached.
 
 ## Per-address result (as of 2026-10-19)
-| Step | kayadautomotives@gmail.com | jimmythemugo@gmail.com |
+| Step | kayardautomotives@gmail.com | jimmythemugo@gmail.com |
 |---|---|---|
 | Account found on hosted | **BLOCKED** (hosted not read) | **BLOCKED** |
 | Mailbox verified (`email_verified=true`) | **BLOCKED** | **BLOCKED** |
@@ -14,7 +14,7 @@ Designated identities: `kayadautomotives@gmail.com`, `jimmythemugo@gmail.com`.
 | Login + owner dashboard tested | NOT PERFORMED | NOT PERFORMED |
 
 ## What the disposable stand-ins prove (mechanism only)
-`owner-one@kayad-test.example` / `owner-two@kayad-test.example` were set as `WEBHOIST_EMAIL` in the isolated stack only: CLI `--plan` (dry run) → `--apply` issues invitations only (no promotion, no password) → capture-stub email → signed-in verified account accepts (an existing account must sign in first: `OWNER_LOGIN_REQUIRED`) → membership active → login → Owners tab (API 49/49, browser UO.1–UO.4). Recovery requires a documented `verifiedVia` method and note ≥10 chars. No hardcoded/default password, no public bootstrap, no bypass, no permanent recovery credential.
+`owner-one@kayard-test.example` / `owner-two@kayard-test.example` were set as `WEBHOIST_EMAIL` in the isolated stack only: CLI `--plan` (dry run) → `--apply` issues invitations only (no promotion, no password) → capture-stub email → signed-in verified account accepts (an existing account must sign in first: `OWNER_LOGIN_REQUIRED`) → membership active → login → Owners tab (API 49/49, browser UO.1–UO.4). Recovery requires a documented `verifiedVia` method and note ≥10 chars. No hardcoded/default password, no public bootstrap, no bypass, no permanent recovery credential.
 
 ## Preconditions before a separately authorized live activation
 1. Hosted preflight (`HOSTED_READONLY_PREFLIGHT_5C.sql` §11 + 5B preflight) shows both accounts exist, are mailbox-verified, not banned/deactivated. If an account does not exist, **registration + mailbox verification by the real holder comes first** (the CLI refuses otherwise).

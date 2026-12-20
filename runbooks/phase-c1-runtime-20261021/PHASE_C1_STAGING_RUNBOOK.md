@@ -1,6 +1,6 @@
 # PHASE C.1 — Staging Runbook (schema reconciliation, soft-delete and authorization certification)
 
-**Status of staging on 2026-10-21:** no KAYAD staging project exists. The Supabase organisation contains `KAYAD EA`
+**Status of staging on 2026-10-21:** no KAYARD staging project exists. The Supabase organisation contains `KAYARD EA`
 (`ubvgixwhfybbyjuvxboj`, **production**) and `CALQULUS PMS` (unrelated, inactive). Every staging step below is therefore
 **BLOCKED** until a staging project is created. Phase C.1 used a disposable local stack instead (section A).
 
@@ -16,7 +16,7 @@ Full procedure: `scripts/local-db/README.md`. Summary:
 1. PostgreSQL 16 (production is 17.6; no version-specific syntax failed) on `127.0.0.1:54329`.
 2. `supabase-shim.sql` → `supabase-default-privileges.sql` → all 184 `supabase/migrations` in order (single transaction
    each, `ON_ERROR_STOP`). Result: **184/184 applied**, 205 public tables, RLS enabled on 205/205.
-3. Keep a pristine template (`kayad_c1_pristine`); recreate `kayad_c1_disposable` from it before each runtime suite
+3. Keep a pristine template (`kayard_c1_pristine`); recreate `kayard_c1_disposable` from it before each runtime suite
    (`bin/reset-stack.sh` pattern: stop backend/PostgREST, `dropdb`, `createdb -T`, flush Redis, start PostgREST).
 4. PostgREST 12.2.3 (local `authenticator`, throwaway JWT secret) + `scripts/local-db/rest-v1-proxy.mjs`.
 5. Real backend (`node backend/bootstrap.js`, `NODE_ENV=development`, explicit throwaway `JWT_SECRET`,
@@ -27,7 +27,7 @@ Full procedure: `scripts/local-db/README.md`. Summary:
 
 ## B. Create an approved staging environment (owner action)
 
-1. Create a **new** Supabase project (e.g. `KAYAD Staging`, region `eu-central-1`, Postgres 17). Do not branch or clone
+1. Create a **new** Supabase project (e.g. `KAYARD Staging`, region `eu-central-1`, Postgres 17). Do not branch or clone
    production data.
 2. Record its project ref. Confirm in the dashboard that the ref is **not** `ubvgixwhfybbyjuvxboj`.
 3. Apply repository migrations in order with the Supabase CLI against the staging ref only:
@@ -70,7 +70,7 @@ of the harness with an explicit staging allow-list reviewed by the owner; do not
 
 ## E. Production schema reconciliation (prepare only — requires owner approval and a backup)
 
-Evidence (2026-10-21, read-only production metadata): see `reports/phase-c1/KAYAD_MASTER_CONVERGENCE_PHASE_C1_CERTIFICATION_REPORT.md` §5.
+Evidence (2026-10-21, read-only production metadata): see `reports/phase-c1/KAYARD_MASTER_CONVERGENCE_PHASE_C1_CERTIFICATION_REPORT.md` §5.
 
 1. **Capture production-only DDL into the repository first.** 38 migrations recorded in production history have no file
    in `supabase/migrations`, and 24 production tables are created by none of the repository migrations. Export schema

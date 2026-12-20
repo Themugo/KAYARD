@@ -62,18 +62,18 @@ FINDINGS.push({ id: 'F2', title: 'Commission is fixed on the escrow row at fundi
 check('rate probe: release used the rate in force at release (8%), not the funding-time 5%', afterRelease.startsWith('40000'), { atFunding, afterRelease });
 
 // ---- payouts: A paid, B failed (mirrors paymentController.b2cCallback steps)
-const prep = async (k) => (await sb.rpc('kayad_prepare_dealer_payout_atomic', { p_escrow: esc[k], p_dealer: D.id, p_phone: '254711000111' }));
+const prep = async (k) => (await sb.rpc('kayard_prepare_dealer_payout_atomic', { p_escrow: esc[k], p_dealer: D.id, p_phone: '254711000111' }));
 let pA = await prep('A'), pB = await prep('B');
 if (pA.error) {
   // FINDING F3: the production payout-preparation function errors on every call (unquoted mixed-case column). Payout rows are therefore created by a
   // FIXTURE that performs the same INSERT the function would (net = escrow sellerAmount); everything after that (mark paid/failed, ledger) is production code.
-  FINDINGS.push({ id: 'F3', title: 'kayad_prepare_dealer_payout_atomic fails for every escrow: v.sellerAmount is unquoted so PostgreSQL looks for "selleramount"', error: pA.error.message, definedIn: '20260909091703_dealer_commercial_payout_lifecycle.sql', consequence: 'POST /api/dealer/payouts/:escrowId/initiate cannot create a payout on a schema built from the migration chain' });
+  FINDINGS.push({ id: 'F3', title: 'kayard_prepare_dealer_payout_atomic fails for every escrow: v.sellerAmount is unquoted so PostgreSQL looks for "selleramount"', error: pA.error.message, definedIn: '20260909091703_dealer_commercial_payout_lifecycle.sql', consequence: 'POST /api/dealer/payouts/:escrowId/initiate cannot create a payout on a schema built from the migration chain' });
   const fx = (k) => ({ data: { payout: JSON.parse(q(`insert into dealer_payouts(dealer,escrow,amount,commission,net_amount,phone,status,metadata) select seller,id,amount,commission,"sellerAmount",'254711000111','pending','{"source":"FIXTURE-prepare-function-defect"}' from escrows where id='${esc[k]}' returning to_json(dealer_payouts)`)) } });
   pA = fx('A'); pB = fx('B');
 }
 const payoutA = pA.data?.payout?.id, payoutB = pB.data?.payout?.id;
 check('payout rows exist for released escrows A and B (via fixture if finding F3 applies)', !!payoutA && !!payoutB);
-const mark = (id, st, extra = {}) => sb.rpc('kayad_mark_dealer_payout_atomic', { p_payout: id, p_status: st, p_conversation_id: extra.conv || null, p_transaction_id: extra.tx || null, p_failure_reason: extra.reason || null });
+const mark = (id, st, extra = {}) => sb.rpc('kayard_mark_dealer_payout_atomic', { p_payout: id, p_status: st, p_conversation_id: extra.conv || null, p_transaction_id: extra.tx || null, p_failure_reason: extra.reason || null });
 const convA = 'SIM-A-' + uid(), convB = 'SIM-B-' + uid(); await mark(payoutA, 'processing', { conv: convA }); await mark(payoutB, 'processing', { conv: convB });   // the initiate route moves pending -> processing when it calls the provider
 const markA = await mark(payoutA, 'paid', { conv: convA, tx: 'SIMTX-A-' + uid() });
 if (!markA.error && row(`select status from dealer_payouts where id='${payoutA}'`) === 'paid') await recordDealerPayout({ payout_id: payoutA, user_id: D.id, amount: num(pA.data.payout.net_amount) });

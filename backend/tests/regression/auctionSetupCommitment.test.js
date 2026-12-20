@@ -7,7 +7,7 @@ describe("auction setup commitment contract", () => {
   });
   const destErrors = (cfg) => validateConfig(cfg).filter((e) => /destination/i.test(e));
 
-  it("no longer demands a typed payment destination (collection account is verified in Banking, else KAYAD-held)", () => {
+  it("no longer demands a typed payment destination (collection account is verified in Banking, else KAYARD-held)", () => {
     expect(destErrors(base())).toEqual([]);
   });
   it("still still requires an amount", () => {

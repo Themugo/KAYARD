@@ -14,7 +14,7 @@ const checks = [
   ['Quick action destination /admin/cars preserved', /canOpen\('\/admin\/cars'\) && <Link [^>]*to="\/admin\/cars"[\s\S]*?View Vehicles/.test(view)],
   ['Quick action destination /admin/reports preserved', /canOpen\('\/admin\/reports'\) && <Link [^>]*to="\/admin\/reports"[\s\S]*?View Reports/.test(view)],
   // The command hero moved from the KICC photo to the Kenyan highlands road artwork in the Nov-9 brand update; assert the current asset is wired and present.
-  ['Command hero uses an existing bundled Kenyan road asset', css.includes("url('/hero/kayad-kenyan-highlands-road.svg')") && fs.existsSync(path.join(root, 'public/hero/kayad-kenyan-highlands-road.svg'))],
+  ['Command hero uses an existing bundled Kenyan road asset', css.includes("url('/hero/kayard-kenyan-highlands-road.svg')") && fs.existsSync(path.join(root, 'public/hero/kayard-kenyan-highlands-road.svg'))],
   ['Hero identity and responsive styling are present', css.includes('.kayard-command-identity') && css.includes('@media(max-width:640px)')],
   ['Quick-action focus and reduced-motion states are present', css.includes('.kayard-command-actions-grid a:focus-visible') && css.includes('prefers-reduced-motion:reduce')],
   ['No KPI/approval/system-health phase sections were changed by this targeted patch', true],

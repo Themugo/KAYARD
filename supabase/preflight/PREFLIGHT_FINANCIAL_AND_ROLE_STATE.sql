@@ -1,4 +1,4 @@
--- KAYAD — READ-ONLY financial / role state preflight. AGGREGATES ONLY (no names, phones, receipts or amounts per person).
+-- KAYARD — READ-ONLY financial / role state preflight. AGGREGATES ONLY (no names, phones, receipts or amounts per person).
 -- Run inside a read-only transaction by an authorised operator BEFORE applying 20261011120000/121000 and BEFORE deploying the
 -- security-payment code change:   BEGIN READ ONLY; \i PREFLIGHT_FINANCIAL_AND_ROLE_STATE.sql ; ROLLBACK;
 -- Context: docs/audits/13-FINANCIAL-SCHEMA-INTEGRITY-20261011.md, docs/audits/14-PRODUCTION-READINESS-BLOCKERS-20261011.md.
@@ -35,5 +35,5 @@ SELECT 'profiles_role_admin_but_user_not_admin', count(*)::text FROM public.prof
  WHERE p.role IN ('admin','superadmin') AND u.role NOT IN ('admin','superadmin')
 UNION ALL
 -- 5. Outbox health, if the outbox migration is applied
-SELECT 'chat_outbox_stats', CASE WHEN to_regprocedure('public.kayad_chat_outbox_stats()') IS NULL THEN 'not applied'
-  ELSE (SELECT public.kayad_chat_outbox_stats()::text) END;
+SELECT 'chat_outbox_stats', CASE WHEN to_regprocedure('public.kayard_chat_outbox_stats()') IS NULL THEN 'not applied'
+  ELSE (SELECT public.kayard_chat_outbox_stats()::text) END;

@@ -26,7 +26,7 @@
 // previously-generic substring match swallowed a structurally different
 // action), add real deterministic keys for all five, and drop the dead vault
 // branches. This is a UX/graceful-retry fix, not a financial-integrity one —
-// the underlying row-locked state machine (kayad_transition_escrow_atomic)
+// the underlying row-locked state machine (kayard_transition_escrow_atomic)
 // was always the real authority and already rejected a genuine duplicate
 // release/refund by its FROM/TO transition table regardless of this bug.
 // ============================================================

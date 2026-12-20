@@ -1,5 +1,5 @@
 -- ============================================================
-// KAYAD OPERATIONS COMMAND CENTER - DATABASE SCHEMA
+// KAYARD OPERATIONS COMMAND CENTER - DATABASE SCHEMA
 // Operational heartbeat for automotive ecosystem
 -- ============================================================
 
@@ -48,7 +48,7 @@ CREATE TABLE IF NOT EXISTS incidents (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
 
   -- Incident
-  incident_code VARCHAR(50) UNIQUE NOT NULL, -- KAYAD-INC-XXXXXXXX
+  incident_code VARCHAR(50) UNIQUE NOT NULL, -- KAYARD-INC-XXXXXXXX
 
   -- Severity
   severity VARCHAR(10) NOT NULL, -- 'critical', 'high', 'medium', 'low'

@@ -36,9 +36,9 @@ describe("unverified account lifecycle", () => {
   test("sweep, purge, list and bounce call the database functions", async () => {
     const c = fake({ purged: 2, skipped: 0 });
     expect((await runUnverifiedSweep({ ttlHours: 6, client: c })).purged).toBe(2);
-    expect(c.calls[0]).toEqual(["kayad_purge_expired_unverified_accounts", { p_ttl_hours: 6, p_limit: 200 }]);
+    expect(c.calls[0]).toEqual(["kayard_purge_expired_unverified_accounts", { p_ttl_hours: 6, p_limit: 200 }]);
     await purgeUnverifiedAccount("u1", { actorId: "a1", client: c });
-    expect(c.calls[1][0]).toBe("kayad_purge_unverified_account");
+    expect(c.calls[1][0]).toBe("kayard_purge_unverified_account");
     await listUnverifiedAccounts({ client: c });
     expect(await markEmailBounced("x@y.z", "hardbounce", fake(1))).toBe(1);
     expect(await markEmailBounced("", "x", c)).toBe(0);

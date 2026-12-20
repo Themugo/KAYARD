@@ -8,7 +8,7 @@
 // Fix: a short-lived, single-use, audience-bound socket ticket.
 //   * Issued only by an authenticated same-origin REST call (`POST /api/realtime/socket-ticket`: protect + CSRF), so the
 //     identity comes from the existing cookie session — the browser never chooses a user id.
-//   * Signed with a key derived from (or separate to) JWT_SECRET and checked with audience `kayad-socket`, so a ticket is
+//   * Signed with a key derived from (or separate to) JWT_SECRET and checked with audience `kayard-socket`, so a ticket is
 //     never accepted as an access token and an access token is never accepted as a ticket.
 //   * Valid for SOCKET_TICKET_TTL_SECONDS (60 s) and consumed on first use (replay rejected).
 //   * Sent in the Socket.IO CONNECT packet (`auth`), never in a URL or query string; never logged.
@@ -24,15 +24,15 @@ import { isOwnerUser, isUnverifiedOwner } from "../config/owners.js";
 import { ensureFresh as ensureOwnerRegistryFresh } from "./ownerRegistry.service.js"; // STAGE 5B
 
 export const SOCKET_TICKET_TTL_SECONDS = 60;
-const AUDIENCE = "kayad-socket";
-const ISSUER = "kayad-api";
+const AUDIENCE = "kayard-socket";
+const ISSUER = "kayard-api";
 
 function ticketKey() {
   if (process.env.SOCKET_TICKET_SECRET) return process.env.SOCKET_TICKET_SECRET;
   const base = process.env.JWT_SECRET;
   if (!base) throw new Error("JWT_SECRET is not set");
   // Domain-separated key: a ticket signature can never be replayed as an access-token signature.
-  return crypto.createHmac("sha256", base).update("kayad-socket-ticket-v1").digest();
+  return crypto.createHmac("sha256", base).update("kayard-socket-ticket-v1").digest();
 }
 
 // Single-use enforcement. In-process: correct for one API instance (the current deployment, see RT-SCALE). With several

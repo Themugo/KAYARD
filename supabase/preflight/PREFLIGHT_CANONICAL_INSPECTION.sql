@@ -9,13 +9,13 @@ WITH checks AS (
       EXISTS (
         SELECT 1 FROM pg_proc
         WHERE pronamespace='public'::regnamespace
-          AND proname='kayad_bridge_inspection_execution'
+          AND proname='kayard_bridge_inspection_execution'
       )),
     ('canonical inspection chat bridge exists',
       EXISTS (
         SELECT 1 FROM pg_proc
         WHERE pronamespace='public'::regnamespace
-          AND proname='kayad_get_or_create_inspection_chat'
+          AND proname='kayard_get_or_create_inspection_chat'
       )),
     ('canonical execution columns exist',
       (SELECT count(*) = 10

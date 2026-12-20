@@ -303,18 +303,18 @@ describe('capabilities: declared vs verified, high-risk controls', () => {
 const orgRpc = (f, name, a) => {
   const staff = f.tables.inspection_staff; const row = staff.find((r) => r.id === (a.p_staff));
   const fail = (code, message) => ({ data: null, error: { message: `${code}: ${message}`, code: 'P0001' } });
-  if (name === 'kayad_org_member_accept') {
+  if (name === 'kayard_org_member_accept') {
     if (!row || row.user_id !== a.p_user) return fail('ORG_NOT_FOUND', 'invitation not found');
     if (row.affiliation_status !== 'pending') return fail('ORG_INVITATION_NOT_PENDING', 'not pending');
     Object.assign(row, { user_confirmed_at: row.user_confirmed_at || 'now', affiliation_status: row.provider_confirmed_at ? 'confirmed' : 'pending', is_active: !!row.provider_confirmed_at });
     return { data: { ok: true, ...row }, error: null };
   }
-  if (name === 'kayad_org_member_confirm') {
+  if (name === 'kayard_org_member_confirm') {
     if (!row) return fail('ORG_NOT_FOUND', 'membership not found');
     Object.assign(row, { provider_confirmed_at: 'now', affiliation_status: row.user_confirmed_at ? 'confirmed' : 'pending', is_active: !!row.user_confirmed_at });
     return { data: { ok: true, ...row }, error: null };
   }
-  if (name === 'kayad_org_member_set_status') {
+  if (name === 'kayard_org_member_set_status') {
     if (!row) return fail('ORG_NOT_FOUND', 'membership not found');
     Object.assign(row, { affiliation_status: 'ended', is_active: false });
     f.tables.provider_service_capabilities.filter((c) => c.staff_id === row.id).forEach((c) => { c.status = 'revoked'; });

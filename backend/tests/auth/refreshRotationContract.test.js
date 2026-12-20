@@ -107,7 +107,7 @@ test('missing cookie: 401 AUTH_SESSION_EXPIRED', async () => {
 });
 
 test('rotation function missing in the database (production today): fails CLOSED with 500 AUTH_REFRESH_FAILED, no tokens, no bypass', async () => {
-  rotate.mockRejectedValue(Object.assign(new Error('Could not find the function public.kayad_rotate_refresh_token'), { code: 'PGRST202' }));
+  rotate.mockRejectedValue(Object.assign(new Error('Could not find the function public.kayard_rotate_refresh_token'), { code: 'PGRST202' }));
   const res = buildRes();
   await refreshToken(req(), res);
   expect(res.status).toHaveBeenCalledWith(500);

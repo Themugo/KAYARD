@@ -9,7 +9,7 @@ const checks = [
   ['backward-compatible inspection alias mounted at /api/inspections', read('backend/server.js').includes('app.use("/api/inspections", inspectionRoutes);')],
   ['inspection payment supports booking binding', read('backend/inspection/controllers/providerController.js').includes('req.params.bookingId') && read('backend/inspection/controllers/providerController.js').includes("type: 'inspection'")],
   ['inspection payment amount is server derived', read('backend/inspection/controllers/providerController.js').includes('amount: Number(booking.total_price)')],
-  ['inspection callback uses atomic settlement RPC', read('backend/services/paymentCallback.service.js').includes('kayad_process_inspection_payment_atomic')],
+  ['inspection callback uses atomic settlement RPC', read('backend/services/paymentCallback.service.js').includes('kayard_process_inspection_payment_atomic')],
   ['inspection callback is payment-state idempotent', read('backend/services/paymentCallback.service.js').includes("'inspection'" ) && read('backend/services/paymentCallback.service.js').includes('payment.metadata?.bookingId')],
   ['inspection payment history type is supported', read('backend/services/paymentCallback.service.js').includes("'inspection'")],
   // Payment now lives in one shared helper used by the booking wizard AND "My inspections" (retry/pay an unpaid booking).
@@ -20,7 +20,7 @@ const checks = [
   ['frontend uses M-Pesa-only truthful copy', !read('src/features/InspectionMarketplace/pages/BookingFlow.tsx').includes('M-PESA or card')],
   ['inspection API exposes booking payment', read('src/features/InspectionMarketplace/services/api.ts').includes('initiatePayment')],
   ['inspection payment schema requires bookingId', read('backend/validation/providerMarketplace.schema.js').includes('bookingId') && read('backend/validation/providerMarketplace.schema.js').includes('phone')],
-  ['inspection settlement service delegates to atomic RPC', read('backend/inspection/services/settlementService.js').includes('kayad_process_inspection_payment_atomic')],
+  ['inspection settlement service delegates to atomic RPC', read('backend/inspection/services/settlementService.js').includes('kayard_process_inspection_payment_atomic')],
 ];
 let failures = 0;
 for (const [name, ok] of checks) {

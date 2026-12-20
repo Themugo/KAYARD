@@ -1,5 +1,5 @@
 -- ============================================================
-// KAYAD MULTI-COUNTRY FRAMEWORK - DATABASE SCHEMA
+// KAYARD MULTI-COUNTRY FRAMEWORK - DATABASE SCHEMA
 // East African automotive infrastructure
 -- ============================================================
 

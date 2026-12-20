@@ -14,7 +14,7 @@ PASS | S1 anon cannot execute
 PASS | S1 authenticated cannot execute
 PASS | S1 service_role can execute
 PASS | S1 dealers row created by trigger
-PASS | S1 catalog diff vs pre-state: 1 object(s) changed: [('FN', 'kayad_register_identity_atomic(p_name text, p_email text, p_role text, p_phone text, p_business_name text, p_location text, p_referred_by uuid, p_password_hash text, p_email_verify_token text, p_email_verify_expire timestamp with time zone)')]
+PASS | S1 catalog diff vs pre-state: 1 object(s) changed: [('FN', 'kayard_register_identity_atomic(p_name text, p_email text, p_role text, p_phone text, p_business_name text, p_location text, p_referred_by uuid, p_password_hash text, p_email_verify_token text, p_email_verify_expire timestamp with time zone)')]
 PASS | applied 20261122120000_listing_creation_idempotency.sql
 PASS | S2 3-arg overload gone, single 4-arg function (no ambiguity)
 PASS | S2 cars has creation_idempotency_key and creation_request_hash
@@ -33,8 +33,8 @@ INFO | S2 catalog diff vs stage1: 8 objects:
     COL cars creation_idempotency_key
     COL cars creation_request_hash
     CON cars cars_creation_idempotency_key_chk
-    FN kayad_cars_creation_key_immutable() 
-    FN kayad_create_dealer_listing_atomic(p_dealer_id uuid, p_listi 
-    FN kayad_create_dealer_listing_atomic(p_dealer_id uuid, p_listi 
+    FN kayard_cars_creation_key_immutable() 
+    FN kayard_create_dealer_listing_atomic(p_dealer_id uuid, p_listi 
+    FN kayard_create_dealer_listing_atomic(p_dealer_id uuid, p_listi 
     IDX cars uq_cars_owner_creation_key
-    TRG cars kayad_cars_creation_key_immutable
+    TRG cars kayard_cars_creation_key_immutable

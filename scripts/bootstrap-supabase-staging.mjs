@@ -4,7 +4,7 @@ import fs from "node:fs";
 import path from "node:path";
 
 const args = process.argv.slice(2);
-const projectRef = process.env.KAYAD_SUPABASE_PROJECT_REF || "";
+const projectRef = process.env.KAYARD_SUPABASE_PROJECT_REF || "";
 const allowApply = args.includes("--apply");
 const root = process.cwd();
 const productionRef = "ubvgixwhfybbyjuvxboj";
@@ -16,15 +16,15 @@ const run = (command, commandArgs) => {
 };
 
 if (!projectRef) {
-  console.error("Set KAYAD_SUPABASE_PROJECT_REF to the staging Supabase project reference.");
+  console.error("Set KAYARD_SUPABASE_PROJECT_REF to the staging Supabase project reference.");
   process.exit(1);
 }
 if (projectRef === productionRef) {
-  console.error("Refusing staging bootstrap against the KAYAD production project reference.");
+  console.error("Refusing staging bootstrap against the KAYARD production project reference.");
   process.exit(1);
 }
 if (!fs.existsSync(path.join(root, "supabase/migrations"))) {
-  console.error("supabase/migrations directory not found. Run from KAYAD repository root.");
+  console.error("supabase/migrations directory not found. Run from KAYARD repository root.");
   process.exit(1);
 }
 
@@ -42,4 +42,4 @@ if (!allowApply) {
 run("supabase", ["db", "push"]);
 run("supabase", ["migration", "list"]);
 run("node", ["scripts/verify-supabase-production.mjs"]);
-console.log("\nKAYAD staging Supabase migration/certification completed.");
+console.log("\nKAYARD staging Supabase migration/certification completed.");

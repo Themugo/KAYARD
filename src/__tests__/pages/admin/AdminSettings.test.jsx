@@ -25,7 +25,7 @@ import AdminSettings from '../../../pages/admin/AdminSettings';
 beforeEach(() => {
   vi.clearAllMocks();
   getAuditLog.mockResolvedValue({ entries: [] });
-  updateConfig.mockResolvedValue({ success: true, config: { platformName: 'KAYAD' } });
+  updateConfig.mockResolvedValue({ success: true, config: { platformName: 'KAYARD' } });
 });
 
 describe('AdminSettings safe loading and saving', () => {
@@ -49,7 +49,7 @@ describe('AdminSettings safe loading and saving', () => {
   });
 
   it('enables saving after a valid server configuration is loaded and requires server confirmation', async () => {
-    getConfig.mockResolvedValue({ success: true, config: { platformName: 'Saved KAYAD' } });
+    getConfig.mockResolvedValue({ success: true, config: { platformName: 'Saved KAYARD' } });
     render(<AdminSettings />);
     const save = await screen.findByRole('button', { name: /Save General Settings/i });
     await waitFor(() => expect(save).toBeEnabled());
@@ -59,7 +59,7 @@ describe('AdminSettings safe loading and saving', () => {
   });
 
   it('shows the server reason and code when a save is rejected, and says nothing was saved', async () => {
-    getConfig.mockResolvedValue({ success: true, config: { platformName: 'Saved KAYAD' } });
+    getConfig.mockResolvedValue({ success: true, config: { platformName: 'Saved KAYARD' } });
     updateConfig.mockRejectedValueOnce({ response: { status: 400, data: { message: 'Enter a valid support email address.', code: 'X_INVALID' } } });
     render(<AdminSettings />);
     const save = await screen.findByRole('button', { name: /Save General Settings/i });
@@ -69,7 +69,7 @@ describe('AdminSettings safe loading and saving', () => {
   });
 
   it('labels settings the platform only records, and no longer offers the superseded dealer-approval toggle', async () => {
-    getConfig.mockResolvedValue({ success: true, config: { platformName: 'Saved KAYAD' } });
+    getConfig.mockResolvedValue({ success: true, config: { platformName: 'Saved KAYARD' } });
     render(<AdminSettings />);
     await screen.findByRole('button', { name: /Save General Settings/i });
     expect(screen.getAllByText(/Not applied/i).length).toBeGreaterThanOrEqual(1);
@@ -81,7 +81,7 @@ describe('AdminSettings safe loading and saving', () => {
   });
 
   it('never sends requireDealerApproval when saving', async () => {
-    getConfig.mockResolvedValue({ success: true, config: { platformName: 'Saved KAYAD', requireDealerApproval: true } });
+    getConfig.mockResolvedValue({ success: true, config: { platformName: 'Saved KAYARD', requireDealerApproval: true } });
     render(<AdminSettings />);
     const save = await screen.findByRole('button', { name: /Save General Settings/i });
     await waitFor(() => expect(save).toBeEnabled());

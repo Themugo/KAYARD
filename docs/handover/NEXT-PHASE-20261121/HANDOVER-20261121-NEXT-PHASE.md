@@ -9,7 +9,7 @@ Labels: VERIFIED = executed with evidence; FAILED; BLOCKED = needs credentials/i
 |---|---|---|
 | GAP-ESC-OPS | Escrow ops dashboard 500 and silently wrong finance/reconciliation statistics (queried non-existent `issueDetails`) → single DB function over JSONB `issues`; one definition of "unresolved" (`P1-…md`) | VERIFIED (33 DB-backed checks, unit, guard) |
 | GAP-OFFER-TXN | Accepted offers were never bound to payment. Settlement table, server-side amount, DB payment backstop, expiry, cancel, audit (`P2-…md`) | VERIFIED on disposable DB (49 checks); provider steps BLOCKED |
-| Offer RPC (earlier) | `kayad_offer_action` filtered a non-existent column (every action failed) | VERIFIED |
+| Offer RPC (earlier) | `kayard_offer_action` filtered a non-existent column (every action failed) | VERIFIED |
 | Freeze coverage | New pay route added to the Panic Room `payments` freeze (caught by existing route-inventory guard) | VERIFIED |
 | Rate limiting | New pay route uses `paymentLimiter` (5/min/user; override only via env for CI) | VERIFIED by guard; runtime limit NOT separately tested |
 

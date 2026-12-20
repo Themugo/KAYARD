@@ -1,6 +1,6 @@
 # 09 - Listing number concurrency report
 
-Scope: the CURRENT scheme (a per-owner sequence, `dealer_listing_counters`, trigger `kayad_cars_assign_listing_number`, unique partial index `uq_cars_owner_listing_number`, immutability trigger). Owner decision D-17 (scope of numbering) is OPEN; nothing here changes the scope. See doc 15.
+Scope: the CURRENT scheme (a per-owner sequence, `dealer_listing_counters`, trigger `kayard_cars_assign_listing_number`, unique partial index `uq_cars_owner_listing_number`, immutability trigger). Owner decision D-17 (scope of numbering) is OPEN; nothing here changes the scope. See doc 15.
 
 Evidence: `ci/db-journeys/13_listing_number_stress.mjs`, output `evidence/13_listing_number_stress.log`, full harness `evidence/db-journeys-summary.txt` (overall=PASS, 209/209 migrations applied to a disposable PostgreSQL 16 database; real PostgREST and backend).
 
@@ -18,7 +18,7 @@ Evidence: `ci/db-journeys/13_listing_number_stress.mjs`, output `evidence/13_lis
 | S7 immutability | bulk update of listing_number; edit other fields | update refused; number kept on edit - VERIFIED |
 
 ## Finding DEF-01 (medium)
-A dealer on the free-listing path (`carController.createCar`, `freeDealerListing`) takes `Car.create`, which never passes `Idempotency-Key` to anything. A simultaneous double submit therefore creates two listings (each gets its own correct number). The paid path (`kayad_create_dealer_listing_atomic`) does honour the key under a per-dealer advisory lock. Not fixed: a correct fix needs key storage (a column or table plus migration) or a Redis lock, which is a design choice. Proposed fix: route the free path through the same atomic function with a no-entitlement mode, or store `(owner, key)` uniquely. The journey reports this as `KNOWN-DEFECT DEF-01` and becomes a hard failure with `KAYAD_REQUIRE_EXACTLY_ONCE=1`.
+A dealer on the free-listing path (`carController.createCar`, `freeDealerListing`) takes `Car.create`, which never passes `Idempotency-Key` to anything. A simultaneous double submit therefore creates two listings (each gets its own correct number). The paid path (`kayard_create_dealer_listing_atomic`) does honour the key under a per-dealer advisory lock. Not fixed: a correct fix needs key storage (a column or table plus migration) or a Redis lock, which is a design choice. Proposed fix: route the free path through the same atomic function with a no-entitlement mode, or store `(owner, key)` uniquely. The journey reports this as `KNOWN-DEFECT DEF-01` and becomes a hard failure with `KAYARD_REQUIRE_EXACTLY_ONCE=1`.
 
 ## Not tested (labelled)
 - Dealer staff of the same business creating listings concurrently: NOT TESTED (staff create under the owner id; same code path as S2/S5, but not exercised with staff accounts).

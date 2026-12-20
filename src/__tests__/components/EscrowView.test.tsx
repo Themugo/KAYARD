@@ -115,7 +115,7 @@ describe('ParticipantEscrowDesk — buyer', () => {
   });
   it('fetches funding instructions only on demand, for a pending buyer deal', async () => {
     m.getMyEscrowOverview.mockResolvedValue({ escrows: [mk({ status: 'pending', fundedAt: null, availableActions: ['view_funding_instructions'] })], summary: summary({ heldAmount: 0, heldCount: 0 }) });
-    m.getFundingInstructions.mockResolvedValue({ fundingMethod: 'bank_transfer', rules: { releaseDays: 3, minimumAmount: 0 }, account: { accountName: 'KAYAD Escrow', bankName: 'Bank', accountNumber: '123' }, amount: 2500000, reference: 'ESC-E1' });
+    m.getFundingInstructions.mockResolvedValue({ fundingMethod: 'bank_transfer', rules: { releaseDays: 3, minimumAmount: 0 }, account: { accountName: 'KAYARD Escrow', bankName: 'Bank', accountNumber: '123' }, amount: 2500000, reference: 'ESC-E1' });
     render(<ParticipantEscrowDesk />);
     fireEvent.click(await screen.findByRole('button', { name: /Toyota Prado/ }));
     expect(m.getFundingInstructions).not.toHaveBeenCalled();

@@ -1,5 +1,5 @@
 /**
- * KAYAD Regression Tests
+ * KAYARD Regression Tests
  * Verifies critical application functionality
  */
 
@@ -49,7 +49,7 @@ const renderWithRouter = (ui: React.ReactElement) => {
   return render(<BrowserRouter>{ui}</BrowserRouter>);
 };
 
-describe('KAYAD Regression Tests', () => {
+describe('KAYARD Regression Tests', () => {
   describe('Homepage Rendering', () => {
     it('should render without crashing', async () => {
       // This test verifies the basic render path works
@@ -58,8 +58,8 @@ describe('KAYAD Regression Tests', () => {
     });
 
     it('should have correct document title', () => {
-      document.title = 'KAYAD | Kenya\'s Verified Automotive Marketplace & Escrow Vault';
-      expect(document.title).toContain('KAYAD');
+      document.title = 'KAYARD | Kenya\'s Verified Automotive Marketplace & Escrow Vault';
+      expect(document.title).toContain('KAYARD');
     });
 
     it('should have root element defined', () => {
@@ -174,7 +174,7 @@ describe('KAYAD Regression Tests', () => {
     it('should display recovery options', () => {
       const RecoveryScreen = ({ onRetry, onReportError }: { onRetry?: () => void; onReportError?: () => void }) => (
         <div>
-          <h1>We're having trouble starting KAYAD</h1>
+          <h1>We're having trouble starting KAYARD</h1>
           <button onClick={onRetry}>Retry</button>
           <button onClick={onReportError}>Report Error</button>
         </div>
@@ -344,9 +344,9 @@ describe('KAYAD Regression Tests', () => {
 describe('Critical Path Tests', () => {
   it('should render App component', () => {
     // Basic smoke test
-    const App = () => <div>KAYAD App</div>;
+    const App = () => <div>KAYARD App</div>;
     const { container } = render(<App />);
-    expect(container.textContent).toContain('KAYAD App');
+    expect(container.textContent).toContain('KAYARD App');
   });
 
   it('should have BrowserRouter context', () => {

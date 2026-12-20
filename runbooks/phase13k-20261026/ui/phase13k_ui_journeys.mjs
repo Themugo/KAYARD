@@ -16,7 +16,7 @@ const AXE = process.env.AXE_PATH ? fs.readFileSync(process.env.AXE_PATH, "utf8")
 const sql = (q) => execFileSync("psql", ["-X", "-q", "-At", "-d", DB, "-c", q], { env: { ...process.env, PGHOST: "127.0.0.1", PGPORT: process.env.PGPORT || "54329", PGUSER: "postgres" }, stdio: ["ignore", "pipe", "pipe"] }).toString().trim().split("\n")[0];
 let pass = 0, fail = 0; const lines = []; const a11y = [];
 const rec = (id, ok, d = "") => { ok ? pass++ : fail++; const l = `${ok ? "PASS" : "FAIL"} ${id}${ok ? "" : " :: " + String(d).slice(0, 300)}`; console.log(l); lines.push(l); };
-const PW = "Ui13K!Pass#2026run", T = Date.now() % 1e7, TAG = `K13UI${T}`; const em = (t) => `${t}-${T}-k13ui@kayad-test.example`;
+const PW = "Ui13K!Pass#2026run", T = Date.now() % 1e7, TAG = `K13UI${T}`; const em = (t) => `${t}-${T}-k13ui@kayard-test.example`;
 const mkUser = (email, role, name) => sql(`WITH u AS (INSERT INTO users(name,email,role,status,email_verified,phone,phone_verified) VALUES ('${name}','${email}','${role}','approved',true,'+254711${String(T).padStart(6, "0").slice(-6)}',true) RETURNING id) INSERT INTO user_auth(user_id,password,token_version) SELECT id,'${bcrypt.hashSync(PW, 10)}',0 FROM u RETURNING user_id`);
 const OWNER_EMAIL = em("owner"); const owner = mkUser(OWNER_EMAIL, "dealer", `${TAG} Seller Motors`); const rival = mkUser(em("rival"), "user", "rival"); sql(`UPDATE users SET phone='+254733${String(T).padStart(6, "0").slice(-6)}' WHERE id='${rival}'`);
 const M = { reserve: "9876543", vin: `VIN${TAG}`, chassis: `CHS${TAG}`, reg: `REG${TAG}`, lphone: `+254799${String(T).padStart(6, "0").slice(-6)}`, ownerPhone: `+254711${String(T).padStart(6, "0").slice(-6)}` };
@@ -35,7 +35,7 @@ const openVehicle = async (p, id, title) => { await p.goto(`${WEB}/`, { waitUnti
 const noHScroll = (p) => p.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1);
 const axe = async (p, name) => { if (!AXE) return; await p.addScriptTag({ content: AXE }); const r = await p.evaluate(async () => { const res = await window.axe.run(document, { runOnly: { type: "tag", values: ["wcag2a", "wcag2aa"] } }); return res.violations.map((v) => ({ id: v.id, impact: v.impact, nodes: v.nodes.length })); }); a11y.push({ page: name, critical: r.filter((v) => v.impact === "critical").length, serious: r.filter((v) => v.impact === "serious").length, rules: r.map((v) => `${v.id}(${v.impact},${v.nodes})`) }); };
 const leakIn = (s) => SENS.filter((v) => s.includes(v));
-async function login(p, email) { await p.goto(`${WEB}/login`, { waitUntil: "networkidle" }); await p.getByPlaceholder("you@example.com").fill(email); await p.getByPlaceholder("Enter your password").fill(PW); await p.getByRole("button", { name: /Continue to KAYAD/ }).click(); await p.waitForURL((u) => !u.pathname.includes("login"), { timeout: 20000 }); await settle(p); }
+async function login(p, email) { await p.goto(`${WEB}/login`, { waitUntil: "networkidle" }); await p.getByPlaceholder("you@example.com").fill(email); await p.getByPlaceholder("Enter your password").fill(PW); await p.getByRole("button", { name: /Continue to KAYARD/ }).click(); await p.waitForURL((u) => !u.pathname.includes("login"), { timeout: 20000 }); await settle(p); }
 try {
   for (const [vpName, vp] of [["desktop-1280", { width: 1280, height: 900 }], ["mobile-390", { width: 390, height: 844 }]]) {
     // Journey 1: anonymous public detail
@@ -63,7 +63,7 @@ try {
   { const p = await newPage({ width: 1280, height: 900 }); await login(p, OWNER_EMAIL); await p.goto(`${WEB}/?vehicleId=${ID.hidden}`, { waitUntil: "domcontentloaded" }); await settle(p, 3000); const t = await text(p);
     rec("J4 (observation) owner session opening own hidden listing in the SPA: " + (t.includes(`${TAG} hidden`) ? "renders" : "not rendered by the SPA flow (API-level owner/staff view is certified in the HTTP suite)"), true); await p.context().close(); }
 } finally {
-  sql(`DELETE FROM cars WHERE brand='${TAG}'`); sql(`DELETE FROM user_auth WHERE user_id IN ('${owner}','${rival}')`); sql(`DELETE FROM users WHERE email LIKE '%-${T}-k13ui@kayad-test.example'`); await browser.close();
+  sql(`DELETE FROM cars WHERE brand='${TAG}'`); sql(`DELETE FROM user_auth WHERE user_id IN ('${owner}','${rival}')`); sql(`DELETE FROM users WHERE email LIKE '%-${T}-k13ui@kayard-test.example'`); await browser.close();
 }
 const summary = `\nSUMMARY pass=${pass} fail=${fail}`; console.log(summary);
 const crit = a11y.reduce((n, a) => n + a.critical, 0), ser = a11y.reduce((n, a) => n + a.serious, 0);

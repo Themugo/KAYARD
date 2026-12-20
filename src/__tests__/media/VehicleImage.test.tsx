@@ -4,7 +4,7 @@ import { render, screen, fireEvent } from '@testing-library/react';
 import VehicleImage from '../../components/media/VehicleImage';
 import LazyImage from '../../components/LazyImage';
 
-const CLOUD = 'https://res.cloudinary.com/demo/image/upload/v1/kayad/cars/abc.jpg';
+const CLOUD = 'https://res.cloudinary.com/demo/image/upload/v1/kayard/cars/abc.jpg';
 const load = (img: HTMLElement, w: number, h: number) => {
   Object.defineProperty(img, 'naturalWidth', { configurable: true, value: w });
   Object.defineProperty(img, 'naturalHeight', { configurable: true, value: h });

@@ -53,7 +53,7 @@ for (const n of obsoletePhaseValidators) pass(`obsolete phase validator ${n} rem
 
 pass('single maintained OpenAPI source', exists('backend/openapi.yaml') && !exists('lib/api-spec/openapi.yaml'));
 const openapi = exists('backend/openapi.yaml') ? read('backend/openapi.yaml') : '';
-pass('OpenAPI uses current KAYAD domain', openapi.includes('https://api.kayard.co.ke') && !openapi.includes('api.kayad.co.ke'));
+pass('OpenAPI uses current KAYARD domain', openapi.includes('https://api.kayard.co.ke') && !openapi.includes('api.kayad.co.ke'));
 pass('OpenAPI exposes full Express paths', openapi.includes('  /api/') && openapi.includes('  /health'));
 try {
   execFileSync(process.execPath, [path.join(root, 'scripts', 'api-governance-check.js')], { cwd: root, stdio: 'pipe', timeout: 20000 });
@@ -67,5 +67,5 @@ try {
   try { fs.rmSync(path.join(root, 'api-governance-report.json'), { force: true }); } catch {}
 }
 
-console.log(`\nKAYAD Wave 3 convergence: ${failures.length === 0 ? 'PASS' : `FAIL (${failures.length})`}`);
+console.log(`\nKAYARD Wave 3 convergence: ${failures.length === 0 ? 'PASS' : `FAIL (${failures.length})`}`);
 if (failures.length) process.exit(1);

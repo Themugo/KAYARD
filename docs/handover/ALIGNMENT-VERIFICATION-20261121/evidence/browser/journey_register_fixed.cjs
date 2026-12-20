@@ -4,7 +4,7 @@ const { chromium } = require('/opt/npm-tools/node_modules/playwright');
 const { execSync } = require('child_process');
 const fs = require('fs');
 const [base, out, label] = process.argv.slice(2); fs.mkdirSync(out, { recursive: true });
-const q = s => execSync(`psql -h 127.0.0.1 -p 54329 -U postgres -d kayad_t -tAc "${s}"`).toString().trim();
+const q = s => execSync(`psql -h 127.0.0.1 -p 54329 -U postgres -d kayard_t -tAc "${s}"`).toString().trim();
 const res = [];
 async function fill(p, email, pw = 'Str0ng!Passw0rd', role = 'Personal account') {
   await p.goto(base + '/register', { waitUntil: 'networkidle' }); await p.waitForTimeout(500);

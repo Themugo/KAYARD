@@ -22,7 +22,7 @@ const sql = (q) => execFileSync("psql", ["-X", "-q", "-At", "-d", DB, "-c", q], 
 let pass = 0, fail = 0; const lines = []; const a11y = [];
 const rec = (id, ok, d = "") => { ok ? pass++ : fail++; const l = `${ok ? "PASS" : "FAIL"} ${id}${ok ? "" : " :: " + String(d).slice(0, 300)}`; console.log(l); lines.push(l); };
 const PW = "Ui13F!Pass#2026run", T = Date.now() % 1e7, TOKEN = `F13UI${T}`;
-const em = (t) => `${t}-${T}-f13ui@kayad-test.example`;
+const em = (t) => `${t}-${T}-f13ui@kayard-test.example`;
 const mkUser = (email, role) => sql(`WITH u AS (INSERT INTO users(name,email,role,status,email_verified) VALUES ('${role} f13ui','${email}','${role}','approved',true) RETURNING id) INSERT INTO user_auth(user_id,password,token_version) SELECT id,'${bcrypt.hashSync(PW, 10)}',0 FROM u RETURNING user_id`);
 const E = { admin: em("admin"), buyer: em("buyer"), buyer2: em("buyer2"), dealer: em("dealer") };
 const ID = Object.fromEntries(Object.entries(E).map(([k, v]) => [k, mkUser(v, k.startsWith("buyer") ? "user" : k)]));
@@ -50,7 +50,7 @@ const axe = async (p, name) => {
 async function login(p, email) {
   await p.goto(`${WEB}/login`, { waitUntil: "networkidle" });
   await p.getByPlaceholder("you@example.com").fill(email); await p.getByPlaceholder("Enter your password").fill(PW);
-  await p.getByRole("button", { name: /Continue to KAYAD/ }).click();
+  await p.getByRole("button", { name: /Continue to KAYARD/ }).click();
   await p.waitForURL((u) => !u.pathname.includes("login"), { timeout: 20000 }); await p.waitForLoadState("networkidle").catch(() => {});
 }
 const noHScroll = (p) => p.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1);
@@ -207,7 +207,7 @@ try {
   rec("N1 session restoration: reloading /dashboard keeps the buyer signed in", /Buyer Dashboard/.test(await text(pb)));
   const pu = await newPage();
   await pu.goto(`${WEB}/dashboard`, { waitUntil: "networkidle" }); await settle(pu, 800);
-  rec("N2 unauthenticated /dashboard does not leak the dashboard (login prompt)", !/Buyer Dashboard/.test(await text(pu)) && /login|sign in|continue to kayad/i.test((await text(pu)) + pu.url()), pu.url());
+  rec("N2 unauthenticated /dashboard does not leak the dashboard (login prompt)", !/Buyer Dashboard/.test(await text(pu)) && /login|sign in|continue to kayard/i.test((await text(pu)) + pu.url()), pu.url());
   const urls = new Set(); pu.on("framenavigated", (f) => { if (f === pu.mainFrame()) urls.add(f.url()); });
   await pu.goto(`${WEB}/sell`, { waitUntil: "networkidle" }); await settle(pu, 1000);
   rec("N3 unauthenticated /sell does not enter Seller Studio and does not redirect-loop", !/My Listings/.test(await text(pu)) && urls.size < 6, `${urls.size} navigations`);
@@ -238,14 +238,14 @@ try {
 } finally {
   await browser.close();
   try {
-    sql(`DELETE FROM private_seller_listing_visibility_events WHERE seller_user_id IN (SELECT id FROM users WHERE email LIKE '%-${T}-f13ui@kayad-test.example')`);
-    sql(`DELETE FROM favorites WHERE user_id IN (SELECT id FROM users WHERE email LIKE '%-${T}-f13ui@kayad-test.example')`);
+    sql(`DELETE FROM private_seller_listing_visibility_events WHERE seller_user_id IN (SELECT id FROM users WHERE email LIKE '%-${T}-f13ui@kayard-test.example')`);
+    sql(`DELETE FROM favorites WHERE user_id IN (SELECT id FROM users WHERE email LIKE '%-${T}-f13ui@kayard-test.example')`);
     sql(`DELETE FROM cars WHERE brand='${TOKEN}'`);
-    sql(`DELETE FROM private_seller_capabilities WHERE user_id IN (SELECT id FROM users WHERE email LIKE '%-${T}-f13ui@kayad-test.example')`);
-    sql(`DELETE FROM audit_logs WHERE actor_id IN (SELECT id FROM users WHERE email LIKE '%-${T}-f13ui@kayad-test.example')`);
-    sql(`DELETE FROM dealers WHERE "user" IN (SELECT id FROM users WHERE email LIKE '%-${T}-f13ui@kayad-test.example')`);
-    sql(`DELETE FROM user_auth WHERE user_id IN (SELECT id FROM users WHERE email LIKE '%-${T}-f13ui@kayad-test.example')`);
-    sql(`DELETE FROM users WHERE email LIKE '%-${T}-f13ui@kayad-test.example'`);
+    sql(`DELETE FROM private_seller_capabilities WHERE user_id IN (SELECT id FROM users WHERE email LIKE '%-${T}-f13ui@kayard-test.example')`);
+    sql(`DELETE FROM audit_logs WHERE actor_id IN (SELECT id FROM users WHERE email LIKE '%-${T}-f13ui@kayard-test.example')`);
+    sql(`DELETE FROM dealers WHERE "user" IN (SELECT id FROM users WHERE email LIKE '%-${T}-f13ui@kayard-test.example')`);
+    sql(`DELETE FROM user_auth WHERE user_id IN (SELECT id FROM users WHERE email LIKE '%-${T}-f13ui@kayard-test.example')`);
+    sql(`DELETE FROM users WHERE email LIKE '%-${T}-f13ui@kayard-test.example'`);
   } catch (e) { console.log("cleanup note:", String(e.message).slice(0, 160)); }
   const summary = `phase13f_ui_journeys: pass=${pass} fail=${fail}`;
   console.log(summary);

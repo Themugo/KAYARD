@@ -13,7 +13,7 @@ const checks = [
   ["CSRF cookie is not HTTP-only", /httpOnly:\s*false/.test(csrf)],
   ["CSRF validation binds request token to cookie token", /token !== cookieToken/.test(csrf) && !/sessionToken/.test(csrf)],
   ["CSRF responses are not cacheable", /Cache-Control.*no-store/.test(csrf)],
-  ["Session uses explicit KAYAD cookie name", /name:\s*["']kayad\.sid["']/.test(server)],
+  ["Session uses explicit KAYARD cookie name", /name:\s*["']kayard\.sid["']/.test(server)],
   ["Session cookie is SameSite strict", /sameSite:\s*["']strict["']/.test(server)],
   ["Session cookie path is root", /path:\s*["']\/["']/.test(server)],
 ];

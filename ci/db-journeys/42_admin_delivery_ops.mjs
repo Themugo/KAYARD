@@ -1,7 +1,7 @@
 // Admin auction e-mail delivery operations over communication_deliveries, through the real API. Provider = loopback Brevo STUB (acceptance only).
 import fs from 'node:fs';
 import { makeUser, q, check, finish, uid } from './lib.mjs';
-const OUT = process.env.KAYAD_CI_OUT || new URL('./out/', import.meta.url).pathname;
+const OUT = process.env.KAYARD_CI_OUT || new URL('./out/', import.meta.url).pathname;
 const LOG = process.env.BREVO_STUB_LOG || `${OUT}/brevo-stub.log`;
 const mails = () => (fs.existsSync(LOG) ? fs.readFileSync(LOG, 'utf8').trim().split('\n').filter(Boolean).map((l) => JSON.parse(l)) : []);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));

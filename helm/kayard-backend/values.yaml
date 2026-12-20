@@ -1,8 +1,8 @@
-# Default values for kayad-backend
+# Default values for kayard-backend
 replicaCount: 3
 
 image:
-  repository: kayad-backend
+  repository: kayard-backend
   pullPolicy: Always
   tag: "latest"
 
@@ -77,7 +77,7 @@ affinity:
               - key: app
                 operator: In
                 values:
-                  - kayad-backend
+                  - kayard-backend
           topologyKey: kubernetes.io/hostname
 
 env:
@@ -89,9 +89,9 @@ env:
   OTEL_EXPORTER_OTLP_ENDPOINT: "http://jaeger-collector:4317"
   ENABLE_METRICS: "true"
   METRICS_PORT: "9090"
-  # R23 fix (KAYAD Phase 38): backend/utils/env.js's validateEnv() hard-requires
+  # R23 fix (KAYARD Phase 38): backend/utils/env.js's validateEnv() hard-requires
   # these in production (confirmed by running it directly — see
-  # KAYAD_PHASE38_GAP_AND_RISK_REGISTER.md R23); they were entirely absent from
+  # KAYARD_PHASE38_GAP_AND_RISK_REGISTER.md R23); they were entirely absent from
   # this chart before, so every pod deployed with prior defaults would call
   # process.exit(1) before binding to its port. Left empty here deliberately —
   # an empty string is still "missing" to validateEnv(), so a deployer MUST
@@ -108,7 +108,7 @@ secrets:
   supabaseServiceKey: ""
   redisUrl: ""
   jwtSecret: ""
-  # R23 fix (KAYAD Phase 38): also hard-required by validateEnv() in
+  # R23 fix (KAYARD Phase 38): also hard-required by validateEnv() in
   # production; previously absent from this chart entirely.
   refreshTokenSecret: ""
   sessionSecret: ""
@@ -117,14 +117,14 @@ secrets:
   mpesaConsumerKey: ""
   mpesaConsumerSecret: ""
   mpesaPasskey: ""
-  # R23 fix (KAYAD Phase 38): MPESA_SHORTCODE is required alongside the three
+  # R23 fix (KAYARD Phase 38): MPESA_SHORTCODE is required alongside the three
   # M-Pesa keys above for the M-Pesa integration to actually function
   # end-to-end (the backend has no fallback); previously absent.
   mpesaShortcode: ""
   cloudinaryCloudName: ""
   cloudinaryApiKey: ""
   cloudinaryApiSecret: ""
-  # R24 note (KAYAD Phase 38): emailSmtpHost/Port/User/Password and
+  # R24 note (KAYARD Phase 38): emailSmtpHost/Port/User/Password and
   # smsApiKey/smsApiSecret below are never read by any backend code under
   # these names (grepped the full backend source — zero matches). They create
   # a Kubernetes Secret key that nothing consumes: filling them in gives no

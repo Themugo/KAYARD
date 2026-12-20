@@ -23,5 +23,5 @@ check('production env contract exists', fs.existsSync(path.join(root, '.env.prod
 check('migration chain contains only .sql files', fs.readdirSync(path.join(root, 'supabase/migrations')).every((f) => !f.endsWith('.sql.sql') && !f.endsWith('.sql.')));
 check('canonical reconciliation migrations exist', fs.existsSync(path.join(root, 'supabase/migrations/20260921230000_reconcile_system_status_control_plane.sql')) && fs.existsSync(path.join(root, 'supabase/migrations/20260921231000_reconcile_governance_lifecycle_hardening.sql')) && fs.existsSync(path.join(root, 'supabase/migrations/20260921232000_canonical_inspection_booking_execution_link.sql')));
 
-console.log(`\nKAYAD canonical architecture validation: ${fail.length === 0 ? 'PASS' : `FAIL (${fail.length})`}`);
+console.log(`\nKAYARD canonical architecture validation: ${fail.length === 0 ? 'PASS' : `FAIL (${fail.length})`}`);
 if (fail.length) process.exit(1);

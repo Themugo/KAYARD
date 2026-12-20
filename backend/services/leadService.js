@@ -15,7 +15,7 @@ import { getSupabase } from "../utils/supabase.js";
 // ➕ CREATE LEAD
 // =============================
 
-// resolveLead is the single create-or-find pathway (RPC kayad_create_lead_atomic). It returns the lead AND whether
+// resolveLead is the single create-or-find pathway (RPC kayard_create_lead_atomic). It returns the lead AND whether
 // this call created it, so callers that must not repeat side effects on a retry (POST /api/leads) can tell.
 // createLead keeps its historical contract (returns the lead only) for the chat/auction/escrow callers.
 export const createLead = async (buyerId, dealerId, vehicleId, source, referenceId) =>
@@ -29,7 +29,7 @@ export const resolveLead = async (buyerId, dealerId, vehicleId, source, referenc
       const vehicle = await findById("cars", vehicleId);
       if (vehicle) { estimatedValue = Number(vehicle.price || 0); vehicleTitle = String(vehicle.title || [vehicle.brand, vehicle.model].filter(Boolean).join(" ") || ""); }
     }
-    const { data, error } = await getSupabase().rpc("kayad_create_lead_atomic", {
+    const { data, error } = await getSupabase().rpc("kayard_create_lead_atomic", {
       p_buyer: buyerId || null, p_dealer: dealerId || null, p_vehicle: vehicleId || null,
       p_source: source || null, p_source_reference: referenceId || null, p_estimated_value: estimatedValue,
     });
@@ -80,7 +80,7 @@ export const setLeadNotes = async (leadId, notes) => {
 
 export const updateLeadStage = async (leadId, newStage, actorId) => {
   try {
-    const { data, error } = await getSupabase().rpc("kayad_transition_lead_atomic", {
+    const { data, error } = await getSupabase().rpc("kayard_transition_lead_atomic", {
       p_lead_id: leadId, p_new_stage: newStage, p_actor_id: actorId || null,
     });
     if (error) throw Object.assign(new Error(error.message), { statusCode: 409 });

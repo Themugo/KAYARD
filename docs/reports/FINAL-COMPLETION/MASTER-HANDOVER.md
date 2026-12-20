@@ -6,7 +6,7 @@
 Tree identical to delivered 8e42413; 209 migrations at baseline, 210 now.
 
 ## Changes and files
-- **Idempotency (01):** `supabase/migrations/20261122120000_listing_creation_idempotency.sql` (new, nullable columns, partial unique index `uq_cars_owner_creation_key`, immutability trigger, 4-arg `kayad_create_dealer_listing_atomic`); `backend/utils/listingIdempotency.js` (new); `backend/controllers/carController.js`; `backend/utils/atomicTransactions.js`; client `src/services/vehicleApi.ts`, `DealerListingForm.tsx`, `PrivateSellerPlatform.tsx`, `PersonalSellingModule.tsx`.
+- **Idempotency (01):** `supabase/migrations/20261122120000_listing_creation_idempotency.sql` (new, nullable columns, partial unique index `uq_cars_owner_creation_key`, immutability trigger, 4-arg `kayard_create_dealer_listing_atomic`); `backend/utils/listingIdempotency.js` (new); `backend/controllers/carController.js`; `backend/utils/atomicTransactions.js`; client `src/services/vehicleApi.ts`, `DealerListingForm.tsx`, `PrivateSellerPlatform.tsx`, `PersonalSellingModule.tsx`.
 - **States (14):** `src/utils/loadFailure.ts`, `DealerBankingPanel.tsx`, `DealerSettingsPanel.tsx`, `pages/Profile.tsx`.
 - **Theme (16):** `src/theme/themePreference.ts`, `ThemeSwitcher.tsx` (unmounted), `scripts/generate-dark-theme.mjs`, `src/styles/dark-theme.generated.css` (inert), `index.html`, `index.css`, `main.tsx`.
 - **Tests/CI:** journeys 15, 16, 99 (browser hold), 13 hardened, `run.sh` (`ONLY_JOURNEYS`, `JOURNEY_TIMEOUT`); `ci/browser/audit.mjs`; Jest/Vitest tests listed in 19; one existing test mock updated.

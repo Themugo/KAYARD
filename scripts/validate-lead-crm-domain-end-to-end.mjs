@@ -21,8 +21,8 @@ pass('canonical timeline service uses DB adapter', timeline.includes('findAll("l
 pass('no LeadActivity model methods remain', !timeline.includes('LeadActivity.') && !service.includes('LeadActivity.'));
 pass('obsolete lead model wrappers removed', !fs.existsSync(leadModel) && !fs.existsSync(activityModel));
 pass('no Lead model methods remain in backend', !dealerController.includes('Lead.') && !service.includes('Lead.'));
-pass('atomic lead creation RPC wired', service.includes('kayad_create_lead_atomic'));
-pass('atomic stage transition RPC wired', service.includes('kayad_transition_lead_atomic'));
+pass('atomic lead creation RPC wired', service.includes('kayard_create_lead_atomic'));
+pass('atomic stage transition RPC wired', service.includes('kayard_transition_lead_atomic'));
 pass('stage transition records activity atomically', migration.includes("INSERT INTO lead_activities(lead,type,actor,actor_type,description,metadata)"));
 pass('stage state machine is constrained', migration.includes("escrow_started' THEN p_new_stage IN ('sold','lost')") && migration.includes("sold' THEN false"));
 pass('lead activity table has FK and index', migration.includes('REFERENCES leads(id) ON DELETE CASCADE') && migration.includes('idx_lead_activities_lead_created'));

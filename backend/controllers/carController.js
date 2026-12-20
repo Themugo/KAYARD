@@ -607,7 +607,7 @@ export const createCar = async (req, res) => {
       // Dealer monetisation never bypasses the entitlement contract, even
       // while the public/private-seller market switch is in free mode.
       const gate = await assertDealerCanCreateListing(req.user.id);
-      // Free listing (admin has not required a subscription): the database function kayad_create_dealer_listing_atomic enforces
+      // Free listing (admin has not required a subscription): the database function kayard_create_dealer_listing_atomic enforces
       // a subscription on its own, so it is used only when a subscription IS required. Otherwise the listing is created like any
       // other (no plan, no cap), which is what lets approved dealers populate the marketplace.
       freeDealerListing = gate?.subscriptionRequired === false;
@@ -730,7 +730,7 @@ export const createCar = async (req, res) => {
     // /uploads paths: Render instances are replaceable and those files are not
     // a durable public media origin. uploadMultiple is all-or-nothing and
     // removes successful siblings if any selected file fails.
-    uploadedListingImages = await uploadMultiple(req.files, "kayad/cars", {
+    uploadedListingImages = await uploadMultiple(req.files, "kayard/cars", {
       generateVariants: true,
       preserveOriginal: true,
       compress: true,
@@ -1556,7 +1556,7 @@ export const addCarImages = async (req, res) => {
     }
 
     const originalImages = [...(car.images || [])];
-    const newImages = await uploadMultiple(req.files, "kayad/cars");
+    const newImages = await uploadMultiple(req.files, "kayard/cars");
     cleanupFiles(req.files);
 
     car.images = [...originalImages, ...newImages];

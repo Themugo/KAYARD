@@ -1,4 +1,4 @@
-# KAYAD — Owner-Approved Read-Only Schema Export and Local Rehearsal
+# KAYARD — Owner-Approved Read-Only Schema Export and Local Rehearsal
 
 **Status:** Procedure only. Not an authorization to access or export production.  
 **Scope:** A schema-only artifact from an owner-approved read-only production connection, imported into an isolated local PostgreSQL rehearsal.  
@@ -30,10 +30,10 @@ Prepare a private, access-controlled working directory. Do not use a shared/publ
 
 ```sh
 umask 077
-mkdir -p ./kayad-schema-rehearsal
-chmod 700 ./kayad-schema-rehearsal
-# Set KAYAD_APPROVED_READONLY_DATABASE_URL through the approved secret manager.
-test -n "${KAYAD_APPROVED_READONLY_DATABASE_URL:-}" || {
+mkdir -p ./kayard-schema-rehearsal
+chmod 700 ./kayard-schema-rehearsal
+# Set KAYARD_APPROVED_READONLY_DATABASE_URL through the approved secret manager.
+test -n "${KAYARD_APPROVED_READONLY_DATABASE_URL:-}" || {
   echo "Approved read-only connection is not configured" >&2
   exit 1
 }
@@ -46,11 +46,11 @@ Do not enable shell tracing (`set -x`). Do not echo the variable. If available, 
 Use only the owner-approved database URL and only after approval. A schema-only dump excludes table data rows, but function definitions, comments, defaults and seeded DDL can still contain literals; inspect and sanitize the output before retaining or sharing it.
 
 ```sh
-pg_dump "$KAYAD_APPROVED_READONLY_DATABASE_URL" \
+pg_dump "$KAYARD_APPROVED_READONLY_DATABASE_URL" \
   --schema-only \
   --no-owner \
   --no-privileges \
-  --file=./kayad-schema-rehearsal/production-schema.raw.sql
+  --file=./kayard-schema-rehearsal/production-schema.raw.sql
 ```
 
 Do not add `--data-only`, `--inserts`, `--column-inserts`, or any data-export option. Do not run the dump through a command that prints SQL to a public log. Do not include a production `.env`, application logs, table rows, API keys, or credentials in the artifact.
@@ -70,8 +70,8 @@ After review, create a reviewed copy (never overwrite the raw evidence) and remo
 Compute SHA-256 locally and record only the file name, byte size, hash, export time, PostgreSQL version, schema scope, sanitization steps and approver reference. Never record the connection string.
 
 ```sh
-sha256sum ./kayad-schema-rehearsal/production-schema.reviewed.sql
-wc -c ./kayad-schema-rehearsal/production-schema.reviewed.sql
+sha256sum ./kayard-schema-rehearsal/production-schema.reviewed.sql
+wc -c ./kayard-schema-rehearsal/production-schema.reviewed.sql
 ```
 
 Keep the raw artifact under the retention policy. If the owner does not authorize retaining the raw dump, securely delete it after the reviewed copy is verified. Do not upload either artifact to a public service.
@@ -80,7 +80,7 @@ Keep the raw artifact under the retention policy. If the owner does not authoriz
 
 Use a disposable local PostgreSQL instance at the approved target major/minor version (Stage 2 evidence identifies PostgreSQL 17.6). It must bind only to a local socket or loopback and must not have a route or credentials to production.
 
-- Use a new throwaway database name, e.g. `kayad_stage3_schema_rehearsal`.
+- Use a new throwaway database name, e.g. `kayard_stage3_schema_rehearsal`.
 - Do not reuse any production URL or hosted Supabase resource as the rehearsal target.
 - Install only required compatible extensions locally; record each extension/version.
 - Do not attempt to recreate platform-managed Supabase services by guesswork.
@@ -89,10 +89,10 @@ Use a disposable local PostgreSQL instance at the approved target major/minor ve
 Create the database with local administrator access, then import the **reviewed** schema artifact into the local database only:
 
 ```sh
-createdb kayad_stage3_schema_rehearsal
-psql "postgresql:///kayad_stage3_schema_rehearsal" \
+createdb kayard_stage3_schema_rehearsal
+psql "postgresql:///kayard_stage3_schema_rehearsal" \
   -v ON_ERROR_STOP=1 \
-  -f ./kayad-schema-rehearsal/production-schema.reviewed.sql
+  -f ./kayard-schema-rehearsal/production-schema.reviewed.sql
 ```
 
 If the dump contains role grants or platform objects that cannot be replayed locally, do not bypass errors blindly. Record the exact error, make a reviewed local-only compatibility adjustment, preserve the source dump unchanged, and mark the affected privilege/platform behavior as unverified.

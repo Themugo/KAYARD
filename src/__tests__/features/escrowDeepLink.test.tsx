@@ -35,7 +35,7 @@ vi.mock('../../services/escrowApi', async () => {
 // link is simply ignored there) instead of testing a capability that no
 // longer exists on this component. Deep-linking coverage for
 // ParticipantEscrowDesk itself is not yet written — flagged as a gap in
-// KAYAD_MASTER_POLISH_AUDIT.md rather than silently dropped.
+// KAYARD_MASTER_POLISH_AUDIT.md rather than silently dropped.
 describe('EscrowView deep-linking (public page no longer renders participant deals)', () => {
   afterEach(() => { window.history.pushState({}, '', '/'); });
 

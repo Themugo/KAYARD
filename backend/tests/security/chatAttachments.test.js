@@ -3,7 +3,7 @@ import { describe, it, expect } from "@jest/globals";
 import { normalizeIncomingAttachments, presentAttachments, chatReferencesUpload, hasImageSignature, bareFolder, AttachmentError } from "../../services/chatAttachments.js";
 
 const U1 = "11111111-1111-4111-8111-111111111111", U2 = "22222222-2222-4222-8222-222222222222";
-const rec = (o = {}) => ({ id: U1, userId: "alice", folder: "kayad/chat", mimeType: "image/png", size: 10, originalName: "a.png", ...o });
+const rec = (o = {}) => ({ id: U1, userId: "alice", folder: "kayard/chat", mimeType: "image/png", size: 10, originalName: "a.png", ...o });
 const lookup = (r) => () => r;
 
 describe("normalizeIncomingAttachments", () => {
@@ -19,7 +19,7 @@ describe("normalizeIncomingAttachments", () => {
     }
   });
   it("rejects non-chat folder (e.g. a vehicle image), non-image MIME, duplicates and >10", () => {
-    expect(() => normalizeIncomingAttachments([{ uploadId: U1 }], "alice", { lookup: lookup(rec({ folder: "kayad/vehicles" })) })).toThrow(/chat folder/);
+    expect(() => normalizeIncomingAttachments([{ uploadId: U1 }], "alice", { lookup: lookup(rec({ folder: "kayard/vehicles" })) })).toThrow(/chat folder/);
     expect(() => normalizeIncomingAttachments([{ uploadId: U1 }], "alice", { lookup: lookup(rec({ mimeType: "text/html" })) })).toThrow(/Unsupported/);
     expect(() => normalizeIncomingAttachments([{ uploadId: U1 }, { uploadId: U1 }], "alice", { lookup: lookup(rec()) })).toThrow(/Duplicate/);
     expect(() => normalizeIncomingAttachments(Array.from({ length: 11 }, (_, i) => ({ uploadId: `${i}`.padStart(8, "0") + U2.slice(8) })), "alice", { lookup: lookup(rec()) })).toThrow(/At most/);
@@ -31,9 +31,9 @@ describe("normalizeIncomingAttachments", () => {
 
 describe("presentAttachments", () => {
   it("never emits a storage URL or storage coordinates for references", () => {
-    const out = presentAttachments("c1", [{ uploadId: U1, type: "image", url: "https://res.cloudinary.com/x", provider: "cloudinary", publicId: "kayad/chat/p" }]);
+    const out = presentAttachments("c1", [{ uploadId: U1, type: "image", url: "https://res.cloudinary.com/x", provider: "cloudinary", publicId: "kayard/chat/p" }]);
     expect(out[0].url).toBe(`/api/chat/c1/attachments/${U1}`);
-    expect(JSON.stringify(out)).not.toMatch(/cloudinary|kayad\/chat\/p/);
+    expect(JSON.stringify(out)).not.toMatch(/cloudinary|kayard\/chat\/p/);
   });
   it("neutralises unsafe legacy URLs but keeps https legacy ones flagged", () => {
     const out = presentAttachments("c1", ["http://a.test/x.png", { url: "javascript:alert(1)" }, { url: "https://a.test/x.png" }, null]);
@@ -48,7 +48,7 @@ describe("helpers", () => {
     expect(chatReferencesUpload({ messages: [{ attachments: [{ uploadId: U2 }] }] }, U1)).toBe(false);
     expect(chatReferencesUpload({ messages: [{ attachments: ["https://x"] }] }, U1)).toBe(false);
   });
-  it("bareFolder normalises Cloudinary folder paths", () => { expect(bareFolder("kayad/chat")).toBe("chat"); expect(bareFolder("/chat/")).toBe("chat"); expect(bareFolder("kayad/vehicles")).toBe("vehicles"); });
+  it("bareFolder normalises Cloudinary folder paths", () => { expect(bareFolder("kayard/chat")).toBe("chat"); expect(bareFolder("/chat/")).toBe("chat"); expect(bareFolder("kayard/vehicles")).toBe("vehicles"); });
   it("hasImageSignature checks real magic bytes", () => {
     const png = Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), Buffer.alloc(8)]);
     expect(hasImageSignature(png, "image/png")).toBe(true); expect(hasImageSignature(png, "image/jpeg")).toBe(false);

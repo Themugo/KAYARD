@@ -63,7 +63,7 @@ Still failing by design (need things this environment does not have): communicat
 
 ## Admin visual pass (390px, mock data, 14 pages)
 Users, Staff, Dealer Verifications, Cars, Moderation, Auctions, Escrows, Support, Broadcast, Security Log, NTSA Queue, Featured Vehicles, Site Designs, CMS, Inspections: no horizontal overflow; error and empty states are honest (no false zeros). Findings fixed:
-- Short admin pages (access gates, error or empty states) showed the dark shell colour below the content on phones. `.kayad-admin-shell__content` now grows to fill the screen.
+- Short admin pages (access gates, error or empty states) showed the dark shell colour below the content on phones. `.kayard-admin-shell__content` now grows to fill the screen.
 - Listing Management policy note said dealers "who have submitted verification" publish immediately; corrected to "Personal sellers with a verified email and approved dealers" (test updated).
 Not visually re-checked with real data: pages beyond these 14 and desktop widths for them.
 

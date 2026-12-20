@@ -261,14 +261,14 @@ check("J5-09", "an admin cannot ban a superadmin", (await ad.call("POST", `/api/
 // ═══════════════ J6 STATUS WORKFLOW vs APPLICATION PERMISSIONS ═══════════════
 console.log("## J6 identity status workflow (database) vs application");
 const u6 = await mk("status-user");
-sql(`select kayad_identity_set_status('${saId}'::uuid,'${uid(u6.e)}'::uuid,'suspended','journey suspension',null)`);
+sql(`select kayard_identity_set_status('${saId}'::uuid,'${uid(u6.e)}'::uuid,'suspended','journey suspension',null)`);
 r = await u6.c.call("GET", "/api/notifications");
-check("J6-01", "a user suspended through kayad_identity_set_status is refused by the API immediately (401 session revoked or 403 suspended)", [401, 403].includes(r.status), `status=${r.status} ${r.body?.code}`);
+check("J6-01", "a user suspended through kayard_identity_set_status is refused by the API immediately (401 session revoked or 403 suspended)", [401, 403].includes(r.status), `status=${r.status} ${r.body?.code}`);
 r = await new Client("u6b").login(u6.e, PW);
 check("J6-02", "…and cannot sign in again (403 ACCOUNT_SUSPENDED)", r.status === 403 && r.body?.code === "ACCOUNT_SUSPENDED", `status=${r.status} ${r.body?.code}`);
 check("J6-03", "the workflow wrote an audit row for the suspension", cnt(`select count(*) from audit_logs where entity_id='${uid(u6.e)}'`) >= 1);
-try { sql(`select kayad_identity_set_status('${adId}'::uuid,'${saId}'::uuid,'suspended','admin tries superadmin',null)`); check("J6-04", "an admin cannot suspend a superadmin", false, "no error"); } catch { check("J6-04", "an admin cannot suspend a superadmin (workflow raises)", true); }
-sql(`select kayad_identity_set_status('${saId}'::uuid,'${uid(u6.e)}'::uuid,'active','journey restore',null)`);
+try { sql(`select kayard_identity_set_status('${adId}'::uuid,'${saId}'::uuid,'suspended','admin tries superadmin',null)`); check("J6-04", "an admin cannot suspend a superadmin", false, "no error"); } catch { check("J6-04", "an admin cannot suspend a superadmin (workflow raises)", true); }
+sql(`select kayard_identity_set_status('${saId}'::uuid,'${uid(u6.e)}'::uuid,'active','journey restore',null)`);
 r = await new Client("u6c").login(u6.e, PW);
 check("J6-05", "after restore to active the user can sign in again", r.status === 200, `status=${r.status} ${r.body?.code}`);
 

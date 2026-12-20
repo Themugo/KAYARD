@@ -49,7 +49,7 @@ export async function recordLedgerEntry({
     await ensureAccounts();
     const roundedAmount = formatCurrency(amount);
 
-    const { data: entry, error } = await getSupabase().rpc("kayad_post_ledger_entry_atomic", {
+    const { data: entry, error } = await getSupabase().rpc("kayard_post_ledger_entry_atomic", {
       p_external_reference: String(external_reference),
       p_user_id: user_id || null,
       p_amount: roundedAmount,
@@ -299,7 +299,7 @@ export async function getLedgerEntryById(id) {
 }
 
 export async function reverseLedgerEntry(entryId, userId, reason) {
-  const { data, error } = await getSupabase().rpc("kayad_reverse_ledger_entry_atomic", {
+  const { data, error } = await getSupabase().rpc("kayard_reverse_ledger_entry_atomic", {
     p_entry_id: entryId,
     p_user_id: userId || null,
     p_reason: reason || null,

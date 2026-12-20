@@ -6,10 +6,10 @@
 //  - Sending signed-in vs guest needs no client logic: the same ids are posted and the server upgrades the session when a login is present.
 import { api } from '../api/httpClient';
 
-export const OPT_OUT_KEY = 'kayad_analytics_optout';
-const VISITOR_KEY = 'kayad_vid';
-const SESSION_KEY = 'kayad_sid';
-const SESSION_TS_KEY = 'kayad_sid_ts';
+export const OPT_OUT_KEY = 'kayard_analytics_optout';
+const VISITOR_KEY = 'kayard_vid';
+const SESSION_KEY = 'kayard_sid';
+const SESSION_TS_KEY = 'kayard_sid_ts';
 export const SESSION_IDLE_MS = 30 * 60 * 1000;
 export const HEARTBEAT_MS = 60 * 1000;
 

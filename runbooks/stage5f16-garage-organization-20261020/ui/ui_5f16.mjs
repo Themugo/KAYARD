@@ -12,7 +12,7 @@ const names = ["ownerA", "ownerB", "adminA", "opsA", "mgrA1", "mgrA2", "inspA1",
 const ID = Object.fromEntries(names.map((n, i) => [n, U(i + 1)]));
 const out = []; const rec = (id, ok, d = "") => { out.push({ id, ok, d }); console.log(`${ok ? "PASS" : "FAIL"} ${id}${ok ? "" : " :: " + String(d).slice(0, 300)}`); };
 import { spawnSync as _sp } from "node:child_process";
-const psql = (s) => _sp("psql", ["-X", "-q", "-A", "-t", "-h", "127.0.0.1", "-p", "54339", "-U", "postgres", "-d", "kayad5f16_stack_disposable", "-c", s], { encoding: "utf8" });
+const psql = (s) => _sp("psql", ["-X", "-q", "-A", "-t", "-h", "127.0.0.1", "-p", "54339", "-U", "postgres", "-d", "kayard5f16_stack_disposable", "-c", s], { encoding: "utf8" });
 // The HTTP suite ends some memberships on purpose (revocation attacks); restore the fixture so this suite starts from a known state.
 psql(`UPDATE inspection_staff SET affiliation_status='confirmed', is_active=true WHERE user_id IN ('${ID.inspA1}','${ID.finA}','${ID.mgrA1}') AND provider_id='e1600000-0000-4000-8000-000000000001'`);
 const b = await chromium.launch();
@@ -117,7 +117,7 @@ try {
 
   // ---- stale session: revoke a member in the DB, next UI action must fail honestly and show no data
   const { spawnSync } = await import("node:child_process");
-  const sql = (s) => spawnSync("psql", ["-X", "-q", "-A", "-t", "-h", "127.0.0.1", "-p", "54339", "-U", "postgres", "-d", "kayad5f16_stack_disposable", "-c", s], { encoding: "utf8" });
+  const sql = (s) => spawnSync("psql", ["-X", "-q", "-A", "-t", "-h", "127.0.0.1", "-p", "54339", "-U", "postgres", "-d", "kayard5f16_stack_disposable", "-c", s], { encoding: "utf8" });
   p = await open("finA"); await workspace(p, true);
   sql(`UPDATE inspection_staff SET affiliation_status='ended', is_active=false WHERE user_id='${ID.finA}'`);
   await p.getByRole("tab", { name: /Report/ }).click().catch(() => {}); await p.waitForTimeout(500);

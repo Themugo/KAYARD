@@ -127,7 +127,7 @@ class DeveloperPortalService {
    * Create API key
    */
   async createApiKey(appId, keyType = 'sandbox', scopes = []) {
-    const keyCode = `KAYAD-${crypto.randomBytes(16).toString('hex').toUpperCase()}`;
+    const keyCode = `KAYARD-${crypto.randomBytes(16).toString('hex').toUpperCase()}`;
     const keyPrefix = keyCode.substring(0, 12);
     const keyHash = crypto.createHash('sha256').update(keyCode).digest('hex');
 
@@ -239,7 +239,7 @@ class DeveloperPortalService {
    * Create OAuth client
    */
   async createOAuthClient(appId, redirectUris = []) {
-    const clientId = `KAYAD-${crypto.randomBytes(8).toString('hex')}`;
+    const clientId = `KAYARD-${crypto.randomBytes(8).toString('hex')}`;
     const clientSecret = crypto.randomBytes(32).toString('hex');
     const clientSecretHash = crypto.createHash('sha256').update(clientSecret).digest('hex');
 

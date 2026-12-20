@@ -30,7 +30,7 @@ function boot(responses: Record<string, { type: string; ok?: boolean }>, offline
 }
 
 describe('service worker', () => {
-  it('is release-independent so deploys never force a worker reinstall', () => { expect(src).not.toContain('__KAYAD_RELEASE_ID__'); });
+  it('is release-independent so deploys never force a worker reinstall', () => { expect(src).not.toContain('__KAYARD_RELEASE_ID__'); });
   it('never intercepts release.json, manifests, sw.js, api or uploads', async () => {
     const w = boot({});
     for (const p of ['/release.json', '/manifest.webmanifest', '/sw.js', '/api/v1/cars', '/uploads/a.jpg', '/data.json']) expect(await w.run(w.req(p))).toBe('passthrough');
@@ -65,7 +65,7 @@ describe('service worker', () => {
     await expect(w.run(w.req('/dealer', 'navigate'))).rejects.toThrow('offline');
     expect(Date.now() - t).toBeLessThan(3000);
   });
-  it('uses the KAYARD v4 cache namespace so activation retires the Kayad cache namespace', async () => {
+  it('uses the KAYARD v4 cache namespace so activation retires the Kayard cache namespace', async () => {
     expect(src).toContain("const SHELL_CACHE = 'kayard-shell-v4'");
     expect(src).toContain("const ASSET_CACHE = 'kayard-assets-v4'");
     expect(src).toContain("const IMAGE_CACHE = 'kayard-images-v4'");
@@ -73,7 +73,7 @@ describe('service worker', () => {
   });
   it('activation deletes caches it does not own (old releases/legacy names) and keeps its own', async () => {
     const w = boot({});
-    await w.caches.open('kayad-static-v2'); await w.caches.open('kayad-mobile-v2'); await w.caches.open('kayad-shell-rel-OLD'); await w.caches.open('kayad-shell-v3'); await w.caches.open('kayad-assets-v3'); await w.caches.open('kayad-images-v3'); await w.caches.open('kayard-assets-v4');
+    await w.caches.open('kayard-static-v2'); await w.caches.open('kayard-mobile-v2'); await w.caches.open('kayard-shell-rel-OLD'); await w.caches.open('kayad-shell-v3'); await w.caches.open('kayard-assets-v3'); await w.caches.open('kayard-images-v3'); await w.caches.open('kayard-assets-v4');
     let done: Promise<unknown> = Promise.resolve(); w.handlers.activate({ waitUntil: (p: Promise<unknown>) => { done = p; } }); await done;
     expect(await w.caches.keys()).toEqual(['kayard-assets-v4']);
   });

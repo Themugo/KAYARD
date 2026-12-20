@@ -1,5 +1,5 @@
 // R17: (1) operational CAPACITY is separate from public VISIBILITY and comes from one database function;
-//      (2) the previously hosted-only kayad_find_nearby_inspection_providers is reproducible, bounded, business-only and service_role-only;
+//      (2) the previously hosted-only kayard_find_nearby_inspection_providers is reproducible, bounded, business-only and service_role-only;
 //      (3) eligibility lifecycle matrix (14 cases) + after-assignment handling (history kept, execution blocked, admin sees it, reassignment works);
 //      (4) tenant isolation across Inspection A/B, Garage A/B, Dealer A/B at the SQL level (the same functions the API calls).
 // EVIDENCE TIER: disposable local PostgreSQL. Not the restored-hosted-copy rehearsal.
@@ -19,10 +19,10 @@ const mkMember = (biz, tag, accessRole, o = {}) => {
   return { u, sid };
 };
 const setProfile = (u, profession, status, exp = 'null') => q(`insert into professional_profiles (user_id, profession, status, expires_at) values ('${u}','${profession}','${status}',${exp}) on conflict (user_id, profession) do update set status=excluded.status, expires_at=excluded.expires_at`);
-const cap = (biz) => Number(q(`select kayad_provider_capacity('${biz.id}')`));
+const cap = (biz) => Number(q(`select kayard_provider_capacity('${biz.id}')`));
 const customer = mkUser('cust');
 const booking = (biz) => q(`insert into inspection_bookings (booking_reference, provider_id, customer_id, status, payment_status) values ('R17-${uid()}','${biz.id}','${customer}','booked','fully_paid') returning id`);
-const assign = (biz, b, s) => err(`select kayad_org_booking_assign('${biz.owner}','${b}','${s}')`);
+const assign = (biz, b, s) => err(`select kayard_org_booking_assign('${biz.owner}','${b}','${s}')`);
 
 // ================= 1. capacity: the lifecycle matrix =================
 const A = mkBiz('insA', 'inspection_company'), B = mkBiz('insB', 'inspection_company');
@@ -68,12 +68,12 @@ const gAdviser = mkMember(GA, 'g-adviser', 'service_adviser'); setProfile(gAdvis
 check('L-role a service adviser / non-performing role is never capacity even with a mechanic profile', cap(GA) === 1);
 // business suspended
 q(`update inspection_providers set status='suspended' where id='${A.id}'`);
-check('L-business a SUSPENDED business refuses assignment (ORG_PROVIDER_NOT_ACTIVE) and is not in nearby results', /ORG_PROVIDER_NOT_ACTIVE/.test(assign(A, booking(A), m.ok.sid)) && !JSON.parse(q(`select kayad_find_nearby_inspection_providers(-1.2864,36.8172,null,50)`)).some((r) => r.id === A.id));
+check('L-business a SUSPENDED business refuses assignment (ORG_PROVIDER_NOT_ACTIVE) and is not in nearby results', /ORG_PROVIDER_NOT_ACTIVE/.test(assign(A, booking(A), m.ok.sid)) && !JSON.parse(q(`select kayard_find_nearby_inspection_providers(-1.2864,36.8172,null,50)`)).some((r) => r.id === A.id));
 q(`update inspection_providers set status='active' where id='${A.id}'`);
-check('L-bulk the bulk function returns exactly the single-provider numbers', (() => { const o = JSON.parse(q(`select kayad_provider_capacities(array['${A.id}','${GA.id}','${B.id}']::uuid[])`)); return o[A.id] === cap(A) && o[GA.id] === cap(GA) && o[B.id] === 0; })());
+check('L-bulk the bulk function returns exactly the single-provider numbers', (() => { const o = JSON.parse(q(`select kayard_provider_capacities(array['${A.id}','${GA.id}','${B.id}']::uuid[])`)); return o[A.id] === cap(A) && o[GA.id] === cap(GA) && o[B.id] === 0; })());
 
 // ================= 2. nearby function =================
-const rows = () => JSON.parse(q(`select kayad_find_nearby_inspection_providers(-1.2864,36.8172,null,50)`));
+const rows = () => JSON.parse(q(`select kayard_find_nearby_inspection_providers(-1.2864,36.8172,null,50)`));
 const ids = new Set(rows().map((r) => r.id));
 check('N1 eligible inspection AND garage businesses are returned (zero-capacity ones included, flagged)', ids.has(A.id) && ids.has(GA.id) && ids.has(B.id) && rows().find((r) => r.id === B.id).accepting_assignments === false && rows().find((r) => r.id === A.id).accepting_assignments === true);
 const bad = [
@@ -88,52 +88,52 @@ const now = new Set(rows().map((r) => r.id));
 for (const [label, b] of bad) check(`N2 ${label}: never returned`, !now.has(b.id));
 check('N3 the result is an allow-listed business shape: no user, staff, credential or application field', rows().every((r) => Object.keys(r).every((k) => ['id','company_name','trading_name','business_type','verification_status','average_rating','reviews_count','starting_price','mobile_inspection_fee','offers_mobile','has_workshop','service_radius_km','town','county','latitude','longitude','distance_km','accepting_assignments'].includes(k))));
 check('N4 no private staff identifier appears anywhere in the payload', !JSON.stringify(rows()).includes(m.ok.u) && !JSON.stringify(rows()).includes(A.owner));
-check('N5 invalid coordinates are rejected (22023)', /22023|invalid coordinates/.test(err(`select kayad_find_nearby_inspection_providers(95,0,null,50)`)) && /invalid coordinates/.test(err(`select kayad_find_nearby_inspection_providers(0,200,null,50)`)) && /invalid coordinates/.test(err(`select kayad_find_nearby_inspection_providers(null,0,null,50)`)));
-check('N6 radius is bounded: absurd, zero, negative or null radius does not throw and never widens past the 200 km clamp / provider radius', (() => { try { for (const r of ['1e9', '0', '-5', 'null']) JSON.parse(q(`select kayad_find_nearby_inspection_providers(-1.2864,36.8172,null,${r})`)); const far = mkBiz('far', 'garage_business', { lat: -4.05, lon: 39.67 }); return !JSON.parse(q(`select kayad_find_nearby_inspection_providers(-1.2864,36.8172,null,1e9)`)).some((r) => r.id === far.id); } catch { return false; } })());
-check('N7 result size is capped at 100', JSON.parse(q(`select kayad_find_nearby_inspection_providers(-1.2864,36.8172,null,200)`)).length <= 100);
-check('N8 service-type filter works and is parameterised (an injection string matches nothing, errors nothing)', JSON.parse(q(`select kayad_find_nearby_inspection_providers(-1.2864,36.8172,'x'' or ''1''=''1',50)`)).length === 0);
-const priv = q(`select string_agg(r.rolname||':'||has_function_privilege(r.rolname, p.oid, 'execute')::text, ',' order by r.rolname) from pg_proc p, pg_roles r where r.rolname in ('anon','authenticated','service_role') and p.proname in ('kayad_find_nearby_inspection_providers','kayad_provider_capacity','kayad_provider_capacities','kayad_assignments_needing_attention')`);
+check('N5 invalid coordinates are rejected (22023)', /22023|invalid coordinates/.test(err(`select kayard_find_nearby_inspection_providers(95,0,null,50)`)) && /invalid coordinates/.test(err(`select kayard_find_nearby_inspection_providers(0,200,null,50)`)) && /invalid coordinates/.test(err(`select kayard_find_nearby_inspection_providers(null,0,null,50)`)));
+check('N6 radius is bounded: absurd, zero, negative or null radius does not throw and never widens past the 200 km clamp / provider radius', (() => { try { for (const r of ['1e9', '0', '-5', 'null']) JSON.parse(q(`select kayard_find_nearby_inspection_providers(-1.2864,36.8172,null,${r})`)); const far = mkBiz('far', 'garage_business', { lat: -4.05, lon: 39.67 }); return !JSON.parse(q(`select kayard_find_nearby_inspection_providers(-1.2864,36.8172,null,1e9)`)).some((r) => r.id === far.id); } catch { return false; } })());
+check('N7 result size is capped at 100', JSON.parse(q(`select kayard_find_nearby_inspection_providers(-1.2864,36.8172,null,200)`)).length <= 100);
+check('N8 service-type filter works and is parameterised (an injection string matches nothing, errors nothing)', JSON.parse(q(`select kayard_find_nearby_inspection_providers(-1.2864,36.8172,'x'' or ''1''=''1',50)`)).length === 0);
+const priv = q(`select string_agg(r.rolname||':'||has_function_privilege(r.rolname, p.oid, 'execute')::text, ',' order by r.rolname) from pg_proc p, pg_roles r where r.rolname in ('anon','authenticated','service_role') and p.proname in ('kayard_find_nearby_inspection_providers','kayard_provider_capacity','kayard_provider_capacities','kayard_assignments_needing_attention')`);
 check('N9 only service_role can execute any R17 function (anon/authenticated cannot call them directly)', !/anon:true|authenticated:true/.test(priv) && /service_role:true/.test(priv));
-check('N10 the function is SECURITY DEFINER with a fixed search_path', q(`select prosecdef::text||coalesce(proconfig::text,'') from pg_proc where proname='kayad_find_nearby_inspection_providers'`).includes('search_path=public, pg_temp'));
+check('N10 the function is SECURITY DEFINER with a fixed search_path', q(`select prosecdef::text||coalesce(proconfig::text,'') from pg_proc where proname='kayard_find_nearby_inspection_providers'`).includes('search_path=public, pg_temp'));
 
 // ================= 3. after assignment: history kept, execution blocked, admin sees it, reassign works =================
 const second = mkMember(A, 'a-second', 'inspector'); setProfile(second.u, 'inspector', 'approved');
 const bk = booking(A);
 check('P1 assign a valid inspector', assign(A, bk, m.ok.sid) === '' && q(`select assigned_staff_id from inspection_bookings where id='${bk}'`) === m.ok.sid);
-check('P2 while valid they can execute', JSON.parse(q(`select kayad_org_booking_access('${bk}','${m.ok.u}')`)).can_execute === true);
+check('P2 while valid they can execute', JSON.parse(q(`select kayard_org_booking_access('${bk}','${m.ok.u}')`)).can_execute === true);
 setProfile(m.ok.u, 'inspector', 'revoked');
-const acc = JSON.parse(q(`select kayad_org_booking_access('${bk}','${m.ok.u}')`));
+const acc = JSON.parse(q(`select kayard_org_booking_access('${bk}','${m.ok.u}')`));
 check('P3 after revocation the assignment HISTORY is intact (booking still names them), they can still SEE it but can no longer EXECUTE', q(`select assigned_staff_id from inspection_bookings where id='${bk}'`) === m.ok.sid && acc.can_view === true && acc.can_execute === false);
-const att = () => JSON.parse(q(`select coalesce(jsonb_agg(to_jsonb(x)),'[]') from kayad_assignments_needing_attention() x`));
+const att = () => JSON.parse(q(`select coalesce(jsonb_agg(to_jsonb(x)),'[]') from kayard_assignments_needing_attention() x`));
 check('P4 admin visibility: the affected booking is listed with the reason (revoked); nothing was deleted or rewritten', att().some((r) => r.work_id === bk && r.reason === 'revoked' && r.profession === 'inspector' && r.kind === 'inspection_booking'));
 check('P5 the business can reassign to an eligible inspector; the item leaves the attention list', assign(A, bk, second.sid) === '' && !att().some((r) => r.work_id === bk));
 setProfile(second.u, 'inspector', 'approved', `now() - interval '1 second'`);
 check('P6 an assignee whose profile EXPIRES afterwards is reported with reason expired', att().some((r) => r.work_id === bk && r.reason === 'expired'));
 q(`update inspection_staff set affiliation_status='ended' where id='${second.sid}'`);
-check('P7 membership revoked: immediate loss of access to the assigned booking', q(`select kayad_org_booking_access('${bk}','${second.u}') is null`) === 't');
+check('P7 membership revoked: immediate loss of access to the assigned booking', q(`select kayard_org_booking_access('${bk}','${second.u}') is null`) === 't');
 
 // ================= 4. tenant isolation (SQL level) =================
 const bkA = booking(A), bkB = booking(B);
 const bMember = mkMember(B, 'b-insp', 'inspector'); setProfile(bMember.u, 'inspector', 'approved');
 const aMember = mkMember(A, 'a-insp2', 'inspector'); setProfile(aMember.u, 'inspector', 'approved');
-check('T1 owner of A cannot see or manage B\'s booking, and vice versa', q(`select (kayad_org_booking_access('${bkB}','${A.owner}') is null)::text || (kayad_org_booking_access('${bkA}','${B.owner}') is null)::text`) === 'truetrue');
+check('T1 owner of A cannot see or manage B\'s booking, and vice versa', q(`select (kayard_org_booking_access('${bkB}','${A.owner}') is null)::text || (kayard_org_booking_access('${bkA}','${B.owner}') is null)::text`) === 'truetrue');
 check('T2 owner of A cannot assign B\'s (fully eligible) inspector to A\'s booking', /ORG_INVALID_INSPECTOR/.test(assign(A, bkA, bMember.sid)));
 check('T3 owner of A cannot assign A\'s eligible inspector to B\'s booking', /ORG_NOT_FOUND/.test(assign(A, bkB, aMember.sid)));
-check('T4 an eligible inspector of B has no access to A\'s bookings; A\'s inspector none to B\'s', q(`select (kayad_org_booking_access('${bkA}','${bMember.u}') is null)::text || (kayad_org_booking_access('${bkB}','${aMember.u}') is null)::text`) === 'truetrue');
+check('T4 an eligible inspector of B has no access to A\'s bookings; A\'s inspector none to B\'s', q(`select (kayard_org_booking_access('${bkA}','${bMember.u}') is null)::text || (kayard_org_booking_access('${bkB}','${aMember.u}') is null)::text`) === 'truetrue');
 const dA = mkUser('dealerA', 'dealer'), dB = mkUser('dealerB', 'dealer');
-check('T5 dealers (A and B) have no organization context in any inspection or garage business', q(`select count(*) from (select kayad_org_context(p.id, d.u) c from inspection_providers p, (values ('${dA}'::uuid),('${dB}'::uuid)) d(u) where p.id in ('${A.id}','${B.id}','${GA.id}','${GB.id}')) z where c is not null`) === '0');
-check('T6 dealers cannot reach any inspection booking', q(`select (kayad_org_booking_access('${bkA}','${dA}') is null)::text || (kayad_org_booking_access('${bkB}','${dB}') is null)::text`) === 'truetrue');
+check('T5 dealers (A and B) have no organization context in any inspection or garage business', q(`select count(*) from (select kayard_org_context(p.id, d.u) c from inspection_providers p, (values ('${dA}'::uuid),('${dB}'::uuid)) d(u) where p.id in ('${A.id}','${B.id}','${GA.id}','${GB.id}')) z where c is not null`) === '0');
+check('T6 dealers cannot reach any inspection booking', q(`select (kayard_org_booking_access('${bkA}','${dA}') is null)::text || (kayard_org_booking_access('${bkB}','${dB}') is null)::text`) === 'truetrue');
 // garage A vs B
 const cust = mkUser('garage-cust'); q(`insert into provider_service_capabilities (provider_id, category_code, status) values ('${GA.id}','mechanical_repair','verified'),('${GB.id}','mechanical_repair','verified')`);
-const req = (biz, key) => err(`select kayad_garage_request_create('${cust}','${biz.id}','mechanical_repair','Brake noise','Squeal when braking',null,null,'Test car','${key}-${uid()}',null)`);
+const req = (biz, key) => err(`select kayard_garage_request_create('${cust}','${biz.id}','mechanical_repair','Brake noise','Squeal when braking',null,null,'Test car','${key}-${uid()}',null)`);
 check('G1 a garage WITH an eligible mechanic accepts a repair request', req(GA, 'idemkey1') === '');
-check('G2 a garage with ZERO eligible mechanics stays visible but refuses repair work (GARAGE_NO_CAPACITY)', /GARAGE_NO_CAPACITY/.test(req(GB, 'idemkey2')) && JSON.parse(q(`select kayad_find_nearby_inspection_providers(-1.31,36.83,null,5)`)).some((r) => r.id === GB.id && r.accepting_assignments === false));
+check('G2 a garage with ZERO eligible mechanics stays visible but refuses repair work (GARAGE_NO_CAPACITY)', /GARAGE_NO_CAPACITY/.test(req(GB, 'idemkey2')) && JSON.parse(q(`select kayard_find_nearby_inspection_providers(-1.31,36.83,null,5)`)).some((r) => r.id === GB.id && r.accepting_assignments === false));
 const jobA = q(`select id from service_jobs where provider_id='${GA.id}' limit 1`);
-const jobAct = (biz, job, action) => err(`select kayad_garage_job_act('${biz.owner}','${job}','${action}','{}'::jsonb)`);
+const jobAct = (biz, job, action) => err(`select kayard_garage_job_act('${biz.owner}','${job}','${action}','{}'::jsonb)`);
 check('G3 owner of garage B cannot act on garage A\'s job (uniform not-found, no existence leak)', /GARAGE_NOT_FOUND/.test(jobAct(GB, jobA, 'accept')));
-check('G4 a replayed idempotent request is still returned for a garage that later lost capacity', (() => { const key = 'replay-' + uid(); const r1 = err(`select kayad_garage_request_create('${cust}','${GA.id}','mechanical_repair','Replay job','Replay description',null,null,'car','${key}',null)`); setProfile(gMech.u, 'mechanic', 'suspended'); const r2 = err(`select kayad_garage_request_create('${cust}','${GA.id}','mechanical_repair','Replay job','Replay description',null,null,'car','${key}',null)`); setProfile(gMech.u, 'mechanic', 'approved'); return r1 === '' && r2 === ''; })());
-check('G5 service-category mismatch is refused (an unverified category is GARAGE_CATEGORY_UNAVAILABLE)', /GARAGE_CATEGORY_UNAVAILABLE/.test(err(`select kayad_garage_request_create('${cust}','${GA.id}','body_work','Dent','Large dent here',null,null,'car','k-${uid()}-abc',null)`)));
-check('G6 a customer cannot request from a business they own or work for (GARAGE_FORBIDDEN)', /GARAGE_FORBIDDEN/.test(err(`select kayad_garage_request_create('${GA.owner}','${GA.id}','mechanical_repair','Own job','Own description',null,null,'car','k-${uid()}-own',null)`)));
+check('G4 a replayed idempotent request is still returned for a garage that later lost capacity', (() => { const key = 'replay-' + uid(); const r1 = err(`select kayard_garage_request_create('${cust}','${GA.id}','mechanical_repair','Replay job','Replay description',null,null,'car','${key}',null)`); setProfile(gMech.u, 'mechanic', 'suspended'); const r2 = err(`select kayard_garage_request_create('${cust}','${GA.id}','mechanical_repair','Replay job','Replay description',null,null,'car','${key}',null)`); setProfile(gMech.u, 'mechanic', 'approved'); return r1 === '' && r2 === ''; })());
+check('G5 service-category mismatch is refused (an unverified category is GARAGE_CATEGORY_UNAVAILABLE)', /GARAGE_CATEGORY_UNAVAILABLE/.test(err(`select kayard_garage_request_create('${cust}','${GA.id}','body_work','Dent','Large dent here',null,null,'car','k-${uid()}-abc',null)`)));
+check('G6 a customer cannot request from a business they own or work for (GARAGE_FORBIDDEN)', /GARAGE_FORBIDDEN/.test(err(`select kayard_garage_request_create('${GA.owner}','${GA.id}','mechanical_repair','Own job','Own description',null,null,'car','k-${uid()}-own',null)`)));
 
 // ================= 5. no bypass through direct database mutation =================
 const okInsp = mkMember(A, 'd-ok', 'inspector'); setProfile(okInsp.u, 'inspector', 'approved');

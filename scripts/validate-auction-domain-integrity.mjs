@@ -1,3 +1,4 @@
+import "./lib/finalSchemaView.mjs";
 import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
@@ -35,11 +36,11 @@ adminBids.includes("params.status = paidFilter === 'paid' ? 'paid' : 'pending'")
 !carController.includes('export const placeBid =') ? pass('duplicate carController bid engine removed') : fail('duplicate carController bid engine removed');
 transactionMigration.includes('v_applied BOOLEAN := false;\n  v_previous') ? pass('bid confirmation migration has no duplicate variable declaration') : fail('bid confirmation migration has no duplicate variable declaration');
 lifecycle.includes('atomicStartAuction') && lifecycle.includes('atomicExtendAuction') ? pass('lifecycle delegates to DB-atomic transitions') : fail('lifecycle delegates to DB-atomic transitions');
-atomic.includes('kayad_start_auction_atomic') && atomic.includes('kayad_extend_auction_atomic') ? pass('atomic transaction wrappers exist') : fail('atomic transaction wrappers exist');
+atomic.includes('kayard_start_auction_atomic') && atomic.includes('kayard_extend_auction_atomic') ? pass('atomic transaction wrappers exist') : fail('atomic transaction wrappers exist');
 auctionService.includes('fetchAuctionBids') && auctionService.includes('startDealerAuction') && auctionService.includes('setAuctionWinner') ? pass('frontend auction transport is domain-complete') : fail('frontend auction transport is domain-complete');
 bidApi.includes('fetchAdminBids') && bidApi.includes('fetchSuspiciousBids') && bidApi.includes('setBidWinner') ? pass('frontend bid transport covers admin reads/actions') : fail('frontend bid transport covers admin reads/actions');
 context.includes("from '../services/bidApi'") && !context.includes("import { bidsAPI }") ? pass('marketplace context uses canonical bid service') : fail('marketplace context uses canonical bid service');
-migration.includes('CREATE OR REPLACE FUNCTION kayad_start_auction_atomic') && migration.includes('CREATE OR REPLACE FUNCTION kayad_extend_auction_atomic') ? pass('lifecycle RPC migration present') : fail('lifecycle RPC migration present');
+migration.includes('CREATE OR REPLACE FUNCTION kayard_start_auction_atomic') && migration.includes('CREATE OR REPLACE FUNCTION kayard_extend_auction_atomic') ? pass('lifecycle RPC migration present') : fail('lifecycle RPC migration present');
 reserveMigration.includes("v_car.reserve_mode IS DISTINCT FROM 'hard'") && reserveMigration.includes("sold = false") ? pass('hard reserve settlement is enforced atomically') : fail('hard reserve settlement is enforced atomically');
 
 for (const file of ['backend/routes/auctionAdminRoutes.js','backend/routes/dealerRoutes.js','backend/routes/bidRoutes.js','backend/services/auctionLifecycle.service.js','backend/controllers/bidController.js','backend/controllers/carController.js','backend/utils/atomicTransactions.js']) {

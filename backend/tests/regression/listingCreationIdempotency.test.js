@@ -46,7 +46,7 @@ const mkReq = (over = {}) => ({
   get(h) { return this.headers[String(h).toLowerCase()]; }, ...over,
 });
 const hashOf = (req) => readListingIdempotency(req).hash;
-beforeEach(() => { uploadMultiple.mockImplementation(async (files) => files.map((f, i) => ({ url: `https://res.cloudinary.com/test/image/upload/p${i}.png`, public_id: `kayad/cars/p${i}` }))); created = { rows: [], failWith: null }; existingByKey = new Map(); gate = { subscriptionRequired: false }; cleaned = []; jest.clearAllMocks(); rpcImpl = async () => ({ listing: { id: "paid1" }, idempotent: false }); });
+beforeEach(() => { uploadMultiple.mockImplementation(async (files) => files.map((f, i) => ({ url: `https://res.cloudinary.com/test/image/upload/p${i}.png`, public_id: `kayard/cars/p${i}` }))); created = { rows: [], failWith: null }; existingByKey = new Map(); gate = { subscriptionRequired: false }; cleaned = []; jest.clearAllMocks(); rpcImpl = async () => ({ listing: { id: "paid1" }, idempotent: false }); });
 
 describe("key and hash derivation", () => {
   test("no header means no idempotency (behaviour unchanged)", () => { expect(readListingIdempotency(mkReq({ headers: {} }))).toBeNull(); });
@@ -104,7 +104,7 @@ describe("free path (createCar)", () => {
     const res = mkRes(); await createCar(req, res);
     expect(res.code).toBe(200); expect(res.body.data.id).toBe("winner"); expect(cleaned.length).toBeGreaterThanOrEqual(1);
     // the losing request had already uploaded its photo: it must not be left orphaned in storage
-    expect(deleteImage).toHaveBeenCalledWith("kayad/cars/p0");
+    expect(deleteImage).toHaveBeenCalledWith("kayard/cars/p0");
   });
   test("a 23505 on the key index where the winner has a different payload is a 409 conflict", async () => {
     created.failWith = Object.assign(new Error("uq_cars_owner_creation_key"), { code: "23505" });
@@ -119,7 +119,7 @@ describe("free path (createCar)", () => {
   });
 });
 
-describe("paid path (kayad_create_dealer_listing_atomic)", () => {
+describe("paid path (kayard_create_dealer_listing_atomic)", () => {
   beforeEach(() => { gate = { subscriptionRequired: true }; });
   test("passes the owner-scoped key and the request hash to the database function", async () => {
     const req = mkReq(); const h = hashOf(req); const res = mkRes(); await createCar(req, res);
@@ -134,12 +134,12 @@ describe("paid path (kayad_create_dealer_listing_atomic)", () => {
     rpcImpl = async () => ({ listing: { id: "paid1" }, idempotent: true });
     const res = mkRes(); await createCar(mkReq(), res);
     expect(res.code).toBe(200); expect(res.headers["Idempotent-Replay"]).toBe("true"); expect(cleaned.length).toBeGreaterThanOrEqual(1);
-    expect(deleteImage).toHaveBeenCalledWith("kayad/cars/p0");
+    expect(deleteImage).toHaveBeenCalledWith("kayard/cars/p0");
   });
   test("the database refusing a reused key with another payload is a 409", async () => {
     rpcImpl = async () => { throw new Error("IDEMPOTENCY_KEY_REUSED: this Idempotency-Key was already used for a different listing request"); };
     const res = mkRes(); await createCar(mkReq(), res);
     expect(res.code).toBe(409); expect(res.body.code).toBe("IDEMPOTENCY_KEY_REUSED");
-    expect(deleteImage).toHaveBeenCalledWith("kayad/cars/p0");
+    expect(deleteImage).toHaveBeenCalledWith("kayard/cars/p0");
   });
 });

@@ -5,7 +5,7 @@
 module.exports = {
   apps: [
     {
-      name: 'kayad-api',
+      name: 'kayard-api',
       script: 'bootstrap.js',
       instances: 'max', // Use all available CPU cores
       exec_mode: 'cluster',

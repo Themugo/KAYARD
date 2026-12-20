@@ -1,10 +1,10 @@
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
-  name: kayad-uploads-pvc
-  namespace: kayad
+  name: kayard-uploads-pvc
+  namespace: kayard
   labels:
-    app: kayad-backend
+    app: kayard-backend
 spec:
   accessModes:
     - ReadWriteMany

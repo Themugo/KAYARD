@@ -408,18 +408,18 @@ export async function getComponentLibrary(req, res) {
     { id: 'stat', name: 'Stat', category: 'data', icon: 'hash', description: 'Statistics display' },
 
     // KAYARD Specific
-    { id: 'vehicle_card', name: 'Vehicle Card', category: 'kayad', icon: 'car', description: 'Vehicle listing card' },
-    { id: 'dealer_card', name: 'Dealer Card', category: 'kayad', icon: 'building', description: 'Dealer profile card' },
-    { id: 'auction_card', name: 'Auction Card', category: 'kayad', icon: 'gavel', description: 'Auction item card' },
-    { id: 'bid_widget', name: 'Bid Widget', category: 'kayad', icon: 'trending-up', description: 'Bidding widget' },
-    { id: 'finance_calc', name: 'Finance Calculator', category: 'kayad', icon: 'calculator', description: 'Loan calculator' },
-    { id: 'inspection_widget', name: 'Inspection Widget', category: 'kayad', icon: 'clipboard-check', description: 'Inspection booking' },
-    { id: 'search_form', name: 'Vehicle Search', category: 'kayad', icon: 'search', description: 'Vehicle search form' },
-    { id: 'filter_panel', name: 'Filter Panel', category: 'kayad', icon: 'sliders', description: 'Search filters' },
-    { id: 'map_widget', name: 'Map Widget', category: 'kayad', icon: 'map-pin', description: 'Location map' },
-    { id: 'countdown', name: 'Countdown', category: 'kayad', icon: 'clock', description: 'Auction countdown' },
-    { id: 'price_display', name: 'Price Display', category: 'kayad', icon: 'tag', description: 'Formatted price' },
-    { id: 'gallery_slider', name: 'Gallery Slider', category: 'kayad', icon: 'image', description: 'Image gallery' },
+    { id: 'vehicle_card', name: 'Vehicle Card', category: 'kayard', icon: 'car', description: 'Vehicle listing card' },
+    { id: 'dealer_card', name: 'Dealer Card', category: 'kayard', icon: 'building', description: 'Dealer profile card' },
+    { id: 'auction_card', name: 'Auction Card', category: 'kayard', icon: 'gavel', description: 'Auction item card' },
+    { id: 'bid_widget', name: 'Bid Widget', category: 'kayard', icon: 'trending-up', description: 'Bidding widget' },
+    { id: 'finance_calc', name: 'Finance Calculator', category: 'kayard', icon: 'calculator', description: 'Loan calculator' },
+    { id: 'inspection_widget', name: 'Inspection Widget', category: 'kayard', icon: 'clipboard-check', description: 'Inspection booking' },
+    { id: 'search_form', name: 'Vehicle Search', category: 'kayard', icon: 'search', description: 'Vehicle search form' },
+    { id: 'filter_panel', name: 'Filter Panel', category: 'kayard', icon: 'sliders', description: 'Search filters' },
+    { id: 'map_widget', name: 'Map Widget', category: 'kayard', icon: 'map-pin', description: 'Location map' },
+    { id: 'countdown', name: 'Countdown', category: 'kayard', icon: 'clock', description: 'Auction countdown' },
+    { id: 'price_display', name: 'Price Display', category: 'kayard', icon: 'tag', description: 'Formatted price' },
+    { id: 'gallery_slider', name: 'Gallery Slider', category: 'kayard', icon: 'image', description: 'Image gallery' },
   ];
 
   res.json({ success: true, data: library });

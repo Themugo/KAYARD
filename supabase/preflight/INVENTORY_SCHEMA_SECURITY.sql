@@ -1,4 +1,4 @@
--- KAYAD — READ-ONLY schema / security inventory (catalog metadata only).
+-- KAYARD — READ-ONLY schema / security inventory (catalog metadata only).
 --
 -- * No DDL, no DML, no row data from application tables. It reads pg_catalog / information_schema and, if present,
 --   the VERSION and NAME columns of supabase_migrations.schema_migrations (never the stored SQL statements).

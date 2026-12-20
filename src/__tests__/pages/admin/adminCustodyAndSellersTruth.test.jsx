@@ -34,9 +34,9 @@ describe('Escrow custody configuration', () => {
     expect(screen.queryByRole('button', { name: /Save Escrow Rules/i })).toBeNull();
   });
   test('after a good load, a failed refresh keeps the form but disables every write until it is refreshed', async () => {
-    m.adminAPI.getEscrowConfig.mockResolvedValueOnce({ rules: { enabled: true, minimumAmount: 100 }, accounts: [{ id: 'a1', accountName: 'Kayad Custody', bankName: 'Bank', accountNumber: '123' }] });
+    m.adminAPI.getEscrowConfig.mockResolvedValueOnce({ rules: { enabled: true, minimumAmount: 100 }, accounts: [{ id: 'a1', accountName: 'Kayard Custody', bankName: 'Bank', accountNumber: '123' }] });
     render(<AdminEscrowCustody />);
-    expect(await screen.findByText('Kayad Custody')).toBeTruthy();
+    expect(await screen.findByText('Kayard Custody')).toBeTruthy();
     m.adminAPI.getEscrowConfig.mockRejectedValue(MAINT());
     fireEvent.click(await screen.findByRole('button', { name: /Save Escrow Rules/i })); // saving triggers a reload after success
     m.adminAPI.updateEscrowConfig.mockResolvedValue({});

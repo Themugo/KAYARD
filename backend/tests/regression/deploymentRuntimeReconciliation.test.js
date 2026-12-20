@@ -1,4 +1,4 @@
-// Regression (KAYAD Phase 38 — deployment, ingress & runtime convergence).
+// Regression (KAYARD Phase 38 — deployment, ingress & runtime convergence).
 // Guards against the exact class of defect each Phase 38 fix closed, so a
 // future, unrelated edit to a manifest or security middleware can't silently
 // reopen one of these without failing CI. Uses plain text/regex matching
@@ -35,7 +35,7 @@ describe("R19 — main k8s ingress rewrite-target matches its own path's capture
   });
 
   it("the main ingress's rewrite-target references only a capture group its path pattern actually defines", () => {
-    // The main ingress (kayad-ingress) block: use-regex + rewrite-target +
+    // The main ingress (kayard-ingress) block: use-regex + rewrite-target +
     // a path of the form "/?(.*)" — exactly one capture group. A rewrite
     // target referencing $2 or higher would resolve empty in ingress-nginx
     // (confirmed empirically against a real nginx instance in this phase)
@@ -82,7 +82,7 @@ describe("R23 — k8s backend Deployment supplies every production-required env 
   const envUtilSrc = readIfExists(path.join(repoRoot, "backend/utils/env.js"));
 
   it("deployment.yaml consumes configmap.yaml via envFrom (previously it never did)", () => {
-    expect(deploymentRaw).toMatch(/envFrom:\s*\n\s*-\s*configMapRef:\s*\n\s*name:\s*kayad-backend-config/);
+    expect(deploymentRaw).toMatch(/envFrom:\s*\n\s*-\s*configMapRef:\s*\n\s*name:\s*kayard-backend-config/);
   });
 
   it("every ALWAYS/PRODUCTION-required var in backend/utils/env.js is supplied by the Deployment's env entries or the ConfigMap it now consumes", () => {
@@ -146,7 +146,7 @@ describe("R25 — M-Pesa IP whitelist uses Express's trust-proxy-aware req.ip, n
 
   it("deployment config exposes the trusted-proxy CIDR setting with a fail-closed empty default", () => {
     const configmapSrc = readIfExists(path.join(repoRoot, "k8s/backend/configmap.yaml"));
-    const helmValuesSrc = readIfExists(path.join(repoRoot, "helm/kayad-backend/values.yaml"));
+    const helmValuesSrc = readIfExists(path.join(repoRoot, "helm/kayard-backend/values.yaml"));
     expect(configmapSrc).toMatch(/MPESA_TRUSTED_PROXY_CIDRS:\s*["']{2}/);
     expect(helmValuesSrc).toMatch(/MPESA_TRUSTED_PROXY_CIDRS:\s*["']{2}/);
   });

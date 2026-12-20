@@ -91,10 +91,10 @@ The browser run used `INVITATION_RATE_LIMIT_MAX=1000` on the test stack only, be
 This code is local. Merging to `main` deploys to production. After deploy, verify with a real invitation to a fresh personal address, and confirm the hosted registration function (restored by the owner-run SQL) and the Brevo sender.
 
 ## 13. Owner actions
-Open and merge the PR when ready (the owner commits and pushes; nothing was committed, pushed or deployed by Claude). `mugo.james27@gmail.com` still has to register in the browser and accept. Script B2 introduced `kayad_settle_purchase_payment_atomic`; it needs financial-owner approval and real-payment verification. The hosted migration-history table does not record the SQL applied by hand.
+Open and merge the PR when ready (the owner commits and pushes; nothing was committed, pushed or deployed by Claude). `mugo.james27@gmail.com` still has to register in the browser and accept. Script B2 introduced `kayard_settle_purchase_payment_atomic`; it needs financial-owner approval and real-payment verification. The hosted migration-history table does not record the SQL applied by hand.
 
 ## 14. Open items classified (Phase 10)
-Production login failure, CI run 45108826385, Vercel/Render SHAs, backups (Free plan, none), schema drift and the 22 differing functions, undefined objects (`error_budgets`, `marketplace_healths`, `kayad_owner_snapshot`), listing-creation RPC compatibility: unchanged by this work, still NOT TESTED against production; see the earlier documents in this folder.
+Production login failure, CI run 45108826385, Vercel/Render SHAs, backups (Free plan, none), schema drift and the 22 differing functions, undefined objects (`error_budgets`, `marketplace_healths`, `kayard_owner_snapshot`), listing-creation RPC compatibility: unchanged by this work, still NOT TESTED against production; see the earlier documents in this folder.
 
 ## 15. Rules honoured
 No commits, pushes, merges, deploys, hosted writes or migrations; no `/home/claude/p12` payment/escrow logic edits beyond the dealer team files; no secrets or tokens printed; no destructive git commands. Automated "commit and push" hook messages were refused because they do not come from the owner.

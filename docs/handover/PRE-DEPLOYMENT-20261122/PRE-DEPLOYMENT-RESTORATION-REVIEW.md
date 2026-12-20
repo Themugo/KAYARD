@@ -1,6 +1,6 @@
 # KAYARD KE — PRE-DEPLOYMENT RESTORATION REVIEW
 
-Date 2026-11-22. **Nothing applied, no SQL writes, no commit/push/merge/deploy.** Hosted Supabase was used read-only. Brand is KAYARD KE; `kayad_*` identifiers, `kayad.space` and the hosted display name "KAYAD EA" are literal technical names. Status labels: VERIFIED / FAILED / BLOCKED / NOT TESTED. Detail lives in the four reports and `sql/` scripts of `KAYARD-KE-restoration-review-v1.zip`; this file is the consolidated review.
+Date 2026-11-22. **Nothing applied, no SQL writes, no commit/push/merge/deploy.** Hosted Supabase was used read-only. Brand is KAYARD KE; `kayard_*` identifiers, `kayad.space` and the hosted display name "KAYARD EA" are literal technical names. Status labels: VERIFIED / FAILED / BLOCKED / NOT TESTED. Detail lives in the four reports and `sql/` scripts of `KAYARD-KE-restoration-review-v1.zip`; this file is the consolidated review.
 
 ## 0. Answers to the ten checks
 | # | Check | Result |
@@ -14,7 +14,7 @@ Date 2026-11-22. **Nothing applied, no SQL writes, no commit/push/merge/deploy.*
 | 7 | Exact SQL | §4 and §6 |
 | 8 | Rollback/recovery | §7 |
 | 9 | Narrow scope | §8. VERIFIED |
-| 10 | Hosted project reference and environment | Ref `ubvgixwhfybbyjuvxboj`, name "KAYAD EA", org `mbhrihjoanavafrmpekb`, eu-central-1, PG 17.6, created 2026-08-31, no branches. **Production vs staging: NOT confirmed.** Whether Render's `SUPABASE_URL` points here: NOT confirmed (no access to Render env) |
+| 10 | Hosted project reference and environment | Ref `ubvgixwhfybbyjuvxboj`, name "KAYARD EA", org `mbhrihjoanavafrmpekb`, eu-central-1, PG 17.6, created 2026-08-31, no branches. **Production vs staging: NOT confirmed.** Whether Render's `SUPABASE_URL` points here: NOT confirmed (no access to Render env) |
 
 ## 1. Root cause evidence and remaining assumptions
 **Confirmed:** hosted body is a placeholder (md5 `f414d98a357862f9270796a4965d6900`, 709 chars; role check, comments "Other function logic"/"Remaining registration logic", no insert, no RETURN) → 2F005 → PostgREST 400 (two live 400s 2026-11-22 13:11:10 and 13:11:40 UTC). The text exists in no commit (`git log --all -S`). Hosted migration history ends 20260922, so it was not a migration.
@@ -40,7 +40,7 @@ Signature (10 params, order, types) and `RETURNS jsonb` identical everywhere and
 
 ## 4. The migration (complete, as it would execute)
 ```sql
--- Restore public.kayad_register_identity_atomic (registration RPC).
+-- Restore public.kayard_register_identity_atomic (registration RPC).
 --
 -- WHY: read-only inspection of the hosted project (2026-11-22) found this function replaced by a placeholder body
 -- ("Other function logic" / "Remaining registration logic"): it validates the role and then reaches END without
@@ -82,7 +82,7 @@ BEGIN
 END;
 $preflight$;
 
-CREATE OR REPLACE FUNCTION public.kayad_register_identity_atomic(
+CREATE OR REPLACE FUNCTION public.kayard_register_identity_atomic(
   p_name TEXT,
   p_email TEXT,
   p_role TEXT,
@@ -149,9 +149,9 @@ BEGIN
 END;
 $$;
 
-REVOKE ALL ON FUNCTION public.kayad_register_identity_atomic(TEXT,TEXT,TEXT,TEXT,TEXT,TEXT,UUID,TEXT,TEXT,TIMESTAMPTZ)
+REVOKE ALL ON FUNCTION public.kayard_register_identity_atomic(TEXT,TEXT,TEXT,TEXT,TEXT,TEXT,UUID,TEXT,TEXT,TIMESTAMPTZ)
   FROM PUBLIC, anon, authenticated;
-GRANT EXECUTE ON FUNCTION public.kayad_register_identity_atomic(TEXT,TEXT,TEXT,TEXT,TEXT,TEXT,UUID,TEXT,TEXT,TIMESTAMPTZ)
+GRANT EXECUTE ON FUNCTION public.kayard_register_identity_atomic(TEXT,TEXT,TEXT,TEXT,TEXT,TEXT,UUID,TEXT,TEXT,TIMESTAMPTZ)
   TO service_role;
 
 -- Refuse to commit if the definition that ended up in the catalogue is not the real one.
@@ -160,9 +160,9 @@ DECLARE def text;
 BEGIN
   SELECT pg_get_functiondef(p.oid) INTO def
     FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
-   WHERE n.nspname = 'public' AND p.proname = 'kayad_register_identity_atomic';
+   WHERE n.nspname = 'public' AND p.proname = 'kayard_register_identity_atomic';
   IF def IS NULL OR def NOT ILIKE '%INSERT INTO public.users%' OR def NOT ILIKE '%INSERT INTO public.user_auth%' OR def NOT ILIKE '%RETURN to_jsonb(v_user)%' THEN
-    RAISE EXCEPTION 'Postcheck failed: kayad_register_identity_atomic is not the full registration function';
+    RAISE EXCEPTION 'Postcheck failed: kayard_register_identity_atomic is not the full registration function';
   END IF;
 END;
 $postcheck$;
@@ -175,7 +175,7 @@ NOTIFY pgrst, 'reload schema';
 --   select p.prosecdef, length(pg_get_functiondef(p.oid)) > 1500 as full_body,
 --          has_function_privilege('service_role', p.oid, 'EXECUTE') as service_role_can_call,
 --          not has_function_privilege('anon', p.oid, 'EXECUTE') as anon_blocked
---     from pg_proc p where p.proname = 'kayad_register_identity_atomic';
+--     from pg_proc p where p.proname = 'kayard_register_identity_atomic';
 ```
 
 ## 5. Overwrite risks
@@ -207,7 +207,7 @@ No other migration or deployment step in the repository touches this function af
 
 ## 9. Post-deployment verification
 Run `90_…sql` (9/9 true). Then, with an authorised mailbox: (1) register a test user on the live site, (2) confirm the account persists, (3) verification email arrives (keep headers; ledger `sent`, `delivered` only if webhook-confirmed), (4) link verifies, (5) login works, (6) password reset requested, (7) reset email arrives, (8) reset completes and login works. Until all eight pass, registration and email remain unverified in production.
-Also pending (owner): Brevo key, verified sender, domain auth with SPF/DKIM/DMARC evidence, and `BREVO_FROM_NAME=KAYAD` vs KAYARD KE. All BLOCKED/NOT TESTED.
+Also pending (owner): Brevo key, verified sender, domain auth with SPF/DKIM/DMARC evidence, and `BREVO_FROM_NAME=KAYARD` vs KAYARD KE. All BLOCKED/NOT TESTED.
 
 ## 10. Test evidence (local, not production)
 Rehearsal on hosted-shaped DB 19/19 (this task); previously: journey 20 54/54, journey gate 211/211, backend 253 suites / 4,189 tests, frontend registration/auth 326 tests, validators pass. Repeat on the combined tree after integration: `tsc`, frontend suite, backend suite, full journey gate, validators, `ci/rehearse-register-restore.sh`. Four legacy `verify-*` scripts fail identically on the untouched base (pre-existing).

@@ -25,7 +25,7 @@ describe('classifyInventoryFailure (public inventory failure causes)', () => {
   });
   it('a client-side timeout message is a timeout; no status and a connection message is a network failure', () => {
     expect(classifyInventoryFailure(new VehicleApiError('timeout of 30000ms exceeded', 'network')).kind).toBe('timeout');
-    expect(classifyInventoryFailure(new VehicleApiError('Unable to reach KAYAD servers. Please check your connection and try again.', 'network')).kind).toBe('network');
+    expect(classifyInventoryFailure(new VehicleApiError('Unable to reach KAYARD servers. Please check your connection and try again.', 'network')).kind).toBe('network');
   });
   it('classifies the app shell\'s plain loadError strings only from their own words', () => {
     expect(classifyInventoryFailure('System under scheduled maintenance.').kind).toBe('maintenance');

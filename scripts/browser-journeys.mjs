@@ -30,8 +30,8 @@ function freshDb() {
     prefs: { emailTransactional: true, smsTransactional: false, whatsappTransactional: false, emailMarketing: false, smsMarketing: false, whatsappMarketing: false },
     password: 'OldPass#123', phoneVerified: false, otpSent: false, signedOut: false,
     listings: [
-      { id: 'car-1', _id: 'car-1', title: '2019 Toyota Harrier', brand: 'Toyota', model: 'Harrier', year: 2019, price: 3400000, mileage: 62000, city: 'Nairobi', description: 'Clean one-owner SUV', status: 'available', approved: true, images: [{ url: '/hero/kayad-prado.png' }, { url: '/hero/kayad-land-cruiser.png' }], dealer: ME, createdAt: iso(10), updatedAt: iso(9) },
-      { id: 'car-solo', _id: 'car-solo', title: '2017 Mazda CX-5', brand: 'Mazda', model: 'CX-5', year: 2017, price: 2100000, mileage: 91000, city: 'Mombasa', status: 'available', approved: true, images: [{ url: '/hero/kayad-mercedes-gle.png' }], dealer: ME, createdAt: iso(8), updatedAt: iso(8) },
+      { id: 'car-1', _id: 'car-1', title: '2019 Toyota Harrier', brand: 'Toyota', model: 'Harrier', year: 2019, price: 3400000, mileage: 62000, city: 'Nairobi', description: 'Clean one-owner SUV', status: 'available', approved: true, images: [{ url: '/hero/kayard-prado.png' }, { url: '/hero/kayard-land-cruiser.png' }], dealer: ME, createdAt: iso(10), updatedAt: iso(9) },
+      { id: 'car-solo', _id: 'car-solo', title: '2017 Mazda CX-5', brand: 'Mazda', model: 'CX-5', year: 2017, price: 2100000, mileage: 91000, city: 'Mombasa', status: 'available', approved: true, images: [{ url: '/hero/kayard-mercedes-gle.png' }], dealer: ME, createdAt: iso(8), updatedAt: iso(8) },
     ],
     foreign: { id: 'car-foreign', dealer: OTHER, status: 'available', images: [{ url: 'x' }, { url: 'y' }] },
     sellerLeads: [{ id: '11111111-1111-4111-8111-111111111111', listing: { title: '2019 Toyota Harrier', id: 'car-1' }, stage: 'contacted', createdAt: iso(5), lastActivityAt: iso(1), buyer: { id: OTHER }, isHot: false }],
@@ -105,7 +105,7 @@ async function install(page, db, { role = 'user' } = {}) {
     }
     if ((m = p.match(/\/cars\/([^/]+)\/images$/)) && method === 'POST') {
       const l = mine(m[1]); if (!l) return done(404, { success: false });
-      l.images.push({ url: `/hero/kayad-prado.png?n=${db.nextId++}` }); return done(200, { success: true, data: { images: l.images }, images: l.images });
+      l.images.push({ url: `/hero/kayard-prado.png?n=${db.nextId++}` }); return done(200, { success: true, data: { images: l.images }, images: l.images });
     }
     if ((m = p.match(/\/cars\/([^/]+)$/)) && method === 'PUT' || (m = p.match(/\/cars\/([^/]+)$/)) && method === 'PATCH') {
       const l = mine(m[1]); if (!l) return done(404, { success: false });
@@ -114,7 +114,7 @@ async function install(page, db, { role = 'user' } = {}) {
     }
     if (/\/cars$/.test(p) && method === 'POST') {
       const title = (raw.match(/name="title"\r?\n\r?\n([^\r\n]*)/) || [])[1] || 'New test vehicle';
-      const l = { id: `car-new-${db.nextId++}`, title, brand: 'Subaru', model: 'Forester', year: 2018, price: 2500000, status: 'pending', approved: false, images: [{ url: '/hero/kayad-prado.png' }], dealer: ME, createdAt: now(), updatedAt: now() };
+      const l = { id: `car-new-${db.nextId++}`, title, brand: 'Subaru', model: 'Forester', year: 2018, price: 2500000, status: 'pending', approved: false, images: [{ url: '/hero/kayard-prado.png' }], dealer: ME, createdAt: now(), updatedAt: now() };
       db.listings.unshift(l); return done(201, { success: true, data: l, car: l });
     }
     if (/\/leads\/mine\/seller-enquiries$/.test(p)) return done(200, { success: true, enquiries: db.sellerLeads, count: db.sellerLeads.length, listingCount: db.listings.length });
@@ -155,7 +155,7 @@ async function install(page, db, { role = 'user' } = {}) {
 
 async function session(browser, db, opts) {
   const ctx = await browser.newContext({ viewport: VP, isMobile: MOBILE, hasTouch: MOBILE });
-  await ctx.addInitScript(() => { try { localStorage.setItem('kayad_session_hint', '1'); } catch { /* ignore */ } });
+  await ctx.addInitScript(() => { try { localStorage.setItem('kayard_session_hint', '1'); } catch { /* ignore */ } });
   const page = await ctx.newPage();
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e)));

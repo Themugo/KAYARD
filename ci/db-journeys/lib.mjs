@@ -2,17 +2,17 @@
 // a database whose name proves it is disposable. It never needs, reads or writes production credentials.
 import { execFileSync, execFile } from 'node:child_process';
 
-export const B = process.env.KAYAD_JOURNEY_BASE || 'http://127.0.0.1:5055';
+export const B = process.env.KAYARD_JOURNEY_BASE || 'http://127.0.0.1:5055';
 const PG = {
   host: process.env.PGHOST || '127.0.0.1',
   port: process.env.PGPORT || '54329',
   user: process.env.PGUSER || 'postgres',
-  db: process.env.KAYAD_JOURNEY_DB || process.env.PGDATABASE || 'kayad_t',
+  db: process.env.KAYARD_JOURNEY_DB || process.env.PGDATABASE || 'kayard_t',
 };
 const loopback = (u) => /^https?:\/\/(127\.0\.0\.1|localhost|\[::1\])(:\d+)?(\/|$)/.test(u);
 if (!loopback(B)) throw new Error(`Refusing to run: backend ${B} is not loopback.`);
 if (!['127.0.0.1', 'localhost', '::1'].includes(PG.host)) throw new Error(`Refusing to run: database host ${PG.host} is not loopback.`);
-if (!/^kayad_(t|ci|test|recon|journey)/.test(PG.db)) throw new Error(`Refusing to run: database "${PG.db}" is not named as disposable (kayad_t|ci|test|recon|journey*).`);
+if (!/^kayard_(t|ci|test|recon|journey)/.test(PG.db)) throw new Error(`Refusing to run: database "${PG.db}" is not named as disposable (kayard_t|ci|test|recon|journey*).`);
 
 export const PW = 'Str0ng!Passw0rd';
 export const q = (sql) => execFileSync('psql', ['-h', PG.host, '-p', PG.port, '-U', PG.user, '-d', PG.db, '-q', '-v', 'ON_ERROR_STOP=1', '-tAc', sql], { encoding: 'utf8' }).trim();

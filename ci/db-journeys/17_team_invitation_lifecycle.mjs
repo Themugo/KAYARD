@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import crypto from 'node:crypto';
 import { makeUser, q, check, finish, Client, uid, PW, B } from './lib.mjs';
 
-const OUT = process.env.KAYAD_CI_OUT || new URL('./out/', import.meta.url).pathname;
+const OUT = process.env.KAYARD_CI_OUT || new URL('./out/', import.meta.url).pathname;
 const LOG = `${OUT}/brevo-stub.log`, FAIL = `${OUT}/brevo-stub.fail`;
 const mails = () => (fs.existsSync(LOG) ? fs.readFileSync(LOG, 'utf8').trim().split('\n').filter(Boolean).map((l) => JSON.parse(l)) : []);
 const mailTo = (email) => mails().filter((m) => (m.to || []).some((t) => t.email === email));

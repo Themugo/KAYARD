@@ -1,5 +1,5 @@
 -- ============================================================
-// KAYAD VEHICLE OWNERSHIP PLATFORM - DATABASE SCHEMA
+// KAYARD VEHICLE OWNERSHIP PLATFORM - DATABASE SCHEMA
 // Lifelong digital companion for vehicle ownership
 -- ============================================================
 

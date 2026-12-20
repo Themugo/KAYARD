@@ -109,7 +109,7 @@ export async function validatePrivateSellerEscrow({ car, seller, amount }) {
  *  - the admin-configured minimum/maximum are actually enforced (they were
  *    displayed in the funding instructions but nothing enforced them), and
  *  - the escrow is bound to the custody account the buyer is told to pay into
- *    (kayad_verify_escrow_funding_atomic refuses an escrow with no bound
+ *    (kayard_verify_escrow_funding_atomic refuses an escrow with no bound
  *    account, so an unbound escrow could never be funded).
  * Fails closed: no active account, or an amount outside the rules, means no
  * escrow is created.

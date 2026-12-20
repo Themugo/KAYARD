@@ -5,11 +5,11 @@ const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
 const BASE = process.argv[2] || 'http://127.0.0.1:4173';
 const PAGES = ['/', '/?nav=marketplace', '/?nav=discovery', '/?nav=inspections', '/?nav=saved', '/?nav=support', '/?nav=financing', '/?nav=dealers', '/?nav=seller-platform'];
-const cars = Array.from({ length: 12 }, (_, i) => ({ id: `c${i}`, _id: `c${i}`, title: `2019 Toyota Prado ${i}`, brand: 'Toyota', model: 'Prado', year: 2019, price: 4e6, mileage: 40000, fuel: 'Petrol', transmission: 'Automatic', bodyType: 'SUV', city: 'Nairobi', status: 'available', images: [{ url: '/hero/kayad-prado.png' }], createdAt: new Date().toISOString() }));
+const cars = Array.from({ length: 12 }, (_, i) => ({ id: `c${i}`, _id: `c${i}`, title: `2019 Toyota Prado ${i}`, brand: 'Toyota', model: 'Prado', year: 2019, price: 4e6, mileage: 40000, fuel: 'Petrol', transmission: 'Automatic', bodyType: 'SUV', city: 'Nairobi', status: 'available', images: [{ url: '/hero/kayard-prado.png' }], createdAt: new Date().toISOString() }));
 const b = await chromium.launch(); let fails = 0, checked = 0;
 for (const w of [320, 360, 390, 430]) for (const role of [null, 'user']) for (const path of PAGES) {
   const ctx = await b.newContext({ viewport: { width: w, height: 760 }, isMobile: true, hasTouch: true });
-  if (role) await ctx.addInitScript(() => localStorage.setItem('kayad_session_hint', '1'));
+  if (role) await ctx.addInitScript(() => localStorage.setItem('kayard_session_hint', '1'));
   const page = await ctx.newPage();
   await page.route('**/api/**', (r) => { const p = new URL(r.request().url()).pathname; const j = (s, x) => r.fulfill({ status: s, contentType: 'application/json', body: JSON.stringify(x) });
     if (/csrf$/.test(p)) return j(200, { success: true, csrfToken: 'x'.repeat(48) });

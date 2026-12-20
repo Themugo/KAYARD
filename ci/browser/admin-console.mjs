@@ -16,7 +16,7 @@ async function session(email, width, height) {
   await p.waitForURL((u) => !u.pathname.startsWith('/login'), { timeout: 20000 }).catch(() => {});
   return s;
 }
-const open = async (s, path) => { await s.p.goto(`${BASE}${path}`, { waitUntil: 'domcontentloaded' }); await s.p.waitForSelector('.kayad-admin-shell', { state: 'attached', timeout: 30000 }).catch(() => {}); await s.p.waitForTimeout(2500); };
+const open = async (s, path) => { await s.p.goto(`${BASE}${path}`, { waitUntil: 'domcontentloaded' }); await s.p.waitForSelector('.kayard-admin-shell', { state: 'attached', timeout: 30000 }).catch(() => {}); await s.p.waitForTimeout(2500); };
 const widths = (process.env.WIDTHS || '390,768,1024,1440').split(',').map(Number);
 for (const w of widths) {
   const s = await session(seed.platform.superadmin, w, w < 700 ? 844 : 900);
@@ -24,11 +24,11 @@ for (const w of widths) {
   const { p } = s;
   check('layout', `${w}px: command centre rendered`, (await p.locator('[data-testid=admin-command-centre]').count()) === 1);
   check('layout', `${w}px: no horizontal overflow`, !(await p.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1)));
-  const m = await p.evaluate(() => { const h = document.querySelector('.kayad-command-hero')?.getBoundingClientRect(); const c = document.querySelector('.kayad-admin-shell__content')?.getBoundingClientRect(); const hdr = document.querySelector('.kayad-admin-header')?.getBoundingClientRect(); return { heroTop: h?.top, heroH: h?.height, heroW: h?.width, headerBottom: hdr?.bottom, contentTop: c?.top, visual: !!document.querySelector('[data-testid=hero-visual]') && getComputedStyle(document.querySelector('[data-testid=hero-visual]')).display !== 'none' }; });
+  const m = await p.evaluate(() => { const h = document.querySelector('.kayard-command-hero')?.getBoundingClientRect(); const c = document.querySelector('.kayard-admin-shell__content')?.getBoundingClientRect(); const hdr = document.querySelector('.kayard-admin-header')?.getBoundingClientRect(); return { heroTop: h?.top, heroH: h?.height, heroW: h?.width, headerBottom: hdr?.bottom, contentTop: c?.top, visual: !!document.querySelector('[data-testid=hero-visual]') && getComputedStyle(document.querySelector('[data-testid=hero-visual]')).display !== 'none' }; });
   check('hero', `${w}px: hero starts within 40px of the header (no dead space above)`, m.heroTop - m.headerBottom <= 40, m);
   check('hero', `${w}px: hero height is proportionate (<= ${w < 700 ? 520 : w < 1200 ? 440 : 300}px)`, m.heroH <= (w < 700 ? 520 : w < 1200 ? 440 : 300), m);
   check('hero', `${w}px: showroom visual ${w <= 1100 ? 'hidden when stacked' : 'shown'}`, w <= 1100 ? !m.visual : m.visual, m);
-  const quick = await p.locator('.kayad-command-actions a').count(); check('hero', `${w}px: Quick Actions present (${quick})`, quick >= 4);
+  const quick = await p.locator('.kayard-command-actions a').count(); check('hero', `${w}px: Quick Actions present (${quick})`, quick >= 4);
   check('health', `${w}px: no page errors`, s.errs.length === 0, s.errs); check('health', `${w}px: no failed API calls`, s.failed.length === 0, s.failed);
   await p.screenshot({ path: `${OUT}/dashboard-${w}.png`, fullPage: w < 700 }); await s.ctx.close();
 }

@@ -150,7 +150,7 @@ class VehiclePassportService {
   generatePassportNumber() {
     const timestamp = Date.now().toString(36).toUpperCase();
     const random = crypto.randomBytes(2).toString('hex').toUpperCase();
-    return `KAYAD-VP-${timestamp.slice(-6)}${random}`;
+    return `KAYARD-VP-${timestamp.slice(-6)}${random}`;
   }
 
   /**

@@ -1,4 +1,4 @@
-NOTICE:  database "kayad_ci" does not exist, skipping
+NOTICE:  database "kayard_ci" does not exist, skipping
 psql:/home/claude/p13/ci/db-journeys/bootstrap.sql:10: NOTICE:  role "authenticator" has already been granted membership in role "anon" by role "postgres"
 psql:/home/claude/p13/ci/db-journeys/bootstrap.sql:10: NOTICE:  role "authenticator" has already been granted membership in role "authenticated" by role "postgres"
 psql:/home/claude/p13/ci/db-journeys/bootstrap.sql:10: NOTICE:  role "authenticator" has already been granted membership in role "service_role" by role "postgres"

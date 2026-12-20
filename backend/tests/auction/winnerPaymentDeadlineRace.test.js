@@ -11,8 +11,8 @@
 // payable AND forfeit the winner's security deposit for the same sale.
 //
 // The fix routes both transitions through row-locked Postgres functions
-// (kayad_settle_auction_winner_payment_atomic /
-// kayad_default_auction_winner_atomic — see
+// (kayard_settle_auction_winner_payment_atomic /
+// kayard_default_auction_winner_atomic — see
 // 20261007190000_auction_winner_payment_deadline_lock.sql) so whichever
 // commits first wins and the loser fails closed instead of applying a
 // second, conflicting transition. These tests verify the service layer
@@ -68,7 +68,7 @@ describe("markAuctionPaymentReceived — loses the race to a concurrent default"
     await expect(markAuctionPaymentReceived({ outcomeId: "out1", paymentId: "pay1" }))
       .rejects.toMatchObject({ status: 409 });
 
-    expect(rpcMock).not.toHaveBeenCalledWith("kayad_post_ledger_entry_atomic", expect.anything());
+    expect(rpcMock).not.toHaveBeenCalledWith("kayard_post_ledger_entry_atomic", expect.anything());
     expect(updateMock).not.toHaveBeenCalledWith("cars", expect.anything(), expect.objectContaining({ sold: true }));
   });
 
@@ -88,7 +88,7 @@ describe("markAuctionPaymentReceived — loses the race to a concurrent default"
     expect(atomicSettleMock).toHaveBeenCalledWith(expect.objectContaining({
       outcomeId: "out1", paymentId: "pay1", winnerUserId: "winner1", expectedAmount: 500000, actualAmount: 500000,
     }));
-    expect(rpcMock).toHaveBeenCalledWith("kayad_post_ledger_entry_atomic", expect.objectContaining({ p_source: "auction_payment" }));
+    expect(rpcMock).toHaveBeenCalledWith("kayard_post_ledger_entry_atomic", expect.objectContaining({ p_source: "auction_payment" }));
   });
 });
 

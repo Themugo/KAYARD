@@ -3,6 +3,6 @@ dealer_suspension_requests        table ABSENT (rls/policies/grants: n/a)
 reports                           table ABSENT
 feedback                          table ABSENT
 private_seller_capabilities       table ABSENT
-kayad_reconciliation_issue_rows   view  ABSENT
-transition_escrow                 function name ABSENT in public (the repo's canonical name is kayad_transition_escrow_atomic)
-kayad_transition_escrow_atomic    function PRESENT, 6 args (body not compared; financial logic frozen)
+kayard_reconciliation_issue_rows   view  ABSENT
+transition_escrow                 function name ABSENT in public (the repo's canonical name is kayard_transition_escrow_atomic)
+kayard_transition_escrow_atomic    function PRESENT, 6 args (body not compared; financial logic frozen)

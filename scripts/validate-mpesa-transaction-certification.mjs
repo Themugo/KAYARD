@@ -1,3 +1,4 @@
+import "./lib/finalSchemaView.mjs";
 import fs from "node:fs";
 import path from "node:path";
 
@@ -22,8 +23,8 @@ pass("M-Pesa escrow funding is explicitly rejected", callback.includes("Vehicle 
 pass("M-Pesa purchase/bid settlement remains canonical", callback.includes("atomicSettleBidPayment") && callback.includes("atomicSettlePurchasePayment"));
 pass("Payment initiation creates authoritative intent before provider call", payment.includes("Create the authoritative payment record BEFORE calling M-Pesa"));
 pass("Escrow custody remains bank-transfer only", escrowConfig.includes('fundingMethods: ["bank_transfer"]') && escrowConfig.includes('KAYARD.KE escrow bank account'));
-pass("Canonical escrow funding RPC exists", migration.includes("CREATE OR REPLACE FUNCTION kayad_verify_escrow_funding_atomic"));
-pass("Backend wrapper for canonical funding RPC exists", atomic.includes("export async function atomicVerifyEscrowFunding") && atomic.includes('kayad_verify_escrow_funding_atomic'));
+pass("Canonical escrow funding RPC exists", migration.includes("CREATE OR REPLACE FUNCTION kayard_verify_escrow_funding_atomic"));
+pass("Backend wrapper for canonical funding RPC exists", atomic.includes("export async function atomicVerifyEscrowFunding") && atomic.includes('kayard_verify_escrow_funding_atomic'));
 pass("Funding RPC requires active custodian account", migration.includes("custodian_account IS NULL") && migration.includes("is_active = true"));
 pass("Funding RPC transitions pending → funded atomically", migration.includes("status = 'funded'") && migration.includes("FOR UPDATE"));
 pass("Funding RPC marks linked payment successful", migration.includes("UPDATE payments SET status = 'success', processed = true"));

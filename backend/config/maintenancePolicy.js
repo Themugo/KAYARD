@@ -5,7 +5,7 @@
 //    - middleware/systemCheck.js          (pre-authentication gate: anonymous traffic, global shutdown)
 //    - middleware/maintenanceEnforcement  (identity-aware gate used by protect(), login and refresh)
 //    - routes/maintenanceControlRoutes.js (the recovery/control API)
-//  and documented in KAYAD_MAINTENANCE_POLICY_MATRIX.md. Nothing here reads the database or the request, so it is unit-testable
+//  and documented in KAYARD_MAINTENANCE_POLICY_MATRIX.md. Nothing here reads the database or the request, so it is unit-testable
 //  and the frontend can only *display* what the server decides; it can never widen it.
 //
 //  Targeting is deliberately limited to what the backend can enforce reliably: the caller's ROLE and dealer-team membership,

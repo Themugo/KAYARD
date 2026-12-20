@@ -1,15 +1,15 @@
 @echo off
 echo ========================================
-echo   KAYAD - Starting Backend + Frontend
+echo   KAYARD - Starting Backend + Frontend
 echo ========================================
 echo.
 
 echo [1/2] Starting backend on port 5000...
-start "KAYAD Backend" cmd /k "cd backend && npm run dev"
+start "KAYARD Backend" cmd /k "cd backend && npm run dev"
 timeout /t 3 /nobreak >nul
 
 echo [2/2] Starting frontend on port 3000...
-start "KAYAD Frontend" cmd /k "npm run dev"
+start "KAYARD Frontend" cmd /k "npm run dev"
 
 echo.
 echo Both servers starting...

@@ -1,6 +1,6 @@
 # Baseline audit — dealer launch (2026-11-23)
 
-Baseline = GitHub `Themugo/KAYAD` main `ab75588`, byte-identical to the working checkout before this change (verified by clone + `diff -rq`).
+Baseline = GitHub `Themugo/KAYARD` main `ab75588`, byte-identical to the working checkout before this change (verified by clone + `diff -rq`).
 Labels: VERIFIED (executed, evidence), NOT VERIFIED (cannot be established from here), POLICY (owner decision overrides the prompt).
 
 ## 1. v5 invitation-first onboarding and Team & Employment
@@ -18,7 +18,7 @@ The three v5 limitations in the prompt, classified:
 ## 2. Defects found by this audit and fixed
 | # | Defect (evidence) | Fix |
 |---|---|---|
-| D1 | **One lead per chat message.** `kayad_create_lead_atomic` used `INSERT … ON CONFLICT DO NOTHING`, but `idx_leads_business_identity` is a plain index, so nothing ever conflicted. A disposable-DB run produced 5 leads for one conversation; "New enquiries" and the lead list were inflated. | Forward migration `20261123210000_lead_create_find_before_insert.sql` (find before insert, same advisory lock, same signature/return). Historic duplicates are not touched. |
+| D1 | **One lead per chat message.** `kayard_create_lead_atomic` used `INSERT … ON CONFLICT DO NOTHING`, but `idx_leads_business_identity` is a plain index, so nothing ever conflicted. A disposable-DB run produced 5 leads for one conversation; "New enquiries" and the lead list were inflated. | Forward migration `20261123210000_lead_create_find_before_insert.sql` (find before insert, same advisory lock, same signature/return). Historic duplicates are not touched. |
 | D2 | **A dealer's reply never moved a new lead to "contacted".** `sendMessage` compared the sender with *the other participant* (the buyer). | Compare with the lead's dealership. |
 | D3 | **Leads table showed "Unknown" / "Vehicle" for every real lead** — the API returned ids only. | `GET /dealer-platform/leads` and `PUT …/leads/:id` now include buyer name/e-mail and vehicle title. |
 | D4 | **No way for a dealer or staff member to reply to a buyer from the dealer workspace.** | `GET/POST /dealer-platform/leads/:leadId/messages` (permission `canChatBuyers`, lead must belong to the caller's dealership and be chat-sourced; reuses the canonical chat send path: participant check, UUID idempotency key, notification, lead activity). Covered by the **messaging feature freeze**. Staff replies are audited with the acting member. |

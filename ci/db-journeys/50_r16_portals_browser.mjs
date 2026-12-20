@@ -8,7 +8,7 @@ import { check, finish } from './lib.mjs';
 const require = createRequire('/opt/npm-tools/');
 const { chromium } = require('playwright');
 const ROOT = new URL('../../', import.meta.url).pathname;
-const OUT = `${process.env.KAYAD_CI_OUT || new URL('./out/', import.meta.url).pathname}/browser-auto`;
+const OUT = `${process.env.KAYARD_CI_OUT || new URL('./out/', import.meta.url).pathname}/browser-auto`;
 fs.mkdirSync(OUT, { recursive: true });
 const PORT = 5194;
 const vite = spawn('npx', ['vite', '--port', String(PORT), '--strictPort', '--host', '127.0.0.1'], { cwd: ROOT, stdio: 'ignore', detached: true });

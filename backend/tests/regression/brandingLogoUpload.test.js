@@ -12,7 +12,7 @@ process.env.NODE_ENV = "test";
 process.env.WEBHOIST_EMAIL = "owner@example.test";
 delete process.env.WEBHOIST_EMAILS;
 const SECRET = process.env.JWT_SECRET;
-const setStorageEnv = () => { process.env.CLOUDINARY_CLOUD_NAME = "kayadcloud"; process.env.CLOUDINARY_API_KEY = "k"; process.env.CLOUDINARY_API_SECRET = "SUPER-SECRET-VALUE"; };
+const setStorageEnv = () => { process.env.CLOUDINARY_CLOUD_NAME = "kayardcloud"; process.env.CLOUDINARY_API_KEY = "k"; process.env.CLOUDINARY_API_SECRET = "SUPER-SECRET-VALUE"; };
 
 const chain = (value) => { const q = { select: jest.fn(() => q), lean: jest.fn(() => q), catch: jest.fn(() => q), then: (res, rej) => Promise.resolve(value).then(res, rej) }; return q; };
 const users = {};
@@ -39,7 +39,7 @@ jest.unstable_mockModule("../../utils/supabase.js", () => ({
     upsert: async (row) => { if (failStore) return { error: { message: "db down" } }; kv[row.key] = row.value; return { error: null }; },
   }) }),
 }));
-let uploadBehaviour = async () => ({ url: "https://res.cloudinary.com/kayadcloud/image/upload/v1/kayad/branding/new.png", thumb: "t" });
+let uploadBehaviour = async () => ({ url: "https://res.cloudinary.com/kayardcloud/image/upload/v1/kayard/branding/new.png", thumb: "t" });
 const uploadImage = jest.fn((...a) => uploadBehaviour(...a));
 jest.unstable_mockModule("../../config/cloudinary.js", () => ({ uploadImage, default: {} }));
 
@@ -51,7 +51,7 @@ for (const role of ["admin", "superadmin", "moderator", "marketing", "hr", "tech
   users[`u-${role}`] = { _id: `u-${role}`, id: `u-${role}`, email: `${role}@example.test`, name: role, role, status: "approved", emailVerified: true };
 }
 const PNG = Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), Buffer.alloc(64, 1)]);
-const OLD = "/branding/kayad-road-mark.svg";
+const OLD = "/branding/kayard-road-mark.svg";
 
 let server; let base;
 beforeAll(async () => {
@@ -66,9 +66,9 @@ beforeAll(async () => {
 afterAll(() => new Promise((r) => server.close(r)));
 beforeEach(() => {
   setStorageEnv();
-  stored = { platformName: "KAYAD", branding: { logoType: "image", logoUrl: OLD, logoText: "KAYAD" } }; saves = 0;
+  stored = { platformName: "KAYARD", branding: { logoType: "image", logoUrl: OLD, logoText: "KAYARD" } }; saves = 0;
   uploadImage.mockClear(); auditCreate.mockClear(); for (const k of Object.keys(kv)) delete kv[k]; failStore = false;
-  uploadBehaviour = async () => ({ url: "https://res.cloudinary.com/kayadcloud/image/upload/v1/kayad/branding/new.png", thumb: "t" });
+  uploadBehaviour = async () => ({ url: "https://res.cloudinary.com/kayardcloud/image/upload/v1/kayard/branding/new.png", thumb: "t" });
 });
 
 const upload = async (as, { bytes = PNG, name = "logo.png", type = "image/png", field = "logo" } = {}) => {
@@ -83,9 +83,9 @@ describe("upload and persistence", () => {
   test.each(["admin", "superadmin"])("%s uploads a PNG: stored, persisted, audited with the previous logo, and served by the public config", async (as) => {
     const r = await upload(`u-${as}`);
     expect(r.status).toBe(200);
-    expect(r.body.url).toMatch(/^https:\/\/res\.cloudinary\.com\/kayadcloud\//);
+    expect(r.body.url).toMatch(/^https:\/\/res\.cloudinary\.com\/kayardcloud\//);
     expect(uploadImage).toHaveBeenCalledTimes(1);
-    expect(stored.branding).toMatchObject({ logoType: "image", logoUrl: r.body.url, logoText: "KAYAD" });
+    expect(stored.branding).toMatchObject({ logoType: "image", logoUrl: r.body.url, logoText: "KAYARD" });
     expect((await publicBranding()).logoUrl).toBe(r.body.url); // what every page renders after refresh / re-login
     const audit = auditCreate.mock.calls.map(([e]) => e).find((e) => e.action === "Platform logo updated");
     expect(audit.details).toMatchObject({ previousLogoUrl: OLD, logoUrl: r.body.url });
@@ -174,7 +174,7 @@ describe("built-in logo storage (works without image-host credentials)", () => {
   test("image host working: the external URL is used", async () => {
     const r = await upload("u-admin");
     expect(r.body.storage).toBe("external");
-    expect(r.body.url).toMatch(/^https:\/\/res\.cloudinary\.com\/kayadcloud\//);
+    expect(r.body.url).toMatch(/^https:\/\/res\.cloudinary\.com\/kayardcloud\//);
   });
   test("both stores unavailable: truthful error, the current logo is untouched, no secret leaks", async () => {
     delete process.env.CLOUDINARY_API_SECRET; failStore = true;
@@ -234,20 +234,20 @@ describe("branding saved through PUT /config is validated on the server", () => 
     for (const b of [{ logoType: "video" }, { primaryColor: "red; background:url(x)" }, { logoText: "x".repeat(41) }]) expect((await put(b)).status).toBe(400);
   });
   test("a valid branding object saves and is returned by the public config", async () => {
-    const r = await put({ logoType: "image", logoUrl: "https://res.cloudinary.com/kayadcloud/image/upload/v2/a.png", logoText: "KAYAD", primaryColor: "#0A3340" });
+    const r = await put({ logoType: "image", logoUrl: "https://res.cloudinary.com/kayardcloud/image/upload/v2/a.png", logoText: "KAYARD", primaryColor: "#0A3340" });
     expect(r.status).toBeLessThan(300);
-    expect((await publicBranding()).logoUrl).toBe("https://res.cloudinary.com/kayadcloud/image/upload/v2/a.png");
+    expect((await publicBranding()).logoUrl).toBe("https://res.cloudinary.com/kayardcloud/image/upload/v2/a.png");
   });
   test("a moderator cannot save branding", async () => { expect((await put({ logoText: "X" }, "u-moderator")).status).toBe(403); });
 });
 
 describe("isAllowedLogoUrl / validateBranding units", () => {
   test("allow-list", () => {
-    expect(isAllowedLogoUrl("/branding/kayad-road-mark.svg")).toBe(true);
+    expect(isAllowedLogoUrl("/branding/kayard-road-mark.svg")).toBe(true);
     expect(isAllowedLogoUrl("")).toBe(true);
-    expect(isAllowedLogoUrl("https://res.cloudinary.com/kayadcloud/a.png", { CLOUDINARY_CLOUD_NAME: "kayadcloud" })).toBe(true);
-    expect(isAllowedLogoUrl("https://res.cloudinary.com/other/a.png", { CLOUDINARY_CLOUD_NAME: "kayadcloud" })).toBe(false);
-    expect(isAllowedLogoUrl("https://user:pw@res.cloudinary.com/kayadcloud/a.png", {})).toBe(false);
+    expect(isAllowedLogoUrl("https://res.cloudinary.com/kayardcloud/a.png", { CLOUDINARY_CLOUD_NAME: "kayardcloud" })).toBe(true);
+    expect(isAllowedLogoUrl("https://res.cloudinary.com/other/a.png", { CLOUDINARY_CLOUD_NAME: "kayardcloud" })).toBe(false);
+    expect(isAllowedLogoUrl("https://user:pw@res.cloudinary.com/kayardcloud/a.png", {})).toBe(false);
     expect(validateBranding(null).ok).toBe(false);
   });
 });

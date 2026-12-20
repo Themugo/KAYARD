@@ -1,7 +1,7 @@
 // Single access path to reconciliation findings (GAP-ESC-OPS, 2026-11-21).
 // reconciliation_reports.issues is a JSONB array of objects ({ type, severity, resolved, escrowId, ... }).
 // The previous code queried a non-existent `issueDetails` path. Everything now goes through the read-only
-// database function kayad_reconciliation_issue_rows so "unresolved" has exactly one definition (see the migration).
+// database function kayard_reconciliation_issue_rows so "unresolved" has exactly one definition (see the migration).
 import { getSupabase } from "./supabase.js";
 
 const UNKNOWN = "unknown";
@@ -14,7 +14,7 @@ export const issuesOf = (report) => (Array.isArray(report?.issues) ? report.issu
 
 export async function fetchIssueRows({ state = "unresolved", severity = null, type = null, escrowId = null, since = null, until = null, reportLimit = null } = {}) {
   const iso = (v) => (v == null ? null : v instanceof Date ? v.toISOString() : v);
-  const { data, error } = await getSupabase().rpc("kayad_reconciliation_issue_rows", {
+  const { data, error } = await getSupabase().rpc("kayard_reconciliation_issue_rows", {
     p_state: state,
     p_severity: severity,
     p_type: type,

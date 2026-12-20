@@ -25,7 +25,7 @@ Tier key: **M** mocked · **R** real local stack · **P** disposable PostgreSQL 
 | D5C-17 | Resilience | One circuit breaker shared by every provider call (email outage blocked SMS) | key = `opts.key \|\| serviceName \|\| fn.name` | ledgerRedaction/circuit test |
 | D5C-18 | OTP | OTP limiter keyed on IP only | keyed per user when authenticated, `OTP_RATE_LIMIT_MAX` (default 6/min), 429 `OTP_RATE_LIMITED` | role_api_e |
 | D5C-19 | Dealer | Dealer phone regex rejected valid Kenyan mobiles | `^(?:\+?254\|0)?7\d{8}$`; `OTP_DELIVERY_UNAVAILABLE` => 503 | role_api_b |
-| D5C-20 | Billing | `kayad_activate_dealer_subscription_atomic` failed on PostgreSQL (`ON CONFLICT` without the partial-index predicate) | **candidate migration** `20261019200000_…` (not executed anywhere hosted) | role_api_b; rollback rehearsal in `PREFLIGHT_REHEARSAL_ROLLBACK_5C.md` |
+| D5C-20 | Billing | `kayard_activate_dealer_subscription_atomic` failed on PostgreSQL (`ON CONFLICT` without the partial-index predicate) | **candidate migration** `20261019200000_…` (not executed anywhere hosted) | role_api_b; rollback rehearsal in `PREFLIGHT_REHEARSAL_ROLLBACK_5C.md` |
 | D5C-21 | Tests | Four existing tests asserted the superseded behaviours of D5C-03/08/09 | updated to the new contract (105/105 in the three suites) | full regression |
 
 ## Open / not fixed (carried to the blocker report)

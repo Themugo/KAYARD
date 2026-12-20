@@ -17,7 +17,7 @@ Result key: PASS (evidence executed this phase), PARTIAL, NOT MET, N/A. **Releas
 | 11 | Dealer onboarding has one editor; Command Centre only links; backend reads canonical setting | Journey 57 (browser), `onboardingSingleLocation.test.ts`, journey 53 | PASS | none |
 | 12 | Approved dealers need no recurring approval; dealer operations independent; authorisation intact | Journey 53, `validate-dealer-approval-business-access`, permission validators | PASS | none |
 | 13 | Dealer policy statement exact | Journey 57 asserts the exact one-time-approval text and the absence of re-approval wording | PASS | none |
-| 14 | Brand: KAYARD.KE vs Kayard Motor Hub; no KAYAD; tagline | `validate:brand-identity`, journey 57 no-retired-spelling check | PASS for customer-facing text | Hosted `platform_name`/logo/tagline still carry old values (D-02, D-06) |
+| 14 | Brand: KAYARD.KE vs Kayard Motor Hub; no KAYARD; tagline | `validate:brand-identity`, journey 57 no-retired-spelling check | PASS for customer-facing text | Hosted `platform_name`/logo/tagline still carry old values (D-02, D-06) |
 | 15 | Six duplicate settings pairs reconciled | Investigation complete, canonical source identified; nothing changed by rule | PARTIAL (investigated, not retired) | D-06 |
 | 16 | Public Platform Management leads every group to a working canonical workflow | PHASE-B1-ACCEPTANCE-AUDIT.md: 27 completed, 4 partial, 2 not implemented, 2 developer-controlled, 1 awaiting owner of 36 | **NOT MET** (not fully centralised) | Content Studio pages/banners, homepage sections, SEO, legal |
 | 17 | Migration safe, reversible, re-appliable | MIGRATION-SAFETY-REPORT-20261216100000.md; rollback idempotency defect found and fixed | PASS (scratch DB) | Not rehearsed on a hosted-like branch |

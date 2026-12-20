@@ -17,7 +17,7 @@ const srv = http.createServer((req, res) => {
 const go = async (url) => { try { await p.goto(url, { waitUntil: 'domcontentloaded', timeout: 15000 }); } catch (e) {
   const st = await ctx.pages()[0].evaluate(async () => (await navigator.serviceWorker.getRegistrations()).map((r) => [r.active?.state, r.installing?.state, r.waiting?.state])).catch((x) => 'eval-failed ' + x.message.slice(0, 60));
   console.error('NAV-HANG', url, JSON.stringify(st), '\nLAST HITS\n' + hits.slice(-14).join('\n')); process.exit(3); } };
-const meta = (p) => p.evaluate(() => document.querySelector('meta[name="kayad-release"]')?.content);
+const meta = (p) => p.evaluate(() => document.querySelector('meta[name="kayard-release"]')?.content);
 const rid = (d) => JSON.parse(fs.readFileSync(path.join(d, 'release.json'))).releaseId;
 const results = []; const check = (name, pass, detail) => { results.push({ name, pass, detail }); console.error(pass ? 'PASS' : 'FAIL', name, detail || ''); };
 process.on('unhandledRejection', (e) => { console.error('ERR', e.message.split('\n')[0]); process.exit(2); });

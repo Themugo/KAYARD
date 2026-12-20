@@ -2,10 +2,10 @@
 
 | Item | Result |
 |---|---|
-| Foundation archive | `KAYAD-STAGE5D-HOSTED-PREFLIGHT-READINESS-FULL-PROJECT-20261019.zip` |
+| Foundation archive | `KAYARD-STAGE5D-HOSTED-PREFLIGHT-READINESS-FULL-PROJECT-20261019.zip` |
 | Expected SHA-256 | `b44dc4f2d0ada531e9c7e04382f2185b6ce5693b28af793b14d9dd0a6dc845c5` |
 | Observed (before extraction) | identical — **HASH MATCH** |
-| Manifest verification (fresh extraction, separate directory) | in-archive `KAYAD_STAGE5D_SHA256_MANIFEST_20261019.txt`: 5,810 rows, **0 mismatches**; external `…file-manifest.sha256.txt`: **0 mismatches**; 5,811 files extracted |
+| Manifest verification (fresh extraction, separate directory) | in-archive `KAYARD_STAGE5D_SHA256_MANIFEST_20261019.txt`: 5,810 rows, **0 mismatches**; external `…file-manifest.sha256.txt`: **0 mismatches**; 5,811 files extracted |
 | Work copy | `/home/claude/s5f/x` (isolated; the user's Windows tree and all earlier ZIPs untouched) |
 | Git identity | The archive is not a Git repository. From the earlier 5E provenance pass (read-only clone of the public repository): `origin/main` = `552aa5a5c260d17325faee83346f1422a137bafc` (Stage 5D), parent `f65292af`; archive vs `origin/main`: 0 paths only in Git, 113 only in archive (`*.log`, git-ignored), 1 blob differing by line endings only (CRLF vs LF). Whether the owner pushed the earlier 5E package is **not observed here** |
 | Five-file provenance discrepancy (5D) | Corrected record retained: files originate from commit `30a4529` (2026-10-14), present in `origin/main` and in the 5D archive; the two stale tests were fixed in 5D |

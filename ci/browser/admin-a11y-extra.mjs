@@ -16,11 +16,11 @@ const nameProbe = () => [...document.querySelectorAll('button,a[href],input:not(
   const txt = (e.getAttribute('aria-label') || byId || lab || e.textContent || e.getAttribute('title') || e.getAttribute('placeholder') || e.querySelector('img[alt]')?.getAttribute('alt') || e.querySelector('svg title')?.textContent || '').trim();
   return !txt; }).map((e) => `${e.tagName.toLowerCase()}${e.className && typeof e.className === 'string' ? '.' + e.className.split(' ')[0] : ''}`);
 for (const route of routes) {
-  const p = await ctx.newPage(); await p.goto(`${BASE}${route}`, { waitUntil: 'domcontentloaded' }); await p.waitForSelector('.kayad-admin-shell', { state: 'attached', timeout: 25000 }).catch(() => {}); await p.waitForTimeout(1500);
+  const p = await ctx.newPage(); await p.goto(`${BASE}${route}`, { waitUntil: 'domcontentloaded' }); await p.waitForSelector('.kayard-admin-shell', { state: 'attached', timeout: 25000 }).catch(() => {}); await p.waitForTimeout(1500);
   const u = await p.evaluate(nameProbe); if (u.length) res.unnamed.push({ route, controls: u.slice(0, 8), count: u.length }); await p.close();
 }
 { // Back / Forward / Dashboard by keyboard
-  const p = await ctx.newPage(); await p.goto(`${BASE}/admin/users`); await p.waitForSelector('.kayad-admin-shell', { state: 'attached' }); await p.waitForTimeout(1200);
+  const p = await ctx.newPage(); await p.goto(`${BASE}/admin/users`); await p.waitForSelector('.kayard-admin-shell', { state: 'attached' }); await p.waitForTimeout(1200);
   await p.goto(`${BASE}/admin/cars`); await p.waitForTimeout(1200);
   const back = p.locator('button[aria-label="Go to previous page"]').first(); const fwd = p.locator('[aria-label="Go forward to next page"]').first();
   const h = { backPresent: await back.count() > 0, forwardPresent: await fwd.count() > 0 };
@@ -31,7 +31,7 @@ for (const route of routes) {
   res.history = h; await p.close();
 }
 { // modal focus management on dealer verifications
-  const p = await ctx.newPage(); await p.goto(`${BASE}/admin/dealer-verifications`); await p.waitForSelector('.kayad-admin-shell', { state: 'attached' }); await p.waitForTimeout(2500);
+  const p = await ctx.newPage(); await p.goto(`${BASE}/admin/dealer-verifications`); await p.waitForSelector('.kayard-admin-shell', { state: 'attached' }); await p.waitForTimeout(2500);
   const opener = p.locator('button').filter({ hasText: /Suspend|Request suspension|Request reinstatement|Reinstate/ }).first();
   const d = { openerFound: await opener.count() > 0 };
   if (d.openerFound) {
@@ -51,5 +51,5 @@ for (const route of routes) {
 { // status / error announcements present on key routes (role=status|alert|aria-live regions in the DOM)
   for (const route of ['/admin/dealer-verifications', '/admin/settings', '/admin/reviews']) { const p = await ctx.newPage(); await p.goto(`${BASE}${route}`); await p.waitForTimeout(2500); res.live.push({ route, regions: await p.evaluate(() => document.querySelectorAll('[role=status],[role=alert],[aria-live]').length) }); await p.close(); }
 }
-{ const p = await ctx.newPage(); await p.goto(`${BASE}/admin/users`); await p.waitForSelector('.kayad-admin-shell', { state: 'attached' }); await p.waitForTimeout(1500); res.navSnapshot = await p.locator('nav').first().ariaSnapshot().catch(() => null); await p.close(); }
+{ const p = await ctx.newPage(); await p.goto(`${BASE}/admin/users`); await p.waitForSelector('.kayard-admin-shell', { state: 'attached' }); await p.waitForTimeout(1500); res.navSnapshot = await p.locator('nav').first().ariaSnapshot().catch(() => null); await p.close(); }
 await b.close(); fs.writeFileSync(`${OUT}/a11y-extra.json`, JSON.stringify(res, null, 1)); console.log(JSON.stringify({ unnamedRoutes: res.unnamed.length, history: res.history, dialog: res.dialog, live: res.live }, null, 1));

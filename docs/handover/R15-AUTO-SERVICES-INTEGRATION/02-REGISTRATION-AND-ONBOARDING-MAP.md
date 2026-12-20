@@ -10,4 +10,4 @@
 
 Rules verified: one business per owner `user_id`; invalid or third model → 400; re-apply as the other model → 409, no mutation; admin governance (`/api/admin/inspection-governance/*`) now admits **only admin/superadmin** (R15 fix, doc 11). The chooser UI hides all legacy individual types (journey 45).
 
-`providerService.createProvider` is **not routed** (dead path); the live path is `phase22Service.registerProvider` → RPC `kayad_create_inspection_provider_application`.
+`providerService.createProvider` is **not routed** (dead path); the live path is `phase22Service.registerProvider` → RPC `kayard_create_inspection_provider_application`.

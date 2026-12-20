@@ -24,15 +24,15 @@
 import { test, expect } from '@playwright/test';
 
 const waitForAppShell = async (page: any) => {
-  // The KAYAD shell renders a banner with the brand name.
-  await page.waitForSelector('text=KAYAD', { timeout: 30000 });
+  // The KAYARD shell renders a banner with the brand name.
+  await page.waitForSelector('text=KAYARD', { timeout: 30000 });
 };
 
 test.describe('Workflow certification — environment evidence', () => {
   test('frontend build serves and renders the marketplace shell (buyer browsing)', async ({ page }) => {
     await page.goto('/');
     await waitForAppShell(page);
-    await expect(page.getByLabel('KAYAD marketplace').first()).toBeVisible();
+    await expect(page.getByLabel('KAYARD marketplace').first()).toBeVisible();
     // Navigation surface for the buyer workflows (exact match: the brand
     // logo button also contains the word "Marketplace")
     await expect(page.getByRole('link', { name: 'Marketplace', exact: true }).first()).toBeVisible();
@@ -58,7 +58,7 @@ test.describe('Workflow certification — environment evidence', () => {
     await expect(page.locator('body')).not.toBeEmpty();
     await page.getByRole('link', { name: 'Marketplace', exact: true }).first().click();
     await page.waitForTimeout(1000);
-    await expect(page.getByLabel('KAYAD marketplace').first()).toBeVisible();
+    await expect(page.getByLabel('KAYARD marketplace').first()).toBeVisible();
     // No uncaught client errors from the navigation
     expect(errors.filter((e) => !e.includes('favicon'))).toEqual([]);
   });
@@ -83,7 +83,7 @@ test.describe('Workflow certification — environment evidence', () => {
     await waitForAppShell(page);
     await page.reload();
     await waitForAppShell(page);
-    await expect(page.getByLabel('KAYAD marketplace').first()).toBeVisible();
+    await expect(page.getByLabel('KAYARD marketplace').first()).toBeVisible();
   });
 
   test('network failure: API unreachable does not crash the app or fabricate data', async ({ page }) => {
@@ -98,7 +98,7 @@ test.describe('Workflow certification — environment evidence', () => {
     // Shell still renders; no crash. (Catalog data is served from the
     // frontend's bundled initial dataset, not a live API — no silent
     // mock-after-real-failure switch is possible here.)
-    await expect(page.getByLabel('KAYAD marketplace').first()).toBeVisible();
+    await expect(page.getByLabel('KAYARD marketplace').first()).toBeVisible();
     expect(errors).toEqual([]);
   });
 
@@ -106,6 +106,6 @@ test.describe('Workflow certification — environment evidence', () => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/');
     await waitForAppShell(page);
-    await expect(page.getByLabel('KAYAD marketplace').first()).toBeVisible();
+    await expect(page.getByLabel('KAYARD marketplace').first()).toBeVisible();
   });
 });

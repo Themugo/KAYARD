@@ -106,7 +106,7 @@ export const disburseB2C = async ({
 
   // ── Mark canonical payout processing BEFORE provider call ──
   if (payoutId) {
-    const { error } = await getSupabase().rpc("kayad_mark_dealer_payout_atomic", {
+    const { error } = await getSupabase().rpc("kayard_mark_dealer_payout_atomic", {
       p_payout: payoutId,
       p_status: "processing",
       p_conversation_id: null,
@@ -131,7 +131,7 @@ export const disburseB2C = async ({
   // timeout callbacks and later reconciliation able to locate the canonical
   // payout even when the provider callback is delayed.
   if (payoutId && data?.ConversationID) {
-    await getSupabase().rpc("kayad_mark_dealer_payout_atomic", {
+    await getSupabase().rpc("kayard_mark_dealer_payout_atomic", {
       p_payout: payoutId,
       p_status: "processing",
       p_conversation_id: data.ConversationID,
@@ -142,7 +142,7 @@ export const disburseB2C = async ({
 
   if (data.ErrorCode) {
     if (payoutId) {
-      await getSupabase().rpc("kayad_mark_dealer_payout_atomic", {
+      await getSupabase().rpc("kayard_mark_dealer_payout_atomic", {
         p_payout: payoutId,
         p_status: "failed",
         p_conversation_id: data.OriginatorConversationID || null,

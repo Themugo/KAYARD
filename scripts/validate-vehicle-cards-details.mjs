@@ -21,7 +21,7 @@ const checks = [
   ['Detail page main gallery uses contain', /object-contain bg-\[#EEF7F5\] p-2/.test(page)],
   ['Detail page thumbnails remain horizontally scrollable', /overflow-x-auto/.test(page) && /object-contain bg-\[#EEF7F5\] p-1/.test(page)],
   ['Detail page save and seller chat remain wired', /toggleSaveVehicle\(vehicle\.id\)/.test(page) && /openChat\(vehicle\.id\)/.test(page)],
-  ['Existing card theme tokens retain KAYAD navy and teal', /#0a3340/i.test(css) && /#176b87/i.test(css)],
+  ['Existing card theme tokens retain KAYARD navy and teal', /#0a3340/i.test(css) && /#176b87/i.test(css)],
   ['No object-fit crop remains in primary card or gallery renderers', !/object-cover/.test(card) && !/object-cover/.test(modal) && !/object-cover/.test(page)],
 ];
 for (const [label, pass] of checks) console.log(`${pass ? 'PASS' : 'FAIL'} ${label}`);

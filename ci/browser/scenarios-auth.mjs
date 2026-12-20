@@ -16,13 +16,13 @@ http.createServer((req, res) => {
   res.writeHead(200, { 'content-type': 'text/html', 'cache-control': 'public, max-age=0, must-revalidate' }); fs.createReadStream(path.join(cur, 'index.html')).pipe(res);
 }).listen(PORT);
 const base = `http://127.0.0.1:${PORT}`; const seed = JSON.parse(fs.readFileSync('ci/db-journeys/out/browser-seed.json')); const rid = (d) => JSON.parse(fs.readFileSync(path.join(d, 'release.json'))).releaseId;
-const meta = (p) => p.evaluate(() => document.querySelector('meta[name="kayad-release"]')?.content).catch(() => 'EVAL-FAIL');
+const meta = (p) => p.evaluate(() => document.querySelector('meta[name="kayard-release"]')?.content).catch(() => 'EVAL-FAIL');
 const results = []; const check = (s, n, pass, d) => { results.push({ scenario: s, name: n, pass, detail: d ?? '' }); console.log(pass ? 'PASS' : 'FAIL', `[${s}]`, n, d ?? ''); };
 const go = async (p, url, ms = 15000) => { try { await p.goto(url, { waitUntil: 'domcontentloaded', timeout: ms }); return true; } catch { return false; } };
 const b = await chromium.launch({ args: ['--disable-dev-shm-usage', '--disable-gpu'] }); const errs = [];
 async function withWorker() { cur = A; const ctx = await b.newContext(); const p = await ctx.newPage(); p.on('pageerror', (e) => errs.push(e.message)); await go(p, base + '/'); await p.waitForTimeout(1200); await p.evaluate(async () => { await navigator.serviceWorker.register('/sw.js'); await navigator.serviceWorker.ready; }); await p.reload({ waitUntil: 'domcontentloaded' }); await p.waitForTimeout(1200); return { ctx, p }; }
 const apiJson = (p, url, opt) => p.evaluate(async ([u, o]) => { const t = (await (await fetch('/api/v1/auth/csrf', { credentials: 'include' })).json()).csrfToken; const r = await fetch(u, { method: o?.method || 'GET', credentials: 'include', headers: { 'content-type': 'application/json', 'x-csrf-token': t, 'x-xsrf-token': t, 'idempotency-key': 'k' + Math.random() }, body: o?.body ? JSON.stringify(o.body) : undefined }); return { status: r.status, j: await r.json().catch(() => null) }; }, [url, opt]);
-const loginUI = async (p, email) => { await go(p, base + '/login'); await p.waitForSelector('input[type=email]', { timeout: 10000 }); await p.fill('input[type=email]', email); await p.fill('input[type=password]', seed.password); await p.click('.kayad-auth-submit'); await p.waitForTimeout(3000); };
+const loginUI = async (p, email) => { await go(p, base + '/login'); await p.waitForSelector('input[type=email]', { timeout: 10000 }); await p.fill('input[type=email]', email); await p.fill('input[type=password]', seed.password); await p.click('.kayard-auth-submit'); await p.waitForTimeout(3000); };
 const me = (p) => apiJson(p, '/api/v1/auth/me');
 try {
   // S6a: signed-in session survives a release update

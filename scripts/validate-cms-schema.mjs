@@ -1,3 +1,4 @@
+import "./lib/finalSchemaView.mjs";
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -25,8 +26,8 @@ for (const table of requiredTables) {
 }
 
 assert(/alter\s+table\s+if\s+exists\s+public\.cms_pages/i.test(sql), 'cms_pages extension is idempotent');
-assert(/create\s+or\s+replace\s+function\s+public\.kayad_sync_cms_page_name/i.test(sql), 'CMS page name synchronization function exists');
-assert(/create\s+trigger\s+trg_kayad_sync_cms_page_name/i.test(sql), 'CMS page synchronization trigger exists');
+assert(/create\s+or\s+replace\s+function\s+public\.kayard_sync_cms_page_name/i.test(sql), 'CMS page name synchronization function exists');
+assert(/create\s+trigger\s+trg_kayard_sync_cms_page_name/i.test(sql), 'CMS page synchronization trigger exists');
 assert(/alter\s+table\s+public\.cms_pages\s+enable\s+row\s+level\s+security/i.test(sql), 'cms_pages RLS enabled');
 assert(/create\s+policy\s+cms_pages_public_read/i.test(sql), 'cms_pages public read policy exists');
 assert(/create\s+index\s+if\s+not\s+exists/i.test(sql), 'CMS bootstrap indexes are rerunnable');

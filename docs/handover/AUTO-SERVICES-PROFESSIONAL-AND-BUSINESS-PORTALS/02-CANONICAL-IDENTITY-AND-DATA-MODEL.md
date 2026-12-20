@@ -11,7 +11,7 @@ Eleven things are kept **separate** on purpose. None implies another.
 | Ownership | `inspection_providers.user_id` | not transferable by any API in R16 |
 | Membership | `inspection_staff` (`affiliation_status`, `is_active`) | invitation → accept → business confirm (both sides) |
 | Staff role | `inspection_staff.access_role` | owner / garage_admin / org_admin by rank; DB-enforced |
-| Professional verification | `professional_profiles.status` | **governance only** (admin / superadmin) via `kayad_professional_decide` |
+| Professional verification | `professional_profiles.status` | **governance only** (admin / superadmin) via `kayard_professional_decide` |
 | Business verification | `inspection_providers.verification_status`, `lifecycle_stage` | governance only |
 | Service eligibility | `provider_service_capabilities.status='verified'` per category | governance only |
 | Publication | `lifecycle_stage='ACTIVE'` + `verification_status='verified'` | governance only |

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Brand and legal identity gate. KAYARD.KE = marketplace brand; Kayard Motor Hub = registered business.
-// Only customer-facing surfaces are checked; technical identifiers (kayad_* DB objects, CSS classes, header names, env vars) are exempt and documented.
+// Only customer-facing surfaces are checked; technical identifiers (kayard_* DB objects, CSS classes, header names, env vars) are exempt and documented.
 import fs from "node:fs";
 import path from "node:path";
 const root = process.cwd();

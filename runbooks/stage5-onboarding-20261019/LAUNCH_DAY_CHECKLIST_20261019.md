@@ -8,7 +8,7 @@
 | 2 ⛔ | Required env vars **present** | `for v in WEBHOIST_EMAIL BREVO_API_KEY BREVO_FROM_EMAIL FRONTEND_URL REQUIRE_EMAIL_VERIFICATION JWT_SECRET REFRESH_TOKEN_SECRET SUPABASE_URL SUPABASE_SERVICE_ROLE_KEY; do [ -n "${!v}" ] && echo "$v set" \|\| echo "$v MISSING"; done` (adjust names to your host's secret store) | list of "set/MISSING" | ☐ |
 | 3 ⛔ | `REQUIRE_EMAIL_VERIFICATION=true` set explicitly | host config | — | ☐ |
 | 4 ⛔ | **Owner account exists and its email is verified** (otherwise owner-only controls refuse with `OWNER_EMAIL_UNVERIFIED`, and an unregistered owner address could be claimed by someone else) | read-only: `select email_verified, status, role from users where lower(email)=lower('<owner email>');` | one row, `email_verified=t` | ☐ |
-| 5 ⛔ | Database has the registration function and tables | read-only: `select proname from pg_proc where proname='kayad_register_identity_atomic';` and `select to_regclass('public.system_settings');` | both found | ☐ |
+| 5 ⛔ | Database has the registration function and tables | read-only: `select proname from pg_proc where proname='kayard_register_identity_atomic';` and `select to_regclass('public.system_settings');` | both found | ☐ |
 | 6 ⛔ | Migration state matches the repository chain (181 files) | `supabase migration list` against the target | "Remote" equals the 181 | ☐ |
 | 7 | Gated migrations **not** applied unless separately approved | preflight scripts in `runbooks/stage4-rehearsal-20261018` | — | ☐ |
 | 8 ⛔ | Brevo sender verified; SPF/DKIM pass | Brevo dashboard | screenshot/notes | ☐ |

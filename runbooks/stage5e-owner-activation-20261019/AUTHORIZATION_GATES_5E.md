@@ -19,7 +19,7 @@
 | 13 | Windows working-tree reconciliation | **NOT MET** | tree unavailable; commands in `WINDOWS_READONLY_COMMANDS_5E.md` |
 
 ## The next requests, worded exactly (for later; **not** authorised by this document)
-1. *Confirmation only:* "Project `ubvgixwhfybbyjuvxboj` is KAYAD production / is not production" plus "my first owner address is `<exact>`" plus "Path A / Path B".
+1. *Confirmation only:* "Project `ubvgixwhfybbyjuvxboj` is KAYARD production / is not production" plus "my first owner address is `<exact>`" plus "Path A / Path B".
 2. *Read-only export:* "Export the statements of the 38 hosted-only migration versions listed in `hosted_only_norm.txt` from `supabase_migrations.schema_migrations` into a local file for review" (SELECT only; no change).
 3. *Staging creation:* "Create one Supabase branch of `ubvgixwhfybbyjuvxboj` named `stage5e-staging`" (cost implications are shown by Supabase before creation) — then separately: "Apply migrations X..Y plus the 5B and 5C candidates to branch `stage5e-staging` only; rollback = delete/reset the branch."
 

@@ -33,7 +33,7 @@ PASS  1440px no fixed mobile dock at desktop width  {"dock":false}
 locator.fill: Error: Element is not an <input>, <textarea>, <select> or [contenteditable] and does not have a role allowing [aria-readonly]
 Call log:
 [2m  - waiting for getByLabel('Search vehicles', { exact: true }).first()[22m
-[2m    - locator resolved to <button type="button" id="btn-mobile-search" aria-label="Search vehicles" class="kayad-util kayad-search-mobile">…</button>[22m
+[2m    - locator resolved to <button type="button" id="btn-mobile-search" aria-label="Search vehicles" class="kayard-util kayard-search-mobile">…</button>[22m
 [2m    - fill("Prado")[22m
 [2m  - attempting fill action[22m
 [2m    - waiting for element to be visible, enabled and editable[22m
@@ -41,7 +41,7 @@ Call log:
     at run (/home/claude/p13/scripts/browser-certify-mobile-nav.mjs:120:63) {
   log: [
     "  - waiting for getByLabel('Search vehicles', { exact: true }).first()",
-    '    - locator resolved to <button type="button" id="btn-mobile-search" aria-label="Search vehicles" class="kayad-util kayad-search-mobile">…</button>',
+    '    - locator resolved to <button type="button" id="btn-mobile-search" aria-label="Search vehicles" class="kayard-util kayard-search-mobile">…</button>',
     '    - fill("Prado")',
     '  - attempting fill action',
     '    - waiting for element to be visible, enabled and editable'

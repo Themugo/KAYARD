@@ -10,7 +10,7 @@ const ser = read("backend/services/support/supportSerializers.js");
 const mig = read("supabase/migrations/20261009150000_support_resolution_hardening.sql");
 const checks = [
   ["canonical controller", ctl.includes("export const createTicket") && ctl.includes("export const staffUpdate")],
-  ["single service writes through atomic RPCs", ["kayad_support_create_case", "kayad_support_append_message", "kayad_support_update_case", "kayad_support_rate_case"].every(n => svc.includes(n))],
+  ["single service writes through atomic RPCs", ["kayard_support_create_case", "kayard_support_append_message", "kayard_support_update_case", "kayard_support_rate_case"].every(n => svc.includes(n))],
   ["staff routes use explicit support capabilities, not adminOnly", routes.includes("requireSupportViewer") && routes.includes("requireSupportAgent") && !routes.includes("adminOnly")],
   ["every write route (POST/PATCH/PUT on staff paths) is agent-only", [...routes.matchAll(/router\.(post|patch|put)\("(\/staff\/[^"]*|\/:id\/status)"[^\n]*/g)].every(m => m[0].includes("requireSupportAgent"))],
   ["support access never uses the generic all-permissions shortcut", !/hasPermission|getEffectivePermissions/.test(read("backend/middleware/supportAccess.js").replace(/\/\/.*$/gm, ""))],
@@ -24,7 +24,7 @@ const checks = [
   ["rpc functions are service_role only", mig.includes("FROM anon, authenticated") && mig.includes("TO service_role")],
   ["owner SELECT limited to safe columns (no messages)", mig.includes("GRANT SELECT (") && !/GRANT SELECT \([^)]*messages/.test(mig)],
   ["no direct customer writes", mig.includes("DROP POLICY IF EXISTS support_tickets_user_insert") && mig.includes("REVOKE ALL ON support_tickets FROM authenticated")],
-  ["lifecycle + row_version concurrency", mig.includes("kayad_support_transition_allowed") && mig.includes("SUPPORT_VERSION_CONFLICT")],
+  ["lifecycle + row_version concurrency", mig.includes("kayard_support_transition_allowed") && mig.includes("SUPPORT_VERSION_CONFLICT")],
   ["legacy admin facade delegates to the service", read("backend/routes/supportTicketAdminRoutes.js").includes("staffUpdate") && !exists("backend/controllers/supportTicketAdminController.js")],
   ["staff workspace mounted in AdminView", read("src/features/AdminView.tsx").includes("AdminSupportWorkspace")],
   ["orphan support pages removed", !exists("src/pages/Support.tsx") && !exists("src/pages/seller/SellerSupport.jsx") && !exists("src/pages/admin/AdminSupportTickets.jsx")],

@@ -1,7 +1,7 @@
 import { defineConfig, devices } from '@playwright/test';
 
 /**
- * Playwright E2E Test Configuration for KAYAD
+ * Playwright E2E Test Configuration for KAYARD
  *
  * This configuration covers all critical business workflows:
  * - Dealer onboarding
@@ -26,7 +26,7 @@ export default defineConfig({
   // the older marketplace suites are opt-in until their live fixtures are
   // provisioned. Set E2E_WITH_BACKEND=1 to run everything once a staging
   // backend exists.
-  grep: process.env.E2E_WITH_BACKEND ? undefined : process.env.E2E_RELEASE ? /canonical onboarding|Workflow certification|KAYAD marketplace controls|KAYAD Phase 5/ : /canonical onboarding|Workflow certification|KAYAD marketplace controls/,
+  grep: process.env.E2E_WITH_BACKEND ? undefined : process.env.E2E_RELEASE ? /canonical onboarding|Workflow certification|KAYARD marketplace controls|KAYARD Phase 5/ : /canonical onboarding|Workflow certification|KAYARD marketplace controls/,
 
   // Run tests in files in parallel
   fullyParallel: true,

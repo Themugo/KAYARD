@@ -15,7 +15,7 @@ const overview = { success: true, canManage: true, self: { id: 'o1' }, bootstrap
     if (/auth\/me/.test(path)) return globalThis.__anon ? j({ success: false, message: 'no' }, 401) : j({ success: true, user });
     if (/auth\/login/.test(path)) { loginTries++; const body = JSON.parse(r.request().postData() || '{}'); return body.mfaCode ? j({ success: true, user }) : j({ success: false, code: 'MFA_REQUIRED', mfaRequired: true, message: 'Enter the 6-digit code from your authenticator app, or a recovery code.' }, 401); }
     if (path === '/api/owner' || path === '/api/v1/owner') return j(overview);
-    if (/owner\/mfa\/enroll/.test(path)) return j({ success: true, secret: 'JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP', otpauthUri: 'otpauth://totp/KAYAD:owner' }, 201);
+    if (/owner\/mfa\/enroll/.test(path)) return j({ success: true, secret: 'JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP', otpauthUri: 'otpauth://totp/KAYARD:owner' }, 201);
     if (/owner\/mfa\/activate/.test(path)) { enrolled = true; return j({ success: true, enrolled: true, recoveryCodes: ['7VGJ4-NU8MD', '4KKVZ-TEHVY', 'U57EP-T5378', 'RNF5U-AHVHV', 'EDQXD-S7H2L', '6Z7TB-UZTG8', '873SD-APCM8', 'UCDVW-BLG36', 'V8C9W-UULLB', 'WHM6G-JRYWD'] }); }
     if (/owner\/mfa/.test(path)) return j({ success: true, mfa: { installed: true, enrolled, pending: false, keyConfigured: true, policy: 'enrolled_only', recoveryCodesRemaining: enrolled ? 10 : 0 } });
     return j({ success: true, data: [], items: [] });

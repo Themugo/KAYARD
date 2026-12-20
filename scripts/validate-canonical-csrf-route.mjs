@@ -17,7 +17,7 @@ expect(/router\.use\(["']\/auth["']\s*,\s*authLimiter\s*,\s*authRoutes\)/.test(v
 expect(/app\.use\(["']\/api\/v1["']\s*,\s*v1Routes\)/.test(server), "server.js does not mount v1Routes at /api/v1");
 expect(/CSRF_BOOTSTRAP_PATH\s*=\s*["']\/v1\/auth\/csrf["']/.test(client), "frontend CSRF bootstrap path is not /v1/auth/csrf");
 expect(/withCredentials:\s*true/.test(client), "frontend API client does not use credentials");
-expect(/X-KAYAD-Canonical-Route/.test(auth), "CSRF route does not expose canonical-route diagnostic header");
+expect(/X-KAYARD-Canonical-Route/.test(auth), "CSRF route does not expose canonical-route diagnostic header");
 
 const legacyClientRefs = [...client.matchAll(/(?:\/api\/auth\/csrf|(?<!\/v1)\/auth\/csrf)/g)].map((m) => m[0]);
 expect(legacyClientRefs.length === 0, `legacy CSRF client path remains: ${legacyClientRefs.join(", ")}`);
@@ -25,9 +25,9 @@ expect(legacyClientRefs.length === 0, `legacy CSRF client path remains: ${legacy
 console.log(`STATIC CSRF ROUTE CONTRACT: ${failures.length ? "FAIL" : "PASS"}`);
 for (const failure of failures) console.log(` - ${failure}`);
 
-const target = process.env.KAYAD_API_BASE_URL || process.env.VITE_API_URL || "";
+const target = process.env.KAYARD_API_BASE_URL || process.env.VITE_API_URL || "";
 if (!target) {
-  console.log("RUNTIME CSRF ROUTE CONTRACT: BLOCKED (set KAYAD_API_BASE_URL or VITE_API_URL to probe a live server)");
+  console.log("RUNTIME CSRF ROUTE CONTRACT: BLOCKED (set KAYARD_API_BASE_URL or VITE_API_URL to probe a live server)");
 } else {
   const normalized = target.replace(/\/$/, "");
   const url = normalized.endsWith("/api") ? `${normalized}/v1/auth/csrf` : `${normalized}/api/v1/auth/csrf`;

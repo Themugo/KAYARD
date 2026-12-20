@@ -1,8 +1,8 @@
-# KAYAD Media Event Engine
+# KAYARD Media Event Engine
 
 ## Overview
 
-The **Media Event Engine** is the real-time orchestration layer responsible for synchronizing every live auction event across the KAYAD ecosystem. It acts as the central nervous system of KAYAD's live auction ecosystem, enabling every auction event to flow seamlessly into broadcasts, notifications, analytics, replays, and future multimedia experiences.
+The **Media Event Engine** is the real-time orchestration layer responsible for synchronizing every live auction event across the KAYARD ecosystem. It acts as the central nervous system of KAYARD's live auction ecosystem, enabling every auction event to flow seamlessly into broadcasts, notifications, analytics, replays, and future multimedia experiences.
 
 ## Architecture
 
@@ -319,4 +319,4 @@ mediaEventEngine/
 
 ## License
 
-Internal use - KAYAD Platform
+Internal use - KAYARD Platform

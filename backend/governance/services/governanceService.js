@@ -758,7 +758,7 @@ class GovernanceService {
   async generateCaseNumber(prefix) {
     const timestamp = Date.now().toString(36).toUpperCase();
     const random = crypto.randomBytes(2).toString('hex').toUpperCase();
-    return `KAYAD-${prefix}-${timestamp.slice(-4)}${random}`;
+    return `KAYARD-${prefix}-${timestamp.slice(-4)}${random}`;
   }
 
   /**

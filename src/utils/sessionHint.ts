@@ -5,7 +5,7 @@
  * first-time visitor or a signed-out browser sees a working Sign In button immediately instead of
  * waiting for a slow server.
  */
-const KEY = 'kayad_session_hint';
+const KEY = 'kayard_session_hint';
 
 export function hasSessionHint(): boolean {
   try { return window.localStorage.getItem(KEY) === '1'; } catch { return false; }

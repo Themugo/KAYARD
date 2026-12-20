@@ -3,8 +3,8 @@
 ## Provenance
 | Item | Value |
 |---|---|
-| Foundation | `KAYAD-STAGE5D-HOSTED-PREFLIGHT-READINESS-FULL-PROJECT-20261019.zip` sha256 `b44dc4f2…45c5` — **matches the expected value**; `unzip -t` clean |
-| What was pushed | public repo `Themugo/KAYAD`, `main` HEAD = `0a3d10bb…` ("Stage 5E: owner verification recovery…"), parent `a8d79bfd` (first Stage 5E pass), then `552aa5a5` (Stage 5D). Inspected by a **read-only clone in a separate directory** |
+| Foundation | `KAYARD-STAGE5D-HOSTED-PREFLIGHT-READINESS-FULL-PROJECT-20261019.zip` sha256 `b44dc4f2…45c5` — **matches the expected value**; `unzip -t` clean |
+| What was pushed | public repo `Themugo/KAYARD`, `main` HEAD = `0a3d10bb…` ("Stage 5E: owner verification recovery…"), parent `a8d79bfd` (first Stage 5E pass), then `552aa5a5` (Stage 5D). Inspected by a **read-only clone in a separate directory** |
 | Is `main` the Stage 5D archive? | **No** — `main` = 5D + the two Stage 5E packages. Not assumed identical, compared |
 | `main` vs the Stage 5E.2 package I delivered | tree diff: **no content differences** except (a) `*.log` files that `.gitignore` excludes and (b) one file, `runbooks/stage4-rehearsal-20261018/stage4_migration_risk_matrix.tsv`, which is CRLF in every archive since Stage 4 but LF in Git (`.gitattributes`: `* text=auto eol=lf`); identical after stripping CR. Left as is ⇒ `0a3d10bb` is that package |
 | Branch / working-tree state of the Windows clone | **not observable from this environment** (read-only commands in `WINDOWS_READONLY_COMMANDS_5E.md`). Whether the owner has uncommitted local changes is UNKNOWN |
@@ -24,7 +24,7 @@
 | 7 | `backend/tests/regression/stage5e1BrevoReadiness.test.js` | new | tool tests | 12 |
 | 8 | `runbooks/stage5e1-brevo-first-20261020/*` (10 docs, candidate patch) | docs | deliverables | n/a |
 | 9 | `evidence/stage5e1-20261020/*` | evidence | logs, sanitized scan summaries | n/a |
-| 10 | `KAYAD_STAGE5E1_BREVO_FIRST_REPORT_20261020.md`, `README_STAGE5E1_RELEASE.md`, SHA-256 manifest | docs | report, manifest | n/a |
+| 10 | `KAYARD_STAGE5E1_BREVO_FIRST_REPORT_20261020.md`, `README_STAGE5E1_RELEASE.md`, SHA-256 manifest | docs | report, manifest | n/a |
 
 ## Explicitly NOT changed
 `.gitleaks.toml` (no allow-list), all application source, migrations, dependencies and lockfiles, `.github/workflows/*` (candidate patch only), package scripts, any assertion in an existing test, the Windows tree, any hosted system.

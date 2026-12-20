@@ -1,6 +1,6 @@
 ---
 name: Feature Request
-about: Suggest an idea for KAYAD
+about: Suggest an idea for KAYARD
 title: '[FEATURE] '
 labels: enhancement
 assignees: ''
@@ -14,7 +14,7 @@ tags: [templates, issues]
 
 ## Feature Description
 
-A clear and concise description of the feature you'd like to see added to KAYAD.
+A clear and concise description of the feature you'd like to see added to KAYARD.
 
 ## Problem Statement
 

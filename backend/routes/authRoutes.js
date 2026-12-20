@@ -42,8 +42,8 @@ router.get("/csrf", (req, res) => {
     return res.status(503).json({ success: false, message: "CSRF token unavailable" });
   }
   res.setHeader("Cache-Control", "no-store");
-  res.setHeader("X-KAYAD-Canonical-Route", "/api/v1/auth/csrf");
-  res.setHeader("X-KAYAD-API-Contract", "v1");
+  res.setHeader("X-KAYARD-Canonical-Route", "/api/v1/auth/csrf");
+  res.setHeader("X-KAYARD-API-Contract", "v1");
   return res.json({ success: true, csrfToken: token, route: "/api/v1/auth/csrf" });
 });
 

@@ -27,7 +27,7 @@ const NAV_TITLES: Record<string, string> = {
   'dealer-dashboard': 'Dealer workspace',
   sell: 'Sell your vehicle',
   seller: 'Sell your vehicle',
-  kayadlive: 'KAYARD Live',
+  kayardlive: 'KAYARD Live',
   admin: 'Admin',
 };
 

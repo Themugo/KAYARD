@@ -22,7 +22,7 @@ fs.mkdirSync(out, { recursive: true });
     const m = await page.evaluate(() => {
       const de = document.documentElement;
       const hdr = document.querySelector('header, nav');
-      const bn = document.querySelector('.kayad-mobile-bottom-nav');
+      const bn = document.querySelector('.kayard-mobile-bottom-nav');
       const r = e => { if (!e) return null; const b = e.getBoundingClientRect(); return { top: Math.round(b.top), h: Math.round(b.height), w: Math.round(b.width) }; };
       const over = []; document.querySelectorAll('body *').forEach(e => { const b = e.getBoundingClientRect(); if (b.right > de.clientWidth + 1 && b.width > 0 && getComputedStyle(e).position !== 'fixed') over.push((e.className && e.className.toString().slice(0, 50)) || e.tagName); });
       return { scrollW: de.scrollWidth, clientW: de.clientWidth, header: r(hdr), bottomNav: r(bn), overflowers: over.slice(0, 5), status: [...document.querySelectorAll('#market-journey span')].map(s => s.textContent.trim()).slice(0, 4), h1: (document.querySelector('h1') || {}).textContent, bodyPadBottom: getComputedStyle(document.body).paddingBottom };

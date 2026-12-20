@@ -7,7 +7,7 @@ BASE="${1:?base}"; SQL="${2:?candidate}"; RB="${3:?rollback}"; LOG="${4:-/dev/st
 case "${PGHOST:-}" in 127.0.0.1|localhost|::1) ;; *) echo "REFUSING: host is not loopback"; exit 2;; esac
 case "$BASE" in *_disposable) ;; *) echo "REFUSING: database must end with _disposable"; exit 2;; esac
 exec > >(tee "$LOG") 2>&1
-DB="kayad16_mfa_$$_disposable"; pass=0; fail=0
+DB="kayard16_mfa_$$_disposable"; pass=0; fail=0
 q(){ psql -X -q -At -d "$DB" -c "$1" 2>&1; }
 chk(){ local n="$1" s="$2" w="$3" g; g="$(q "$s" | tr -d '\n')"; if [ "$g" = "$w" ]; then pass=$((pass+1)); echo "PASS  $n"; else fail=$((fail+1)); echo "FAIL  $n :: want [$w] got [$g]"; fi; }
 cleanup(){ psql -X -q -d postgres -c "DROP DATABASE IF EXISTS \"$DB\"" >/dev/null 2>&1; }; trap cleanup EXIT

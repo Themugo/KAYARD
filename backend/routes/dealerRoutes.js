@@ -1378,7 +1378,7 @@ router.post(
     const dealer = await findById("users", req.user.id, "phone");
     if (!dealer?.phone) return res.status(400).json({ success: false, message: "A dealer payout phone number is required" });
 
-    const { data: prepared, error: prepareError } = await getSupabase().rpc("kayad_prepare_dealer_payout_atomic", {
+    const { data: prepared, error: prepareError } = await getSupabase().rpc("kayard_prepare_dealer_payout_atomic", {
       p_escrow: escrowId,
       p_dealer: req.user.id,
       p_phone: dealer.phone,

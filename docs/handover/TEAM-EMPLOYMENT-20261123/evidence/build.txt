@@ -1,5 +1,5 @@
 
-> kayad@0.0.0 build
+> kayard@0.0.0 build
 > vite build
 
 vite v8.2.4 building client environment for production...
@@ -102,7 +102,7 @@ dist/assets/api-DbPayVD-.js                               5.63 kB │ gzip:   1.
 dist/assets/MarketplaceOfferPanel-BBECPKpi.js             6.44 kB │ gzip:   2.48 kB
 dist/assets/EnterpriseCommandCenter-DKm1N_1U.js           7.09 kB │ gzip:   2.34 kB
 dist/assets/jsx-runtime-B1mzoIoL.js                       7.89 kB │ gzip:   2.98 kB
-dist/assets/KAYADLive-nfx85bkP.js                         8.73 kB │ gzip:   3.12 kB
+dist/assets/KAYARDLive-nfx85bkP.js                         8.73 kB │ gzip:   3.12 kB
 dist/assets/AdminTransactions-CW9lZNCz.js                 8.89 kB │ gzip:   3.04 kB
 dist/assets/AdminBroadcast-BEjQ_7gN.js                    9.50 kB │ gzip:   3.16 kB
 dist/assets/AdminFeedback-1lnIK8iq.js                     9.61 kB │ gzip:   3.10 kB

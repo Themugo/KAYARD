@@ -3,7 +3,7 @@
 //
 // REAL controllers/authController.js (register, login) and middleware code.
 // The database is represented by an in-memory emulation of the CONTRACT of
-// public.kayad_register_identity_atomic (role allowlist, lower(btrim(email))
+// public.kayard_register_identity_atomic (role allowlist, lower(btrim(email))
 // uniqueness, 23505 on duplicates) and of users/user_auth rows. Nothing here
 // proves the hosted database; the SQL itself is checked statically below.
 // ============================================================
@@ -241,11 +241,11 @@ describe("S4-D-03 login: account state, inconsistent mappings and lockout", () =
 describe("S4-D-04 registration function: source contract (static, final migration state)", () => {
   const dir = path.join(repoRoot, "supabase/migrations");
   const files = fs.readdirSync(dir).filter((f) => f.endsWith(".sql")).sort();
-  const sig = "kayad_register_identity_atomic";
+  const sig = "kayard_register_identity_atomic";
   const mentioning = files.filter((f) => fs.readFileSync(path.join(dir, f), "utf8").includes(sig));
-  const defs = mentioning.filter((f) => /CREATE\s+(OR\s+REPLACE\s+)?FUNCTION\s+(public\.)?kayad_register_identity_atomic/i.test(fs.readFileSync(path.join(dir, f), "utf8")));
+  const defs = mentioning.filter((f) => /CREATE\s+(OR\s+REPLACE\s+)?FUNCTION\s+(public\.)?kayard_register_identity_atomic/i.test(fs.readFileSync(path.join(dir, f), "utf8")));
   const finalDef = fs.readFileSync(path.join(dir, defs.at(-1)), "utf8");
-  const body = finalDef.slice(finalDef.search(/CREATE\s+(OR\s+REPLACE\s+)?FUNCTION\s+public\.kayad_register_identity_atomic/i));
+  const body = finalDef.slice(finalDef.search(/CREATE\s+(OR\s+REPLACE\s+)?FUNCTION\s+public\.kayard_register_identity_atomic/i));
   const fn = body.slice(0, body.indexOf("$$;", body.indexOf("AS $$")) + 3);
 
   test("the original definition, the forward-only free-seller-policy redefinition and the forward-only restore of a placeholder body found on the hosted project (final state is asserted below)", () => {
@@ -275,9 +275,9 @@ describe("S4-D-04 registration function: source contract (static, final migratio
   });
   test("EXECUTE is service_role only: revoked from PUBLIC/anon/authenticated and restated after the definition", () => {
     const all = mentioning.map((f) => fs.readFileSync(path.join(dir, f), "utf8")).join("\n");
-    expect(all).toMatch(/REVOKE ALL ON FUNCTION public\.kayad_register_identity_atomic\([^)]*\) FROM PUBLIC/);
-    expect(all).toMatch(/REVOKE EXECUTE ON FUNCTION public\.kayad_register_identity_atomic\([^)]*\)\s+FROM PUBLIC, anon, authenticated/);
-    const grants = [...all.matchAll(/GRANT EXECUTE ON FUNCTION public\.kayad_register_identity_atomic\([^)]*\)\s+TO\s+([a-z_, ]+);/gi)].map((m) => m[1].trim());
+    expect(all).toMatch(/REVOKE ALL ON FUNCTION public\.kayard_register_identity_atomic\([^)]*\) FROM PUBLIC/);
+    expect(all).toMatch(/REVOKE EXECUTE ON FUNCTION public\.kayard_register_identity_atomic\([^)]*\)\s+FROM PUBLIC, anon, authenticated/);
+    const grants = [...all.matchAll(/GRANT EXECUTE ON FUNCTION public\.kayard_register_identity_atomic\([^)]*\)\s+TO\s+([a-z_, ]+);/gi)].map((m) => m[1].trim());
     expect(grants.length).toBeGreaterThan(0);
     expect(new Set(grants)).toEqual(new Set(["service_role"]));
   });

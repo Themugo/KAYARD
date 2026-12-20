@@ -32,7 +32,7 @@ Under the strict standard (section 13 of the brief) a GO needs production prereq
 4. Redis reachable from the API.
 5. Owner decision: paperwork. Hosted has **no** `dealer_paperwork_policy` row, so the default applies: nothing required (empty documents accepted). Decide the mandatory list in Admin → Settings → Onboarding.
 6. Owner decision: deferred modules. Set `isAuctionActive=false` and `isPaymentsActive=false` in the admin control (existing Panic Room); decide whether to hide Auctions/Escrow/Inspections navigation (not changed here to protect the approved homepage).
-7. Hosted migration history stops at 2026-09-22 while the repository has 95 later migrations. Object checks show the launch path is present (section 4 of `07`), but `dealer_suspension_requests`, `dealer_reinstatement_requests` and `kayad_reconciliation_issue_rows` are absent. Reconcile by object, not by count; do not bulk-apply.
+7. Hosted migration history stops at 2026-09-22 while the repository has 95 later migrations. Object checks show the launch path is present (section 4 of `07`), but `dealer_suspension_requests`, `dealer_reinstatement_requests` and `kayard_reconciliation_issue_rows` are absent. Reconcile by object, not by count; do not bulk-apply.
 8. Frontend API URL, CORS allowlist, cookie domain/secure flags on the real domains (only a local proxy was exercised).
 
 ## 4. Honest limits of this evidence

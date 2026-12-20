@@ -82,7 +82,7 @@ describe("visits and live watchers", () => {
     expect((await svc.recordVisit({ auctionId: A, ip: "1", ua: "Googlebot" })).recorded).toBe(false);
     expect(state.rpc).toHaveLength(0);
     expect((await svc.recordVisit({ auctionId: A, ip: "1", ua: "Mozilla/5.0" })).recorded).toBe(true);
-    expect(state.rpc[0][0]).toBe("kayad_record_auction_visit");
+    expect(state.rpc[0][0]).toBe("kayard_record_auction_visit");
   });
   it("engagement fails soft (zeros, enabled:false) before the migration exists", async () => {
     state.rpcResult = { data: null, error: { message: "function does not exist" } };

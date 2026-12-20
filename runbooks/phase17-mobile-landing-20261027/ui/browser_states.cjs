@@ -6,7 +6,7 @@ const { execSync } = require('child_process');
 const fs = require('fs');
 const [base, out, label] = process.argv.slice(2);
 fs.mkdirSync(out, { recursive: true });
-const sql = q => execSync(`psql -h 127.0.0.1 -p 54329 -U postgres -d kayad_t -q -c "${q}"`, { stdio: 'pipe' });
+const sql = q => execSync(`psql -h 127.0.0.1 -p 54329 -U postgres -d kayard_t -q -c "${q}"`, { stdio: 'pipe' });
 const setMaint = on => sql(`update system_settings set value = jsonb_set(value,'{isMaintenanceMode}','${on}') where key='system_status'`);
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const results = [];

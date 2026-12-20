@@ -26,7 +26,7 @@ const check = (ok, message) => { if (!ok) failures.push(message); };
 
 check(server.indexOf("app.use(responseWrapper);") >= 0 && server.indexOf("app.use(responseWrapper);") < server.indexOf('app.use("/api/v2", v2Routes);'), "responseWrapper must be mounted before versioned routes");
 check((server.match(/app\.use\(responseWrapper\);/g) || []).length === 1, "responseWrapper must have exactly one registration");
-check(hooks.includes("res.json = function kayadResponseJson") && !hooks.includes("res.json = async function kayadResponseJson"), "central response hook must keep res.json synchronous");
+check(hooks.includes("res.json = function kayardResponseJson") && !hooks.includes("res.json = async function kayardResponseJson"), "central response hook must keep res.json synchronous");
 check(hooks.includes("res.headersSent || res.writableEnded || state.responseStarted"), "central response hook must reject duplicate sends");
 
 for (const rel of files) {

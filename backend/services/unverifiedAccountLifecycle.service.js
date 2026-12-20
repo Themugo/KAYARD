@@ -1,6 +1,6 @@
 // Unverified-account lifecycle: an account whose email was never verified (typo, bounced mail, abandoned signup) is removed after a
 // short window so the person can register again, and never counts as a real user meanwhile. All destructive work happens inside the
-// database function kayad_purge_unverified_account (one transaction, refuses anything with real data). See
+// database function kayard_purge_unverified_account (one transaction, refuses anything with real data). See
 // supabase/migrations/20261214100000_unverified_account_lifecycle.sql.
 import { logInfo, logWarn, logError } from "../utils/logger.js";
 
@@ -34,19 +34,19 @@ const sb = async (client) => client || (await import("../utils/supabase.js")).ge
 
 export async function markEmailBounced(email, reason, client) {
   if (!email) return 0;
-  const { data, error } = await (await sb(client)).rpc("kayad_mark_email_bounced", { p_email: String(email), p_reason: reason || "bounced" });
+  const { data, error } = await (await sb(client)).rpc("kayard_mark_email_bounced", { p_email: String(email), p_reason: reason || "bounced" });
   if (error) { logWarn("Could not record email bounce", { code: error.code }); return 0; }
   return Number(data) || 0;
 }
 
 export async function listUnverifiedAccounts({ ttlHours = resolveTtlHours(), limit = 200, client } = {}) {
-  const { data, error } = await (await sb(client)).rpc("kayad_unverified_candidates", { p_ttl_hours: ttlHours, p_limit: limit });
+  const { data, error } = await (await sb(client)).rpc("kayard_unverified_candidates", { p_ttl_hours: ttlHours, p_limit: limit });
   if (error) throw Object.assign(new Error(error.message), { code: error.code });
   return data || [];
 }
 
 export async function purgeUnverifiedAccount(userId, { actorId = null, reason = "admin_removed_unverified", client } = {}) {
-  const { data, error } = await (await sb(client)).rpc("kayad_purge_unverified_account", {
+  const { data, error } = await (await sb(client)).rpc("kayard_purge_unverified_account", {
     p_user: userId, p_actor: actorId, p_reason: reason, p_min_age: "0 hours",
   });
   if (error) throw Object.assign(new Error(error.message), { code: error.code });
@@ -54,7 +54,7 @@ export async function purgeUnverifiedAccount(userId, { actorId = null, reason = 
 }
 
 export async function runUnverifiedSweep({ ttlHours = resolveTtlHours(), limit = 200, client } = {}) {
-  const { data, error } = await (await sb(client)).rpc("kayad_purge_expired_unverified_accounts", { p_ttl_hours: ttlHours, p_limit: limit });
+  const { data, error } = await (await sb(client)).rpc("kayard_purge_expired_unverified_accounts", { p_ttl_hours: ttlHours, p_limit: limit });
   if (error) throw Object.assign(new Error(error.message), { code: error.code });
   if (data?.purged) logInfo("Unverified accounts removed", { purged: data.purged, skipped: data.skipped, ttlHours });
   return data;

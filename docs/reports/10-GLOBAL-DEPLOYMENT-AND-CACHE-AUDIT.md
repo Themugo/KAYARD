@@ -3,7 +3,7 @@
 Status labels: VERIFIED (executed here) / BLOCKED (needs production access) / NOT TESTED.
 
 ## Delivery chain (from repository configuration)
-* Web: Vercel project `kayad-space`, production host `www.kayad.space`; API `api.kayad.space` (Render). `vercel.json` rewrites `/api/*` and `/uploads/*` to the API and everything else to `/index.html`.
+* Web: Vercel project `kayard-space`, production host `www.kayad.space`; API `api.kayad.space` (Render). `vercel.json` rewrites `/api/*` and `/uploads/*` to the API and everything else to `/index.html`.
 * Production deploys run only from **pushes to `main`** (`.github/workflows/deploy.yml`). Pushes to other branches never change production.
 * Build: Vite, hashed filenames under `/assets/`.
 
@@ -30,7 +30,7 @@ Status labels: VERIFIED (executed here) / BLOCKED (needs production access) / NO
 Caching is **not** disabled globally. Hosting/CDN dashboard settings could not be inspected (BLOCKED).
 
 ## Release identity (new)
-`release.json` now carries `releaseId` (commit[12] + build time), full `commit`, `generatedAt`, `entryAssets`. `index.html` has `<meta name="kayad-release">`; the running bundle carries `__KAYAD_RELEASE_ID__`. No secrets. `scripts/verify-dist-integrity.mjs` (wired into `deploy.yml` as `npm run verify:dist`) fails the build if the meta tag and `release.json` disagree, if any asset referenced by `index.html` or any static chunk import is missing, or if chunk names are unhashed. VERIFIED on local builds (37 assets, 161 chunks walked, 0 missing).
+`release.json` now carries `releaseId` (commit[12] + build time), full `commit`, `generatedAt`, `entryAssets`. `index.html` has `<meta name="kayard-release">`; the running bundle carries `__KAYARD_RELEASE_ID__`. No secrets. `scripts/verify-dist-integrity.mjs` (wired into `deploy.yml` as `npm run verify:dist`) fails the build if the meta tag and `release.json` disagree, if any asset referenced by `index.html` or any static chunk import is missing, or if chunk names are unhashed. VERIFIED on local builds (37 assets, 161 chunks walked, 0 missing).
 
 ## Atomicity
 Vercel deployments are immutable and traffic is switched per deployment; the repo uses `vercel deploy --prebuilt --prod`. A mixed old-HTML/new-asset state is therefore a host guarantee, not something verified here (BLOCKED). The stale-chunk case (old HTML asking for a deleted chunk → host returns 404 because `/assets/` is excluded from the SPA rewrite) is handled in the client: one guarded reload per 60 s, then the normal error screen (VERIFIED in rehearsal). Rollback: promote the previous deployment in Vercel (`vercel rollback`), no code change needed.

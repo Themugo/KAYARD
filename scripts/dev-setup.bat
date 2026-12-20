@@ -1,10 +1,10 @@
 @echo off
 REM scripts/dev-setup.bat
-REM Development environment setup script for KAYAD (Windows)
+REM Development environment setup script for KAYARD (Windows)
 
 echo.
 echo ======================================
-echo   KAYAD Development Environment Setup
+echo   KAYARD Development Environment Setup
 echo ======================================
 echo.
 

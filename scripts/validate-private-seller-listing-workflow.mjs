@@ -30,5 +30,5 @@ assert.match(routes, /router\.post\([\s\S]*?"\/:id\/images"[\s\S]*?sellerListing
 assert.match(fs.readFileSync("backend/config/listingLimits.js", "utf8"), /MAX_LISTING_IMAGES_PER_REQUEST\s*=\s*10/);
 assert.match(controller, /At least one image is required/);
 assert.match(schema, /title:[\s\S]*?brand:[\s\S]*?model:[\s\S]*?year:[\s\S]*?price:/);
-assert.match(platform, /kayad\.privateSeller\.listingDraft\.v1/);
+assert.match(platform, /kayard\.privateSeller\.listingDraft\.v1/);
 console.log(`PASS: ${expectedSteps.length} workflow stages, required form fields, photo validation, canonical API wiring, seller permission gate, dashboard-owned listing data, listing refresh and draft persistence.`);

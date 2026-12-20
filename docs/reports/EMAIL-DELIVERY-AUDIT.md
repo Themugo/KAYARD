@@ -4,7 +4,7 @@ Evidence tiers used below: **S** = read from source; **M** = mocked/unit test; *
 
 ## Provider and sender (S, H)
 * Exactly one email provider is implemented: **Brevo** transactional API (`https://api.brevo.com/v3/smtp/email`, 30 s abort, retry with circuit breaker). No SMTP, no Supabase-Auth mailer and no second provider exist, so there is no "wrong fallback provider" path. When `BREVO_API_KEY` is absent the send returns `disabled` and the delivery is recorded as failed.
-* Sender: `BREVO_FROM_EMAIL` → `EMAIL_FROM` → `noreply@kayad.space`; display name `BREVO_FROM_NAME` → `KAYARD KE`. `render.yaml` pins `BREVO_FROM_EMAIL=noreply@kayad.space` and `BREVO_FROM_NAME=KAYAD` (the display name differs from the code default; cosmetic, owner's call). `BREVO_API_KEY`, `BREVO_WEBHOOK_TOKEN` and `FRONTEND_URL` are `sync: false`, i.e. set by hand in Render. **Their presence and values on the live service are NOT VERIFIED.**
+* Sender: `BREVO_FROM_EMAIL` → `EMAIL_FROM` → `noreply@kayad.space`; display name `BREVO_FROM_NAME` → `KAYARD KE`. `render.yaml` pins `BREVO_FROM_EMAIL=noreply@kayad.space` and `BREVO_FROM_NAME=KAYARD` (the display name differs from the code default; cosmetic, owner's call). `BREVO_API_KEY`, `BREVO_WEBHOOK_TOKEN` and `FRONTEND_URL` are `sync: false`, i.e. set by hand in Render. **Their presence and values on the live service are NOT VERIFIED.**
 * Links are built from `FRONTEND_URL` (default `https://www.kayad.space`), never from the request: `/verify-email?token=…` and `/reset-password?token=…`.
 
 ## Flows traced (S, L)

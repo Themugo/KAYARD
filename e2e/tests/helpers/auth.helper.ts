@@ -1,5 +1,5 @@
 /**
- * Authentication helpers for KAYAD's cookie-backed auth architecture.
+ * Authentication helpers for KAYARD's cookie-backed auth architecture.
  *
  * The backend deliberately does not return JWT access tokens in JSON. Browser
  * sessions therefore use httpOnly cookies and these helpers must never attempt
@@ -59,7 +59,7 @@ export class AuthHelper {
     await page.getByLabel('Phone').fill(userData.phone);
     await page.getByLabel('Password').fill(userData.password);
     if (userData.role === 'dealer') {
-      await page.getByLabel('Business name').fill(userData.businessName || 'KAYAD Test Motors');
+      await page.getByLabel('Business name').fill(userData.businessName || 'KAYARD Test Motors');
       await page.getByLabel('Location / city').fill(userData.location || 'Nairobi');
     }
     if (userData.role === 'individual_seller' && userData.businessName) {

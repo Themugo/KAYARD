@@ -195,7 +195,7 @@ docs/admin-console-closure/evidence/ (regenerated sweep, a11y, screens)
   M src/services/dealerPlatformApi.js
   M src/services/privateSellerCapabilityApi.ts
   M src/styles/dark-theme.generated.css
-  M src/styles/kayad-admin-shell.css
+  M src/styles/kayard-admin-shell.css
   M src/utils/adminLoadFailure.ts
   M src/utils/authRoutes.ts
   M src/utils/permissions.ts
@@ -252,7 +252,7 @@ docs/admin-console-closure/evidence/ (regenerated sweep, a11y, screens)
   ?? docs/handover/PRODUCTION-READINESS-20261123/evidence/vitest-full-v5-2026-11-23.txt
   ?? docs/handover/SCOPE-CORRECTION-20261123/
   ?? docs/handover/TEAM-EMPLOYMENT-20261123/
-  ?? public/hero/kayad-showroom-backdrop.svg
+  ?? public/hero/kayard-showroom-backdrop.svg
   ?? reports/ADMIN-CONSOLE/
   ?? scripts/admin-audit-matrix.mjs
   ?? scripts/admin-audit-notes.json

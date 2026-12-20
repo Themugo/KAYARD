@@ -33,7 +33,7 @@ assert.match(legal, /legal name and registered address of the data controller/);
 assert.doesNotMatch(marketplace, /Verified vehicles, transparent pricing and clear transaction workflows/i);
 assert.match(footer, /Vehicle marketplace · Kenya/); // Phase B: footer tagline now lives in the managed footer defaults
 console.log('PASS: public footer discoverability (6 destination groups)');
-console.log('PASS: KAYAD Live article deep-link, detail, retry and metadata contracts');
+console.log('PASS: KAYARD Live article deep-link, detail, retry and metadata contracts');
 console.log('PASS: ticker destination scheme validation and reduced-motion/focus accessibility contracts');
 console.log('PASS: privacy request, contact and retention transparency contracts');
 console.log('PASS: unsupported blanket escrow/verification marketing claims removed from audited surfaces');

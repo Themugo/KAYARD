@@ -13,7 +13,7 @@ OWN=dad5a03a-8181-45d7-b540-798c01874a21; DLR=3ef47f31-0254-44a5-b141-4634ed9671
 q(){ psql -X -q -At -d "$DB" -c "$1" 2>&1 | tr -d '\n'; }
 chk(){ local g; g="$(q "$2")"; if [ "$g" = "$3" ]; then pass=$((pass+1)); echo "PASS  [$VARIANT] $1"; else fail=$((fail+1)); echo "FAIL  [$VARIANT] $1 :: want [$3] got [$g]"; fi; }
 cleanup(){ [ -n "$DB" ] && psql -X -q -d postgres -c "DROP DATABASE IF EXISTS \"$DB\"" >/dev/null 2>&1; }; trap cleanup EXIT
-run(){ VARIANT="$1"; DB="kayad16a_own_${1}_$$_disposable"
+run(){ VARIANT="$1"; DB="kayard16a_own_${1}_$$_disposable"
 psql -X -q -d postgres -c "CREATE DATABASE \"$DB\" TEMPLATE \"$BASE\"" || exit 2
 psql -X -q -d "$DB" -c "ALTER TABLE users ADD CONSTRAINT users_superadmin_flag_consistency CHECK ((role = 'superadmin') = COALESCE(super_admin,false))" || exit 2   # exists on hosted only
 if [ "$1" = hosted ]; then psql -X -q -d "$DB" -c "DROP TRIGGER IF EXISTS trg_sync_profile_role_from_user ON users; DROP TRIGGER IF EXISTS trg_sync_dealer_profile_from_user ON users; DROP TRIGGER IF EXISTS trg_profiles_updated_at ON profiles"; fi

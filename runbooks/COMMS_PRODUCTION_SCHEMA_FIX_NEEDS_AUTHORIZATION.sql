@@ -1,4 +1,4 @@
--- KAYAD communications: PRODUCTION SCHEMA FIX — NEEDS AUTHORIZATION. NOT APPLIED by Claude.
+-- KAYARD communications: PRODUCTION SCHEMA FIX — NEEDS AUTHORIZATION. NOT APPLIED by Claude.
 -- Root cause of missing registration/verification/reset emails (found 2026-10-13, read-only):
 -- hosted public.communication_deliveries has no idempotency_key column and its status CHECK lacks 'dead_letter'.
 -- Every deliver() call fails before Brevo is contacted. These two statements are the verbatim repo migrations

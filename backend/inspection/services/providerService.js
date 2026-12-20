@@ -31,7 +31,7 @@ class ProviderService {
       inspectionTypes: providerData.inspectionTypes || [],
       serviceTerms: { ...(providerData.serviceTerms || {}), ...(model.legacy ? { requestedLegacyType: model.legacy } : {}) },
     };
-    const { data, error } = await getSupabase().rpc('kayad_create_inspection_provider_application', {
+    const { data, error } = await getSupabase().rpc('kayard_create_inspection_provider_application', {
       p_user_id: userId, p_profile: profile,
     });
     if (error) throw new AppError(error.message || 'Inspection provider registration failed', 409);

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { preferencesAPI } from '../api/api.exports';
 import { useOptionalAuth } from '../context/AuthContext';
 
-const RECENT_KEY = 'kayad_recent_searches';
+const RECENT_KEY = 'kayard_recent_searches';
 const MAX_RECENT = 5;
 
 function readLocal(): string[] {

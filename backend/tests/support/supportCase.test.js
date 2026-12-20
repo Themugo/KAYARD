@@ -59,7 +59,7 @@ const ticket = (over = {}) => ({
   created_at: "2026-10-09T07:00:00Z", updated_at: "2026-10-09T08:00:00Z",
   messages: [
     { id: "m1", sender: A, senderKind: "customer", content: "help", isInternal: false, createdAt: "t1" },
-    { id: "m2", sender: AGENT, senderKind: "staff", content: "INTERNAL: suspect fraud agent@kayad.co", isInternal: true, createdAt: "t2" },
+    { id: "m2", sender: AGENT, senderKind: "staff", content: "INTERNAL: suspect fraud agent@kayard.co", isInternal: true, createdAt: "t2" },
     { id: "m3", sender: AGENT, senderKind: "staff", content: "We are checking", isInternal: false, createdAt: "t3" },
   ],
   ...over,
@@ -78,9 +78,9 @@ beforeEach(() => {
     escrows: [], payments: [], bids: [], auction_registrations: [], inspection_bookings: [], vehicle_inspections: [],
   };
   rpcImpl = async (n, a) => {
-    if (n === "kayad_support_create_case") return { id: T, ticket_number: "SUP-20261009-000001", deduplicated: Boolean(a.p_idempotency_key === "dup") };
-    if (n === "kayad_support_append_message") return { message: { id: "mm" }, status: "open", reopened: false };
-    if (n === "kayad_support_update_case") return { id: T, status: a.p_status || "in_progress", previousStatus: "open", rowVersion: 5, userId: A };
+    if (n === "kayard_support_create_case") return { id: T, ticket_number: "SUP-20261009-000001", deduplicated: Boolean(a.p_idempotency_key === "dup") };
+    if (n === "kayard_support_append_message") return { message: { id: "mm" }, status: "open", reopened: false };
+    if (n === "kayard_support_update_case") return { id: T, status: a.p_status || "in_progress", previousStatus: "open", rowVersion: 5, userId: A };
     return {};
   };
 });
@@ -90,7 +90,7 @@ describe("customer projection never leaks staff data", () => {
     const d = await svc.getOwnCase({ id: A }, T);
     const json = JSON.stringify(d);
     expect(json).not.toContain("INTERNAL");
-    expect(json).not.toContain("agent@kayad.co");
+    expect(json).not.toContain("agent@kayard.co");
     expect(json).not.toContain("STAFF ONLY");
     for (const k of ["assigned_to", "assignedTo", "escalatedTo", "closedBy", "sla", "priority", "user_id", "row_version", "first_response_at"]) expect(json).not.toContain(`"${k}"`);
     expect(d.messages.map((m) => m.content)).toEqual(["help", "We are checking"]);
@@ -117,7 +117,7 @@ describe("customer projection never leaks staff data", () => {
 describe("createCase", () => {
   test("ignores customer-supplied priority/status/assignment/sla and uses medium + configured targets only", async () => {
     await svc.createCase({ id: A, role: "admin" }, { category: "escrow", subject: "Escrow stuck", description: "My escrow has not moved", priority: "urgent", status: "closed", assignedTo: AGENT, sla: { x: 1 } });
-    const [, a] = rpcCalls.find(([n]) => n === "kayad_support_create_case");
+    const [, a] = rpcCalls.find(([n]) => n === "kayard_support_create_case");
     expect(a.p_priority).toBe("medium");
     expect(a.p_user_id).toBe(A);
     expect(a.p_sla).toEqual({});
@@ -126,20 +126,20 @@ describe("createCase", () => {
   test("sets SLA targets only when configured", async () => {
     process.env.SUPPORT_SLA_FIRST_RESPONSE_MINUTES = "30";
     await svc.createCase({ id: A }, { category: "general", subject: "Hello", description: "A long enough description" });
-    const [, a] = rpcCalls.find(([n]) => n === "kayad_support_create_case");
+    const [, a] = rpcCalls.find(([n]) => n === "kayard_support_create_case");
     expect(Object.keys(a.p_sla)).toEqual(["firstResponseTarget"]);
   });
   test("unowned reference is dropped and reported, case still created", async () => {
     const out = await svc.createCase({ id: A }, { category: "marketplace", subject: "Car issue", description: "About a hidden vehicle", reference: { kind: "vehicle", id: CAR } });
     expect(out.referenceLinked).toBe(false);
-    expect(rpcCalls.find(([n]) => n === "kayad_support_create_case")[1].p_related.car).toBeNull();
+    expect(rpcCalls.find(([n]) => n === "kayard_support_create_case")[1].p_related.car).toBeNull();
   });
   test("owned escrow reference is linked", async () => {
     const E = "55555555-5555-4555-8555-555555555555";
     tables.escrows.push({ id: E, buyer: A, seller: B });
     const out = await svc.createCase({ id: A }, { category: "escrow", subject: "Escrow", description: "My escrow problem", reference: { kind: "escrow", id: E } });
     expect(out.referenceLinked).toBe(true);
-    expect(rpcCalls.find(([n]) => n === "kayad_support_create_case")[1].p_related.escrow).toBe(E);
+    expect(rpcCalls.find(([n]) => n === "kayard_support_create_case")[1].p_related.escrow).toBe(E);
   });
   test("a stranger's escrow is not linked", async () => {
     const E = "55555555-5555-4555-8555-555555555555";
@@ -163,13 +163,13 @@ describe("createCase", () => {
 describe("replies", () => {
   test("customer reply is always actor kind 'customer', whatever the app role says", async () => {
     await svc.customerReply({ id: A, role: "admin" }, T, { content: "hi", isInternal: true });
-    const [, a] = rpcCalls.find(([n]) => n === "kayad_support_append_message");
+    const [, a] = rpcCalls.find(([n]) => n === "kayard_support_append_message");
     expect(a.p_actor_kind).toBe("customer");
     expect(a.p_is_internal).toBe(false);
   });
   test("customer cannot reply on someone else's case (no RPC call)", async () => {
     await expect(svc.customerReply({ id: B }, T, { content: "hi" })).rejects.toMatchObject({ status: 404 });
-    expect(rpcCalls.find(([n]) => n === "kayad_support_append_message")).toBeUndefined();
+    expect(rpcCalls.find(([n]) => n === "kayard_support_append_message")).toBeUndefined();
   });
   test("internal staff note never notifies the customer; public reply does", async () => {
     await svc.staffReply({ id: AGENT }, T, { content: "note", isInternal: true });
@@ -239,7 +239,7 @@ describe("staff authorization", () => {
   });
   test("staff update calls RPC with explicit version and notifies only on a customer-relevant change", async () => {
     await svc.staffUpdate({ id: AGENT }, T, { status: "resolved", resolutionNote: "Fixed", expectedVersion: 4 });
-    const [, a] = rpcCalls.find(([n]) => n === "kayad_support_update_case");
+    const [, a] = rpcCalls.find(([n]) => n === "kayard_support_update_case");
     expect(a).toMatchObject({ p_expected_version: 4, p_status: "resolved", p_resolution_note: "Fixed" });
     expect(emit).toHaveBeenCalledTimes(1);
     expect(emit.mock.calls[0][0].metadata.idempotencyKey).toBe(`support-status:${T}:5`);
@@ -309,10 +309,10 @@ describe("agents only work on unassigned or own cases", () => {
   test("an unassigned case can be worked, and take-over by reassignment is allowed", async () => {
     tables.support_tickets[0].assigned_to = null;
     await svc.staffReply(other, T, { content: "On it" });
-    expect(rpcCalls.some(([n]) => n === "kayad_support_append_message")).toBe(true);
+    expect(rpcCalls.some(([n]) => n === "kayard_support_append_message")).toBe(true);
     tables.support_tickets[0].assigned_to = AGENT;
     await svc.staffUpdate(other, T, { assignedTo: other.id });
-    expect(rpcCalls.some(([n]) => n === "kayad_support_update_case")).toBe(true);
+    expect(rpcCalls.some(([n]) => n === "kayard_support_update_case")).toBe(true);
   });
   test("assignable staff list contains only support agents", async () => {
     tables.users.push({ id: "ffffffff-ffff-4fff-8fff-ffffffffffff", name: "Adm", role: "admin", status: "approved" });

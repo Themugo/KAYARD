@@ -26,7 +26,7 @@ let failed = 0, n = 0; const check = (id, ok, d='') => { n++; if (!ok) failed++;
       const isPub = PUBLIC.includes(route);
       const tag = `${route}@${w}`;
       check(`render ${tag}`, !i.over && errs.length === 0 && i.len > 60, `over=${i.over} errs=${errs.join('|')} len=${i.len}`);
-      check(`domain ${tag}`, !i.html && !/kayad\.space/.test(i.canon + i.ogu), `canon=${i.canon} og=${i.ogu}`);
+      check(`domain ${tag}`, !i.html && !/kayard\.space/.test(i.canon + i.ogu), `canon=${i.canon} og=${i.ogu}`);
       if (w === 1280) {
         seen[route] = i;
         check(`title ${tag}`, i.titles === 1 && i.title.length > 5 && i.title.length <= 80, i.title);

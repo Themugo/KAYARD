@@ -55,7 +55,7 @@ const errorHandler = fs.readFileSync(path.join(root, 'backend/middleware/errorHa
 const notFound = fs.readFileSync(path.join(root, 'backend/middleware/notFound.js'), 'utf8');
 if (server.indexOf('app.use(responseWrapper);') < server.indexOf('app.use("/api/v2", v2Routes);') && (server.match(/app\.use\(responseWrapper\);/g) || []).length === 1) pass('response wrapper has canonical early single registration');
 else fail('response wrapper registration', 'expected one registration before v2 routes');
-if (hooks.includes('res.json = function kayadResponseJson') && !hooks.includes('res.json = async function kayadResponseJson') && hooks.includes('state.responseStarted')) pass('response hook keeps synchronous response boundary');
+if (hooks.includes('res.json = function kayardResponseJson') && !hooks.includes('res.json = async function kayardResponseJson') && hooks.includes('state.responseStarted')) pass('response hook keeps synchronous response boundary');
 else fail('response hook boundary', 'async or duplicate-send-prone response wrapper detected');
 if (errorHandler.includes('res.headersSent || res.writableEnded')) pass('error handler guards committed responses');
 else fail('error handler guard', 'headersSent/writableEnded guard missing');

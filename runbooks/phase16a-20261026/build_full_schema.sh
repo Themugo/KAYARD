@@ -1,7 +1,7 @@
 #!/bin/bash
 # Builds a disposable database from the repository's own supabase/migrations (in order), after the compatibility shim.
 # usage: build_full_schema.sh <db> <logfile>; env PGPORT (default 54329). Test-only; never point at a hosted database.
-DB=${1:-kayad_full}; LOG=${2:-/tmp/migrate.txt}; PORT=${PGPORT:-54329}
+DB=${1:-kayard_full}; LOG=${2:-/tmp/migrate.txt}; PORT=${PGPORT:-54329}
 P="psql -h 127.0.0.1 -p $PORT -U postgres -q"
 $P -d postgres -c "drop database if exists $DB" -c "create database $DB" >/dev/null 2>&1
 $P -d $DB -f "$(dirname "$0")/supabase_shim.sql" >/dev/null 2>&1

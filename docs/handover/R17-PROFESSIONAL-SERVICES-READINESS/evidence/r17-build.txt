@@ -98,7 +98,7 @@ dist/assets/DealersView-C2vNNv08.js                    5.42 kB │ gzip:   2.10 
 dist/assets/MarketplaceOfferPanel-tfCJNY3b.js          6.44 kB │ gzip:   2.48 kB
 dist/assets/EnterpriseCommandCenter-D-XNbM_U.js        7.09 kB │ gzip:   2.34 kB
 dist/assets/jsx-runtime-B1mzoIoL.js                    7.89 kB │ gzip:   2.98 kB
-dist/assets/KAYADLive-CHoYGxJM.js                      8.73 kB │ gzip:   3.12 kB
+dist/assets/KAYARDLive-CHoYGxJM.js                      8.73 kB │ gzip:   3.12 kB
 dist/assets/AdminTransactions-DgB-p-gR.js              8.89 kB │ gzip:   3.04 kB
 dist/assets/DealerProfilePage-QXyLBaEI.js              8.90 kB │ gzip:   3.05 kB
 dist/assets/orgUi-C8O0YGQd.js                          8.93 kB │ gzip:   2.80 kB

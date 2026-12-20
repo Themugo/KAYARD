@@ -11,8 +11,8 @@ test("every lock raised by the database maps to a 409 with a stable code", () =>
   assert.equal(mapLifecycleError({ message: "LISTING_NOT_FOUND" }).status, 404);
 });
 test("a missing function is reported as service unavailable and never leaks its name", () => {
-  const e = mapLifecycleError({ code: "PGRST202", message: "Could not find the function public.kayad_dealer_listing_lifecycle_atomic" });
-  assert.equal(e.status, 503); assert.ok(!/kayad_dealer/.test(e.message));
+  const e = mapLifecycleError({ code: "PGRST202", message: "Could not find the function public.kayard_dealer_listing_lifecycle_atomic" });
+  assert.equal(e.status, 503); assert.ok(!/kayard_dealer/.test(e.message));
 });
 test("unknown errors pass through untouched", () => {
   const raw = new Error("boom"); assert.equal(mapLifecycleError(raw), raw);

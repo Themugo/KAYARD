@@ -2,7 +2,7 @@
 # LOCAL REAL-SCHEMA REHEARSAL of dealer listing create/edit.
 # Builds a THROWAWAY PostgreSQL database named rehearsal_listing from ALL supabase/migrations (with minimal Supabase stubs: roles, auth schema),
 # then runs backend/tests/rehearsal/listingRealSchema.test.js, which drives the REAL validateCar -> createCar/updateCar -> Car model -> db layer and the
-# REAL kayad_create_dealer_listing_atomic function against it. NOT run against any hosted database: it refuses anything but a local socket/localhost.
+# REAL kayard_create_dealer_listing_atomic function against it. NOT run against any hosted database: it refuses anything but a local socket/localhost.
 # Usage:  PGHOST=/tmp/pgscratch PGPORT=55433 PGUSER=postgres ./scripts/rehearse-listing-local.sh
 set -euo pipefail
 DB="rehearsal_listing"

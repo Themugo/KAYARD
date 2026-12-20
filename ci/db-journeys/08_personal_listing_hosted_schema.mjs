@@ -22,17 +22,17 @@ const mine = async (c, id) => { const r = await c.raw('/api/cars/my-listings'); 
 // ---- 0. hosted-shaped schema -------------------------------------------------------------------------------------------------------
 q(`drop trigger if exists trg_cars_private_seller_visibility_enforce on public.cars; drop trigger if exists trg_escrow_purchase_outcome_reconciliation on public.escrows;
    drop trigger if exists trg_offer_settlement_payment_guard on public.payments; drop trigger if exists trg_offer_settlement_payment_status on public.payments;
-   drop function if exists public.kayad_personal_listing_lifecycle_atomic(uuid, uuid, text) cascade;
+   drop function if exists public.kayard_personal_listing_lifecycle_atomic(uuid, uuid, text) cascade;
    drop table if exists public.personal_listing_lifecycle_events cascade; drop table if exists public.private_seller_listing_visibility_events cascade;
    drop table if exists public.purchase_outcomes cascade; drop table if exists public.marketplace_offer_settlements cascade;
    drop table if exists public.private_seller_capability_events cascade; drop table if exists public.private_seller_capabilities cascade;
    drop function if exists public.apply_private_seller_listing_visibility() cascade; drop function if exists public.enforce_private_seller_listing_visibility() cascade;
-   drop function if exists public.kayad_sync_purchase_outcome_from_escrow() cascade; drop function if exists public.kayad_offer_settlement_payment_guard() cascade;
-   drop function if exists public.kayad_offer_settlement_payment_status() cascade;`);
+   drop function if exists public.kayard_sync_purchase_outcome_from_escrow() cascade; drop function if exists public.kayard_offer_settlement_payment_guard() cascade;
+   drop function if exists public.kayard_offer_settlement_payment_status() cascade;`);
 await reload();
 check('schema is hosted-shaped: the five record sets and the lifecycle function are absent',
   q(`select count(*) from information_schema.tables where table_schema='public' and table_name in ('personal_listing_lifecycle_events','private_seller_listing_visibility_events','purchase_outcomes','marketplace_offer_settlements','private_seller_capabilities')`) === '0'
-  && q(`select count(*) from pg_proc where proname='kayad_personal_listing_lifecycle_atomic'`) === '0');
+  && q(`select count(*) from pg_proc where proname='kayard_personal_listing_lifecycle_atomic'`) === '0');
 check('upload stub is reachable (uploads exercise the real code path against a local stub, not real Cloudinary)', stub() !== null, 'start ci/db-journeys/cloudinary_stub.cjs and point the backend at it');
 fs.rmSync(FAIL_FILE, { force: true });
 

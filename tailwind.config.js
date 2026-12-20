@@ -11,7 +11,7 @@ export default {
         technical: ['Outfit', 'system-ui', 'sans-serif'],
       },
       colors: {
-        // KAYAD Slate Teal compatibility palette
+        // KAYARD Slate Teal compatibility palette
         charcoal: {
           950: '#0A3340', 900: '#0A3340', 800: '#12576D', 700: '#12576D', 600: '#176B87',
         },
@@ -23,13 +23,13 @@ export default {
           base: '#F6FAF9', dim: '#D7E7E4', bright: '#F6FAF9', lowest: '#FFFFFF',
           low: '#EEF7F5', DEFAULT: '#F6FAF9', high: '#DDF4F0', highest: '#BDE5DE',
         },
-        // Canonical KAYAD Slate Teal brand scale
+        // Canonical KAYARD Slate Teal brand scale
         brand: {
           50: '#F3FAF9', 100: '#DDF4F0', 200: '#BDE5DE', 300: '#91CEC5',
           400: '#5AAFA4', 500: '#2F8F87', 600: '#176B87', 700: '#12576D',
           800: '#0E4655', 900: '#0A3340',
         },
-        // Deprecated gold utility names resolve to the original KAYAD Slate Teal palette.
+        // Deprecated gold utility names resolve to the original KAYARD Slate Teal palette.
         gold: {
           50: '#F3FAF9', 100: '#DDF4F0', 200: '#BDE5DE', 300: '#91CEC5',
           400: '#5AAFA4', 500: '#2F8F87', 600: '#176B87', 700: '#12576D',

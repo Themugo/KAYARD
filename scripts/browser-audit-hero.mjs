@@ -13,7 +13,7 @@ const OUT = 'docs/audits/screenshots/hero';
 if (SHOTS) fs.mkdirSync(OUT, { recursive: true });
 
 const WIDTHS = [320, 360, 375, 390, 414, 430, 640, 768, 820, 900, 1024, 1100, 1200, 1280, 1366, 1440, 1600, 1920];
-const IMG = ['/hero/kayad-prado.png', '/hero/kayad-land-cruiser-cutout.png', '/hero/kayad-mercedes-gle-cutout.png', '/hero/kayad-land-cruiser-clean.png'];
+const IMG = ['/hero/kayard-prado.png', '/hero/kayard-land-cruiser-cutout.png', '/hero/kayard-mercedes-gle-cutout.png', '/hero/kayard-land-cruiser-clean.png'];
 const mkCar = (i, over = {}) => ({ id: `real-${i}`, _id: `real-${i}`, title: `${2019 + i} Toyota Prado ${i}`, brand: 'Toyota', model: `Prado ${i}`, year: 2019 + i, price: 4200000 + i * 100000, mileage: 40000, fuel: 'Diesel', transmission: 'Automatic', bodyType: 'SUV', location: 'Nairobi', status: 'available', approved: true, featured: true, images: [{ url: IMG[i % IMG.length] }], ...over });
 
 const STATES = {
@@ -23,7 +23,7 @@ const STATES = {
   'real-3': { cars: [mkCar(0), mkCar(1), mkCar(2)] },
   'real-dupes': { cars: [mkCar(0), mkCar(0), mkCar(1)] },
   'broken-image': { cars: [mkCar(0, { images: [{ url: '/hero/does-not-exist.png' }] }), mkCar(1, { images: [{ url: '/hero/does-not-exist-2.png' }] })] },
-  'long-cta': { cars: [mkCar(0), mkCar(1)], slide: { ctaPrimaryText: 'Browse every single verified vehicle currently listed across the whole of Kenya today', ctaSecondaryText: 'Learn how KAYAD protects buyers, sellers and dealers on every transaction', headline: 'Drive Your Dream Today', eyebrowText: 'KAYAD KE · PREMIUM AUTOMOTIVE MARKETPLACE', subheadline: 'x'.repeat(10) + ' Discover quality vehicles across Kenya with transparent, verified listings.' } },
+  'long-cta': { cars: [mkCar(0), mkCar(1)], slide: { ctaPrimaryText: 'Browse every single verified vehicle currently listed across the whole of Kenya today', ctaSecondaryText: 'Learn how KAYARD protects buyers, sellers and dealers on every transaction', headline: 'Drive Your Dream Today', eyebrowText: 'KAYARD KE · PREMIUM AUTOMOTIVE MARKETPLACE', subheadline: 'x'.repeat(10) + ' Discover quality vehicles across Kenya with transparent, verified listings.' } },
   'showcase-off': { cars: [], showcase: false },
   'unsafe-admin': { cars: [mkCar(0), mkCar(1)], presentation: { stageHeightPct: 5, cardWidthPct: 5, cardScalePct: 5, backgroundUrl: 'javascript:alert(1)' } },
 };

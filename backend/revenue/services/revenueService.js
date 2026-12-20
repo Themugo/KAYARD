@@ -604,7 +604,7 @@ class RevenueService {
 
   async generateSubscriptionCode() {
     const timestamp = Date.now().toString(36).toUpperCase();
-    return `KAYAD-Sub-${timestamp.slice(-6)}`;
+    return `KAYARD-Sub-${timestamp.slice(-6)}`;
   }
 
   async generateInvoiceNumber() {
@@ -621,17 +621,17 @@ class RevenueService {
 
   async generatePaymentCode() {
     const timestamp = Date.now().toString(36).toUpperCase();
-    return `KAYAD-Pay-${timestamp.slice(-8)}`;
+    return `KAYARD-Pay-${timestamp.slice(-8)}`;
   }
 
   async generateCommissionCode() {
     const timestamp = Date.now().toString(36).toUpperCase();
-    return `KAYAD-Com-${timestamp.slice(-8)}`;
+    return `KAYARD-Com-${timestamp.slice(-8)}`;
   }
 
   async generateTransactionCode() {
     const timestamp = Date.now().toString(36).toUpperCase();
-    return `KAYAD-Rev-${timestamp.slice(-8)}`;
+    return `KAYARD-Rev-${timestamp.slice(-8)}`;
   }
 
   calculateEndDate(startDate, billingCycle) {

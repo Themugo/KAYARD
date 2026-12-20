@@ -3,18 +3,18 @@
 ## 1. Migration assessment
 This phase adds **no database migration** and changes no schema, function or data. Hosted Supabase was accessed read-only (SELECT) only. The disposable-database harness applied all 209 repository migrations cleanly (209/209) and 20 journeys pass.
 
-Pre-existing hosted drift (not caused by this phase, still unresolved): hosted project "KAYAD EA" migration history ends 20260922; about 86 repository migrations are unapplied (including the dealer lifecycle function `kayad_dealer_listing_lifecycle_atomic` and `dealer_listing_counters`); hosted has `market_data` and `ntsa_verification_requests` with no repository migration; hosted lacks reports, feedback, announcements, automation_tasks, feature_flags and `bids.is_suspicious` (D-20). **Deploying this code to the hosted database before reconciling it would break dealer listing lifecycle and numbering.** Applying hosted migrations needs explicit owner approval and a staged plan (not done).
+Pre-existing hosted drift (not caused by this phase, still unresolved): hosted project "KAYARD EA" migration history ends 20260922; about 86 repository migrations are unapplied (including the dealer lifecycle function `kayard_dealer_listing_lifecycle_atomic` and `dealer_listing_counters`); hosted has `market_data` and `ntsa_verification_requests` with no repository migration; hosted lacks reports, feedback, announcements, automation_tasks, feature_flags and `bids.is_suspicious` (D-20). **Deploying this code to the hosted database before reconciling it would break dealer listing lifecycle and numbering.** Applying hosted migrations needs explicit owner approval and a staged plan (not done).
 
 ## 2. Rollback plan for this phase's code
 All changes are uncommitted in the worktree and delivered as a patch against a652701. Rollback = do not apply the patch, or `git apply -R` the patch, or revert the commit once one exists. No data migration to undo. Highest-risk pieces, each independently revertible:
-1. Global focus ring (`src/index.css`, `kayad-navigation.css`, `kayad-theme-convergence.css`, `homepage-redesign.css` line 49): cosmetic.
+1. Global focus ring (`src/index.css`, `kayard-navigation.css`, `kayard-theme-convergence.css`, `homepage-redesign.css` line 49): cosmetic.
 2. Admin dashboard grid fix (one CSS rule): revert restores the broken layout.
 3. White-on-teal to navy-on-teal text in 6 components: cosmetic.
 4. Two validators with conflict markers resolved (scripts only).
 5. `public/branding/kayard-ke-logo-dark.png`: derived asset, needs owner approval; delete to fall back to the light logo.
 
 ## 3. Approved-homepage disclosure
-The brief says to preserve the approved homepage. Changes that can reach it: (a) global focus-ring colour rule in `index.css`, (b) one `outline` colour on `.kayad-home-quick-action:focus-visible` (`homepage-redesign.css` line 49, from `#13B8A6` to `#0F766E`), (c) shared `CarCard` badge text colour. No layout, copy, CTA or hero control was changed. If the owner wants the homepage byte-identical, revert (b) and the `CarCard` change; the hero dot size (A-12) was deliberately NOT changed.
+The brief says to preserve the approved homepage. Changes that can reach it: (a) global focus-ring colour rule in `index.css`, (b) one `outline` colour on `.kayard-home-quick-action:focus-visible` (`homepage-redesign.css` line 49, from `#13B8A6` to `#0F766E`), (c) shared `CarCard` badge text colour. No layout, copy, CTA or hero control was changed. If the owner wants the homepage byte-identical, revert (b) and the `CarCard` change; the hero dot size (A-12) was deliberately NOT changed.
 
 ## 4. Owner decisions outstanding
 D-1..D-16 carried forward and preserved (D-13 legacy `pending`, D-14 no stored rejected, D-15 staff pause/publish, D-16 legacy files retained).

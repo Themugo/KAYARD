@@ -2,7 +2,7 @@
 -- Defect: ON CONFLICT (payment_id) cannot infer the PARTIAL unique index dealer_subscriptions_payment_uq (WHERE payment_id IS NOT NULL);
 -- PostgreSQL raises 'no unique or exclusion constraint matching the ON CONFLICT specification', so every paid-subscription activation fails.
 -- Fix: add the matching index predicate. Data impact: none (function body only). Rollback: 20261019200000_stage5c_subscription_activation_ROLLBACK_CANDIDATE.sql
-CREATE OR REPLACE FUNCTION public.kayad_activate_dealer_subscription_atomic(p_payment_id uuid, p_dealer uuid, p_plan_id text, p_plan_name text, p_amount numeric, p_currency text, p_listing_max integer, p_features jsonb, p_duration_days integer, p_snapshot_hash text)
+CREATE OR REPLACE FUNCTION public.kayard_activate_dealer_subscription_atomic(p_payment_id uuid, p_dealer uuid, p_plan_id text, p_plan_name text, p_amount numeric, p_currency text, p_listing_max integer, p_features jsonb, p_duration_days integer, p_snapshot_hash text)
  RETURNS jsonb
  LANGUAGE plpgsql
  SECURITY DEFINER

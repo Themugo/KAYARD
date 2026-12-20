@@ -58,7 +58,7 @@ await run(7, 'Create vehicle listing', 'dealer owner', async () => {
 await run(8, 'Save draft', 'dealer owner', async () => {
   const d = car(A, 'Draft car', 'draft');
   const g = await A.raw('/api/dealer-platform/inventory?limit=100'); const items = g.j?.data?.items || g.j?.data?.listings || [];
-  return [st(d) === 'draft' && JSON.stringify(g.j).includes(d), `draft stored; inventory read ${g.status}; visible to owner: ${JSON.stringify(g.j).includes(d)}; hidden from public: ${(await fetch(`${process.env.KAYAD_JOURNEY_BASE}/api/cars/${d}`)).status}`];
+  return [st(d) === 'draft' && JSON.stringify(g.j).includes(d), `draft stored; inventory read ${g.status}; visible to owner: ${JSON.stringify(g.j).includes(d)}; hidden from public: ${(await fetch(`${process.env.KAYARD_JOURNEY_BASE}/api/cars/${d}`)).status}`];
 });
 await run(9, 'Edit eligible listing', 'dealer owner', async () => {
   const r = await A.raw(`/api/cars/${apiId}`, { method: 'PUT', body: { price: 2750000 } });
@@ -77,15 +77,15 @@ const c11 = car(A, 'Pub-pause car');
 await run(11, 'Publish listing', 'dealer owner', async () => {
   q(`update cars set status='draft' where id='${c11}'`);
   const r = await A.raw(`/api/dealer/cars/${c11}/publish`, { method: 'PATCH' });
-  return [r.status === 200 && st(c11) === 'available', `publish -> ${r.status}; detail for the public ${(await fetch(`${process.env.KAYAD_JOURNEY_BASE}/api/cars/${c11}`)).status}`];
+  return [r.status === 200 && st(c11) === 'available', `publish -> ${r.status}; detail for the public ${(await fetch(`${process.env.KAYARD_JOURNEY_BASE}/api/cars/${c11}`)).status}`];
 });
 await run(12, 'Pause listing', 'dealer owner', async () => {
   const r = await A.raw(`/api/dealer/cars/${c11}/pause`, { method: 'PATCH' });
-  return [r.status === 200 && st(c11) === 'hidden' && (await fetch(`${process.env.KAYAD_JOURNEY_BASE}/api/cars/${c11}`)).status === 404, `pause -> ${r.status}; public detail now 404`];
+  return [r.status === 200 && st(c11) === 'hidden' && (await fetch(`${process.env.KAYARD_JOURNEY_BASE}/api/cars/${c11}`)).status === 404, `pause -> ${r.status}; public detail now 404`];
 });
 await run(13, 'Republish listing', 'dealer owner', async () => {
   const r = await A.raw(`/api/dealer/cars/${c11}/publish`, { method: 'PATCH' });
-  return [r.status === 200 && st(c11) === 'available' && (await fetch(`${process.env.KAYAD_JOURNEY_BASE}/api/cars/${c11}`)).status === 200, `republish -> ${r.status}; public detail 200`];
+  return [r.status === 200 && st(c11) === 'available' && (await fetch(`${process.env.KAYARD_JOURNEY_BASE}/api/cars/${c11}`)).status === 200, `republish -> ${r.status}; public detail 200`];
 });
 await run(14, 'Mark sold', 'dealer owner', async () => {
   const r = await A.raw(`/api/dealer/cars/${c11}/mark-sold`, { method: 'PATCH', body: { buyerName: 'Named Buyer', salePrice: 2900000 } });

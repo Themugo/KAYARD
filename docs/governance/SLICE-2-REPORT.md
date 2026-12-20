@@ -49,7 +49,7 @@ NOT run: full backend Jest, full Vitest, lint, production build, browser/respons
 - `superseded` is modelled at REVISION level, not as an application state (the design table listed it for applications).
 - Admin `reset` in `gov_transition_registration` is untouched (owner-only reset is Slice 7). That function is still not called by any app code.
 - Race test: 6 runs all ended "withdraw won, approve 409"; the approve path does extra reads first, so this does not prove both orders. The database-level guard (SQL tests S2-14/15/26) is the real proof.
-- Local `kayad_apply_dealer_verification_atomic` is a simplified function; the hosted one may differ. The guard sits on the table, so it applies regardless, but this is untested on hosted.
+- Local `kayard_apply_dealer_verification_atomic` is a simplified function; the hosted one may differ. The guard sits on the table, so it applies regardless, but this is untested on hosted.
 - `users.status` is deliberately not synchronised by the projection; the legacy columns still drift as before (E1 consistency report).
 - The admin queue still derives stage from blockers; a withdrawn application shows as `draft` (not actionable) rather than a distinct "withdrawn" label. Queue redesign is Slice 4.
 - Existing local data: 27 draft apps remain draft; no data deleted or modified except `business_id` fill.

@@ -20,7 +20,7 @@ Setting `class="dark"` today changes nothing (verified last phase: identical lig
 
 ## Staged plan (each stage independently shippable and testable)
 1. Owner decides scope: admin only / all workspaces / including the homepage; approves token values and the dark logo.
-2. Replace literal hex by existing `--kayad-*` tokens in shared primitives (buttons, inputs, cards, badges, dialogs, tables, chart palette) - mechanical, tested with the existing component suites.
+2. Replace literal hex by existing `--kayard-*` tokens in shared primitives (buttons, inputs, cards, badges, dialogs, tables, chart palette) - mechanical, tested with the existing component suites.
 3. Admin workspace first (76 files), mount the provider in the admin shell only, add one toggle, `system` default.
 4. Screenshot every admin route in light and dark at 360/768/1440, run axe contrast on each, add a unit test that fails if a new literal hex appears in a themed file.
 5. Dealer and personal workspaces, then (only with approval) public pages.

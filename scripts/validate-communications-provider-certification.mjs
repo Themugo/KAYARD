@@ -7,7 +7,7 @@ const configured = {
   whatsapp: Boolean(process.env.TWILIO_ACCOUNT_SID && process.env.TWILIO_AUTH_TOKEN && process.env.TWILIO_WHATSAPP_NUMBER),
 };
 
-console.log(`KAYAD canonical provider certification: ${[...requested].join(", ")}`);
+console.log(`KAYARD canonical provider certification: ${[...requested].join(", ")}`);
 for (const channel of requested) console.log(`${channel}: ${configured[channel] ? "configured" : "NOT CONFIGURED"}`);
 
 assert.ok(requested.size > 0, "Set PROVIDER_CERT_CHANNELS to one or more of email,sms,whatsapp.");
@@ -21,17 +21,17 @@ if (requested.has("sms") || requested.has("whatsapp")) assert.ok(recipientPhone,
 const stamp = new Date().toISOString();
 if (requested.has("email")) {
   const { sendBrevoEmail } = await import("../backend/services/emailProvider.service.js");
-  const result = await sendBrevoEmail({ to: recipientEmail, subject: `KAYAD provider certification ${stamp}`, text: `Brevo certification ${stamp}`, html: `<p>Brevo certification ${stamp}</p>` });
+  const result = await sendBrevoEmail({ to: recipientEmail, subject: `KAYARD provider certification ${stamp}`, text: `Brevo certification ${stamp}`, html: `<p>Brevo certification ${stamp}</p>` });
   console.log(`Brevo live send: PASS (${result.id})`);
 }
 if (requested.has("sms")) {
   const { sendAfricaTalkingSms } = await import("../backend/services/smsProvider.service.js");
-  const result = await sendAfricaTalkingSms({ phone: recipientPhone, message: `KAYAD SMS provider certification ${stamp}` });
+  const result = await sendAfricaTalkingSms({ phone: recipientPhone, message: `KAYARD SMS provider certification ${stamp}` });
   console.log(`Africa's Talking live send: PASS (${result.id || "accepted"})`);
 }
 if (requested.has("whatsapp")) {
   const { sendTwilioWhatsApp } = await import("../backend/services/whatsappProvider.service.js");
-  const result = await sendTwilioWhatsApp({ phone: recipientPhone, message: `KAYAD WhatsApp provider certification ${stamp}` });
+  const result = await sendTwilioWhatsApp({ phone: recipientPhone, message: `KAYARD WhatsApp provider certification ${stamp}` });
   console.log(`Twilio WhatsApp live send: PASS (${result.id})`);
 }
 console.log("REQUESTED PROVIDERS CERTIFIED LIVE.");

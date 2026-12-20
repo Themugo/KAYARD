@@ -1,4 +1,4 @@
-# KAYAD — Owner Decision Register (Stage 4A, 2026-10-18)
+# KAYARD — Owner Decision Register (Stage 4A, 2026-10-18)
 No decision below was made on the owner's behalf. "Implemented" means a minimal, reversible safety correction that does not choose a business policy; where it touches policy it is stated and can be reverted. Status key: **OPEN** (needs approval) · **IMPLEMENTED-SAFE** (done, owner may revert) · **GATED** (work prepared, not applied).
 
 ## D3 — `rejected` as a canonical listing status — OPEN / GATED

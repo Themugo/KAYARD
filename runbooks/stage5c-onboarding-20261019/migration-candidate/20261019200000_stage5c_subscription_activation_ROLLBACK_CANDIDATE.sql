@@ -1,5 +1,5 @@
 -- STAGE 5C ROLLBACK CANDIDATE — restores the function body exactly as captured before the fix (NOT APPLIED).
-CREATE OR REPLACE FUNCTION public.kayad_activate_dealer_subscription_atomic(p_payment_id uuid, p_dealer uuid, p_plan_id text, p_plan_name text, p_amount numeric, p_currency text, p_listing_max integer, p_features jsonb, p_duration_days integer, p_snapshot_hash text)
+CREATE OR REPLACE FUNCTION public.kayard_activate_dealer_subscription_atomic(p_payment_id uuid, p_dealer uuid, p_plan_id text, p_plan_name text, p_amount numeric, p_currency text, p_listing_max integer, p_features jsonb, p_duration_days integer, p_snapshot_hash text)
  RETURNS jsonb
  LANGUAGE plpgsql
  SECURITY DEFINER

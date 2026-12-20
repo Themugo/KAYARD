@@ -19,7 +19,7 @@ const cap = await import('../../professionals/capacity.js');
 const rpc = async (_s, name, args) => {
   rpcCalls.push([name, args]);
   if (rpcFails) return { data: null, error: { message: 'down' } };
-  if (name === 'kayad_provider_capacities') return { data: Object.fromEntries(args.p_providers.map((id) => [id, capacities[id] || 0])), error: null };
+  if (name === 'kayard_provider_capacities') return { data: Object.fromEntries(args.p_providers.map((id) => [id, capacities[id] || 0])), error: null };
   return { data: null, error: { message: 'unexpected rpc ' + name } };
 };
 const live = (id, business_type, o = {}) => ({ id, user_id: 'owner-' + id, company_name: id, business_type, status: 'active', verification_status: 'verified', lifecycle_stage: 'ACTIVE', county: 'Nairobi', town: 'Nairobi', total_reviews: 0, average_rating: 0, reviews_count: 0, email: 'biz@example.test', phone: '+254700000000', ...o });
@@ -41,7 +41,7 @@ describe('visibility is separate from capacity', () => {
   test('search asks the database ONCE per page (one shared calculation, no per-row recomputation)', async () => {
     seed([live('a', 'inspection_company'), live('b', 'garage_business'), live('c', 'inspection_company')]);
     await disc.searchEligibleProviders({});
-    expect(rpcCalls.filter(([n]) => n === 'kayad_provider_capacities')).toHaveLength(1);
+    expect(rpcCalls.filter(([n]) => n === 'kayard_provider_capacities')).toHaveLength(1);
   });
   test('FAILS CLOSED: if the capacity function errors, nobody is advertised as available', async () => {
     seed([live('insp-full', 'inspection_company')]);

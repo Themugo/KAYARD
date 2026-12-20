@@ -26,7 +26,7 @@ export async function requestDealerRefund({ auctionId, userId }) {
   const holds = await findAll("auction_security_holds", { filters: { auction_id: auctionId, bidder_id: userId, hold_type: "commitment" }, limit: 10 });
   const hold = (holds || []).find((h) => h.status === "refund_pending") || (holds || []).find((h) => h.status === "refunded");
   if (!hold) throw Object.assign(new Error("There is no refundable commitment for you on this auction yet"), { status: 404 });
-  const result = await rpc("kayad_auction_request_refund_atomic", { p_hold_id: hold.id, p_user_id: userId });
+  const result = await rpc("kayard_auction_request_refund_atomic", { p_hold_id: hold.id, p_user_id: userId });
   if (!result.idempotent) {
     const car = await findById("cars", auctionId).catch(() => null);
     const alias = bidderNumber(userId, auctionId);
@@ -77,7 +77,7 @@ export async function markDealerRefunded({ holdId, dealerId, method, reference }
   if (!METHODS.includes(method)) throw Object.assign(new Error(`method must be one of ${METHODS.join(", ")}`), { status: 422 });
   const ref = String(reference || "").trim();
   if (ref.length < 4 || ref.length > 80) throw Object.assign(new Error("Enter the refund reference (for example the M-Pesa code), 4-80 characters"), { status: 422 });
-  const result = await rpc("kayad_dealer_mark_hold_refunded_atomic", { p_hold_id: holdId, p_dealer_id: dealerId, p_method: method, p_reference: ref });
+  const result = await rpc("kayard_dealer_mark_hold_refunded_atomic", { p_hold_id: holdId, p_dealer_id: dealerId, p_method: method, p_reference: ref });
   if (!result.idempotent) {
     const car = await findById("cars", result.auction_id).catch(() => null);
     await emitCommunication({

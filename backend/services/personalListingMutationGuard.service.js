@@ -30,7 +30,7 @@ export function readRecordSet(result, source) {
 
 /**
  * Read-only projection of the existing lifecycle, policy visibility and transaction records.
- * This is not a second lifecycle system: kayad_personal_listing_lifecycle_atomic remains the
+ * This is not a second lifecycle system: kayard_personal_listing_lifecycle_atomic remains the
  * authoritative writer and re-checks every lifecycle transition inside its database transaction.
  *
  * One unavailable record set no longer disables every control: each action fails closed only when a record set that
@@ -110,7 +110,7 @@ export async function assertPersonalListingMutationAllowed({ car, owner, action 
   const role = String(owner?.role || "").toLowerCase();
   if (!PERSONAL_ROLES.has(role)) {
     // Business (dealer) owners: a sold listing is read-only for edits, price, photos and removal (DA-03). Corrections go through the
-    // audited admin function kayad_admin_correct_sold_listing; the database trigger trg_cars_sold_read_only is the final backstop.
+    // audited admin function kayard_admin_correct_sold_listing; the database trigger trg_cars_sold_read_only is the final backstop.
     // Removal keeps its established contract (409 LISTING_DELETE_BLOCKED / reason LISTING_SOLD from listingDeletionBlock), so only edit and
     // photo changes are refused here.
     if (action !== "remove" && car && (car.status === "sold" || car.sold === true)) {

@@ -26,7 +26,7 @@ const checks = [
   ['Vehicle card images use the shared VehicleImage (cover for landscape, contain for portrait/panoramic, no opacity or filters)', card.includes('<VehicleImage') && !card.includes('opacity-') ],
   ['Mobile dock matches the light reference surface', navCss.includes('background: rgba(255,255,255,.97)')],
   ['Secondary auction, service and saved functionality remains in the canonical navigation drawer', routes.includes("navId: 'saved'") && routes.includes("navId: 'discovery'") && routes.includes("navId: 'inspections'")],
-  ['KAYAD palette remains navy, teal and pale mint', brand.includes('#0A3340') && brand.includes('#13B8A6') && brand.includes('#DDF4F0')],
+  ['KAYARD palette remains navy, teal and pale mint', brand.includes('#0A3340') && brand.includes('#13B8A6') && brand.includes('#DDF4F0')],
 ];
 for (const [label, pass] of checks) console.log(`${pass ? 'PASS' : 'FAIL'} ${label}`);
 console.log(`\n${checks.filter(x => x[1]).length}/${checks.length} checks passed`);

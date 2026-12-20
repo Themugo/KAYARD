@@ -73,7 +73,7 @@ async function waitForInventory(page: import('@playwright/test').Page) {
   await expect(page.getByText('Vehicle Inventory')).toBeVisible();
 }
 
-test.describe('KAYAD marketplace controls — browser interaction certification', () => {
+test.describe('KAYARD marketplace controls — browser interaction certification', () => {
   test('3/4/5 column controls change the real rendered desktop grid', async ({ page }) => {
     // The grid follows container queries on the RESULT AREA (src/index.css .kayard-inventory-grid): 5 columns need
     // >= 1120px of result width, otherwise the 5-column choice is capped at 4 to keep cards readable. Measure at a

@@ -196,7 +196,7 @@ describe("registration e2e (csrf -> register)", () => {
   });
 
   it("uses the atomic RPC with the exact argument contract of the migration", () => {
-    const rpcCall = fake.log.find((l) => l.method === "RPC" && l.fn === "kayad_register_identity_atomic");
+    const rpcCall = fake.log.find((l) => l.method === "RPC" && l.fn === "kayard_register_identity_atomic");
     expect(Object.keys(rpcCall.args).sort()).toEqual(
       ["p_business_name","p_email","p_email_verify_expire","p_email_verify_token","p_location","p_name","p_password_hash","p_phone","p_referred_by","p_role"].sort(),
     );
@@ -205,7 +205,7 @@ describe("registration e2e (csrf -> register)", () => {
 
 describe("registration when the RPC migration is not applied", () => {
   it("returns 503 DATABASE_MIGRATION_REQUIRED, not an opaque 500", async () => {
-    const fake2 = await startFakePostgrest({ missingFunctions: ["kayad_register_identity_atomic"] });
+    const fake2 = await startFakePostgrest({ missingFunctions: ["kayard_register_identity_atomic"] });
     process.env.SUPABASE_URL = fake2.url;
     const { initSupabase } = await import("../utils/supabase.js");
     initSupabase();

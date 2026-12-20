@@ -1,3 +1,3 @@
 # PAYMENT-AND-ESCROW-CERTIFICATION — NOT CERTIFIED
 VERIFIED: escrow suites 369 tests pass (mocked persistence); escrow cron now isolates phases and auto-release is OFF unless `ESCROW_AUTO_RELEASE_ENABLED=true` (FIN-1, tested both ways). Hosted has 0 escrows, 0 payments of consequence, 0 bids.
-BLOCKED: hosted lacks wallets, ledger_*, fin_control_*, kayad_fin_post/reverse, settlement functions (DB-01) — payment/ledger/refund transitions cannot be certified until applied on a branch. Daraja sandbox callbacks, duplicate-callback and concurrent-callback tests: NOT RUN (need staging + sandbox credentials). No real money initiated.
+BLOCKED: hosted lacks wallets, ledger_*, fin_control_*, kayard_fin_post/reverse, settlement functions (DB-01) — payment/ledger/refund transitions cannot be certified until applied on a branch. Daraja sandbox callbacks, duplicate-callback and concurrent-callback tests: NOT RUN (need staging + sandbox credentials). No real money initiated.

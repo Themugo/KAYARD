@@ -11,7 +11,7 @@ const PGBENCH = process.env.PGBENCH_BIN || (() => { try { execFileSync('pgbench'
 const PGH = process.env.PGHOST || '127.0.0.1';
 const PGP = process.env.PGPORT || '54329';
 const PGU = process.env.PGUSER || 'postgres';
-const PGD = process.env.KAYAD_JOURNEY_DB || process.env.PGDATABASE || 'kayad_t';
+const PGD = process.env.KAYARD_JOURNEY_DB || process.env.PGDATABASE || 'kayard_t';
 
 const mkDealer = async (tag) => {
   const d = await makeUser({ tag, role: 'dealer', extra: { businessName: `Stress ${tag} Motors ${uid()}`, phone: '254711000' + Math.floor(100 + Math.random() * 899), location: 'Nairobi', city: 'Nairobi' } });
@@ -35,7 +35,7 @@ const dealers = []; for (let i = 0; i < OWNERS; i++) dealers.push(await mkDealer
 q(`drop table if exists stress_owners`); q(`create table stress_owners(n int primary key, id uuid not null)`);
 dealers.forEach((d, i) => q(`insert into stress_owners values (${i + 1}, '${d.id}')`));
 const script = `\\set n random(1, ${OWNERS})\ninsert into cars(title,brand,model,year,price,status,dealer_id,sold) select 'P','Mazda','CX-5',2019,1,'available',id,false from stress_owners where n = :n;\n`;
-const sf = `/tmp/kayad_stress_${uid()}.sql`; (await import('node:fs')).writeFileSync(sf, script);
+const sf = `/tmp/kayard_stress_${uid()}.sql`; (await import('node:fs')).writeFileSync(sf, script);
 const t0 = Date.now();
 const out = execFileSync(PGBENCH, ['-h', PGH, '-p', PGP, '-U', PGU, '-n', '-c', String(CLIENTS), '-j', '4', '-t', String(TX_PER_CLIENT), '-f', sf, PGD], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
 const secs = ((Date.now() - t0) / 1000).toFixed(1);

@@ -6,9 +6,9 @@
 //
 // Classes:
 //   reference              new-style { uploadId } entry: already private + server-authorised (nothing to do)
-//   legacy_public_chat     https://res.cloudinary.com/<cloud>/image/upload/.../kayad/chat/<id>  -> migration candidate
+//   legacy_public_chat     https://res.cloudinary.com/<cloud>/image/upload/.../kayard/chat/<id>  -> migration candidate
 //   legacy_authenticated   .../image/authenticated/s--sig--/...  (signed, permanent URL; asset already private-type)
-//   legacy_public_other    public Cloudinary asset OUTSIDE kayad/chat (e.g. a vehicle photo pasted into chat) -> never migrate
+//   legacy_public_other    public Cloudinary asset OUTSIDE kayard/chat (e.g. a vehicle photo pasted into chat) -> never migrate
 //   legacy_external        any other https URL (not ours)                                                   -> never migrate
 //   legacy_unsafe          non-https / javascript: / data: / malformed (already hidden by presentAttachments)
 const CLOUDINARY = /^https:\/\/res\.cloudinary\.com\/([^/]+)\/image\/(upload|authenticated|private)\/(.*)$/i;
@@ -36,7 +36,7 @@ export const classifyAttachment = (att) => {
   const c = parseCloudinaryUrl(url);
   if (!c) return { class: "legacy_external", host: u.host };
   if (c.deliveryType !== "upload") return { class: "legacy_authenticated", publicId: c.publicId, cloud: c.cloud };
-  if (/^kayad\/chat\//.test(c.publicId)) return { class: "legacy_public_chat", publicId: c.publicId, cloud: c.cloud };
+  if (/^kay(?:ar)?d\/chat\//.test(c.publicId)) return { class: "legacy_public_chat", publicId: c.publicId, cloud: c.cloud };
   return { class: "legacy_public_other", publicId: c.publicId, cloud: c.cloud };
 };
 

@@ -8,9 +8,9 @@ Statuses: PASS / FAIL / BLOCKED / NOT RUN / NOT VERIFIED. Evidence tier for ever
 **Where enforced (server-side only; the UI merely reflects it).**
 | Layer | Enforcement |
 |---|---|
-| SQL (authoritative) | `kayad_professional_valid(user, profession)`; `kayad_org_booking_assign` (→ `ORG_PROFESSIONAL_NOT_VERIFIED`, 409), `kayad_org_booking_access` (an inspector whose standing lapsed loses access to assigned bookings), `kayad__garage_assignable` / `kayad_garage_job_act` (→ `GARAGE_INVALID_ASSIGNEE`; an unassigned or blocked mechanic gets the uniform not-found). Migration `20261202100000_professional_assignment_gate.sql`. |
+| SQL (authoritative) | `kayard_professional_valid(user, profession)`; `kayard_org_booking_assign` (→ `ORG_PROFESSIONAL_NOT_VERIFIED`, 409), `kayard_org_booking_access` (an inspector whose standing lapsed loses access to assigned bookings), `kayard__garage_assignable` / `kayard_garage_job_act` (→ `GARAGE_INVALID_ASSIGNEE`; an unassigned or blocked mechanic gets the uniform not-found). Migration `20261202100000_professional_assignment_gate.sql`. |
 | JS mirror | `backend/professionals/standing.js` (`PROF_NOT_VERIFIED`, 409) used by `workforceService.assertStaffAssignable`, `legacyCompatibilityController.assign`, garage assignee lists. |
-| Approval path | `kayad_professional_grant_from_application` — admin approval of a legacy inspector application records an approved profile (service_role only). |
+| Approval path | `kayard_professional_grant_from_application` — admin approval of a legacy inspector application records an approved profile (service_role only). |
 
 **Allowed while pending (restricted access).** Create a profile, submit credentials, receive invitations, join a business (membership exists, role-limited). They simply cannot be assigned until approved. Admin keeps the existing `assertInspectorAccess` bypass.
 
@@ -29,7 +29,7 @@ The approved homepage, palette and SEO title were **not** changed. The three inh
 
 ## Decision 4 — Migrations are NOT applied to production
 Status: **BLOCKED (no restored hosted snapshot)** and **NOT APPROVED**. What was done instead:
-* Three migrations (two R16 + one R16B) and three rollback scripts (`supabase/rollback/`, never auto-applied, data-loss guarded by `kayad.allow_data_loss='on'`).
+* Three migrations (two R16 + one R16B) and three rollback scripts (`supabase/rollback/`, never auto-applied, data-loss guarded by `kayard.allow_data_loss='on'`).
 * `ci/db-journeys/r16_full_rehearsal.sh` (disposable, loopback-only): 223 pre-R16 migrations → synthetic legacy seed → hashes → apply all three twice → ownership/membership/credentials/tenant-isolation checks → behaviour-change proof → optional backfill → guarded rollbacks → forward re-apply. Result: **failures=0**, two consecutive runs (`evidence/r16-full-rehearsal.json`, `evidence/r16-full-rehearsal.txt`).
 * The rehearsal caught a real defect in the migration-1 rollback script (a truncated `ADD CONSTRAINT` statement); fixed and re-verified (RB4, RB6).
 * Snapshot mode: `REHEARSAL_DUMP=<dump>` runs the same hash/apply/rollback sequence on an owner-supplied restored copy. Runbook and approval template: doc 21.

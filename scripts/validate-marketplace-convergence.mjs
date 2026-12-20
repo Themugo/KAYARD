@@ -15,11 +15,11 @@ check("purchase_outcomes canonical table",/CREATE TABLE IF NOT EXISTS public\.pu
 check("purchase payment settlement is idempotent",/ON CONFLICT \(payment_id\)/.test(migration));
 check("one pending purchase per vehicle",/uq_pending_marketplace_purchase_per_car/.test(migration));
 check("unavailable vehicle cannot become a second sale",/Vehicle became unavailable before purchase settlement/.test(migration));
-check("existing payment RPC remains canonical",/kayad_settle_purchase_payment_atomic/.test(migration));
+check("existing payment RPC remains canonical",/kayard_settle_purchase_payment_atomic/.test(migration));
 check("direct vs escrow follows listing escrow policy",/COALESCE\(v_car\.escrow_enabled,false\)/.test(migration));
 check("direct settlement marks vehicle sold",/sold=true,status='sold'.*isPaid.*payment_status='paid'/s.test(migration));
 check("escrow settlement reuses existing escrows",/INSERT INTO escrows/.test(migration));
-check("atomic purchase outcome transitions",/kayad_transition_purchase_outcome_atomic/.test(migration)&&/atomicTransitionPurchaseOutcome/.test(atomic));
+check("atomic purchase outcome transitions",/kayard_transition_purchase_outcome_atomic/.test(migration)&&/atomicTransitionPurchaseOutcome/.test(atomic));
 check("ownership reuses canonical ownership service",/ownershipService\.addVehicleToGarage/.test(service));
 check("escrow release syncs Marketplace outcome",/syncPurchaseOutcomeFromEscrow\(escrowId, "released"/.test(escrow));
 check("escrow refund syncs Marketplace outcome",/syncPurchaseOutcomeFromEscrow\(escrowId, "refunded"/.test(escrow));

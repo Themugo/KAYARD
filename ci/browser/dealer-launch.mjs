@@ -2,7 +2,7 @@
 // Command Centre layout at desktop / tablet / 390px, collapsible sidebar, mobile drawer, buyer enquiry -> dealer reply from Leads,
 // listing status hints, vehicle request, team member reply, viewer restrictions. Raw tokens are never printed.
 import { createRequire } from 'node:module'; import fs from 'node:fs'; import crypto from 'node:crypto';
-process.env.KAYAD_JOURNEY_BASE ||= 'http://127.0.0.1:5065'; process.env.KAYAD_JOURNEY_DB ||= 'kayad_ci'; process.env.PGPORT ||= '5432'; process.env.PGPASSWORD ||= 'ci-disposable-only';
+process.env.KAYARD_JOURNEY_BASE ||= 'http://127.0.0.1:5065'; process.env.KAYARD_JOURNEY_DB ||= 'kayard_ci'; process.env.PGPORT ||= '5432'; process.env.PGPASSWORD ||= 'ci-disposable-only';
 const { q, Client, PW } = await import('../db-journeys/lib.mjs');
 const require = createRequire(new URL('../../package.json', import.meta.url).pathname); const { chromium } = require('playwright');
 const BASE = process.env.BASE || 'http://127.0.0.1:5299', OUT = process.env.OUT || 'docs/handover/DEALER-LAUNCH-20261123/evidence/browser';

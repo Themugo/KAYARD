@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import "./lib/finalSchemaView.mjs";
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -66,7 +67,7 @@ check('Phase 22 service-job reference domains are created before service_jobs', 
 
 check('registration atomic identity RPC is migration-backed', (() => {
   const all = files.map(read).join('\n');
-  return all.includes('kayad_register_identity_atomic') && all.includes('p_password_hash');
+  return all.includes('kayard_register_identity_atomic') && all.includes('p_password_hash');
 })());
 
 check('dealer identity has canonical one-to-one constraint', (() => {

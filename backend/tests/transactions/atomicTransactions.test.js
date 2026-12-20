@@ -32,7 +32,7 @@ describe("Phase 8 atomic database operations", () => {
     });
 
     expect(result.bid_id).toBe("bid-1");
-    expect(rpc).toHaveBeenCalledWith("kayad_place_bid_atomic", expect.objectContaining({
+    expect(rpc).toHaveBeenCalledWith("kayard_place_bid_atomic", expect.objectContaining({
       p_car_id: "car-1",
       p_user_id: "user-1",
       p_amount: 505000,
@@ -50,7 +50,7 @@ describe("Phase 8 atomic database operations", () => {
     const result = await atomicConfirmBidPayment("ws_CO_1", "QGH123");
 
     expect(result.already_paid).toBe(true);
-    expect(rpc).toHaveBeenCalledWith("kayad_confirm_bid_payment_atomic", {
+    expect(rpc).toHaveBeenCalledWith("kayard_confirm_bid_payment_atomic", {
       p_checkout_request_id: "ws_CO_1",
       p_receipt: "QGH123",
     });
@@ -71,7 +71,7 @@ describe("Phase 8 atomic database operations", () => {
     });
 
     expect(result.status).toBe("released");
-    expect(rpc).toHaveBeenCalledWith("kayad_transition_escrow_atomic", {
+    expect(rpc).toHaveBeenCalledWith("kayard_transition_escrow_atomic", {
       p_escrow_id: "escrow-1",
       p_next_status: "released",
       p_actor_id: "admin-1",

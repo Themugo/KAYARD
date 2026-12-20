@@ -7,13 +7,13 @@ import { test, expect } from '@playwright/test';
  * E2E_WITH_BACKEND=1 so the canonical onboarding suite can remain deterministic
  * without pretending that a mocked route proves deployment correctness.
  */
-test.describe('KAYAD live CSRF route contract', () => {
+test.describe('KAYARD live CSRF route contract', () => {
   test.skip(!process.env.E2E_WITH_BACKEND, 'requires a live backend');
 
   test('GET /api/v1/auth/csrf resolves through the browser transport', async ({ page, request }) => {
     const apiResponse = await request.get('/api/v1/auth/csrf');
     expect(apiResponse.status(), await apiResponse.text()).toBe(200);
-    expect(apiResponse.headers()['x-kayad-canonical-route']).toBe('/api/v1/auth/csrf');
+    expect(apiResponse.headers()['x-kayard-canonical-route']).toBe('/api/v1/auth/csrf');
     const body = await apiResponse.json();
     expect(body.success).toBe(true);
     expect(typeof body.csrfToken).toBe('string');
@@ -23,7 +23,7 @@ test.describe('KAYAD live CSRF route contract', () => {
       const response = await fetch('/api/v1/auth/csrf', { credentials: 'include' });
       return {
         status: response.status,
-        route: response.headers.get('x-kayad-canonical-route'),
+        route: response.headers.get('x-kayard-canonical-route'),
         body: await response.json(),
       };
     });

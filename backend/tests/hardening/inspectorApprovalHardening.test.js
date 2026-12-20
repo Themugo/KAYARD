@@ -44,7 +44,7 @@ describe("approveApplication", () => {
     userModel.findOne.mockResolvedValue(u); const app = application(); appModel.findById.mockResolvedValue(app);
     const r = await call();
     expect(r.code).toBe(200);
-    expect(grantCalls).toEqual([{ name: "kayad_professional_grant_from_application", args: { p_admin: ADMIN, p_user: UID, p_application: "a1" } }]);
+    expect(grantCalls).toEqual([{ name: "kayard_professional_grant_from_application", args: { p_admin: ADMIN, p_user: UID, p_application: "a1" } }]);
     expect(app.save).toHaveBeenCalled();
   });
   test("if the professional profile cannot be recorded the approval fails and the application is not marked approved", async () => {

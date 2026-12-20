@@ -5,7 +5,7 @@ import { makeUser, q, check, finish, uid, PW, listingForm } from './lib.mjs';
 const { initSupabase } = await import('../../backend/utils/supabase.js'); initSupabase();
 const fee = await import('../../backend/services/auctionSuccessFee.service.js');
 const { getAuctionPlatformPolicy } = await import('../../backend/services/auctionPlatformPolicy.service.js');
-const B = process.env.KAYAD_JOURNEY_BASE || 'http://127.0.0.1:5055';
+const B = process.env.KAYARD_JOURNEY_BASE || 'http://127.0.0.1:5055';
 const idem = () => ({ 'idempotency-key': crypto.randomUUID() });
 const phone = () => '254711000' + Math.floor(100 + Math.random() * 899);
 const nCount = (id, like) => Number(q(`select count(*) from notifications where user_id='${id}' and (title ilike '%${like}%' or message ilike '%${like}%')`));
@@ -29,7 +29,7 @@ check('SETUP: dealer A is approved and has a vehicle', !!car && q(`select status
 const setup = q(`insert into auction_setups(car_id, organizer_id, publication_status, config) values ('${car}','${A.id}','published','{}') returning id`).split('\n')[0];
 q(`update cars set auction_status='ended', allow_bid=false where id='${car}'`);
 const hold = (u, custody, status) => q(`insert into auction_security_holds(auction_id,bidder_id,hold_type,amount,status,custody) values ('${car}','${u.id}','commitment',50000,'${status}','${custody}') returning id`).split('\n')[0];
-const h1 = hold(L1, 'dealer', 'refund_pending'); const h2 = hold(L2, 'kayad', 'refund_pending'); const hw = hold(W, 'dealer', 'applied');
+const h1 = hold(L1, 'dealer', 'refund_pending'); const h2 = hold(L2, 'kayard', 'refund_pending'); const hw = hold(W, 'dealer', 'applied');
 check('SETUP: seeded holds', !!h1 && !!h2 && !!hw);
 
 // ---- loser requests a refund
@@ -106,7 +106,7 @@ await adm.raw('/api/auctions/platform/policy', { method: 'PUT', body: p0 });
 
 // ---- private sellers: no auctions yet
 const prop = await seller.raw('/api/private-seller-auctions/seller/proposals', { method: 'POST', body: { carId: car, note: 'x' } });
-check('PRIVATE: a personal account cannot start an auction proposal (403, dealers only for now)', prop.status === 403 && prop.j?.code === 'PERSONAL_AUCTIONS_NOT_OPEN', prop);
+check('PRIVATE: a personal account without an auction grant cannot start an auction proposal (403 PERSONAL_AUCTION_NOT_GRANTED)', prop.status === 403 && prop.j?.code === 'PERSONAL_AUCTION_NOT_GRANTED', prop);
 const sSetup = await seller.raw(`/api/dealer/cars/${car}/auction/setup`);
 check('PRIVATE: a personal account cannot open the dealer auction setup', [401, 403].includes(sSetup.status), sSetup.status);
 

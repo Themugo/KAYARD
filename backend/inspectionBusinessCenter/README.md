@@ -1,10 +1,10 @@
-# KAYAD Inspection Business Center
+# KAYARD Inspection Business Center
 
 ## Overview
 
-The **KAYAD Inspection Business Center** is the complete operational workspace for independent inspection companies to manage their daily business operations. It is NOT an inspector dashboard or customer interface - it is the platform inspection companies use to run their entire company.
+The **KAYARD Inspection Business Center** is the complete operational workspace for independent inspection companies to manage their daily business operations. It is NOT an inspector dashboard or customer interface - it is the platform inspection companies use to run their entire company.
 
-KAYAD provides technology while inspection companies remain independent businesses responsible for delivering inspection services.
+KAYARD provides technology while inspection companies remain independent businesses responsible for delivering inspection services.
 
 ## Architecture
 
@@ -165,7 +165,7 @@ Draft → Engineer Complete → QA Review → Corrections Requested → Approved
 
 **Payment Management:**
 - Gross Revenue
-- KAYAD Commission
+- KAYARD Commission
 - Net Revenue
 - Pending Payments
 - Settlement History
@@ -301,7 +301,7 @@ Draft → Engineer Complete → QA Review → Corrections Requested → Approved
 - ✓ Engineers are efficiently scheduled
 - ✓ Reports pass through quality assurance before delivery
 - ✓ Business analytics help providers grow
-- ✓ Payments clearly separate provider earnings and KAYAD commissions
+- ✓ Payments clearly separate provider earnings and KAYARD commissions
 - ✓ Every workflow minimizes manual administration
 
 ## Getting Started
@@ -316,7 +316,7 @@ psql $DATABASE_URL -f db/businessCenter.schema.sql
 ### Environment Variables
 
 ```env
-KAYAD_COMMISSION_RATE=15
+KAYARD_COMMISSION_RATE=15
 BUSINESS_CENTER_ENABLED=true
 ```
 
@@ -328,4 +328,4 @@ npm run dev
 
 ## License
 
-Internal use - KAYAD Platform
+Internal use - KAYARD Platform

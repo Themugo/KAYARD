@@ -38,7 +38,7 @@ const user = { id: 'd1', name: 'Eric Kamau', businessName: 'ABC Motors', role: '
 const renderIt = (u: any = user) => render(<DealerDashboard user={u} onOpenAuth={vi.fn()} onNavigate={vi.fn()} />);
 
 describe('Dealer launch UI', () => {
-  beforeEach(() => { window.history.replaceState({}, '', '/?nav=dealer-dashboard'); try { window.localStorage.removeItem('kayad.dealer.sidebar'); } catch { /* */ } api.sendLeadMessage.mockClear(); api.createVehicleRequest.mockClear(); });
+  beforeEach(() => { window.history.replaceState({}, '', '/?nav=dealer-dashboard'); try { window.localStorage.removeItem('kayard.dealer.sidebar'); } catch { /* */ } api.sendLeadMessage.mockClear(); api.createVehicleRequest.mockClear(); });
   afterEach(() => cleanup());
 
   it('shows the Command Centre heading, verified chip and real business identity', async () => {
@@ -136,7 +136,7 @@ describe('Dealer launch UI', () => {
   });
 
   it('sidebar groups open and close on their own, and navigating re-opens the active group', async () => {
-    try { window.localStorage.removeItem('kayad.dealer.navClosed'); } catch { /* */ }
+    try { window.localStorage.removeItem('kayard.dealer.navClosed'); } catch { /* */ }
     renderIt();
     const nav = await screen.findByRole('navigation', { name: 'Dealer workspace' });
     const sales = within(nav).getByTestId('nav-group-sell');

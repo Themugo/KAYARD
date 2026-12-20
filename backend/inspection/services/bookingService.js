@@ -334,7 +334,7 @@ class BookingService {
     }
 
     // Stage 5F.16: assignment is NOT a generic status change. It carries eligibility, branch-scope, payment and concurrency rules
-    // that live in kayad_org_booking_assign, so it is only reachable through assignInspector().
+    // that live in kayard_org_booking_assign, so it is only reachable through assignInspector().
     if (newStatus === 'inspector_assigned') {
       throw new AppError('Use the assignment endpoint to assign an inspector', 400);
     }

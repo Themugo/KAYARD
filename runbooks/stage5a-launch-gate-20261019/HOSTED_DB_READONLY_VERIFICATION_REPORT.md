@@ -1,6 +1,6 @@
 # Gate C — Hosted database read-only verification (Stage 5A, 2026-10-19)
 
-**Target:** Supabase project "KAYAD EA" (`ubvgixwhfybbyjuvxboj`, eu-central-1, ACTIVE_HEALTHY, PostgreSQL 17). The other project in the account ("CALQULUS PMS") is unrelated and was not touched.
+**Target:** Supabase project "KAYARD EA" (`ubvgixwhfybbyjuvxboj`, eu-central-1, ACTIVE_HEALTHY, PostgreSQL 17). The other project in the account ("CALQULUS PMS") is unrelated and was not touched.
 **Method:** SELECT-only queries through the Supabase SQL tool. No writes, migrations, accounts, settings or role changes. No connection string or key was printed.
 **Evidence:** `evidence/gateC_hosted_preflight_result_20261019.txt`, `evidence/gateC_hosted_applied_migrations.txt`.
 
@@ -8,8 +8,8 @@
 
 | Check | Hosted | Disposable PG (181-file chain) |
 |---|---|---|
-| `kayad_register_identity_atomic` (registration RPC) | **MISSING** | OK |
-| `kayad_apply_dealer_verification_atomic` | OK (SECURITY DEFINER) | OK |
+| `kayard_register_identity_atomic` (registration RPC) | **MISSING** | OK |
+| `kayard_apply_dealer_verification_atomic` | OK (SECURITY DEFINER) | OK |
 | RPC not executable by anon/authenticated | OK (vacuous — RPC absent) | OK |
 | `system_settings` unique key + `updated_at` (revision token) | OK | OK |
 | RLS on system_settings / users / cars / audit_logs; anon & authenticated have no table grants, service_role does | OK | OK |

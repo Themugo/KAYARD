@@ -1,12 +1,12 @@
 // Exactly-once listing creation against a REAL disposable schema, real PostgREST and the real backend.
-// Covers the free dealer path (cars.creation_idempotency_key + uq_cars_owner_creation_key) and the paid path (kayad_create_dealer_listing_atomic).
+// Covers the free dealer path (cars.creation_idempotency_key + uq_cars_owner_creation_key) and the paid path (kayard_create_dealer_listing_atomic).
 // The global dealer-listing policy is switched for the paid-path section and ALWAYS restored.
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import { makeUser, q, qAsync, check, finish, listingForm, uid, B } from './lib.mjs';
 
 const PGBENCH = process.env.PGBENCH_BIN || ['/usr/lib/postgresql/16/bin/pgbench', '/usr/lib/postgresql/17/bin/pgbench', '/usr/lib/postgresql/15/bin/pgbench'].find((x) => fs.existsSync(x)) || 'pgbench';
-const PGD = process.env.KAYAD_JOURNEY_DB || process.env.PGDATABASE || 'kayad_t';
+const PGD = process.env.KAYARD_JOURNEY_DB || process.env.PGDATABASE || 'kayard_t';
 const mkDealer = async (tag) => {
   const d = await makeUser({ tag, role: 'dealer', extra: { businessName: `Idem ${tag} Motors ${uid()}`, phone: '254711000' + Math.floor(100 + Math.random() * 899), location: 'Nairobi', city: 'Nairobi' } });
   q(`update users set status='approved' where id='${d.id}'`);
@@ -97,7 +97,7 @@ check('T13 another account presenting the same key never receives the owner\'s l
 // 15: database-level race, 32 connections all inserting the SAME owner+key at once
 const key15 = K('bench'); const owner15 = A.id;
 const sql = `insert into cars(title,brand,model,year,price,status,dealer_id,sold,creation_idempotency_key,creation_request_hash) values ('Bench','Mazda','CX-5',2019,1,'available','${owner15}',false,'${key15}','hash-bench') on conflict (dealer_id, creation_idempotency_key) where creation_idempotency_key is not null do nothing;\n`;
-const sf = `/tmp/kayad_idem_${uid()}.sql`; fs.writeFileSync(sf, sql);
+const sf = `/tmp/kayard_idem_${uid()}.sql`; fs.writeFileSync(sf, sql);
 const out = execFileSync(PGBENCH, ['-h', process.env.PGHOST || '127.0.0.1', '-p', process.env.PGPORT || '54329', '-U', process.env.PGUSER || 'postgres', '-n', '-c', '32', '-j', '4', '-t', '50', '-f', sf, PGD], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
 fs.unlinkSync(sf);
 const rows15 = Number(q(`select count(*) from cars where dealer_id='${owner15}' and creation_idempotency_key='${key15}'`));

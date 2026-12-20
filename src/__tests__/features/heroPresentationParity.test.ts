@@ -10,7 +10,7 @@ describe('hero presentation safety: client and server contracts stay identical',
   it('URL, link and colour rules agree on representative inputs', () => {
     const urls = ['', '/hero/a.png', '/hero/../x', 'https://cdn.test/a.jpg', 'http://x.test/a.jpg', 'javascript:alert(1)', '//evil.test/a', 'https://x.test/a.jpg")'];
     for (const u of urls) expect(client.isSafeHeroImageUrl(u), u).toBe(server.isSafeHeroImageUrl(u));
-    for (const l of ['/?nav=auctions', 'javascript:x', 'https://kayad.test', '//x']) expect(client.isSafeHeroLink(l), l).toBe(server.isSafeHeroLink(l));
+    for (const l of ['/?nav=auctions', 'javascript:x', 'https://kayard.test', '//x']) expect(client.isSafeHeroLink(l), l).toBe(server.isSafeHeroLink(l));
     for (const c of ['#0A3340', 'rgba(1,2,3,.5)', 'var(--kayard-cyan)', 'red', 'url(x)']) expect(client.isSafeHeroColor(c), c).toBe(server.isSafeHeroColor(c));
   });
   it('the client sanitiser replaces what the server would reject and clamps what the server would clamp', () => {

@@ -316,7 +316,7 @@ export async function reawardAuctionOutcome({ outcomeId, actorId, req = null }) 
   // the winner reassignment as one transaction. Do not emulate this with
   // separate PostgREST writes and compensating rollback.
   const { data: atomicResult, error: atomicError } = await getSupabase().rpc(
-    "kayad_reaward_auction_outcome_atomic",
+    "kayard_reaward_auction_outcome_atomic",
     {
       p_outcome_id: outcome.id,
       p_candidate_bid_id: candidate.id,

@@ -131,7 +131,7 @@ class DataExchangeService {
   async getMarketPriceIndex(countryCode = 'KE') {
     return {
       indexName: 'KAYARD.KE Kenya Vehicle Price Index',
-      indexCode: 'KAYAD-KE-VPI',
+      indexCode: 'KAYARD-KE-VPI',
       basePeriod: '2024-01',
       currentValue: 124.5,
       previousValue: 122.8,
@@ -488,7 +488,7 @@ class DataExchangeService {
 
     const reports = [
       {
-        code: 'KAYAD-MKT-2026-07',
+        code: 'KAYARD-MKT-2026-07',
         name: 'July 2026 Market Report',
         type: 'monthly',
         summary: 'Market shows 2.3% growth with SUV segment leading demand',
@@ -496,7 +496,7 @@ class DataExchangeService {
         publishedAt: '2026-07-25',
       },
       {
-        code: 'KAYAD-MKT-2026-Q2',
+        code: 'KAYARD-MKT-2026-Q2',
         name: 'Q2 2026 Quarterly Review',
         type: 'quarterly',
         summary: 'East Africa automotive market analysis for Q2 2026',
@@ -504,7 +504,7 @@ class DataExchangeService {
         publishedAt: '2026-07-01',
       },
       {
-        code: 'KAYAD-EV-2026',
+        code: 'KAYARD-EV-2026',
         name: 'EV Adoption Report 2026',
         type: 'special',
         summary: 'Electric vehicle trends and adoption in Kenya',
@@ -524,7 +524,7 @@ class DataExchangeService {
    * Log data access
    */
   async logDataAccess(accessData) {
-    const accessCode = `KAYAD-ACCESS-${Date.now().toString(36).toUpperCase()}`;
+    const accessCode = `KAYARD-ACCESS-${Date.now().toString(36).toUpperCase()}`;
 
     return db.create('data_access_logs', {
       access_code: accessCode,

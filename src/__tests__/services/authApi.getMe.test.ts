@@ -28,7 +28,7 @@ describe('getMe(): signed-in / signed-out / unknown are three different outcomes
     await expect(getMe()).rejects.toBeInstanceOf(AuthApiError);
   });
   it('network failure (no status) -> throws kind=network', async () => {
-    requestMock.mockRejectedValue(new HttpRequestError('Unable to reach KAYAD servers.'));
+    requestMock.mockRejectedValue(new HttpRequestError('Unable to reach KAYARD servers.'));
     await expect(getMe()).rejects.toMatchObject({ kind: 'network' });
   });
   it('403 is an authorization failure, not "signed out" and not network', async () => {

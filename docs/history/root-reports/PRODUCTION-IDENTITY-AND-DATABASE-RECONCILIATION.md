@@ -9,15 +9,15 @@
 
 The production Supabase project was reachable and inspected directly. Two concrete source/database contract gaps were found and corrected in the hosted database:
 
-1. `backend/utils/atomicTransactions.js` called `kayad_create_dealer_listing_atomic` with four arguments, including `p_request_hash`; production only had the older three-argument function. In addition, `public.cars` lacked `creation_idempotency_key` and `creation_request_hash`, even though the newer source uses them for replay-safe listing writes. The missing columns, check constraint, unique owner/key index, immutability trigger and four-argument RPC were added. The three-argument overload was retained for rolling compatibility.
+1. `backend/utils/atomicTransactions.js` called `kayard_create_dealer_listing_atomic` with four arguments, including `p_request_hash`; production only had the older three-argument function. In addition, `public.cars` lacked `creation_idempotency_key` and `creation_request_hash`, even though the newer source uses them for replay-safe listing writes. The missing columns, check constraint, unique owner/key index, immutability trigger and four-argument RPC were added. The three-argument overload was retained for rolling compatibility.
 2. The current backend/source included the dealer private-draft governance integration (`gov_publish_listing` and `gov__dealer_may_publish`), but those objects and the `trg_gov_cars_publish_guard` trigger were absent from the hosted database. The approved/active dealer eligibility function, private-draft insert/update guard, explicit owner publish RPC and service-role-only grants were installed.
 
 A third security issue was found in the Supabase security advisor: seven trigger functions and one purchase-transition `SECURITY DEFINER` RPC were directly executable by `anon`/`authenticated`. Direct execution was revoked; the application purchase-transition RPC remains executable by `service_role`, and trigger firing is preserved.
 
 ## Source changes prepared
 
-- `backend/server.js`: removed legacy Kayad Vercel origin allow-list entries and replaced the old Vercel origin regex with the exact canonical `https://kayard.co.ke` / `https://www.kayard.co.ke` host pattern. This applies to both Express CORS and Socket.IO CORS. Environment-configured frontend/custom origins remain supported.
-- `scripts/validate-production-host-contract.mjs`: updated assertions and pass wording to test canonical KAYARD origins and reject the retired Kayad aliases.
+- `backend/server.js`: removed legacy Kayard Vercel origin allow-list entries and replaced the old Vercel origin regex with the exact canonical `https://kayard.co.ke` / `https://www.kayard.co.ke` host pattern. This applies to both Express CORS and Socket.IO CORS. Environment-configured frontend/custom origins remain supported.
+- `scripts/validate-production-host-contract.mjs`: updated assertions and pass wording to test canonical KAYARD origins and reject the retired Kayard aliases.
 - Added source migration `20261211143511_kayard_listing_idempotency_contract_reconciliation.sql` matching the hosted listing idempotency repair, including the compatibility overload.
 - Added source migration `20261211143619_gov_slice3_private_draft_inventory_reconciliation.sql` recording the hosted private-draft governance implementation. The original candidate migration `20261213100000_gov_slice3_private_draft_inventory.sql` is retained as historical/candidate source; reconcile its pending local status before the next CLI migration push so it is not unexpectedly replayed.
 - Added source migration `20261211144354_kayard_revoke_public_trigger_rpc_execution.sql` matching the hosted privilege hardening.
@@ -29,7 +29,7 @@ A third security issue was found in the Supabase security advisor: seven trigger
 
 - `public.cars` did not contain `creation_idempotency_key` or `creation_request_hash`.
 - The unique owner/idempotency index and immutability trigger were absent.
-- The three-argument `kayad_create_dealer_listing_atomic(uuid,jsonb,text)` existed; the four-argument `(uuid,jsonb,text,text)` overload did not.
+- The three-argument `kayard_create_dealer_listing_atomic(uuid,jsonb,text)` existed; the four-argument `(uuid,jsonb,text,text)` overload did not.
 - `listing_entitlement_reservations` existed, so its established reservation model was retained.
 
 ### Governance contract before correction
@@ -58,9 +58,9 @@ Removed from active backend CORS:
 The deleted Render custom domain `api.kayad.space` is no longer configured in the live Render service (owner-reported). The canonical public/API route remains `kayard.co.ke` / `api.kayard.co.ke`.
 
 Intentionally preserved; do not globally replace:
-- `kayad_*` SQL function/trigger names: persisted database/API contracts with existing dependencies.
-- `kayad.sid` session cookie name and `kayad_sid*` browser storage keys: changing them without a dual-read/session migration can log users out or split analytics sessions.
-- Existing Cloudinary `kayad/...` folder/public IDs: persisted media references in vehicle, chat, inspection and branding records. New-folder migration must be a separate backfill/dual-read project; existing media URLs must continue resolving.
+- `kayard_*` SQL function/trigger names: persisted database/API contracts with existing dependencies.
+- `kayard.sid` session cookie name and `kayard_sid*` browser storage keys: changing them without a dual-read/session migration can log users out or split analytics sessions.
+- Existing Cloudinary `kayard/...` folder/public IDs: persisted media references in vehicle, chat, inspection and branding records. New-folder migration must be a separate backfill/dual-read project; existing media URLs must continue resolving.
 - `kayad-backend-staging.onrender.com`, staging Vercel/Redis identifiers and staging callbacks in `render-staging.yaml` / `vercel-staging.json`: coordinated staging topology; not renamed because actual provider resource ownership/hostname was not inspected.
 - Historical audit evidence, migration provenance, fixtures and old domain strings in diagnostic captures.
 

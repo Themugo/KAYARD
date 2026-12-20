@@ -31,7 +31,7 @@ jest.unstable_mockModule("../../services/communicationGateway.service.js", () =>
 jest.unstable_mockModule("../../utils/logger.js", () => ({ logInfo: jest.fn(), logWarn: jest.fn(), logError: jest.fn() }));
 jest.unstable_mockModule("../../utils/supabase.js", () => ({ getSupabase: () => ({ from: () => sbChain(), rpc: async () => ({ data: { granted: true }, error: null }) }), isSupabaseConnected: () => true }));
 jest.unstable_mockModule("../../services/dealerSubscription.service.js", () => ({ getDealerEntitlement: jest.fn(), assertDealerCanCreateListing: entitlement }));
-jest.unstable_mockModule("../../config/cloudinary.js", () => ({ uploadMultiple: jest.fn(async (files) => files.map((f, i) => ({ url: `https://res.cloudinary.com/x/image/upload/p${i}.jpg`, public_id: `kayad/cars/p${i}` }))), deleteImage: jest.fn(async () => ({})) }));
+jest.unstable_mockModule("../../config/cloudinary.js", () => ({ uploadMultiple: jest.fn(async (files) => files.map((f, i) => ({ url: `https://res.cloudinary.com/x/image/upload/p${i}.jpg`, public_id: `kayard/cars/p${i}` }))), deleteImage: jest.fn(async () => ({})) }));
 jest.unstable_mockModule("../../middleware/upload.js", () => ({ cleanupFiles: jest.fn() }));
 jest.unstable_mockModule("../../utils/cache.js", () => ({ cacheDelPattern: jest.fn() }));
 jest.unstable_mockModule("../../utils/securityLogger.js", () => ({ logActionFromReq: jest.fn() }));
@@ -146,7 +146,7 @@ describe("createCar surfaces entitlement errors instead of a 500", () => {
 
 describe("createCar for a dealer: free listing vs required subscription", () => {
   const { atomicCreateDealerListing } = atomicMock;
-  const file = { path: "/tmp/kayad-test-a.jpg", originalname: "a.jpg", mimetype: "image/jpeg" };
+  const file = { path: "/tmp/kayard-test-a.jpg", originalname: "a.jpg", mimetype: "image/jpeg" };
   const req = () => ({ user: { id: U, role: "dealer" }, body: { title: "Toyota Axio", brand: "Toyota" }, files: [file], get: () => undefined });
   beforeEach(() => {
     process.env.CLOUDINARY_CLOUD_NAME = "x"; process.env.CLOUDINARY_API_KEY = "x"; process.env.CLOUDINARY_API_SECRET = "x";

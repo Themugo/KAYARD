@@ -165,7 +165,7 @@ const PRIVATE_NON_DEALERS = [
 const rows3 = (rows) => rows.map(([m, p, b]) => [m, p, b ?? null]);
 // Dealer-BUSINESS routes on the legacy router. Caller-scoped listing management (cars, bulk-status/delete, mark-sold, bids,
 // auctions, earnings, escrows, payouts, settlement, analytics) deliberately stays on dealerOnly: it is pinned for private
-// sellers by S1-LIST-04 and is documented as a residual for the C1 stage (see KAYAD_PHASE13D_REMAINING_RISKS_AND_STAGING_GAPS.md).
+// sellers by S1-LIST-04 and is documented as a residual for the C1 stage (see KAYARD_PHASE13D_REMAINING_RISKS_AND_STAGING_GAPS.md).
 const LEGACY_DEALER_ROUTES = rows3([
   ["GET", "/api/dealer/team"], ["POST", "/api/dealer/team/invite", { email: "x@example.test" }], ["PATCH", `/api/dealer/team/${NOBODY}`, { role: "manager" }],
   ["DELETE", `/api/dealer/team/${NOBODY}`], ["POST", "/api/dealer/upgrade", { planId: "p", phone: "254712345678" }], ["GET", "/api/dealer/trade-listings"],

@@ -16,7 +16,7 @@ Create a Supabase branch of the project, apply the delta there, run the prefligh
 | A migration fails inside its own transaction | Nothing was committed for that file; stop, do not continue to the next file; capture the error; restore nothing. |
 | A migration committed but the preflight shows a regression | Prefer a forward-fix migration reviewed the same way. Additive objects (new columns, new RPCs) are harmless to leave in place. |
 | Data or constraint damage | Restore to the recorded PITR timestamp (hosted data at that point is 2 users and settings only, so the restore loses no customer data). |
-| New RPC wrongly executable by anon/authenticated | `REVOKE EXECUTE ON FUNCTION public.kayad_register_identity_atomic(...) FROM PUBLIC, anon, authenticated;` (service role only is the intended grant). |
+| New RPC wrongly executable by anon/authenticated | `REVOKE EXECUTE ON FUNCTION public.kayard_register_identity_atomic(...) FROM PUBLIC, anon, authenticated;` (service role only is the intended grant). |
 
 ## Reversibility notes
 * New columns / functions / indexes: reversible with `DROP` — but unneeded; leave them.

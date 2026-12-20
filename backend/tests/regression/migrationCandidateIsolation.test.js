@@ -37,7 +37,7 @@ describe('LEADS_V2: find-before-insert on the business key the original function
   const v2 = strip(rd(LEADS_V2));
   const orig = rd(ORIGINAL);
   test('keeps the exact signature, return type and invoker rights of the original', () => {
-    expect(v2).toMatch(/CREATE OR REPLACE FUNCTION public\.kayad_create_lead_atomic\(\s*p_buyer UUID,\s*p_dealer UUID,\s*p_vehicle UUID,\s*p_source TEXT,\s*p_source_reference TEXT,\s*p_estimated_value NUMERIC DEFAULT 0\s*\) RETURNS JSONB/);
+    expect(v2).toMatch(/CREATE OR REPLACE FUNCTION public\.kayard_create_lead_atomic\(\s*p_buyer UUID,\s*p_dealer UUID,\s*p_vehicle UUID,\s*p_source TEXT,\s*p_source_reference TEXT,\s*p_estimated_value NUMERIC DEFAULT 0\s*\) RETURNS JSONB/);
     expect(v2).toMatch(/SECURITY INVOKER/);
     expect(v2).not.toMatch(/SECURITY DEFINER/);
   });
@@ -70,8 +70,8 @@ describe('LEADS_V2: find-before-insert on the business key the original function
 describe('STAGE3 search_path candidate', () => {
   const sql = strip(rd(SEARCH_PATH));
   test('only ALTERs the two SECURITY DEFINER onboarding RPCs to search_path = public, pg_temp', () => {
-    expect(sql).toMatch(/kayad_rotate_refresh_token\(text,text,uuid,integer,uuid,text,text,text,timestamptz,uuid\)/);
-    expect(sql).toMatch(/kayad_register_identity_atomic\(text,text,text,text,text,text,uuid,text,text,timestamptz\)/);
+    expect(sql).toMatch(/kayard_rotate_refresh_token\(text,text,uuid,integer,uuid,text,text,text,timestamptz,uuid\)/);
+    expect(sql).toMatch(/kayard_register_identity_atomic\(text,text,text,text,text,text,uuid,text,text,timestamptz\)/);
     expect(sql).toMatch(/ALTER FUNCTION %s SET search_path = public, pg_temp/);
     expect(sql).toMatch(/is not SECURITY DEFINER/);
     expect(sql).not.toMatch(/CREATE OR REPLACE/);
@@ -81,14 +81,14 @@ describe('STAGE3 search_path candidate', () => {
 describe('db push is fail-closed while migration drift is unresolved', () => {
   test('scripts/apply-schema.sh refuses supabase db push without the explicit acknowledgement', () => {
     const sh = rd('scripts/apply-schema.sh');
-    const guard = sh.indexOf('KAYAD_MIGRATION_DRIFT_ACKNOWLEDGED:-}" != "reconciled-and-authorized"');
+    const guard = sh.indexOf('KAYARD_MIGRATION_DRIFT_ACKNOWLEDGED:-}" != "reconciled-and-authorized"');
     expect(guard).toBeGreaterThan(-1);
     expect(guard).toBeLessThan(sh.lastIndexOf('supabase db push'));
     expect(sh.slice(guard, sh.lastIndexOf('supabase db push'))).toMatch(/exit 3/);
   });
   test('scripts/bootstrap-supabase-production.mjs keeps --dry-run available but guards --apply', () => {
     const js = rd('scripts/bootstrap-supabase-production.mjs');
-    const guard = js.indexOf("process.env.KAYAD_MIGRATION_DRIFT_ACKNOWLEDGED !== 'reconciled-and-authorized'");
+    const guard = js.indexOf("process.env.KAYARD_MIGRATION_DRIFT_ACKNOWLEDGED !== 'reconciled-and-authorized'");
     expect(guard).toBeGreaterThan(js.indexOf("'push', '--dry-run'"));
     expect(guard).toBeLessThan(js.lastIndexOf("run('supabase', ['db', 'push'])"));
   });

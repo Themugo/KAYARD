@@ -9,10 +9,10 @@ const run = (script, env = {}) => new Promise((resolve, reject) => {
   child.on("exit", (code, signal) => resolve({ code: code ?? 1, signal }));
 });
 
-const required = process.env.KAYAD_REQUIRE_LIVE_CERTIFICATION === "true";
-const hasCredentials = Boolean(process.env.KAYAD_CERT_EMAIL && process.env.KAYAD_CERT_PASSWORD);
+const required = process.env.KAYARD_REQUIRE_LIVE_CERTIFICATION === "true";
+const hasCredentials = Boolean(process.env.KAYARD_CERT_EMAIL && process.env.KAYARD_CERT_PASSWORD);
 
-console.log("KAYAD V14 production runtime certification");
+console.log("KAYARD V14 production runtime certification");
 console.log(`Live authenticated certification required: ${required ? "yes" : "no"}`);
 
 const production = await run("scripts/verify-production-deployment.mjs");
@@ -22,7 +22,7 @@ if (production.code !== 0) {
 }
 
 if (!hasCredentials) {
-  const message = "Authenticated live certification is blocked: KAYAD_CERT_EMAIL/KAYAD_CERT_PASSWORD are not configured.";
+  const message = "Authenticated live certification is blocked: KAYARD_CERT_EMAIL/KAYARD_CERT_PASSWORD are not configured.";
   if (required) {
     console.error(`FAIL ${message}`);
     process.exit(2);

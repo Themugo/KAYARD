@@ -6,7 +6,7 @@ import fs from 'node:fs';
 const { chromium } = createRequire(import.meta.url)('playwright');
 const BASE = process.argv.find((a) => /^https?:/.test(a)) || 'http://127.0.0.1:4173';
 const OUT = 'audit-screenshots/master-implementation-02'; fs.mkdirSync(OUT, { recursive: true });
-const IMG = ['/hero/kayad-prado.png', '/hero/kayad-land-cruiser-cutout.png', '/hero/kayad-mercedes-gle-cutout.png'];
+const IMG = ['/hero/kayard-prado.png', '/hero/kayard-land-cruiser-cutout.png', '/hero/kayard-mercedes-gle-cutout.png'];
 const car = (i, o = {}) => ({ id: `car-${i}`, _id: `car-${i}`, title: `${2019 + i} Toyota Prado ${i}`, brand: 'Toyota', model: `Prado ${i}`, year: 2019 + i, price: 4200000 + i * 100000, mileage: 40000 + i, fuel: 'Diesel', transmission: 'Automatic', bodyType: 'SUV', location: 'Nairobi', status: 'available', approved: true, featured: true, images: [{ url: IMG[i % 3] }], ...o });
 let pass = 0, fail = 0; const rows = [];
 const check = (j, name, ok, detail = '') => { (ok ? pass++ : fail++); rows.push(`${ok ? 'PASS' : 'FAIL'} [${j}] ${name}${ok ? '' : ` :: ${detail}`}`); console.log(rows.at(-1)); };

@@ -4,7 +4,7 @@
 import fs from 'node:fs';
 import { q, check, finish, makeUser, Client, uid, PW } from './lib.mjs';
 
-const OUT = process.env.KAYAD_CI_OUT || new URL('./out/', import.meta.url).pathname;
+const OUT = process.env.KAYARD_CI_OUT || new URL('./out/', import.meta.url).pathname;
 const ev = { legacy: {}, tenants: {} };
 const denied = (r) => [401, 403, 404].includes(r.status);
 

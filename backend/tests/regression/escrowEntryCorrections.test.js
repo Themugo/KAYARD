@@ -140,12 +140,12 @@ describe("S2-AUTH-08 dispute controller uses the canonical role", () => {
     const res = mkRes();
     await dispute.resolveDispute({ params: { id: "esc-1" }, user: OWNER, body: { decision: "refund" }, get: () => null }, res);
     expect(res.body?.success).toBe(true);
-    expect(rpc).toHaveBeenCalledWith("kayad_resolve_dispute_atomic", expect.any(Object));
+    expect(rpc).toHaveBeenCalledWith("kayard_resolve_dispute_atomic", expect.any(Object));
   });
   test("owner's appeal review sends p_role 'superadmin' (a role the DB accepts), never 'webhoist'", async () => {
     const res = mkRes();
     await dispute.reviewAppeal({ params: { id: "esc-1" }, user: OWNER, body: { decision: "approve" } }, res);
-    const call = rpc.mock.calls.find(([fn]) => fn === "kayad_transition_dispute_atomic");
+    const call = rpc.mock.calls.find(([fn]) => fn === "kayard_transition_dispute_atomic");
     expect(call[1].p_role).toBe("superadmin");
   });
   test("ghost_checker is denied and nothing reaches the database", async () => {

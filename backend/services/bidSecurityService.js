@@ -41,7 +41,7 @@ export async function initiateBidSecurity({ auctionId, userId, phone, amount, re
   const dealerCollection = dealerDirectEnabled && !privateSeller && recipient === "organizer"
     ? await resolveDealerCollection(setup.organizerId).catch(() => null)
     : null;
-  const custody = dealerCollection ? "dealer" : "kayad";
+  const custody = dealerCollection ? "dealer" : "kayard";
   // Every car gets its own M-Pesa account reference (Daraja allows 12 chars) so each payment is traceable to one auction.
   const accountReference = `AUC-${String(auction.id).replace(/-/g, "").slice(0, 8).toUpperCase()}`;
 
@@ -75,7 +75,7 @@ export async function initiateBidSecurity({ auctionId, userId, phone, amount, re
         : recipient === "platform"
           ? `Bid commitment for auction ${auctionId} — held by KAYARD.KE`
           : custody === "dealer" ? `Bid commitment for auction ${auctionId} — paid directly to the organizer's verified account` : `Bid commitment for auction ${auctionId} — collected by KAYARD.KE (organizer account ${destination || "n/a"} recorded)`,
-      accountReference, custody, collectedBy: custody === "dealer" ? `dealer_${dealerCollection.kind}_${dealerCollection.shortcode}` : "kayad_shortcode",
+      accountReference, custody, collectedBy: custody === "dealer" ? `dealer_${dealerCollection.kind}_${dealerCollection.shortcode}` : "kayard_shortcode",
       reference: `SEC-${auctionId}-${Date.now()}`,
       auctionRegistrationId: registrationId || null, auctionId, recipient, auctionSecurityHoldId: holdId || null, auctionSecurityHoldType: holdType,
     },
@@ -135,7 +135,7 @@ export async function handleBidSecurityCallback({ checkoutRequestID, resultCode,
     if (!hold.checkoutRequestId) {
       await update("auction_security_holds", hold.id, { checkout_request_id: checkoutRequestID });
     }
-    const { data: settledHold, error: holdError } = await getSupabase().rpc("kayad_settle_auction_security_hold_atomic", {
+    const { data: settledHold, error: holdError } = await getSupabase().rpc("kayard_settle_auction_security_hold_atomic", {
       p_checkout_request_id: checkoutRequestID,
       p_success: resultCode === 0,
       p_receipt: mpesaReceipt || null,

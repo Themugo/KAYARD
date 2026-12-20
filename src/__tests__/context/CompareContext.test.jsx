@@ -67,12 +67,12 @@ describe('CompareProvider', () => {
   it('persists to localStorage', () => {
     render(<CompareProvider><TestComponent /></CompareProvider>);
     act(() => screen.getByTestId('add').click());
-    const stored = JSON.parse(localStorage.getItem('kayad_compare_ids'));
+    const stored = JSON.parse(localStorage.getItem('kayard_compare_ids'));
     expect(stored).toEqual(['car1']);
   });
 
   it('restores from localStorage', () => {
-    localStorage.setItem('kayad_compare_ids', JSON.stringify(['car1', 'car2']));
+    localStorage.setItem('kayard_compare_ids', JSON.stringify(['car1', 'car2']));
     render(<CompareProvider><TestComponent /></CompareProvider>);
     expect(screen.getByTestId('count').textContent).toBe('2');
   });

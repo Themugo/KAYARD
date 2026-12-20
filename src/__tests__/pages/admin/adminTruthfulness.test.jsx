@@ -35,7 +35,7 @@ describe('no fabricated data on admin studios', () => {
     expect(await screen.findByText(/could not be loaded/)).toBeTruthy();
     expect(screen.getAllByText('Unavailable').length).toBeGreaterThan(0);
     expect(document.body.textContent).not.toMatch(/NaN/);
-    expect(screen.queryByText('KAYAD Cars')).toBeNull();
+    expect(screen.queryByText('KAYARD Cars')).toBeNull();
     expect(screen.queryByText('123.5M')).toBeNull();
   });
 

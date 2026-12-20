@@ -546,12 +546,12 @@ class OperationsService {
 
   async generateIncidentCode() {
     const timestamp = Date.now().toString(36).toUpperCase();
-    return `KAYAD-INC-${timestamp.slice(-8)}`;
+    return `KAYARD-INC-${timestamp.slice(-8)}`;
   }
 
   async generateAlertCode() {
     const timestamp = Date.now().toString(36).toUpperCase();
-    return `KAYAD-ALERT-${timestamp.slice(-8)}`;
+    return `KAYARD-ALERT-${timestamp.slice(-8)}`;
   }
 
   // ============================================================

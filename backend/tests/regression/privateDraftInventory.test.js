@@ -86,7 +86,7 @@ describe("setDealerListingVisibility routes drafts through gov_publish_listing",
   test("a HIDDEN (paused) listing is still republished by the existing lifecycle RPC", async () => {
     reset(); carRow = { ...BASE, status: "hidden" };
     await setDealerListingVisibility({ dealerId: "d1", carId: "c1", action: "publish" }).catch(() => {});
-    expect(calls.filter((c) => c[0] === "rpc").map((c) => c[1])).toEqual(["kayad_dealer_listing_lifecycle_atomic"]);
+    expect(calls.filter((c) => c[0] === "rpc").map((c) => c[1])).toEqual(["kayard_dealer_listing_lifecycle_atomic"]);
   });
 });
 

@@ -1,7 +1,7 @@
-# KAYARD KE — Restoration review (`kayad_register_identity_atomic`)
+# KAYARD KE — Restoration review (`kayard_register_identity_atomic`)
 
 Review date 2026-11-22. **Inspection and preparation only. Nothing was applied to hosted, committed, pushed, merged or deployed.** Hosted Supabase was used for read-only catalogue/aggregate/log queries. Status labels: VERIFIED / FAILED / BLOCKED / NOT TESTED.
-Naming note: the brand is **KAYARD KE**. Identifiers (`kayad_register_identity_atomic`, `kayad_*` tables/functions), the sending domain `kayad.space` and the hosted project's display name "KAYAD EA" are technical names that exist as-is; they are quoted literally and are not brand text.
+Naming note: the brand is **KAYARD KE**. Identifiers (`kayard_register_identity_atomic`, `kayard_*` tables/functions), the sending domain `kayad.space` and the hosted project's display name "KAYARD EA" are technical names that exist as-is; they are quoted literally and are not brand text.
 
 ## 1. Verdict
 The proposed restoration is **technically sound and ready for owner approval**, subject to the four preconditions in `KAYARD-KE-DEPLOYMENT-AND-ROLLBACK-PLAN.md` §2 (project identity, recovery point, approval, drift check). It is not yet proven in the real environment: that needs the production acceptance run (plan §6).
@@ -16,7 +16,7 @@ The proposed restoration is **technically sound and ready for owner approval**, 
 | C4 | The change was made by pasting SQL, not by a migration. | The stub contains Windows `\r\n` line endings, as does the hosted `sync_dealer_profile_from_user` (identical to the repo's hand-run `runbooks/dealer-onboarding-hosted-patch-20261102/APPLY_dealer_onboarding_minimum.sql`); a function created through a migration (`sync_profile_from_user`) has `\n`. |
 | C5 | The stub was derived from the **2026-11-10 draft** of the function. | It declares `v_seller_approval_required boolean := false;`, a variable that exists only in `20261110140000_private_seller_free_access_defaults.sql` (0 occurrences in `20261001090000`, `20261001220000` and the hosted minimum patch). The body between the declaration and the role check, and everything after it, was replaced by placeholder comments. |
 | C6 | It was written on or about 2026-11-10, after the last successful registration and around when that migration was committed. | The last successful registration (verification + welcome email rows) is 2026-11-09 07:17 UTC. Ordering the function row's `xmin` against rows with known timestamps brackets its last write between rows stamped 2026-11-10 11:37 and 17:12 UTC. The commit that first added `20261110140000` is 2026-11-10 20:08 +03 (17:08 UTC). |
-| C7 | It is failing live. | Hosted API log: `POST /rest/v1/rpc/kayad_register_identity_atomic` → 400 twice on 2026-11-22 at 13:11:10 and 13:11:40 UTC. |
+| C7 | It is failing live. | Hosted API log: `POST /rest/v1/rpc/kayard_register_identity_atomic` → 400 twice on 2026-11-22 at 13:11:10 and 13:11:40 UTC. |
 
 **Most likely cause (inference, not proof):** on or about 2026-11-10 someone ran an abbreviated copy of the then-new function (the free-seller-policy redefinition) directly in the hosted SQL editor, or through a SQL tool, and the "…other logic…" placeholders in the abbreviated text were executed literally. This replaced the working function (most probably the minimum-patch version, which behaves identically for `user` and `dealer`). `CREATE OR REPLACE` kept the ACL, so the function stayed correctly locked down while becoming useless.
 
@@ -65,7 +65,7 @@ A byte-for-byte copy of the earlier hosted function does not exist in the reposi
 Nothing in the repository was changed. New, in the delivery package only: the four KAYARD-KE reports, the SQL scripts (`sql/`), `evidence/rehearse-register-restore.sh` and its log. The frozen patch `kayard-registration-email-repair-v1.patch` is unmodified (migration copy verified identical to the patch's).
 
 ## 8. Exact SQL proposed
-`sql/10_APPLY_20261122200000_restore_register_identity_atomic.sql` (identical to the migration inside the v1 patch): preflight, `CREATE OR REPLACE FUNCTION public.kayad_register_identity_atomic(...)` (full body in the file), REVOKE/GRANT, post-check, `NOTIFY pgrst, 'reload schema'`. Read-only companions: `00_PRE_CHANGE_SNAPSHOT_READONLY.sql`, `90_POST_CHANGE_VERIFY_READONLY.sql`. Rollback and cleanup: `95_…`, `99_…` (both need approval).
+`sql/10_APPLY_20261122200000_restore_register_identity_atomic.sql` (identical to the migration inside the v1 patch): preflight, `CREATE OR REPLACE FUNCTION public.kayard_register_identity_atomic(...)` (full body in the file), REVOKE/GRANT, post-check, `NOTIFY pgrst, 'reload schema'`. Read-only companions: `00_PRE_CHANGE_SNAPSHOT_READONLY.sql`, `90_POST_CHANGE_VERIFY_READONLY.sql`. Rollback and cleanup: `95_…`, `99_…` (both need approval).
 
 ## 9. Test results (all local; none is production verification)
 | Check | Result |

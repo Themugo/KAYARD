@@ -79,7 +79,7 @@ const noHScroll = (page) => page.evaluate(() => document.documentElement.scrollW
       // category + symptom
       await Promise.all([page.waitForResponse((r) => /inspection\/providers\?/.test(r.url()) && /category=hybrid_ev/.test(r.url())), page.getByRole('button', { name: /Hybrid and electric vehicles/ }).click()]);
       ok(`${label} hybrid: category sent; declared-only business is shown only because the (mock) server returned it`, st.searches.at(-1).category === 'hybrid_ev');
-      await page.getByText(/only businesses whose qualification KAYAD has verified are listed/).waitFor();
+      await page.getByText(/only businesses whose qualification KAYARD has verified are listed/).waitFor();
       await page.getByRole('button', { name: /All services/ }).click();
       await page.getByLabel('Not sure what is wrong?').selectOption('warning_light');
       ok(`${label} symptom: not a diagnosis`, await page.getByText(/not a diagnosis/i).isVisible());
@@ -170,8 +170,8 @@ const noHScroll = (page) => page.evaluate(() => document.documentElement.scrollW
       await page.goto(BASE + '/?nav=inspections', { waitUntil: 'networkidle' });
       await page.getByRole('heading', { level: 1, name: /Find the right independent expert/ }).waitFor({ timeout: 20000 });
       const body = await page.locator('main, body').first().innerText();
-      ok(`${label} hub: states KAYAD is the platform and providers perform the work`, /KAYAD is the platform/.test(body) && /They carry out the work, not KAYAD/.test(body));
-      ok(`${label} hub: no "KAYAD vehicle inspection" wording`, !/KAYAD vehicle inspection|Request a KAYAD inspection/.test(body));
+      ok(`${label} hub: states KAYARD is the platform and providers perform the work`, /KAYARD is the platform/.test(body) && /They carry out the work, not KAYARD/.test(body));
+      ok(`${label} hub: no "KAYARD vehicle inspection" wording`, !/KAYARD vehicle inspection|Request a KAYARD inspection/.test(body));
       ok(`${label} hub: repair/roadside limits are stated`, /does not take repair bookings, take payments for them or dispatch roadside help/.test(body));
       ok(`${label} hub: no horizontal scroll`, await noHScroll(page));
       const h = await page.locator('#insp-panel').getByRole('button', { name: /Choose a provider/ }).evaluate((el) => el.getBoundingClientRect().height);

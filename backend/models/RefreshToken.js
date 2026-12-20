@@ -33,7 +33,7 @@ const RefreshToken = {
 
   async rotate({ oldToken, newToken, user, tokenVersion = 0, deviceId = "unknown", userAgent = "", ipAddress = "", expiresAt, familyId }) {
     const sb = getSupabase();
-    const { data, error } = await sb.rpc("kayad_rotate_refresh_token", {
+    const { data, error } = await sb.rpc("kayard_rotate_refresh_token", {
       p_old_token_hash: hashToken(oldToken),
       p_new_token_hash: hashToken(newToken),
       p_user_id: user,

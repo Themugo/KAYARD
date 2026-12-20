@@ -36,7 +36,7 @@ for (let run = 1; run <= Number(RUNS); run += 1) {
   const steps = []; let stalled = null;
   const step = async (name, fn) => { const s = t0(); const stuck = Symbol(); const r = await Promise.race([fn().then(() => 'ok', (e) => 'err:' + e.message.split('\n')[0].slice(0, 80)), new Promise((res) => setTimeout(() => res(stuck), Number(STEP_MS)))]); const ms = t0() - s; const out = r === stuck ? 'STALL' : r; steps.push({ name, rel: cur === A ? 'A' : 'B', ms, out, startedAt: s }); if (out === 'STALL' && !stalled) stalled = { name, at: t0(), startedAt: s }; return out; };
   const go = (u) => () => p.goto(base + u, { waitUntil: 'domcontentloaded', timeout: Number(STEP_MS) + 3000 });
-  const meta = () => p.evaluate(() => document.querySelector('meta[name="kayad-release"]')?.content);
+  const meta = () => p.evaluate(() => document.querySelector('meta[name="kayard-release"]')?.content);
   await step('goto /', go('/')); await p.waitForTimeout(1200);
   if (SW === 'register') await step('register sw', () => p.evaluate(async () => { await navigator.serviceWorker.register('/sw.js'); await navigator.serviceWorker.ready; }));
   await step('reload (A)', () => p.reload({ waitUntil: 'domcontentloaded' })); await p.waitForTimeout(1200);
@@ -51,7 +51,7 @@ for (let run = 1; run <= Number(RUNS); run += 1) {
     const ev = (fn) => Promise.race([p.evaluate(fn), new Promise((r) => setTimeout(() => r('EVAL-TIMEOUT'), 2500))]).catch((e) => 'EVAL-ERR ' + e.message.slice(0, 60));
     controller = await ev(async () => { const rs = await navigator.serviceWorker.getRegistrations(); return { controller: navigator.serviceWorker.controller?.scriptURL || null, state: navigator.serviceWorker.controller?.state || null, regs: rs.map((r) => [r.active?.state, r.installing?.state, r.waiting?.state]) }; });
     caches = await ev(async () => { const out = {}; for (const n of await window.caches.keys()) out[n] = (await (await window.caches.open(n)).keys()).map((k) => k.url.replace(location.origin, '')).slice(0, 12); return out; });
-    release = await ev(() => document.querySelector('meta[name="kayad-release"]')?.content);
+    release = await ev(() => document.querySelector('meta[name="kayard-release"]')?.content);
     timing = await ev(() => { const n = performance.getEntriesByType('navigation')[0]; return n ? { type: n.type, start: Math.round(n.startTime), responseEnd: Math.round(n.responseEnd), domContentLoaded: Math.round(n.domContentLoadedEventEnd), workerStart: Math.round(n.workerStart) } : null; });
     const shot = `${OUT}/${VARIANT}-run${run}-${tag}.png`; await Promise.race([p.screenshot({ path: shot, timeout: 3000 }).catch(() => {}), new Promise((r) => setTimeout(r, 3500))]);
     return { tag, pending, controller, caches, release, timing, swTimeline: log.swEvents.map((e) => ({ msFromStalledNavStart: e.t - (stalled?.startedAt || e.t), kind: e.kind, v: e.v, n: e.n })).filter((e) => e.msFromStalledNavStart > -4500),

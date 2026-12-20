@@ -23,6 +23,6 @@ Defaults vs saved: with no saved row the app uses `approval_required / hold_for_
 | D4 | Authorize **Gate C migration** on the hosted project (branch rehearsal first) | yes, after rehearsal | **any onboarding** |
 | D5 | Provide Brevo key, verified sender, test mailbox; set `REQUIRE_EMAIL_VERIFICATION=true` | yes | **any onboarding** |
 | D6 | Approve an owner-bootstrap procedure for the hosted DB (no approved procedure exists; `seed.js` is production-blocked; runbook forbids seed for recovery) | provision the owner row intentionally, verify its email, then sign in | **any onboarding** |
-| D7 | Sync the Windows tree (`C:\Users\hp\Desktop\kayad-fresh`) with this package (never wholesale-overwrite; remove stray `tatus --short` file) | yes, via diff review | before deploying |
+| D7 | Sync the Windows tree (`C:\Users\hp\Desktop\kayard-fresh`) with this package (never wholesale-overwrite; remove stray `tatus --short` file) | yes, via diff review | before deploying |
 | D8 | Hash recipient addresses in provider retry logs | yes (low) | optional |
 | D9 | Review remaining dealer-dashboard queries that use non-existent raw columns (see risk register R7) | schedule | before dealers rely on dashboards |

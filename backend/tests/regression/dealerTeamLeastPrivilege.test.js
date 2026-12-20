@@ -60,8 +60,8 @@ const ALL = Object.fromEntries(["canListCars", "canEditCars", "canDeleteCars", "
 // Actors (req.user + req.dealerOrg exactly as dealerOrgAccess would set them)
 const ACTORS = {
   owner: { user: { id: D1, role: "dealer", email: "owner@amani.test" }, dealerOrg: { isOwner: true, role: "dealer", permissions: ALL } },
-  admin: { user: { id: "adm", role: "admin", email: "adm@kayad.test" }, dealerOrg: { isOwner: false, role: "admin", permissions: ALL } },
-  superadmin: { user: { id: "sup", role: "superadmin", email: "sup@kayad.test" }, dealerOrg: { isOwner: false, role: "superadmin", permissions: ALL } },
+  admin: { user: { id: "adm", role: "admin", email: "adm@kayard.test" }, dealerOrg: { isOwner: false, role: "admin", permissions: ALL } },
+  superadmin: { user: { id: "sup", role: "superadmin", email: "sup@kayard.test" }, dealerOrg: { isOwner: false, role: "superadmin", permissions: ALL } },
   manager: { user: { id: "uM", role: "user", email: "mgr@amani.test" }, dealerOrg: { isOwner: false, role: "manager", permissions: { canManageTeam: true, canListCars: true, canEditCars: true } } },
   delegate: { user: { id: "uD", role: "user", email: "del@amani.test" }, dealerOrg: { isOwner: false, role: "sales_agent", permissions: { canManageTeam: true, canListCars: true } } },
 };

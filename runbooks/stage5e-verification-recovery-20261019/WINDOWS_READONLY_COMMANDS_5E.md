@@ -4,7 +4,7 @@ None of these change files, the index or the working tree. Do **not** paste any 
 
 ## A. Windows working tree
 ```cmd
-cd /d C:\Users\hp\Desktop\kayad-fresh
+cd /d C:\Users\hp\Desktop\kayard-fresh
 git status --short --branch
 git rev-parse HEAD
 git log --oneline -5

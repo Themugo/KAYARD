@@ -19,7 +19,7 @@ const ALLOWED_TYPES = {
   ],
 };
 
-const QUEUE_KEY = "kayad_upload_queue";
+const QUEUE_KEY = "kayard_upload_queue";
 
 const compressImage = (file, { maxWidth = 1920, maxHeight = 1920, quality = 0.82 } = {}) => {
   return new Promise((resolve, reject) => {

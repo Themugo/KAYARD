@@ -3,8 +3,8 @@
 -- CANDIDATE (Stage 3, 2026-10-13; NOT a migration). Defence in depth for the two SECURITY DEFINER onboarding RPCs.
 --
 -- Purpose ......... Pin pg_temp LAST in the search_path of the SECURITY DEFINER functions introduced by the onboarding chain:
---                     public.kayad_rotate_refresh_token(text,text,uuid,integer,uuid,text,text,text,timestamptz,uuid)  (20260930110000)
---                     public.kayad_register_identity_atomic(text,text,text,text,text,text,uuid,text,text,timestamptz) (20261001090000)
+--                     public.kayard_rotate_refresh_token(text,text,uuid,integer,uuid,text,text,text,timestamptz,uuid)  (20260930110000)
+--                     public.kayard_register_identity_atomic(text,text,text,text,text,text,uuid,text,text,timestamptz) (20261001090000)
 --                   Both currently use  SET search_path = public . When pg_temp is not listed, PostgreSQL searches the
 --                   session's temporary schema FIRST for tables/views, which is the documented definer-hijack pattern
 --                   (https://www.postgresql.org/docs/17/sql-createfunction.html, "Writing SECURITY DEFINER Functions Safely").
@@ -28,8 +28,8 @@ DO $s3$
 DECLARE s text;
 BEGIN
   FOREACH s IN ARRAY ARRAY[
-    'public.kayad_rotate_refresh_token(text,text,uuid,integer,uuid,text,text,text,timestamptz,uuid)',
-    'public.kayad_register_identity_atomic(text,text,text,text,text,text,uuid,text,text,timestamptz)'
+    'public.kayard_rotate_refresh_token(text,text,uuid,integer,uuid,text,text,text,timestamptz,uuid)',
+    'public.kayard_register_identity_atomic(text,text,text,text,text,text,uuid,text,text,timestamptz)'
   ] LOOP
     IF to_regprocedure(s) IS NULL THEN
       RAISE EXCEPTION 'STAGE3 search_path candidate: expected function % is missing (run after the onboarding chain)', s;
@@ -45,5 +45,5 @@ COMMIT;
 
 -- ── Read-only verification ──────────────────────────────────────────────────────────────────────────────────────────────
 -- select p.oid::regprocedure, p.prosecdef, p.proconfig, pg_get_userbyid(p.proowner) as owner
---   from pg_proc p where p.proname in ('kayad_rotate_refresh_token','kayad_register_identity_atomic');
+--   from pg_proc p where p.proname in ('kayard_rotate_refresh_token','kayard_register_identity_atomic');
 --   expect proconfig = {"search_path=public, pg_temp"} for both, prosecdef = true.

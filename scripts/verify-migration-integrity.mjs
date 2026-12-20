@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import "./lib/finalSchemaView.mjs";
 /**
  * KAYARD migration integrity verification.
  *
@@ -29,13 +30,13 @@ check(files.every((f) => /^2026\d{10}_[A-Za-z0-9][A-Za-z0-9_-]*\.sql$/.test(f)),
 
 includes('20261121160000_dealer_listing_lifecycle_and_numbers.sql', [
   'CREATE TABLE IF NOT EXISTS public.dealer_listing_counters',
-  'CREATE OR REPLACE FUNCTION public.kayad_cars_assign_listing_number()',
+  'CREATE OR REPLACE FUNCTION public.kayard_cars_assign_listing_number()',
   'uq_cars_owner_listing_number',
-  'CREATE OR REPLACE FUNCTION public.kayad_dealer_listing_lifecycle_atomic',
+  'CREATE OR REPLACE FUNCTION public.kayard_dealer_listing_lifecycle_atomic',
 ]);
 includes('20261122120000_listing_creation_idempotency.sql', [
   'creation_idempotency_key', 'creation_request_hash', 'uq_cars_owner_creation_key',
-  'CREATE OR REPLACE FUNCTION public.kayad_create_dealer_listing_atomic',
+  'CREATE OR REPLACE FUNCTION public.kayard_create_dealer_listing_atomic',
 ]);
 includes('20261209100000_gov_lifecycle_core.sql', [
   'ADD COLUMN IF NOT EXISTS access_state', 'ADD COLUMN IF NOT EXISTS deletion_state',

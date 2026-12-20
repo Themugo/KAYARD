@@ -32,7 +32,7 @@ The Router cause was confirmed by isolating one test in `DashboardHubPersonalOve
 ## Backend failures
 | Test | Cause | Class |
 |---|---|---|
-| `auctionEngagement` (2 tests), `dealerCompanyNameRule` (1), backend vitest `healthRouteComposition` (1) | assert "KAYAD"/"Kayad API"; code now says "KAYARD KE" | stale brand strings |
+| `auctionEngagement` (2 tests), `dealerCompanyNameRule` (1), backend vitest `healthRouteComposition` (1) | assert "KAYARD"/"Kayard API"; code now says "KAYARD KE" | stale brand strings |
 | `personalListingPhotoRemoval` (2) | needs `CLOUDINARY_*` env; **passes 11/11 with placeholders** | non-hermetic test |
 | `tests/node/personalListingEligibilityProjection.test.js` | `node:test` file collected by jest ("Cannot find module 'test'"); it passes 12/12 under node | jest config should ignore `tests/node` |
 

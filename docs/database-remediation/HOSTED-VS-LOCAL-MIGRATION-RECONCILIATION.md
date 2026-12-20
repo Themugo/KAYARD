@@ -10,7 +10,7 @@ Apply only the migrations the probe shows as missing, in timestamp order, one at
 1. `20261121110000_offer_settlement_binding`
 2. `20261121140000_personal_listing_lifecycle_offer_settlement_lock`
 3. `20261121160000_dealer_listing_lifecycle_and_numbers` (cars.listing_number, cars.sold_at)
-4. `20261122120000_listing_creation_idempotency` (cars.creation_idempotency_key / creation_request_hash, kayad_create_dealer_listing_atomic)
+4. `20261122120000_listing_creation_idempotency` (cars.creation_idempotency_key / creation_request_hash, kayard_create_dealer_listing_atomic)
 5. `20261209100000_gov_lifecycle_core` (users.access_state, users.deletion_state)
 6. `20261209110000_gov_backfill` (data change: needs its own dry-run review)
 7. `20261209120000_gov_transition_functions`

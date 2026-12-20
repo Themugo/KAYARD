@@ -36,11 +36,11 @@ describe('MobileBottomNav (approved KAYARD.KE mobile dock)', () => {
 
   it('choosing a dock destination closes an open mobile menu', () => {
     const closed = vi.fn();
-    window.addEventListener('kayad:close-mobile-menu', closed);
+    window.addEventListener('kayard:close-mobile-menu', closed);
     render(<MobileBottomNav activeNav="marketplace" onNavigate={vi.fn()} />);
     fireEvent.click(screen.getByRole('button', { name: /Services/i }));
     expect(closed).toHaveBeenCalledTimes(1);
-    window.removeEventListener('kayad:close-mobile-menu', closed);
+    window.removeEventListener('kayard:close-mobile-menu', closed);
   });
 
   it.each([['discovery', 'Auctions'], ['auctions', 'Auctions'], ['inspections', 'Services'], ['inspection-marketplace', 'Services'], ['profile', 'Account'], ['marketplace', 'Home']])('marks only the %s tab as current', (activeNav, label) => {

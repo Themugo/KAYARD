@@ -1,5 +1,5 @@
 /**
- * KAYAD onboarding browser contract.
+ * KAYARD onboarding browser contract.
  *
  * The shipping onboarding surface is OnboardingFlow, not the retired
  * firstName/lastName/OTP registration form. These tests exercise the actual
@@ -23,7 +23,7 @@ async function bootstrapCsrf(page: any) {
   });
 }
 
-test.describe('KAYAD canonical onboarding', () => {
+test.describe('KAYARD canonical onboarding', () => {
   test('buyer registration uses the canonical auth contract', async ({ page }) => {
     await bootstrapCsrf(page);
     await page.route('**/api/v1/auth/register', async (route: any) => {
@@ -74,7 +74,7 @@ test.describe('KAYAD canonical onboarding', () => {
     await page.getByLabel('Password', { exact: true }).fill('SecurePassword123!');
     await page.getByRole('button', { name: 'Create account', exact: true }).click();
     await expect(page.getByRole('heading', { name: 'Check your email.' })).toBeVisible();
-    await expect(page.getByText(/Dealer tools stay locked until KAYAD approves it/)).toBeVisible();
+    await expect(page.getByText(/Dealer tools stay locked until KAYARD approves it/)).toBeVisible();
   });
 
   test('private seller registration uses individual_seller', async ({ page }) => {
@@ -97,7 +97,7 @@ test.describe('KAYAD canonical onboarding', () => {
     await page.getByLabel('Password', { exact: true }).fill('SecurePassword123!');
     await page.getByRole('button', { name: 'Create account', exact: true }).click();
     await expect(page.getByRole('heading', { name: 'Check your email.' })).toBeVisible();
-    await expect(page.getByText(/cannot list a vehicle until KAYAD approves your seller account/)).toBeVisible();
+    await expect(page.getByText(/cannot list a vehicle until KAYARD approves your seller account/)).toBeVisible();
   });
 
   test('inspector application uses the dedicated application endpoint', async ({ page }) => {
@@ -124,11 +124,11 @@ test.describe('KAYAD canonical onboarding', () => {
     await page.getByLabel('Years of experience').fill('5');
     await page.getByLabel('Specialties', { exact: true }).fill('Engine, Brakes');
     await page.getByRole('button', { name: 'Send application', exact: true }).click();
-    await expect(page.getByRole('heading', { name: 'Your application is with KAYAD.' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Your application is with KAYARD.' })).toBeVisible();
   });
 });
 
-test.describe('KAYAD authentication recovery surfaces', () => {
+test.describe('KAYARD authentication recovery surfaces', () => {
   test('login handles the canonical cookie-backed auth response', async ({ page }) => {
     await page.route('**/api/v1/auth/me', async (route: any) => {
       await route.fulfill({ status: 401, contentType: 'application/json', body: JSON.stringify({ success: false, message: 'Not authenticated' }) });

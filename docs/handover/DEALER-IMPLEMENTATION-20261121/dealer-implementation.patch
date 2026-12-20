@@ -247,7 +247,7 @@ index ebd2a59..52d3917 100644
 - * Only columns that exist on `cars` are written (sold, status); sale details go to the audit log
 - * (the previous version wrote a non-existent sale-details column and could not succeed).
 + * Canonical dealer listing lifecycle (Draft -> Active -> Paused -> Sold). Every status change that matters to a transaction goes
-+ * through kayad_dealer_listing_lifecycle_atomic, which locks the listing row, refuses while a funded escrow / purchase outcome /
++ * through kayard_dealer_listing_lifecycle_atomic, which locks the listing row, refuses while a funded escrow / purchase outcome /
 + * accepted-offer settlement / auction or bids exist, writes status + sold flag + sold_at and the audit/sale row in ONE transaction.
 + * Individual mark-sold, bulk sold and the dealer-platform bulk endpoint all use this module, so there is no second implementation.
   */
@@ -289,7 +289,7 @@ index ebd2a59..52d3917 100644
 +}
 +
 +export async function transitionDealerListing({ dealerId, carId, action, actorId = null, sale = {} }) {
-+  const { data, error } = await getSupabase().rpc("kayad_dealer_listing_lifecycle_atomic", {
++  const { data, error } = await getSupabase().rpc("kayard_dealer_listing_lifecycle_atomic", {
 +    p_car_id: carId, p_dealer_id: dealerId, p_action: action, p_actor_id: actorId || dealerId, p_sale: sale || {},
 +  });
 +  if (error) throw mapLifecycleError(error);
@@ -365,7 +365,7 @@ index 0a70f39..50cf570 100644
 -  if (!PERSONAL_ROLES.has(role)) return { allowed: true, skipped: true };
 +  if (!PERSONAL_ROLES.has(role)) {
 +    // Business (dealer) owners: a sold listing is read-only for edits, price, photos and removal (DA-03). Corrections go through the
-+    // audited admin function kayad_admin_correct_sold_listing; the database trigger trg_cars_sold_read_only is the final backstop.
++    // audited admin function kayard_admin_correct_sold_listing; the database trigger trg_cars_sold_read_only is the final backstop.
 +    // Removal keeps its established contract (409 LISTING_DELETE_BLOCKED / reason LISTING_SOLD from listingDeletionBlock), so only edit and
 +    // photo changes are refused here.
 +    if (action !== "remove" && car && (car.status === "sold" || car.sold === true)) {
@@ -397,8 +397,8 @@ index 0000000..607a3ef
 +  assert.equal(mapLifecycleError({ message: "LISTING_NOT_FOUND" }).status, 404);
 +});
 +test("a missing function is reported as service unavailable and never leaks its name", () => {
-+  const e = mapLifecycleError({ code: "PGRST202", message: "Could not find the function public.kayad_dealer_listing_lifecycle_atomic" });
-+  assert.equal(e.status, 503); assert.ok(!/kayad_dealer/.test(e.message));
++  const e = mapLifecycleError({ code: "PGRST202", message: "Could not find the function public.kayard_dealer_listing_lifecycle_atomic" });
++  assert.equal(e.status, 503); assert.ok(!/kayard_dealer/.test(e.message));
 +});
 +test("unknown errors pass through untouched", () => {
 +  const raw = new Error("boom"); assert.equal(mapLifecycleError(raw), raw);
@@ -427,7 +427,7 @@ index 2fed6db..15f9c89 100644
 -const findOne = jest.fn(async (_t, q) => (rows[q.id] && rows[q.id].dealerId === q.dealer ? rows[q.id] : null));
 -const update = jest.fn(async (_t, id, patch) => ({ ...rows[id], ...patch }));
 -jest.unstable_mockModule("../../db/index.js", () => ({ findOne, update }));
-+// The sale is performed by the atomic database function (kayad_dealer_listing_lifecycle_atomic); this suite pins the service contract:
++// The sale is performed by the atomic database function (kayard_dealer_listing_lifecycle_atomic); this suite pins the service contract:
 +// what it sends, how the database refusals are reported, and that nothing is written outside that single transaction.
 +const rpc = jest.fn();
 +const directWrites = jest.fn();
@@ -452,7 +452,7 @@ index 2fed6db..15f9c89 100644
 +  test("goes through the single atomic lifecycle function with the sale details and the real actor", async () => {
 +    rpc.mockResolvedValueOnce({ data: { salePrice: 3400000, buyerName: "Wanjiru", notes: null }, error: null });
 +    const r = await markDealerListingSold("d1", "c1", { buyerName: "Wanjiru", salePrice: 3400000 }, "staff-9");
-+    expect(rpc).toHaveBeenCalledWith("kayad_dealer_listing_lifecycle_atomic", { p_car_id: "c1", p_dealer_id: "d1", p_action: "mark_sold", p_actor_id: "staff-9", p_sale: { salePrice: 3400000, buyerName: "Wanjiru", notes: null } });
++    expect(rpc).toHaveBeenCalledWith("kayard_dealer_listing_lifecycle_atomic", { p_car_id: "c1", p_dealer_id: "d1", p_action: "mark_sold", p_actor_id: "staff-9", p_sale: { salePrice: 3400000, buyerName: "Wanjiru", notes: null } });
      expect(r.audit).toEqual({ buyerName: "Wanjiru", salePrice: 3400000, notes: null });
 +    expect(directWrites).not.toHaveBeenCalled(); // no second, non-atomic writer
    });
@@ -584,7 +584,7 @@ index ab3292f..3271e0c 100644
  let updateError = null;
  let lastUpdate = null;
 +let rpcCalls = [];
-+// Fake of kayad_dealer_listing_lifecycle_atomic: enforces ownership and the sold / moderation refusals the real function enforces.
++// Fake of kayard_dealer_listing_lifecycle_atomic: enforces ownership and the sold / moderation refusals the real function enforces.
 +const NEXT = { publish: "available", hide: "hidden", mark_sold: "sold" };
  const sb = {
 +  rpc: async (name, a) => {
@@ -780,12 +780,12 @@ index 0000000..a8cbf3d
 +  check(`database refuses "${col}" on a sold listing`, !x.ok && /LISTING_SOLD_READ_ONLY/.test(JSON.stringify(x)), x);
 +}
 +check('counters (views) may still change on a sold listing', (await qAsync(`update cars set views=coalesce(views,0)+1 where id='${e1}'`)).ok);
-+const nonAdmin = await qAsync(`select kayad_admin_correct_sold_listing('${e1}','${A.id}','trying to reopen my sale')`);
++const nonAdmin = await qAsync(`select kayard_admin_correct_sold_listing('${e1}','${A.id}','trying to reopen my sale')`);
 +check('only an admin can correct a sold listing', !nonAdmin.ok && /ADMIN_REQUIRED/.test(JSON.stringify(nonAdmin)));
 +const adm = await makeUser({ tag: 'adm', dbRole: 'admin' });
-+const noReason = await qAsync(`select kayad_admin_correct_sold_listing('${e1}','${adm.id}','short')`);
++const noReason = await qAsync(`select kayard_admin_correct_sold_listing('${e1}','${adm.id}','short')`);
 +check('an admin correction needs a reason', !noReason.ok && /REASON_REQUIRED/.test(JSON.stringify(noReason)));
-+const fix = await qAsync(`select kayad_admin_correct_sold_listing('${e1}','${adm.id}','Sale recorded in error, customer confirmed')`);
++const fix = await qAsync(`select kayard_admin_correct_sold_listing('${e1}','${adm.id}','Sale recorded in error, customer confirmed')`);
 +check('authorised admin correction succeeds, reopens and is audited', fix.ok && row(e1) === 'hidden|false|false' && q(`select count(*) from dealer_listing_lifecycle_events where car_id='${e1}' and action='admin_sold_correction' and reason like 'Sale recorded%'`) === '1', fix);
 +check('after the correction the listing is an ordinary reopened listing again', row(e1) === 'hidden|false|false');
 +
@@ -808,7 +808,7 @@ index 0000000..a8cbf3d
 +for (let i = 0; i < 12; i++) {
 +  const rc = car(A, 'Race' + i);
 +  const [s, e] = await Promise.all([
-+    qAsync(`select kayad_dealer_listing_lifecycle_atomic('${rc}','${A.id}','mark_sold','${A.id}','{}')`),
++    qAsync(`select kayard_dealer_listing_lifecycle_atomic('${rc}','${A.id}','mark_sold','${A.id}','{}')`),
 +    qAsync(`insert into escrows(buyer,seller,car,amount,status) values('${buyer.id}','${A.id}','${rc}',1000000,'funded')`),
 +  ]);
 +  const soldNow = q(`select status='sold' from cars where id='${rc}'`) === 't';
@@ -824,7 +824,7 @@ index 0000000..a8cbf3d
 +  const l2 = q(`insert into leads(buyer,dealer,vehicle,source) values('${buyer.id}','${A.id}','${rc}','chat') returning id`).split('\n')[0];
 +  const o2 = q(`insert into marketplace_offers(lead_id,vehicle_id,buyer_id,seller_id,sender_id,recipient_id,amount,idempotency_key,status) values('${l2}','${rc}','${buyer.id}','${A.id}','${buyer.id}','${A.id}',2500000,'k-'||gen_random_uuid(),'accepted') returning id`).split('\n')[0];
 +  await Promise.all([
-+    qAsync(`select kayad_dealer_listing_lifecycle_atomic('${rc}','${A.id}','mark_sold','${A.id}','{}')`),
++    qAsync(`select kayard_dealer_listing_lifecycle_atomic('${rc}','${A.id}','mark_sold','${A.id}','{}')`),
 +    qAsync(`insert into marketplace_offer_settlements(offer_id,lead_id,vehicle_id,buyer_id,seller_id,agreed_amount,expires_at) values('${o2}','${l2}','${rc}','${buyer.id}','${A.id}',2500000,now()+interval '48 hours')`),
 +  ]);
 +  if (q(`select status='sold' from cars where id='${rc}'`) === 't' && Number(q(`select count(*) from marketplace_offer_settlements where vehicle_id='${rc}' and status in ('awaiting_payment','paid')`)) > 0) bad2++;
@@ -914,11 +914,11 @@ index 0000000..e6474f8
 +
 +| ID | Original finding | Current reproduction | Root cause | Fix | Regression test | Final status |
 +|---|---|---|---|---|---|---|
-+| DA-01 | Mark sold while a funded escrow / accepted-offer settlement is open | Reproduced on the pre-change code: plain two-field update, no lock check | `dealerListingSale.service.js` only checked "already sold" and live auction | Atomic SQL function `kayad_dealer_listing_lifecycle_atomic` (row lock, escrow / purchase-outcome / settlement / bids checks, one transaction). 409 codes `TRANSACTION_LOCK`, `OFFER_SETTLEMENT_LOCK`, `AUCTION_OR_BID_LOCK`. Triggers on `escrows` and `marketplace_offer_settlements` take a shared lock on the car row and refuse to open a new transaction on a listing the owner already sold | Journey 09 (individual, bulk, funded escrow, accepted offer, release then legitimate sale, 12 + 8 concurrent race rounds); Jest `dealerMarkSold`, `dealerLifecycleUnits` | VERIFIED |
++| DA-01 | Mark sold while a funded escrow / accepted-offer settlement is open | Reproduced on the pre-change code: plain two-field update, no lock check | `dealerListingSale.service.js` only checked "already sold" and live auction | Atomic SQL function `kayard_dealer_listing_lifecycle_atomic` (row lock, escrow / purchase-outcome / settlement / bids checks, one transaction). 409 codes `TRANSACTION_LOCK`, `OFFER_SETTLEMENT_LOCK`, `AUCTION_OR_BID_LOCK`. Triggers on `escrows` and `marketplace_offer_settlements` take a shared lock on the car row and refuse to open a new transaction on a listing the owner already sold | Journey 09 (individual, bulk, funded escrow, accepted offer, release then legitimate sale, 12 + 8 concurrent race rounds); Jest `dealerMarkSold`, `dealerLifecycleUnits` | VERIFIED |
 +| DA-02 | Bulk "sold" inconsistent (status sold, sold flag false, no sale record) | Reproduced: bulk endpoints wrote `status` only | Two independent writers (`bulkUpdateListings`, `/cars/bulk-status`) | Both endpoints call `bulkChangeDealerListingStatus`, which uses the same atomic function per listing (itemised result with per-id reason codes; duplicates collapsed; max 100). `sold_at` and a sale record are written in the same transaction | Journey 09 (mixed selection, duplicates, foreign ids, all-blocked 409, concurrency); Jest `stage5aSellerSelfPublication`, `stage1ListingWriteBoundaries` | VERIFIED |
-+| DA-03 | Sold listing still editable (price changed to 1) | Reproduced | Dealer roles skipped the mutation guard | `assertPersonalListingMutationAllowed` now refuses edit / photos / remove on sold listings for business roles (409 `LISTING_SOLD_READ_ONLY`); DB trigger `trg_cars_sold_read_only` is the final backstop (status, sold flag, title, price, photos, description, owner, `deleted_at`). Admin correction only through `kayad_admin_correct_sold_listing` (admin role, reason ≥ 10 chars, audited) | Journey 09 (PUT, cover, reorder, delete, bulk delete, pause / republish, 5 direct SQL updates, admin function incl. non-admin and missing reason) | VERIFIED |
++| DA-03 | Sold listing still editable (price changed to 1) | Reproduced | Dealer roles skipped the mutation guard | `assertPersonalListingMutationAllowed` now refuses edit / photos / remove on sold listings for business roles (409 `LISTING_SOLD_READ_ONLY`); DB trigger `trg_cars_sold_read_only` is the final backstop (status, sold flag, title, price, photos, description, owner, `deleted_at`). Admin correction only through `kayard_admin_correct_sold_listing` (admin role, reason ≥ 10 chars, audited) | Journey 09 (PUT, cover, reorder, delete, bulk delete, pause / republish, 5 direct SQL updates, admin function incl. non-admin and missing reason) | VERIFIED |
 +| DA-04 | Banking saved but read back blank | Reproduced: GET returned cached blank for 5 minutes; `?x=1` bypassed it | `invalidateCache("dealer")` passed a bare string to Redis `SCAN MATCH`, which matches no key (`dealer:<id>:<path>:<query>`), so no write ever invalidated any dealer cache | `normalizeInvalidationPattern` (bare prefix → `prefix:*`); `GET /settlement` is no longer cached and sends `Cache-Control: private, no-store`; PUT reads back the stored row; masked fields added; UI re-reads after save and shows a masked summary | Journey 10 (19 checks: save → read-back → re-login → update merge → invalid input → clear → tenant isolation → five staff roles denied → audit without values); node:test `dealerLifecycleUnits` | VERIFIED |
-+| DA-05 | Brand "KAYAD" / "KAYARD " in hosted config | Hosted read-only SELECT: `branding.logoText="KAYAD"`, `platform_name="KAYARD "` | Earlier migration matched only the exact string `KAYAD`; client normaliser only the exact string | Migration `20261121170000` (trim / case / whitespace aware, exact-variant only); `normalizeBrandName` in `BrandingContext` | Disposable-DB script `evidence/brand-migration-result.txt` (variants fixed, dealer name / domain / longer text untouched, second run no change); Vitest `normalizeBrandName` (14) | VERIFIED on disposable DB. NOT applied to hosted |
++| DA-05 | Brand "KAYARD" / "KAYARD " in hosted config | Hosted read-only SELECT: `branding.logoText="KAYARD"`, `platform_name="KAYARD "` | Earlier migration matched only the exact string `KAYARD`; client normaliser only the exact string | Migration `20261121170000` (trim / case / whitespace aware, exact-variant only); `normalizeBrandName` in `BrandingContext` | Disposable-DB script `evidence/brand-migration-result.txt` (variants fixed, dealer name / domain / longer text untouched, second run no change); Vitest `normalizeBrandName` (14) | VERIFIED on disposable DB. NOT applied to hosted |
 +| DA-06 | Sidebar overflows, Sign out below the fold, mobile drawer cut off | Reproduced and measured | Desktop aside used `h-screen` while sitting 110 px below the top; Account status card consumed ~40 % of the sidebar | Measured offset (ResizeObserver + scroll/resize) → `calc(100dvh - offset)`; Account status collapsible; drawer: focus moves in, Tab trap, Escape closes, focus returns to the menu button | `evidence/dealer-responsive-after.json` at 9 viewports; Vitest `DealerSoldReadOnly` | VERIFIED (see responsive report) |
 +| DA-07 | No dealer listing numbers | Reproduced: `listingNumber` null for dealers | Numbers were derived only for personal roles | `cars.listing_number`, `dealer_listing_counters`, BEFORE INSERT trigger (single-statement upsert allocation), immutable trigger, idempotent backfill by `(created_at, id)`, unique index. API exposes `listingNumber`; UI shows `#n`; UUIDs unchanged | Journey 09 (sequential, per-dealer, removal, hard delete, immutability, 20 concurrent inserts, API exposure); Vitest `DealerInventoryList`, `DealerSoldReadOnly` | VERIFIED |
 +
@@ -945,9 +945,9 @@ index 0000000..4713a00
 @@ -0,0 +1,7 @@
 +# Branding reconciliation (DA-05)
 +
-+Approved name: **KAYARD KE**. Sources audited: client default (`DEFAULT_BRANDING`, already KAYARD KE), `BrandingContext.normalizeBrandingConfig` (now `normalizeBrandName`: exact variants KAYAD / KAYARD / KAYAD KE / KAYARD KE in any case or spacing), localStorage cache `kayad_branding_cache_v1` (passes through the same normaliser on read), server default `backend/utils/siteDesign.js` (KAYARD KE), seeded migration `20261121150000` (exact `KAYAD` only), hosted config (read-only SELECT: `branding.logoText="KAYAD"`, `platform_name="KAYARD "`).
-+New migration `20261121170000_brand_kayard_ke_normalize_platform_config.sql` rewrites a value only if, after trimming and collapsing whitespace and ignoring case, it is exactly one of the four variants. Tables: `platform_config.platform_name`, `platform_config.branding` keys logoText / platformName / siteName / brandName, `system_settings.platform_name`, `website_settings.website_name`. Everything else is untouched: dealer business names, `kayad.space`, `KAYAD-` reference prefixes, the M-Pesa AccountReference, longer text containing the word.
-+Test on a disposable DB (`evidence/brand-migration-result.txt`): `"KAYARD "`, `"  kayad  ke"`, `"KAYAD"`, `"Kayard  Ke"` → `KAYARD KE`; `"Eric Kamau Motors"`, `"kayad.space"`, a tagline containing "KAYAD Motors", and an unrelated `system_settings` row stay; second run changes nothing.
++Approved name: **KAYARD KE**. Sources audited: client default (`DEFAULT_BRANDING`, already KAYARD KE), `BrandingContext.normalizeBrandingConfig` (now `normalizeBrandName`: exact variants KAYARD / KAYARD / KAYARD KE / KAYARD KE in any case or spacing), localStorage cache `kayard_branding_cache_v1` (passes through the same normaliser on read), server default `backend/utils/siteDesign.js` (KAYARD KE), seeded migration `20261121150000` (exact `KAYARD` only), hosted config (read-only SELECT: `branding.logoText="KAYARD"`, `platform_name="KAYARD "`).
++New migration `20261121170000_brand_kayard_ke_normalize_platform_config.sql` rewrites a value only if, after trimming and collapsing whitespace and ignoring case, it is exactly one of the four variants. Tables: `platform_config.platform_name`, `platform_config.branding` keys logoText / platformName / siteName / brandName, `system_settings.platform_name`, `website_settings.website_name`. Everything else is untouched: dealer business names, `kayad.space`, `KAYARD-` reference prefixes, the M-Pesa AccountReference, longer text containing the word.
++Test on a disposable DB (`evidence/brand-migration-result.txt`): `"KAYARD "`, `"  kayard  ke"`, `"KAYARD"`, `"Kayard  Ke"` → `KAYARD KE`; `"Eric Kamau Motors"`, `"kayad.space"`, a tagline containing "KAYARD Motors", and an unrelated `system_settings` row stay; second run changes nothing.
 +Light / dark logo: the dealer sidebar renders the configured logo (`/branding/kayard-ke-logo.png`) with the text "KAYARD KE"; screenshots in `screenshots/after/`. A separate dark-logo asset was not audited (NOT TESTED).
 +**Not applied to hosted.** Owner decision to apply with the other pending migrations.
 diff --git a/docs/handover/DEALER-IMPLEMENTATION-20261121/DEALER-DATABASE-MIGRATION-REVIEW.md b/docs/handover/DEALER-IMPLEMENTATION-20261121/DEALER-DATABASE-MIGRATION-REVIEW.md
@@ -962,7 +962,7 @@ index 0000000..63a3cc7
 +
 +1. `20261121160000_dealer_listing_lifecycle_and_numbers.sql`
 +   * Adds `cars.listing_number`, `cars.sold_at`; tables `dealer_listing_lifecycle_events`, `dealer_listing_counters` (RLS on, no policies, `service_role` only).
-+   * Functions: `kayad_dealer_listing_lifecycle_atomic`, `kayad_admin_correct_sold_listing`, `kayad_cars_assign_listing_number`, `kayad_cars_listing_number_immutable`, `kayad_cars_sold_read_only`, `kayad_listing_manually_sold`, `kayad_escrow_listing_sale_guard`, `kayad_settlement_listing_sale_guard`. Execute rights: `service_role` only.
++   * Functions: `kayard_dealer_listing_lifecycle_atomic`, `kayard_admin_correct_sold_listing`, `kayard_cars_assign_listing_number`, `kayard_cars_listing_number_immutable`, `kayard_cars_sold_read_only`, `kayard_listing_manually_sold`, `kayard_escrow_listing_sale_guard`, `kayard_settlement_listing_sale_guard`. Execute rights: `service_role` only.
 +   * Triggers: `cars` (BEFORE INSERT numbering, BEFORE UPDATE immutability and sold read-only), `escrows` (BEFORE INSERT / UPDATE OF status), `marketplace_offer_settlements` (created only if the table exists).
 +   * Idempotent: applied twice on the disposable DB; the backfill only fills missing numbers. Backfill takes `SHARE ROW EXCLUSIVE` on `cars` for its duration (short on current volumes; schedule outside peak).
 +2. `20261121170000_brand_kayard_ke_normalize_platform_config.sql` — exact-variant brand normalisation (see branding report).
@@ -1028,13 +1028,13 @@ index 0000000..bd9d830
 +
 +| Action | From | To | Writer | Refused when |
 +|---|---|---|---|---|
-+| Publish | draft, hidden | available | `kayad_dealer_listing_lifecycle_atomic(..,'publish')` | sold, reserved, rejected, removed, auction / bids, escrow, purchase outcome, accepted-offer settlement |
++| Publish | draft, hidden | available | `kayard_dealer_listing_lifecycle_atomic(..,'publish')` | sold, reserved, rejected, removed, auction / bids, escrow, purchase outcome, accepted-offer settlement |
 +| Pause | available | hidden | same, `'hide'` | not published, plus the same locks |
 +| Mark sold | available, hidden, draft, pending | sold (`sold=true`, `sold_at=now()`) | same, `'mark_sold'` | already sold (`ALREADY_SOLD`), funded escrow or active purchase (`TRANSACTION_LOCK`), accepted offer awaiting payment or paid (`OFFER_SETTLEMENT_LOCK`), auction / bids (`AUCTION_OR_BID_LOCK`), reserved / rejected |
 +
 +All checks and the write happen under `SELECT … FOR UPDATE` on the car row in one transaction; the audit and sale record (`dealer_listing_lifecycle_events`: actor, actor type owner / staff, previous and next status, sale price, buyer name, notes) is part of it.
 +Race protection: the other side (a new escrow, a new offer settlement) takes `FOR SHARE` on the same car row in a trigger and refuses when the owner has already sold the listing. Payment-driven sales (purchase flow) are not blocked.
-+Sold is read-only: API (409 `LISTING_SOLD_READ_ONLY`) and database (`trg_cars_sold_read_only`). Only `kayad_admin_correct_sold_listing` (admin, reason required, audited) can reopen.
++Sold is read-only: API (409 `LISTING_SOLD_READ_ONLY`) and database (`trg_cars_sold_read_only`). Only `kayard_admin_correct_sold_listing` (admin, reason required, audited) can reopen.
 +Draft / pending are set by the bulk endpoint with direct, guarded updates (never on sold, reserved, rejected or foreign rows).
 +**Not done:** a Pause / Publish button in the dealer dashboard UI (the backend and bulk API support it; see OPEN-ISSUES D-3).
 diff --git a/docs/handover/DEALER-IMPLEMENTATION-20261121/DEALER-NUMERICAL-LISTING-ID.md b/docs/handover/DEALER-IMPLEMENTATION-20261121/DEALER-NUMERICAL-LISTING-ID.md
@@ -1064,7 +1064,7 @@ index 0000000..e89c3c4
 +Format: decision · current behaviour · recommendation · consequences.
 +
 +**D-1 Apply the migrations to hosted.** Current: not applied. Recommend: apply the pending chain in order on a staging copy first (backfill locks `cars` briefly), then production, then reload PostgREST. Consequence: until applied, hosted dealer mark-sold stays on the old behaviour only if the old code is deployed; the new code returns 503 on status changes (fail closed).
-+**D-2 Brand rows on hosted.** Current: `KAYAD` / `KAYARD ` still stored; the client normaliser hides it on screen. Recommend: apply migration 170000. Consequence: names in e-mails or server-rendered pages that read the raw value change to KAYARD KE.
++**D-2 Brand rows on hosted.** Current: `KAYARD` / `KAYARD ` still stored; the client normaliser hides it on screen. Recommend: apply migration 170000. Consequence: names in e-mails or server-rendered pages that read the raw value change to KAYARD KE.
 +**D-3 Pause / Publish control in the dealer UI.** Current: backend and bulk API ready; the inventory row offers Mark sold / Edit / Remove only. Recommend: add Pause / Publish buttons using the bulk endpoint. Consequence: dealers can take a listing off the public site without deleting it.
 +**D-4 Manager and finance officer powers (DA-13, DA-14).** Current: only the owner can mark sold; finance officers cannot see earnings. Recommend: keep until the owner decides; no widening was done.
 +**D-5 Viewer and sales / lot dashboard access (DA-11, DA-12).** Current: viewer has no read access; sales and lot agents get 403 on the Overview they land on. Recommend: pick a read-only landing section per role. Consequence: touches the permission model, so not done unprompted.
@@ -1195,7 +1195,7 @@ index 0000000..2e4548f
 +| Backend node:test | `node --test --test-force-exit tests/response-lifecycle.test.js tests/node/personalListingEligibilityProjection.test.js tests/node/dealerLifecycleUnits.test.js` | 32 passed |
 +| Database journeys (fresh DB, real HTTP) | `ci/db-journeys/run.sh` (with `POSTGREST_BIN`) | 209/209 migrations; **18/18 suites pass**, overall PASS (`evidence/run-sh-full.log`, `evidence/journeys/`). New: 09 (51 checks), 10 (19). Race tests: 12 sale-vs-escrow and 8 sale-vs-settlement concurrent rounds, zero violations |
 +| Brand migration on a scratch DB | see `evidence/brand-migration-result.txt` | variants fixed, others untouched, 2nd run no change |
-+| Validators | `for f in scripts/validate-*.mjs; do node $f; done` | 352 of 358 pass. 6 fail identically on untouched `origin/main` 1eb1489 (so not caused by this work): `communications-provider-certification`, `kayad-navbar-branding`, `live-runtime` (needs `SUPABASE_URL` / key), `local-supabase`, `release` (aggregates the others), `stage27-brand-identity-admin-editability-20261012`. One brand validator (`kayard-brand-identity-phase2`) failed because of my first edit of `BrandingContext`; the source was corrected (the pinned statement is kept) and the validator passes. |
++| Validators | `for f in scripts/validate-*.mjs; do node $f; done` | 352 of 358 pass. 6 fail identically on untouched `origin/main` 1eb1489 (so not caused by this work): `communications-provider-certification`, `kayard-navbar-branding`, `live-runtime` (needs `SUPABASE_URL` / key), `local-supabase`, `release` (aggregates the others), `stage27-brand-identity-admin-editability-20261012`. One brand validator (`kayard-brand-identity-phase2`) failed because of my first edit of `BrandingContext`; the source was corrected (the pinned statement is kept) and the validator passes. |
 +
 +## Bugs found by this testing in my own work (fixed)
 +1. Settlement guard blocked the normal payment-driven `paid` transition → journey 05 failed → guards narrowed to owner-completed sales.
@@ -1314,11 +1314,11 @@ index 0000000..fcd54b0
 --- /dev/null
 +++ b/docs/handover/DEALER-IMPLEMENTATION-20261121/evidence/brand-migration-result.txt
 @@ -0,0 +1,8 @@
-+KAYARD KE | {"tagline": "KAYAD Motors keeps this", "logoText": "KAYARD KE"}
++KAYARD KE | {"tagline": "KAYARD Motors keeps this", "logoText": "KAYARD KE"}
 +KAYARD KE | {"logoText": "KAYARD KE"}
 +Eric Kamau Motors | {"logoText": "kayad.space"}
 +KAYARD KE | {"logoText": "KAYARD KE"}
-+other "KAYAD"
++other "KAYARD"
 +platform_name "KAYARD KE"
 +KAYARD KE
 +idempotent: second run changed nothing
@@ -1332,7 +1332,7 @@ index 0000000..50328e2
 +const { chromium } = require('/opt/npm-tools/node_modules/playwright');
 +const { execSync } = require('child_process');
 +const OUT = process.argv[2], PW = 'Str0ng!Passw0rd', BASE = 'http://127.0.0.1:4302';
-+const email = execSync(`psql -h 127.0.0.1 -U postgres -d kayad_ci -tAc "select email from users where email like 'dealera-%' order by created_at desc limit 1"`).toString().trim();
++const email = execSync(`psql -h 127.0.0.1 -U postgres -d kayard_ci -tAc "select email from users where email like 'dealera-%' order by created_at desc limit 1"`).toString().trim();
 +const VPS = [[1920,1080],[1440,900],[1280,800],[1024,768],[768,1024],[430,932],[390,844],[375,812],[360,800]];
 +const SECTIONS = ['overview','inventory','banking'];
 +(async () => {
@@ -2277,10 +2277,10 @@ index 0000000..fe269fe
 +import { normalizeBrandName } from '../../context/BrandingContext';
 +
 +describe('normalizeBrandName (DA-05)', () => {
-+  it.each(['KAYAD', 'KAYARD', 'KAYAD KE', 'KAYARD KE', 'KAYARD ', ' kayad ', 'Kayard  Ke', 'kayard ke'])('maps %j to the approved name', (v) => {
++  it.each(['KAYARD', 'KAYARD', 'KAYARD KE', 'KAYARD KE', 'KAYARD ', ' kayard ', 'Kayard  Ke', 'kayard ke'])('maps %j to the approved name', (v) => {
 +    expect(normalizeBrandName(v)).toBe('KAYARD KE');
 +  });
-+  it.each(['Kayad Motors Ltd', 'KAYAD-IR-1234', 'kayad.space', 'Eric Kamau Motors', ''])('leaves %j untouched', (v) => {
++  it.each(['Kayard Motors Ltd', 'KAYARD-IR-1234', 'kayad.space', 'Eric Kamau Motors', ''])('leaves %j untouched', (v) => {
 +    expect(normalizeBrandName(v)).toBe(v);
 +  });
 +  it('passes null and undefined through', () => {
@@ -2428,12 +2428,12 @@ index 3b58a97..9177756 100644
    const merged = { ...DEFAULT_BRANDING, ...(config && typeof config === 'object' ? config : {}) } as Branding;
    const colorFields: Array<keyof Branding> = [
 @@ -219,6 +226,8 @@ function normalizeBrandingConfig(config: Partial<Branding> | null | undefined):
-   // Migrate only built-in legacy KAYAD marks and defaults; explicitly uploaded admin logos remain untouched.
-   if (['/branding/kayad-road-mark.svg', '/branding/kayad-road-mark-light.svg', '/branding/kayad-symbol.svg', '/branding/kayad-mark.png', '/branding/kayard-k-mark.png'].includes(merged.logoUrl)) merged.logoUrl = DEFAULT_LOGO_URL;
-   if (merged.logoText?.trim().toUpperCase() === 'KAYAD') merged.logoText = 'KAYARD KE';
-+  // Also repairs the other stored spellings ("KAYARD ", "kayad ke", doubled spaces) that the exact check above misses (DA-05).
+   // Migrate only built-in legacy KAYARD marks and defaults; explicitly uploaded admin logos remain untouched.
+   if (['/branding/kayard-road-mark.svg', '/branding/kayard-road-mark-light.svg', '/branding/kayard-symbol.svg', '/branding/kayard-mark.png', '/branding/kayard-k-mark.png'].includes(merged.logoUrl)) merged.logoUrl = DEFAULT_LOGO_URL;
+   if (merged.logoText?.trim().toUpperCase() === 'KAYARD') merged.logoText = 'KAYARD KE';
++  // Also repairs the other stored spellings ("KAYARD ", "kayard ke", doubled spaces) that the exact check above misses (DA-05).
 +  merged.logoText = normalizeBrandName(merged.logoText) as typeof merged.logoText;
-   if (merged.footerCopyright?.includes('KAYAD Motors Kenya Ltd.')) merged.footerCopyright = 'KAYARD MOTOR HUB. All rights reserved.';
+   if (merged.footerCopyright?.includes('KAYARD Motors Kenya Ltd.')) merged.footerCopyright = 'KAYARD MOTOR HUB. All rights reserved.';
    if (merged.brandTagline?.trim().toLowerCase() === "kenya's trusted vehicle marketplace") merged.brandTagline = 'Premium Vehicle Marketplace';
    // The previous built-in descriptor is replaced by the approved one; any other custom tagline is untouched.
 diff --git a/src/pages/dealer/dashboard/DealerBankingPanel.tsx b/src/pages/dealer/dashboard/DealerBankingPanel.tsx
@@ -2701,7 +2701,7 @@ index 0000000..6c8ac04
 +GRANT SELECT ON public.dealer_listing_counters TO service_role;
 +
 +-- Allocation is a single-statement upsert: the row lock taken by ON CONFLICT DO UPDATE serialises concurrent inserts per owner.
-+CREATE OR REPLACE FUNCTION public.kayad_cars_assign_listing_number() RETURNS trigger
++CREATE OR REPLACE FUNCTION public.kayard_cars_assign_listing_number() RETURNS trigger
 +LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
 +DECLARE v_next integer;
 +BEGIN
@@ -2716,10 +2716,10 @@ index 0000000..6c8ac04
 +
 +DROP TRIGGER IF EXISTS trg_cars_assign_listing_number ON public.cars;
 +CREATE TRIGGER trg_cars_assign_listing_number BEFORE INSERT ON public.cars
-+  FOR EACH ROW EXECUTE FUNCTION public.kayad_cars_assign_listing_number();
++  FOR EACH ROW EXECUTE FUNCTION public.kayard_cars_assign_listing_number();
 +
 +-- The number is permanent: it can be set once (backfill) and never changed or cleared afterwards.
-+CREATE OR REPLACE FUNCTION public.kayad_cars_listing_number_immutable() RETURNS trigger
++CREATE OR REPLACE FUNCTION public.kayard_cars_listing_number_immutable() RETURNS trigger
 +LANGUAGE plpgsql AS $$
 +BEGIN
 +  IF OLD.listing_number IS NOT NULL AND NEW.listing_number IS DISTINCT FROM OLD.listing_number THEN
@@ -2733,7 +2733,7 @@ index 0000000..6c8ac04
 +END; $$;
 +DROP TRIGGER IF EXISTS trg_cars_listing_number_immutable ON public.cars;
 +CREATE TRIGGER trg_cars_listing_number_immutable BEFORE UPDATE ON public.cars
-+  FOR EACH ROW EXECUTE FUNCTION public.kayad_cars_listing_number_immutable();
++  FOR EACH ROW EXECUTE FUNCTION public.kayard_cars_listing_number_immutable();
 +
 +-- Backfill (idempotent): only listings without a number, oldest first (created_at, id), continuing after the owner's counter.
 +-- Removed (soft-deleted) listings are numbered too so that their numbers are never handed out again.
@@ -2759,12 +2759,12 @@ index 0000000..6c8ac04
 +
 +-- ---------------------------------------------------------------------------------------------------------------------------
 +-- 4. Sold listings are read-only at the database level (backstop under the service layer). Admin corrections go through
-+--    kayad_admin_correct_sold_listing(), which audits and sets a transaction-local bypass.
++--    kayard_admin_correct_sold_listing(), which audits and sets a transaction-local bypass.
 +-- ---------------------------------------------------------------------------------------------------------------------------
-+CREATE OR REPLACE FUNCTION public.kayad_cars_sold_read_only() RETURNS trigger
++CREATE OR REPLACE FUNCTION public.kayard_cars_sold_read_only() RETURNS trigger
 +LANGUAGE plpgsql SET search_path = public AS $$
 +BEGIN
-+  IF (OLD.status = 'sold' OR COALESCE(OLD.sold, false)) AND COALESCE(current_setting('kayad.sold_correction', true), '') <> 'on' THEN
++  IF (OLD.status = 'sold' OR COALESCE(OLD.sold, false)) AND COALESCE(current_setting('kayard.sold_correction', true), '') <> 'on' THEN
 +    IF NEW.status IS DISTINCT FROM OLD.status OR NEW.sold IS DISTINCT FROM OLD.sold
 +       OR NEW.title IS DISTINCT FROM OLD.title OR NEW.price IS DISTINCT FROM OLD.price
 +       OR NEW.description IS DISTINCT FROM OLD.description OR NEW.images IS DISTINCT FROM OLD.images
@@ -2780,13 +2780,13 @@ index 0000000..6c8ac04
 +END; $$;
 +DROP TRIGGER IF EXISTS trg_cars_sold_read_only ON public.cars;
 +CREATE TRIGGER trg_cars_sold_read_only BEFORE UPDATE ON public.cars
-+  FOR EACH ROW EXECUTE FUNCTION public.kayad_cars_sold_read_only();
++  FOR EACH ROW EXECUTE FUNCTION public.kayard_cars_sold_read_only();
 +
 +-- ---------------------------------------------------------------------------------------------------------------------------
 +-- 5. Atomic dealer lifecycle: same invariants as the personal lifecycle, scoped to the dealer business (staff act on the
 +--    business id; p_actor_id is the real person for the audit row).
 +-- ---------------------------------------------------------------------------------------------------------------------------
-+CREATE OR REPLACE FUNCTION public.kayad_dealer_listing_lifecycle_atomic(
++CREATE OR REPLACE FUNCTION public.kayard_dealer_listing_lifecycle_atomic(
 +  p_car_id uuid,
 +  p_dealer_id uuid,
 +  p_action text,
@@ -2863,13 +2863,13 @@ index 0000000..6c8ac04
 +  RETURN jsonb_build_object('id', p_car_id, 'previousStatus', v_car.status, 'status', v_next, 'action', p_action,
 +                            'salePrice', v_price, 'buyerName', v_buyer, 'notes', v_notes, 'listingNumber', v_car.listing_number);
 +END; $$;
-+REVOKE ALL ON FUNCTION public.kayad_dealer_listing_lifecycle_atomic(uuid,uuid,text,uuid,jsonb) FROM PUBLIC, anon, authenticated;
-+GRANT EXECUTE ON FUNCTION public.kayad_dealer_listing_lifecycle_atomic(uuid,uuid,text,uuid,jsonb) TO service_role;
++REVOKE ALL ON FUNCTION public.kayard_dealer_listing_lifecycle_atomic(uuid,uuid,text,uuid,jsonb) FROM PUBLIC, anon, authenticated;
++GRANT EXECUTE ON FUNCTION public.kayard_dealer_listing_lifecycle_atomic(uuid,uuid,text,uuid,jsonb) TO service_role;
 +
 +-- ---------------------------------------------------------------------------------------------------------------------------
 +-- 6. Authorised, audited correction of a sold listing (admin only; the reason is mandatory).
 +-- ---------------------------------------------------------------------------------------------------------------------------
-+CREATE OR REPLACE FUNCTION public.kayad_admin_correct_sold_listing(p_car_id uuid, p_admin_id uuid, p_reason text, p_target_status text DEFAULT 'hidden')
++CREATE OR REPLACE FUNCTION public.kayard_admin_correct_sold_listing(p_car_id uuid, p_admin_id uuid, p_reason text, p_target_status text DEFAULT 'hidden')
 +RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
 +DECLARE v_car public.cars%ROWTYPE; v_role text;
 +BEGIN
@@ -2880,21 +2880,21 @@ index 0000000..6c8ac04
 +  SELECT * INTO v_car FROM public.cars WHERE id = p_car_id FOR UPDATE;
 +  IF NOT FOUND THEN RAISE EXCEPTION 'LISTING_NOT_FOUND' USING ERRCODE = 'P0002'; END IF;
 +  IF NOT (v_car.status = 'sold' OR COALESCE(v_car.sold,false)) THEN RAISE EXCEPTION 'LISTING_NOT_SOLD' USING ERRCODE = 'P0001'; END IF;
-+  PERFORM set_config('kayad.sold_correction', 'on', true);
++  PERFORM set_config('kayard.sold_correction', 'on', true);
 +  UPDATE public.cars SET status = p_target_status, sold = false, sold_at = NULL, updated_at = now() WHERE id = p_car_id;
-+  PERFORM set_config('kayad.sold_correction', 'off', true);
++  PERFORM set_config('kayard.sold_correction', 'off', true);
 +  INSERT INTO public.dealer_listing_lifecycle_events (car_id, dealer_id, actor_user_id, actor_type, action, previous_status, next_status, reason)
 +  VALUES (p_car_id, v_car.dealer_id, p_admin_id, 'admin', 'admin_sold_correction', v_car.status, p_target_status, btrim(p_reason));
 +  RETURN jsonb_build_object('id', p_car_id, 'previousStatus', v_car.status, 'status', p_target_status);
 +END; $$;
-+REVOKE ALL ON FUNCTION public.kayad_admin_correct_sold_listing(uuid,uuid,text,text) FROM PUBLIC, anon, authenticated;
-+GRANT EXECUTE ON FUNCTION public.kayad_admin_correct_sold_listing(uuid,uuid,text,text) TO service_role;
++REVOKE ALL ON FUNCTION public.kayard_admin_correct_sold_listing(uuid,uuid,text,text) FROM PUBLIC, anon, authenticated;
++GRANT EXECUTE ON FUNCTION public.kayard_admin_correct_sold_listing(uuid,uuid,text,text) TO service_role;
 +
 +-- ---------------------------------------------------------------------------------------------------------------------------
 +-- 7. Race guard: funding an escrow or opening an offer settlement takes a shared lock on the listing row, so it serialises with
 +--    the lifecycle function's FOR UPDATE, and it refuses to open a transaction on an already-sold listing.
 +-- ---------------------------------------------------------------------------------------------------------------------------
-+CREATE OR REPLACE FUNCTION public.kayad_listing_manually_sold(p_car_id uuid) RETURNS boolean
++CREATE OR REPLACE FUNCTION public.kayard_listing_manually_sold(p_car_id uuid) RETURNS boolean
 +LANGUAGE plpgsql STABLE SET search_path = public AS $$
 +DECLARE v_personal boolean := false;
 +BEGIN
@@ -2910,7 +2910,7 @@ index 0000000..6c8ac04
 +  RETURN v_personal;
 +END; $$;
 +
-+CREATE OR REPLACE FUNCTION public.kayad_escrow_listing_sale_guard() RETURNS trigger
++CREATE OR REPLACE FUNCTION public.kayard_escrow_listing_sale_guard() RETURNS trigger
 +LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
 +DECLARE v_status text;
 +BEGIN
@@ -2920,22 +2920,22 @@ index 0000000..6c8ac04
 +    SELECT status INTO v_status FROM public.cars WHERE id = NEW.car FOR SHARE;
 +    -- Only a sale COMPLETED BY THE OWNER through a lifecycle action blocks a new transaction. A payment-driven sale (the purchase flow marks
 +    -- the car sold and then records escrow / settlement state) is not a manual sale and must keep working.
-+    IF v_status = 'sold' AND public.kayad_listing_manually_sold(NEW.car) THEN RAISE EXCEPTION 'LISTING_ALREADY_SOLD' USING ERRCODE = 'P0001'; END IF;
++    IF v_status = 'sold' AND public.kayard_listing_manually_sold(NEW.car) THEN RAISE EXCEPTION 'LISTING_ALREADY_SOLD' USING ERRCODE = 'P0001'; END IF;
 +  END IF;
 +  RETURN NEW;
 +END; $$;
 +DROP TRIGGER IF EXISTS trg_escrow_listing_sale_guard ON public.escrows;
 +CREATE TRIGGER trg_escrow_listing_sale_guard BEFORE INSERT OR UPDATE OF status ON public.escrows
-+  FOR EACH ROW EXECUTE FUNCTION public.kayad_escrow_listing_sale_guard();
++  FOR EACH ROW EXECUTE FUNCTION public.kayard_escrow_listing_sale_guard();
 +
-+CREATE OR REPLACE FUNCTION public.kayad_settlement_listing_sale_guard() RETURNS trigger
++CREATE OR REPLACE FUNCTION public.kayard_settlement_listing_sale_guard() RETURNS trigger
 +LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
 +DECLARE v_status text;
 +BEGIN
 +  -- Opening a settlement is the guarded event; moving an existing one to paid/cancelled/expired is the normal payment lifecycle.
 +  IF NEW.status = 'awaiting_payment' AND (TG_OP = 'INSERT' OR OLD.status IS DISTINCT FROM NEW.status) THEN
 +    SELECT status INTO v_status FROM public.cars WHERE id = NEW.vehicle_id FOR SHARE;
-+    IF v_status = 'sold' AND public.kayad_listing_manually_sold(NEW.vehicle_id) THEN RAISE EXCEPTION 'LISTING_ALREADY_SOLD' USING ERRCODE = 'P0001'; END IF;
++    IF v_status = 'sold' AND public.kayard_listing_manually_sold(NEW.vehicle_id) THEN RAISE EXCEPTION 'LISTING_ALREADY_SOLD' USING ERRCODE = 'P0001'; END IF;
 +  END IF;
 +  RETURN NEW;
 +END; $$;
@@ -2945,7 +2945,7 @@ index 0000000..6c8ac04
 +  IF to_regclass('public.marketplace_offer_settlements') IS NOT NULL THEN
 +    DROP TRIGGER IF EXISTS trg_settlement_listing_sale_guard ON public.marketplace_offer_settlements;
 +    CREATE TRIGGER trg_settlement_listing_sale_guard BEFORE INSERT OR UPDATE OF status ON public.marketplace_offer_settlements
-+      FOR EACH ROW EXECUTE FUNCTION public.kayad_settlement_listing_sale_guard();
++      FOR EACH ROW EXECUTE FUNCTION public.kayard_settlement_listing_sale_guard();
 +  END IF;
 +END $$;
 +
@@ -2956,14 +2956,14 @@ index 0000000..2ac62c4
 --- /dev/null
 +++ b/supabase/migrations/20261121170000_brand_kayard_ke_normalize_platform_config.sql
 @@ -0,0 +1,39 @@
-+-- Brand normalisation (DA-05). Hosted platform_config was observed (read-only) with branding.logoText = 'KAYAD' and
-+-- platform_name = 'KAYARD ' (trailing space): the previous brand migration only matched the exact string 'KAYAD'.
++-- Brand normalisation (DA-05). Hosted platform_config was observed (read-only) with branding.logoText = 'KAYARD' and
++-- platform_name = 'KAYARD ' (trailing space): the previous brand migration only matched the exact string 'KAYARD'.
 +-- This migration rewrites a brand-name value ONLY when, after trimming and collapsing whitespace and ignoring case, it is exactly one of
-+-- KAYAD / KAYARD / KAYAD KE / KAYARD KE. Everything else is left alone: dealer business names, domains (kayad.space), 'KAYAD-' reference
++-- KAYARD / KAYARD / KAYARD KE / KAYARD KE. Everything else is left alone: dealer business names, domains (kayad.space), 'KAYARD-' reference
 +-- prefixes, the M-Pesa account reference, and any longer text that merely contains the word.
 +-- Forward-only, idempotent (a second run changes nothing). NOT applied to any hosted database by the author; owner decision required.
 +CREATE OR REPLACE FUNCTION pg_temp.kayard_is_brand_variant(v text) RETURNS boolean LANGUAGE sql IMMUTABLE AS $$
-+  SELECT upper(regexp_replace(btrim(coalesce(v,'')), '\s+', ' ', 'g')) IN ('KAYAD','KAYARD','KAYAD KE','KAYARD KE')
++  SELECT upper(regexp_replace(btrim(coalesce(v,'')), '\s+', ' ', 'g')) IN ('KAYARD','KAYARD','KAYARD KE','KAYARD KE')
 +$$;
 +
 +DO $$

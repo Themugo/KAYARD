@@ -45,10 +45,10 @@ describe('readAuthContext + stored intent', () => {
   it('stores only validated values', () => {
     rememberAuthIntent({ next: 'https://evil.example', intent: 'root' });
     expect(readStoredAuthIntent()).toEqual({ next: null, intent: null });
-    expect(window.localStorage.getItem('kayad:auth-intent')).toBeNull();
+    expect(window.localStorage.getItem('kayard:auth-intent')).toBeNull();
   });
   it('expires after 24h', () => {
-    window.localStorage.setItem('kayad:auth-intent', JSON.stringify({ next: '/x', intent: null, at: Date.now() - 25 * 3600 * 1000 }));
+    window.localStorage.setItem('kayard:auth-intent', JSON.stringify({ next: '/x', intent: null, at: Date.now() - 25 * 3600 * 1000 }));
     expect(readStoredAuthIntent().next).toBeNull();
   });
 });

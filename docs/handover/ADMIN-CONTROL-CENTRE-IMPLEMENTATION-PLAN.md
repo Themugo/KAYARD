@@ -12,4 +12,4 @@ Rules: local DB only; migrations never applied to hosted without explicit author
 | E8 | Certification (matrix) | — | — | full matrix |
 Migration order: E1 governance (already local) → E2 → (E7 optional). Rollback: `supabase/rollbacks/*.down.sql` per migration; flags default off.
 **Risks:** hosted schema drift (RC-5) unverified; E1 governance not yet reviewed by you; in-memory lockout until lockout slice.
-**Needs your decision/authorisation:** (1) send exact failing error/HTTP status/requestId + screenshot of global error; (2) authorise read-only hosted schema preflight; (3) authorise E1-fix (staff) first; (4) dealer-admin role yes/no; (5) lockout slice timing; (6) `kayad_identity_set_status`; (7) dealer-approval gate; (8) E2 authorisation.
+**Needs your decision/authorisation:** (1) send exact failing error/HTTP status/requestId + screenshot of global error; (2) authorise read-only hosted schema preflight; (3) authorise E1-fix (staff) first; (4) dealer-admin role yes/no; (5) lockout slice timing; (6) `kayard_identity_set_status`; (7) dealer-approval gate; (8) E2 authorisation.

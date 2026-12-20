@@ -7,7 +7,7 @@
 | Item | Status | Evidence / reason |
 |---|---|---|
 | ZIP contains `.git` | NO | By design (secrets/size policy). |
-| Canonical repository | NOT VERIFIED | The prompt names `Themugo/KAYAD`; the owner's pushes have gone to `Themugo/KAYARD`. Confirm with `git remote -v` which is canonical. |
+| Canonical repository | NOT VERIFIED | The prompt names `Themugo/KAYARD`; the owner's pushes have gone to `Themugo/KAYARD`. Confirm with `git remote -v` which is canonical. |
 | R14 commit `faa36da70` | NOT VERIFIED here | Known only from the owner's pasted log, on branch `feat/r14-release-certification`, which was accidentally based on the R13 branch and conflicts with `main` (`773b29c0d`, R13 squash #279). |
 | Cherry-pick of R14 commits | BLOCKED | No Git history or GitHub access in this workspace. No commit hash has been invented. |
 

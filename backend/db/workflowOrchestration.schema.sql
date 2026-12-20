@@ -1,5 +1,5 @@
 -- ============================================================
-// KAYAD WORKFLOW ORCHESTRATION ENGINE - DATABASE SCHEMA
+// KAYARD WORKFLOW ORCHESTRATION ENGINE - DATABASE SCHEMA
 // Unified orchestration layer for automotive ecosystem
 -- ============================================================
 
@@ -45,7 +45,7 @@ CREATE TABLE IF NOT EXISTS workflow_instances (
 
   -- Reference
   workflow_id UUID REFERENCES workflow_definitions(id),
-  instance_code VARCHAR(50) UNIQUE NOT NULL, -- KAYAD-WF-XXXXXXXX
+  instance_code VARCHAR(50) UNIQUE NOT NULL, -- KAYARD-WF-XXXXXXXX
 
   -- Context
   workflow_type VARCHAR(30) NOT NULL,
@@ -291,7 +291,7 @@ CREATE TABLE IF NOT EXISTS document_flows (
   document_id UUID NOT NULL,
 
   -- Flow
-  flow_code VARCHAR(50) UNIQUE NOT NULL, -- KAYAD-DF-XXXXXXXX
+  flow_code VARCHAR(50) UNIQUE NOT NULL, -- KAYARD-DF-XXXXXXXX
   flow_type VARCHAR(30) NOT NULL, -- 'inspection_complete', 'ownership_transfer', 'sale_complete'
 
   -- Route

@@ -63,7 +63,7 @@ test.describe('Buyer Inquiry Workflow', () => {
 
       // Fill inquiry form with contact details
       await page.fill('input[name="name"]', 'John Doe');
-      await page.fill('input[name="email"]', `buyer-${Date.now()}@kayad.test`);
+      await page.fill('input[name="email"]', `buyer-${Date.now()}@kayard.test`);
       await page.fill('input[name="phone"]', '+254712345678');
       await page.fill('textarea[name="message"]', 'I am interested in this vehicle');
 

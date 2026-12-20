@@ -1,5 +1,5 @@
--- KAYAD Phase 16B - CANDIDATE (NOT APPLIED ANYWHERE). Hosted reconciliation of the two Phase 16A blockers:
---   (1) public sign-up: public.kayad_register_identity_atomic is absent on hosted;
+-- KAYARD Phase 16B - CANDIDATE (NOT APPLIED ANYWHERE). Hosted reconciliation of the two Phase 16A blockers:
+--   (1) public sign-up: public.kayard_register_identity_atomic is absent on hosted;
 --   (2) dealer onboarding: public.dealers lacks bio/payment_details/onboarding_complete/onboarding_completed_at and the
 --       dealer_verifications.verification_status CHECK lacks 'suspended'.
 -- Definitions are copied from the repository migrations (20261001090000, 20261001220000, 20261012140000, 20261012140100) so the
@@ -53,7 +53,7 @@ BEGIN
 END $$;
 
 -- (1) atomic identity creation. Service-role only. Self-registration can only ever create user / individual_seller / dealer.
-CREATE OR REPLACE FUNCTION public.kayad_register_identity_atomic(
+CREATE OR REPLACE FUNCTION public.kayard_register_identity_atomic(
   p_name TEXT, p_email TEXT, p_role TEXT, p_phone TEXT, p_business_name TEXT, p_location TEXT,
   p_referred_by UUID, p_password_hash TEXT, p_email_verify_token TEXT, p_email_verify_expire TIMESTAMPTZ
 )
@@ -87,7 +87,7 @@ BEGIN
 END;
 $$;
 
-REVOKE ALL ON FUNCTION public.kayad_register_identity_atomic(TEXT,TEXT,TEXT,TEXT,TEXT,TEXT,UUID,TEXT,TEXT,TIMESTAMPTZ) FROM PUBLIC, anon, authenticated;
-GRANT EXECUTE ON FUNCTION public.kayad_register_identity_atomic(TEXT,TEXT,TEXT,TEXT,TEXT,TEXT,UUID,TEXT,TEXT,TIMESTAMPTZ) TO service_role;
+REVOKE ALL ON FUNCTION public.kayard_register_identity_atomic(TEXT,TEXT,TEXT,TEXT,TEXT,TEXT,UUID,TEXT,TEXT,TIMESTAMPTZ) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.kayard_register_identity_atomic(TEXT,TEXT,TEXT,TEXT,TEXT,TEXT,UUID,TEXT,TEXT,TIMESTAMPTZ) TO service_role;
 
 COMMIT;

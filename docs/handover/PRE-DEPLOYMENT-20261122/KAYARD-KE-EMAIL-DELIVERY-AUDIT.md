@@ -19,7 +19,7 @@ Verification and welcome emails are dispatched only after the registration RPC s
 | E1 | Registration failure blocked email initiation | VERIFIED (source, journey 20 A) |
 | E2 | Provider failure leaves the account recoverable by resend | VERIFIED (L) |
 | E3 | Secrets never appear in logs/reports | VERIFIED (journey 20 H) |
-| E4 | `render.yaml` sets `BREVO_FROM_NAME=KAYAD`, which does not match the brand KAYARD KE | Mismatch confirmed (S). Owner env change; **not done** |
+| E4 | `render.yaml` sets `BREVO_FROM_NAME=KAYARD`, which does not match the brand KAYARD KE | Mismatch confirmed (S). Owner env change; **not done** |
 | E5 | Brevo key validity, sender verification, domain authentication, SPF/DKIM/DMARC, quota | BLOCKED (no network route to DNS/provider; no credentials in scope) |
 | E6 | Redirect URLs / production `FRONTEND_URL` value | BLOCKED (production env not readable) |
 | E7 | Real verification and reset email arrival | NOT TESTED (no authorised mailbox) |

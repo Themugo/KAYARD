@@ -58,7 +58,7 @@ async function factorRow(userId) {
 export async function installed() { const r = await factorRow("00000000-0000-0000-0000-000000000000"); return !r.missing; }
 
 async function audit(action, result, { actor, email, target, reason } = {}) {
-  try { await getSupabase().rpc("kayad_owner_log_event", { p_action: `mfa.${action}`, p_result: result, p_actor: actor || null, p_actor_label: actor ? `owner:${normalizeOwnerEmail(email)}` : "system", p_email: normalizeOwnerEmail(email) || null, p_target: target || null, p_reason: reason || null, p_meta: {} }); }
+  try { await getSupabase().rpc("kayard_owner_log_event", { p_action: `mfa.${action}`, p_result: result, p_actor: actor || null, p_actor_label: actor ? `owner:${normalizeOwnerEmail(email)}` : "system", p_email: normalizeOwnerEmail(email) || null, p_target: target || null, p_reason: reason || null, p_meta: {} }); }
   catch (e) { logWarn("owner mfa event not recorded", { event: "owner.mfa_event_failed", action, error: e?.message }); }
 }
 

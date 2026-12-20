@@ -94,7 +94,7 @@ describe("D-1 PATCH /api/admin/dealers/:id/package", () => {
   test.each(FINANCE_ALLOWED)("%s passes the guard and reaches the revoke RPC", async (role) => {
     const r = await call("PATCH", "/api/admin/dealers/dealer-1/package", { role, body: { dealerPackage: "none" } });
     expect(r.status).toBe(200);
-    expect(rpc).toHaveBeenCalledWith("kayad_revoke_dealer_subscription_atomic", expect.objectContaining({ p_dealer: "dealer-1" }));
+    expect(rpc).toHaveBeenCalledWith("kayard_revoke_dealer_subscription_atomic", expect.objectContaining({ p_dealer: "dealer-1" }));
   });
   test("a forged role in the body does not grant access", async () => {
     const r = await call("PATCH", "/api/admin/dealers/dealer-1/package", { role: "marketing", body: { dealerPackage: "none", role: "superadmin", effectiveRole: "webhoist", isOwner: true } });
@@ -163,7 +163,7 @@ describe("D-14 the path-layer guess ignores dynamic ids", () => {
   test("accounts (finance) reaches the package route for a dealer whose id starts with 'ad'", async () => {
     const r = await call("PATCH", `/api/admin/dealers/${AD_ID}/package`, { role: "accounts", body: { dealerPackage: "none" } });
     expect(r.status).toBe(200);
-    expect(rpc).toHaveBeenCalledWith("kayad_revoke_dealer_subscription_atomic", expect.objectContaining({ p_dealer: AD_ID }));
+    expect(rpc).toHaveBeenCalledWith("kayard_revoke_dealer_subscription_atomic", expect.objectContaining({ p_dealer: AD_ID }));
   });
   test("marketing (holds manage_ads) is still refused: the id cannot lend it the ads permission to a finance route", async () => {
     const r = await call("PATCH", `/api/admin/dealers/${AD_ID}/package`, { role: "marketing", body: { dealerPackage: "none" } });

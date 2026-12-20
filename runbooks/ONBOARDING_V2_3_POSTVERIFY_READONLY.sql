@@ -1,13 +1,13 @@
 -- ONBOARDING SCHEMA CHAIN v2 — STEP 3: POST-APPLY VERIFICATION (READ-ONLY). Every row below must show ok = true.
-select 'fn register_identity_atomic' chk, exists(select 1 from pg_proc where proname='kayad_register_identity_atomic' and pronamespace='public'::regnamespace) ok
-union all select 'fn rotate_refresh_token', exists(select 1 from pg_proc where proname='kayad_rotate_refresh_token' and pronamespace='public'::regnamespace)
+select 'fn register_identity_atomic' chk, exists(select 1 from pg_proc where proname='kayard_register_identity_atomic' and pronamespace='public'::regnamespace) ok
+union all select 'fn rotate_refresh_token', exists(select 1 from pg_proc where proname='kayard_rotate_refresh_token' and pronamespace='public'::regnamespace)
 union all select 'fn sync_dealer_profile_from_user', exists(select 1 from pg_proc where proname='sync_dealer_profile_from_user' and pronamespace='public'::regnamespace)
 union all select 'trigger dealer sync', exists(select 1 from pg_trigger where tgname='trg_sync_dealer_profile_from_user' and not tgisinternal)
-union all select 'register RPC: service_role may execute', has_function_privilege('service_role','public.kayad_register_identity_atomic(text,text,text,text,text,text,uuid,text,text,timestamptz)','execute')
-union all select 'register RPC: anon CANNOT execute', not has_function_privilege('anon','public.kayad_register_identity_atomic(text,text,text,text,text,text,uuid,text,text,timestamptz)','execute')
-union all select 'register RPC: authenticated CANNOT execute', not has_function_privilege('authenticated','public.kayad_register_identity_atomic(text,text,text,text,text,text,uuid,text,text,timestamptz)','execute')
-union all select 'rotate RPC: service_role may execute', has_function_privilege('service_role','public.kayad_rotate_refresh_token(text,text,uuid,integer,uuid,text,text,text,timestamptz,uuid)','execute')
-union all select 'rotate RPC: anon CANNOT execute', not has_function_privilege('anon','public.kayad_rotate_refresh_token(text,text,uuid,integer,uuid,text,text,text,timestamptz,uuid)','execute')
+union all select 'register RPC: service_role may execute', has_function_privilege('service_role','public.kayard_register_identity_atomic(text,text,text,text,text,text,uuid,text,text,timestamptz)','execute')
+union all select 'register RPC: anon CANNOT execute', not has_function_privilege('anon','public.kayard_register_identity_atomic(text,text,text,text,text,text,uuid,text,text,timestamptz)','execute')
+union all select 'register RPC: authenticated CANNOT execute', not has_function_privilege('authenticated','public.kayard_register_identity_atomic(text,text,text,text,text,text,uuid,text,text,timestamptz)','execute')
+union all select 'rotate RPC: service_role may execute', has_function_privilege('service_role','public.kayard_rotate_refresh_token(text,text,uuid,integer,uuid,text,text,text,timestamptz,uuid)','execute')
+union all select 'rotate RPC: anon CANNOT execute', not has_function_privilege('anon','public.kayard_rotate_refresh_token(text,text,uuid,integer,uuid,text,text,text,timestamptz,uuid)','execute')
 union all select 'refresh_tokens.'||c, exists(select 1 from information_schema.columns where table_schema='public' and table_name='refresh_tokens' and column_name=c)
   from unnest(array['token_hash','family_id','session_id','replaced_by','revoked_at','revoke_reason','reuse_detected_at']) c
 union all select 'refresh_tokens.token REMOVED', not exists(select 1 from information_schema.columns where table_schema='public' and table_name='refresh_tokens' and column_name='token')

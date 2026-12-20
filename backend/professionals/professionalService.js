@@ -119,7 +119,7 @@ export async function removeQualification(userId, profession, qualificationId) {
 export async function submitMine(userId, profession) {
   const p = await ownProfile(userId, profession);
   if (!p) throw new AppError('Create your profile first', 404, { code: 'PROF_NOT_FOUND' });
-  const r = await rpc('kayad_professional_submit', { p_user: userId, p_profile: p.id });
+  const r = await rpc('kayard_professional_submit', { p_user: userId, p_profile: p.id });
   notifyAdmins(`New ${p.profession} verification submitted`, `A ${p.profession} profile is waiting in the professional verification queue.`);
   return { profileId: p.id, ...(r && typeof r === 'object' ? r : {}) };
 }
@@ -147,7 +147,7 @@ export async function adminGet(profileId) {
 
 const DECISION_COPY = { start_review: 'is now under review', request_info: 'needs more information', approve: 'has been approved', reject: 'was not approved', suspend: 'has been suspended', restore: 'has been restored', revoke: 'has been revoked', expire: 'has expired' };
 export async function adminDecide(adminId, profileId, decision, reason) {
-  const r = await rpc('kayad_professional_decide', { p_admin: adminId, p_profile: profileId, p_decision: decision, p_reason: reason ?? null });
+  const r = await rpc('kayard_professional_decide', { p_admin: adminId, p_profile: profileId, p_decision: decision, p_reason: reason ?? null });
   const p = must(await sb().from('professional_profiles').select('user_id,profession,status').eq('id', profileId).maybeSingle(), 'profile');
   if (p) notify(p.user_id, `Professional verification: ${p.status.replace(/_/g, ' ')}`, `Your ${p.profession} profile ${DECISION_COPY[decision] || 'was updated'}.${reason && ['request_info', 'reject', 'suspend', 'revoke'].includes(decision) ? ' ' + String(reason).slice(0, 300) : ''}`.trim());
   if (p && ['suspend', 'revoke', 'expire'].includes(decision)) notifyBusinesses(p.user_id, p.profession, `A team member's ${p.profession} verification is no longer current. They cannot be assigned ${p.profession === 'mechanic' ? 'repair' : 'inspection'} work until it is restored.`);
@@ -160,12 +160,12 @@ export async function adminDecide(adminId, profileId, decision, reason) {
 }
 
 export async function adminDecideQualification(adminId, qualificationId, decision, note) {
-  return rpc('kayad_professional_qualification_decide', { p_admin: adminId, p_qualification: qualificationId, p_decision: decision, p_note: note ?? null });
+  return rpc('kayard_professional_qualification_decide', { p_admin: adminId, p_qualification: qualificationId, p_decision: decision, p_note: note ?? null });
 }
 
 /** R17: active work whose assignee has lost eligibility (suspended / revoked / expired / no profile). Read-only; history is never rewritten. */
 export async function adminAssignmentsNeedingAttention() {
-  const { data, error } = await getSupabase().rpc('kayad_assignments_needing_attention');
+  const { data, error } = await getSupabase().rpc('kayard_assignments_needing_attention');
   if (error) throw new AppError('Could not load assignments needing attention', 503, { code: 'PROF_UNAVAILABLE' });
   return { items: (data || []).map((r) => ({ kind: r.kind, workId: r.work_id, providerId: r.provider_id, staffId: r.staff_id, userId: r.user_id, profession: r.profession, workStatus: r.work_status, profileStatus: r.profile_status, profileExpiresAt: r.profile_expires_at, reason: r.reason })), total: (data || []).length };
 }

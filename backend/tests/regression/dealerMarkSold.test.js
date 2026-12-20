@@ -1,7 +1,7 @@
 import { describe, test, expect, beforeEach, jest } from "@jest/globals";
 process.env.NODE_ENV = "test";
 
-// The sale is performed by the atomic database function (kayad_dealer_listing_lifecycle_atomic); this suite pins the service contract:
+// The sale is performed by the atomic database function (kayard_dealer_listing_lifecycle_atomic); this suite pins the service contract:
 // what it sends, how the database refusals are reported, and that nothing is written outside that single transaction.
 const rpc = jest.fn();
 const directWrites = jest.fn();
@@ -17,7 +17,7 @@ describe("dealer mark as sold", () => {
   test("goes through the single atomic lifecycle function with the sale details and the real actor", async () => {
     rpc.mockResolvedValueOnce({ data: { salePrice: 3400000, buyerName: "Wanjiru", notes: null }, error: null });
     const r = await markDealerListingSold("d1", "c1", { buyerName: "Wanjiru", salePrice: 3400000 }, "staff-9");
-    expect(rpc).toHaveBeenCalledWith("kayad_dealer_listing_lifecycle_atomic", { p_car_id: "c1", p_dealer_id: "d1", p_action: "mark_sold", p_actor_id: "staff-9", p_sale: { salePrice: 3400000, buyerName: "Wanjiru", notes: null } });
+    expect(rpc).toHaveBeenCalledWith("kayard_dealer_listing_lifecycle_atomic", { p_car_id: "c1", p_dealer_id: "d1", p_action: "mark_sold", p_actor_id: "staff-9", p_sale: { salePrice: 3400000, buyerName: "Wanjiru", notes: null } });
     expect(r.audit).toEqual({ buyerName: "Wanjiru", salePrice: 3400000, notes: null });
     expect(directWrites).not.toHaveBeenCalled(); // no second, non-atomic writer
   });

@@ -2,7 +2,7 @@
 -- unexpected regression and record why; that state makes subscription activation fail.
 DO $$
 BEGIN
-  IF to_regprocedure('public.kayad_activate_dealer_subscription_atomic(uuid,uuid,text,text,numeric,text,integer,jsonb,integer,text)') IS NOT NULL THEN
-    REVOKE ALL ON FUNCTION public.kayad_activate_dealer_subscription_atomic(uuid,uuid,text,text,numeric,text,integer,jsonb,integer,text) FROM service_role;
+  IF to_regprocedure('public.kayard_activate_dealer_subscription_atomic(uuid,uuid,text,text,numeric,text,integer,jsonb,integer,text)') IS NOT NULL THEN
+    REVOKE ALL ON FUNCTION public.kayard_activate_dealer_subscription_atomic(uuid,uuid,text,text,numeric,text,integer,jsonb,integer,text) FROM service_role;
   END IF;
 END $$;

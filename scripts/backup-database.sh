@@ -6,7 +6,7 @@ set -euo pipefail
 
 BACKUP_DIR="./backups/supabase"
 TIMESTAMP=$(date +%Y%m%d_%H%M%S)
-BACKUP_NAME="kayad_backup_${TIMESTAMP}.sql"
+BACKUP_NAME="kayard_backup_${TIMESTAMP}.sql"
 RETENTION_DAYS=7
 
 mkdir -p "$BACKUP_DIR"
@@ -23,7 +23,7 @@ if [ -z "${SUPABASE_DB_URL:-}" ]; then
   exit 1
 fi
 
-echo "Starting KAYAD Supabase/PostgreSQL backup..."
+echo "Starting KAYARD Supabase/PostgreSQL backup..."
 supabase db dump --db-url "$SUPABASE_DB_URL" --file "$BACKUP_DIR/$BACKUP_NAME"
 
 echo "Backup completed: $BACKUP_DIR/$BACKUP_NAME"

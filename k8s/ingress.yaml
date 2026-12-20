@@ -1,15 +1,15 @@
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
-  name: kayad-ingress
-  namespace: kayad
+  name: kayard-ingress
+  namespace: kayard
   annotations:
     kubernetes.io/ingress.class: nginx
     cert-manager.io/cluster-issuer: letsencrypt-prod
     nginx.ingress.kubernetes.io/ssl-redirect: "true"
     nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
     nginx.ingress.kubernetes.io/use-regex: "true"
-    # R19 fix (KAYAD Phase 37): this ingress's path pattern "/?(.*)" below has
+    # R19 fix (KAYARD Phase 37): this ingress's path pattern "/?(.*)" below has
     # exactly one capture group ($1). The previous rewrite-target of "/$2"
     # referenced a second capture group that does not exist in this pattern,
     # which ingress-nginx resolves to an empty string — every request would
@@ -22,7 +22,7 @@ metadata:
     nginx.ingress.kubernetes.io/proxy-send-timeout: "60"
     nginx.ingress.kubernetes.io/proxy-read-timeout: "60"
     nginx.ingress.kubernetes.io/rate-limit: "100"
-    # R20 note (KAYAD Phase 37): the cors-allow-* annotations below are inert —
+    # R20 note (KAYARD Phase 37): the cors-allow-* annotations below are inert —
     # ingress-nginx only applies them when nginx.ingress.kubernetes.io/enable-cors
     # is also set to "true", and it was never set here, so these four lines have
     # never had any runtime effect. Not activating them here: the backend
@@ -43,7 +43,7 @@ spec:
     - kayard.co.ke
     - www.kayard.co.ke
     - api.kayard.co.ke
-    secretName: kayad-tls
+    secretName: kayard-tls
   rules:
   - host: kayard.co.ke
     http:
@@ -52,7 +52,7 @@ spec:
         pathType: Prefix
         backend:
           service:
-            name: kayad-frontend
+            name: kayard-frontend
             port:
               number: 80
   - host: www.kayard.co.ke
@@ -62,7 +62,7 @@ spec:
         pathType: Prefix
         backend:
           service:
-            name: kayad-frontend
+            name: kayard-frontend
             port:
               number: 80
   - host: api.kayard.co.ke
@@ -72,15 +72,15 @@ spec:
         pathType: Prefix
         backend:
           service:
-            name: kayad-backend
+            name: kayard-backend
             port:
               number: 80
 ---
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
-  name: kayad-webhook-ingress
-  namespace: kayad
+  name: kayard-webhook-ingress
+  namespace: kayard
   annotations:
     kubernetes.io/ingress.class: nginx
     cert-manager.io/cluster-issuer: letsencrypt-prod
@@ -94,12 +94,12 @@ spec:
   tls:
   - hosts:
     - webhooks.kayard.co.ke
-    secretName: kayad-webhook-tls
+    secretName: kayard-webhook-tls
   rules:
   - host: webhooks.kayard.co.ke
     http:
       paths:
-      # R18 fix (KAYAD Phase 37): the application's real M-Pesa bid-deposit
+      # R18 fix (KAYARD Phase 37): the application's real M-Pesa bid-deposit
       # callback route is POST /api/bids/mpesa/callback (backend/routes/bidRoutes.js,
       # mounted under app.use("/api/bids", ...) in backend/server.js), guarded by
       # mpesaIpWhitelist + idempotencyCheck + validateMpesaCallback. This ingress
@@ -110,6 +110,6 @@ spec:
         pathType: Prefix
         backend:
           service:
-            name: kayad-backend
+            name: kayard-backend
             port:
               number: 80

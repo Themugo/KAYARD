@@ -12,8 +12,8 @@ for (const t of ['system_settings', 'hero_presentation', 'communication_template
   if (!mig.includes(t)) { console.error(`FAIL brand correction migration does not cover ${t}`); process.exit(1); }
 }
 if (hits.length) {
-  console.error(`FAIL ${hits.length} customer-facing KAYAD occurrence(s):`);
+  console.error(`FAIL ${hits.length} customer-facing KAYARD occurrence(s):`);
   hits.slice(0, 40).forEach((h) => console.error(`  ${h.file}:${h.line}  ${h.text}`));
   process.exit(1);
 }
-console.log(`PASS no customer-facing KAYAD occurrences (${ALLOWED.length} documented legacy exceptions)`);
+console.log(`PASS no customer-facing KAYARD occurrences (${ALLOWED.length} documented legacy exceptions)`);

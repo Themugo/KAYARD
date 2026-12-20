@@ -21,7 +21,7 @@ const setMaintenance = (on) => sql(`update system_settings set value = jsonb_set
   };
   const ctx = await b.newContext({ viewport: { width: 1440, height: 900 } }); const p = await ctx.newPage();
   p.on('pageerror', (e) => errs.push(e.message));
-  await login(p); await p.goto(SPA + '/admin'); await p.waitForSelector('.kayad-command-hero', { timeout: 15000 }); await p.waitForTimeout(2500);
+  await login(p); await p.goto(SPA + '/admin'); await p.waitForSelector('.kayard-command-hero', { timeout: 15000 }); await p.waitForTimeout(2500);
   const overflow = () => p.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   for (const [w, h] of VIEWPORTS) {
     await p.setViewportSize({ width: w, height: h }); await p.waitForTimeout(600);
@@ -34,14 +34,14 @@ const setMaintenance = (on) => sql(`update system_settings set value = jsonb_set
   console.log('BANNER healthy-state:', banner.slice(0, 300));
   // Maintenance reproduction: admin data routes refused
   setMaintenance(true); await new Promise((r) => setTimeout(r, 11000));
-  await p.reload(); await p.waitForSelector('.kayad-command-hero', { timeout: 15000 }).catch(() => {}); await p.waitForTimeout(3000);
+  await p.reload(); await p.waitForSelector('.kayard-command-hero', { timeout: 15000 }).catch(() => {}); await p.waitForTimeout(3000);
   const mb = ((await p.locator('[role=alert]').allTextContents()).join(' | ')) || '(none)';
   console.log('BANNER maintenance:', mb.slice(0, 500));
   for (const [w, h] of VIEWPORTS) {
     await p.setViewportSize({ width: w, height: h }); await p.waitForTimeout(500);
     await p.screenshot({ path: `${OUT}/dashboard_unavailable_${w}.png` });
     check(`U${w} unavailable state has no horizontal overflow`, (await overflow()) <= 1, String(await overflow()));
-    const kb = await p.evaluate(() => Array.from(document.querySelectorAll('.kayad-command-kpi')).map((e) => ({ h: Math.round(e.getBoundingClientRect().height), o: e.scrollWidth > e.clientWidth + 1 })));
+    const kb = await p.evaluate(() => Array.from(document.querySelectorAll('.kayard-command-kpi')).map((e) => ({ h: Math.round(e.getBoundingClientRect().height), o: e.scrollWidth > e.clientWidth + 1 })));
     check(`U${w} KPI cards are equal height per row and none overflow`, kb.every((x) => !x.o) && new Set(kb.map((x) => x.h)).size <= 2, JSON.stringify(kb));
   }
   await p.setViewportSize({ width: 1440, height: 900 });
@@ -49,7 +49,7 @@ const setMaintenance = (on) => sql(`update system_settings set value = jsonb_set
   if (MODE === 'before') { await b.close(); console.log('RESULT', L.results.filter((r) => r.ok).length, 'pass', L.results.filter((r) => !r.ok).length, 'fail'); return; }
 
   check('M1 maintenance cause is named in the warning', /platform is in maintenance/i.test(mb), mb.slice(0, 160));
-  await p.reload(); await p.waitForSelector('.kayad-command-hero'); await p.waitForTimeout(2500);
+  await p.reload(); await p.waitForSelector('.kayard-command-hero'); await p.waitForTimeout(2500);
   check('M2 after maintenance ends the warning clears', (await p.locator('[role=alert]').count()) === 0);
 
   // account menu
@@ -72,7 +72,7 @@ const setMaintenance = (on) => sql(`update system_settings set value = jsonb_set
   await p.screenshot({ path: `${OUT}/account_menu_390.png` }); await p.keyboard.press('Escape'); await p.setViewportSize({ width: 1440, height: 900 });
 
   // sidebar: stable across navigation, group toggles
-  await p.evaluate(() => { document.querySelector('.admin-sidebar').dataset.probe = 'alive'; document.querySelector('.kayad-admin-header').dataset.probe = 'alive'; });
+  await p.evaluate(() => { document.querySelector('.admin-sidebar').dataset.probe = 'alive'; document.querySelector('.kayard-admin-header').dataset.probe = 'alive'; });
   const toggle = p.locator('.admin-sidebar__group-toggle').nth(1); const ctl = await toggle.getAttribute('aria-controls');
   check('S1 group toggle controls an element that exists', (await p.locator(`#${ctl}`).count()) === 1);
   await toggle.click(); check('S2 collapsing hides the group and updates aria-expanded', (await toggle.getAttribute('aria-expanded')) === 'false' && !(await p.locator(`#${ctl}`).isVisible()) && (await p.locator(`#${ctl}`).count()) === 1);
@@ -80,13 +80,13 @@ const setMaintenance = (on) => sql(`update system_settings set value = jsonb_set
   await toggle.click(); check('S4 expands again', await p.locator(`#${ctl}`).isVisible());
   // scroll + context restore (fresh history: go to dashboard via the sidebar link)
   await p.locator('.admin-sidebar__link', { hasText: 'Dashboard' }).first().click(); await p.waitForTimeout(1500);
-  await p.evaluate(() => { const d = document.createElement('div'); d.id='pad'; d.style.height='3000px'; (document.querySelector('.kayad-admin-shell__content')||document.body).appendChild(d); });
-  await p.evaluate(() => window.scrollTo(0, 400)); const sy = await p.evaluate(() => ({ w: window.scrollY, b: document.querySelector('.kayad-admin-shell__content').scrollTop })); await p.waitForTimeout(300);
+  await p.evaluate(() => { const d = document.createElement('div'); d.id='pad'; d.style.height='3000px'; (document.querySelector('.kayard-admin-shell__content')||document.body).appendChild(d); });
+  await p.evaluate(() => window.scrollTo(0, 400)); const sy = await p.evaluate(() => ({ w: window.scrollY, b: document.querySelector('.kayard-admin-shell__content').scrollTop })); await p.waitForTimeout(300);
   await p.locator('.admin-sidebar__link', { hasText: 'Users' }).first().click(); await p.waitForURL(/\/admin\/users/); await p.waitForTimeout(1200);
-  check('S5 shell/sidebar/header were not remounted by navigation', await p.evaluate(() => document.querySelector('.admin-sidebar').dataset.probe === 'alive' && document.querySelector('.kayad-admin-header').dataset.probe === 'alive'));
+  check('S5 shell/sidebar/header were not remounted by navigation', await p.evaluate(() => document.querySelector('.admin-sidebar').dataset.probe === 'alive' && document.querySelector('.kayard-admin-header').dataset.probe === 'alive'));
   check('S6 active route is indicated and the parent group is marked', (await p.locator('.admin-sidebar__link.is-active').first().getAttribute('aria-current')) === 'page' && (await p.locator('.admin-sidebar__group.has-active-route').count()) === 1);
   await p.goBack(); await p.waitForTimeout(3000); console.log('after back url', p.url());
-  const back = await p.evaluate(() => ({ w: window.scrollY, b: document.querySelector('.kayad-admin-shell__content').scrollTop }));
+  const back = await p.evaluate(() => ({ w: window.scrollY, b: document.querySelector('.kayard-admin-shell__content').scrollTop }));
   console.log('scroll before', JSON.stringify(sy), 'after back', JSON.stringify(back));
   check('N1 Back returns to the dashboard with scroll restored', (sy.w > 0 ? back.w > 0 : true) && (sy.b > 0 ? back.b > 0 : true) && (sy.w + sy.b) > 0, JSON.stringify({ sy, back }));
   // dashboard view state kept: open specialist tools -> choose User review -> search -> leave and return
@@ -102,7 +102,7 @@ const setMaintenance = (on) => sql(`update system_settings set value = jsonb_set
   // failed sign-out: server unreachable -> stays signed in, shows the error
   await p.route('**/auth/logout', (r) => r.abort());
   await trig.click(); await p.getByRole('menuitem', { name: /Sign out/ }).click(); await p.waitForTimeout(1500);
-  check('L1 failed sign-out is reported and the user is not claimed signed out', (await p.locator('.kayad-admin-account__error').count()) === 1 && /admin/.test(p.url()));
+  check('L1 failed sign-out is reported and the user is not claimed signed out', (await p.locator('.kayard-admin-account__error').count()) === 1 && /admin/.test(p.url()));
   await p.screenshot({ path: `${OUT}/signout_failed_1440.png` });
   await p.unroute('**/auth/logout');
   // real sign-out
@@ -113,7 +113,7 @@ const setMaintenance = (on) => sql(`update system_settings set value = jsonb_set
   const adm = await p.evaluate(async () => (await fetch('/api/admin/users', { credentials: 'include' })).status);
   check('L4 admin API refused after sign-out', adm === 401 || adm === 403, adm);
   let usable = 0;
-  for (let i = 0; i < 8; i += 1) { await p.goBack().catch(() => {}); await p.waitForTimeout(1500); if (await p.locator('.kayad-command-hero, .kayad-admin-shell').count()) usable += 1; }
+  for (let i = 0; i < 8; i += 1) { await p.goBack().catch(() => {}); await p.waitForTimeout(1500); if (await p.locator('.kayard-command-hero, .kayard-admin-shell').count()) usable += 1; }
   check('L5 pressing Back repeatedly never shows a usable admin page after sign-out', usable === 0, 'usable views: ' + usable + ' url ' + p.url());
   await p.goto(SPA + '/admin'); await p.waitForTimeout(2500);
   check('L6 deep link to /admin after sign-out redirects to login', /\/login/.test(p.url()), p.url());

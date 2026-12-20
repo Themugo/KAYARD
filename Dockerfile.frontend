@@ -1,4 +1,4 @@
-# Dockerfile.frontend - Multi-stage build for KAYAD React frontend
+# Dockerfile.frontend - Multi-stage build for KAYARD React frontend
 # Builds the React app and serves it with nginx
 
 # Stage 1: Build

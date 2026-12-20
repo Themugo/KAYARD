@@ -1,14 +1,14 @@
--- KAYAD STAGE 5A — GATE C PREFLIGHT. READ-ONLY (SELECT only). Safe to run on the hosted project with a read-only role.
+-- KAYARD STAGE 5A — GATE C PREFLIGHT. READ-ONLY (SELECT only). Safe to run on the hosted project with a read-only role.
 -- It answers: "is the hosted schema compatible with the Stage 5A application?" Every row is expected to say OK after migration.
 -- Do not paste results containing user data into tickets; this query returns only object names / counts.
 WITH checks AS (
-  SELECT 'rpc kayad_register_identity_atomic exists' AS check_name,
-         EXISTS (SELECT 1 FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname='public' AND p.proname='kayad_register_identity_atomic') AS ok
-  UNION ALL SELECT 'rpc kayad_apply_dealer_verification_atomic exists',
-         EXISTS (SELECT 1 FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname='public' AND p.proname='kayad_apply_dealer_verification_atomic')
+  SELECT 'rpc kayard_register_identity_atomic exists' AS check_name,
+         EXISTS (SELECT 1 FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname='public' AND p.proname='kayard_register_identity_atomic') AS ok
+  UNION ALL SELECT 'rpc kayard_apply_dealer_verification_atomic exists',
+         EXISTS (SELECT 1 FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname='public' AND p.proname='kayard_apply_dealer_verification_atomic')
   UNION ALL SELECT 'registration RPC NOT executable by anon/authenticated',
          NOT EXISTS (SELECT 1 FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace, pg_roles r
-                     WHERE n.nspname='public' AND p.proname='kayad_register_identity_atomic' AND r.rolname IN ('anon','authenticated')
+                     WHERE n.nspname='public' AND p.proname='kayard_register_identity_atomic' AND r.rolname IN ('anon','authenticated')
                        AND has_function_privilege(r.oid,p.oid,'EXECUTE'))
   UNION ALL SELECT 'system_settings.key is unique/primary',
          EXISTS (SELECT 1 FROM pg_constraint c WHERE c.conrelid='public.system_settings'::regclass AND c.contype IN ('p','u') AND pg_get_constraintdef(c.oid) ILIKE '%(key)%')

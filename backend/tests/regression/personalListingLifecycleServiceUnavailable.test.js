@@ -9,8 +9,8 @@ const call = () => transitionPersonalListing({ carId: "c", ownerId: "o", action:
 
 describe("transitionPersonalListing error mapping", () => {
   test.each([
-    [{ code: "PGRST202", message: "Could not find the function public.kayad_personal_listing_lifecycle_atomic(p_action, p_car_id, p_owner_id) in the schema cache" }],
-    [{ code: "42883", message: "function kayad_personal_listing_lifecycle_atomic(uuid, uuid, text) does not exist" }],
+    [{ code: "PGRST202", message: "Could not find the function public.kayard_personal_listing_lifecycle_atomic(p_action, p_car_id, p_owner_id) in the schema cache" }],
+    [{ code: "42883", message: "function kayard_personal_listing_lifecycle_atomic(uuid, uuid, text) does not exist" }],
     [{ code: "42P01", message: 'relation "public.personal_listing_lifecycle_events" does not exist' }],
   ])("a missing function or table becomes an explicit 503 without internals (%#)", async (error) => {
     rpc.mockResolvedValue({ data: null, error });
@@ -18,7 +18,7 @@ describe("transitionPersonalListing error mapping", () => {
     expect(failure.status).toBe(503);
     expect(failure.code).toBe("LISTING_STATUS_SERVICE_UNAVAILABLE");
     expect(failure.expose).toBe(true);
-    expect(failure.message).not.toMatch(/kayad_|schema cache|public\.|function/i);
+    expect(failure.message).not.toMatch(/kayard_|schema cache|public\.|function/i);
     expect(failure.message).toMatch(/unchanged/i);
   });
   test("a genuine business refusal keeps its own status and code", async () => {

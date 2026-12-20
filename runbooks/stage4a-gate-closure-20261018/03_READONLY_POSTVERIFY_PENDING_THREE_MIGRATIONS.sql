@@ -1,4 +1,4 @@
--- KAYAD Stage 4A — READ-ONLY post-migration verification for the three flagged migrations (2026-10-18).
+-- KAYARD Stage 4A — READ-ONLY post-migration verification for the three flagged migrations (2026-10-18).
 -- NOT EXECUTED against any hosted database. SELECT-only, counts/catalog facts only. Every check states its EXPECTED value.
 BEGIN TRANSACTION READ ONLY;
 SELECT current_database() AS db, current_user AS role, now() AS captured_at;
@@ -11,7 +11,7 @@ SELECT 'A4 rows missing family/session'  AS check, count(*) AS n FROM public.ref
 SELECT 'A5 rotate fn definer+search_path+privileges' AS check, p.prosecdef AS definer, p.proconfig,
        has_function_privilege('anon', p.oid, 'EXECUTE') AS anon_exec, has_function_privilege('authenticated', p.oid, 'EXECUTE') AS auth_exec,
        has_function_privilege('service_role', p.oid, 'EXECUTE') AS service_exec
-FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname='public' AND p.proname='kayad_rotate_refresh_token';                     -- expect true, {search_path=public}, false, false, true
+FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname='public' AND p.proname='kayard_rotate_refresh_token';                     -- expect true, {search_path=public}, false, false, true
 SELECT 'A6 RLS enabled on refresh_tokens' AS check, relrowsecurity AS ok FROM pg_class WHERE oid='public.refresh_tokens'::regclass;                    -- expect true
 SELECT 'A7 live sessions (compare with preflight live_sessions)' AS check, count(*) AS n FROM public.refresh_tokens WHERE NOT COALESCE(is_revoked,false) AND expires_at > now(); -- expect = preflight value
 

@@ -1,3 +1,4 @@
+import "./lib/finalSchemaView.mjs";
 /**
  * V14.3 controlled certification gate.
  *
@@ -33,7 +34,7 @@ for (const [name, script] of gates) {
   }
 }
 
-const liveApiReady = Boolean(process.env.KAYAD_CERT_EMAIL && process.env.KAYAD_CERT_PASSWORD);
+const liveApiReady = Boolean(process.env.KAYARD_CERT_EMAIL && process.env.KAYARD_CERT_PASSWORD);
 const providerChannels = String(process.env.PROVIDER_CERT_CHANNELS || "email,sms")
   .split(",").map((x) => x.trim()).filter(Boolean);
 const providerConfigured = {
@@ -56,7 +57,7 @@ if (liveApiReady) {
   });
   if (result.status !== 0) failed = true;
 } else {
-  console.log("BLOCKED live API certification: KAYAD_CERT_EMAIL/KAYAD_CERT_PASSWORD are not configured.");
+  console.log("BLOCKED live API certification: KAYARD_CERT_EMAIL/KAYARD_CERT_PASSWORD are not configured.");
 }
 
 console.log("\n=== provider certification ===");

@@ -1,4 +1,4 @@
--- KAYAD identity recovery staging gate — READ ONLY ONLY.
+-- KAYARD identity recovery staging gate — READ ONLY ONLY.
 -- Execute only against the explicitly approved isolated staging database.
 -- Do not run against production. This file contains SELECTs only.
 

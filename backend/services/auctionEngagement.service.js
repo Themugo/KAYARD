@@ -28,26 +28,26 @@ export async function broadcastWatchers(auctionId) {
   const last = lastPeakWrite.get(auctionId) || { at: 0, v: 0 };
   if (watchers > last.v && Date.now() - last.at > 15000) {
     lastPeakWrite.set(auctionId, { at: Date.now(), v: watchers });
-    await sb().rpc("kayad_record_auction_watch_peak", { p_auction_id: auctionId, p_watchers: watchers }).catch(() => {});
+    await sb().rpc("kayard_record_auction_watch_peak", { p_auction_id: auctionId, p_watchers: watchers }).catch(() => {});
   }
   return watchers;
 }
 
 // ── Visits (privacy-safe, bots excluded) ─────────────────────
 export const visitorHash = ({ auctionId, userId, ip, ua }) =>
-  crypto.createHash("sha256").update(`${process.env.VISITOR_HASH_SALT || process.env.JWT_SECRET || "kayad"}|${auctionId}|${userId || `${ip}|${ua}`}`).digest("hex").slice(0, 32);
+  crypto.createHash("sha256").update(`${process.env.VISITOR_HASH_SALT || process.env.JWT_SECRET || "kayard"}|${auctionId}|${userId || `${ip}|${ua}`}`).digest("hex").slice(0, 32);
 
 export async function recordVisit({ auctionId, userId, ip, ua }) {
   if (BOT_RE.test(String(ua || ""))) return { recorded: false };
   await assertPublicAuction(auctionId);
-  const { error } = await sb().rpc("kayad_record_auction_visit", { p_auction_id: auctionId, p_visitor_hash: visitorHash({ auctionId, userId, ip, ua }) });
+  const { error } = await sb().rpc("kayard_record_auction_visit", { p_auction_id: auctionId, p_visitor_hash: visitorHash({ auctionId, userId, ip, ua }) });
   return { recorded: !error };
 }
 
 // ── Counters + viewer state (fails soft before the migration is applied) ──
 export async function getEngagement({ auctionId, userId = null }) {
   await assertPublicAuction(auctionId);
-  const { data, error } = await sb().rpc("kayad_auction_engagement_counts", { p_auction_id: auctionId });
+  const { data, error } = await sb().rpc("kayard_auction_engagement_counts", { p_auction_id: auctionId });
   const base = { ...counts(error ? null : data), watchers: liveWatchers(auctionId), enabled: !error, viewer: { followed: false, liked: false } };
   if (userId && !error) {
     const [f, l] = await Promise.all([
@@ -158,7 +158,7 @@ export async function getInsights({ auctionId, user }) {
   const { setup } = await assertPublicAuction(auctionId);
   const staff = ["admin", "super_admin", "superadmin", "staff"].includes(user.role);
   if (!staff && String(setup.organizerId) !== String(user.id)) throw fail(403, "Only the auction owner can view insights");
-  const { data, error } = await sb().rpc("kayad_auction_engagement_insights", { p_auction_id: auctionId, p_days: 14 });
+  const { data, error } = await sb().rpc("kayard_auction_engagement_insights", { p_auction_id: auctionId, p_days: 14 });
   if (error || !data) throw fail(503, "Insights are not available yet");
   const d = data;
   const visits = Number(d.unique_visitors || 0);

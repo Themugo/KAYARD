@@ -25,7 +25,7 @@ check('Production owner contract', /WEBHOIST_EMAIL/.test(read('backend/config/ow
 check('Backup tooling present', exists('scripts/backup-database.sh') && exists('scripts/backup-database.bat'));
 check('Phase 6 live certification retained', exists('scripts/validate-node-runtime-release-gate.mjs') && exists('scripts/certify-live.mjs'));
 
-console.log('===== KAYAD PHASE 7 SECURITY RELEASE CERTIFICATION =====');
+console.log('===== KAYARD PHASE 7 SECURITY RELEASE CERTIFICATION =====');
 for (const c of checks) console.log(`${c.ok?'PASS':'FAIL'} | ${c.name}${c.detail?` | ${c.detail}`:''}`);
 console.log(`\nRESULT: ${checks.length-failures.length}/${checks.length} PASS`);
 if (failures.length) { console.error('\nFailures:\n- '+failures.join('\n- ')); process.exit(1); }

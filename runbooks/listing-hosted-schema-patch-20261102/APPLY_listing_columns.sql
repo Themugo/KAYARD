@@ -1,4 +1,4 @@
--- KAYAD: columns the hosted database is missing that listing code reads.
+-- KAYARD: columns the hosted database is missing that listing code reads.
 -- Found 2026-11-02 in the hosted Postgres log: "column users.escrow_capability_status does not exist".
 -- ADDITIVE and IDEMPOTENT: only ADD COLUMN IF NOT EXISTS. No data is changed or removed. Safe to run more than once.
 -- The application now also tolerates the missing column (treats it as 'none'), so listing works either way;

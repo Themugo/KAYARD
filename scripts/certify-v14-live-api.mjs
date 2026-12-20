@@ -7,20 +7,20 @@
  * finance surfaces are reachable without creating synthetic production data.
  *
  * Required:
- *   KAYAD_CERT_EMAIL
- *   KAYAD_CERT_PASSWORD
+ *   KAYARD_CERT_EMAIL
+ *   KAYARD_CERT_PASSWORD
  *
  * Optional dealer/admin accounts enable role-specific read certification:
- *   KAYAD_CERT_DEALER_EMAIL / KAYAD_CERT_DEALER_PASSWORD
- *   KAYAD_CERT_ADMIN_EMAIL / KAYAD_CERT_ADMIN_PASSWORD
+ *   KAYARD_CERT_DEALER_EMAIL / KAYARD_CERT_DEALER_PASSWORD
+ *   KAYARD_CERT_ADMIN_EMAIL / KAYARD_CERT_ADMIN_PASSWORD
  *
- * API defaults to https://api.kayard.co.ke. Override with KAYAD_API_URL.
+ * API defaults to https://api.kayard.co.ke. Override with KAYARD_API_URL.
  */
 
-const baseUrl = String(process.env.KAYAD_API_URL || "https://api.kayard.co.ke").replace(/\/$/, "");
-const timeoutMs = Number(process.env.KAYAD_CERT_TIMEOUT_MS || 30000);
-const requiredEmail = process.env.KAYAD_CERT_EMAIL;
-const requiredPassword = process.env.KAYAD_CERT_PASSWORD;
+const baseUrl = String(process.env.KAYARD_API_URL || "https://api.kayard.co.ke").replace(/\/$/, "");
+const timeoutMs = Number(process.env.KAYARD_CERT_TIMEOUT_MS || 30000);
+const requiredEmail = process.env.KAYARD_CERT_EMAIL;
+const requiredPassword = process.env.KAYARD_CERT_PASSWORD;
 
 const failures = [];
 const warnings = [];
@@ -49,7 +49,7 @@ async function request(pathname, options = {}) {
       signal: controller.signal,
       headers: {
         accept: "application/json",
-        "user-agent": "KAYAD-V14-live-certifier/1.0",
+        "user-agent": "KAYARD-V14-live-certifier/1.0",
         ...(options.headers || {}),
       },
     });
@@ -120,11 +120,11 @@ async function checkAuthenticated(cookie, label, checks) {
 }
 
 async function main() {
-  console.log("KAYAD V14 live API certification");
+  console.log("KAYARD V14 live API certification");
   console.log(`API: ${baseUrl}`);
 
   if (!requiredEmail || !requiredPassword) {
-    console.error("BLOCKED live certification: set KAYAD_CERT_EMAIL and KAYAD_CERT_PASSWORD to a real KAYAD certification account.");
+    console.error("BLOCKED live certification: set KAYARD_CERT_EMAIL and KAYARD_CERT_PASSWORD to a real KAYARD certification account.");
     console.error("No production data will be created by this harness.");
     process.exit(2);
   }
@@ -144,8 +144,8 @@ async function main() {
   ]);
 
   const dealerCookie = await authenticate(
-    process.env.KAYAD_CERT_DEALER_EMAIL,
-    process.env.KAYAD_CERT_DEALER_PASSWORD,
+    process.env.KAYARD_CERT_DEALER_EMAIL,
+    process.env.KAYARD_CERT_DEALER_PASSWORD,
     "dealer",
   );
   if (dealerCookie) {
@@ -156,13 +156,13 @@ async function main() {
       ["finance", "/api/dealer-platform/finance"],
       ["inspections", "/api/dealer-platform/inspections"],
     ]);
-  } else if (process.env.KAYAD_CERT_DEALER_EMAIL || process.env.KAYAD_CERT_DEALER_PASSWORD) {
+  } else if (process.env.KAYARD_CERT_DEALER_EMAIL || process.env.KAYARD_CERT_DEALER_PASSWORD) {
     warn("dealer certification", "dealer credentials were partially configured or authentication failed");
   }
 
   const adminCookie = await authenticate(
-    process.env.KAYAD_CERT_ADMIN_EMAIL,
-    process.env.KAYAD_CERT_ADMIN_PASSWORD,
+    process.env.KAYARD_CERT_ADMIN_EMAIL,
+    process.env.KAYARD_CERT_ADMIN_PASSWORD,
     "admin",
   );
   if (adminCookie) {
@@ -172,7 +172,7 @@ async function main() {
       ["all subscriptions", "/api/subscriptions/all"],
       ["all escrows", "/api/escrow"],
     ]);
-  } else if (process.env.KAYAD_CERT_ADMIN_EMAIL || process.env.KAYAD_CERT_ADMIN_PASSWORD) {
+  } else if (process.env.KAYARD_CERT_ADMIN_EMAIL || process.env.KAYARD_CERT_ADMIN_PASSWORD) {
     warn("admin certification", "admin credentials were partially configured or authentication failed");
   }
 

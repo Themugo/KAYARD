@@ -493,7 +493,7 @@ describe("csrfProtection", () => {
   });
 
   test("explicit machine authentication may bypass browser CSRF", () => {
-    const req = { method: "POST", headers: {}, cookies: {}, kayadMachineAuthenticated: true };
+    const req = { method: "POST", headers: {}, cookies: {}, kayardMachineAuthenticated: true };
     const next = jest.fn();
     csrfProtection(req, mockRes(), next);
     expect(next).toHaveBeenCalledWith();

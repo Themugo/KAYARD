@@ -17,7 +17,7 @@ const helper = read('backend/utils/publicListingCache.js');
 check('cacheDelPattern uses the ioredis positional SCAN signature ([cursor, keys])',
   /const \[next, keys\] = await client\.scan\(cursor, "MATCH", pattern, "COUNT", \d+\)/.test(cache) && !/client\.scan\(cursor, \{ MATCH/.test(cache));
 check('public listing cache helper covers vehicle_search, cars:list, facets and suggestions',
-  ['"cars:list:*"', '"vehicle_search:*"', '"kayad:search:facets:*"', '"kayad:search:suggestions:*"'].every((p) => helper.includes(p)));
+  ['"cars:list:*"', '"vehicle_search:*"', '"kayard:search:facets:*"', '"kayard:search:suggestions:*"'].every((p) => helper.includes(p)));
 
 const count = (rel, re) => (read(rel).match(re) || []).length;
 const call = /await invalidatePublicListingCaches\(\)/g;

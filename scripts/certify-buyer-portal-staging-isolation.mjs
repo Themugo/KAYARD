@@ -1,7 +1,7 @@
 /**
  * Read-only two-account staging isolation certification.
  * Never use production credentials. No mutations are issued by this script.
- * Required env vars and examples are documented in KAYAD_STAGE20_STAGING_RUNBOOK_20261012.md.
+ * Required env vars and examples are documented in KAYARD_STAGE20_STAGING_RUNBOOK_20261012.md.
  */
 import process from 'node:process';
 
@@ -62,12 +62,12 @@ for (const [name, value] of Object.entries({
 })) required(name, value);
 if (accountA && accountB && accountA === accountB) failures.push('CONFIG:account A and B IDs must be different');
 if (!apiBase || !tokenA || !tokenB || !accountA || !accountB || accountA === accountB) {
-  console.error('\nSTAGING CERTIFICATION NOT RUN: missing/invalid required configuration. See KAYAD_STAGE20_STAGING_RUNBOOK_20261012.md.');
+  console.error('\nSTAGING CERTIFICATION NOT RUN: missing/invalid required configuration. See KAYARD_STAGE20_STAGING_RUNBOOK_20261012.md.');
   for (const item of failures) console.error(`CONFIG FAIL | ${item}`);
   process.exit(2);
 }
 
-console.log('KAYAD two-account staging isolation certification — READ ONLY');
+console.log('KAYARD two-account staging isolation certification — READ ONLY');
 console.log(`API target: ${apiBase}`);
 console.log(`Account A ID: ${accountA}; Account B ID: ${accountB}`);
 console.log('Tokens are not printed. Only GET requests are issued.');

@@ -17,7 +17,7 @@ export async function acquireLock(resourceId, ttl = LOCK_TTL_MS) {
 
   try {
     const sb = getSupabase();
-    const { data, error } = await sb.rpc("kayad_try_acquire_lock", {
+    const { data, error } = await sb.rpc("kayard_try_acquire_lock", {
       p_resource_id: resourceId,
       p_holder: id,
       p_ttl_seconds: Math.max(1, Math.ceil(ttl / 1000)),
@@ -44,7 +44,7 @@ export async function acquireLock(resourceId, ttl = LOCK_TTL_MS) {
 export async function releaseLock(resourceId, holderId) {
   try {
     const sb = getSupabase();
-    const { error } = await sb.rpc("kayad_release_lock", {
+    const { error } = await sb.rpc("kayard_release_lock", {
       p_resource_id: resourceId,
       p_holder: holderId,
     });

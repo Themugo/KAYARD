@@ -18,7 +18,7 @@ assert(service.includes('export async function openDispute'), 'canonical openDis
 assert(service.includes('export async function getEscrowDispute'), 'canonical getEscrowDispute service missing');
 assert(service.includes('export async function resolveDispute'), 'canonical resolveDispute service missing');
 assert(service.includes('export async function submitAppeal'), 'canonical appeal service missing');
-assert(atomic.includes('kayad_resolve_dispute_atomic'), 'atomic dispute resolution RPC wrapper missing');
+assert(atomic.includes('kayard_resolve_dispute_atomic'), 'atomic dispute resolution RPC wrapper missing');
 assert(migrations.length === 1, 'canonical dispute consolidation migration missing or duplicated');
 assert(routes.includes('router.post("/"') && routes.includes('router.get("/:id"'), 'canonical dispute create/detail routes missing');
 assert(routes.includes('router.patch("/:id/status"'), 'canonical dispute transition route missing');

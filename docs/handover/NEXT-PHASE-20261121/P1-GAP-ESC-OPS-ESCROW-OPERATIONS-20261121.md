@@ -6,7 +6,7 @@
 ## Affected files and database objects
 | Area | File / object |
 |---|---|
-| New single access path | `supabase/migrations/20261121100000_reconciliation_issue_rows.sql` → `kayad_reconciliation_issue_rows(...)` (read-only, STABLE, SECURITY DEFINER, `search_path=public`, service_role only); `backend/utils/reconciliationIssues.js` |
+| New single access path | `supabase/migrations/20261121100000_reconciliation_issue_rows.sql` → `kayard_reconciliation_issue_rows(...)` (read-only, STABLE, SECURITY DEFINER, `search_path=public`, service_role only); `backend/utils/reconciliationIssues.js` |
 | Escrow dashboard + case | `backend/controllers/escrowOperationsController.js` |
 | Finance | `backend/controllers/financeController.js` (`getUnresolvedIssues`, `getReconciliationStatistics`, export) |
 | Reconciliation | `backend/controllers/reconciliationController.js` (dashboard, directional totals, CSV) |

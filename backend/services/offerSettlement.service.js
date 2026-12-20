@@ -48,7 +48,7 @@ export async function getSettlementForOffer(offerId) {
 export async function payAcceptedOffer({ leadId, offerId, buyerId, phone }) {
   const settlement = await getSettlementForOffer(offerId);
   if (!settlement || settlement.lead_id !== leadId) throw refuse("OFFER_NOT_ACCEPTED");
-  const { data, error } = await getSupabase().rpc("kayad_offer_settlement_begin_payment", { p_offer_id: offerId, p_buyer_id: buyerId });
+  const { data, error } = await getSupabase().rpc("kayard_offer_settlement_begin_payment", { p_offer_id: offerId, p_buyer_id: buyerId });
   if (error) throw error;
   if (!data?.ok) throw refuse(data?.code);
   let result;
@@ -66,7 +66,7 @@ export async function payAcceptedOffer({ leadId, offerId, buyerId, phone }) {
 }
 
 export async function cancelSettlement({ settlementId, actorId, reason }) {
-  const { data, error } = await getSupabase().rpc("kayad_offer_settlement_cancel", { p_settlement_id: settlementId, p_actor_id: actorId, p_reason: reason ?? null });
+  const { data, error } = await getSupabase().rpc("kayard_offer_settlement_cancel", { p_settlement_id: settlementId, p_actor_id: actorId, p_reason: reason ?? null });
   if (error) throw error;
   if (!data?.ok) throw refuse(data?.code);
   return data;

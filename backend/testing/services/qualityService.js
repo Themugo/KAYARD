@@ -164,7 +164,7 @@ class QualityService {
     const gate = await db.findById('quality_gates', gateId);
     if (!gate) throw new Error('Quality gate not found');
 
-    const resultCode = `KAYAD-QGR-${Date.now().toString(36).toUpperCase()}`;
+    const resultCode = `KAYARD-QGR-${Date.now().toString(36).toUpperCase()}`;
 
     const result = await db.create('quality_gate_results', {
       release_id: executionData.releaseId,
@@ -265,7 +265,7 @@ class QualityService {
    * Create release
    */
   async createRelease(releaseData) {
-    const releaseCode = `KAYAD-REL-${Date.now().toString(36).toUpperCase()}`;
+    const releaseCode = `KAYARD-REL-${Date.now().toString(36).toUpperCase()}`;
 
     return db.create('releases', {
       release_code: releaseCode,
@@ -534,7 +534,7 @@ class QualityService {
    * Record performance benchmark
    */
   async recordPerformanceBenchmark(benchmarkData) {
-    const benchmarkCode = `KAYAD-BENCH-${Date.now().toString(36).toUpperCase()}`;
+    const benchmarkCode = `KAYARD-BENCH-${Date.now().toString(36).toUpperCase()}`;
 
     return db.create('performance_benchmarks', {
       benchmark_code: benchmarkCode,
@@ -644,15 +644,15 @@ class QualityService {
   // ============================================================
 
   async generateTestCode() {
-    return `KAYAD-TEST-${Date.now().toString(36).toUpperCase()}`;
+    return `KAYARD-TEST-${Date.now().toString(36).toUpperCase()}`;
   }
 
   async generateExecutionCode() {
-    return `KAYAD-EXEC-${Date.now().toString(36).toUpperCase()}`;
+    return `KAYARD-EXEC-${Date.now().toString(36).toUpperCase()}`;
   }
 
   async generateDefectCode() {
-    return `KAYAD-DEF-${Date.now().toString(36).toUpperCase()}`;
+    return `KAYARD-DEF-${Date.now().toString(36).toUpperCase()}`;
   }
 }
 

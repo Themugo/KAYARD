@@ -94,7 +94,7 @@ const settingsTable = (t) => ({
 const rpc = jest.fn(async (name, args) => {
   world.rpcCalls.push({ name, args: { ...args } });
   if (world.rpcFail) return { data: null, error: world.rpcFail };
-  if (name !== "kayad_apply_dealer_verification_atomic") return { data: null, error: { code: "PGRST202", message: `no function ${name}` } };
+  if (name !== "kayard_apply_dealer_verification_atomic") return { data: null, error: { code: "PGRST202", message: `no function ${name}` } };
   const { p_user, p_action, p_admin, p_reason } = args;
   const fail = (message) => ({ data: null, error: { code: "P0001", message } });
   if (!["approve", "reject", "suspend"].includes(p_action)) return fail("Invalid verification action");

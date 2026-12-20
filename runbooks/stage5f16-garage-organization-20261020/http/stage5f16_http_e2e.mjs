@@ -6,7 +6,7 @@ import { createRequire } from "node:module";
 const require = createRequire(new URL("../../../backend/package.json", import.meta.url));
 const jwt = require("jsonwebtoken");
 const BASE = process.env.BASE || "http://127.0.0.1:5062";
-const DB = process.env.E2E_DB || "kayad5f16_stack_disposable";
+const DB = process.env.E2E_DB || "kayard5f16_stack_disposable";
 if (!/_disposable$/.test(DB) || !["127.0.0.1", "localhost"].includes(process.env.PGHOST || "127.0.0.1")) { console.error("REFUSING: not a disposable loopback DB"); process.exit(2); }
 const SECRET = process.env.JWT_SECRET; if (!SECRET) { console.error("JWT_SECRET required"); process.exit(2); }
 const sql = (s) => { const r = spawnSync("psql", ["-X", "-q", "-A", "-t", "-v", "ON_ERROR_STOP=1", "-d", DB, "-c", s], { encoding: "utf8", env: { ...process.env, PGHOST: "127.0.0.1" } }); if (r.status !== 0) throw new Error(r.stderr + "\n" + s.slice(0, 200)); return r.stdout.trim().split("\n")[0]; };

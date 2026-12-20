@@ -1,3 +1,4 @@
+import "./lib/finalSchemaView.mjs";
 import fs from "node:fs";
 import path from "node:path";
 
@@ -53,7 +54,7 @@ hardening ? pass("high-risk ownership/webhook/ledger RLS migration exists") : fa
 
 const mig = hardening ? fs.readFileSync(path.join(migDir, hardening), "utf8") : "";
 [
-  "kayad_validate_owner_vehicle_passport",
+  "kayard_validate_owner_vehicle_passport",
   "uq_webhook_events_source_dedupe",
   "communication_deliveries",
   "ledger_entries",

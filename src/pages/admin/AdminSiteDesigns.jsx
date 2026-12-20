@@ -15,7 +15,7 @@ const COLOR_LABELS = {
   borderColor: 'Border', successColor: 'Success', dangerColor: 'Danger', warningColor: 'Warning', infoColor: 'Info',
 };
 const TABS = [['brand', 'Brand & logo'], ['colors', 'Colours'], ['typography', 'Fonts'], ['hero', 'Hero'], ['announcement', 'Announcement strip']];
-const draftKey = (id) => `kayad_design_draft_${id}`;
+const draftKey = (id) => `kayard_design_draft_${id}`;
 const readLocal = (id) => { try { return JSON.parse(window.localStorage.getItem(draftKey(id)) || 'null'); } catch { return null; } };
 const writeLocal = (id, v) => { try { v ? window.localStorage.setItem(draftKey(id), JSON.stringify(v)) : window.localStorage.removeItem(draftKey(id)); } catch { /* storage unavailable: server draft still works */ } };
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);

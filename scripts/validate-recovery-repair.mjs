@@ -33,7 +33,7 @@ check('Stale relative imports repaired', (() => {
   return exists('src/components/VehicleCard.tsx') && !exists('src/components/VehicleCard/index.js') && /from ['"]\.\.\/MobileBottomNav['"]/.test(read(files[0])) && /from ['"]\.\.\/\.\.\/\.\.\/\.\.\/services\/cmsApi['"]/.test(read(files[1]));
 })());
 check('Backend operational test uses Jest, not Vitest', /from ['"]@jest\/globals['"]/.test(read('backend/tests/operations/operationalDataContract.test.js')) && !/from ['"]vitest['"]/.test(read('backend/tests/operations/operationalDataContract.test.js')));
-check('M-Pesa failure tests match fail-closed bid-security contract', /fails closed and creates no transaction/.test(read('backend/tests/resilience/failureModes.test.js')) && /KAYAD_MASTER_PAYBILL/.test(read('backend/tests/resilience/failureModes.test.js')));
+check('M-Pesa failure tests match fail-closed bid-security contract', /fails closed and creates no transaction/.test(read('backend/tests/resilience/failureModes.test.js')) && /KAYARD_MASTER_PAYBILL/.test(read('backend/tests/resilience/failureModes.test.js')));
 check('Payment callback unit test isolates atomic settlement', /unstable_mockModule\("\.\.\/\.\.\/utils\/atomicTransactions\.js"/.test(read('backend/tests/escrow/escrowPaymentSafety.test.js')));
 
 check('Phase 10 contract test resolves repository-root paths', /path\.resolve\(process\.cwd\(\), "\.\."\)/.test(read('backend/tests/operations/operationalDataContract.test.js')));
@@ -52,7 +52,7 @@ check('No active runtime source references retired transaction shim', (() => {
   return true;
 })());
 
-console.log('KAYAD RECOVERY REPAIR VALIDATION');
+console.log('KAYARD RECOVERY REPAIR VALIDATION');
 for (const item of pass) console.log(`PASS ${item}`);
 if (failures.length) {
   console.error(`FAIL ${failures.length} checks`);

@@ -8,7 +8,7 @@ import { fileURLToPath } from "node:url";
 const require = createRequire(new URL("../../../backend/package.json", import.meta.url));
 const jwt = require("jsonwebtoken");
 const BASE = process.env.BASE || "http://127.0.0.1:5052";
-const DB = process.env.E2E_DB || "kayad5f10_stack_disposable";
+const DB = process.env.E2E_DB || "kayard5f10_stack_disposable";
 if (!/_disposable$/.test(DB) || !["127.0.0.1", "localhost"].includes(process.env.PGHOST || "127.0.0.1")) { console.error("REFUSING: not a disposable loopback DB"); process.exit(2); }
 const SECRET = process.env.JWT_SECRET; if (!SECRET) { console.error("JWT_SECRET required"); process.exit(2); }
 const sql = (s) => { const r = spawnSync("psql", ["-X", "-q", "-A", "-t", "-v", "ON_ERROR_STOP=1", "-d", DB, "-c", s], { encoding: "utf8", env: { ...process.env, PGHOST: "127.0.0.1" } }); if (r.status !== 0) throw new Error(r.stderr + "\n" + s.slice(0, 200)); return r.stdout.trim().split("\n")[0]; };
@@ -64,7 +64,7 @@ rec("H15 eligibility reported as blocked with reasons", pre.s === 200 && pre.j?.
 // payment is only ever the verified canonical record: a booking that is merely 'booked' must be refused
 const BK = sql(`INSERT INTO inspection_bookings(booking_reference,provider_id,customer_id,vehicle_id,total_price,status) VALUES('BK-'||substr(gen_random_uuid()::text,1,8),'${PROV}','${ID.seller}','${CAR}',5000,'booked') RETURNING id;`);
 want("H17 unpaid booking cannot be linked", await call("seller", "POST", `${API}/seller/proposals/${PID}/events/inspection_assigned`, { payload: { booking_id: BK } }), 409);
-sql(`SELECT kayad_process_inspection_payment_atomic('${BK}','mpesa','RCPT-E2E-1','${ID.seller}');`);
+sql(`SELECT kayard_process_inspection_payment_atomic('${BK}','mpesa','RCPT-E2E-1','${ID.seller}');`);
 want("H18 paid booking links", await call("seller", "POST", `${API}/seller/proposals/${PID}/events/inspection_assigned`, { payload: { booking_id: BK } }), 200);
 
 // custody capability
@@ -98,7 +98,7 @@ console.log("   eligibility now:", JSON.stringify(fin.j?.eligibility));
 
 // --- public exposure + bidding follow the gate (live DB state, no caching of eligibility)
 sql(`INSERT INTO auction_setups(car_id,organizer_id,publication_status,version,config) VALUES('${CAR}','${ID.seller}','published',1,'{"startingBid":100000,"bidIncrement":25000,"startsAt":"${new Date(Date.now()-3600e3).toISOString()}","endsAt":"${new Date(Date.now()+3*864e5).toISOString()}"}'::jsonb);`);
-sql(`SELECT kayad_start_auction_atomic('${CAR}', 259200000, 100000, NULL, 'none');`);
+sql(`SELECT kayard_start_auction_atomic('${CAR}', 259200000, 100000, NULL, 'none');`);
 const listed = async () => { const r = await call(null, "GET", "/api/auctions/active"); return (r.j?.auctions || []).some((a) => String(a.carId) === String(CAR)); };
 rec("H35 eligible live auction is publicly listed", await listed());
 want("H36 eligible live auction detail is public", await call(null, "GET", `/api/auctions/${CAR}`), 200);

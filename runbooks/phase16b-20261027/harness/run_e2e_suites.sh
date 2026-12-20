@@ -6,7 +6,7 @@ run() { # name script mode
   /home/claude/p16b/reset_db.sh $mode >/dev/null 2>&1
   if [ $mode = owner ]; then export EXTRA_ENV="WEBHOIST_EMAIL=owner148@example.test OWNER_MFA_ENCRYPTION_KEY=$(openssl rand -base64 32)"; else export EXTRA_ENV="WEBHOIST_EMAIL=owner148@example.test"; fi
   /home/claude/p16b/start-backend.sh >/dev/null 2>&1
-  (cd /home/claude/p16b/ws/KAYAD-PHASE16A-PRIMARY-OWNER-SECOND-OWNER-TEST-DEALER-PRESERVATION-20261026 && BACKEND_ENV=/home/claude/p16b/backend.env PGDB=kayad_t timeout 1500 node $script > $OUT/$name.log 2>&1; echo "exit=$?" >> $OUT/$name.log)
+  (cd /home/claude/p16b/ws/KAYARD-PHASE16A-PRIMARY-OWNER-SECOND-OWNER-TEST-DEALER-PRESERVATION-20261026 && BACKEND_ENV=/home/claude/p16b/backend.env PGDB=kayard_t timeout 1500 node $script > $OUT/$name.log 2>&1; echo "exit=$?" >> $OUT/$name.log)
   local p=$(grep -c '^PASS' $OUT/$name.log); local f=$(grep -c '^FAIL' $OUT/$name.log); local x=$(grep '^exit=' $OUT/$name.log | cut -d= -f2)
   printf "%s\t%s\t%s\tpass=%s\tfail=%s\texit=%s\n" "$name" "$mode" "$script" "$p" "$f" "$x" >> $OUT/_results.tsv
 }

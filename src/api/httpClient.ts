@@ -72,7 +72,7 @@ api.interceptors.request.use(async (config) => {
   // A person who works for several dealerships names the one they are working in. The server only ever matches this against the caller's own
   // ACTIVE memberships (it can never add access), so a stale or forged value is refused, not trusted.
   try {
-    const dealerOrg = typeof localStorage !== 'undefined' ? localStorage.getItem('kayad_dealer_org') : null;
+    const dealerOrg = typeof localStorage !== 'undefined' ? localStorage.getItem('kayard_dealer_org') : null;
     if (dealerOrg && /^[0-9a-f-]{36}$/i.test(dealerOrg) && String(config.url || '').startsWith('/dealer-platform')) config.headers['X-Dealer-Org'] = dealerOrg;
   } catch { /* storage unavailable: no selection is sent */ }
   // ROOT CAUSE of the platform-logo upload failure: this instance's default Content-Type is application/json, and axios 1.x
@@ -147,14 +147,14 @@ const refreshSession = async (): Promise<void> => {
 api.interceptors.response.use(
   (response) => response,
   async (error) => {
-    const original = error?.config as (typeof error.config & { _kayadRetried?: boolean; _kayadCsrfRetried?: boolean }) | undefined;
+    const original = error?.config as (typeof error.config & { _kayardRetried?: boolean; _kayardCsrfRetried?: boolean }) | undefined;
     const status = error?.response?.status;
 
     // A stale/missing double-submit token is recoverable. Clear only the
     // in-memory copy, bootstrap a fresh server-issued token, and retry the
     // mutation once. This is deliberately separate from authentication expiry.
-    if (status === 403 && original && !original._kayadCsrfRetried && /csrf token validation failed/i.test(String(error?.response?.data?.message || error?.message || ''))) {
-      original._kayadCsrfRetried = true;
+    if (status === 403 && original && !original._kayardCsrfRetried && /csrf token validation failed/i.test(String(error?.response?.data?.message || error?.message || ''))) {
+      original._kayardCsrfRetried = true;
       try {
         clearCSRFToken();
         await ensureCsrfToken();
@@ -170,8 +170,8 @@ api.interceptors.response.use(
     // auth errors and never recurse through this path.
     const endpointKind = classifyAuthEndpoint(original?.url || error?.config?.url || '');
 
-    if (status === 401 && original && !original._kayadRetried && shouldAttemptRefresh(endpointKind)) {
-      original._kayadRetried = true;
+    if (status === 401 && original && !original._kayardRetried && shouldAttemptRefresh(endpointKind)) {
+      original._kayardRetried = true;
       try {
         await refreshSession();
         return api.request(original);
@@ -188,14 +188,14 @@ api.interceptors.response.use(
         // converted into a global redirect signal. A refresh failure is the
         // explicit session-expiry boundary.
         if (shouldDispatchAuthExpired(endpointKind)) {
-          window.dispatchEvent(new Event('kayad:auth-expired'));
+          window.dispatchEvent(new Event('kayard:auth-expired'));
         }
         return Promise.reject(error);
       }
     }
 
     if (status === 401 && shouldDispatchAuthExpired(endpointKind)) {
-      window.dispatchEvent(new Event('kayad:auth-expired'));
+      window.dispatchEvent(new Event('kayard:auth-expired'));
     }
     return Promise.reject(error);
   }

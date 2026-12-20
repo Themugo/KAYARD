@@ -77,7 +77,7 @@ export const initSentry = () => {
     Sentry.init({
       dsn: process.env.SENTRY_DSN,
       environment: process.env.NODE_ENV || "development",
-      release: process.env.SENTRY_RELEASE || `kayad-backend@${process.env.npm_package_version || "2.0.0"}`,
+      release: process.env.SENTRY_RELEASE || `kayard-backend@${process.env.npm_package_version || "2.0.0"}`,
 
       // Performance monitoring
       tracesSampleRate: process.env.NODE_ENV === "production" ? 0.1 : 1.0,
@@ -153,7 +153,7 @@ export const initSentry = () => {
       environment: process.env.NODE_ENV || "development",
 
       // Server name
-      serverName: process.env.SENTRY_SERVER_NAME || "kayad-backend",
+      serverName: process.env.SENTRY_SERVER_NAME || "kayard-backend",
 
       // Max breadcrumbs
       maxBreadcrumbs: 50,

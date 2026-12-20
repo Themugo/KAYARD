@@ -1,15 +1,15 @@
 apiVersion: autoscaling/v2
 kind: HorizontalPodAutoscaler
 metadata:
-  name: kayad-backend-hpa
-  namespace: kayad
+  name: kayard-backend-hpa
+  namespace: kayard
   labels:
-    app: kayad-backend
+    app: kayard-backend
 spec:
   scaleTargetRef:
     apiVersion: apps/v1
     kind: Deployment
-    name: kayad-backend
+    name: kayard-backend
   minReplicas: 3
   maxReplicas: 10
   metrics:

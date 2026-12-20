@@ -1,5 +1,5 @@
 -- ============================================================
-// KAYAD PLATFORM ECOSYSTEM - DATABASE SCHEMA
+// KAYARD PLATFORM ECOSYSTEM - DATABASE SCHEMA
 // Extensible automotive platform for East Africa
 -- ============================================================
 

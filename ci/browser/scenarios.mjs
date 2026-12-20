@@ -14,7 +14,7 @@ http.createServer((req, res) => {
   res.writeHead(200, { 'content-type': 'text/html', 'cache-control': 'public, max-age=0, must-revalidate' }); fs.createReadStream(path.join(cur, 'index.html')).pipe(res);
 }).listen(PORT);
 const base = `http://127.0.0.1:${PORT}`; const rid = (d) => JSON.parse(fs.readFileSync(path.join(d, 'release.json'))).releaseId;
-const meta = (p) => p.evaluate(() => document.querySelector('meta[name="kayad-release"]')?.content).catch(() => 'EVAL-FAIL');
+const meta = (p) => p.evaluate(() => document.querySelector('meta[name="kayard-release"]')?.content).catch(() => 'EVAL-FAIL');
 const results = []; const check = (s, name, pass, detail) => { results.push({ scenario: s, name, pass, detail: detail ?? '' }); console.log(pass ? 'PASS' : 'FAIL', `[${s}]`, name, detail ?? ''); };
 const go = async (p, url, ms = 15000) => { const t = Date.now(); try { await p.goto(url, { waitUntil: 'domcontentloaded', timeout: ms }); return Date.now() - t; } catch { return -1; } };
 const swState = (p) => p.evaluate(async () => ({ controller: !!navigator.serviceWorker.controller, regs: (await navigator.serviceWorker.getRegistrations()).map((r) => [r.active?.state, r.installing?.state, r.waiting?.state]), caches: await Promise.all((await caches.keys()).map(async (k) => [k, (await (await caches.open(k)).keys()).length])) })).catch((e) => ({ err: e.message.slice(0, 80) }));
@@ -58,7 +58,7 @@ try {
     await p.emulateMedia({ media: 'screen' }); const ms = await go(p, base + '/dealer'); check('14', 'standalone-style launch URL loads (display-mode emulation not possible headless)', ms >= 0); await ctx.close(); }
   // S17/S18 old cached HTML / partially cached assets: delete half of ASSET_CACHE, then load a different route
   { const ctx = await b.newContext(); const p = await ctx.newPage(); await seed(p); await go(p, base + '/dealer'); await p.waitForTimeout(1500);
-    const removed = await p.evaluate(async () => { const c = await caches.open('kayad-assets-v3'); const ks = await c.keys(); let n = 0; for (let i = 0; i < ks.length; i += 2) { await c.delete(ks[i]); n++; } return [n, ks.length]; }).catch(() => [0, 0]);
+    const removed = await p.evaluate(async () => { const c = await caches.open('kayard-assets-v3'); const ks = await c.keys(); let n = 0; for (let i = 0; i < ks.length; i += 2) { await c.delete(ks[i]); n++; } return [n, ks.length]; }).catch(() => [0, 0]);
     const errs = []; p.on('pageerror', (e) => errs.push(e.message)); const ms = await go(p, base + '/login'); await p.waitForTimeout(1500);
     check('18', 'half-emptied asset cache: page still loads and refills', ms >= 0 && errs.length === 0, `removed=${removed}`);
     cur = B; const ms2 = await go(p, base + '/dealer'); await p.waitForTimeout(1500); check('17', 'old cached shell/assets from A do not prevent B from loading', ms2 >= 0 && (await meta(p)) === rid(B), `ms=${ms2}`); out.s17 = await swState(p); await ctx.close(); }

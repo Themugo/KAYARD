@@ -32,7 +32,7 @@ Email/SMS delivery of the new notifications (in-app only; Brevo BLOCKED on crede
 ## Owner decisions still needed
 1. **Legacy inspectors:** run the optional backfill (`scripts/sql/r16b-optional-backfill-legacy-inspectors.sql`) or require re-verification? Hosted had 0 `ghost_checker` users on 2026-11-30, re-count on the copy.
 2. **Listing vs capacity:** should a business with zero eligible professionals be hidden from public discovery? Today capacity is gated at assignment only (residual risk).
-3. **Drift:** `kayad_find_nearby_inspection_providers` exists on hosted but is not defined in repo migrations — NOT VERIFIED further.
+3. **Drift:** `kayard_find_nearby_inspection_providers` exists on hosted but is not defined in repo migrations — NOT VERIFIED further.
 4. Supply a restored hosted snapshot (doc 21 §A) and return the written approval (doc 21 §E).
 
 ## Conditions to move to production

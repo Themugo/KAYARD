@@ -37,12 +37,12 @@ const dbMock = {
 const supabaseMock = () => ({
   from: () => ({ select: () => ({ limit: async () => (employmentOn ? { data: [], error: null } : { data: null, error: { message: "column dealer_teams.employment_status does not exist" } }) }) }),
   rpc: async (fn, args) => {
-    if (fn === "kayad_allocate_staff_number") {
+    if (fn === "kayard_allocate_staff_number") {
       if (allocFails) return { data: null, error: { message: "STAFF_CODE_REQUIRED" } };
       const t = store.teams[args.p_team]; if (t.staffNumber) return { data: t.staffNumber, error: null };
       seq += 1; t.staffNumber = `ABC-STAFF-${String(seq).padStart(3, "0")}`; return { data: t.staffNumber, error: null };
     }
-    if (fn === "kayad_set_staff_code") {
+    if (fn === "kayard_set_staff_code") {
       if (!/^[A-Z0-9]{2,8}$/.test(String(args.p_code).toUpperCase())) return { data: null, error: { message: "STAFF_CODE_INVALID" } };
       if (seq > 0) return { data: null, error: { message: "STAFF_CODE_LOCKED" } };
       return { data: String(args.p_code).toUpperCase(), error: null };

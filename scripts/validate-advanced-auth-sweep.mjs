@@ -17,14 +17,14 @@ const response = read("backend/utils/response.js");
 
 pass("refresh tokens are hashed before persistence", /token_hash:\s*hashToken\(token\)/.test(refreshModel));
 pass("refresh token plaintext column is removed by migration", /DROP COLUMN IF EXISTS token/.test(refreshMigration));
-pass("refresh rotation is atomic in PostgreSQL", /kayad_rotate_refresh_token/.test(refreshMigration));
+pass("refresh rotation is atomic in PostgreSQL", /kayard_rotate_refresh_token/.test(refreshMigration));
 pass("refresh reuse revokes the family", /reuse_detected/.test(refreshMigration) && /family_id = old_row\.family_id/.test(refreshMigration));
 pass("access token carries session identity", /sessionId/.test(auth) && /generateAccessToken\(user, tokenVersion, sessionId\)/.test(auth));
 pass("session inventory does not expose refresh token", !/session\.token|token:\s*row\.token/.test(refreshModel));
 pass("session revocation is server-side", /revokeSessionById/.test(refreshModel) && /revokeSessionById\(tokenId/.test(auth));
 pass("security state bypasses profile cache", /securityUser = await User\.findById/.test(authMw) && /RefreshToken\.findActiveSessionById/.test(authMw));
 pass("Authorization header is not a CSRF bypass", !/if \(req\.headers\.authorization\) return next\(\)/.test(csrf));
-pass("explicit machine CSRF bypass is available", /kayadMachineAuthenticated/.test(csrf));
+pass("explicit machine CSRF bypass is available", /kayardMachineAuthenticated/.test(csrf));
 pass("account-aware auth limiters exist", /registrationLimiter/.test(read("backend/middleware/rateLimiter.js")) && /recoveryLimiter/.test(read("backend/middleware/rateLimiter.js")));
 pass("verification token consumption is atomic", /findOneAndUpdate\(\s*\{ emailVerifyToken/.test(auth));
 pass("password reset consumption is atomic", /findOneAndUpdate\(\s*\{ resetToken/.test(auth));

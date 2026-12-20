@@ -39,7 +39,7 @@ const CARS = {
 let leads; let activities; let failNotesWrite;
 const key = (b, d, v, s, r) => [b || "", d || "", v || "", s || "", r || ""].join("|");
 const rpc = jest.fn(async (name, p) => {
-  if (name !== "kayad_create_lead_atomic") return { data: null, error: { message: "unexpected rpc" } };
+  if (name !== "kayard_create_lead_atomic") return { data: null, error: { message: "unexpected rpc" } };
   const k = key(p.p_buyer, p.p_dealer, p.p_vehicle, p.p_source, p.p_source_reference);
   const existing = leads.find((l) => l._key === k);
   if (existing) return { data: { lead: { ...existing }, created: false }, error: null };
@@ -151,7 +151,7 @@ describe("POST /api/leads — authorized creation and response contract", () => 
   test("the lead's dealer is always the caller; a spoofed dealerId in the body is ignored", async () => {
     const r = await post("/api/leads", valid({ dealerId: ID.dealer2, dealer: ID.dealer2 }), ID.dealer);
     expect(r.status).toBe(201);
-    expect(rpc).toHaveBeenCalledWith("kayad_create_lead_atomic", expect.objectContaining({ p_dealer: ID.dealer, p_buyer: ID.buyer }));
+    expect(rpc).toHaveBeenCalledWith("kayard_create_lead_atomic", expect.objectContaining({ p_dealer: ID.dealer, p_buyer: ID.buyer }));
     expect(r.body.lead.dealer).toBe(ID.dealer);
   });
   test("own vehicle → 201, vehicle and estimated value carried", async () => {

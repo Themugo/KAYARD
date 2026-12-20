@@ -2,7 +2,7 @@
 // Legacy public chat assets -> Cloudinary `authenticated` delivery. ASSET-SPECIFIC, MANIFEST-DRIVEN, NEVER DELETES.
 //
 // Step 0  inventory (read-only):  node backend/scripts/chat-attachment-inventory.mjs --out=inv.json
-// Step 1  human review of inv.json (candidates only = kayad/chat public assets NOT used by any vehicle listing).
+// Step 1  human review of inv.json (candidates only = kayard/chat public assets NOT used by any vehicle listing).
 // Step 2  plan (default, no changes):  node backend/scripts/migrate-chat-attachments-private.mjs --manifest=inv.json
 //           -> verifies each candidate's CURRENT state with the Cloudinary Admin API (read-only) and prints the plan.
 // Step 3  backup: export the candidates (Cloudinary console / Admin API backup) BEFORE applying.
@@ -37,7 +37,7 @@ if (rollbackPath) {
 const manifestPath = arg("manifest") || die("--manifest=<reviewed inventory json> is required");
 const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
 if (manifest.mode !== "inventory-read-only" || !Array.isArray(manifest.candidates)) die("not an inventory manifest");
-const candidates = manifest.candidates.filter((c) => /^kayad\/chat\//.test(c.publicId));
+const candidates = manifest.candidates.filter((c) => /^kayard\/chat\//.test(c.publicId));
 if (candidates.length !== manifest.candidates.length) die("manifest contains non-chat public ids - refusing");
 
 const stateOf = async (publicId) => {

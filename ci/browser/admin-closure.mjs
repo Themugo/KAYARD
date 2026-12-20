@@ -31,7 +31,7 @@ const path = (p) => new URL(p.url()).pathname + new URL(p.url()).search;
 // 2. Super Admin navigation + staff return link from My Account
 {
   const s = await session(seed.platform.superadmin);
-  await s.p.goto(`${BASE}/admin/escrows`, { waitUntil: 'domcontentloaded' }); await s.p.waitForSelector('.kayad-admin-shell', { timeout: 25000 }); await s.p.waitForTimeout(1500);
+  await s.p.goto(`${BASE}/admin/escrows`, { waitUntil: 'domcontentloaded' }); await s.p.waitForSelector('.kayard-admin-shell', { timeout: 25000 }); await s.p.waitForTimeout(1500);
   const nav = s.p.getByRole('navigation', { name: 'Page navigation' });
   rec('J6 Back, Forward and Dashboard controls are present on an admin page', await nav.getByRole('button', { name: 'Go to previous page' }).count() === 1 && await nav.getByRole('button', { name: 'Go forward to next page' }).count() === 1 && await nav.getByRole('button', { name: 'Go to Admin Dashboard' }).count() === 1);
   await s.p.goto(`${BASE}/admin/users`, { waitUntil: 'domcontentloaded' }); await s.p.waitForTimeout(1800);
@@ -48,7 +48,7 @@ const path = (p) => new URL(p.url()).pathname + new URL(p.url()).search;
   await deep.getByRole('navigation', { name: 'Page navigation' }).getByRole('button', { name: 'Go to previous page' }).click(); await deep.waitForTimeout(1500);
   rec('J10 Back with no admin history falls back to the Admin Dashboard (not marketplace/My Account)', new URL(deep.url()).pathname === '/admin', deep.url());
   await deep.reload({ waitUntil: 'domcontentloaded' }); await deep.waitForTimeout(2000);
-  rec('J11 refresh keeps the session and workspace', new URL(deep.url()).pathname === '/admin' && await deep.locator('.kayad-admin-shell').count() === 1, deep.url());
+  rec('J11 refresh keeps the session and workspace', new URL(deep.url()).pathname === '/admin' && await deep.locator('.kayard-admin-shell').count() === 1, deep.url());
   // keyboard: Tab reaches the Dashboard button
   await deep.goto(`${BASE}/admin/reviews`, { waitUntil: 'domcontentloaded' }); await deep.waitForTimeout(1800);
   const reached = await deep.evaluate(async () => { const btn = document.querySelector('[data-admin-nav="dashboard"]'); btn?.focus(); return document.activeElement === btn; });
@@ -65,7 +65,7 @@ const path = (p) => new URL(p.url()).pathname + new URL(p.url()).search;
   const m = await session(seed.platform.moderator);
   m.net.length = 0;
   await m.p.goto(`${BASE}/admin`, { waitUntil: 'domcontentloaded' }); await m.p.waitForTimeout(3500); await shot(m.p, '04-moderator-dashboard');
-  rec('J16 moderator dashboard (OD-1): no system-health request, the System Health tile is not rendered at all, and no error is shown', !m.net.some((x) => /\/health/.test(x)) && (await m.p.locator('#system-health-heading').count()) === 0 && !/could not|failed|403/i.test((await m.p.locator('.kayad-command-panel').allInnerTexts()).join(' ')), m.net);
+  rec('J16 moderator dashboard (OD-1): no system-health request, the System Health tile is not rendered at all, and no error is shown', !m.net.some((x) => /\/health/.test(x)) && (await m.p.locator('#system-health-heading').count()) === 0 && !/could not|failed|403/i.test((await m.p.locator('.kayard-command-panel').allInnerTexts()).join(' ')), m.net);
   { const sa = await session(seed.platform.superadmin); await sa.p.goto(`${BASE}/admin`, { waitUntil: 'domcontentloaded' }); await sa.p.waitForTimeout(3000); rec('J16b Super Admin dashboard shows the System Health tile (OD-1)', (await sa.p.locator('#system-health-heading').count()) === 1); }
   for (const r of ['/admin/users', '/admin/inspector-applications', '/admin/featured-vehicles', '/admin/config', '/admin/communications', '/admin/provider-governance', '/admin/feedback', '/admin/staff']) {
     const before = m.net.length; await m.p.goto(`${BASE}${r}`, { waitUntil: 'domcontentloaded' }); await m.p.waitForTimeout(2200);

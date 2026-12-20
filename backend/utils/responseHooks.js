@@ -1,4 +1,4 @@
-const HOOKS = Symbol.for("kayad.responseHooks");
+const HOOKS = Symbol.for("kayard.responseHooks");
 
 function reportHookError(error, onError) {
   try {
@@ -23,7 +23,7 @@ function ensureState(res) {
   // Express response methods are synchronous from the middleware caller's
   // perspective. Never make res.json async: doing so changes Express control
   // flow and can create response races during 404/error handling.
-  res.json = function kayadResponseJson(body) {
+  res.json = function kayardResponseJson(body) {
     if (res.headersSent || res.writableEnded || state.responseStarted) return res;
     state.responseStarted = true;
 

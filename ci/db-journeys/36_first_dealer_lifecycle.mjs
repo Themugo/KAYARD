@@ -3,7 +3,7 @@
 // -> buyer enquiry -> dealer + staff notified -> staff invited/joined/permissioned -> dealership notifications reach the right people.
 import crypto from 'node:crypto';
 import { makeUser, q, check, finish, uid, PW, listingForm, Client } from './lib.mjs';
-const B = process.env.KAYAD_JOURNEY_BASE || 'http://127.0.0.1:5055';
+const B = process.env.KAYARD_JOURNEY_BASE || 'http://127.0.0.1:5055';
 const idem = () => ({ 'idempotency-key': crypto.randomUUID() });
 const notes = (id) => q(`select coalesce(string_agg(type||':'||title, ' || ' order by created_at),'') from notifications where user_id='${id}'`);
 const count = (id, like) => Number(q(`select count(*) from notifications where user_id='${id}' and (title ilike '${like}' or message ilike '${like}')`));

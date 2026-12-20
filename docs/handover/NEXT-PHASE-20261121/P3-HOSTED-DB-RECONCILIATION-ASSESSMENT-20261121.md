@@ -5,7 +5,7 @@
 ## 1. Ordered inventory and hosted history
 * Repo: **205** migrations. Hosted tracking ends at `20260922060457`. **82** repo migrations sort after it (79 audited at `6eb7c98` + the 3 added this phase: `20261121090000`, `20261121100000`, `20261121110000`).
 * Per-migration object probe of the 79 (see `ALIGNMENT-VERIFICATION-20261121/HOSTED-DATABASE-MIGRATION-RECONCILIATION-20261121.md`): 42 ABSENT, 11 PARTIAL, 15 PRESENT, 11 NO-OBJECTS. PARTIAL/PRESENT-without-tracking rows mean someone ran SQL by hand: they are **not** safe to skip or blindly re-run.
-* New read-only findings this phase: hosted has **no** `marketplace_offers`, `marketplace_offer_events`, `purchase_outcomes`, `kayad_offer_action`, `kayad_reconciliation_issue_rows`; it has `kayad_settle_purchase_payment_atomic` (an older definition), `reconciliation_reports` (2,878 rows, all `issues` arrays, none non-empty), `escrow_anomalies` (0 rows; absent from repo migrations), and one trigger on `payments`.
+* New read-only findings this phase: hosted has **no** `marketplace_offers`, `marketplace_offer_events`, `purchase_outcomes`, `kayard_offer_action`, `kayard_reconciliation_issue_rows`; it has `kayard_settle_purchase_payment_atomic` (an older definition), `reconciliation_reports` (2,878 rows, all `issues` arrays, none non-empty), `escrow_anomalies` (0 rows; absent from repo migrations), and one trigger on `payments`.
 
 ## 2. Definition-level comparison against staging — **BLOCKED**
 No staging database is reachable. Substitute evidence: the repo migrations were applied end to end to an empty PostgreSQL 16 (205/205, `ci/db-journeys/run.sh`), so the repo is internally consistent; this says nothing about hosted equivalence. Function bodies, policies and constraints on hosted must be diffed (`pg_get_functiondef`, `pg_policies`, `pg_constraint`) against that built schema on a restored hosted clone before any apply.
@@ -13,7 +13,7 @@ No staging database is reachable. Substitute evidence: the repo migrations were 
 ## 3. Functions, policies, constraints, data pre-checks (what can be said now)
 | Item | Finding |
 |---|---|
-| `kayad_settle_purchase_payment_atomic` | hosted definition exists, version unknown; the offer-settlement trigger depends on `purchase_outcomes`, which hosted lacks → the purchase-fulfilment chain (`20261002240000…20261009130000`) must apply first |
+| `kayard_settle_purchase_payment_atomic` | hosted definition exists, version unknown; the offer-settlement trigger depends on `purchase_outcomes`, which hosted lacks → the purchase-fulfilment chain (`20261002240000…20261009130000`) must apply first |
 | Settlement migration `20261121110000` | creates tables and a BEFORE INSERT trigger on `payments`; pre-checks on hosted: 0 purchase payments, 0 pending, 0 fractional amounts → no existing row can be rejected; trigger only affects vehicles that have an active settlement |
 | `20261121100000` | pure function addition; depends only on `reconciliation_reports` (present, all arrays) |
 | `20261121090000` | needs `marketplace_offers` (absent on hosted) → applies only after `20261110120000` |

@@ -5,10 +5,10 @@ Executed locally on the disposable database (`ci/db-journeys/19_dealer_ledger_re
 ## Method (why this is not the earlier fixture approach)
 | Step | How it was produced | Real or simulated |
 |---|---|---|
-| Purchase payment | A `payments` row stored exactly as `/api/payments/initiate` stores it (pending, checkout id, `escrowEligible`), then confirmed by the **real `handleMpesaCallback`** (claim, `kayad_settle_purchase_payment_atomic`, `recordPurchasePayment`) | Provider confirmation **simulated**; everything else production code |
+| Purchase payment | A `payments` row stored exactly as `/api/payments/initiate` stores it (pending, checkout id, `escrowEligible`), then confirmed by the **real `handleMpesaCallback`** (claim, `kayard_settle_purchase_payment_atomic`, `recordPurchasePayment`) | Provider confirmation **simulated**; everything else production code |
 | Escrow creation and funding | Created by the settle function | Production |
 | Vehicle confirmation, delivery, release | Production API (`/api/escrow/:id/confirm-vehicle`, `/confirm-delivery`, `/release`) with buyer, dealer and admin sessions | Production |
-| Payout | Rows created by a **fixture** performing the same INSERT as `kayad_prepare_dealer_payout_atomic` (that function is broken, finding D1). `processing` → `paid`/`failed` by the real `kayad_mark_dealer_payout_atomic`; ledger by the real `recordDealerPayout` (steps mirrored from `b2cCallback`) | Provider result simulated; prepare step fixtured |
+| Payout | Rows created by a **fixture** performing the same INSERT as `kayard_prepare_dealer_payout_atomic` (that function is broken, finding D1). `processing` → `paid`/`failed` by the real `kayard_mark_dealer_payout_atomic`; ledger by the real `recordDealerPayout` (steps mirrored from `b2cCallback`) | Provider result simulated; prepare step fixtured |
 | Dispute, refund queue, refund completion | Production API (`/dispute`, `/refund`, `/refund/:id/complete` with a provider reference) | Bank reference simulated |
 | Dashboard figures | `GET /api/dealer-platform/command-centre` as the dealer | Production |
 
@@ -28,14 +28,14 @@ Accounts after the run (KES): cash 1000 = 3,611,728.35; escrow payable 2000 = 1,
 | Refunds | 800,000 completed, 0 open | refund row completed | 2100 = 0 after settlement | ✅ |
 | Cash | n/a | collected 5,584,567 − paid 1,172,838.65 − refunded 800,000 | 3,611,728.35 | ✅ |
 
-The command-centre figures equal the underlying records and the ledger for every flow exercised. **Not exercised (NOT TESTED):** auction-win payments, accepted-offer settlement payments, bank-transfer escrow funding (`kayad_verify_escrow_funding_atomic`), `closed` escrows, partial/dispute-split resolutions.
+The command-centre figures equal the underlying records and the ledger for every flow exercised. **Not exercised (NOT TESTED):** auction-win payments, accepted-offer settlement payments, bank-transfer escrow funding (`kayard_verify_escrow_funding_atomic`), `closed` escrows, partial/dispute-split resolutions.
 
 ## Discrepancies and proposals (stop condition: nothing below was implemented)
 
 ### D1 — payout preparation is broken (highest priority)
-* **Cause.** `kayad_prepare_dealer_payout_atomic` (migration `20260909091703_dealer_commercial_payout_lifecycle.sql`) reads `v.sellerAmount`. The column is the quoted mixed-case `"sellerAmount"`, so PostgreSQL resolves the unquoted name to `selleramount` and raises `record "v" has no field "selleramount"`. Confirmed on the **hosted** database by read-only `pg_get_functiondef` (unquoted reference present, quoted absent) and `dealer_payouts` has 0 rows.
+* **Cause.** `kayard_prepare_dealer_payout_atomic` (migration `20260909091703_dealer_commercial_payout_lifecycle.sql`) reads `v.sellerAmount`. The column is the quoted mixed-case `"sellerAmount"`, so PostgreSQL resolves the unquoted name to `selleramount` and raises `record "v" has no field "selleramount"`. Confirmed on the **hosted** database by read-only `pg_get_functiondef` (unquoted reference present, quoted absent) and `dealer_payouts` has 0 rows.
 * **Effect.** Neither `POST /api/dealer/payouts/:escrowId/initiate` nor the admin `POST /api/escrow/operations/case/:id/payout` can create a payout. Released money can never be paid out through the product.
-* **Exact proposed change** (forward-only migration, not written, not applied): `CREATE OR REPLACE FUNCTION public.kayad_prepare_dealer_payout_atomic(p_escrow uuid, p_dealer uuid, p_phone text)` identical to the current body except `v_net := greatest(0, coalesce(v."sellerAmount", v.amount - v_commission));`.
+* **Exact proposed change** (forward-only migration, not written, not applied): `CREATE OR REPLACE FUNCTION public.kayard_prepare_dealer_payout_atomic(p_escrow uuid, p_dealer uuid, p_phone text)` identical to the current body except `v_net := greatest(0, coalesce(v."sellerAmount", v.amount - v_commission));`.
 * **Risk.** Low for the change itself (one identifier). Behavioural risk: payouts become possible, so the B2C provider path is exercised for the first time in production; confirm provider credentials and amounts on a staging account first.
 * **Test plan.** Remove the fixture branch in journey 19 so the production function creates the rows; assert one payout per released escrow, `net_amount = sellerAmount`, idempotent second call, refusal for a non-released escrow and for another dealer's escrow, then the existing paid/failed flow and ledger identity.
 

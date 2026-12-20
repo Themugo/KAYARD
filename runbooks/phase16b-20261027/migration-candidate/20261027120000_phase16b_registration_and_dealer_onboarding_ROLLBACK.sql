@@ -1,4 +1,4 @@
--- KAYAD Phase 16B - ROLLBACK of the candidate (also NOT APPLIED ANYWHERE). Safe ONLY while no dealer has used the new columns
+-- KAYARD Phase 16B - ROLLBACK of the candidate (also NOT APPLIED ANYWHERE). Safe ONLY while no dealer has used the new columns
 -- and no row holds verification_status = 'suspended' - the guards below refuse otherwise instead of losing data.
 BEGIN;
 DO $$
@@ -11,7 +11,7 @@ BEGIN
     RAISE EXCEPTION 'ROLLBACK REFUSED: dealers rows hold data in the onboarding columns';
   END IF;
 END $$;
-DROP FUNCTION IF EXISTS public.kayad_register_identity_atomic(TEXT,TEXT,TEXT,TEXT,TEXT,TEXT,UUID,TEXT,TEXT,TIMESTAMPTZ);
+DROP FUNCTION IF EXISTS public.kayard_register_identity_atomic(TEXT,TEXT,TEXT,TEXT,TEXT,TEXT,UUID,TEXT,TEXT,TIMESTAMPTZ);
 ALTER TABLE public.dealer_verifications DROP CONSTRAINT IF EXISTS dealer_verifications_verification_status_check;
 ALTER TABLE public.dealer_verifications ADD CONSTRAINT dealer_verifications_verification_status_check CHECK (verification_status IN ('pending','approved','rejected'));
 ALTER TABLE public.dealers DROP COLUMN IF EXISTS bio, DROP COLUMN IF EXISTS payment_details, DROP COLUMN IF EXISTS onboarding_complete, DROP COLUMN IF EXISTS onboarding_completed_at;

@@ -433,7 +433,7 @@ export const completeEscrowRefund = async (req, res) => {
     if (String(refundRow.escrow_id || "") !== String(req.params.id)) {
       return res.status(409).json({ success: false, message: "Refund does not belong to this escrow" });
     }
-    const { data, error } = await sb.rpc("kayad_complete_escrow_refund_atomic", {
+    const { data, error } = await sb.rpc("kayard_complete_escrow_refund_atomic", {
       p_refund_id: req.params.refundId,
       p_actor_id: req.user.id,
       p_provider_reference: providerReference,

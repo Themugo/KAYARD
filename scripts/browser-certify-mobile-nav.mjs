@@ -17,7 +17,7 @@ const VIEWPORTS = [
   { name: '430', w: 430, h: 932, mobile: true }, { name: '768', w: 768, h: 1024, mobile: false },
   { name: '1024', w: 1024, h: 768, mobile: false }, { name: '1440', w: 1440, h: 900, mobile: false },
 ];
-const IMGS = ['/hero/kayad-prado.png', '/hero/kayad-land-cruiser.png', '/hero/kayad-mercedes-gle.png'];
+const IMGS = ['/hero/kayard-prado.png', '/hero/kayard-land-cruiser.png', '/hero/kayard-mercedes-gle.png'];
 const MAKES = [['Toyota', 'Prado'], ['Toyota', 'Land Cruiser'], ['Mercedes-Benz', 'GLE'], ['Subaru', 'Forester'], ['Mazda', 'CX-5'], ['Nissan', 'X-Trail']];
 const cars = Array.from({ length: 12 }, (_, i) => {
   const [brand, model] = MAKES[i % MAKES.length];
@@ -34,7 +34,7 @@ const USERS = {
 
 async function newPage(browser, vp, role, inv = 'ok') {
   const ctx = await browser.newContext({ viewport: { width: vp.w, height: vp.h }, deviceScaleFactor: 1, isMobile: vp.mobile, hasTouch: vp.mobile });
-  if (role) await ctx.addInitScript(() => { try { localStorage.setItem('kayad_session_hint', '1'); } catch {} });
+  if (role) await ctx.addInitScript(() => { try { localStorage.setItem('kayard_session_hint', '1'); } catch {} });
   const page = await ctx.newPage();
   const state = { carsCalls: 0, inv };
   page.__state = state;

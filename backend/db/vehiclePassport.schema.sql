@@ -1,5 +1,5 @@
 -- ============================================================
-// KAYAD DIGITAL VEHICLE PASSPORT™ - DATABASE SCHEMA
+// KAYARD DIGITAL VEHICLE PASSPORT™ - DATABASE SCHEMA
 // Permanent digital identity for vehicles
 -- ============================================================
 
@@ -10,7 +10,7 @@ CREATE TABLE IF NOT EXISTS vehicle_passports (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
 
   -- Vehicle Identity
-  passport_number VARCHAR(50) UNIQUE NOT NULL, -- KAYAD-VP-XXXXXXXX
+  passport_number VARCHAR(50) UNIQUE NOT NULL, -- KAYARD-VP-XXXXXXXX
   vin VARCHAR(17) UNIQUE,
   chassis_number VARCHAR(50),
   engine_number VARCHAR(50),
@@ -83,7 +83,7 @@ CREATE TABLE IF NOT EXISTS vehicle_timeline (
 
   -- Verification
   is_verified BOOLEAN DEFAULT false,
-  verified_source VARCHAR(100), -- 'kayad_system', 'ntsa', 'ke_rtoa', 'nairobi_sbp', 'coa_auctions', etc.
+  verified_source VARCHAR(100), -- 'kayard_system', 'ntsa', 'ke_rtoa', 'nairobi_sbp', 'coa_auctions', etc.
   reference_number VARCHAR(100),
 
   -- Evidence

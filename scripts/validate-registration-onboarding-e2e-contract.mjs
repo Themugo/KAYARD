@@ -4,7 +4,7 @@ import path from 'node:path';
 const root = process.cwd();
 const read = (p) => fs.readFileSync(path.join(root, p), 'utf8');
 const checks = [
-  ['atomic registration RPC migration exists', /kayad_register_identity_atomic/.test(read('supabase/migrations/20261001090000_registration_onboarding_integrity.sql'))],
+  ['atomic registration RPC migration exists', /kayard_register_identity_atomic/.test(read('supabase/migrations/20261001090000_registration_onboarding_integrity.sql'))],
   ['dealer application history migration backfills existing verification and dealer records', /baseline backfill/i.test(read('supabase/migrations/20261212100000_gov_slice2_application_revisions.sql')) && /FROM public\.dealer_verifications v[\s\S]*NOT EXISTS/.test(read('supabase/migrations/20261212100000_gov_slice2_application_revisions.sql')) && /registration_application_revisions/.test(read('supabase/migrations/20261212100000_gov_slice2_application_revisions.sql'))],
   ['dealer trigger creates dealer domain row', /sync_dealer_profile_from_user/.test(read('supabase/migrations/20261001090000_registration_onboarding_integrity.sql'))],
   ['dealer onboarding fields persist on dealer domain', /payment_details JSONB/.test(read('supabase/migrations/20261001090000_registration_onboarding_integrity.sql')) && /onboarding_complete BOOLEAN/.test(read('supabase/migrations/20261001090000_registration_onboarding_integrity.sql'))],

@@ -1,5 +1,5 @@
 
-> kayad-backend@2.0.0 test:node
+> kayard-backend@2.0.0 test:node
 > node --test --test-force-exit tests/response-lifecycle.test.js tests/node/personalListingEligibilityProjection.test.js tests/node/dealerLifecycleUnits.test.js
 
 TAP version 13

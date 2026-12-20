@@ -5,7 +5,7 @@
 import fs from 'node:fs';
 import { makeUser, q, check, finish, Client, uid, PW } from './lib.mjs';
 
-const OUT = process.env.KAYAD_CI_OUT || new URL('./out/', import.meta.url).pathname;
+const OUT = process.env.KAYARD_CI_OUT || new URL('./out/', import.meta.url).pathname;
 const LOG = `${OUT}/brevo-stub.log`;
 const mails = () => (fs.existsSync(LOG) ? fs.readFileSync(LOG, 'utf8').trim().split('\n').filter(Boolean).map((l) => JSON.parse(l)) : []);
 const tokenTo = (email) => { const ms = mails().filter((x) => (x.to || []).some((t) => t.email === email)).map((x) => /dealer\/setup\?invite=([0-9a-f]{64})/.exec(x?.html || '')?.[1]).filter(Boolean); return ms.at(-1) || null; };
@@ -120,7 +120,7 @@ const nums = people.map((p) => q(`select staff_number from dealer_teams where in
 check('30 six CONCURRENT acceptances all succeed', results.every((r) => r.status === 200), results.map((r) => r.status));
 check('31 concurrent acceptances got six DISTINCT, gap-free-or-monotonic staff numbers in one dealership', new Set(nums).size === 6 && nums.every((n) => new RegExp(`^${abcCode}-STAFF-\\d{3}$`).test(n)), nums);
 check('32 numbers are unique per dealership (DB unique index) and never reused after termination', Number(q(`select count(*)-count(distinct staff_number) from dealer_teams where dealer='${ABC.id}' and staff_number is not null`)) === 0);
-const concurrentSame = await Promise.all([1, 2, 3].map(() => q(`select kayad_allocate_staff_number('${tid}')`)));
+const concurrentSame = await Promise.all([1, 2, 3].map(() => q(`select kayard_allocate_staff_number('${tid}')`)));
 check('33 allocation is idempotent: repeated calls for the same member return the same number', new Set(concurrentSame).size === 1 && concurrentSame[0] === ev.staffNumber, concurrentSame);
 
 // 34-40 tenant isolation / tampering

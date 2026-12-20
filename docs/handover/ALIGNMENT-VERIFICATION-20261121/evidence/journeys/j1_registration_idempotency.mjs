@@ -1,7 +1,7 @@
 import { execSync } from 'child_process';
-const B=process.env.KAYAD_JOURNEY_BASE||'http://127.0.0.1:5055';
-const _DB=process.env.KAYAD_JOURNEY_DB||'kayad_t';
-if(!/^kayad_(t|ci|test|recon|journey)/.test(_DB)) throw new Error('Refusing to run against a non-disposable database');
+const B=process.env.KAYARD_JOURNEY_BASE||'http://127.0.0.1:5055';
+const _DB=process.env.KAYARD_JOURNEY_DB||'kayard_t';
+if(!/^kayard_(t|ci|test|recon|journey)/.test(_DB)) throw new Error('Refusing to run against a non-disposable database');
 const q=s=>execSync(`psql -h ${process.env.PGHOST||'127.0.0.1'} -p ${process.env.PGPORT||'54329'} -U ${process.env.PGUSER||'postgres'} -d ${_DB} -q -tAc "${s}"`).toString().trim();
 async function session(){const r=await fetch(B+'/api/v1/auth/csrf');const j=await r.json();const ck=(r.headers.getSetCookie?.()||[]).map(c=>c.split(';')[0]).join('; ');return{ck,t:j.csrfToken};}
 async function reg(s,body,key){const h={'content-type':'application/json','cookie':s.ck,'x-csrf-token':s.t,'x-xsrf-token':s.t};if(key)h['idempotency-key']=key;const r=await fetch(B+'/api/v1/auth/register',{method:'POST',headers:h,body:JSON.stringify(body)});let j={};try{j=await r.json()}catch{}return{status:r.status,j};}

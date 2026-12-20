@@ -1,5 +1,5 @@
 
-> kayad@0.0.0 typecheck
+> kayard@0.0.0 typecheck
 > tsc --noEmit
 
 exit=0

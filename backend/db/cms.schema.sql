@@ -1,5 +1,5 @@
 -- ============================================================
-// KAYAD WEBSITE BUILDER / CMS - DATABASE SCHEMA
+// KAYARD WEBSITE BUILDER / CMS - DATABASE SCHEMA
 // Dynamic frontend rendering from database
 -- ============================================================
 

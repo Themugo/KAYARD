@@ -31,7 +31,7 @@ Defects the sweep caught in R17's own changes (all fixed, listed in doc 12): sta
 | validate-live-runtime | FAIL | **BLOCKED — environment**: needs hosted `SUPABASE_URL` / service-role key (deliberately not provided) |
 | validate-local-supabase | FAIL | **BLOCKED — environment**: `supabase start` needs Docker, unavailable in this sandbox |
 
-## Database journeys (`ci/db-journeys/run.sh`, `KAYAD_CI_BROWSER=1`) — three consecutive runs, reported separately
+## Database journeys (`ci/db-journeys/run.sh`, `KAYARD_CI_BROWSER=1`) — three consecutive runs, reported separately
 | Run | Journeys passing | Overall |
 |---|---|---|
 | 1 | 58/58 | PASS |

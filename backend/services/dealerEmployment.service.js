@@ -93,13 +93,13 @@ export async function listEmploymentEvents(dealerId, { teamId = null, limit = 10
 
 /** Concurrency-safe, idempotent staff number for an ACCEPTED member (SQL function; the dealership counter row is the lock). */
 export async function allocateStaffNumber(teamId) {
-  const { data, error } = await getSupabase().rpc("kayad_allocate_staff_number", { p_team: teamId });
+  const { data, error } = await getSupabase().rpc("kayard_allocate_staff_number", { p_team: teamId });
   if (error) { const e = new Error(error.message || "staff number allocation failed"); e.code = /STAFF_CODE_REQUIRED/.test(error.message || "") ? "STAFF_CODE_REQUIRED" : "STAFF_NUMBER_FAILED"; throw e; }
   return data;
 }
 
 export async function setStaffCode(dealerId, code) {
-  const { data, error } = await getSupabase().rpc("kayad_set_staff_code", { p_dealer: dealerId, p_code: code });
+  const { data, error } = await getSupabase().rpc("kayard_set_staff_code", { p_dealer: dealerId, p_code: code });
   if (error) {
     const m = String(error.message || "");
     const known = ["STAFF_CODE_INVALID", "STAFF_CODE_LOCKED", "STAFF_CODE_TAKEN"].find((c) => m.includes(c));

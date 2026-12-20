@@ -5,8 +5,8 @@ import { execFileSync } from 'node:child_process';
 import { q, check, finish, makeUser } from './lib.mjs';
 const ROOT = new URL('../../', import.meta.url).pathname;
 const MIG = `${ROOT}supabase/migrations/20261129150000_inspector_application_providers_classified.sql`;
-const OUT = process.env.KAYAD_CI_OUT || new URL('./out/', import.meta.url).pathname;
-const psqlFile = (f) => execFileSync('psql', ['-h', process.env.PGHOST || '127.0.0.1', '-p', process.env.PGPORT || '54329', '-U', process.env.PGUSER || 'postgres', '-d', process.env.KAYAD_JOURNEY_DB, '-q', '-v', 'ON_ERROR_STOP=1', '-f', f], { encoding: 'utf8' });
+const OUT = process.env.KAYARD_CI_OUT || new URL('./out/', import.meta.url).pathname;
+const psqlFile = (f) => execFileSync('psql', ['-h', process.env.PGHOST || '127.0.0.1', '-p', process.env.PGPORT || '54329', '-U', process.env.PGUSER || 'postgres', '-d', process.env.KAYARD_JOURNEY_DB, '-q', '-v', 'ON_ERROR_STOP=1', '-f', f], { encoding: 'utf8' });
 const mk = async (tag, bt, status = 'active', app = null) => {
   const u = await makeUser({ tag });
   q(`insert into inspection_providers (user_id, company_name, business_type, status, verification_status, lifecycle_stage) values ('${u.id}','${tag}',${bt ? `'${bt}'` : 'null'},'${status}','verified','ACTIVE')`);

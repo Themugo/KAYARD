@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # Real-database certification of the personal listing lifecycle (DISPOSABLE LOCAL POSTGRESQL ONLY; refuses non-loopback hosts).
-# Usage: PGHOST=127.0.0.1 PGPORT=5432 PGUSER=postgres DB=kayad_local scripts/validate-personal-lifecycle-db.sh
+# Usage: PGHOST=127.0.0.1 PGPORT=5432 PGUSER=postgres DB=kayard_local scripts/validate-personal-lifecycle-db.sh
 # DB must already contain every migration in supabase/migrations. Runs (1) the assertion suite, (2) a two-session concurrency race.
 set -u
 case "${PGHOST:-}" in 127.0.0.1|localhost|/*) ;; *) echo "REFUSING: PGHOST must be loopback or a local socket dir"; exit 2;; esac
-DB="${DB:-kayad}"; ROOT="$(cd "$(dirname "$0")/.." && pwd)"; pass=0; fail=0
+DB="${DB:-kayard}"; ROOT="$(cd "$(dirname "$0")/.." && pwd)"; pass=0; fail=0
 ok() { if [ "$2" = "0" ]; then echo "PASS $1"; pass=$((pass+1)); else echo "FAIL $1"; fail=$((fail+1)); fi; }
 P() { psql -X -q -A -t -d "$DB" -v ON_ERROR_STOP=1 "$@"; }
 out=$(psql -X -q -d "$DB" -f "$ROOT/supabase/tests/personal_listing_lifecycle_atomic.sql" 2>&1); rc=$?
@@ -14,8 +14,8 @@ ok "lifecycle assertion suite" "$rc"; ok "no failed assertion" "$(echo "$out" | 
 U=$(P -c "INSERT INTO users(name,email,role,status,email_verified) VALUES('race','race$RANDOM$RANDOM@x.test','user','approved',true) RETURNING id" | head -1)
 race() { # $1=actionA $2=actionB
   C=$(P -c "INSERT INTO cars(title,brand,model,year,price,dealer_id,status,approved) VALUES('race','B','M',2020,1,'$U','available',true) RETURNING id" | head -1)
-  ( P -c "SELECT 'A:'||(kayad_personal_listing_lifecycle_atomic('$C','$U','$1')->>'status')" 2>&1 | head -1 > /tmp/race_a.$$ ) &
-  ( P -c "SELECT 'B:'||(kayad_personal_listing_lifecycle_atomic('$C','$U','$2')->>'status')" 2>&1 | head -1 > /tmp/race_b.$$ ) &
+  ( P -c "SELECT 'A:'||(kayard_personal_listing_lifecycle_atomic('$C','$U','$1')->>'status')" 2>&1 | head -1 > /tmp/race_a.$$ ) &
+  ( P -c "SELECT 'B:'||(kayard_personal_listing_lifecycle_atomic('$C','$U','$2')->>'status')" 2>&1 | head -1 > /tmp/race_b.$$ ) &
   wait
   wins=$(cat /tmp/race_a.$$ /tmp/race_b.$$ | grep -c "^[AB]:\(hidden\|sold\|available\)")
   events=$(P -c "SELECT count(*) FROM personal_listing_lifecycle_events WHERE car_id='$C'")

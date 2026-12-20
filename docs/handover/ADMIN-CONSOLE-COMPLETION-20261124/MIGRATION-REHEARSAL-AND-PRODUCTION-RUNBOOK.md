@@ -1,6 +1,6 @@
 # Migration rehearsal report and production runbook (2026-11-24)
 
-**Nothing here was applied to hosted production.** All rehearsal ran on disposable local databases (`kayad_ci_*`). Production application requires the owner's separate explicit approval. Hosted behaviour is **NOT VERIFIED**.
+**Nothing here was applied to hosted production.** All rehearsal ran on disposable local databases (`kayard_ci_*`). Production application requires the owner's separate explicit approval. Hosted behaviour is **NOT VERIFIED**.
 
 ## 1. What was rehearsed
 | Rehearsal | Result | Evidence |
@@ -17,7 +17,7 @@ Limit of the rehearsal: the "existing schema copy" is built from the repository'
 ## 2. Per-migration analysis
 
 ### 2.1 `20261123210000_lead_create_find_before_insert.sql`
-- **Purpose:** `kayad_create_lead_atomic` relied on `INSERT ... ON CONFLICT DO NOTHING`, but `idx_leads_business_identity` is a plain (non-unique) index, so nothing ever conflicted and each enquiry/chat message created another lead. The function now looks up first (under the same advisory lock) and inserts only when none exists.
+- **Purpose:** `kayard_create_lead_atomic` relied on `INSERT ... ON CONFLICT DO NOTHING`, but `idx_leads_business_identity` is a plain (non-unique) index, so nothing ever conflicted and each enquiry/chat message created another lead. The function now looks up first (under the same advisory lock) and inserts only when none exists.
 - **Objects:** one function replaced (`CREATE OR REPLACE`, same signature and return shape). No table, index, trigger, constraint or policy changes. Ends with `NOTIFY pgrst, 'reload schema'`.
 - **Existing data:** not touched. Historical duplicate leads are NOT cleaned up (a read-only count query is in `docs/handover/DEALER-LAUNCH-20261123`).
 - **Compatibility:** requires the `leads` columns the function names (buyer, dealer, vehicle, source, source_reference, estimated_value, last_activity_at). All exist in the migration history.
@@ -67,7 +67,7 @@ select relname, relrowsecurity from pg_class where relname in ('reports','feedba
 -- client roles cannot read the three new tables
 select has_table_privilege('anon','public.reports','select') as anon_reports, has_table_privilege('authenticated','public.feedback','select') as auth_feedback;
 -- lead function present with the expected signature
-select pg_get_function_identity_arguments(oid) from pg_proc where proname='kayad_create_lead_atomic';
+select pg_get_function_identity_arguments(oid) from pg_proc where proname='kayard_create_lead_atomic';
 -- event-type constraint accepts the new values
 select pg_get_constraintdef(oid) like '%temporary_duty_granted%' from pg_constraint where conname='dealer_employment_events_event_type_check';
 ```

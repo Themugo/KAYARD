@@ -5,7 +5,7 @@
 -- below, so this migration is NOT required. Kept for history / if the owner later wants
 -- first-class columns instead of details-jsonb (then the serializer must be updated too).
 -- ************************************************************************************
--- KAYAD Stage 3 — G1 CANDIDATE (NOT APPLIED; NOT a file in supabase/migrations).
+-- KAYARD Stage 3 — G1 CANDIDATE (NOT APPLIED; NOT a file in supabase/migrations).
 -- Purpose: align public.audit_logs with the columns the application already writes and reads
 --   (writers: governanceController, adminRoutes x22, announcementController, bulkAdminController,
 --    middleware/auditLog, middleware/rbac access_denied, services/auditService.logAuditEvent;

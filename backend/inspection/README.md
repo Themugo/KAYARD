@@ -1,14 +1,14 @@
-# KAYAD Inspection Marketplace
+# KAYARD Inspection Marketplace
 
 ## Overview
 
-The **KAYAD Inspection Marketplace** is an independent business ecosystem where verified inspection companies, automotive engineers, and certified mechanics operate their businesses through the KAYAD platform. KAYAD provides technology, standards, bookings, reporting, and trust while inspection providers remain independent businesses responsible for delivering inspection services.
+The **KAYARD Inspection Marketplace** is an independent business ecosystem where verified inspection companies, automotive engineers, and certified mechanics operate their businesses through the KAYARD platform. KAYARD provides technology, standards, bookings, reporting, and trust while inspection providers remain independent businesses responsible for delivering inspection services.
 
 ## Architecture
 
 ```
 ┌─────────────────────────────────────────────────────────────┐
-│                    KAYAD PLATFORM                            │
+│                    KAYARD PLATFORM                            │
 ├─────────────────────────────────────────────────────────────┤
 │                                                             │
 │  ┌──────────────────┐    ┌──────────────────────────────┐   │
@@ -248,4 +248,4 @@ npm test -- --testPathPattern="inspection"
 
 ## License
 
-Internal use - KAYAD Platform
+Internal use - KAYARD Platform

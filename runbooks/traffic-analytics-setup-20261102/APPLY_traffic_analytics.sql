@@ -1,4 +1,4 @@
--- KAYAD traffic analytics setup (hosted database). Run once in the Supabase SQL editor as the project owner.
+-- KAYARD traffic analytics setup (hosted database). Run once in the Supabase SQL editor as the project owner.
 -- Source: supabase/migrations/20261101120000_visitor_analytics.sql (unchanged). Additive and idempotent: CREATE ... IF NOT EXISTS only; no existing data is touched.
 -- After it runs, reload Admin > Traffic Analytics. Data accrues from the first visit after this point (nothing is back-filled).
 

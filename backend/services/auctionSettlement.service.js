@@ -133,7 +133,7 @@ export async function markAuctionPaymentReceived({ outcomeId, paymentId, receipt
   const expectedAmount = Number(outcome.paymentDueAmount ?? outcome.winningAmount);
 
   // The authoritative check (current status, winner identity, amount match)
-  // now happens inside kayad_settle_auction_winner_payment_atomic against a
+  // now happens inside kayard_settle_auction_winner_payment_atomic against a
   // row-locked read, not against the plain findById() above — that earlier
   // read is only used to short-circuit the obvious already-settled case and
   // to look up the payment record. See 20261007190000_auction_winner_payment_deadline_lock.sql:
@@ -165,7 +165,7 @@ export async function markAuctionPaymentReceived({ outcomeId, paymentId, receipt
   // existing seller-payout/ledger infrastructure remains the authority for
   // subsequent disbursement.
   if (outcome.settlementMode === "direct") {
-    const { data: ledgerEntry, error: ledgerError } = await getSupabase().rpc("kayad_post_ledger_entry_atomic", {
+    const { data: ledgerEntry, error: ledgerError } = await getSupabase().rpc("kayard_post_ledger_entry_atomic", {
       p_external_reference: `auction-payment:${paymentId}`,
       p_user_id: outcome.winnerUserId,
       p_amount: expectedAmount,
@@ -236,7 +236,7 @@ export async function defaultAuctionWinner({ outcomeId, actorId, req = null }) {
   const policy = await getAuctionPlatformPolicy();
   const reawardAllowed = Boolean(outcome.reawardEnabled && policy.allowDealerReaward);
 
-  // kayad_default_auction_winner_atomic re-validates status/deadline against
+  // kayard_default_auction_winner_atomic re-validates status/deadline against
   // a row-locked read — see markAuctionPaymentReceived's comment and
   // 20261007190000_auction_winner_payment_deadline_lock.sql. This is the
   // other half of the same race: without the lock, a payment confirmed at

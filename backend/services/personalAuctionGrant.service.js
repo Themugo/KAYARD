@@ -1,7 +1,7 @@
 // Personal-account auction grant (owner decision 2026-12-18).
 // A personal account (role "user") may run auctions ONLY while an admin / super admin / the owner has switched auctions ON for THAT
 // account. The grant is per account, revocable, reason-required and audited. It does NOT replace the per-vehicle safety steps
-// (inspection / custody / admin decision, enforced by the database gate kayad_private_seller_gate): it is the first of two locks.
+// (inspection / custody / admin decision, enforced by the database gate kayard_private_seller_gate): it is the first of two locks.
 // Fail closed: if the grant cannot be read, the answer is "not granted" (and callers surface 503), never "granted".
 // Revoking stops NEW proposals, setups and auction starts. An auction already live runs to completion so bidders are protected.
 import { findOne, create, update, findAll, findById } from "../db/index.js";

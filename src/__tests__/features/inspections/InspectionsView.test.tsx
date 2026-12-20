@@ -93,7 +93,7 @@ describe('InspectionsView', () => {
     expect(await screen.findByText('No inspections yet')).toBeTruthy();
   });
 
-  it('opens a KAYAD report with only stored facts', async () => {
+  it('opens a KAYARD report with only stored facts', async () => {
     getMy.mockResolvedValue({ success: true, orders: [kayardDone] });
     getBookings.mockResolvedValue({ bookings: [] });
     renderView({ viewMode: 'account', initialTab: 'reports' });

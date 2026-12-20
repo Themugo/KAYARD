@@ -7,7 +7,7 @@
 | `src/__tests__/context/PublishedDesignRuntime.test.tsx` | root-cause fix of the flaky test: wait for the CSS variables written by a passive effect instead of reading them right after the text appears |
 | `backend/tests/regression/visitorAnalytics.test.js` | server-time assertion now brackets the request (`before ≤ stamp ≤ after`) instead of a fixed 5 s window |
 | `ci/db-journeys/43_browser_ui.mjs` | NEW real-browser journey (Chromium/Playwright, 36 checks), opt-in |
-| `ci/db-journeys/run.sh` | registers journey 43 behind `KAYAD_CI_BROWSER=1` |
+| `ci/db-journeys/run.sh` | registers journey 43 behind `KAYARD_CI_BROWSER=1` |
 
 ## Documents
 `docs/handover/R14-PRODUCTION-INTEGRATION-AND-RELEASE-CERTIFICATION/` (17 files) and `browser-evidence/` (screenshots).

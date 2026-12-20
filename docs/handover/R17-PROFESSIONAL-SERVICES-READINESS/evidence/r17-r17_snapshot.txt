@@ -1,5 +1,5 @@
-NOTICE:  database "kayad_ci_standin" does not exist, skipping
-NOTICE:  database "kayad_ci_rehearsal17" does not exist, skipping
+NOTICE:  database "kayard_ci_standin" does not exist, skipping
+NOTICE:  database "kayard_ci_rehearsal17" does not exist, skipping
 pg_restore reported warnings (see r17-restore.log)
 snapshot provenance: standin.dump sha256=dc304b33d0649e38110e167168b685972a196dfdddfd93e02de7221a6f71958b
 before: users=2:6ac3c96cb274344af9da640f1e800344 inspection_providers=0:d41d8cd98f00b204e9800998ecf8427e inspection_staff=0:d41d8cd98f00b204e9800998ecf8427e inspection_bookings=0:d41d8cd98f00b204e9800998ecf8427e service_jobs=0:d41d8cd98f00b204e9800998ecf8427e provider_credentials=0:d41d8cd98f00b204e9800998ecf8427e cars=0:d41d8cd98f00b204e9800998ecf8427e notifications=0:d41d8cd98f00b204e9800998ecf8427e 

@@ -709,7 +709,7 @@ class CommunicationsService {
   async generateConversationCode() {
     const timestamp = Date.now().toString(36).toUpperCase();
     const random = crypto.randomBytes(2).toString('hex').toUpperCase();
-    return `KAYAD-Conv-${timestamp.slice(-6)}${random}`;
+    return `KAYARD-Conv-${timestamp.slice(-6)}${random}`;
   }
 
   /**
@@ -718,7 +718,7 @@ class CommunicationsService {
   async generateReminderCode() {
     const timestamp = Date.now().toString(36).toUpperCase();
     const random = crypto.randomBytes(2).toString('hex').toUpperCase();
-    return `KAYAD-Rem-${timestamp.slice(-6)}${random}`;
+    return `KAYARD-Rem-${timestamp.slice(-6)}${random}`;
   }
 
   /**
@@ -727,7 +727,7 @@ class CommunicationsService {
   async generateChannelCode() {
     const timestamp = Date.now().toString(36).toUpperCase();
     const random = crypto.randomBytes(2).toString('hex').toUpperCase();
-    return `KAYAD-Chan-${timestamp.slice(-6)}${random}`;
+    return `KAYARD-Chan-${timestamp.slice(-6)}${random}`;
   }
 
   /**

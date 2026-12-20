@@ -1,5 +1,5 @@
 -- ============================================================
-// KAYAD AI INTELLIGENCE & DECISION ENGINE - DATABASE SCHEMA
+// KAYARD AI INTELLIGENCE & DECISION ENGINE - DATABASE SCHEMA
 // Intelligence layer for Africa's smartest automotive platform
 -- ============================================================
 

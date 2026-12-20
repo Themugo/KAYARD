@@ -11,6 +11,6 @@ describe("country badge branding fields (server is the authority)", () => {
     expect(validateBranding({ countryBadgeShow: "yes" }).ok).toBe(false);
   });
   test("settings saved before this feature (no badge fields) stay valid", () => {
-    expect(validateBranding({ logoText: "KAYAD" }).ok).toBe(true);
+    expect(validateBranding({ logoText: "KAYARD" }).ok).toBe(true);
   });
 });

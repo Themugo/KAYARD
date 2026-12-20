@@ -12,7 +12,7 @@ The existing project already contained the important foundations and they were r
 - PersonalSellingModule is a dashboard section, not a second dashboard.
 - `GET /api/cars/my-listings` is the owner-scoped listing source.
 - `getListingLifecycle()` is the shared frontend lifecycle interpretation.
-- `kayad_personal_listing_lifecycle_atomic` remains the authoritative lifecycle writer.
+- `kayard_personal_listing_lifecycle_atomic` remains the authoritative lifecycle writer.
 - Lifecycle event history and policy visibility events already exist.
 - Existing photo upload, photo removal and cover-photo endpoints were present.
 - Existing edit and guarded soft-delete paths were present.

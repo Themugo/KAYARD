@@ -8,7 +8,7 @@ All results are from the disposable local environment. Raw logs: `evidence/`.
 | Frontend Vitest (full, final run after dark-theme regeneration) | **247 / 247 files; 2,143 passed, 1 skipped, 0 failed** | `evidence/frontend-vitest.txt` |
 | `tsc --noEmit` | **PASS** (rc=0) | |
 | Production build (`npm run build`) | **PASS** (rc=0) | chunk-size warning only |
-| DB journeys `run.sh` with `KAYAD_CI_BROWSER=1`, three consecutive full runs | **overall=PASS ×3** | journeys 43, 44, 46, 47, 49 `fails=0` each run (`evidence/journeys-run1..3.txt`) |
+| DB journeys `run.sh` with `KAYARD_CI_BROWSER=1`, three consecutive full runs | **overall=PASS ×3** | journeys 43, 44, 46, 47, 49 `fails=0` each run (`evidence/journeys-run1..3.txt`) |
 | Journey 49 (garage + professionals, real SQL) | **55 / 55** | |
 | Journey 50 (browser, 8 widths, API stubbed) | **194 / 194** | `evidence/journey-50-browser.txt` |
 | Migration rehearsal (pre-R16 schema, applied twice) | **13 / 13** | `evidence/r16-migration-rehearsal.json` |

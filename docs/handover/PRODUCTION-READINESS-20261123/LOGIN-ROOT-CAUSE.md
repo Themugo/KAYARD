@@ -4,7 +4,7 @@
 **Exact failing stage: NOT ESTABLISHED (Unverified/Blocked on one browser capture).** Everything checkable server-side is healthy for existing accounts; registration is separately and confirmedly broken. The registration migration does **not** fix login.
 
 ## Lifecycle trace (source, Confirmed — `backend/controllers/authController.js`, `src/api/httpClient.ts`, `vercel.json`)
-register → `kayad_register_identity_atomic` (RPC) → email-verification token → `GET /verify-email/:token` → login: email lookup, `user_auth` (lockout, hash), bcrypt, gates (banned/deactivated/deleted, unverified owner, maintenance, **email gate when `REQUIRE_EMAIL_VERIFICATION=true` or `BREVO_API_KEY` is set**, owner MFA), `refresh_tokens` insert, cookie → `protect()` re-reads `users`/`user_auth`/`refresh_tokens` per request → `refresh` (rotates via `kayad_rotate_refresh_token`) → logout (revokes tokens, bumps `token_version`). Supabase Auth is not used. Unified personal account: `role=user` (buyer and seller); dealer/admin are separate roles.
+register → `kayard_register_identity_atomic` (RPC) → email-verification token → `GET /verify-email/:token` → login: email lookup, `user_auth` (lockout, hash), bcrypt, gates (banned/deactivated/deleted, unverified owner, maintenance, **email gate when `REQUIRE_EMAIL_VERIFICATION=true` or `BREVO_API_KEY` is set**, owner MFA), `refresh_tokens` insert, cookie → `protect()` re-reads `users`/`user_auth`/`refresh_tokens` per request → `refresh` (rotates via `kayard_rotate_refresh_token`) → logout (revokes tokens, bumps `token_version`). Supabase Auth is not used. Unified personal account: `role=user` (buyer and seller); dealer/admin are separate roles.
 
 ## Evidence
 | Observation | Class |

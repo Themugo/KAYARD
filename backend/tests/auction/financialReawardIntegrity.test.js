@@ -30,8 +30,8 @@ describe("auction financial and re-award integrity repair contracts", () => {
 
   it("keeps payment confirmation from independently activating a bidder", () => {
     const sqlCallback = migration.slice(
-      migration.indexOf("CREATE OR REPLACE FUNCTION public.kayad_settle_auction_security_hold_atomic"),
-      migration.indexOf("REVOKE ALL ON FUNCTION public.kayad_settle_auction_security_hold_atomic")
+      migration.indexOf("CREATE OR REPLACE FUNCTION public.kayard_settle_auction_security_hold_atomic"),
+      migration.indexOf("REVOKE ALL ON FUNCTION public.kayard_settle_auction_security_hold_atomic")
     );
     // The migration sets status via CASE (suspended/withdrawn/disqualified/expired are preserved); the contract is that the
     // non-terminal outcome is 'pending_eligibility', never 'active'.
@@ -54,7 +54,7 @@ describe("auction financial and re-award integrity repair contracts", () => {
 
   it("does not move an escrow outcome to funding before winner payment", () => {
     const reaward = migration.slice(
-      migration.indexOf("CREATE OR REPLACE FUNCTION public.kayad_reaward_auction_outcome_atomic")
+      migration.indexOf("CREATE OR REPLACE FUNCTION public.kayard_reaward_auction_outcome_atomic")
     );
     expect(reaward).toContain("SET status = 'payment_due'");
     expect(reaward).not.toContain("status = 'escrow_pending_funding'");

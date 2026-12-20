@@ -19,7 +19,7 @@ const checks = [
   ['pay route is rate limited like the generic payment route', /"\/:leadId\/offers\/:offerId\/pay", protect, paymentLimiter/.test(routes)],
   ['service never reads an amount from the request', /amount: Number\(data\.agreedAmount\)/.test(svc) && !/req\.body\.amount/.test(rd('backend/controllers/offerNegotiationController.js'))],
   ['generic payment route honours the agreed settlement', /getActiveSettlementForVehicle/.test(pay) && /agreedSettlement\.agreed_amount/.test(pay)],
-  ['accept branch opens the settlement inside kayad_offer_action', /v_settlement := public\.kayad_offer_settlement_open\(v_new, p_actor_id\)/.test(mig)],
+  ['accept branch opens the settlement inside kayard_offer_action', /v_settlement := public\.kayard_offer_settlement_open\(v_new, p_actor_id\)/.test(mig)],
 ];
 let failed = 0;
 for (const [n, ok] of checks) { console.log(`${ok ? 'PASS' : 'FAIL'} ${n}`); if (!ok) failed++; }

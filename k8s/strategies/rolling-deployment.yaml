@@ -5,8 +5,8 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: kayad-backend-rolling
-  namespace: kayad
+  name: kayard-backend-rolling
+  namespace: kayard
 spec:
   replicas: 3
   strategy:
@@ -16,16 +16,16 @@ spec:
       maxUnavailable: 0  # Maximum number of pods that can be unavailable during the update
   selector:
     matchLabels:
-      app: kayad-backend
+      app: kayard-backend
   template:
     metadata:
       labels:
-        app: kayad-backend
+        app: kayard-backend
         version: v1
     spec:
       containers:
-      - name: kayad-backend
-        image: kayad-backend:latest
+      - name: kayard-backend
+        image: kayard-backend:latest
         # ... rest of container configuration
 
 ---

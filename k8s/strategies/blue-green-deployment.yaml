@@ -7,27 +7,27 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: kayad-backend-blue
-  namespace: kayad
+  name: kayard-backend-blue
+  namespace: kayard
   labels:
-    app: kayad-backend
+    app: kayard-backend
     environment: blue
 spec:
   replicas: 3
   selector:
     matchLabels:
-      app: kayad-backend
+      app: kayard-backend
       environment: blue
   template:
     metadata:
       labels:
-        app: kayad-backend
+        app: kayard-backend
         environment: blue
         version: v1
     spec:
       containers:
-      - name: kayad-backend
-        image: kayad-backend:v1
+      - name: kayard-backend
+        image: kayard-backend:v1
         ports:
         - containerPort: 5000
         # ... rest of container configuration
@@ -37,27 +37,27 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: kayad-backend-green
-  namespace: kayad
+  name: kayard-backend-green
+  namespace: kayard
   labels:
-    app: kayad-backend
+    app: kayard-backend
     environment: green
 spec:
   replicas: 3
   selector:
     matchLabels:
-      app: kayad-backend
+      app: kayard-backend
       environment: green
   template:
     metadata:
       labels:
-        app: kayad-backend
+        app: kayard-backend
         environment: green
         version: v2
     spec:
       containers:
-      - name: kayad-backend
-        image: kayad-backend:v2
+      - name: kayard-backend
+        image: kayard-backend:v2
         ports:
         - containerPort: 5000
         # ... rest of container configuration
@@ -67,10 +67,10 @@ spec:
 apiVersion: v1
 kind: Service
 metadata:
-  name: kayad-backend-blue
-  namespace: kayad
+  name: kayard-backend-blue
+  namespace: kayard
   labels:
-    app: kayad-backend
+    app: kayard-backend
     environment: blue
 spec:
   type: ClusterIP
@@ -78,7 +78,7 @@ spec:
   - port: 80
     targetPort: 5000
   selector:
-    app: kayad-backend
+    app: kayard-backend
     environment: blue
 
 ---
@@ -86,10 +86,10 @@ spec:
 apiVersion: v1
 kind: Service
 metadata:
-  name: kayad-backend-green
-  namespace: kayad
+  name: kayard-backend-green
+  namespace: kayard
   labels:
-    app: kayad-backend
+    app: kayard-backend
     environment: green
 spec:
   type: ClusterIP
@@ -97,7 +97,7 @@ spec:
   - port: 80
     targetPort: 5000
   selector:
-    app: kayad-backend
+    app: kayard-backend
     environment: green
 
 ---
@@ -105,17 +105,17 @@ spec:
 apiVersion: v1
 kind: Service
 metadata:
-  name: kayad-backend
-  namespace: kayad
+  name: kayard-backend
+  namespace: kayard
   labels:
-    app: kayad-backend
+    app: kayard-backend
 spec:
   type: ClusterIP
   ports:
   - port: 80
     targetPort: 80
   selector:
-    app: kayad-backend
+    app: kayard-backend
     environment: blue  # Initially points to blue
 
 ---
@@ -130,10 +130,10 @@ spec:
 
 # Traffic Switching:
 # To switch traffic from blue to green:
-# kubectl patch service kayad-backend -p '{"spec":{"selector":{"environment":"green"}}}'
+# kubectl patch service kayard-backend -p '{"spec":{"selector":{"environment":"green"}}}'
 
 # To switch traffic from green to blue:
-# kubectl patch service kayad-backend -p '{"spec":{"selector":{"environment":"blue"}}}'
+# kubectl patch service kayard-backend -p '{"spec":{"selector":{"environment":"blue"}}}'
 
 # Benefits:
 # - Instant rollback capability
@@ -151,20 +151,20 @@ spec:
 # Automation Script Example:
 # #!/bin/bash
 # # Deploy green environment
-# helm upgrade kayad-backend-green ./helm/kayad-backend --set image.tag=v2 --set environment=green
+# helm upgrade kayard-backend-green ./helm/kayard-backend --set image.tag=v2 --set environment=green
 #
 # # Wait for green to be ready
-# kubectl rollout status deployment/kayad-backend-green
+# kubectl rollout status deployment/kayard-backend-green
 #
 # # Run smoke tests
 # ./scripts/smoke-tests.sh green
 #
 # # Switch traffic to green
-# kubectl patch service kayad-backend -p '{"spec":{"selector":{"environment":"green"}}}'
+# kubectl patch service kayard-backend -p '{"spec":{"selector":{"environment":"green"}}}'
 #
 # # Monitor green environment
 # ./scripts/monitor-deployment.sh green
 #
 # # If successful, decommission blue
-# kubectl delete deployment kayad-backend-blue
-# kubectl delete service kayad-backend-blue
+# kubectl delete deployment kayard-backend-blue
+# kubectl delete service kayard-backend-blue

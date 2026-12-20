@@ -16,11 +16,11 @@ const checks = [
   ['RPC validates participant and decision permissions', /Not a transaction participant/.test(migration) && /Only the recipient/.test(migration) && /Only the sender/.test(migration)],
   ['idempotency is enforced for writes and replay', /UNIQUE \(lead_id, idempotency_key\)/.test(migration) && /Idempotent replay/.test(migration)],
   ['expired offers are recorded, not silently left pending', /status='expired'/.test(migration) && /event_type,amount,idempotency_key/.test(migration)],
-  ['writes are restricted to service role RPC', /REVOKE ALL ON FUNCTION public\.kayad_offer_action/.test(migration) && /TO service_role/.test(migration)],
+  ['writes are restricted to service role RPC', /REVOKE ALL ON FUNCTION public\.kayard_offer_action/.test(migration) && /TO service_role/.test(migration)],
   ['authenticated participant read policies exist', /auth\.uid\(\) = buyer_id OR auth\.uid\(\) = seller_id/.test(migration)],
   ['API routes expose list, submit and action operations', /router\.get\("\/:leadId\/offers"/.test(routes) && /router\.post\("\/:leadId\/offers"/.test(routes) && /:offerId\/actions/.test(routes)],
   ['controller checks lead participants and UUID references', /participant\(lead, req\.user\?\.id\)/.test(controller) && /Invalid offer reference/.test(controller)],
-  ['service uses the canonical atomic RPC', /kayad_offer_action/.test(service)],
+  ['service uses the canonical atomic RPC', /kayard_offer_action/.test(service)],
   ['request schemas validate amounts, actions and idempotency', /idempotencyKey/.test(schema) && /counter/.test(schema)],
   ['frontend API client exposes offer lifecycle calls', /offers\(leadId/.test(client) && /submitOffer/.test(client) && /respondToOffer/.test(client)],
 ];

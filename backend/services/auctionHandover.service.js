@@ -25,15 +25,15 @@ export async function getWinnerHandover({ auctionId, userId }) {
   ];
 
   let contact = null;
-  let coordinatedByKayad = false;
+  let coordinatedByKayard = false;
   if (paid && !done) {
     let privateSeller = true;
     try { privateSeller = (await evaluatePrivateSellerAuctionEligibility(auctionId)).scope !== "not_private_seller"; } catch { privateSeller = true; }
-    if (privateSeller) coordinatedByKayad = true;
+    if (privateSeller) coordinatedByKayard = true;
     else {
       const seller = await findById("users", outcome.organizerId);
       if (seller?.phone) contact = { name: seller.name || "Seller", phone: seller.phone };
     }
   }
-  return { status: outcome.status, settlementMode: outcome.settlementMode || "direct", steps, contact, coordinatedByKayad };
+  return { status: outcome.status, settlementMode: outcome.settlementMode || "direct", steps, contact, coordinatedByKayard };
 }

@@ -16,7 +16,7 @@ const ORG = 'org-1';
 const org = (role: string, extra: Record<string, unknown> = {}) => ({ id: ORG, name: 'Alpha Garage', status: 'active', verificationStatus: 'verified', lifecycleStage: 'ACTIVE', you: { role, branchId: role === 'branch_manager' ? 'b1' : null, staffId: 's-me', isOwner: role === 'owner' }, ...extra });
 const B1 = { id: 'b1', name: 'Nairobi HQ', town: 'Nairobi', status: 'active', is_head_office: true };
 const B2 = { id: 'b2', name: 'Mombasa Rd', town: 'Nairobi', status: 'active', is_head_office: false };
-const booking = (o: Record<string, unknown> = {}) => ({ id: 'bk1', booking_reference: 'KAYAD-1', provider_id: ORG, branch_id: 'b1', status: 'confirmed', scheduled_date: '2026-10-10', scheduled_time: '09:00:00', assigned_staff_id: null, payment_status: 'fully_paid', vehicle_make: 'Toyota', vehicle_model: 'Prado', ...o });
+const booking = (o: Record<string, unknown> = {}) => ({ id: 'bk1', booking_reference: 'KAYARD-1', provider_id: ORG, branch_id: 'b1', status: 'confirmed', scheduled_date: '2026-10-10', scheduled_time: '09:00:00', assigned_staff_id: null, payment_status: 'fully_paid', vehicle_make: 'Toyota', vehicle_model: 'Prado', ...o });
 
 beforeEach(() => {
   cleanup(); Object.values(api).forEach((m) => m.mockReset());
@@ -167,43 +167,43 @@ describe('bookings: routing, assignment, execution', () => {
   it('a manager can assign an eligible inspector of that branch, only when payment is confirmed', async () => {
     api.get.mockResolvedValue(org('operations_manager')); api.assignBooking.mockResolvedValue({});
     api.listMembers.mockResolvedValue({ members: [insp, { ...insp, id: 'm9', name: 'Other Branch', branchId: 'b2' }, { ...insp, id: 'm8', name: 'Suspended', status: 'suspended' }] });
-    api.listBookings.mockResolvedValue({ items: [booking(), booking({ id: 'bk2', booking_reference: 'KAYAD-2', payment_status: 'pending' })], total: 2, page: 1, limit: 20 });
+    api.listBookings.mockResolvedValue({ items: [booking(), booking({ id: 'bk2', booking_reference: 'KAYARD-2', payment_status: 'pending' })], total: 2, page: 1, limit: 20 });
     render(<OrganizationWorkspace organizationId={ORG} />);
-    const first = (await screen.findByText('KAYAD-1')).closest('li') as HTMLElement;
+    const first = (await screen.findByText('KAYARD-1')).closest('li') as HTMLElement;
     const select = within(first).getByLabelText('Assign inspector') as HTMLSelectElement;
     expect([...select.options].map((o) => o.textContent)).toEqual(['Choose…', 'Jane Doe']);
     fireEvent.change(select, { target: { value: 'm1' } }); fireEvent.click(within(first).getByRole('button', { name: 'Assign' }));
     await waitFor(() => expect(api.assignBooking).toHaveBeenCalledWith(ORG, 'bk1', 'm1'));
-    const second = screen.getByText('KAYAD-2').closest('li') as HTMLElement;
+    const second = screen.getByText('KAYARD-2').closest('li') as HTMLElement;
     expect(within(second).queryByLabelText('Assign inspector')).toBeNull(); expect(second.textContent).toMatch(/once the customer's payment is confirmed/);
   });
   it('routing is offered to org-wide roles only (not to a branch manager)', async () => {
     api.get.mockResolvedValue(org('operations_manager')); api.routeBooking.mockResolvedValue({});
     api.listBookings.mockResolvedValue({ items: [booking({ branch_id: null })], total: 1, page: 1, limit: 20 });
     const { unmount } = render(<OrganizationWorkspace organizationId={ORG} />);
-    const li = (await screen.findByText('KAYAD-1')).closest('li') as HTMLElement;
+    const li = (await screen.findByText('KAYARD-1')).closest('li') as HTMLElement;
     fireEvent.change(within(li).getByLabelText('Route to branch'), { target: { value: 'b2' } }); fireEvent.click(within(li).getByRole('button', { name: 'Route' }));
     await waitFor(() => expect(api.routeBooking).toHaveBeenCalledWith(ORG, 'bk1', 'b2'));
     unmount(); api.get.mockResolvedValue(org('branch_manager'));
     render(<OrganizationWorkspace organizationId={ORG} />);
-    const li2 = (await screen.findByText('KAYAD-1')).closest('li') as HTMLElement;
+    const li2 = (await screen.findByText('KAYARD-1')).closest('li') as HTMLElement;
     expect(within(li2).queryByLabelText('Route to branch')).toBeNull();
   });
   it('an inspector only sees execution actions on THEIR assigned job, matching the booking state', async () => {
     api.get.mockResolvedValue(org('inspector')); api.transition.mockResolvedValue({});
-    api.listBookings.mockResolvedValue({ items: [booking({ status: 'inspector_assigned', assigned_staff_id: 's-me' }), booking({ id: 'bk3', booking_reference: 'KAYAD-3', status: 'inspector_assigned', assigned_staff_id: 'someone-else' })], total: 2, page: 1, limit: 20 });
+    api.listBookings.mockResolvedValue({ items: [booking({ status: 'inspector_assigned', assigned_staff_id: 's-me' }), booking({ id: 'bk3', booking_reference: 'KAYARD-3', status: 'inspector_assigned', assigned_staff_id: 'someone-else' })], total: 2, page: 1, limit: 20 });
     render(<OrganizationWorkspace organizationId={ORG} />);
-    const mine = (await screen.findByText('KAYAD-1')).closest('li') as HTMLElement;
+    const mine = (await screen.findByText('KAYARD-1')).closest('li') as HTMLElement;
     expect(within(mine).queryByRole('button', { name: 'Cancel booking' })).toBeNull();
     fireEvent.click(within(mine).getByRole('button', { name: 'Start travelling' }));
     await waitFor(() => expect(api.transition).toHaveBeenCalledWith(ORG, 'bk1', 'travel'));
-    expect(within(screen.getByText('KAYAD-3').closest('li') as HTMLElement).queryAllByRole('button')).toHaveLength(0);
+    expect(within(screen.getByText('KAYARD-3').closest('li') as HTMLElement).queryAllByRole('button')).toHaveLength(0);
   });
   it('a server refusal is shown to the person, and an empty list is explained', async () => {
     api.get.mockResolvedValue(org('operations_manager'));
     api.listBookings.mockResolvedValue({ items: [booking({ status: 'booked' })], total: 1, page: 1, limit: 20 }); api.transition.mockRejectedValue({ response: { data: { message: 'Cannot move from booked to travelling' } } });
     const { unmount } = render(<OrganizationWorkspace organizationId={ORG} />);
-    const li = (await screen.findByText('KAYAD-1')).closest('li') as HTMLElement; fireEvent.click(within(li).getByRole('button', { name: 'Confirm' }));
+    const li = (await screen.findByText('KAYARD-1')).closest('li') as HTMLElement; fireEvent.click(within(li).getByRole('button', { name: 'Confirm' }));
     expect(await screen.findByText('Cannot move from booked to travelling')).toBeTruthy();
     unmount(); api.listBookings.mockResolvedValue({ items: [], total: 0, page: 1, limit: 20 });
     render(<OrganizationWorkspace organizationId={ORG} />);

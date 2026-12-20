@@ -1,4 +1,4 @@
-# KAYAD — Approved Read-Only Schema Rehearsal Runbook (Stage 3 preparation, 2026-10-13)
+# KAYARD — Approved Read-Only Schema Rehearsal Runbook (Stage 3 preparation, 2026-10-13)
 
 **Status: PROCEDURE ONLY — NOTHING IN THIS FILE HAS BEEN EXECUTED.** No production export is authorised by Stage 3. Every step that
 touches production needs the written owner approval in §1. The rehearsal database is disposable, local and never connected to production.
@@ -12,14 +12,14 @@ answer, with evidence, the questions Stage 3 could not close from the repository
 | Do the 26 policies of `20260918130000` and the constraint of `20260918120000` match? | §8 C4 |
 | What SQL did the 35 directly-applied production records run, and the 3 that differ from Git? | §4 step 4, §8 C1 |
 | Does `20260922045606` (governance) differ from its canonical file, and how? | §8 C2 |
-| What are production's real EXECUTE grants and default ACLs for the four `kayad_*` functions? | §8 C5 |
+| What are production's real EXECUTE grants and default ACLs for the four `kayard_*` functions? | §8 C5 |
 | Does the onboarding chain + Stage 3 candidates apply cleanly to the REAL schema? | §7 |
 
 ---
 
 ## 1. Approval required (owner, in writing)
 
-> "I authorise one read-only, schema-only export of KAYAD production (project `ubvgixwhfybbyjuvxboj`) and one read-only export of
+> "I authorise one read-only, schema-only export of KAYARD production (project `ubvgixwhfybbyjuvxboj`) and one read-only export of
 > `supabase_migrations.schema_migrations` for local PostgreSQL 17.6 rehearsal only. No data rows except migration-history text. Files stay on
 > <named machine>, are not committed, and are deleted by <date>."
 
@@ -50,7 +50,7 @@ Stop if `transaction_read_only` is not `on`, or if the history count/max differ 
 ## 4. Export (schema only, plus sanitised history)
 
 ```bash
-mkdir -p ~/kayad-rehearsal-$(date +%Y%m%d) && cd "$_" && umask 077
+mkdir -p ~/kayard-rehearsal-$(date +%Y%m%d) && cd "$_" && umask 077
 # 1. Application schema: public only, schema-only, with privileges and default ACLs (we NEED grants), no owners.
 pg_dump "$PROD_DB_URL" --schema-only --schema=public --no-owner --no-comments --file=prod_public_schema.sql
 # 2. Supabase migration-history TABLE DEFINITION only.

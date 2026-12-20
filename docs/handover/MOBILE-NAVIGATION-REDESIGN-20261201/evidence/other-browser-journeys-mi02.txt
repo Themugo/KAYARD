@@ -1,6 +1,6 @@
 PASS [J1 guest] headline "Drive Your Dream Today"
 FAIL [J1 guest] eyebrow, support copy, both CTAs and trust indicators render :: 
-PASS [J1 guest] no visible legacy "KAYAD" brand text on the homepage
+PASS [J1 guest] no visible legacy "KAYARD" brand text on the homepage
 PASS [J1 guest] no page errors
 PASS [J2 signed-in] hero unchanged and the Sign In button is replaced by the account menu
 PASS [J3 navbar] nav shows "Marketplace"

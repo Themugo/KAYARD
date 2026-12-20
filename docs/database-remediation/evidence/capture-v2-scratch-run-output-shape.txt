@@ -1,6 +1,6 @@
            proname            | args |                               ddl                                
 ------------------------------+------+------------------------------------------------------------------
- kayad_audit_logs_append_only |      | CREATE OR REPLACE FUNCTION public.kayad_audit_logs_append_only()+
+ kayard_audit_logs_append_only |      | CREATE OR REPLACE FUNCTION public.kayard_audit_logs_append_only()+
                               |      |  RETURNS trigger                                                +
                               |      |  LANGUAGE plpgsql                                               +
                               |      | AS $function$ begin return new; end $function$                  +
@@ -9,12 +9,12 @@
 
            proname            |  owner   | security_definer | proconfig | acl | comment 
 ------------------------------+----------+------------------+-----------+-----+---------
- kayad_audit_logs_append_only | postgres | f                |           |     | 
+ kayard_audit_logs_append_only | postgres | f                |           |     | 
 (1 row)
 
            tgname           |  on_table  | tgenabled |                                                                         ddl                                                                         
 ----------------------------+------------+-----------+-----------------------------------------------------------------------------------------------------------------------------------------------------
- trg_audit_logs_append_only | audit_logs | O         | CREATE TRIGGER trg_audit_logs_append_only BEFORE DELETE OR UPDATE ON public.audit_logs FOR EACH ROW EXECUTE FUNCTION kayad_audit_logs_append_only()
+ trg_audit_logs_append_only | audit_logs | O         | CREATE TRIGGER trg_audit_logs_append_only BEFORE DELETE OR UPDATE ON public.audit_logs FOR EACH ROW EXECUTE FUNCTION kayard_audit_logs_append_only()
 (1 row)
 
         relname         |                            ddl                             | rls_enabled | rls_forced | acl 
@@ -68,6 +68,6 @@
 
  dependent_catalog | objid  |          depends_on          
 -------------------+--------+------------------------------
- pg_trigger        | 174908 | kayad_audit_logs_append_only
+ pg_trigger        | 174908 | kayard_audit_logs_append_only
 (1 row)
 

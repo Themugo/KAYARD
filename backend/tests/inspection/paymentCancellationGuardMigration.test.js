@@ -11,11 +11,11 @@ describe('inspection payment/cancellation migration guard', () => {
     expect(sql).toMatch(/WHERE id = p_booking_id\s+FOR UPDATE/i);
     expect(sql).toMatch(/b\.status IN \('cancelled', 'closed', 'no_show'\)/i);
     expect(sql.indexOf("b.status IN ('cancelled', 'closed', 'no_show')"))
-      .toBeLessThan(sql.indexOf('kayad_post_ledger_entry_atomic'));
+      .toBeLessThan(sql.indexOf('kayard_post_ledger_entry_atomic'));
   });
 
   test('keeps the privileged payment RPC service-role-only', () => {
-    expect(sql).toMatch(/REVOKE ALL ON FUNCTION public\.kayad_process_inspection_payment_atomic[\s\S]*FROM PUBLIC/i);
-    expect(sql).toMatch(/GRANT EXECUTE ON FUNCTION public\.kayad_process_inspection_payment_atomic[\s\S]*TO service_role/i);
+    expect(sql).toMatch(/REVOKE ALL ON FUNCTION public\.kayard_process_inspection_payment_atomic[\s\S]*FROM PUBLIC/i);
+    expect(sql).toMatch(/GRANT EXECUTE ON FUNCTION public\.kayard_process_inspection_payment_atomic[\s\S]*TO service_role/i);
   });
 });

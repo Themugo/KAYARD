@@ -5,7 +5,7 @@ const { persistedDeliveryMetadata } = await import("../../services/communication
 const { withRetry, createServiceConfig } = await import("../../utils/retry.js");
 
 describe("ledger metadata redaction", () => {
-  const body = { subject: "Your KAYAD verification code", message: "Your KAYAD verification code is: 123456.", text: "code 123456", html: "<b>123456</b>" };
+  const body = { subject: "Your KAYARD verification code", message: "Your KAYARD verification code is: 123456.", text: "code 123456", html: "<b>123456</b>" };
   test("category 'otp' never persists the rendered body, whatever the event name", () => {
     for (const eventType of ["account.phone_verification", "otp", "anything"]) {
       const m = persistedDeliveryMetadata({ eventType, category: "otp", metadata: { purpose: "x", message: "123456", otpChallengeId: "c1" }, ...body });

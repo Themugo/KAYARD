@@ -7,7 +7,7 @@ import { Client, sql, rec, summary, rawUser, uid, wipeUsers, provisionOwners, de
 
 const WEB = "http://127.0.0.1:5173", SHOTS = "/home/claude/s7/logs/final/shots", PW = "UiGov!Pass#2026f5", OPW = "OwnerOne!Pass#2026f5";
 const AXE = process.env.AXE_PATH || "/home/claude/s7/tools/axe/node_modules/axe-core/axe.min.js";
-const em = (t) => `${t}-5f5ui@kayad-test.example`;
+const em = (t) => `${t}-5f5ui@kayard-test.example`;
 fs.mkdirSync(SHOTS, { recursive: true });
 cleanTestData(); wipeUsers([em("admin"), em("marketing"), em("pdealer1"), em("pdealer2"), em("odealer")]);
 
@@ -19,7 +19,7 @@ async function login(p, email, pw) {
   await p.goto(`${WEB}/login`, { waitUntil: "networkidle" });
   await p.getByPlaceholder("you@example.com").fill(email);
   await p.getByPlaceholder("Enter your password").fill(pw);
-  await p.getByRole("button", { name: /Continue to KAYAD/ }).click();
+  await p.getByRole("button", { name: /Continue to KAYARD/ }).click();
   await p.waitForURL((u) => !u.pathname.includes("login"), { timeout: 20000 });
   await p.waitForLoadState("networkidle").catch(() => {});
 }

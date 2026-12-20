@@ -2,7 +2,7 @@
 
 ## Provenance
 * Brand: **KAYARD KE** (owner brand rule).
-* Repository: https://github.com/Themugo/KAYAD. Foundation tree: `KAYARD-KE-R15-AUTO-SERVICES-INTEGRATION-CERTIFICATION-20261130B.zip` (extracted as the baseline for diffs).
+* Repository: https://github.com/Themugo/KAYARD. Foundation tree: `KAYARD-KE-R15-AUTO-SERVICES-INTEGRATION-CERTIFICATION-20261130B.zip` (extracted as the baseline for diffs).
 * Task: R16 master prompt — Inspector & Mechanic Registration, Professional Verification, Inspection Business and Garage Operational Portals.
 * No commit, push, merge, deploy or hosted migration was made by this work. Hosted Supabase was used read-only. No secrets were requested or stored.
 

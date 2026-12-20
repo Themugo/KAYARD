@@ -331,7 +331,7 @@ export async function inviteStaff(ownerId, providerId, email, role) {
   return created;
 }
 
-/** Accept is bound to the invited user, single-use and time-limited inside the database (kayad_org_member_accept). */
+/** Accept is bound to the invited user, single-use and time-limited inside the database (kayard_org_member_accept). */
 export async function acceptAffiliation(userId, staffId) {
   const result = await acceptInvitation(userId, staffId);
   // The business owner learns the invitee joined. Recipient comes from the stored membership, never from the request.

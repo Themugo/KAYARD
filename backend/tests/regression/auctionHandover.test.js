@@ -19,12 +19,12 @@ describe("winner handover", () => {
     expect(h.contact).toEqual({ name: "Kenya Motors", phone: "0722000111" });
     expect(h.steps.find((s) => s.key === "collect").state).toBe("current");
   });
-  it("private sellers' (and unverifiable) contact is never released; KAYAD coordinates", async () => {
+  it("private sellers' (and unverifiable) contact is never released; KAYARD coordinates", async () => {
     outcome = { ...base, status: "payment_received", paymentStatus: "paid" };
     for (const sc of ["private_seller_proposal", "boom"]) {
       scope = sc;
       const h = await getWinnerHandover({ auctionId: "a", userId: "w1" });
-      expect(h.contact).toBeNull(); expect(h.coordinatedByKayad).toBe(true);
+      expect(h.contact).toBeNull(); expect(h.coordinatedByKayard).toBe(true);
     }
   });
   it("only the winner; none for no-sale", async () => {

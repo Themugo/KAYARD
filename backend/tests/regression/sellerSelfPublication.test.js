@@ -57,7 +57,7 @@ let dealerCars = [];
 let updateError = null;
 let lastUpdate = null;
 let rpcCalls = [];
-// Fake of kayad_dealer_listing_lifecycle_atomic: enforces ownership and the sold / moderation refusals the real function enforces.
+// Fake of kayard_dealer_listing_lifecycle_atomic: enforces ownership and the sold / moderation refusals the real function enforces.
 const NEXT = { publish: "available", hide: "hidden", mark_sold: "sold" };
 const sb = {
   rpc: async (name, a) => {

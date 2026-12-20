@@ -5,11 +5,11 @@ const { chromium } = createRequire(import.meta.url)('playwright');
 const BASE = process.argv[2] || 'http://127.0.0.1:4173';
 const WIDTHS = [320, 340, 360, 375, 390, 412, 430, 480, 600, 768, 820, 900, 1024, 1180, 1280, 1440, 1680, 1920];
 const SURFACES = [['/', null], ['/?nav=discovery', null], ['/?nav=inspections', null], ['/?nav=dashboard', 'user'], ['/?nav=seller-platform', 'individual_seller'], ['/?nav=dealer-dashboard', 'dealer'], ['/login', null]];
-const cars = Array.from({ length: 8 }, (_, i) => ({ id: `c${i}`, _id: `c${i}`, title: `2019 Toyota Prado ${i}`, brand: 'Toyota', model: 'Prado', year: 2019, price: 4e6, mileage: 40000, fuel: 'Petrol', transmission: 'Automatic', bodyType: 'SUV', city: 'Nairobi', status: 'available', images: [{ url: '/hero/kayad-prado.png' }], createdAt: new Date().toISOString() }));
+const cars = Array.from({ length: 8 }, (_, i) => ({ id: `c${i}`, _id: `c${i}`, title: `2019 Toyota Prado ${i}`, brand: 'Toyota', model: 'Prado', year: 2019, price: 4e6, mileage: 40000, fuel: 'Petrol', transmission: 'Automatic', bodyType: 'SUV', city: 'Nairobi', status: 'available', images: [{ url: '/hero/kayard-prado.png' }], createdAt: new Date().toISOString() }));
 const b = await chromium.launch(); let n = 0, bad = 0;
 for (const w of WIDTHS) for (const [path, role] of SURFACES) {
   const ctx = await b.newContext({ viewport: { width: w, height: w < 700 ? 800 : 900 }, isMobile: w < 700, hasTouch: w < 700 });
-  if (role) await ctx.addInitScript(() => localStorage.setItem('kayad_session_hint', '1'));
+  if (role) await ctx.addInitScript(() => localStorage.setItem('kayard_session_hint', '1'));
   const page = await ctx.newPage(); const errs = []; page.on('pageerror', (e) => errs.push(e.message));
   await page.route('**/api/**', (r) => { const p = new URL(r.request().url()).pathname; const j = (s, x) => r.fulfill({ status: s, contentType: 'application/json', body: JSON.stringify(x) });
     if (/csrf$/.test(p)) return j(200, { success: true, csrfToken: 'x'.repeat(48) });

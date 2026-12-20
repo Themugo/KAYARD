@@ -58,7 +58,7 @@ const DealerOverview: React.FC<Props> = (p) => {
       {/* HERO */}
       <section aria-label="Dealership command centre" data-testid="dealer-command-banner" className="dcc-hero px-6 py-5 sm:px-8 sm:py-6">
         <div aria-hidden="true" className="dcc-hero-slash" />
-        <div aria-hidden="true" className="dcc-hero-photo" style={{ backgroundImage: `url('${p.heroImage || '/hero/kayad-land-cruiser-cutout.png'}')`, backgroundSize: 'contain', backgroundPosition: 'right 3% center' }} />
+        <div aria-hidden="true" className="dcc-hero-photo" style={{ backgroundImage: `url('${p.heroImage || '/hero/kayard-land-cruiser-cutout.png'}')`, backgroundSize: 'contain', backgroundPosition: 'right 3% center' }} />
         <div className="dcc-hero-copy">
           <p className="text-[11px] font-extrabold uppercase tracking-[.14em] text-[var(--dcc-teal)]">KAYARD.KE · Dealer account</p>
           <h2 className="mt-1 text-[26px] font-extrabold leading-tight sm:text-[30px]">Run your dealership from one place</h2>

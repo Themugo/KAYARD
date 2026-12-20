@@ -27,7 +27,7 @@ export default function WinnerHandoverPanel({ auctionId, refreshKey }: { auction
           <a href={`tel:${h.contact.phone}`} className="btn btn-outline" style={{ marginTop: 10, minHeight: 44, display: 'inline-flex', alignItems: 'center', gap: 8 }}><Phone size={16} aria-hidden="true" /> {h.contact.phone}</a>
         </div>
       )}
-      {h.coordinatedByKayad && <p style={{ marginTop: 14, fontSize: 13, display: 'flex', gap: 8 }}><ShieldCheck size={16} aria-hidden="true" /> For your safety, KAYARD.KE coordinates collection for private sellers. We will contact you.</p>}
+      {h.coordinatedByKayard && <p style={{ marginTop: 14, fontSize: 13, display: 'flex', gap: 8 }}><ShieldCheck size={16} aria-hidden="true" /> For your safety, KAYARD.KE coordinates collection for private sellers. We will contact you.</p>}
     </section>
   );
 }

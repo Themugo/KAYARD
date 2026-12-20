@@ -8,14 +8,14 @@ import AdminSiteDesigns, { DesignPreviewPane } from '../../../pages/admin/AdminS
 import { getActivePreview, stopPreview } from '../../../services/designPreview';
 
 const cfg = () => ({
-  brand: { logoType: 'text', logoUrl: '', logoText: 'KAYAD', brandTagline: 'Tagline', footerDescription: 'Footer text', footerCopyright: 'Copy' },
+  brand: { logoType: 'text', logoUrl: '', logoText: 'KAYARD', brandTagline: 'Tagline', footerDescription: 'Footer text', footerCopyright: 'Copy' },
   colors: { primaryColor: '#176B87', primaryLight: '#13B8A6', primaryDark: '#0A3340', primaryGlow: 'rgba(23, 107, 135, 0.22)', accentColor: '#13B8A6', backgroundColor: '#F6FAF9', surfaceColor: '#EEF7F5', cardColor: '#FFFFFF', textColor: '#0A3340', textMutedColor: '#64748B', textDimColor: '#94A3B8', borderColor: '#D7E7E4', successColor: '#10B981', dangerColor: '#EF4444', warningColor: '#176B87', infoColor: '#176B87' },
   typography: { fontDisplay: 'Outfit', fontBody: 'Plus Jakarta Sans' },
   hero: { backgroundUrl: '/hero/x.jpg', overlayColor: '#EEF7F5', overlayOpacityPct: 18, showVehicleInfoCards: true, rotationSeconds: 6.5 },
   announcement: { enabled: true, text: 'Welcome', backgroundColor: '#0A3340', textColor: '#FFFFFF', heightPx: 36, scrollSeconds: 34, direction: 'left', transition: 'scroll' },
 });
 const D1 = (over = {}) => ({ id: 'd1', name: 'Spring', description: 'desc', revision: 1, config: cfg(), createdAt: '2026-11-01T08:00:00Z', updatedAt: '2026-11-01T08:00:00Z', isPublished: false, hasUnpublishedChanges: false, ...over });
-const overview = (over = {}) => ({ success: true, designs: [{ ...D1(), config: undefined }], starters: [{ id: 'kayad-default', name: 'KAYAD default' }], published: null, live: cfg(), ...over });
+const overview = (over = {}) => ({ success: true, designs: [{ ...D1(), config: undefined }], starters: [{ id: 'kayard-default', name: 'KAYARD default' }], published: null, live: cfg(), ...over });
 
 beforeEach(() => {
   vi.clearAllMocks(); localStorage.clear(); sessionStorage.clear();
@@ -71,17 +71,17 @@ describe('AdminSiteDesigns', () => {
     const user = userEvent.setup(); const first = render(<AdminSiteDesigns />);
     await user.click(await screen.findByRole('button', { name: /Spring/ })); await screen.findByLabelText('Design name');
     fireEvent.change(screen.getByLabelText('Logo text'), { target: { value: 'KEPT' } });
-    await waitFor(() => expect(localStorage.getItem('kayad_design_draft_d1')).toContain('KEPT'));
+    await waitFor(() => expect(localStorage.getItem('kayard_design_draft_d1')).toContain('KEPT'));
     first.unmount();
     render(<AdminSiteDesigns />); await user.click(await screen.findByRole('button', { name: /Spring/ })); await screen.findByTestId('restored-note');
     expect(screen.getByLabelText('Logo text')).toHaveValue('KEPT');
-    await user.click(screen.getByRole('button', { name: 'Discard them' })); expect(screen.getByLabelText('Logo text')).toHaveValue('KAYAD'); expect(localStorage.getItem('kayad_design_draft_d1')).toBeNull();
+    await user.click(screen.getByRole('button', { name: 'Discard them' })); expect(screen.getByLabelText('Logo text')).toHaveValue('KAYARD'); expect(localStorage.getItem('kayard_design_draft_d1')).toBeNull();
   });
   test('Publish is blocked while there are unsaved edits, then needs an explicit confirmation and reports the result', async () => {
     const user = userEvent.setup(); await open(user);
     fireEvent.change(screen.getByLabelText('Logo text'), { target: { value: 'Z' } });
     expect(screen.getByRole('button', { name: 'Publish' })).toBeDisabled(); expect(screen.getByTestId('dirty-note')).toBeInTheDocument();
-    fireEvent.change(screen.getByLabelText('Logo text'), { target: { value: 'KAYAD' } });
+    fireEvent.change(screen.getByLabelText('Logo text'), { target: { value: 'KAYARD' } });
     await user.click(screen.getByRole('button', { name: 'Publish' }));
     const dlg = await screen.findByRole('dialog', { name: 'Publish this design?' }); expect(api.siteDesignPublish).not.toHaveBeenCalled();
     api.siteDesignPublish.mockResolvedValue({ publication: { id: 'p1' } });
@@ -108,10 +108,10 @@ describe('AdminSiteDesigns', () => {
   });
   test('create from the current site / a starter / a design, then open it', async () => {
     const user = userEvent.setup(); render(<AdminSiteDesigns />); await user.click(await screen.findByRole('button', { name: 'New design' }));
-    await user.type(screen.getByLabelText('New design name'), 'Autumn'); await user.selectOptions(screen.getByLabelText('Start from'), 'starter:kayad-default');
+    await user.type(screen.getByLabelText('New design name'), 'Autumn'); await user.selectOptions(screen.getByLabelText('Start from'), 'starter:kayard-default');
     api.siteDesignCreate.mockResolvedValue({ design: D1({ id: 'd2', name: 'Autumn' }) }); api.siteDesign.mockResolvedValue({ design: D1({ id: 'd2', name: 'Autumn' }) });
     await user.click(screen.getByRole('button', { name: 'Create design' }));
-    await waitFor(() => expect(api.siteDesignCreate).toHaveBeenCalledWith({ name: 'Autumn', description: undefined, from: { type: 'starter', id: 'kayad-default' } }));
+    await waitFor(() => expect(api.siteDesignCreate).toHaveBeenCalledWith({ name: 'Autumn', description: undefined, from: { type: 'starter', id: 'kayard-default' } }));
     await waitFor(() => expect(screen.getByLabelText('Design name')).toHaveValue('Autumn'));
   });
   test('duplicate and rename call the server', async () => {
@@ -164,9 +164,9 @@ describe('AdminSiteDesigns', () => {
 
 describe('DesignPreviewPane', () => {
   test('desktop and mobile widths, image logo when configured', () => {
-    const c = cfg(); c.brand = { ...c.brand, logoType: 'image', logoUrl: '/branding/kayad-road-mark.svg' };
+    const c = cfg(); c.brand = { ...c.brand, logoType: 'image', logoUrl: '/branding/kayard-road-mark.svg' };
     const { rerender } = render(<DesignPreviewPane config={c} mobile={false} />);
-    expect(screen.getByTestId('preview-logo')).toHaveAttribute('src', '/branding/kayad-road-mark.svg'); expect(screen.getByTestId('preview-pane')).toHaveAttribute('data-viewport', 'desktop');
+    expect(screen.getByTestId('preview-logo')).toHaveAttribute('src', '/branding/kayard-road-mark.svg'); expect(screen.getByTestId('preview-pane')).toHaveAttribute('data-viewport', 'desktop');
     rerender(<DesignPreviewPane config={c} mobile />); expect(screen.getByTestId('preview-pane')).toHaveStyle({ width: '360px' });
   });
 });

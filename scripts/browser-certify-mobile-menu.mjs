@@ -20,7 +20,7 @@ const log = (name, ok, detail) => { total++; if (!ok) failures++; console.log(`$
 
 async function newPage(browser, vp, role) {
   const ctx = await browser.newContext({ viewport: { width: vp.w, height: vp.h }, deviceScaleFactor: 2, isMobile: vp.mobile, hasTouch: vp.mobile });
-  if (role) await ctx.addInitScript(() => { try { localStorage.setItem('kayad_session_hint', '1'); } catch {} });
+  if (role) await ctx.addInitScript(() => { try { localStorage.setItem('kayard_session_hint', '1'); } catch {} });
   const page = await ctx.newPage();
   page.__errors = []; page.on('pageerror', (e) => page.__errors.push(String(e).slice(0, 200)));
   await page.route('**/api/**', async (route) => {

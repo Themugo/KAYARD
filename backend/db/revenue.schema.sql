@@ -1,5 +1,5 @@
 -- ============================================================
-// KAYAD REVENUE & COMMERCIAL PLATFORM - DATABASE SCHEMA
+// KAYARD REVENUE & COMMERCIAL PLATFORM - DATABASE SCHEMA
 // Financial operating system for commercial relationships
 // ============================================================
 
@@ -53,7 +53,7 @@ CREATE TABLE IF NOT EXISTS business_subscriptions (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
 
   -- Subscription
-  subscription_code VARCHAR(50) UNIQUE NOT NULL, -- KAYAD-Sub-XXXXXXXX
+  subscription_code VARCHAR(50) UNIQUE NOT NULL, -- KAYARD-Sub-XXXXXXXX
 
   -- Business
   business_id UUID NOT NULL,
@@ -136,7 +136,7 @@ CREATE TABLE IF NOT EXISTS invoices (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
 
   -- Invoice
-  invoice_number VARCHAR(50) UNIQUE NOT NULL, -- KAYAD-INV-YYYYMM-XXXX
+  invoice_number VARCHAR(50) UNIQUE NOT NULL, -- KAYARD-INV-YYYYMM-XXXX
   invoice_code VARCHAR(50) UNIQUE NOT NULL,
 
   -- Business
@@ -197,7 +197,7 @@ CREATE TABLE IF NOT EXISTS payments (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
 
   -- Payment
-  payment_code VARCHAR(50) UNIQUE NOT NULL, -- KAYAD-Pay-XXXXXXXX
+  payment_code VARCHAR(50) UNIQUE NOT NULL, -- KAYARD-Pay-XXXXXXXX
 
   -- Business
   business_id UUID NOT NULL,

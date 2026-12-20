@@ -1,5 +1,5 @@
 // LOCAL REAL-SCHEMA REHEARSAL (opt-in): drives the REAL validateCar -> createCar -> Car.create -> db layer, and the REAL
-// kayad_create_dealer_listing_atomic function, against a THROWAWAY local PostgreSQL built from supabase/migrations.
+// kayard_create_dealer_listing_atomic function, against a THROWAWAY local PostgreSQL built from supabase/migrations.
 // NOT run against any hosted database. Skipped unless REHEARSAL_PG=1 (and PGHOST/PGPORT point at a local socket, database "rehearsal_listing").
 //   See scripts/rehearse-listing-local.sh
 import { describe, test, expect, beforeAll, beforeEach, jest } from "@jest/globals";
@@ -103,7 +103,7 @@ d("listing creation against the REAL schema (local throwaway Postgres)", () => {
   // Like vehicleApi.createCar: empty values are NOT sent at all.
   const formBody = (o = {}) => Object.fromEntries(Object.entries({ title: "Toyota Axio 2015", brand: "Toyota", model: "Axio", year: "2015", price: "1500000", mileage: "82000", fuel: "Petrol", transmission: "Automatic", color: "White", condition: "Ex-Japan", city: "Nairobi", description: "Clean car", ...o }).filter(([, v]) => v !== "" && v !== undefined));
   const run = async (body) => {
-    const req = { method: "POST", user: { id: DEALER, role: "dealer" }, body, files: [{ path: "/tmp/kayad-a.jpg", originalname: "a.jpg", mimetype: "image/jpeg" }], get: () => undefined };
+    const req = { method: "POST", user: { id: DEALER, role: "dealer" }, body, files: [{ path: "/tmp/kayard-a.jpg", originalname: "a.jpg", mimetype: "image/jpeg" }], get: () => undefined };
     const r = { code: 200, body: null, headersSent: false, status(c) { this.code = c; return this; }, json(b) { this.body = b; this.headersSent = true; return this; } };
     let nexted = false;
     validateCar(req, r, () => { nexted = true; });

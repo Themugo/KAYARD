@@ -5,13 +5,13 @@
 select pg_get_functiondef(p.oid) || ';' as ddl
   from pg_proc p
  where p.pronamespace = 'public'::regnamespace and p.prokind in ('f','p')
-   and p.proname in ('kayad_add_inspection_dispute_evidence_atomic','kayad_add_service_job_dispute_evidence_atomic','kayad_admin_approve_action',
-     'kayad_admin_authorize_capability','kayad_admin_execute_auction_action','kayad_admin_execute_escrow_action','kayad_admin_execute_identity_action',
-     'kayad_admin_execute_listing_action','kayad_admin_execute_payment_action','kayad_admin_get_control_plane','kayad_admin_request_action',
-     'kayad_admin_resolve_inspection_dispute_atomic','kayad_admin_resolve_service_job_dispute_atomic','kayad_admin_set_control_state',
-     'kayad_admin_set_provider_status','kayad_audit_logs_append_only','kayad_create_private_listing_atomic','kayad_create_support_ticket_atomic',
-     'kayad_escrow_eligibility','kayad_get_inspection_quote','kayad_get_inspection_report_access','kayad_open_inspection_dispute_atomic',
-     'kayad_open_service_job_dispute_atomic','kayad_purchase_inspection_report_download','kayad_transition_service_job_atomic')
+   and p.proname in ('kayard_add_inspection_dispute_evidence_atomic','kayard_add_service_job_dispute_evidence_atomic','kayard_admin_approve_action',
+     'kayard_admin_authorize_capability','kayard_admin_execute_auction_action','kayard_admin_execute_escrow_action','kayard_admin_execute_identity_action',
+     'kayard_admin_execute_listing_action','kayard_admin_execute_payment_action','kayard_admin_get_control_plane','kayard_admin_request_action',
+     'kayard_admin_resolve_inspection_dispute_atomic','kayard_admin_resolve_service_job_dispute_atomic','kayard_admin_set_control_state',
+     'kayard_admin_set_provider_status','kayard_audit_logs_append_only','kayard_create_private_listing_atomic','kayard_create_support_ticket_atomic',
+     'kayard_escrow_eligibility','kayard_get_inspection_quote','kayard_get_inspection_report_access','kayard_open_inspection_dispute_atomic',
+     'kayard_open_service_job_dispute_atomic','kayard_purchase_inspection_report_download','kayard_transition_service_job_atomic')
  order by p.proname;
 -- 2) hosted-only tables (7): columns, constraints, indexes, RLS flag
 select 'CREATE TABLE IF NOT EXISTS public.' || c.relname || E' (\n' ||

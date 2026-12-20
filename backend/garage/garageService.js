@@ -57,7 +57,7 @@ async function ownerOf(providerId) { try { return (await sb().from('inspection_p
 export async function createRequest(userId, b, headerKey) {
   const key = b.idempotencyKey || headerKey;
   if (!key || String(key).length < 8) throw new AppError('An Idempotency-Key is required', 400);
-  const r = await rpc('kayad_garage_request_create', {
+  const r = await rpc('kayard_garage_request_create', {
     p_user: userId, p_provider: b.providerId, p_category: b.category, p_title: b.title, p_description: b.description,
     p_symptoms: b.symptoms ?? null, p_car: b.carId ?? null, p_vehicle_description: b.vehicleDescription ?? null, p_idem: String(key).slice(0, 120), p_location: b.location ?? null,
   });
@@ -106,7 +106,7 @@ export async function getMyRequest(userId, jobId) {
 }
 
 export async function customerAct(userId, jobId, action, payload) {
-  const r = await rpc('kayad_garage_job_act', { p_actor: userId, p_job: jobId, p_action: action, p_payload: payload || {} });
+  const r = await rpc('kayard_garage_job_act', { p_actor: userId, p_job: jobId, p_action: action, p_payload: payload || {} });
   const o = await ownerOf(r.job.provider_id);
   if (['cancel', 'clarify_reply', 'estimate_accept', 'estimate_reject'].includes(action)) {
     const label = { cancel: 'cancelled the request', clarify_reply: 'answered your question', estimate_accept: 'accepted your estimate', estimate_reject: 'declined your estimate' }[action];
@@ -153,14 +153,14 @@ export async function getJob(providerId, standing, jobId) {
 }
 
 export async function saveEstimate(actor, jobId, b) {
-  return rpc('kayad_garage_estimate_save', { p_actor: actor, p_job: jobId, p_items: b.items.map((i) => ({ kind: i.kind, description: i.description, quantity: i.quantity, unitPrice: i.unitPrice })), p_tax_bps: b.taxBps ?? 0, p_notes: b.notes ?? null, p_valid_until: b.validUntil ?? null });
+  return rpc('kayard_garage_estimate_save', { p_actor: actor, p_job: jobId, p_items: b.items.map((i) => ({ kind: i.kind, description: i.description, quantity: i.quantity, unitPrice: i.unitPrice })), p_tax_bps: b.taxBps ?? 0, p_notes: b.notes ?? null, p_valid_until: b.validUntil ?? null });
 }
 
 export async function providerAct(actor, providerId, jobId, action, payload) {
   // The job must belong to the organization in the URL, otherwise a member of garage A could address a garage B job by id.
   const own = must(await sb().from('service_jobs').select('id,requester_id').eq('id', jobId).eq('provider_id', providerId).maybeSingle(), 'job');
   if (!own) throw new AppError('Service request not found', 404, { code: 'GARAGE_NOT_FOUND' });
-  const r = await rpc('kayad_garage_job_act', { p_actor: actor, p_job: jobId, p_action: action, p_payload: payload || {} });
+  const r = await rpc('kayard_garage_job_act', { p_actor: actor, p_job: jobId, p_action: action, p_payload: payload || {} });
   const ev = ACTION_EVENT[action];
   if (ev && NOTIFY_CUSTOMER[ev] && !(action === 'jobcard_update' && !payload?.message)) notify(own.requester_id, ...NOTIFY_CUSTOMER[ev], '/?nav=inspections');
   // R16B: tell the assigned person (resolved server-side from the staff row the database just validated; never from a user-supplied address).

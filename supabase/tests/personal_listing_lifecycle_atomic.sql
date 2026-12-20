@@ -1,4 +1,4 @@
--- Personal listing lifecycle: real-database certification of kayad_personal_listing_lifecycle_atomic.
+-- Personal listing lifecycle: real-database certification of kayard_personal_listing_lifecycle_atomic.
 -- Run ONLY against a disposable local PostgreSQL built from supabase/migrations. One transaction, rolled back.
 \set ON_ERROR_STOP on
 BEGIN;
@@ -16,7 +16,7 @@ CREATE OR REPLACE FUNCTION pg_temp.act(p_car uuid, p_owner uuid, p_action text) 
 DECLARE r jsonb;
 BEGIN
   BEGIN
-    r := public.kayad_personal_listing_lifecycle_atomic(p_car, p_owner, p_action);
+    r := public.kayard_personal_listing_lifecycle_atomic(p_car, p_owner, p_action);
     RETURN 'OK:' || (r->>'status');
   EXCEPTION WHEN OTHERS THEN RETURN SQLERRM; END;
 END $$;

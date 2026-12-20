@@ -1,6 +1,6 @@
 -- ============================================================
-// KAYAD ENTERPRISE CONTENT STUDIO - DATABASE SCHEMA
-// Digital Publishing Platform for KAYAD Ecosystem
+// KAYARD ENTERPRISE CONTENT STUDIO - DATABASE SCHEMA
+// Digital Publishing Platform for KAYARD Ecosystem
 -- ============================================================
 
 -- ============================================================

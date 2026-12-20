@@ -91,7 +91,7 @@ export const startFakePostgrest = async (options = {}) => {
         const broken = options.brokenFunctions?.[fn];
         if (broken === "no_return") return err(res, 400, "2F005", "control reached end of function without RETURN");
         if (broken === "empty") return send(res, 200, null);
-        if (fn === "kayad_register_identity_atomic") {
+        if (fn === "kayard_register_identity_atomic") {
           const users = (db.users ||= []);
           const auth = (db.user_auth ||= []);
           // Mirrors 20261206090000_register_identity_retire_individual_seller.sql: only user|dealer, and a real (trimmed) name.

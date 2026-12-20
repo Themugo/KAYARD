@@ -13,7 +13,7 @@ export async function listLeadOffers(leadId) {
 }
 
 export async function performOfferAction({ leadId, actorId, action, amount, message, offerId, idempotencyKey }) {
-  const { data, error } = await getSupabase().rpc("kayad_offer_action", {
+  const { data, error } = await getSupabase().rpc("kayard_offer_action", {
     p_lead_id: leadId, p_actor_id: actorId, p_action: action,
     p_amount: amount ?? null, p_message: message ?? null,
     p_offer_id: offerId ?? null, p_idempotency_key: idempotencyKey,

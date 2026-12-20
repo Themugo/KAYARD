@@ -1,4 +1,4 @@
--- KAYAD Stage 4 — READ-ONLY preflight for identity, session, role and listing-lifecycle contracts (2026-10-18).
+-- KAYARD Stage 4 — READ-ONLY preflight for identity, session, role and listing-lifecycle contracts (2026-10-18).
 -- SELECT-only. Emits counts and catalog facts only: NO emails, names, password hashes, tokens or other personal data.
 -- Run against an APPROVED, IDENTIFIED target (staging branch preferred). NEVER against an unidentified host.
 -- It complements (does not replace) ../stage3-database-contract-20261018/01_READONLY_PREFLIGHT_G1_G2_G3.sql (audit_logs, cars.status,
@@ -82,11 +82,11 @@ SELECT p.proname,
        has_function_privilege('authenticated', p.oid, 'EXECUTE') AS authenticated_exec,
        has_function_privilege('service_role', p.oid, 'EXECUTE') AS service_role_exec
 FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
-WHERE n.nspname = 'public' AND p.proname = 'kayad_register_identity_atomic';
+WHERE n.nspname = 'public' AND p.proname = 'kayard_register_identity_atomic';
 --     Definition text for a manual diff against 20261001090000_registration_onboarding_integrity.sql (no data):
 SELECT pg_get_functiondef(p.oid) AS definition
 FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
-WHERE n.nspname = 'public' AND p.proname = 'kayad_register_identity_atomic';
+WHERE n.nspname = 'public' AND p.proname = 'kayard_register_identity_atomic';
 --     Record any DIFFERENCE between this definition and the repository (the 2026-10-11 production catalog observation is historical evidence only).
 
 -- C1. Listing statuses present vs the live constraint (decision D3; Stage 4 S4-C-01..03).

@@ -21,8 +21,8 @@ describe("Transaction lifecycle integrity contracts", () => {
 
   test("canonical migration contains atomic auto-bid and close functions", () => {
     const sql = read("supabase/migrations/20260905060000_transaction_lifecycle_integrity.sql");
-    expect(sql).toContain("kayad_auto_bid_atomic");
-    expect(sql).toContain("kayad_close_auction_atomic");
+    expect(sql).toContain("kayard_auto_bid_atomic");
+    expect(sql).toContain("kayard_close_auction_atomic");
     expect(sql).toContain("FOR UPDATE");
     expect(sql).toContain("status = 'won'");
     expect(sql).toContain("status = 'lost'");
