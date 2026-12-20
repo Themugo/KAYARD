@@ -1,7 +1,7 @@
 // Dealer approval: ONE place that decides whether a pending dealer application may be approved and turns the atomic database decision into
 // an actionable result.
 //
-// The database function public.kayad_apply_dealer_verification_atomic is the transactional authority (users + dealers + dealer_verifications
+// The database function public.kayard_apply_dealer_verification_atomic is the transactional authority (users + dealers + dealer_verifications
 // + audit row in one transaction, with row locks). It REQUIRES: a non-empty reason, an acting user whose users row is role admin|superadmin
 // with status approved, an existing dealers row and an existing dealer_verifications row. Before this service existed the route sent no
 // reason, never checked the rest and let every database exception surface as an opaque 500, so approval could not succeed and the
@@ -156,7 +156,7 @@ export async function approveDealer({ user, actorId, reason }, deps) {
       throw new DealerDecisionError("DEALER_APPLICATION_INCOMPLETE", assessed.blockers.map((b) => b.message).join(" "), 409, { blockers: assessed.blockers });
     }
 
-    const { data, error } = await d.rpc("kayad_apply_dealer_verification_atomic", { p_user: id, p_action: "approve", p_admin: String(actorId), p_reason: why });
+    const { data, error } = await d.rpc("kayard_apply_dealer_verification_atomic", { p_user: id, p_action: "approve", p_admin: String(actorId), p_reason: why });
     if (error) {
       const mapped = mapDecisionError(error);
       if (mapped) throw mapped;
@@ -178,7 +178,7 @@ export async function applyDealerAction({ userId, action, actorId, reason }, dep
   if (!["approve", "reject"].includes(action)) throw new DealerDecisionError("INVALID_ACTION", "Action must be 'approve' or 'reject'.", 400);
   const why = cleanReason(reason);
   if (!why) throw new DealerDecisionError("REASON_REQUIRED", `State the reason for this decision (at least ${REASON_MIN} characters).`, 400);
-  const { data, error } = await d.rpc("kayad_apply_dealer_verification_atomic", { p_user: String(userId), p_action: action, p_admin: String(actorId), p_reason: why });
+  const { data, error } = await d.rpc("kayard_apply_dealer_verification_atomic", { p_user: String(userId), p_action: action, p_admin: String(actorId), p_reason: why });
   if (error) {
     const mapped = mapDecisionError(error);
     if (mapped) throw mapped;

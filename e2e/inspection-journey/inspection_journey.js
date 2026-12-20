@@ -16,7 +16,7 @@ async function install(page, state) {
   await page.route(/^https?:\/\/[^/]+\/api\/notifications/, (r) => json(r, { success: true, data: [], unreadCount: 0 }));
   await page.route(/^https?:\/\/[^/]+\/api\/cars(\?.*)?$/, (r) => json(r, { success: true, data: cars, pagination: { page: 1, limit: 24, total: cars.length, pages: 1 } }));
   await page.route(/^https?:\/\/[^/]+\/api\/cars\/e2e-car-\d+$/, (r) => { const id = r.request().url().split('/').pop(); json(r, { success: true, data: cars.find((c) => c.id === id) }); });
-  await page.route('**/api/inspections/my', (r) => state.myStatus !== 200 ? json(r, { success: false, message: 'KAYAD inspections are temporarily unavailable.' }, state.myStatus) : json(r, { success: true, orders: state.orders }));
+  await page.route('**/api/inspections/my', (r) => state.myStatus !== 200 ? json(r, { success: false, message: 'KAYARD inspections are temporarily unavailable.' }, state.myStatus) : json(r, { success: true, orders: state.orders }));
   await page.route('**/api/inspections/order', async (r) => {
     const body = JSON.parse(r.request().postData() || '{}'); state.orderPosts.push(body);
     await new Promise((x) => setTimeout(x, 400));
@@ -67,7 +67,7 @@ const noHScroll = (page) => page.evaluate(() => document.documentElement.scrollW
     const dlg = page.getByRole('dialog');
     ok('request: dialog opens with accessible name', await dlg.isVisible() && /Get matched with an inspector/.test(await dlg.getAttribute('aria-label') || await dlg.locator('h2,h1,h3').first().innerText()));
     ok('request: focus moved inside the dialog', await page.evaluate(() => !!document.activeElement?.closest('[role=dialog]')));
-    const sel = dlg.getByLabel('KAYAD marketplace vehicle');
+    const sel = dlg.getByLabel('KAYARD marketplace vehicle');
     ok('request: no vehicle is preselected by default', (await sel.inputValue()) === '');
     const submit = dlg.getByRole('button', { name: 'Submit inspection request' });
     ok('request: submit disabled until valid', await submit.isDisabled());
@@ -84,7 +84,7 @@ const noHScroll = (page) => page.evaluate(() => document.documentElement.scrollW
     await page.getByText('Nissan Test Vehicle 2').waitFor();
     ok('tracked: record appears in My inspections after reload from the API', await page.getByRole('list').getByText('Request received').first().isVisible());
     ok('tracked: stage progress is exposed as a list with current step', await page.locator('ol[aria-label="Inspection progress"] [aria-current="step"]').count() === 1);
-    ok('tracked: no payment/pay button for a KAYAD request', await page.getByRole('button', { name: 'Pay now' }).count() === 0);
+    ok('tracked: no payment/pay button for a KAYARD request', await page.getByRole('button', { name: 'Pay now' }).count() === 0);
     // duplicate
     await page.getByRole('tab', { name: 'Services' }).click();
     ok('no page errors', errors.length === 0, errors[0] || ''); await ctx.close(); }
@@ -118,7 +118,7 @@ const noHScroll = (page) => page.evaluate(() => document.documentElement.scrollW
     ok('pay: waiting state is announced and Escape is blocked mid-payment', await dlg.getByText(/do not pay twice/).isVisible());
     await page.keyboard.press('Escape');
     ok('pay: dialog stays open while waiting', await dlg.isVisible());
-    await dlg.getByText('Payment confirmed by KAYAD').waitFor({ timeout: 15000 });
+    await dlg.getByText('Payment confirmed by KAYARD').waitFor({ timeout: 15000 });
     ok('pay: confirmed only after the status endpoint reported success', st.polls >= 2 && st.payInit === 1);
     await dlg.getByRole('button', { name: 'Done' }).click();
     await page.waitForFunction(() => /Paid/.test(document.body.innerText));
@@ -134,7 +134,7 @@ const noHScroll = (page) => page.evaluate(() => document.documentElement.scrollW
     ok('cancel: unpaid booking cancelled via API and list shows Cancelled', st.cancels === 1);
     await ctx.close(); }
 
-  // 5. Reports (KAYAD + provider), Escape + focus restore
+  // 5. Reports (KAYARD + provider), Escape + focus restore
   { const st = fresh({ orders: [{ id: 'ord-9', status: 'completed', overallScore: 82, conditionRating: 'good', inspectorNotes: 'Solid car', car: { id: 'e2e-car-1', title: 'Toyota Test Vehicle 1' }, inspector: { id: 'i', _id: 'i', name: 'Jane' }, createdAt: '2026-10-01T00:00:00Z', completedAt: '2026-10-02T00:00:00Z', images: [], evidence: [] }], bookings: [bk({ id: 'bk2', status: 'report_generated', paymentStatus: 'fully_paid', report: { id: 'rep1', number: 'RPT-1' } })] });
     const { ctx, page } = await open({ width: 1440, height: 900 }, st);
     await page.goto(BASE + '/?nav=inspections', { waitUntil: 'networkidle' });

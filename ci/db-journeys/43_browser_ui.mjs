@@ -9,7 +9,7 @@ import { makeUser, q, check, finish, uid, B } from './lib.mjs';
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
 const ROOT = path.resolve(new URL('../..', import.meta.url).pathname);
-const OUT = process.env.KAYAD_CI_OUT || path.join(ROOT, 'ci/db-journeys/out');
+const OUT = process.env.KAYARD_CI_OUT || path.join(ROOT, 'ci/db-journeys/out');
 const SHOTS = path.join(OUT, 'browser'); fs.mkdirSync(SHOTS, { recursive: true });
 const PORT = 5199; const BASE = `http://127.0.0.1:${PORT}`;
 const phone = () => '254711000' + Math.floor(100 + Math.random() * 899);

@@ -1,4 +1,4 @@
-// K6 Load Testing Script for KAYAD API
+// K6 Load Testing Script for KAYARD API
 // Tests critical endpoints under load
 
 import http from 'k6/http';

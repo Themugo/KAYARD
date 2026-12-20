@@ -12,7 +12,7 @@ Base `origin/main` bfe3735, worktree `/home/claude/p10`. Nothing committed, push
 Do not treat this task as complete until the production checks in "Deployment requirements" are run by someone with access.
 
 ## Root causes
-1. **R1 (critical, hosted):** `kayad_register_identity_atomic` on the hosted project was overwritten with a placeholder body (no insert, no return) outside the migration history → every registration fails (2 attempts seen at 13:11 UTC on 2026-11-22, HTTP 400 from the RPC). Details in `REGISTRATION-END-TO-END-AUDIT.md`.
+1. **R1 (critical, hosted):** `kayard_register_identity_atomic` on the hosted project was overwritten with a placeholder body (no insert, no return) outside the migration history → every registration fails (2 attempts seen at 13:11 UTC on 2026-11-22, HTTP 400 from the RPC). Details in `REGISTRATION-END-TO-END-AUDIT.md`.
 2. **R2:** the backend reported that as a generic 500 that invited blind retries.
 3. **R3:** `verifyEmail` burned the single-use token before marking the user verified.
 4. **R4:** a function result with no user row was not rejected.

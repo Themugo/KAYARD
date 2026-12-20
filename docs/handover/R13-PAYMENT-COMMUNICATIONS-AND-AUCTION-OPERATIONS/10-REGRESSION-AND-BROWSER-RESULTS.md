@@ -1,6 +1,6 @@
 # 10 — Regression and browser results
 
-**Environment.** Linux container (Claude workspace), Node 22.23, PostgreSQL 16 + PostgREST (disposable DB `kayad_ci`, loopback only, 221 migrations applied from empty), disposable Redis 7 on 6391, Brevo = loopback STUB, Cloudinary stub. Date 2026-11-29. **Evidence class: local + disposable database. No staging, no provider sandbox, no production.**
+**Environment.** Linux container (Claude workspace), Node 22.23, PostgreSQL 16 + PostgREST (disposable DB `kayard_ci`, loopback only, 221 migrations applied from empty), disposable Redis 7 on 6391, Brevo = loopback STUB, Cloudinary stub. Date 2026-11-29. **Evidence class: local + disposable database. No staging, no provider sandbox, no production.**
 
 | Suite | Result |
 |---|---|

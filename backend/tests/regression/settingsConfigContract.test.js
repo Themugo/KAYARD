@@ -88,7 +88,7 @@ const settingsTable = (t) => ({
 const rpc = jest.fn(async (name, args) => {
   world.rpcCalls.push({ name, args: { ...args } });
   if (world.rpcFail) return { data: null, error: world.rpcFail };
-  if (name !== "kayad_apply_dealer_verification_atomic") return { data: null, error: { code: "PGRST202", message: `no function ${name}` } };
+  if (name !== "kayard_apply_dealer_verification_atomic") return { data: null, error: { code: "PGRST202", message: `no function ${name}` } };
   const { p_user, p_action, p_admin, p_reason } = args;
   const fail = (message) => ({ data: null, error: { code: "P0001", message } });
   if (!["approve", "reject", "suspend"].includes(p_action)) return fail("Invalid verification action");
@@ -131,7 +131,7 @@ beforeAll(async () => {
 });
 afterAll(() => new Promise((r) => server.close(r)));
 beforeEach(() => {
-  world.users = {}; store.doc = { platformName: "KAYAD", maxListingImages: 10, daraja: { environment: "sandbox", consumerKey: "KEY-SECRET-1", consumerSecret: "SECRET-2", passkey: "PASS-3" }, bank: { bankName: "KCB", accountNumber: "999" } };
+  world.users = {}; store.doc = { platformName: "KAYARD", maxListingImages: 10, daraja: { environment: "sandbox", consumerKey: "KEY-SECRET-1", consumerSecret: "SECRET-2", passkey: "PASS-3" }, bank: { bankName: "KCB", accountNumber: "999" } };
   auditCreate.mockClear();
   staff("admin-1", "admin"); staff("mod-1", "moderator"); staff("buyer-1", "user");
 });
@@ -162,10 +162,10 @@ describe("GET /config", () => {
 
 describe("PUT /config", () => {
   test("persists and a fresh GET (reload) returns the saved value", async () => {
-    const r = await call("PUT", "/api/admin/config", "admin-1", { platformName: "KAYAD Kenya", maxListingImages: 12 });
+    const r = await call("PUT", "/api/admin/config", "admin-1", { platformName: "KAYARD Kenya", maxListingImages: 12 });
     expect(r.status).toBe(200);
     const reload = await call("GET", "/api/admin/config", "admin-1");
-    expect(reload.body.config).toMatchObject({ platformName: "KAYAD Kenya", maxListingImages: 12 });
+    expect(reload.body.config).toMatchObject({ platformName: "KAYARD Kenya", maxListingImages: 12 });
   });
   test.each([
     ["bad e-mail", { supportEmail: "nope" }],
@@ -197,10 +197,10 @@ describe("PUT /config", () => {
     expect(r.text).not.toContain("SECRET-2");
   });
   test("the audit entry names what changed (before/after) and never contains a secret or bank value", async () => {
-    await call("PUT", "/api/admin/config", "admin-1", { platformName: "KAYAD Kenya", daraja: { consumerKey: "NEW-KEY-9" }, bank: { accountNumber: "123456789" } });
+    await call("PUT", "/api/admin/config", "admin-1", { platformName: "KAYARD Kenya", daraja: { consumerKey: "NEW-KEY-9" }, bank: { accountNumber: "123456789" } });
     const e = auditEntry("Platform config updated");
     expect(e.details.changedKeys).toEqual(expect.arrayContaining(["platformName", "daraja", "bank"]));
-    expect(e.details.changes.platformName).toEqual({ from: "KAYAD", to: "KAYAD Kenya" });
+    expect(e.details.changes.platformName).toEqual({ from: "KAYARD", to: "KAYARD Kenya" });
     expect(e.details.changes.daraja.consumerKey).toBe("changed");
     const json = JSON.stringify(e);
     for (const secret of ["NEW-KEY-9", "KEY-SECRET-1", "SECRET-2", "PASS-3", "123456789", "999"]) expect(json).not.toContain(secret);

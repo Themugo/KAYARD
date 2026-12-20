@@ -1,6 +1,6 @@
 # Hosted Database Migration Reconciliation (ASSESSMENT ONLY) - 2026-11-21
 
-**Scope and authority.** Read-only. The hosted project (KAYAD EA, `ubvgixwhfybbyjuvxboj`) was queried with `SELECT` statements against the catalog only. No hosted write, no `apply_migration`, no production data change was made or is authorised. All write-side work was done on disposable local PostgreSQL 16 databases.
+**Scope and authority.** Read-only. The hosted project (KAYARD EA, `ubvgixwhfybbyjuvxboj`) was queried with `SELECT` statements against the catalog only. No hosted write, no `apply_migration`, no production data change was made or is authorised. All write-side work was done on disposable local PostgreSQL 16 databases.
 
 ## 1. Two different questions - do not conflate them
 
@@ -117,17 +117,17 @@ Totals: **42 ABSENT, 11 PARTIAL, 15 PRESENT, 11 NO-OBJECTS** (= 79).
 
 | Function | Defining migrations (version prefix) |
 |---|---|
-| `kayad_resolve_dispute_atomic` | 20260907190100, 20260909084443, 20260918100000, 20261002150000, 20261002180000 |
-| `kayad_mark_inspection_settlement_paid_atomic` | 20260907190200, 20260918100000, 20260918144230, 20260920220000, 20260921134954 |
-| `kayad_verify_escrow_funding_atomic` | 20260907150000, 20260909080841, 20261002150000, 20261009130000 |
-| `kayad_transition_escrow_atomic` | 20260901210000, 20260905050000, 20261002150000, 20261002180000 |
-| `kayad_settle_purchase_payment_atomic` | 20260902090000, 20261002240000, 20261002240100, 20261009130000 |
-| `kayad_settle_bid_payment_atomic` | 20260902090000, 20260918100000, 20261007180000, 20261020170000 |
-| `kayad_settle_auction_security_hold_atomic`, `kayad_reconcile_auction_security_holds_atomic` | 20261007180000, 20261104120000, 20261115120000 |
-| `kayad_place_bid_atomic`, `kayad_auto_bid_atomic`, `kayad_confirm_bid_payment_atomic` | 20260901210000/20260905060000, 20261007120000, 20261007180000 / 20261020170000 |
-| `kayad_append_chat_message_idempotent` | 20261010193000, 20261011091000, 20261011100000 |
-| `kayad_register_identity_atomic` | 20261001090000, 20261110140000 |
-| `kayad_offer_action` | 20261110120000 (defective), **20261121090000 (corrective, this phase)** |
+| `kayard_resolve_dispute_atomic` | 20260907190100, 20260909084443, 20260918100000, 20261002150000, 20261002180000 |
+| `kayard_mark_inspection_settlement_paid_atomic` | 20260907190200, 20260918100000, 20260918144230, 20260920220000, 20260921134954 |
+| `kayard_verify_escrow_funding_atomic` | 20260907150000, 20260909080841, 20261002150000, 20261009130000 |
+| `kayard_transition_escrow_atomic` | 20260901210000, 20260905050000, 20261002150000, 20261002180000 |
+| `kayard_settle_purchase_payment_atomic` | 20260902090000, 20261002240000, 20261002240100, 20261009130000 |
+| `kayard_settle_bid_payment_atomic` | 20260902090000, 20260918100000, 20261007180000, 20261020170000 |
+| `kayard_settle_auction_security_hold_atomic`, `kayard_reconcile_auction_security_holds_atomic` | 20261007180000, 20261104120000, 20261115120000 |
+| `kayard_place_bid_atomic`, `kayard_auto_bid_atomic`, `kayard_confirm_bid_payment_atomic` | 20260901210000/20260905060000, 20261007120000, 20261007180000 / 20261020170000 |
+| `kayard_append_chat_message_idempotent` | 20261010193000, 20261011091000, 20261011100000 |
+| `kayard_register_identity_atomic` | 20261001090000, 20261110140000 |
+| `kayard_offer_action` | 20261110120000 (defective), **20261121090000 (corrective, this phase)** |
 
 **Superseded / iterative chains (apply as a set, never cherry-pick):** hero and platform-config sequence (`20260926100000`, `20260926110000`, `20260926123000`, `20261003090000` ... `20261004110000`, `20261012103000`); chat idempotency (`20261010193000` -> `20261011091000` -> `20261011100000`); purchase settlement (`20261002240000` -> `20261002240100`); auction financial chain (`20261002190000` ... `20261007190000`, `20261020160000`/`170000`, `20261104120000`, `20261114130000`, `20261115120000`); private-seller capability chain (`20261025100000` -> `113000` -> `130000`, `20261110140000`, `20261116120000`, `20261117090000`).
 
@@ -139,7 +139,7 @@ Totals: **42 ABSENT, 11 PARTIAL, 15 PRESENT, 11 NO-OBJECTS** (= 79).
 |---|---|---|
 | Irreversible column removal | `20260930110000` drops the plaintext `refresh_tokens.token` column after making `token_hash` NOT NULL (the bearer credential is no longer stored). Irreversible; any row lacking a usable `token_hash` loses its session. Its objects already exist on hosted, so verify rather than re-run. | Confirm hosted state; never re-run blindly. |
 | Constraints / unique indexes added on live data | 28 of the 79 add a constraint or unique index (for example `20261112090000_dealer_business_name_uniqueness`). Existing duplicates would abort the migration. | Run duplicate/violation pre-checks on a staging copy of hosted data; **NOT TESTED**. |
-| Privilege tightening | `20261011120000` revokes TRUNCATE/REFERENCES/TRIGGER from client roles; `20261011093000` revokes client EXECUTE on `kayad_*` RPCs; `20261011093100` enables RLS on remaining public tables. Any client path using the anon key directly would break. | Staging regression of every frontend direct-Supabase call; confirm only the backend (service role) calls RPCs. |
+| Privilege tightening | `20261011120000` revokes TRUNCATE/REFERENCES/TRIGGER from client roles; `20261011093000` revokes client EXECUTE on `kayard_*` RPCs; `20261011093100` enables RLS on remaining public tables. Any client path using the anon key directly would break. | Staging regression of every frontend direct-Supabase call; confirm only the backend (service role) calls RPCs. |
 | NO-OBJECTS migrations (11) are unknowable by presence | grants, RLS, settings | Compare `pg_policies`, `role_table_grants`, `pg_proc.proacl` against a repo-built schema. |
 | Definition drift in multi-defined functions | section 4 | `pg_get_functiondef` diff on staging for all 17 functions. |
 | No down-migrations | Only **9 of 79** files mention a rollback; none is an executable down script. | Take a point-in-time-recovery/backup snapshot immediately before; write compensating scripts for every migration actually applied; rehearse restore. |
@@ -147,7 +147,7 @@ Totals: **42 ABSENT, 11 PARTIAL, 15 PRESENT, 11 NO-OBJECTS** (= 79).
 
 ## 6. Defect found by this reconciliation work
 
-`20261110120000_canonical_offer_negotiation_workflow.sql` defines `kayad_offer_action` with a replay lookup `marketplace_offers ... AND actor_id = p_actor_id`. `marketplace_offers` has no `actor_id` (it has `sender_id`; only `marketplace_offer_events` has `actor_id`). On a migrated database **every submit/counter/accept/reject/withdraw returned HTTP 400 `column "actor_id" does not exist`**. Because the migration is not on hosted, the correction is **forward-only** in a new migration, `20261121090000_offer_action_replay_lookup_fix.sql`: byte-identical function except the lookup uses `sender_id`; privileges re-asserted. Guarded by `scripts/validate-offer-action-function-columns.mjs` and proven end to end by `evidence/journeys/j4_offers.mjs` (section "Offers" of the main report). **It has NOT been applied anywhere except disposable local databases.**
+`20261110120000_canonical_offer_negotiation_workflow.sql` defines `kayard_offer_action` with a replay lookup `marketplace_offers ... AND actor_id = p_actor_id`. `marketplace_offers` has no `actor_id` (it has `sender_id`; only `marketplace_offer_events` has `actor_id`). On a migrated database **every submit/counter/accept/reject/withdraw returned HTTP 400 `column "actor_id" does not exist`**. Because the migration is not on hosted, the correction is **forward-only** in a new migration, `20261121090000_offer_action_replay_lookup_fix.sql`: byte-identical function except the lookup uses `sender_id`; privileges re-asserted. Guarded by `scripts/validate-offer-action-function-columns.mjs` and proven end to end by `evidence/journeys/j4_offers.mjs` (section "Offers" of the main report). **It has NOT been applied anywhere except disposable local databases.**
 
 ## 7. Disposable local database results
 

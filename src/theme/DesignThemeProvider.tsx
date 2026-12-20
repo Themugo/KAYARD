@@ -64,7 +64,7 @@ function applyThemeToDom(theme: ThemeConfig) {
   root.style.setProperty('--layout-dashboard', theme.layouts.dashboard);
 }
 
-const STORAGE_KEY = 'kayad_design_theme';
+const STORAGE_KEY = 'kayard_design_theme';
 
 function loadSavedTheme(): ThemeConfig {
   try {

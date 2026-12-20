@@ -3,7 +3,7 @@ import { readdirSync, readFileSync, statSync } from 'fs';
 import { join } from 'path';
 
 /**
- * Escrow wording guard. KAYAD has no evidence in this codebase of a CBK licence,
+ * Escrow wording guard. KAYARD has no evidence in this codebase of a CBK licence,
  * a regulated trust account, insurance or a money-back guarantee, and the
  * backend does not implement multi-signature custody. Those claims must not
  * appear in customer-facing source.
@@ -17,7 +17,7 @@ const FORBIDDEN: Array<[RegExp, string]> = [
   [/100% (protect|secure|protected|secured)/i, '100% protection'],
   [/multi-?signature/i, 'multi-signature custody'],
   [/insured transport/i, 'insured transport'],
-  [/bank-backed (kayad )?escrow vault/i, 'bank-backed vault claim'],
+  [/bank-backed (kayard )?escrow vault/i, 'bank-backed vault claim'],
   [/bank vault/i, 'bank vault claim'],
 ];
 

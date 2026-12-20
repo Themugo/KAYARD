@@ -13,8 +13,8 @@ const base = read('backend/models/_base.js');
 const v1 = read('backend/routes/v1.js');
 const migration = read('supabase/migrations/20260907233000_financial_ledger_reconciliation_domain.sql');
 
-ok('canonical atomic ledger posting', ledger.includes('kayad_post_ledger_entry_atomic'));
-ok('canonical atomic reversal', ledger.includes('kayad_reverse_ledger_entry_atomic'));
+ok('canonical atomic ledger posting', ledger.includes('kayard_post_ledger_entry_atomic'));
+ok('canonical atomic reversal', ledger.includes('kayard_reverse_ledger_entry_atomic'));
 ok('ledger integrity verifier exists', ledger.includes('verifyLedgerIntegrity') || ledger.includes('verify')); 
 ok('reconciliation service uses canonical persistence adapter', recon.includes('create("reconciliation_reports"') && recon.includes('createRecord'));
 ok('report issue persistence is represented in service', recon.includes('addIssue') && recon.includes('reconciliation_reports'));

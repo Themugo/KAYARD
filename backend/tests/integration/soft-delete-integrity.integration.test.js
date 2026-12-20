@@ -9,8 +9,8 @@
  * per-run token and deletes them afterwards. Never point this at a hosted Supabase project.
  *
  * Required env (see runbooks/PHASE_C1_STAGING_RUNBOOK.md):
- *   KAYAD_DISPOSABLE_DB=1, SUPABASE_URL (local rest-v1 proxy), SUPABASE_SERVICE_ROLE_KEY (service_role JWT),
- *   KAYAD_TEST_JWT_SECRET (the disposable PostgREST jwt-secret, used to mint anon/authenticated tokens).
+ *   KAYARD_DISPOSABLE_DB=1, SUPABASE_URL (local rest-v1 proxy), SUPABASE_SERVICE_ROLE_KEY (service_role JWT),
+ *   KAYARD_TEST_JWT_SECRET (the disposable PostgREST jwt-secret, used to mint anon/authenticated tokens).
  * Run from backend/: npm run test:soft-delete-integrity
  */
 import { describe, test, before, after } from 'node:test';
@@ -21,17 +21,17 @@ const url = process.env.SUPABASE_URL || '';
 let host = '';
 try { host = new URL(url).hostname; } catch { /* unset */ }
 const LOCAL = ['127.0.0.1', 'localhost', '::1'].includes(host);
-const configured = process.env.KAYAD_DISPOSABLE_DB === '1' && LOCAL && Boolean(process.env.SUPABASE_SERVICE_ROLE_KEY) && Boolean(process.env.KAYAD_TEST_JWT_SECRET);
-if (process.env.KAYAD_DISPOSABLE_DB === '1' && !LOCAL) {
+const configured = process.env.KAYARD_DISPOSABLE_DB === '1' && LOCAL && Boolean(process.env.SUPABASE_SERVICE_ROLE_KEY) && Boolean(process.env.KAYARD_TEST_JWT_SECRET);
+if (process.env.KAYARD_DISPOSABLE_DB === '1' && !LOCAL) {
   throw new Error(`Refusing to run the disposable-database soft-delete test against non-local host "${host}".`);
 }
-const skip = configured ? false : 'disposable database not configured (KAYAD_DISPOSABLE_DB=1 + local SUPABASE_URL required)';
+const skip = configured ? false : 'disposable database not configured (KAYARD_DISPOSABLE_DB=1 + local SUPABASE_URL required)';
 
 const b64 = (o) => Buffer.from(JSON.stringify(o)).toString('base64url');
 const jwt = (claims) => {
   const head = b64({ alg: 'HS256', typ: 'JWT' });
   const body = b64({ iat: Math.floor(Date.now() / 1000), exp: Math.floor(Date.now() / 1000) + 3600, ...claims });
-  const sig = createHmac('sha256', process.env.KAYAD_TEST_JWT_SECRET).update(`${head}.${body}`).digest('base64url');
+  const sig = createHmac('sha256', process.env.KAYARD_TEST_JWT_SECRET).update(`${head}.${body}`).digest('base64url');
   return `${head}.${body}.${sig}`;
 };
 const rest = async (token, path) => {

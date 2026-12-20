@@ -66,7 +66,7 @@ describe("no other code path reads support content", () => {
   const SKIP = new Set(["node_modules", "tests", "uploads", "coverage"]);
   const files = [];
   (function walk(d) { for (const e of fs.readdirSync(d, { withFileTypes: true })) { if (SKIP.has(e.name)) continue; const p = path.join(d, e.name); e.isDirectory() ? walk(p) : e.name.endsWith(".js") && files.push(p); } })(backend);
-  const touching = files.filter((f) => /support_tickets|SupportTicket|kayad_support_/.test(fs.readFileSync(f, "utf8")));
+  const touching = files.filter((f) => /support_tickets|SupportTicket|kayard_support_/.test(fs.readFileSync(f, "utf8")));
   const rel = (f) => path.relative(backend, f).replaceAll(path.sep, "/");
   test("the only readers of support_tickets are the support service, aggregate-count dashboards and the model map", () => {
     expect(touching.map(rel).sort()).toEqual([

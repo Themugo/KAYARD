@@ -1,5 +1,5 @@
 -- ############################################################################################
--- CANDIDATE (NOT EXECUTED, NOT A MIGRATION) — makes kayad_create_lead_atomic actually idempotent.
+-- CANDIDATE (NOT EXECUTED, NOT A MIGRATION) — makes kayard_create_lead_atomic actually idempotent.
 -- Defect: the function does  INSERT ... ON CONFLICT DO NOTHING  and then looks for an existing row, but NO unique index exists on the
 -- lead business key (live catalog 2026-10-13: only leads_pkey is unique; no repository migration creates one), so the INSERT can never
 -- conflict and every call inserts a new lead (created=true). The "return the existing lead" branch is unreachable.

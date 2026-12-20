@@ -925,7 +925,7 @@ class AIIntelligenceService {
   // Utilities
   async generateRecommendationCode() {
     const timestamp = Date.now().toString(36).toUpperCase();
-    return `KAYAD-AI-${timestamp.slice(-8)}`;
+    return `KAYARD-AI-${timestamp.slice(-8)}`;
   }
 }
 

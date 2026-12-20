@@ -58,7 +58,7 @@ describe('AdminOwnerManagement', () => {
 
   test('a refused change shows the server reason and clears the password field', async () => {
     api.overview.mockResolvedValue(view());
-    api.removeMember.mockRejectedValue({ response: { data: { message: 'Blocked: this would leave KAYAD with no verified, active owner.' } } });
+    api.removeMember.mockRejectedValue({ response: { data: { message: 'Blocked: this would leave KAYARD with no verified, active owner.' } } });
     const u = userEvent.setup();
     render(<AdminOwnerManagement />);
     await u.click(await screen.findByRole('button', { name: 'Remove' }));

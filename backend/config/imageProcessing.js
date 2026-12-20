@@ -84,7 +84,7 @@ export const STORAGE_STRATEGY = {
   preserveOriginal: true,
   generateVariants: true,
   eagerTransformations: true,
-  folderStructure: "kayad/{type}/{year}/{month}",
+  folderStructure: "kayard/{type}/{year}/{month}",
 };
 
 // =============================

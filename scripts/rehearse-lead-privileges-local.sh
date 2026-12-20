@@ -3,8 +3,8 @@
 # L1–L4: lead creation idempotency (defect reproduction, LEADS_V2 candidate, concurrency, historical duplicates, LEADS_V1
 #        coexistence), lead RLS/table boundary under hosted-style table grants, lead stage transition.
 # I1:    inspector_applications production shape vs API contract; INSPECTOR_V1 candidate.
-# P1–P5: EXECUTE privilege matrix for kayad_rotate_refresh_token, kayad_register_identity_atomic, kayad_create_lead_atomic,
-#        kayad_transition_lead_atomic under (1) stock PostgreSQL defaults, (2) hostile default function ACLs,
+# P1–P5: EXECUTE privilege matrix for kayard_rotate_refresh_token, kayard_register_identity_atomic, kayard_create_lead_atomic,
+#        kayard_transition_lead_atomic under (1) stock PostgreSQL defaults, (2) hostile default function ACLs,
 #        (3) remediation = 20261011093000 + ONBOARDING V3 step 9 + LEADS_V2; real anon calls; definer search_path candidate.
 # Usage: PGHOST=/tmp PGPORT=55433 PGUSER=postgres ./scripts/rehearse-lead-privileges-local.sh
 # Safety: refuses non-local hosts and DB names not starting with "rehearsal"; uses only PG* settings; ignores DATABASE_URL and
@@ -32,20 +32,20 @@ base(){ runf "$1" "$R/onboarding_prod_shaped_baseline.sql" && "${P[@]}" -v ON_ER
 leads_schema(){ q "$1" "create table public.leads(id uuid primary key default gen_random_uuid(), buyer uuid, dealer uuid, vehicle uuid, source text, source_reference text, estimated_value numeric default 0, stage text not null default 'new', is_hot boolean default false, archived boolean default false, last_activity_at timestamptz, created_at timestamptz not null default now())" >/dev/null
   runf "$1" "$M/20260907200100_lead_crm_domain_end_to_end.sql" || { bad "lead migration: $(head -c 200 "$TMPE")"; return 1; }
   q "$1" "grant all on all tables in schema public to service_role; grant usage on schema public to anon, authenticated, service_role" >/dev/null; }
-LC="public.kayad_create_lead_atomic(uuid,uuid,uuid,text,text,numeric)"
-LT="public.kayad_transition_lead_atomic(uuid,text,uuid)"
-RPC_REG="public.kayad_register_identity_atomic(text,text,text,text,text,text,uuid,text,text,timestamptz)"
-RPC_ROT="public.kayad_rotate_refresh_token(text,text,uuid,integer,uuid,text,text,text,timestamptz,uuid)"
+LC="public.kayard_create_lead_atomic(uuid,uuid,uuid,text,text,numeric)"
+LT="public.kayard_transition_lead_atomic(uuid,text,uuid)"
+RPC_REG="public.kayard_register_identity_atomic(text,text,text,text,text,text,uuid,text,text,timestamptz)"
+RPC_ROT="public.kayard_rotate_refresh_token(text,text,uuid,integer,uuid,text,text,text,timestamptz,uuid)"
 FUNCS=("$RPC_ROT" "$RPC_REG" "$LC" "$LT")
 priv(){ q "$1" "select has_function_privilege('$2','$3','execute')"; }
 matrix(){ local db=$1 label=$2 f s; for f in "${FUNCS[@]}"; do s=$(q "$db" "select format('secdef=%s owner=%s config=%s', prosecdef, pg_get_userbyid(proowner), coalesce(array_to_string(proconfig,';'),'-')) from pg_proc where oid=to_regprocedure('$f')")
   echo "  MATRIX [$label] ${f#public.}  anon=$(priv "$db" anon "$f") authenticated=$(priv "$db" authenticated "$f") service_role=$(priv "$db" service_role "$f")  $s"; done; }
 sr(){ "${P[@]}" -At -d "$1" -c "set role service_role; $2" 2>&1 | head -1; }
-mk(){ echo "select (kayad_create_lead_atomic($1))->>'created'"; }
+mk(){ echo "select (kayard_create_lead_atomic($1))->>'created'"; }
 B1=11111111-1111-4111-8111-111111111111; D1=22222222-2222-4222-8222-222222222222; V1=33333333-3333-4333-8333-333333333333
 echo "SERVER: $(q postgres 'select version()')"
 
-echo "== L1 defect reproduction: current kayad_create_lead_atomic (20260907200100) is not idempotent =="
+echo "== L1 defect reproduction: current kayard_create_lead_atomic (20260907200100) is not idempotent =="
 newdb rehearsal_l1; base rehearsal_l1; leads_schema rehearsal_l1
 a=$(sr rehearsal_l1 "$(mk "'$B1','$D1',null,'walk-in',null,0")"); b=$(sr rehearsal_l1 "$(mk "'$B1','$D1',null,'walk-in',null,0")")
 n=$(q rehearsal_l1 "select count(*) from leads")
@@ -55,7 +55,7 @@ echo "== L2 LEADS_V2 candidate (find-before-insert under the same advisory lock)
 runf rehearsal_l1 "$RB/LEADS_V2_CANDIDATE_create_lead_find_before_insert.sql" && ok "L2 LEADS_V2 applies on a database that already holds a duplicate key group (non-destructive)" || bad "L2 apply: $(head -c 250 "$TMPE")"
 [ "$(q rehearsal_l1 "select count(*) from leads")" = 2 ] && ok "L2 no row was deleted or merged by the candidate" || bad "L2 row count changed"
 oldest=$(q rehearsal_l1 "select id from leads order by created_at, id limit 1")
-r=$("${P[@]}" -At -d rehearsal_l1 -c "set role service_role; select (x->>'created')||'|'||(x->'lead'->>'id') from kayad_create_lead_atomic('$B1','$D1',null,'walk-in',null,0) x" 2>&1 | head -1)
+r=$("${P[@]}" -At -d rehearsal_l1 -c "set role service_role; select (x->>'created')||'|'||(x->'lead'->>'id') from kayard_create_lead_atomic('$B1','$D1',null,'walk-in',null,0) x" 2>&1 | head -1)
 [ "$r" = "false|$oldest" ] && [ "$(q rehearsal_l1 "select count(*) from leads")" = 2 ] && ok "L2 repeat on a historical duplicate key returns the OLDEST lead, created=false, no new row" || bad "L2 repeat on historical dup: $r (oldest $oldest)"
 a=$(sr rehearsal_l1 "$(mk "'$B1','$D1','$V1','auction','auc-1',5")"); b=$(sr rehearsal_l1 "$(mk "'$B1','$D1','$V1','auction','auc-1',5")")
 [ "$a$b" = truefalse ] && ok "L2 new key: first create=true, identical repeat=false" || bad "L2 new key a=$a b=$b"
@@ -87,13 +87,13 @@ for role in anon authenticated; do
 done
 [ "$(q rehearsal_l3 "select count(*) from leads")" = 1 ] && ok "L3 no client-role attempt created a row" || bad "L3 client role created rows"
 
-echo "== L4 kayad_transition_lead_atomic behaviour (service_role) =="
+echo "== L4 kayard_transition_lead_atomic behaviour (service_role) =="
 lid=$(q rehearsal_l3 "select id from leads limit 1"); actor=$(q rehearsal_l3 "select id from users order by email limit 1")   # lead_activities.actor FK → users
-s=$(sr rehearsal_l3 "select kayad_transition_lead_atomic('$lid','contacted','$actor')->>'stage'")
+s=$(sr rehearsal_l3 "select kayard_transition_lead_atomic('$lid','contacted','$actor')->>'stage'")
 [ "$s" = contacted ] && [ "$(q rehearsal_l3 "select count(*) from lead_activities where lead='$lid' and type='stage_changed'")" = 1 ] && ok "L4 new→contacted applied with one stage_changed activity" || bad "L4 transition: $s"
-s=$(sr rehearsal_l3 "select kayad_transition_lead_atomic('$lid','sold','$actor')")
+s=$(sr rehearsal_l3 "select kayard_transition_lead_atomic('$lid','sold','$actor')")
 case "$s" in *"Invalid lead stage transition"*) ok "L4 contacted→sold rejected by the state machine";; *) bad "L4 illegal transition: $s";; esac
-s=$("${P[@]}" -At -d rehearsal_l3 -c "set role anon; select kayad_transition_lead_atomic('$lid','lost',null)" 2>&1 | head -1)
+s=$("${P[@]}" -At -d rehearsal_l3 -c "set role anon; select kayard_transition_lead_atomic('$lid','lost',null)" 2>&1 | head -1)
 case "$s" in *"row-level security"*|*"permission denied"*|*"Lead not found"*) ok "L4 anon transition attempt has no effect: $(echo "$s" | head -c 80)";; *) bad "L4 anon transition: $s";; esac
 [ "$(q rehearsal_l3 "select stage from leads where id='$lid'")" = contacted ] && ok "L4 stage unchanged by the anon attempt" || bad "L4 anon changed stage"
 
@@ -122,9 +122,9 @@ allf=1; for f in "${FUNCS[@]}"; do [ "$(priv rehearsal_p2 anon "$f")$(priv rehea
 runf rehearsal_p2 "$RB/LEADS_V2_CANDIDATE_create_lead_find_before_insert.sql" && [ "$(priv rehearsal_p2 anon "$LC")" = f ] && ok "P3 re-applying LEADS_V2 AFTER the revoke keeps anon=f (CREATE OR REPLACE preserves the ACL)" || bad "P3 V2 re-apply widened ACL"
 echo "== P4 real calls as client roles after remediation =="
 for role in anon authenticated; do
-  for call in "select kayad_create_lead_atomic(gen_random_uuid(),gen_random_uuid(),null,'x','y',1)" "select kayad_transition_lead_atomic(gen_random_uuid(),'lost',null)" "select kayad_rotate_refresh_token('a','b',gen_random_uuid(),0,null,'d','u','i',now(),gen_random_uuid())" "select kayad_register_identity_atomic('n','p4-$role@example.test','user',null,null,null,null,'h','v',now())"; do
+  for call in "select kayard_create_lead_atomic(gen_random_uuid(),gen_random_uuid(),null,'x','y',1)" "select kayard_transition_lead_atomic(gen_random_uuid(),'lost',null)" "select kayard_rotate_refresh_token('a','b',gen_random_uuid(),0,null,'d','u','i',now(),gen_random_uuid())" "select kayard_register_identity_atomic('n','p4-$role@example.test','user',null,null,null,null,'h','v',now())"; do
     s=$("${P[@]}" -At -d rehearsal_p2 -c "set role $role; $call" 2>&1 | head -1)
-    case "$s" in *"permission denied for function"*) ok "P4 $role → $(echo "$call" | grep -o 'kayad_[a-z_]*') : permission denied for function";; *) bad "P4 $role $call: $s";; esac
+    case "$s" in *"permission denied for function"*) ok "P4 $role → $(echo "$call" | grep -o 'kayard_[a-z_]*') : permission denied for function";; *) bad "P4 $role $call: $s";; esac
   done
 done
 [ "$(q rehearsal_p2 "select count(*) from users where email like 'p4-%'")" = 0 ] && ok "P4 no client-role call created a user" || bad "P4 users created"
@@ -133,7 +133,7 @@ s=$(sr rehearsal_p2 "$(mk "'$B1','$D1',null,'walk-in',null,0")"); [ "$s" = true 
 echo "== P5 SECURITY DEFINER search_path candidate (pg_temp last) + onboarding behaviour unchanged =="
 runf rehearsal_p2 "$RB/STAGE3_CANDIDATE_definer_search_path_pg_temp.sql" && ok "P5 search_path candidate applied" || bad "P5 apply: $(head -c 200 "$TMPE")"
 runf rehearsal_p2 "$RB/STAGE3_CANDIDATE_definer_search_path_pg_temp.sql" && ok "P5 search_path candidate re-run is idempotent" || bad "P5 rerun"
-[ "$(q rehearsal_p2 "select count(*) from pg_proc where oid in (to_regprocedure('$RPC_ROT'),to_regprocedure('$RPC_REG')) and prosecdef and proconfig @> array['search_path=public, pg_temp']")" = 2 ] && ok "P5 both definers: prosecdef=t, search_path=public, pg_temp" || bad "P5 config: $(q rehearsal_p2 "select proconfig from pg_proc where proname like 'kayad_r%'")"
+[ "$(q rehearsal_p2 "select count(*) from pg_proc where oid in (to_regprocedure('$RPC_ROT'),to_regprocedure('$RPC_REG')) and prosecdef and proconfig @> array['search_path=public, pg_temp']")" = 2 ] && ok "P5 both definers: prosecdef=t, search_path=public, pg_temp" || bad "P5 config: $(q rehearsal_p2 "select proconfig from pg_proc where proname like 'kayard_r%'")"
 runf rehearsal_p2 "$R/onboarding_assertions.sql" && ok "P5 onboarding behavioural assertions (register/dup/rotate/replay/family/ledger) pass after all candidates" || bad "P5 assertions: $(head -c 300 "$TMPE")"
 matrix rehearsal_p2 "final"
 newdb rehearsal_p5x; base rehearsal_p5x

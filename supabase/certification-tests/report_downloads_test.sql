@@ -22,21 +22,21 @@ insert into inspection_bookings(id,booking_reference,vehicle_id,provider_id) val
 insert into inspection_reports(id,booking_id,report_number,marketplace_access_status) values(:'rp',:'bk','SYN-R1','active');
 set session_replication_role = origin;
 insert into payments(id,user_id,amount,type,status,checkout_request_id) values ('50000000-0000-0000-0000-000000000001',:'buyer',500,'report_download','success','CHK-GOOD'),('50000000-0000-0000-0000-000000000002',:'buyer',500,'report_download','pending','CHK-PEND'),('50000000-0000-0000-0000-000000000003',:'buyer2',500,'report_download','success','CHK-OTHER'),('50000000-0000-0000-0000-000000000004',:'buyer',100,'report_download','success','CHK-LOW'),('50000000-0000-0000-0000-000000000005',:'buyer',500,'bid','success','CHK-BID');
-select pg_temp.rec('RD-01 fabricated reference with no payment row is refused (was accepted, D4 F1a)', pg_temp.denied(format($$select kayad_purchase_inspection_report_download(%L,%L,'FAKE-REF')$$,:'rp',:'buyer')) like '%REPORT_PAYMENT_NOT_FOUND%' and (select count(*) from ledger_transactions where txn_type='report_download')=0 and (select count(*) from inspection_report_downloads)=0);
-select pg_temp.rec('RD-02 pending payment refused', pg_temp.denied(format($$select kayad_purchase_inspection_report_download(%L,%L,'CHK-PEND')$$,:'rp',:'buyer')) like '%NOT_VERIFIED%');
-select pg_temp.rec('RD-03 other buyer cannot use the payment', pg_temp.denied(format($$select kayad_purchase_inspection_report_download(%L,%L,'CHK-OTHER')$$,:'rp',:'buyer')) like '%BUYER_MISMATCH%');
-select pg_temp.rec('RD-04 amount mismatch refused', pg_temp.denied(format($$select kayad_purchase_inspection_report_download(%L,%L,'CHK-LOW')$$,:'rp',:'buyer')) like '%AMOUNT_MISMATCH%');
-select pg_temp.rec('RD-05 wrong payment purpose refused', pg_temp.denied(format($$select kayad_purchase_inspection_report_download(%L,%L,'CHK-BID')$$,:'rp',:'buyer')) like '%WRONG_PURPOSE%');
-select (kayad_purchase_inspection_report_download(:'rp',:'buyer','CHK-GOOD')) as g \gset
+select pg_temp.rec('RD-01 fabricated reference with no payment row is refused (was accepted, D4 F1a)', pg_temp.denied(format($$select kayard_purchase_inspection_report_download(%L,%L,'FAKE-REF')$$,:'rp',:'buyer')) like '%REPORT_PAYMENT_NOT_FOUND%' and (select count(*) from ledger_transactions where txn_type='report_download')=0 and (select count(*) from inspection_report_downloads)=0);
+select pg_temp.rec('RD-02 pending payment refused', pg_temp.denied(format($$select kayard_purchase_inspection_report_download(%L,%L,'CHK-PEND')$$,:'rp',:'buyer')) like '%NOT_VERIFIED%');
+select pg_temp.rec('RD-03 other buyer cannot use the payment', pg_temp.denied(format($$select kayard_purchase_inspection_report_download(%L,%L,'CHK-OTHER')$$,:'rp',:'buyer')) like '%BUYER_MISMATCH%');
+select pg_temp.rec('RD-04 amount mismatch refused', pg_temp.denied(format($$select kayard_purchase_inspection_report_download(%L,%L,'CHK-LOW')$$,:'rp',:'buyer')) like '%AMOUNT_MISMATCH%');
+select pg_temp.rec('RD-05 wrong payment purpose refused', pg_temp.denied(format($$select kayard_purchase_inspection_report_download(%L,%L,'CHK-BID')$$,:'rp',:'buyer')) like '%WRONG_PURPOSE%');
+select (kayard_purchase_inspection_report_download(:'rp',:'buyer','CHK-GOOD')) as g \gset
 select pg_temp.rec('RD-06 verified payment releases download', :'g'::jsonb->>'status'='paid' and (:'g'::jsonb->>'idempotent')='false');
 select pg_temp.rec('RD-07 ledger: one balanced txn DR1000 500 / CR5100 350 / CR4000 150 (minor units)', (select string_agg(account_code||side||amount_minor,',' order by account_code,side) from ledger_lines l join ledger_transactions t on t.id=l.txn_id where t.txn_type='report_download')='1000D50000,4000C15000,5100C35000');
-select (kayad_purchase_inspection_report_download(:'rp',:'buyer','CHK-GOOD')->>'idempotent')::bool as rp2 \gset
+select (kayard_purchase_inspection_report_download(:'rp',:'buyer','CHK-GOOD')->>'idempotent')::bool as rp2 \gset
 select pg_temp.rec('RD-08 replay idempotent: no second download row or posting', :'rp2' and (select count(*) from ledger_transactions where txn_type='report_download')=1 and (select count(*) from inspection_report_downloads)=1);
-select pg_temp.rec('RD-09 same payment cannot fund a second buyer', pg_temp.denied(format($$select kayad_purchase_inspection_report_download(%L,%L,'CHK-GOOD')$$,:'rp',:'buyer2')) like '%ALREADY_USED%');
-select pg_temp.rec('RD-10 arbitrary second reference no longer creates income', pg_temp.denied(format($$select kayad_purchase_inspection_report_download(%L,%L,'ANOTHER-FAKE')$$,:'rp',:'buyer')) like '%NOT_FOUND%');
-select kayad_fin_set_control('payments_paused',true,:'sa1','report pause test');
+select pg_temp.rec('RD-09 same payment cannot fund a second buyer', pg_temp.denied(format($$select kayard_purchase_inspection_report_download(%L,%L,'CHK-GOOD')$$,:'rp',:'buyer2')) like '%ALREADY_USED%');
+select pg_temp.rec('RD-10 arbitrary second reference no longer creates income', pg_temp.denied(format($$select kayard_purchase_inspection_report_download(%L,%L,'ANOTHER-FAKE')$$,:'rp',:'buyer')) like '%NOT_FOUND%');
+select kayard_fin_set_control('payments_paused',true,:'sa1','report pause test');
 insert into payments(id,user_id,amount,type,status,checkout_request_id) values ('50000000-0000-0000-0000-000000000006',:'buyer2',500,'report_download','success','CHK-PAUSE');
-select pg_temp.rec('RD-11 payments pause blocks download; nothing recorded', pg_temp.denied(format($$select kayad_purchase_inspection_report_download(%L,%L,'CHK-PAUSE')$$,:'rp',:'buyer2')) like '%FIN_PAUSED%' and (select count(*) from inspection_report_downloads where buyer_id=:'buyer2')=0);
-select kayad_fin_set_control('payments_paused',false,:'sa1','end report pause',:'sa2');
+select pg_temp.rec('RD-11 payments pause blocks download; nothing recorded', pg_temp.denied(format($$select kayard_purchase_inspection_report_download(%L,%L,'CHK-PAUSE')$$,:'rp',:'buyer2')) like '%FIN_PAUSED%' and (select count(*) from inspection_report_downloads where buyer_id=:'buyer2')=0);
+select kayard_fin_set_control('payments_paused',false,:'sa1','end report pause',:'sa2');
 select pg_temp.rec('RD-12 ledger balanced and 1000 balance equals fee once', (select balance_minor from ledger_account_balances_v where code='1000')>=50000 and not exists (select 1 from ledger_transactions t where t.txn_type='report_download' and (select sum(case side when 'D' then amount_minor else -amount_minor end) from ledger_lines where txn_id=t.id)<>0));
 select * from res order by n;

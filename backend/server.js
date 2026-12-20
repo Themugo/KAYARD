@@ -229,12 +229,12 @@ const server = http.createServer(app);
 // Runtime identity is intentionally exposed through non-sensitive response
 // headers so deployment drift can be diagnosed from the live service without
 // exposing secrets. Render provides RENDER_GIT_COMMIT automatically.
-app.locals.kayadBuildId =
-  process.env.KAYAD_BUILD_ID || process.env.RENDER_GIT_COMMIT || process.env.GIT_COMMIT_SHA || "unknown";
-app.locals.kayadEnvironment = process.env.NODE_ENV || "production";
+app.locals.kayardBuildId =
+  process.env.KAYARD_BUILD_ID || process.env.RENDER_GIT_COMMIT || process.env.GIT_COMMIT_SHA || "unknown";
+app.locals.kayardEnvironment = process.env.NODE_ENV || "production";
 app.use((req, res, next) => {
-  res.setHeader("X-KAYAD-Build-ID", app.locals.kayadBuildId);
-  res.setHeader("X-KAYAD-Environment", app.locals.kayadEnvironment);
+  res.setHeader("X-KAYARD-Build-ID", app.locals.kayardBuildId);
+  res.setHeader("X-KAYARD-Environment", app.locals.kayardEnvironment);
   next();
 });
 const PORT = process.env.PORT || 5000;
@@ -390,7 +390,7 @@ const allowedOrigins = [
     .map((v) => v.trim())
     .filter(Boolean),
   // Production browser origins are the canonical KAYARD domain(s) configured above.
-  // Legacy Kayad Vercel deployment origins were removed during identity reconciliation.
+  // Legacy Kayard Vercel deployment origins were removed during identity reconciliation.
   // Add custom domain if configured
   ...(process.env.CUSTOM_DOMAIN
     ? [process.env.CUSTOM_DOMAIN, `https://www.${process.env.CUSTOM_DOMAIN.replace(/^https?:\/\//, "")}`]
@@ -445,7 +445,7 @@ app.use(cookieParser());
 import CacheStore from "./services/sessionStore.js";
 app.use(
   session({
-    name: "kayad.sid",
+    name: "kayard.sid",
     store: new CacheStore(),
     secret: process.env.SESSION_SECRET,
     resave: false,
@@ -1102,7 +1102,7 @@ const startBackgroundServices = async (io) => {
     setInterval(async () => {
       try {
         const redis = getRedisClient();
-        const counts = await redis.hGetAll("kayad:view_counts");
+        const counts = await redis.hGetAll("kayard:view_counts");
         const ids = Object.keys(counts);
         if (ids.length === 0) return;
         const { getSupabase } = await import("./utils/supabase.js");
@@ -1111,7 +1111,7 @@ const startBackgroundServices = async (io) => {
           const viewCount = parseInt(counts[id], 10) || 0;
           await sb.rpc("increment_car_views", { car_id: id, increment_by: viewCount });
         }
-        await redis.del("kayad:view_counts");
+        await redis.del("kayard:view_counts");
       } catch (e) {
         logWarn("View flush error", { error: e.message });
       }
@@ -1178,7 +1178,7 @@ const bootstrap = async () => {
     // external infrastructure. Do not start production background jobs in
     // that mode: they are non-authoritative for the API contract and can
     // consume the same event loop while the certification probe is running.
-    if (process.env.KAYAD_ISOLATED_RUNTIME === "true") {
+    if (process.env.KAYARD_ISOLATED_RUNTIME === "true") {
       console.log("ℹ️ KAYARD.KE isolated runtime: background services disabled for certification");
       return;
     }

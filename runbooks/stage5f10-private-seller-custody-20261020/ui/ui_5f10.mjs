@@ -5,7 +5,7 @@
 import fs from "node:fs";
 import { createRequire } from "node:module";
 import { execFileSync } from "node:child_process";
-const WEB = process.env.WEB || "http://127.0.0.1:5174", DB = process.env.E2E_DB || "kayad5f10_stack_disposable";
+const WEB = process.env.WEB || "http://127.0.0.1:5174", DB = process.env.E2E_DB || "kayard5f10_stack_disposable";
 if (!/_disposable$/.test(DB) || !/^http:\/\/127\.0\.0\.1:/.test(WEB)) { console.error("REFUSING: not the disposable loopback stack"); process.exit(2); }
 const { chromium } = await import(process.env.PW_PATH || "/opt/node-tools/node_modules/playwright/index.mjs");
 const require = createRequire((process.env.BCRYPT_FROM || "/home/claude/s10/work/backend") + "/package.json");
@@ -16,7 +16,7 @@ const sql = (q) => execFileSync("psql", ["-X", "-q", "-At", "-d", DB, "-c", q], 
 let pass = 0, fail = 0; const lines = [];
 const rec = (id, ok, d = "") => { ok ? pass++ : fail++; const l = `${ok ? "PASS" : "FAIL"} ${id}${ok ? "" : " :: " + String(d).slice(0, 300)}`; console.log(l); lines.push(l); };
 const PW = "UiAuct!Pass#2026f10", T = Date.now() % 1e7;
-const em = (t) => `${t}-${T}-5f10ui@kayad-test.example`;
+const em = (t) => `${t}-${T}-5f10ui@kayard-test.example`;
 const mkUser = (email, role) => sql(`WITH u AS (INSERT INTO users(name,email,role,status,email_verified) VALUES ('${role} ui','${email}','${role}','approved',true) RETURNING id) INSERT INTO user_auth(user_id,password,token_version) SELECT id,'${bcrypt.hashSync(PW, 10)}',0 FROM u RETURNING user_id`);
 
 const browser = await chromium.launch(); const errs = new Set();
@@ -25,7 +25,7 @@ const shot = (p, n) => p.screenshot({ path: `${SHOTS}/${n}.png`, fullPage: true 
 async function login(p, email) {
   await p.goto(`${WEB}/login`, { waitUntil: "networkidle" });
   await p.getByPlaceholder("you@example.com").fill(email); await p.getByPlaceholder("Enter your password").fill(PW);
-  await p.getByRole("button", { name: /Continue to KAYAD/ }).click();
+  await p.getByRole("button", { name: /Continue to KAYARD/ }).click();
   await p.waitForURL((u) => !u.pathname.includes("login"), { timeout: 20000 }); await p.waitForLoadState("networkidle").catch(() => {});
 }
 const text = async (p) => (await p.locator("body").innerText()).replace(/\s+/g, " ");
@@ -42,7 +42,7 @@ try {
   await ps.getByText(/no auction cases yet/i).waitFor().catch(() => {});
   let t = await text(ps);
   rec("U1.1 empty state is honest (no cases yet)", /no auction cases yet/i.test(t));
-  rec("U1.2 the page explains the requirements and who decides", /inspection fee is paid.*passes inspection.*custody.*KAYAD approves/i.test(t));
+  rec("U1.2 the page explains the requirements and who decides", /inspection fee is paid.*passes inspection.*custody.*KAYARD approves/i.test(t));
   await ps.getByLabel("Start a case for a vehicle").selectOption({ label: `UI Prado ${T}` });
   await ps.getByRole("button", { name: "Open auction case" }).click();
   await ps.getByRole("button", { name: new RegExp(`UI Prado ${T}`) }).waitFor();
@@ -50,10 +50,10 @@ try {
   await ps.getByRole("button", { name: new RegExp(`UI Prado ${T}`) }).click();
   await ps.getByText(/Not yet cleared for auction/).waitFor(); t = await text(ps);
   rec("U2.2 shows NOT cleared, with server-provided blockers", /Not yet cleared for auction/.test(t) && /What is still needed/.test(t));
-  rec("U2.3 payment is not shown as confirmed (no redirect-based confirmation)", /not a page redirect/i.test(t) && !/Payment confirmed by KAYAD/.test(t));
+  rec("U2.3 payment is not shown as confirmed (no redirect-based confirmation)", /not a page redirect/i.test(t) && !/Payment confirmed by KAYARD/.test(t));
   await ps.getByLabel("Reference or description").fill("Logbook scan ref 0001");
   await ps.getByRole("button", { name: "Add evidence", exact: true }).click(); await ps.getByText("Evidence recorded.").waitFor();
-  await ps.getByRole("button", { name: "Submit proposal", exact: true }).click(); await ps.getByText("Proposal submitted for KAYAD review.").waitFor();
+  await ps.getByRole("button", { name: "Submit proposal", exact: true }).click(); await ps.getByText("Proposal submitted for KAYARD review.").waitFor();
   rec("U3.1 evidence + submission persisted", sql(`select proposal_status||'/'||evidence_version from private_seller_auction_proposals where seller_user_id='${sellerId}'`) === "submitted/2");
   await ps.getByRole("button", { name: "Link booking", exact: true }).waitFor();
   await ps.getByLabel("Paid inspection booking ID").fill("00000000-0000-4000-8000-000000000000");

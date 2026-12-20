@@ -29,19 +29,19 @@ beforeEach(() => { rpcCalls.length = 0; b2c.mockClear(); rpcImpl = async (n) => 
 describe("loser refund", () => {
   it("wallet choice only credits the wallet", async () => {
     await refundHold({ holdId: "h1", userId: "u1", destination: "wallet" });
-    expect(rpcCalls.map((c) => c[0])).toEqual(["kayad_auction_refund_to_wallet_atomic"]);
+    expect(rpcCalls.map((c) => c[0])).toEqual(["kayard_auction_refund_to_wallet_atomic"]);
     expect(b2c).not.toHaveBeenCalled();
   });
   it("mpesa choice credits the wallet first, then sends to the user's OWN profile phone", async () => {
     const r = await refundHold({ holdId: "h1", userId: "u1", destination: "mpesa" });
-    expect(rpcCalls.map((c) => c[0])).toEqual(["kayad_auction_refund_to_wallet_atomic", "kayad_wallet_request_withdrawal_atomic", "kayad_wallet_withdrawal_result_atomic"]);
+    expect(rpcCalls.map((c) => c[0])).toEqual(["kayard_auction_refund_to_wallet_atomic", "kayard_wallet_request_withdrawal_atomic", "kayard_wallet_withdrawal_result_atomic"]);
     expect(b2c).toHaveBeenCalledWith({ phone: "0712345678", amount: 3000 });
     expect(r.withdrawal.status).toBe("processing");
   });
   it("a failed send leaves the money safe in the wallet (reversal RPC)", async () => {
     b2c.mockRejectedValueOnce(new Error("down"));
     const r = await refundHold({ holdId: "h1", userId: "u1", destination: "mpesa" });
-    expect(rpcCalls.some((c) => c[0] === "kayad_wallet_withdrawal_result_atomic" && c[1].p_status === "failed")).toBe(true);
+    expect(rpcCalls.some((c) => c[0] === "kayard_wallet_withdrawal_result_atomic" && c[1].p_status === "failed")).toBe(true);
     expect(r.withdrawal.error).toMatch(/safe in your wallet/);
   });
   it("rejects unknown destinations", async () => {
@@ -91,7 +91,7 @@ describe("dealer collection account", () => {
     const r = await resolveDealerCollection("d");
     expect(r.overrides).toMatchObject({ shortCode: "174379", partyB: "522522", transactionType: "CustomerBuyGoodsOnline", consumerKey: "k" });
   });
-  it("corrupt credentials fall back to KAYAD-held (null), never throw", async () => {
+  it("corrupt credentials fall back to KAYARD-held (null), never throw", async () => {
     dbRows.accounts = { id: "a", kind: "paybill", shortcode: "174379", status: "verified", credentialsEnc: "v1.bad.bad.bad" };
     expect(await resolveDealerCollection("d")).toBeNull();
   });

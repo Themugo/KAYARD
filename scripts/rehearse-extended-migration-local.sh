@@ -20,8 +20,8 @@ base(){ "${P[@]}" -v ON_ERROR_STOP=1 -d "$1" -f "$R/onboarding_prod_shaped_basel
 apply1(){ "${P[@]}" -v ON_ERROR_STOP=1 -1 -d "$1" -f "$M"/${2}_*.sql >/dev/null 2>"$TMPE"; }   # one transaction per migration file
 TMPE=$(mktemp)
 echo "SERVER: $(q postgres 'select version()')"
-RPC_REG="kayad_register_identity_atomic(text,text,text,text,text,text,uuid,text,text,timestamptz)"
-RPC_ROT="kayad_rotate_refresh_token(text,text,uuid,integer,uuid,text,text,text,timestamptz,uuid)"
+RPC_REG="kayard_register_identity_atomic(text,text,text,text,text,text,uuid,text,text,timestamptz)"
+RPC_ROT="kayard_rotate_refresh_token(text,text,uuid,integer,uuid,text,text,text,timestamptz,uuid)"
 priv(){ q "$1" "select has_function_privilege('$2','$3','execute')"; }
 
 echo "== S1 empty database (no production baseline): expect the chain to FAIL loudly, not partially succeed =="
@@ -95,14 +95,14 @@ fail6=""; for v in $ORDER; do apply1 rehearsal_s6b $v || { fail6=$v; break; }; d
 
 echo "== S7 concurrency (on S2 database) =="
 rm -f /tmp/_reg_*.out
-for i in $(seq 1 30); do ( "${P[@]}" -At -d rehearsal_s2 -c "set role service_role; select kayad_register_identity_atomic('Race','race@example.test','user',null,null,null,null,'h','v',now()+interval '1 day')" >/tmp/_reg_$i.out 2>&1 ) & done; wait
+for i in $(seq 1 30); do ( "${P[@]}" -At -d rehearsal_s2 -c "set role service_role; select kayard_register_identity_atomic('Race','race@example.test','user',null,null,null,null,'h','v',now()+interval '1 day')" >/tmp/_reg_$i.out 2>&1 ) & done; wait
 okn=$(grep -l '"email"' /tmp/_reg_*.out | wc -l); dupn=$(grep -l 'duplicate key\|unique' /tmp/_reg_*.out | wc -l)
 [ "$okn" = 1 ] && ok "S7a 30 parallel same-email registrations: exactly 1 succeeded ($dupn unique violations)" || bad "S7a successes=$okn"
 [ "$(q rehearsal_s2 "select count(*) from users where email='race@example.test'")" = 1 ] && [ "$(q rehearsal_s2 "select count(*) from user_auth ua join users u on u.id=ua.user_id where u.email='race@example.test'")" = 1 ] && ok "S7a exactly one user and one user_auth row" || bad "S7a row counts"
 uid=$(q rehearsal_s2 "select id from users where email='race@example.test'")
 q rehearsal_s2 "insert into refresh_tokens(\"user\",token_hash,token_version,family_id,session_id,expires_at) values ('$uid','rt0',0,gen_random_uuid(),gen_random_uuid(),now()+interval '1 day')" >/dev/null
 rm -f /tmp/_rot_*.out
-for i in $(seq 1 20); do ( "${P[@]}" -At -d rehearsal_s2 -c "set role service_role; select kayad_rotate_refresh_token('rt0','rt-new-$i','$uid',0,null,'d','ua','ip',now()+interval '1 day',gen_random_uuid())->>'status'" >/tmp/_rot_$i.out 2>&1 ) & done; wait
+for i in $(seq 1 20); do ( "${P[@]}" -At -d rehearsal_s2 -c "set role service_role; select kayard_rotate_refresh_token('rt0','rt-new-$i','$uid',0,null,'d','ua','ip',now()+interval '1 day',gen_random_uuid())->>'status'" >/tmp/_rot_$i.out 2>&1 ) & done; wait
 rn=$(cat /tmp/_rot_*.out | grep -c '^rotated$'); ru=$(cat /tmp/_rot_*.out | grep -c '^reuse_detected$')
 [ "$rn" = 1 ] && ok "S7b 20 concurrent rotations of one token: exactly 1 rotated, $ru reuse_detected" || bad "S7b rotated=$rn reuse=$ru outputs=$(cat /tmp/_rot_*.out | sort | uniq -c | tr '\n' ' ')"
 echo "  INFO  S7b active tokens left in that family after the race: $(q rehearsal_s2 "select count(*) from refresh_tokens where \"user\"='$uid' and not is_revoked and token_hash like 'rt-new-%'")"
@@ -115,31 +115,31 @@ echo "  FINDING S8 shape after chain: specialties=$(q rehearsal_s8 "select data_
 [ "$(q rehearsal_s8 "select count(*) from pg_indexes where tablename='inspector_applications' and indexname in ('idx_inspector_applications_status_created','idx_inspector_applications_email','idx_inspector_applications_user')")" = 3 ] && ok "S8 the three chain indexes were created" || bad "S8 indexes"
 [ "$(q rehearsal_s8 "select count(*) from pg_trigger where tgrelid='public.inspector_applications'::regclass and tgname='trg_inspector_applications_updated_at'")" = 1 ] && ok "S8 updated_at trigger created" || bad "S8 trigger"
 
-echo "== S9 lead functions (kayad_create_lead_atomic / kayad_transition_lead_atomic): privileges and RLS, with the real 20260907200100 and 20261011093000 files =="
+echo "== S9 lead functions (kayard_create_lead_atomic / kayard_transition_lead_atomic): privileges and RLS, with the real 20260907200100 and 20261011093000 files =="
 newdb rehearsal_s9; base rehearsal_s9
 q rehearsal_s9 "create table public.leads(id uuid primary key default gen_random_uuid(), buyer uuid, dealer uuid, vehicle uuid, source text, source_reference text, estimated_value numeric default 0, stage text not null default 'new', is_hot boolean default false, last_activity_at timestamptz, created_at timestamptz not null default now()); grant all on all tables in schema public to service_role" >/dev/null
 "${P[@]}" -v ON_ERROR_STOP=1 -d rehearsal_s9 -f "$M/20260907200100_lead_crm_domain_end_to_end.sql" >/dev/null 2>"$TMPE" && ok "S9 real lead migration applied" || bad "S9 lead migration: $(head -c 250 "$TMPE")"
-LC="kayad_create_lead_atomic(uuid,uuid,uuid,text,text,numeric)"
-echo "  INFO  S9 secdef=$(q rehearsal_s9 "select prosecdef from pg_proc where proname='kayad_create_lead_atomic'") anon_execute=$(priv rehearsal_s9 anon "$LC") authenticated_execute=$(priv rehearsal_s9 authenticated "$LC") (default PUBLIC execute, SECURITY INVOKER)"
+LC="kayard_create_lead_atomic(uuid,uuid,uuid,text,text,numeric)"
+echo "  INFO  S9 secdef=$(q rehearsal_s9 "select prosecdef from pg_proc where proname='kayard_create_lead_atomic'") anon_execute=$(priv rehearsal_s9 anon "$LC") authenticated_execute=$(priv rehearsal_s9 authenticated "$LC") (default PUBLIC execute, SECURITY INVOKER)"
 q rehearsal_s9 "grant usage on schema public to anon, authenticated" >/dev/null
-r=$("${P[@]}" -At -d rehearsal_s9 -c "set role anon; select kayad_create_lead_atomic(gen_random_uuid(),gen_random_uuid(),null,'x','y',1)" 2>&1 | head -1)
+r=$("${P[@]}" -At -d rehearsal_s9 -c "set role anon; select kayard_create_lead_atomic(gen_random_uuid(),gen_random_uuid(),null,'x','y',1)" 2>&1 | head -1)
 case "$r" in *"row-level security"*|*"permission denied"*) ok "S9 anon call is rejected by RLS/privileges: $(echo "$r" | head -c 110)";; *) bad "S9 anon call outcome: $r";; esac
 [ "$(q rehearsal_s9 "select count(*) from leads")" = 0 ] && ok "S9 no lead row was created by the anon call" || bad "S9 anon created a row"
-r=$("${P[@]}" -At -d rehearsal_s9 -c "set role service_role; select (kayad_create_lead_atomic(gen_random_uuid(),gen_random_uuid(),null,'x','y',1))->>'created'" 2>&1 | head -1)
+r=$("${P[@]}" -At -d rehearsal_s9 -c "set role service_role; select (kayard_create_lead_atomic(gen_random_uuid(),gen_random_uuid(),null,'x','y',1))->>'created'" 2>&1 | head -1)
 [ "$r" = true ] && ok "S9 service_role call creates the lead" || bad "S9 service_role call: $r"
-r2=$("${P[@]}" -At -d rehearsal_s9 -c "set role service_role; select (kayad_create_lead_atomic((select buyer from leads limit 1),(select dealer from leads limit 1),null,'x','y',1))->>'created'" 2>&1 | head -1)
+r2=$("${P[@]}" -At -d rehearsal_s9 -c "set role service_role; select (kayard_create_lead_atomic((select buyer from leads limit 1),(select dealer from leads limit 1),null,'x','y',1))->>'created'" 2>&1 | head -1)
 echo "  FINDING S9 repeating an identical create WITHOUT a unique business-key index returned created=$r2 and leads now=$(q rehearsal_s9 "select count(*) from leads") (ON CONFLICT DO NOTHING can never fire; production has no such index)"
 "${P[@]}" -v ON_ERROR_STOP=1 -d rehearsal_s9 -f "$HERE/../runbooks/LEADS_V1_CANDIDATE_unique_business_identity.sql" >/dev/null 2>"$TMPE" && bad "S9 candidate index should fail while duplicates exist" || ok "S9 candidate unique index fails loudly while duplicate lead keys exist (no silent dedupe)"
 q rehearsal_s9 "delete from leads" >/dev/null
 "${P[@]}" -v ON_ERROR_STOP=1 -d rehearsal_s9 -f "$HERE/../runbooks/LEADS_V1_CANDIDATE_unique_business_identity.sql" >/dev/null 2>"$TMPE" && ok "S9 candidate unique index created on an empty leads table (production has 0 leads)" || bad "S9 candidate index: $(head -c 200 "$TMPE")"
-a=$("${P[@]}" -At -d rehearsal_s9 -c "set role service_role; select (kayad_create_lead_atomic('11111111-1111-1111-1111-111111111111','22222222-2222-2222-2222-222222222222',null,'x','y',1))->>'created'" 2>&1 | head -1)
-b=$("${P[@]}" -At -d rehearsal_s9 -c "set role service_role; select (kayad_create_lead_atomic('11111111-1111-1111-1111-111111111111','22222222-2222-2222-2222-222222222222',null,'x','y',1))->>'created'" 2>&1 | head -1)
+a=$("${P[@]}" -At -d rehearsal_s9 -c "set role service_role; select (kayard_create_lead_atomic('11111111-1111-1111-1111-111111111111','22222222-2222-2222-2222-222222222222',null,'x','y',1))->>'created'" 2>&1 | head -1)
+b=$("${P[@]}" -At -d rehearsal_s9 -c "set role service_role; select (kayard_create_lead_atomic('11111111-1111-1111-1111-111111111111','22222222-2222-2222-2222-222222222222',null,'x','y',1))->>'created'" 2>&1 | head -1)
 [ "$a$b" = truefalse ] && [ "$(q rehearsal_s9 "select count(*) from leads")" = 1 ] && ok "S9 with the candidate index: first create=true, identical repeat=false, one row" || bad "S9 idempotent create: $a $b"
-rm -f /tmp/_lead_*.out; for i in $(seq 1 20); do ( "${P[@]}" -At -d rehearsal_s9 -c "set role service_role; select (kayad_create_lead_atomic('33333333-3333-3333-3333-333333333333','44444444-4444-4444-4444-444444444444',null,'race','r',1))->>'created'" >/tmp/_lead_$i.out 2>&1 ) & done; wait
+rm -f /tmp/_lead_*.out; for i in $(seq 1 20); do ( "${P[@]}" -At -d rehearsal_s9 -c "set role service_role; select (kayard_create_lead_atomic('33333333-3333-3333-3333-333333333333','44444444-4444-4444-4444-444444444444',null,'race','r',1))->>'created'" >/tmp/_lead_$i.out 2>&1 ) & done; wait
 [ "$(cat /tmp/_lead_*.out | grep -c '^true$')" = 1 ] && [ "$(q rehearsal_s9 "select count(*) from leads where source='race'")" = 1 ] && ok "S9 20 concurrent identical creates: exactly one lead row (advisory lock + unique index)" || bad "S9 concurrent lead create: $(cat /tmp/_lead_*.out | sort | uniq -c | tr '\n' ' ')"
 "${P[@]}" -v ON_ERROR_STOP=1 -d rehearsal_s9 -f "$M/20261011093000_revoke_client_execute_on_kayad_rpcs.sql" >/dev/null 2>"$TMPE" && ok "S9 20261011093000 applied" || bad "S9 20261011093000: $(head -c 250 "$TMPE")"
 [ "$(priv rehearsal_s9 anon "$LC")$(priv rehearsal_s9 authenticated "$LC")$(priv rehearsal_s9 service_role "$LC")" = fft ] && ok "S9 after 20261011093000: anon=f authenticated=f service_role=t" || bad "S9 privileges after revoke"
-r=$("${P[@]}" -At -d rehearsal_s9 -c "set role service_role; select (kayad_create_lead_atomic(gen_random_uuid(),gen_random_uuid(),null,'z','z',1))->>'created'" 2>&1 | head -1)
+r=$("${P[@]}" -At -d rehearsal_s9 -c "set role service_role; select (kayard_create_lead_atomic(gen_random_uuid(),gen_random_uuid(),null,'z','z',1))->>'created'" 2>&1 | head -1)
 [ "$r" = true ] && ok "S9 backend path (service_role) still works after the revoke" || bad "S9 service_role after revoke: $r"
 
 echo "== RESULT: $PASS passed, $FAIL failed =="

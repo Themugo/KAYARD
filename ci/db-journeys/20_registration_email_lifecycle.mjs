@@ -7,7 +7,7 @@ import crypto from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { q, check, finish, Client, uid, PW, B } from './lib.mjs';
 
-const OUT = process.env.KAYAD_CI_OUT || new URL('./out/', import.meta.url).pathname;
+const OUT = process.env.KAYARD_CI_OUT || new URL('./out/', import.meta.url).pathname;
 const LOG = `${OUT}/brevo-stub.log`, FAIL = `${OUT}/brevo-stub.fail`;
 const ROOT = new URL('../../', import.meta.url).pathname;
 const ev = {};
@@ -25,11 +25,14 @@ const login = (c, email, password = PW) => c.raw('/api/v1/auth/login', { method:
 const verify = (c, token) => c.raw(`/api/v1/auth/verify-email/${token}`);
 const delivery = (userId, ev) => q(`select coalesce(string_agg(status || ':' || coalesce(left(last_error,40),''), ',' order by created_at),'') from communication_deliveries where user_id='${userId}' and event_type='${ev}'`);
 const uidOf = (email) => q(`select id from users where email='${email}'`);
-const psqlFile = (f) => execFileSync('psql', ['-h', process.env.PGHOST || '127.0.0.1', '-p', process.env.PGPORT || '54329', '-U', process.env.PGUSER || 'postgres', '-d', process.env.KAYAD_JOURNEY_DB, '-q', '-v', 'ON_ERROR_STOP=1', '-f', f], { encoding: 'utf8' });
+// The restore migration predates the kayad_* -> kayard_* identifier rename (20261220120000). It is applied here as it would read
+// after that rename, so it recreates the function the backend now calls (never edit the historical migration file itself).
+const psqlFile = (f0) => { const f = `${process.env.TMPDIR || '/tmp'}/kayard-journey20-${process.pid}.sql`; fs.writeFileSync(f, fs.readFileSync(f0, 'utf8').replace(/\bkayad_/g, 'kayard_')); return psqlFileRaw(f); };
+const psqlFileRaw = (f) => execFileSync('psql', ['-h', process.env.PGHOST || '127.0.0.1', '-p', process.env.PGPORT || '54329', '-U', process.env.PGUSER || 'postgres', '-d', process.env.KAYARD_JOURNEY_DB, '-q', '-v', 'ON_ERROR_STOP=1', '-f', f], { encoding: 'utf8' });
 if (fs.existsSync(FAIL)) fs.rmSync(FAIL);
 
 // ---------- A. Hosted-state reproduction: the registration function replaced by a placeholder body ----------
-const PLACEHOLDER = `CREATE OR REPLACE FUNCTION public.kayad_register_identity_atomic(p_name text, p_email text, p_role text, p_phone text, p_business_name text, p_location text, p_referred_by uuid, p_password_hash text, p_email_verify_token text, p_email_verify_expire timestamptz)
+const PLACEHOLDER = `CREATE OR REPLACE FUNCTION public.kayard_register_identity_atomic(p_name text, p_email text, p_role text, p_phone text, p_business_name text, p_location text, p_referred_by uuid, p_password_hash text, p_email_verify_token text, p_email_verify_expire timestamptz)
  RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path TO 'public' AS $f$
 BEGIN
   -- Other function logic
@@ -53,7 +56,7 @@ psqlFile(`${ROOT}supabase/migrations/20261122200000_restore_register_identity_at
 const a5 = await reg(new Client(), `nocap-${uid()}@example.test`);
 check('A5 migration is idempotent and registration works without private_seller_capabilities', a5.status === 201, a5);
 q('alter table private_seller_capabilities_hold rename to private_seller_capabilities');
-check('A6 function privileges: service_role may call, anon and authenticated may not', q(`select has_function_privilege('service_role','public.kayad_register_identity_atomic(text,text,text,text,text,text,uuid,text,text,timestamptz)','EXECUTE') and not has_function_privilege('anon','public.kayad_register_identity_atomic(text,text,text,text,text,text,uuid,text,text,timestamptz)','EXECUTE') and not has_function_privilege('authenticated','public.kayad_register_identity_atomic(text,text,text,text,text,text,uuid,text,text,timestamptz)','EXECUTE')`) === 't', null);
+check('A6 function privileges: service_role may call, anon and authenticated may not', q(`select has_function_privilege('service_role','public.kayard_register_identity_atomic(text,text,text,text,text,text,uuid,text,text,timestamptz)','EXECUTE') and not has_function_privilege('anon','public.kayard_register_identity_atomic(text,text,text,text,text,text,uuid,text,text,timestamptz)','EXECUTE') and not has_function_privilege('authenticated','public.kayard_register_identity_atomic(text,text,text,text,text,text,uuid,text,text,timestamptz)','EXECUTE')`) === 't', null);
 
 // ---------- B. Happy path: register -> e-mail -> verify -> login ----------
 const email = `reg-${uid()}@example.test`; const c = new Client();
@@ -139,12 +142,12 @@ check('E6 failed resend leaves the stored token untouched, so the earlier link s
 
 // ---------- F. Database failure while verifying: token must not be burned ----------
 const df = `df-${uid()}@example.test`; await reg(new Client(), df); const md = (await waitMail(df, /verify/i))[0]; const td = tok(md, 'verify-email');
-q(`create or replace function public.kayad_ci_block_verify() returns trigger language plpgsql as $f$ begin if new.email_verified and not old.email_verified and new.email like 'df-%' then raise exception 'ci: simulated database failure'; end if; return new; end $f$`);
-q(`create trigger kayad_ci_block_verify before update on users for each row execute function public.kayad_ci_block_verify()`);
+q(`create or replace function public.kayard_ci_block_verify() returns trigger language plpgsql as $f$ begin if new.email_verified and not old.email_verified and new.email like 'df-%' then raise exception 'ci: simulated database failure'; end if; return new; end $f$`);
+q(`create trigger kayard_ci_block_verify before update on users for each row execute function public.kayard_ci_block_verify()`);
 const fv = await verify(new Client(), td);
 check('F1 database failure while verifying -> 500, account still unverified', fv.status === 500 && q(`select email_verified::text from users where email='${df}'`) === 'false', fv);
 check('F2 the verification token was RESTORED (not burned by the failed attempt)', q(`select (email_verify_token is not null)::text from user_auth where user_id='${uidOf(df)}'`) === 'true', null);
-q('drop trigger kayad_ci_block_verify on users'); q('drop function public.kayad_ci_block_verify()');
+q('drop trigger kayard_ci_block_verify on users'); q('drop function public.kayard_ci_block_verify()');
 check('F3 retry with the SAME link succeeds once the database recovers', (await verify(new Client(), td)).status === 200 && q(`select email_verified::text from users where email='${df}'`) === 'true', null);
 
 // ---------- G. Password recovery ----------

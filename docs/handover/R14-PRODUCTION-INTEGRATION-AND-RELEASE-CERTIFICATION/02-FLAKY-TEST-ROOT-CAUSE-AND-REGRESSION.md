@@ -18,7 +18,7 @@ Commands per run: `npx vitest run`; backend `jest --experimental-vm-modules --fo
 | 2 | 2119 passed, 1 skipped | 4350 passed, 0 FAIL | 51/51 PASS |
 | 3 | 2119 passed, 1 skipped | 4350 passed, 0 FAIL | 51/51 PASS |
 
-Browser journey 43 (opt-in, `KAYAD_CI_BROWSER=1`) is separate: 36/36 PASS (docs 03 and 04).
+Browser journey 43 (opt-in, `KAYARD_CI_BROWSER=1`) is separate: 36/36 PASS (docs 03 and 04).
 
 ## Test-only isolation added to `run.sh`
 `redis-cli flushall` between journeys and `INVITATION_RATE_LIMIT_MAX=100000`, to stop the invitation rate limiter (429) leaking between journeys. Production limits are unchanged.

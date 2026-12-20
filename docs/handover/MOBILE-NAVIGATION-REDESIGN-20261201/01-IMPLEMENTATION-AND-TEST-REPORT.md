@@ -6,8 +6,8 @@ Status labels: VERIFIED / FAILED / BLOCKED / NOT TESTED. Nothing committed, push
 See `00-AUDIT.md`. Single canonical nav data (`navConfig.ts`); drawer in Navbar; dock in MobileBottomNav; drawer/dock CSS was scattered across 4 stylesheets.
 
 ## 2. Files modified
-Created: `src/styles/kayad-mobile-menu.css`, `scripts/browser-certify-mobile-menu-20261201.mjs`, this folder.
-Modified: `Navbar.tsx`, `MobileBottomNav.tsx`, `kayad-navigation.css`, `index.css`, `homepage-redesign.css` (superseded rules stripped), `dark-theme.generated.css` (regenerated), 3 nav test files, ~17 validators (re-pointed to the new markup/CSS).
+Created: `src/styles/kayard-mobile-menu.css`, `scripts/browser-certify-mobile-menu-20261201.mjs`, this folder.
+Modified: `Navbar.tsx`, `MobileBottomNav.tsx`, `kayard-navigation.css`, `index.css`, `homepage-redesign.css` (superseded rules stripped), `dark-theme.generated.css` (regenerated), 3 nav test files, ~17 validators (re-pointed to the new markup/CSS).
 Not updated (legacy, flagged): `browser-certify-mobile-nav.mjs`, `browser-audit-dock-clearance.mjs`, `mobile.css` legacy `.mobile-bottom-nav`.
 
 ## 3. Visual improvements
@@ -17,7 +17,7 @@ Deep navy surface; logo + close button header; five large rows with outline icon
 All routes, submenu children, auth flow, roles/permissions and canonical Auto Services models unchanged (data still from `navConfig.ts`). No routes invented.
 
 ## 5. Functional changes
-Rows expand submenus without navigating; drawer portalled to body; `kayad:close-mobile-menu` event from dock; JS visualViewport tracking replaced by CSS `position:fixed; inset:0` ending above the dock.
+Rows expand submenus without navigating; drawer portalled to body; `kayard:close-mobile-menu` event from dock; JS visualViewport tracking replaced by CSS `position:fixed; inset:0` ending above the dock.
 
 ## 6. Responsive — VERIFIED
 Viewports 320/360/375/390/414/430/768/1024/1280/1440 plus 640x360 landscape: no horizontal overflow, 44px targets, dock never obscures menu content; desktop nav preserved.

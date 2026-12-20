@@ -2,7 +2,7 @@
 // for Dealer A owner, staff WITH lead permission, staff WITHOUT, Dealer B owner, personal buyer/seller, admin and an anonymous visitor.
 import crypto from 'node:crypto';
 import { makeUser, q, check, finish, uid, PW, listingForm } from './lib.mjs';
-const B = process.env.KAYAD_JOURNEY_BASE || 'http://127.0.0.1:5055';
+const B = process.env.KAYARD_JOURNEY_BASE || 'http://127.0.0.1:5055';
 const idem = () => ({ 'idempotency-key': crypto.randomUUID() });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const n = (id, where = 'true') => Number(q(`select count(*) from notifications where user_id='${id}' and ${where}`));
@@ -47,7 +47,7 @@ const pA_owner = await A.raw(`/api/dealer-platform/profile/${A.id}`);
 check('STOREFRONT: only the owner receives the private phone number', pA_owner.j?.data?.phone && !pa.j?.data?.phone && !(await buyer.raw(`/api/dealer-platform/profile/${A.id}`)).j?.data?.phone, 'phone leak');
 
 // ---- media
-const okLogo = 'https://res.cloudinary.com/demo/image/upload/v1/kayad/dealers/logo_a.png';
+const okLogo = 'https://res.cloudinary.com/demo/image/upload/v1/kayard/dealers/logo_a.png';
 const m1 = await A.raw(`/api/dealer-platform/profile/${A.id}`, { method: 'PUT', body: { logoUrl: okLogo } });
 check('MEDIA: owner saves a logo (Cloudinary https URL)', m1.status === 200 && m1.j?.data?.logoUrl === okLogo, m1);
 const bad = await A.raw(`/api/dealer-platform/profile/${A.id}`, { method: 'PUT', body: { logoUrl: 'javascript:alert(1)' } });

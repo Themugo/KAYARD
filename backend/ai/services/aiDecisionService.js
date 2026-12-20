@@ -42,7 +42,7 @@ class AIDecisionService {
     return {
       userId,
       generatedAt: new Date().toISOString(),
-      engine: 'kayad-explainable-recommender-v1',
+      engine: 'kayard-explainable-recommender-v1',
       methodology: 'Live marketplace inventory + user activity + explicit rule scoring',
       recommendations: scored.slice(0, Math.max(1, Math.min(20, limit))),
       signals: {
@@ -91,7 +91,7 @@ class AIDecisionService {
 
     return {
       generatedAt: new Date().toISOString(),
-      engine: 'kayad-market-signals-v1',
+      engine: 'kayard-market-signals-v1',
       sampleSize: cars.length,
       pricing: { average: average ? Math.round(average) : null, median },
       inventoryByMake: Object.entries(byMake).sort((a, b) => b[1] - a[1]).slice(0, 15).map(([name, count]) => ({ name, count })),

@@ -43,7 +43,7 @@ if (/normalizeHeroExtras\(presentation\)/.test(hero) && /normalizeHeroExtras\(he
 else fail('normalizeHeroExtras must be used by both the public page and the admin save path');
 
 // 4. Public hero reads admin values; no hardcoded copy/timers/dimensions in the JSX.
-const mobile = hero.slice(hero.indexOf('aria-label="KAYAD mobile hero"'));
+const mobile = hero.slice(hero.indexOf('aria-label="KAYARD mobile hero"'));
 const checks = [
   ['headline comes from admin hero slide (single responsive hero)', /\{p\.headline\}<\/h1>/.test(ph) && /headline=\{heroHeadlineNode\}/.test(hero)],
   ['eyebrow comes from admin hero slide', /\{p\.eyebrow\}<\/p>/.test(ph) && /eyebrow=\{heroEyebrowDisplay\}/.test(hero)],

@@ -8,7 +8,7 @@ const row = { event_id: "m1", chat_id: "c1", sender_id: "alice" };
 const chat = {
   id: "c1",
   participants: ["alice", "bob"],
-  messages: [{ id: "m1", sender: "alice", text: "hi", createdAt: "2026-10-11T00:00:00Z", attachments: [{ uploadId: U1, provider: "cloudinary", publicId: "kayad/chat/x" }] }],
+  messages: [{ id: "m1", sender: "alice", text: "hi", createdAt: "2026-10-11T00:00:00Z", attachments: [{ uploadId: U1, provider: "cloudinary", publicId: "kayard/chat/x" }] }],
 };
 const mk = (over = {}) => {
   const emit = jest.fn();
@@ -24,7 +24,7 @@ describe("deliverChatOutboxEvent", () => {
     const [name, payload] = emit.mock.calls[0];
     expect(name).toBe("newMessage");
     expect(Object.keys(payload).sort()).toEqual(["attachments", "chatId", "createdAt", "id", "message", "seen", "seenBy", "sender", "text"]);
-    expect(JSON.stringify(payload)).not.toMatch(/publicId|cloudinary|kayad\/chat\/x/);
+    expect(JSON.stringify(payload)).not.toMatch(/publicId|cloudinary|kayard\/chat\/x/);
     expect(deps.notify).toHaveBeenCalledTimes(1);
     expect(deps.notify.mock.calls[0][0]).toMatchObject({ userId: "bob", type: "chat", data: { chatId: "c1", messageId: "m1" } });
   });

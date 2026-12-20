@@ -1,5 +1,5 @@
 -- ============================================================
-// KAYAD COMMUNICATIONS & COLLABORATION HUB - DATABASE SCHEMA
+// KAYARD COMMUNICATIONS & COLLABORATION HUB - DATABASE SCHEMA
 // Unified communication layer for automotive ecosystem
 -- ============================================================
 
@@ -10,7 +10,7 @@ CREATE TABLE IF NOT EXISTS conversations (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
 
   -- Conversation Identity
-  conversation_code VARCHAR(50) UNIQUE NOT NULL, -- KAYAD-Conv-XXXXXXXX
+  conversation_code VARCHAR(50) UNIQUE NOT NULL, -- KAYARD-Conv-XXXXXXXX
 
   -- Context (required - every conversation belongs to an object)
   context_type VARCHAR(30) NOT NULL, -- 'listing', 'auction', 'inspection', 'escrow', 'finance', 'support', 'dealer_lead', 'passport', 'internal'

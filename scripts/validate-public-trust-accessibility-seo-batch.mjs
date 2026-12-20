@@ -16,7 +16,7 @@ assert.match(ticker, /Pause notices/); assert.match(ticker, /Resume notices/); a
 assert.match(boundary, /Support reference/); assert.doesNotMatch(boundary, /this\.state\.error\.message|this\.state\.error\.stack/);
 assert.match(meta, /rel="canonical"/); assert.match(meta, /twitter:card/); assert.match(html, /og:title/); assert.match(html, /twitter:card/);
 assert.doesNotMatch(sitemap, /2024-06-14/);
-console.log('PASS: KAYAD Live article detail/retry and vehicle selection contracts');
+console.log('PASS: KAYARD Live article detail/retry and vehicle selection contracts');
 console.log('PASS: notice ticker keyboard-operable pause/resume contract');
 console.log('PASS: safe error boundary reference contract');
 console.log('PASS: dynamic canonical and social metadata contract');

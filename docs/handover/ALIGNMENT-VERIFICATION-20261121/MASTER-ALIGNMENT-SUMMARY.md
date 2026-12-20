@@ -1,6 +1,6 @@
 # Master Alignment Summary (2026-11-21)
 
-**Exact baseline:** `Themugo/KAYAD` `main` @ `6eb7c98a149b0c0b5066061b110f3bd38c6ba3ba` (2026-11-19). Node 22.23.4.
+**Exact baseline:** `Themugo/KAYARD` `main` @ `6eb7c98a149b0c0b5066061b110f3bd38c6ba3ba` (2026-11-19). Node 22.23.4.
 
 | Question | Answer |
 |---|---|
@@ -14,7 +14,7 @@
 - `tsc --noEmit` exit 0; `vite build` exit 0; strict `npm ci` exit 0 (root + backend).
 - Backend: jest 242/246 suites pass (4107 tests pass, 5 fail, 21 skipped), vitest 60/61, node:test 13/13.
 - 14 newer migrations apply cleanly to a disposable local DB; 229/229 local public tables have RLS enabled.
-- Hosted DB (read-only): 213/213 public tables have RLS enabled; `kayad_register_identity_atomic` present.
+- Hosted DB (read-only): 213/213 public tables have RLS enabled; `kayard_register_identity_atomic` present.
 - Unified personal account is implemented in the register controller (role -> `user`; dealer unchanged).
 - Registration happy path, double-tap (1 POST), duplicate/case-variant email, existing-account sign-in handoff with email prefill.
 

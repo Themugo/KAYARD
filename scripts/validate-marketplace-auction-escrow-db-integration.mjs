@@ -20,7 +20,7 @@ function check(label, ok){ if(ok){console.log(`PASS ${label}`);pass++;} else {co
 const requiredTables = ['public.payments','public.escrows','public.purchase_outcomes','public.auction_outcomes','public.cars'];
 for (const t of requiredTables) check(`DB table contract exists: ${t}`, new RegExp(`CREATE TABLE(?: IF NOT EXISTS)?\\s+(?:public\\.)?${t.split('.')[1]}`, 'i').test(allSql) || new RegExp(`ALTER TABLE\\s+(?:public\\.)?${t.split('.')[1]}`, 'i').test(allSql));
 
-for (const fn of ['kayad_settle_purchase_payment_atomic','kayad_transition_purchase_outcome_atomic','kayad_transition_escrow_atomic','kayad_resolve_dispute_atomic']) {
+for (const fn of ['kayard_settle_purchase_payment_atomic','kayard_transition_purchase_outcome_atomic','kayard_transition_escrow_atomic','kayard_resolve_dispute_atomic']) {
   check(`DB atomic function contract exists: ${fn}`, new RegExp(`CREATE OR REPLACE FUNCTION public\\.${fn}\\b`, 'i').test(allSql));
 }
 
@@ -29,7 +29,7 @@ check('Marketplace pending purchase race is DB-constrained', /uq_pending_marketp
 check('Auction outcome is unique per vehicle', /car_id UUID NOT NULL UNIQUE REFERENCES cars\(id\)/i.test(allSql) || /CREATE UNIQUE INDEX[^\n]*auction_outcomes[^\n]*car_id/i.test(allSql));
 check('Escrow transitions sync Marketplace purchase outcomes', /syncPurchaseOutcomeFromEscrow/.test(escrowService));
 check('Purchase payment callback enters canonical DB settlement', /atomicSettlePurchasePayment\(payment\.id, receipt\)/.test(callback));
-check('Purchase settlement wrapper calls canonical RPC', /kayad_settle_purchase_payment_atomic/.test(atomic));
+check('Purchase settlement wrapper calls canonical RPC', /kayard_settle_purchase_payment_atomic/.test(atomic));
 check('Purchase fulfilment uses canonical ownership service', /ownershipService\.addVehicleToGarage/.test(marketplace));
 check('Auction fulfilment uses canonical ownership service', /ownershipService\.addVehicleToGarage/.test(auctionFulfilment));
 check('Auction settlement does not create a second escrow engine', !/INSERT INTO .*escrow|create.*escrow.*new/i.test(auctionSettlement));

@@ -1,6 +1,6 @@
 # UI / UX / Responsive Audit — Super Admin Console (2026-11-24)
 
-Local disposable stack only (Vite :5299 → API :5065 on a disposable `kayad_ci_*` database). Nothing here is production evidence.
+Local disposable stack only (Vite :5299 → API :5065 on a disposable `kayard_ci_*` database). Nothing here is production evidence.
 
 ## Design preserved (Existing and confirmed correct)
 Navy/teal showroom hero with Quick Actions inside the hero, compact header, one continuous collapsible sidebar (34 links, no duplicates, enforced by `AdminSidebarOrganization.test.tsx`), mobile drawer, no excess whitespace. No visual redesign was made in this pass.

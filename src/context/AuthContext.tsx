@@ -137,7 +137,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
   // STAGE 4 ACCOUNT/SESSION/IDENTITY CONVERGENCE FIX: every auth action that
   // can set `user` (the mount-time getMe() bootstrap, login(), logout(), the
-  // kayad:auth-expired handler) now bumps this ref first and stamps the
+  // kayard:auth-expired handler) now bumps this ref first and stamps the
   // request it starts with the value at that moment. Before this fix, the
   // mount effect's getMe() call had no such guard: if it resolved AFTER a
   // newer action already ran - e.g. a user lands on /login already
@@ -204,9 +204,9 @@ export function AuthProvider({ children }: AuthProviderProps) {
       authActionSeq.current += 1;
       clearCSRFToken(); settleUnauthenticated();
     };
-    window.addEventListener('kayad:auth-expired', handleAuthExpired);
+    window.addEventListener('kayard:auth-expired', handleAuthExpired);
     void probeSession(++authActionSeq.current);
-    return () => window.removeEventListener('kayad:auth-expired', handleAuthExpired);
+    return () => window.removeEventListener('kayard:auth-expired', handleAuthExpired);
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 

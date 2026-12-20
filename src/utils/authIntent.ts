@@ -27,7 +27,7 @@ export const isAuthIntent = (value: unknown): value is AuthIntent =>
 
 // eslint-disable-next-line no-control-regex
 const CONTROL_CHARS = /[\u0000-\u001f\u007f]/;
-const PROBE_ORIGIN = 'https://kayad.invalid';
+const PROBE_ORIGIN = 'https://kayard.invalid';
 const MAX_LENGTH = 512;
 
 /**
@@ -73,7 +73,7 @@ export function currentPathForNext(): string | null {
 
 export interface AuthContextInfo { next: string | null; intent: AuthIntent | null }
 
-const STORAGE_KEY = 'kayad:auth-intent';
+const STORAGE_KEY = 'kayard:auth-intent';
 const STORAGE_TTL_MS = 24 * 60 * 60 * 1000;
 
 /**

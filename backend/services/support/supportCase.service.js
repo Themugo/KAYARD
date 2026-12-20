@@ -1,4 +1,4 @@
-// Canonical support-case service. Controllers stay thin; every write goes through an atomic kayad_support_* RPC.
+// Canonical support-case service. Controllers stay thin; every write goes through an atomic kayard_support_* RPC.
 import { getSupabase } from "../../utils/supabase.js";
 import { logError } from "../../infrastructure/logging/index.js";
 import { emitCommunication, COMMUNICATION_EVENTS } from "../communicationEvents.service.js";
@@ -57,7 +57,7 @@ export async function createCase(user, body) {
   const input = validateCreateInput(body);
   const userId = uid(user);
   const { linked, columns } = await resolveReference(input.reference, userId);
-  const result = await rpc("kayad_support_create_case", {
+  const result = await rpc("kayard_support_create_case", {
     p_user_id: userId,
     p_category: input.category,
     p_priority: "medium",
@@ -96,7 +96,7 @@ export async function customerReply(user, id, body) {
   const { content } = validateMessageInput({ ...body, isInternal: false });
   const userId = uid(user);
   await loadOwned(id, userId, "id,user_id"); // ownership before any write
-  const r = await rpc("kayad_support_append_message", {
+  const r = await rpc("kayard_support_append_message", {
     p_ticket_id: id, p_actor_id: userId, p_actor_kind: "customer", p_content: content,
     p_is_internal: false, p_reopen_window_days: reopenWindowDays(),
   });
@@ -115,7 +115,7 @@ export async function customerReply(user, id, body) {
 export async function rateCase(user, id, body) {
   const { rating, comment } = validateRatingInput(body);
   const userId = uid(user);
-  await rpc("kayad_support_rate_case", { p_ticket_id: id, p_user_id: userId, p_rating: rating, p_comment: comment });
+  await rpc("kayard_support_rate_case", { p_ticket_id: id, p_user_id: userId, p_rating: rating, p_comment: comment });
   return { case: customerDetail(await loadOwned(id, userId, CUSTOMER_DETAIL_COLUMNS), { reopenWindowDays: reopenWindowDays() }) };
 }
 
@@ -196,7 +196,7 @@ export async function getStaffCase(id, actor, capability, reason) {
 export async function staffReply(actor, id, body) {
   const { content, isInternal } = validateMessageInput(body);
   const before = await assertCanWork(actor, id);
-  const r = await rpc("kayad_support_append_message", {
+  const r = await rpc("kayard_support_append_message", {
     p_ticket_id: id, p_actor_id: uid(actor), p_actor_kind: "staff", p_content: content,
     p_is_internal: isInternal, p_reopen_window_days: reopenWindowDays(),
   });
@@ -216,7 +216,7 @@ export async function staffUpdate(actor, id, body) {
   // case to be unassigned or assigned to the acting agent.
   const reassignOnly = !u.status && !u.priority && !u.escalatedTo && !u.resolutionNote;
   if (!reassignOnly) await assertCanWork(actor, id);
-  const r = await rpc("kayad_support_update_case", {
+  const r = await rpc("kayard_support_update_case", {
     p_ticket_id: id, p_actor_id: uid(actor), p_expected_version: u.expectedVersion ?? null,
     p_status: u.status ?? null, p_priority: u.priority ?? null,
     p_assigned_to: u.assignedTo ?? null, p_escalated_to: u.escalatedTo ?? null,
@@ -239,7 +239,7 @@ export async function staffUpdate(actor, id, body) {
 export async function supportMetrics({ days = 30 } = {}) {
   const d = Math.min(Math.max(Number(days) || 30, 1), 365);
   const cfg = slaConfig();
-  const data = await rpc("kayad_support_metrics", {
+  const data = await rpc("kayard_support_metrics", {
     p_since: new Date(Date.now() - d * 86400000).toISOString(),
     p_first_target_minutes: cfg.firstResponseMinutes, p_resolution_target_minutes: cfg.resolutionMinutes,
   });

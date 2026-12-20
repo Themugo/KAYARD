@@ -110,14 +110,14 @@ describe("payment blockers preserved (no callback change)", () => {
 });
 
 describe("brand text", () => {
-  test("no 'KAYAD EA' display text in backend source", () => {
+  test("no 'KAYARD EA' display text in backend source", () => {
     const hits = [];
     const walk = (d) => {
       for (const e of fs.readdirSync(d, { withFileTypes: true })) {
         if (["node_modules", "tests", "logs"].includes(e.name)) continue;
         const p = path.join(d, e.name);
         if (e.isDirectory()) walk(p);
-        else if (/\.(js|mjs|cjs|json)$/.test(e.name) && /KAYAD EA\b/.test(fs.readFileSync(p, "utf8"))) hits.push(p);
+        else if (/\.(js|mjs|cjs|json)$/.test(e.name) && /KAYARD EA\b/.test(fs.readFileSync(p, "utf8"))) hits.push(p);
       }
     };
     walk(root);

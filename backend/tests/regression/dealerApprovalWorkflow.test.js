@@ -1,7 +1,7 @@
 // ============================================================
 // DEALER REGISTRATION → ADMIN APPROVAL (2026-11-01). Real routes/adminRoutes.js, real protect / authorize /
 // requireDecisionAuthority, real services/dealerApproval.service.js. Only persistence is faked, and the fake
-// database function MIRRORS the rules of the hosted public.kayad_apply_dealer_verification_atomic:
+// database function MIRRORS the rules of the hosted public.kayard_apply_dealer_verification_atomic:
 //   non-empty reason; acting user row must be role admin|superadmin with status approved; dealers row and
 //   dealer_verifications row must exist; approve sets users.role/status, dealers.approved and the verification.
 // EVIDENCE TIER: mocked local runtime (not the hosted database, not a browser).
@@ -72,7 +72,7 @@ jest.unstable_mockModule("../../db/index.js", () => {
 const rpc = jest.fn(async (name, args) => {
   world.rpcCalls.push({ name, args: { ...args } });
   if (world.rpcFail) return { data: null, error: world.rpcFail };
-  if (name !== "kayad_apply_dealer_verification_atomic") return { data: null, error: { code: "PGRST202", message: `no function ${name}` } };
+  if (name !== "kayard_apply_dealer_verification_atomic") return { data: null, error: { code: "PGRST202", message: `no function ${name}` } };
   const { p_user, p_action, p_admin, p_reason } = args;
   const fail = (message) => ({ data: null, error: { code: "P0001", message } });
   if (!["approve", "reject", "suspend"].includes(p_action)) return fail("Invalid verification action");

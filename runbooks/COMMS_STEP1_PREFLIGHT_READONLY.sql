@@ -45,11 +45,11 @@ union all
 select 17, 'server_version / lock_timeout / statement_timeout', 'INFO', (select string_agg(name||'='||setting, '; ') from pg_settings where name in ('server_version','lock_timeout','statement_timeout'))
 union all
 -- App-compatibility dependencies OUTSIDE this fix (see runbook). These do not block STEP 2 but decide which backend build may run.
-select 20, 'APP DEPENDENCY: function kayad_register_identity_atomic (current registration code calls it)', case when exists (select 1 from pg_proc where pronamespace='public'::regnamespace and proname='kayad_register_identity_atomic') then 'OK' else 'MISSING' end, 'migration 20261001090000'
+select 20, 'APP DEPENDENCY: function kayard_register_identity_atomic (current registration code calls it)', case when exists (select 1 from pg_proc where pronamespace='public'::regnamespace and proname='kayard_register_identity_atomic') then 'OK' else 'MISSING' end, 'migration 20261001090000'
 union all
 select 21, 'APP DEPENDENCY: refresh_tokens.token_hash (current session code)', case when exists (select 1 from information_schema.columns where table_schema='public' and table_name='refresh_tokens' and column_name='token_hash') then 'OK' else 'MISSING' end, 'migration 20260930110000 (destructive: drops plaintext token column)'
 union all
-select 22, 'APP DEPENDENCY: function kayad_rotate_refresh_token', case when exists (select 1 from pg_proc where pronamespace='public'::regnamespace and proname='kayad_rotate_refresh_token') then 'OK' else 'MISSING' end, 'migration 20260930110000'
+select 22, 'APP DEPENDENCY: function kayard_rotate_refresh_token', case when exists (select 1 from pg_proc where pronamespace='public'::regnamespace and proname='kayard_rotate_refresh_token') then 'OK' else 'MISSING' end, 'migration 20260930110000'
 union all
 select 23, 'APP DEPENDENCY: users.deactivated_at / granted_permissions / revoked_permissions / last_active (auth middleware reads them on every request)',
   case when (select count(*) from information_schema.columns where table_schema='public' and table_name='users' and column_name in ('deactivated_at','granted_permissions','revoked_permissions','last_active'))=4 then 'OK' else 'MISSING' end, 'migration 20261011090000'

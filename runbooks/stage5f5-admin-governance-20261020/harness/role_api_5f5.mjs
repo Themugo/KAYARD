@@ -1,10 +1,10 @@
 /* eslint-disable no-undef -- Node-run acceptance harness (DISPOSABLE local stack only; never hosted) */
-// STAGE 5F.5 — real-API governance acceptance on the isolated stack: REAL backend, REAL PostgreSQL (kayad5c_disposable), stub providers.
-// Copy to /home/claude/s5c/browser/ and run with KAYAD_ROOT=<extracted tree> and the stack up (see ../README.md).
+// STAGE 5F.5 — real-API governance acceptance on the isolated stack: REAL backend, REAL PostgreSQL (kayard5c_disposable), stub providers.
+// Copy to /home/claude/s5c/browser/ and run with KAYARD_ROOT=<extracted tree> and the stack up (see ../README.md).
 import { Client, sql, rec, eq, summary, rawUser, uid, wipeUsers, provisionOwners, designated, cleanTestData, approvedDealer } from "./lib.mjs";
 
 const PW = "Gov!Pass#2026f5", PW2 = "Gov!Owner#2026f5b";
-const em = (t) => `${t}-5f5@kayad-test.example`;
+const em = (t) => `${t}-5f5@kayard-test.example`;
 const STAFF = ["marketing", "hr", "moderator", "technical_support", "accounts", "admin", "superadmin", "ghost_checker", "escrow_officer", "ad_manager"];
 const J = (r) => JSON.stringify(r.body).slice(0, 200);
 const denied = (r) => r.status === 403 || r.status === 401;
@@ -129,7 +129,7 @@ console.log("== G5b governance audit trail ==");
   rec("G5b.1 account created is recorded", acts.includes("Staff governance: account created"), acts.join(";"));
   rec("G5b.2 permission change is recorded with before/after", rows.some((r) => r.startsWith("Staff governance: permissions changed|") && /before/.test(r) && /after/.test(r)), "");
   rec("G5b.3 staff update is recorded with before/after", rows.some((r) => r.startsWith("Staff governance: staff record updated|") && /before/.test(r) && /after/.test(r)), "");
-  rec("G5b.4 no governance record carries a password, hash or e-mail address", !rows.some((r) => /password|\$2[aby]\$|@kayad-test\.example/i.test(r)), "");
+  rec("G5b.4 no governance record carries a password, hash or e-mail address", !rows.some((r) => /password|\$2[aby]\$|@kayard-test\.example/i.test(r)), "");
   rec("G5b.5 the actor of every record is an owner", Number(sql(`select count(*) from audit_logs where action like 'Staff governance:%' and actor_id is not null and actor_id not in (select id from users where email in ('${O1}','${O2}'))`)) === 0, "");
   eq("G5b.6 a denied attempt left no governance record for the forged request", sql(`select count(*) from audit_logs where action like 'Staff governance: staff record updated' and details::text like '%${uid(em("hr"))}%'`), "0");
 }

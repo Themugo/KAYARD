@@ -1,5 +1,5 @@
 -- Partial undo (only meaningful while refresh_tokens is empty). Not a full restore of the legacy shape.
-drop function if exists public.kayad_rotate_refresh_token(text,text,uuid,integer,uuid,text,text,text,timestamptz,uuid);
+drop function if exists public.kayard_rotate_refresh_token(text,text,uuid,integer,uuid,text,text,text,timestamptz,uuid);
 alter table public.refresh_tokens add column if not exists token text;
 -- communication_deliveries undo:
 -- drop index if exists public.uq_communication_delivery_idempotency; drop index if exists public.uq_communication_delivery_provider_event;

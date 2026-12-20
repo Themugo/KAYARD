@@ -37,7 +37,7 @@ for r in c:
     pb=None
     if prot: pb=bucket; bucket=5; cause=(cause or d[:100])+' [protected domain: not modified in 16C]'; status='excluded (protected)'
     rows.append(dict(method=m,path=p,roles_with_500=len(r['rolesWith500']),roles=' '.join(r['rolesWith500']),admin_recheck_status=r['adminStatus'],bucket=bucket,bucket_name={1:'1 confirmed application defect',2:'2 missing schema/migration dependency',3:'3 unprovisioned/unsupported feature',4:'4 invalid test fixture',5:'5 protected financial/auction/escrow route (excluded)'}[bucket],cause=cause,evidence=ev,underlying_class_if_protected=pb or '',status_16c=status))
-out=f'{W}/KAYAD_PHASE16C_HTTP_500_ROUTE_EXCEPTION_REPORT.csv'
+out=f'{W}/KAYARD_PHASE16C_HTTP_500_ROUTE_EXCEPTION_REPORT.csv'
 with open(out,'w',newline='') as f:
     w=csv.DictWriter(f,fieldnames=list(rows[0].keys())); w.writeheader(); w.writerows(rows)
 import collections

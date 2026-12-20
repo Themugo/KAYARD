@@ -15,7 +15,7 @@ jest.unstable_mockModule("../../middleware/auth.js", () => ({ invalidateUserCach
 jest.unstable_mockModule("../../utils/io.js", () => ({ getIO: () => null }));
 const builder = () => { const b = { select: () => b, eq: () => b, maybeSingle: async () => ({ data: member, error: null }) }; return b; };
 jest.unstable_mockModule("../../utils/supabase.js", () => ({
-  getSupabase: () => ({ from: () => builder(), rpc: async (fn, args) => { rpcCalls.push({ fn, args }); return { data: fn === "kayad_owner_revoke_membership_atomic" ? { usable_after: 1 } : null, error: null }; } }),
+  getSupabase: () => ({ from: () => builder(), rpc: async (fn, args) => { rpcCalls.push({ fn, args }); return { data: fn === "kayard_owner_revoke_membership_atomic" ? { usable_after: 1 } : null, error: null }; } }),
 }));
 jest.unstable_mockModule("../../services/ownerRegistry.service.js", () => ({ invalidate: jest.fn(), ensureFresh: jest.fn(async () => {}), snapshot: jest.fn() }));
 jest.unstable_mockModule("../../services/ownerMfa.service.js", () => ({
@@ -30,9 +30,9 @@ beforeEach(() => { rpcCalls.length = 0; delete process.env.OWNER_PRIMARY_PROTECT
 describe("removeOwner: primary-owner protection", () => {
   test("a peer owner is refused with OWNER_PRIMARY_PROTECTED before any password/typed-confirmation work, and the refusal is audited", async () => {
     await expect(gov.removeOwner({ actor: second, targetUserId: "u-target", confirmEmail: "primary@example.test", password: "x", reason: "attempt" })).rejects.toMatchObject({ code: "OWNER_PRIMARY_PROTECTED", status: 403 });
-    expect(rpcCalls.map((c) => c.fn)).toEqual(["kayad_owner_log_event"]);
+    expect(rpcCalls.map((c) => c.fn)).toEqual(["kayard_owner_log_event"]);
     expect(rpcCalls[0].args).toMatchObject({ p_action: "owner.remove", p_result: "denied", p_actor: "u-second" });
-    expect(rpcCalls.some((c) => c.fn === "kayad_owner_revoke_membership_atomic")).toBe(false);
+    expect(rpcCalls.some((c) => c.fn === "kayard_owner_revoke_membership_atomic")).toBe(false);
   });
   test("the same refusal applies regardless of address casing/whitespace of the stored member email", async () => {
     member = { ...member, email: " Primary@Example.test " };

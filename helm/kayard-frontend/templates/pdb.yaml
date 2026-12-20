@@ -2,13 +2,13 @@
 apiVersion: policy/v1
 kind: PodDisruptionBudget
 metadata:
-  name: {{ include "kayad-frontend.fullname" . }}-pdb
+  name: {{ include "kayard-frontend.fullname" . }}-pdb
   namespace: {{ .Release.Namespace }}
   labels:
-    {{- include "kayad-frontend.labels" . | nindent 4 }}
+    {{- include "kayard-frontend.labels" . | nindent 4 }}
 spec:
   minAvailable: {{ .Values.podDisruptionBudget.minAvailable }}
   selector:
     matchLabels:
-      {{- include "kayad-frontend.selectorLabels" . | nindent 6 }}
+      {{- include "kayard-frontend.selectorLabels" . | nindent 6 }}
 {{- end }}

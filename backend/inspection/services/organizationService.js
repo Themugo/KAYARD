@@ -1,11 +1,11 @@
 // ============================================================
 // KAYARD GARAGE ORGANIZATION SERVICE — organization → branches → staff memberships (Stage 5F.16)
 //
-// Every mutation and every authority decision is made INSIDE PostgreSQL by the `kayad_org_*` functions
+// Every mutation and every authority decision is made INSIDE PostgreSQL by the `kayard_org_*` functions
 // (migration 20261020180000). This module only:
 //   1. translates HTTP input to function arguments (never trusting a client-supplied actor, role or organization),
 //   2. maps `ORG_*` failures to stable HTTP statuses without leaking internals,
-//   3. serves scoped READS using the standing the database reports for the caller (`kayad_org_context`).
+//   3. serves scoped READS using the standing the database reports for the caller (`kayard_org_context`).
 // The actor is always `req.user.id` from the verified session; the role is recomputed from the database on each call.
 // ============================================================
 import { capacityFor } from '../../professionals/capacity.js';
@@ -74,7 +74,7 @@ const must = ({ data, error }, what = 'query') => {
 /** The caller's current standing in this organization, recomputed from the database. null = no standing (identical for "no such org"). */
 export async function getStanding(providerId, userId) {
   if (!userId) return null;
-  const rows = must(await sb().rpc('kayad_org_context', { p_provider: providerId, p_user: userId }), 'organization standing');
+  const rows = must(await sb().rpc('kayard_org_context', { p_provider: providerId, p_user: userId }), 'organization standing');
   const r = Array.isArray(rows) ? rows[0] : rows;
   if (!r) return null;
   return { userId, isOwner: !!r.is_owner, accessRole: r.access_role, branchId: r.branch_id || null, staffId: r.staff_id || null };
@@ -133,12 +133,12 @@ export async function listPublicBranches(providerId) {
   if (!isEligibleProviderRow(prov)) return [];   // R16B: same public-eligibility rule as search and profile (ACTIVE + verified + canonical model)
   return must(await sb().from('inspection_branches').select('id,name,county,town,is_head_office').eq('provider_id', providerId).eq('status', 'active').order('is_head_office', { ascending: false }).order('name'), 'branches') || [];
 }
-export const createBranch = (actor, providerId, b) => orgRpc('kayad_org_branch_create', {
+export const createBranch = (actor, providerId, b) => orgRpc('kayard_org_branch_create', {
   p_actor: actor, p_provider: providerId, p_name: b.name, p_county: b.county ?? null, p_town: b.town ?? null, p_address: b.address ?? null,
   p_phone: b.phone ?? null, p_lat: b.latitude ?? null, p_lng: b.longitude ?? null, p_head: !!b.isHeadOffice,
 });
-export const updateBranch = (actor, branchId, patch) => orgRpc('kayad_org_branch_update', { p_actor: actor, p_branch: branchId, p_patch: patch });
-export const setBranchStatus = (actor, branchId, status, reason) => orgRpc('kayad_org_branch_set_status', { p_actor: actor, p_branch: branchId, p_status: status, p_reason: reason ?? '' });
+export const updateBranch = (actor, branchId, patch) => orgRpc('kayard_org_branch_update', { p_actor: actor, p_branch: branchId, p_patch: patch });
+export const setBranchStatus = (actor, branchId, status, reason) => orgRpc('kayard_org_branch_set_status', { p_actor: actor, p_branch: branchId, p_status: status, p_reason: reason ?? '' });
 
 /** Branch must belong to the organization in the URL, or the route is a 404 (prevents "right org, wrong branch" IDOR before the RPC). */
 export async function assertBranchInOrg(providerId, branchId) {
@@ -183,15 +183,15 @@ export async function inviteMember(actor, providerId, { email, accessRole, title
   const clean = String(email || '').trim().toLowerCase();
   const user = must(await sb().from('users').select('id').ilike('email', clean).maybeSingle(), 'invitee');
   if (!user) throw new AppError('No eligible KAYARD.KE account uses that email', 404, { code: 'ORG_USER_NOT_ELIGIBLE' });
-  return orgRpc('kayad_org_member_invite', {
+  return orgRpc('kayard_org_member_invite', {
     p_actor: actor, p_provider: providerId, p_user: user.id, p_access_role: accessRole, p_tech_role: title ?? null, p_branch: branchId ?? null,
     p_ttl_hours: Math.min(Math.max(Number(ttlHours) || 168, 1), 720),
   });
 }
-export const acceptInvitation = (userId, staffId) => orgRpc('kayad_org_member_accept', { p_user: userId, p_staff: staffId });
-export const confirmMember = (actor, staffId) => orgRpc('kayad_org_member_confirm', { p_actor: actor, p_staff: staffId });
-export const changeMember = (actor, staffId, patch) => orgRpc('kayad_org_member_change', { p_actor: actor, p_staff: staffId, p_patch: patch });
-export const setMemberStatus = (actor, staffId, action, reason, authority = 'org') => orgRpc('kayad_org_member_set_status', { p_actor: actor, p_staff: staffId, p_action: action, p_reason: reason ?? null, p_authority: authority });
+export const acceptInvitation = (userId, staffId) => orgRpc('kayard_org_member_accept', { p_user: userId, p_staff: staffId });
+export const confirmMember = (actor, staffId) => orgRpc('kayard_org_member_confirm', { p_actor: actor, p_staff: staffId });
+export const changeMember = (actor, staffId, patch) => orgRpc('kayard_org_member_change', { p_actor: actor, p_staff: staffId, p_patch: patch });
+export const setMemberStatus = (actor, staffId, action, reason, authority = 'org') => orgRpc('kayard_org_member_set_status', { p_actor: actor, p_staff: staffId, p_action: action, p_reason: reason ?? null, p_authority: authority });
 
 /** The signed-in person's own memberships across organizations (invitations to accept, current standing). */
 export async function listMyMemberships(userId) {
@@ -228,9 +228,9 @@ export async function listBookings(providerId, standing, { status, branchId, dat
   if (error) throw new AppError('Could not load bookings', 500, { pgCode: error.code || 'UNKNOWN' });
   return { items: data || [], total: count ?? (data || []).length, page: pg, limit: lim };
 }
-export const routeBooking = (actor, bookingId, branchId) => orgRpc('kayad_org_booking_route', { p_actor: actor, p_booking: bookingId, p_branch: branchId ?? null });
-export const assignBooking = (actor, bookingId, staffId) => orgRpc('kayad_org_booking_assign', { p_actor: actor, p_booking: bookingId, p_staff: staffId });
-export const transitionBooking = (actor, bookingId, action, notes) => orgRpc('kayad_org_booking_transition', { p_actor: actor, p_booking: bookingId, p_action: action, p_notes: notes ?? null });
+export const routeBooking = (actor, bookingId, branchId) => orgRpc('kayard_org_booking_route', { p_actor: actor, p_booking: bookingId, p_branch: branchId ?? null });
+export const assignBooking = (actor, bookingId, staffId) => orgRpc('kayard_org_booking_assign', { p_actor: actor, p_booking: bookingId, p_staff: staffId });
+export const transitionBooking = (actor, bookingId, action, notes) => orgRpc('kayard_org_booking_transition', { p_actor: actor, p_booking: bookingId, p_action: action, p_notes: notes ?? null });
 
 /** The signed-in inspector's own worklist across every organization where they hold a LIVE membership. */
 export async function myWorklist(userId, { status } = {}) {
@@ -259,7 +259,7 @@ export function reportRange(from, to) {
 }
 export async function getReport(actor, providerId, { branchId, from, to }) {
   const r = reportRange(from, to);
-  return { period: r, ...(await orgRpc('kayad_org_report', { p_actor: actor, p_provider: providerId, p_branch: branchId || null, p_from: r.from, p_to: r.to })) };
+  return { period: r, ...(await orgRpc('kayard_org_report', { p_actor: actor, p_provider: providerId, p_branch: branchId || null, p_from: r.from, p_to: r.to })) };
 }
 
 export default {

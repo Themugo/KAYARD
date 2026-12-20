@@ -7,27 +7,27 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: kayad-backend-stable
-  namespace: kayad
+  name: kayard-backend-stable
+  namespace: kayard
   labels:
-    app: kayad-backend
+    app: kayard-backend
     track: stable
 spec:
   replicas: 3
   selector:
     matchLabels:
-      app: kayad-backend
+      app: kayard-backend
       track: stable
   template:
     metadata:
       labels:
-        app: kayad-backend
+        app: kayard-backend
         track: stable
         version: v1
     spec:
       containers:
-      - name: kayad-backend
-        image: kayad-backend:v1
+      - name: kayard-backend
+        image: kayard-backend:v1
         ports:
         - containerPort: 5000
         # ... rest of container configuration
@@ -37,27 +37,27 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: kayad-backend-canary
-  namespace: kayad
+  name: kayard-backend-canary
+  namespace: kayard
   labels:
-    app: kayad-backend
+    app: kayard-backend
     track: canary
 spec:
   replicas: 1
   selector:
     matchLabels:
-      app: kayad-backend
+      app: kayard-backend
       track: canary
   template:
     metadata:
       labels:
-        app: kayad-backend
+        app: kayard-backend
         track: canary
         version: v2
     spec:
       containers:
-      - name: kayad-backend
-        image: kayad-backend:v2
+      - name: kayard-backend
+        image: kayard-backend:v2
         ports:
         - containerPort: 5000
         # ... rest of container configuration
@@ -67,10 +67,10 @@ spec:
 apiVersion: v1
 kind: Service
 metadata:
-  name: kayad-backend-stable
-  namespace: kayad
+  name: kayard-backend-stable
+  namespace: kayard
   labels:
-    app: kayad-backend
+    app: kayard-backend
     track: stable
 spec:
   type: ClusterIP
@@ -78,7 +78,7 @@ spec:
   - port: 80
     targetPort: 5000
   selector:
-    app: kayad-backend
+    app: kayard-backend
     track: stable
 
 ---
@@ -86,10 +86,10 @@ spec:
 apiVersion: v1
 kind: Service
 metadata:
-  name: kayad-backend-canary
-  namespace: kayad
+  name: kayard-backend-canary
+  namespace: kayard
   labels:
-    app: kayad-backend
+    app: kayard-backend
     track: canary
 spec:
   type: ClusterIP
@@ -97,7 +97,7 @@ spec:
   - port: 80
     targetPort: 5000
   selector:
-    app: kayad-backend
+    app: kayard-backend
     track: canary
 
 ---
@@ -119,26 +119,26 @@ spec:
 # apiVersion: networking.istio.io/v1alpha3
 # kind: VirtualService
 # metadata:
-#   name: kayad-backend
-#   namespace: kayad
+#   name: kayard-backend
+#   namespace: kayard
 # spec:
 #   hosts:
-#   - kayad-backend
+#   - kayard-backend
 #   http:
 #   - route:
 #     - destination:
-#         host: kayad-backend-stable
+#         host: kayard-backend-stable
 #       weight: 95
 #     - destination:
-#         host: kayad-backend-canary
+#         host: kayard-backend-canary
 #       weight: 5
 
 # Traffic Splitting with Nginx Ingress:
 # apiVersion: networking.k8s.io/v1
 # kind: Ingress
 # metadata:
-#   name: kayad-backend-canary-ingress
-#   namespace: kayad
+#   name: kayard-backend-canary-ingress
+#   namespace: kayard
 #   annotations:
 #     nginx.ingress.kubernetes.io/canary: "true"
 #     nginx.ingress.kubernetes.io/canary-weight: "5"
@@ -151,7 +151,7 @@ spec:
 #         pathType: Prefix
 #         backend:
 #           service:
-#             name: kayad-backend-stable
+#             name: kayard-backend-stable
 #             port:
 #               number: 80
 
@@ -159,14 +159,14 @@ spec:
 # #!/bin/bash
 # # Gradually increase canary traffic
 # for weight in 5 10 25 50 75 100; do
-#   kubectl patch virtualservice kayad-backend -p "{\"spec\":{\"http\":[{\"route\":[{\"destination\":{\"host\":\"kayad-backend-canary\"},\"weight\":$weight},{\"destination\":{\"host\":\"kayad-backend-stable\"},\"weight\":$((100-weight))}]}]}}"
+#   kubectl patch virtualservice kayard-backend -p "{\"spec\":{\"http\":[{\"route\":[{\"destination\":{\"host\":\"kayard-backend-canary\"},\"weight\":$weight},{\"destination\":{\"host\":\"kayard-backend-stable\"},\"weight\":$((100-weight))}]}]}}"
 #   echo "Canary traffic set to $weight%"
 #   sleep 300  # Wait 5 minutes between increments
 #
 #   # Monitor for errors
 #   if ./scripts/check-errors.sh; then
 #     echo "Errors detected, rolling back"
-#     kubectl patch virtualservice kayad-backend -p "{\"spec\":{\"http\":[{\"route\":[{\"destination\":{\"host\":\"kayad-backend-canary\"},\"weight\":0},{\"destination\":{\"host\":\"kayad-backend-stable\"},\"weight\":100}]}]}}"
+#     kubectl patch virtualservice kayard-backend -p "{\"spec\":{\"http\":[{\"route\":[{\"destination\":{\"host\":\"kayard-backend-canary\"},\"weight\":0},{\"destination\":{\"host\":\"kayard-backend-stable\"},\"weight\":100}]}]}}"
 #     exit 1
 #   fi
 # done

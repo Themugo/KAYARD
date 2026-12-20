@@ -5,7 +5,7 @@
 | Concept | Definition | Single source |
 |---|---|---|
 | Visibility (public eligibility) | `status='active'` ∧ `verification_status='verified'` ∧ `lifecycle_stage='ACTIVE'` ∧ canonical `business_type` | `isEligibleProviderRow` (JS) = nearby SQL `WHERE` |
-| Capacity | count of members assignable *right now* (confirmed, active, available, approved & unbanned account, performing role for the business model, approved **unexpired** profile, branch active) | SQL `kayad_provider_capacity(provider)`; bulk `kayad_provider_capacities(uuid[])`; JS `backend/professionals/capacity.js` |
+| Capacity | count of members assignable *right now* (confirmed, active, available, approved & unbanned account, performing role for the business model, approved **unexpired** profile, branch active) | SQL `kayard_provider_capacity(provider)`; bulk `kayard_provider_capacities(uuid[])`; JS `backend/professionals/capacity.js` |
 
 No second implementation: search/profile/slots/booking/garage-request all go through that one function. The JS consumer **fails closed** (RPC error ⇒ nobody advertised as available).
 

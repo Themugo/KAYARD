@@ -14,7 +14,7 @@ const startPgrst = () => execSync('(setsid nohup /home/claude/pgrest/postgrest /
   await new Promise((r) => setTimeout(r, 6000));
   const b = await chromium.launch(); const ctx = await b.newContext({ viewport: { width: 1440, height: 900 } }); const p = await ctx.newPage();
   await p.goto(SPA + '/login'); await p.fill('input[type=email]', OWNER); await p.fill('input[type=password]', L.PASSWORD); await p.click('button[type=submit]');
-  await p.waitForURL((x) => !/\/login/.test(x.pathname), { timeout: 15000 }); await p.goto(SPA + '/admin'); await p.waitForSelector('.kayad-command-hero'); await p.waitForTimeout(3000);
+  await p.waitForURL((x) => !/\/login/.test(x.pathname), { timeout: 15000 }); await p.goto(SPA + '/admin'); await p.waitForSelector('.kayard-command-hero'); await p.waitForTimeout(3000);
   const body = async () => (await p.textContent('body')) || '';
   let t = await body();
   check('F1 healthy + genuinely empty: the empty dealer queue says it is empty, with no warning', /No pending dealers returned/.test(t) && (await p.locator('[role=alert]').count()) === 0);

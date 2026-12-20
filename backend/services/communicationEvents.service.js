@@ -91,7 +91,7 @@ export async function emitAuctionOutcome({ carId, winnerUserId, winnerAmount, ca
   const custodyOf = new Map();
   for (const h of holds || []) {
     if (["failed", "cancelled", "pending"].includes(h.status)) continue;
-    custodyOf.set(String(h.bidderId || h.bidder_id), (h.custody || "kayad") === "dealer" ? "dealer" : "kayad");
+    custodyOf.set(String(h.bidderId || h.bidder_id), (h.custody || "kayard") === "dealer" ? "dealer" : "kayard");
   }
   const skip = String(winnerUserId || "");
   const bidLoserIds = (bids || []).map((b) => String(b.user || b.userId));

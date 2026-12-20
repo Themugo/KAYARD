@@ -34,7 +34,7 @@ export interface AdminLogEntry {
   summary: string;
 }
 
-const LOG_STORAGE_KEY = 'kayad_admin_audit_log_v1';
+const LOG_STORAGE_KEY = 'kayard_admin_audit_log_v1';
 const MAX_ENTRIES = 500; // caps unbounded growth in localStorage; oldest entries are dropped from the READ side, never from what was written in a given session
 
 function generateId(): string {

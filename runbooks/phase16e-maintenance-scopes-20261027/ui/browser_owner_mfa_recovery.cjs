@@ -2,7 +2,7 @@
 // REAL-STACK browser journey for the PRIMARY OWNER with an enrolled authenticator, during a global shutdown, on the final built SPA:
 // sign in with MFA -> session verified -> Panic Room -> end maintenance (password + authenticator code) -> platform back.
 // Owner-governance mode: DB has owner_memberships + owner MFA tables; backend started with WEBHOIST_EMAIL=owner148@example.test and OWNER_MFA_ENCRYPTION_KEY.
-// Disposable local stack only. Authenticator codes come from KAYAD's own RFC 6238 implementation (no physical authenticator app).
+// Disposable local stack only. Authenticator codes come from KAYARD's own RFC 6238 implementation (no physical authenticator app).
 const fs = require('fs');
 const { chromium } = require('/opt/npm-tools/node_modules/playwright');
 const L = require('../../phase16-20261026/e2e_lib.cjs');

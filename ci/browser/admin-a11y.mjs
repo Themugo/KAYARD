@@ -24,7 +24,7 @@ for (const [w, h] of [[390, 844], [1440, 900]]) {
     const p = await ctx.newPage();
     try {
       await p.goto(`${BASE}${route}`, { waitUntil: 'domcontentloaded' });
-      await p.waitForSelector('.kayad-admin-shell', { state: 'attached', timeout: 25000 }).catch(() => {}); await p.waitForTimeout(1800);
+      await p.waitForSelector('.kayard-admin-shell', { state: 'attached', timeout: 25000 }).catch(() => {}); await p.waitForTimeout(1800);
       await p.evaluate(axeSrc);
       const r = await p.evaluate(async (tags) => { const x = await window.axe.run(document, { runOnly: { type: 'tag', values: tags }, resultTypes: ['violations'] }); return x.violations.map((v) => ({ id: v.id, impact: v.impact, nodes: v.nodes.length, help: v.help.slice(0, 90), targets: v.nodes.slice(0, 6).map((n) => ({ t: n.target.join(' ').slice(0, 140), s: (n.any[0]?.message || '').slice(0, 160), h: (n.html || '').slice(0, 200) })) })); }, TAGS);
       out.axe.push({ width: w, route, violations: r });
@@ -37,7 +37,7 @@ for (const [w, h] of WIDTHS) {
   const ctx = await login(w, h);
   for (const route of KEY) {
     const p = await ctx.newPage();
-    await p.goto(`${BASE}${route}`, { waitUntil: 'domcontentloaded' }); await p.waitForSelector('.kayad-admin-shell', { state: 'attached', timeout: 25000 }).catch(() => {}); await p.waitForTimeout(1500);
+    await p.goto(`${BASE}${route}`, { waitUntil: 'domcontentloaded' }); await p.waitForSelector('.kayard-admin-shell', { state: 'attached', timeout: 25000 }).catch(() => {}); await p.waitForTimeout(1500);
     const m = await p.evaluate(() => ({ overflow: document.documentElement.scrollWidth - innerWidth, smallTargets: [...document.querySelectorAll('button,a[href],input,select,[role=button]')].filter((e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && (r.width < 24 || r.height < 24) && getComputedStyle(e).visibility !== 'hidden'; }).length }));
     out.overflow.push({ width: w, route, ...m });
     if ((w === 320 || w === 1280) && ['/admin', '/admin/users', '/admin/private-seller-applications'].includes(route)) await p.screenshot({ path: `${OUT}/${w}${route.replace(/\//g, '_')}.png` }).catch(() => {});
@@ -48,7 +48,7 @@ for (const [w, h] of WIDTHS) {
 { // keyboard probes (desktop)
   const ctx = await login(1440, 900);
   for (const route of ['/admin', '/admin/users', '/admin/dealer-verifications', '/admin/private-seller-applications', '/admin/settings']) {
-    const p = await ctx.newPage(); await p.goto(`${BASE}${route}`, { waitUntil: 'domcontentloaded' }); await p.waitForSelector('.kayad-admin-shell', { state: 'attached', timeout: 25000 }).catch(() => {}); await p.waitForTimeout(1500);
+    const p = await ctx.newPage(); await p.goto(`${BASE}${route}`, { waitUntil: 'domcontentloaded' }); await p.waitForSelector('.kayard-admin-shell', { state: 'attached', timeout: 25000 }).catch(() => {}); await p.waitForTimeout(1500);
     const info = await p.evaluate(() => ({ main: !!document.querySelector('main,#main-content,[role=main]'), nav: !!document.querySelector('nav,[role=navigation]'), h1: document.querySelectorAll('h1').length, skip: !!document.querySelector('a[href="#main-content"],.skip-link,[data-skip-link]'), lang: document.documentElement.lang }));
     const seen = []; let focusVisible = 0, noIndicator = 0, trapped = false;
     for (let i = 0; i < 45; i++) {

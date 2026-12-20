@@ -1,8 +1,8 @@
-KAYARD KE | {"tagline": "KAYAD Motors keeps this", "logoText": "KAYARD KE"}
+KAYARD KE | {"tagline": "KAYARD Motors keeps this", "logoText": "KAYARD KE"}
 KAYARD KE | {"logoText": "KAYARD KE"}
 Eric Kamau Motors | {"logoText": "kayad.space"}
 KAYARD KE | {"logoText": "KAYARD KE"}
-other "KAYAD"
+other "KAYARD"
 platform_name "KAYARD KE"
 KAYARD KE
 idempotent: second run changed nothing

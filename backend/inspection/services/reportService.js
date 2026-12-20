@@ -648,7 +648,7 @@ class ReportService {
     pdf += `trailer\n<< /Size ${objects.length + 1} /Root ${catalogId} 0 R >>\nstartxref\n${xref}\n%%EOF\n`;
 
     const uploaded = await uploadRawBuffer(Buffer.from(pdf, 'utf8'), {
-      folder: 'kayad/inspection-reports',
+      folder: 'kayard/inspection-reports',
       publicId: `inspection-${reportId}`,
       format: 'pdf',
     });

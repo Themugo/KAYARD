@@ -25,8 +25,8 @@ WITH checks AS (
   UNION ALL SELECT 'governance publish eligibility function', to_regprocedure('public.gov__dealer_may_publish(uuid)') IS NOT NULL, COALESCE(to_regprocedure('public.gov__dealer_may_publish(uuid)')::text,'missing')
   UNION ALL SELECT 'governance cars publish guard function', to_regprocedure('public.gov__cars_publish_guard()') IS NOT NULL, COALESCE(to_regprocedure('public.gov__cars_publish_guard()')::text,'missing')
   UNION ALL SELECT 'governance publish listing RPC', to_regprocedure('public.gov_publish_listing(uuid,uuid,uuid)') IS NOT NULL, COALESCE(to_regprocedure('public.gov_publish_listing(uuid,uuid,uuid)')::text,'missing')
-  UNION ALL SELECT 'atomic dealer listing creation RPC', to_regprocedure('public.kayad_create_dealer_listing_atomic(uuid,jsonb,text,text)') IS NOT NULL, COALESCE(to_regprocedure('public.kayad_create_dealer_listing_atomic(uuid,jsonb,text,text)')::text,'missing')
-  UNION ALL SELECT 'dealer listing lifecycle RPC', to_regprocedure('public.kayad_dealer_listing_lifecycle_atomic(uuid,uuid,text,uuid,jsonb)') IS NOT NULL, COALESCE(to_regprocedure('public.kayad_dealer_listing_lifecycle_atomic(uuid,uuid,text,uuid,jsonb)')::text,'missing')
+  UNION ALL SELECT 'atomic dealer listing creation RPC', to_regprocedure('public.kayard_create_dealer_listing_atomic(uuid,jsonb,text,text)') IS NOT NULL, COALESCE(to_regprocedure('public.kayard_create_dealer_listing_atomic(uuid,jsonb,text,text)')::text,'missing')
+  UNION ALL SELECT 'dealer listing lifecycle RPC', to_regprocedure('public.kayard_dealer_listing_lifecycle_atomic(uuid,uuid,text,uuid,jsonb)') IS NOT NULL, COALESCE(to_regprocedure('public.kayard_dealer_listing_lifecycle_atomic(uuid,uuid,text,uuid,jsonb)')::text,'missing')
   UNION ALL SELECT 'cars governance publish trigger', EXISTS (
     SELECT 1 FROM pg_trigger tr JOIN pg_class t ON t.oid=tr.tgrelid JOIN pg_namespace n ON n.oid=t.relnamespace
     WHERE n.nspname='public' AND t.relname='cars' AND tr.tgname='trg_gov_cars_publish_guard' AND NOT tr.tgisinternal

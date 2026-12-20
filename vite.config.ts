@@ -5,15 +5,15 @@ import path from 'path';
 import {defineConfig} from 'vite';
 
 export default defineConfig(() => {
-  const releaseCommit = process.env.VERCEL_GIT_COMMIT_SHA || process.env.GITHUB_SHA || process.env.KAYAD_RELEASE_COMMIT || 'unknown';
+  const releaseCommit = process.env.VERCEL_GIT_COMMIT_SHA || process.env.GITHUB_SHA || process.env.KAYARD_RELEASE_COMMIT || 'unknown';
   const releaseSource = process.env.VERCEL_ENV || process.env.NODE_ENV || 'production';
   const builtAt = new Date().toISOString();
-  // One id per build: commit (12) + build time. Stamped into release.json, <meta name="kayad-release">, the bundle (__KAYAD_RELEASE_ID__).
+  // One id per build: commit (12) + build time. Stamped into release.json, <meta name="kayard-release">, the bundle (__KAYARD_RELEASE_ID__).
   const releaseId = `${String(releaseCommit).slice(0, 12)}-${Date.now().toString(36)}`;
   const releasePlugin = {
-    name: 'kayad-release-identity',
+    name: 'kayard-release-identity',
     transformIndexHtml(html: string) {
-      return html.replace('</head>', `    <meta name="kayad-release" content="${releaseId}" />\n  </head>`);
+      return html.replace('</head>', `    <meta name="kayard-release" content="${releaseId}" />\n  </head>`);
     },
     generateBundle(_options: unknown, bundle: Record<string, { type: string; fileName: string; isEntry?: boolean }>) {
       const entries = Object.values(bundle).filter((o) => o.type === 'chunk' && o.isEntry).map((o) => o.fileName);
@@ -27,7 +27,7 @@ export default defineConfig(() => {
   };
 
   return {
-    define: { __KAYAD_RELEASE_ID__: JSON.stringify(releaseId) },
+    define: { __KAYARD_RELEASE_ID__: JSON.stringify(releaseId) },
     plugins: [react(), tailwindcss(), releasePlugin],
     resolve: {
       alias: {

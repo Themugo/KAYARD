@@ -6,7 +6,7 @@
 | Topic | Behaviour |
 |---|---|
 | Provider | Brevo transactional API `https://api.brevo.com/v3/smtp/email`, 30 s abort timeout, key from `BREVO_API_KEY` only (header `api-key`). Non-2xx responses become errors coded `BREVO_<status>`. |
-| Sender | `BREVO_FROM_EMAIL` → `EMAIL_FROM` → fallback `noreply@kayad.space`; name `BREVO_FROM_NAME` (default `KAYAD`); `BREVO_REPLY_TO`. The sender/domain **must be verified in Brevo** or Brevo rejects the message. |
+| Sender | `BREVO_FROM_EMAIL` → `EMAIL_FROM` → fallback `noreply@kayad.space`; name `BREVO_FROM_NAME` (default `KAYARD`); `BREVO_REPLY_TO`. The sender/domain **must be verified in Brevo** or Brevo rejects the message. |
 | Verification URL | `${FRONTEND_URL}/verify-email?token=<raw token>` — built from the **environment**, never from the request, so no open redirect. Fallback if unset: `https://www.kayad.space`. **`FRONTEND_URL` must be the public frontend origin in production.** |
 | Token | 32 random bytes; only the SHA-256 is stored; 24 h expiry; single use; consumed atomically. |
 | Registration | Account + hashed token are committed first; the email is sent asynchronously. A provider failure never rolls the account back and never marks anything verified. |

@@ -14,7 +14,7 @@ Dominant colours (case-folded occurrences): `#0a3340` 1,816 · `#64748b` 1,623 �
 
 ## Findings
 1. Colour is applied almost entirely as Tailwind arbitrary values (`text-[#0A3340]`, 4,693; `border-[#…]` 1,777; `bg-[#…]` 1,644; `hover:bg-[#…]` 524). A one-by-one migration to named tokens means touching 367 files and risks regressions in tests that assert class names.
-2. Brand contract exists as CSS variables (`--kayad-brand-deep #0A3340`, `--kayad-brand-dark #12576D`, `--kayad-brand #176B87`, `--kayad-brand-accent #13B8A6`, `--kayad-brand-muted #5AAFA4`) in `index.css`; it is used by CSS but not by the 4,693 text classes.
+2. Brand contract exists as CSS variables (`--kayard-brand-deep #0A3340`, `--kayard-brand-dark #12576D`, `--kayard-brand #176B87`, `--kayard-brand-accent #13B8A6`, `--kayard-brand-muted #5AAFA4`) in `index.css`; it is used by CSS but not by the 4,693 text classes.
 3. Two never-mounted theme providers existed (`context/ThemeContext.tsx`, `theme/ThemeProvider.tsx`); no theme code ran at runtime, the app was light-only. Existing `dark:` variants (≈ 110) responded to the OS only (Tailwind 4 default media variant).
 4. Inline-style and `.css` hex values (≈ 2,100) are outside any class-based remap.
 

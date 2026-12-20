@@ -19,7 +19,7 @@ const events = (id) => q(`select string_agg(action||':'||previous_status||'>'||n
 // Pause -> Republish keeps everything
 const c1 = car(A, 'Vis1'); const num = q(`select listing_number from cars where id='${c1}'`);
 let r;
-const B0 = process.env.KAYAD_JOURNEY_BASE;
+const B0 = process.env.KAYARD_JOURNEY_BASE;
 const pubStatus = async (id) => (await fetch(`${B0}/api/cars/${id}`)).status;
 const inList = async (id) => JSON.stringify(await (await fetch(`${B0}/api/cars?dealer=${A.id}&limit=100`)).json().catch(() => ({}))).includes(id);
 check('before the pause the listing is publicly visible (detail 200 and in the list)', (await pubStatus(c1)) === 200 && (await inList(c1)), `detail=${await pubStatus(c1)}`);

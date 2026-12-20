@@ -9,7 +9,7 @@ import express from "express";
 process.env.JWT_SECRET = process.env.JWT_SECRET || "test-secret-key-32-chars-minimum-x";
 process.env.NODE_ENV = "test";
 const HOSTED_COLUMNS = ["id", "dealer_commission", "created_at", "updated_at", "packages", "free_market", "waive_payments", "platform_name", "support_email", "support_phone", "gallery_title", "gallery_subtitle", "bid_commitment_pct", "escrow_release_days", "max_listing_images", "allow_guest_browsing", "require_dealer_approval", "dealer_trial_days", "font_display", "font_body", "font_size_pct", "base_font_size", "line_height", "listing_fee", "auction_registration_fee", "ghost_check_fee", "commission_percentage", "platform_vat", "buyer_premium_pct", "active_promos", "daraja", "bank", "reconciliation", "branding", "escrow_rules"];
-const row = { id: "5c3f7898-5995-43fa-8858-10a7c03bf059", branding: { logoType: "image", logoUrl: "/api/admin/public/logo/0123456789abcdef.png", primaryColor: "#112233" }, platform_name: "KAYAD", allow_guest_browsing: true, daraja: { consumerSecret: "TOP-SECRET" }, bank: {}, reconciliation: {} };
+const row = { id: "5c3f7898-5995-43fa-8858-10a7c03bf059", branding: { logoType: "image", logoUrl: "/api/admin/public/logo/0123456789abcdef.png", primaryColor: "#112233" }, platform_name: "KAYARD", allow_guest_browsing: true, daraja: { consumerSecret: "TOP-SECRET" }, bank: {}, reconciliation: {} };
 let updates = [];
 const table = () => {
   const q = { _cols: "*" };
@@ -55,7 +55,7 @@ describe("hosted schema without the later columns", () => {
     expect(r.status).toBe(200);
     const j = await r.json();
     expect(j.config.branding).toMatchObject({ primaryColor: "#112233", logoUrl: "/api/admin/public/logo/0123456789abcdef.png" });
-    expect(j.config.platformName).toBe("KAYAD");
+    expect(j.config.platformName).toBe("KAYARD");
     expect(JSON.stringify(j)).not.toMatch(/TOP-SECRET|daraja/); // still only public fields
     expect(j.config.navigation).toBeDefined(); // normalised default
   });

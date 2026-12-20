@@ -20,7 +20,7 @@ const shallowHealth = (req, res) => {
     status: dbReady ? "ok" : "degraded",
     service: "KAYARD.KE API",
     version: process.env.APP_VERSION || "1.0.0",
-    buildId: req.app?.locals?.kayadBuildId || "unknown",
+    buildId: req.app?.locals?.kayardBuildId || "unknown",
     checks: {
       database: dbReady ? "ok" : "degraded",
     },

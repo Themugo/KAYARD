@@ -34,7 +34,7 @@ export const initOpenTelemetry = () => {
   try {
     const sdk = new NodeSDK({
       resource: new Resource({
-        [SemanticResourceAttributes.SERVICE_NAME]: process.env.OTEL_SERVICE_NAME || "kayad-backend",
+        [SemanticResourceAttributes.SERVICE_NAME]: process.env.OTEL_SERVICE_NAME || "kayard-backend",
         [SemanticResourceAttributes.SERVICE_VERSION]: process.env.npm_package_version || "2.0.0",
         [SemanticResourceAttributes.DEPLOYMENT_ENVIRONMENT]: process.env.NODE_ENV || "development",
         [SemanticResourceAttributes.HOSTNAME]: process.env.HOSTNAME || "localhost",
@@ -72,7 +72,7 @@ export const initOpenTelemetry = () => {
 
     sdk.start();
     logInfo("OpenTelemetry: Initialized successfully", {
-      serviceName: process.env.OTEL_SERVICE_NAME || "kayad-backend",
+      serviceName: process.env.OTEL_SERVICE_NAME || "kayard-backend",
       environment: process.env.NODE_ENV || "development",
     });
   } catch (error) {

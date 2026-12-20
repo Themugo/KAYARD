@@ -22,7 +22,7 @@ const sql = (q) => execFileSync("psql", ["-X", "-q", "-At", "-d", DB, "-c", q], 
 let pass = 0, fail = 0; const lines = []; const a11y = [];
 const rec = (id, ok, d = "") => { ok ? pass++ : fail++; const l = `${ok ? "PASS" : "FAIL"} ${id}${ok ? "" : " :: " + String(d).slice(0, 300)}`; console.log(l); lines.push(l); };
 const PW = "UiC1!Pass#2026run", T = Date.now() % 1e7, TOKEN = `C1UI${T}`;
-const em = (t) => `${t}-${T}-c1ui@kayad-test.example`;
+const em = (t) => `${t}-${T}-c1ui@kayard-test.example`;
 const mkUser = (email, role) => sql(`WITH u AS (INSERT INTO users(name,email,role,status,email_verified) VALUES ('${role} c1ui','${email}','${role}','approved',true) RETURNING id) INSERT INTO user_auth(user_id,password,token_version) SELECT id,'${bcrypt.hashSync(PW, 10)}',0 FROM u RETURNING user_id`);
 const ADMIN = em("admin"), DEALER = em("dealer"), BUYER = em("buyer");
 const adminId = mkUser(ADMIN, "admin"), dealerId = mkUser(DEALER, "dealer"); mkUser(BUYER, "user");
@@ -49,7 +49,7 @@ const axe = async (p, name) => {
 async function login(p, email) {
   await p.goto(`${WEB}/login`, { waitUntil: "networkidle" });
   await p.getByPlaceholder("you@example.com").fill(email); await p.getByPlaceholder("Enter your password").fill(PW);
-  await p.getByRole("button", { name: /Continue to KAYAD/ }).click();
+  await p.getByRole("button", { name: /Continue to KAYARD/ }).click();
   await p.waitForURL((u) => !u.pathname.includes("login"), { timeout: 20000 }); await p.waitForLoadState("networkidle").catch(() => {});
 }
 const noHScroll = (p) => p.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1);
@@ -59,7 +59,7 @@ try {
   for (const [vpName, vp] of [["desktop", { width: 1280, height: 900 }], ["phone", { width: 390, height: 844 }]]) {
     const p = await newPage(vp);
     await p.goto(`${WEB}/`, { waitUntil: "networkidle" }); await p.waitForTimeout(800);
-    rec(`U1-${vpName} public home renders the KAYAD shell`, /KAYAD/i.test(await p.title()) && (await text(p)).length > 200);
+    rec(`U1-${vpName} public home renders the KAYARD shell`, /KAYARD/i.test(await p.title()) && (await text(p)).length > 200);
     if (vpName === "phone") rec("U1-phone home has no horizontal overflow", await noHScroll(p));
     await shot(p, `public-home-${vpName}`); await axe(p, `home-${vpName}`);
     await p.goto(`${WEB}/?nav=marketplace&vehicleId=${ACTIVE}`, { waitUntil: "networkidle" }); await p.waitForTimeout(1200);
@@ -115,8 +115,8 @@ try {
 } finally {
   await browser.close();
   sql(`DELETE FROM cars WHERE brand='${TOKEN}'`);
-  sql(`DELETE FROM user_auth WHERE user_id IN (SELECT id FROM users WHERE email LIKE '%-${T}-c1ui@kayad-test.example')`);
-  sql(`DELETE FROM users WHERE email LIKE '%-${T}-c1ui@kayad-test.example'`);
+  sql(`DELETE FROM user_auth WHERE user_id IN (SELECT id FROM users WHERE email LIKE '%-${T}-c1ui@kayard-test.example')`);
+  sql(`DELETE FROM users WHERE email LIKE '%-${T}-c1ui@kayard-test.example'`);
 }
 const summary = `phase_c1_ui_journeys: pass=${pass} fail=${fail}`;
 console.log(summary);

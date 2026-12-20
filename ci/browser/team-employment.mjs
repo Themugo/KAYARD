@@ -2,7 +2,7 @@
 // Owner: sections, summary tiles, invite at Basic (no role select), staff table with Staff ID, detail, end-employment reason; mobile 390px no overflow.
 // Employee (Basic): sees ONLY own staff profile. Raw tokens are never printed.
 import { createRequire } from 'node:module'; import fs from 'node:fs';
-process.env.KAYAD_JOURNEY_BASE ||= 'http://127.0.0.1:5065'; process.env.KAYAD_JOURNEY_DB ||= 'kayad_ci'; process.env.PGPORT ||= '5432'; process.env.PGPASSWORD ||= 'ci-disposable-only';
+process.env.KAYARD_JOURNEY_BASE ||= 'http://127.0.0.1:5065'; process.env.KAYARD_JOURNEY_DB ||= 'kayard_ci'; process.env.PGPORT ||= '5432'; process.env.PGPASSWORD ||= 'ci-disposable-only';
 const { makeUser, q, uid, PW } = await import('../db-journeys/lib.mjs');
 const require = createRequire(new URL('../../package.json', import.meta.url).pathname); const { chromium } = require('playwright');
 const BASE = process.env.BASE || 'http://127.0.0.1:5299', OUT = process.env.OUT || 'docs/handover/TEAM-EMPLOYMENT-20261123/evidence/browser';

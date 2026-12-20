@@ -40,7 +40,7 @@ export const DEFAULT_ESCROW_RULES_CONFIG: EscrowRulesConfig = {
   privateSellerRequirement: 'mandatory',
 };
 
-const STORAGE_KEY = 'kayad_escrow_rules_config_v1';
+const STORAGE_KEY = 'kayard_escrow_rules_config_v1';
 
 export function readEscrowRulesConfig(): EscrowRulesConfig {
   try {

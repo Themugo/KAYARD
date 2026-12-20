@@ -2,15 +2,15 @@
 apiVersion: autoscaling/v2
 kind: HorizontalPodAutoscaler
 metadata:
-  name: {{ include "kayad-backend.fullname" . }}-hpa
+  name: {{ include "kayard-frontend.fullname" . }}-hpa
   namespace: {{ .Release.Namespace }}
   labels:
-    {{- include "kayad-backend.labels" . | nindent 4 }}
+    {{- include "kayard-frontend.labels" . | nindent 4 }}
 spec:
   scaleTargetRef:
     apiVersion: apps/v1
     kind: Deployment
-    name: {{ include "kayad-backend.fullname" . }}
+    name: {{ include "kayard-frontend.fullname" . }}
   minReplicas: {{ .Values.autoscaling.minReplicas }}
   maxReplicas: {{ .Values.autoscaling.maxReplicas }}
   metrics:

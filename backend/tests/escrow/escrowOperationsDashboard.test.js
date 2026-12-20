@@ -10,7 +10,7 @@ jest.unstable_mockModule("../../services/escrowAuditService.js", () => ({ getAud
 jest.unstable_mockModule("../../services/reconciliationCron.js", () => ({ triggerManualReconciliation: jest.fn() }));
 jest.unstable_mockModule("../../services/escrowAnomalyDetectionService.js", () => ({ runAnomalyDetection: jest.fn() }));
 jest.unstable_mockModule("../../utils/securityLogger.js", () => ({ logActionFromReq: jest.fn() }));
-// Open reconciliation findings now come from the single DB function kayad_reconciliation_issue_rows (GAP-ESC-OPS).
+// Open reconciliation findings now come from the single DB function kayard_reconciliation_issue_rows (GAP-ESC-OPS).
 const issueRows = [
   { report_uuid: "r1", report_id: "R1", report_type: "daily", report_status: "completed", report_created_at: "2026-11-20T00:00:00Z", issue_index: 0, issue: { type: "x", resolved: false } },
   { report_uuid: "r1", report_id: "R1", report_type: "daily", report_status: "completed", report_created_at: "2026-11-20T00:00:00Z", issue_index: 1, issue: { type: "y" } },
@@ -26,7 +26,7 @@ const run = async (user) => { const res = { body: null, json(b) { this.body = b;
 describe("getEscrowOperationsDashboard", () => {
   test("unreconciled count is the number of reports with an open issue, read through the DB function", async () => {
     const d = await run({ id: "u", role: "accounts" });
-    expect(rpc).toHaveBeenCalledWith("kayad_reconciliation_issue_rows", expect.objectContaining({ p_state: "unresolved" }));
+    expect(rpc).toHaveBeenCalledWith("kayard_reconciliation_issue_rows", expect.objectContaining({ p_state: "unresolved" }));
     expect(d.queues.reconciliation.count).toBe(2);
     expect(d.queues.reconciliation.items.map((i) => [i.id, i.issueCount])).toEqual([["r1", 2], ["r2", 1]]);
   });

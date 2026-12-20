@@ -36,7 +36,7 @@ describe('Settings inputs keep focus while typing', () => {
     render(<MemoryRouter><AdminSettings /></MemoryRouter>);
     const input = (await screen.findByLabelText('Platform Name')) as HTMLInputElement;
     await userEvent.clear(input);
-    await userEvent.type(input, 'KAYAD Motors');
-    expect(((await screen.findByLabelText('Platform Name')) as HTMLInputElement).value).toBe('KAYAD Motors');
+    await userEvent.type(input, 'KAYARD Motors');
+    expect(((await screen.findByLabelText('Platform Name')) as HTMLInputElement).value).toBe('KAYARD Motors');
   });
 });

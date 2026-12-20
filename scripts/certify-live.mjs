@@ -55,7 +55,7 @@ if (!fs.existsSync(path.join(e2eDir,'package.json'))) {
   process.exit(1);
 }
 
-run(process.platform==='win32'?'npm.cmd':'npm',['--prefix','e2e','test','--','--project=chromium','--grep','KAYAD Phase 5'],{
+run(process.platform==='win32'?'npm.cmd':'npm',['--prefix','e2e','test','--','--project=chromium','--grep','KAYARD Phase 5'],{
   E2E_RELEASE:'1',
   E2E_WITH_BACKEND:'1',
   BASE_URL: process.env.BASE_URL,

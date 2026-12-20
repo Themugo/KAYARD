@@ -83,7 +83,7 @@ export async function initiateHighValueDeposit({ auctionId, userId, req }) {
 }
 
 export async function settleAuctionSecurityCallback({ checkoutRequestID, success, receipt }) {
-  const { data, error } = await getSupabase().rpc('kayad_settle_auction_security_hold_atomic', {
+  const { data, error } = await getSupabase().rpc('kayard_settle_auction_security_hold_atomic', {
     p_checkout_request_id: checkoutRequestID,
     p_success: Boolean(success),
     p_receipt: receipt || null,
@@ -93,7 +93,7 @@ export async function settleAuctionSecurityCallback({ checkoutRequestID, success
 }
 
 export async function reconcileAuctionSecurityHolds({ auctionId, outcomeId, winnerUserId }) {
-  const { data, error } = await getSupabase().rpc('kayad_reconcile_auction_security_holds_atomic', {
+  const { data, error } = await getSupabase().rpc('kayard_reconcile_auction_security_holds_atomic', {
     p_auction_id: auctionId,
     p_outcome_id: outcomeId,
     p_winner_user_id: winnerUserId || null,
@@ -107,7 +107,7 @@ export async function getAuctionSecurityHold({ auctionId, userId, holdType }) {
 }
 
 export async function forfeitAuctionWinnerSecurityHolds({ outcomeId, actorId }) {
-  const { data, error } = await getSupabase().rpc('kayad_forfeit_auction_winner_security_holds_atomic', {
+  const { data, error } = await getSupabase().rpc('kayard_forfeit_auction_winner_security_holds_atomic', {
     p_outcome_id: outcomeId, p_actor_id: actorId || null,
   });
   if (error) throw error;

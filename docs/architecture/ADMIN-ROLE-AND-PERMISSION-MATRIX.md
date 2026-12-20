@@ -8,4 +8,4 @@
 | Dealer owner | none | own | own tenant only | none | no |
 | Dealer manager/delegate | none | none | within `canManageTeam`, cannot grant beyond own perms, cannot invite manager | none | no |
 | Dealer staff | none | none | none | none | no |
-Never: dealer → platform admins; dealer A → dealer B. Verified LOCAL-LIVE: B cannot touch A's invites; dealer gets 403 on admin routes. Open decisions marked **awaiting authorisation:** lockout slice timing, `kayad_identity_set_status` retirement, dealer-approval gate call into `gov_transition_registration`.
+Never: dealer → platform admins; dealer A → dealer B. Verified LOCAL-LIVE: B cannot touch A's invites; dealer gets 403 on admin routes. Open decisions marked **awaiting authorisation:** lockout slice timing, `kayard_identity_set_status` retirement, dealer-approval gate call into `gov_transition_registration`.

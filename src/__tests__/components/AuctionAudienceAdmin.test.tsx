@@ -37,19 +37,19 @@ describe('admin audience panel', () => {
 describe('winner handover panel', () => {
   const steps = (pay: string, collect: string) => [{ key: 'won', label: 'You won', state: 'done' }, { key: 'pay', label: 'Pay the balance', state: pay, amount: 95000 }, { key: 'collect', label: 'Arrange collection', state: collect }, { key: 'transfer', label: 'Ownership transfer', state: 'pending' }];
   it('shows the amount due and no contact before payment', async () => {
-    e.handover.mockResolvedValue({ handover: { steps: steps('current', 'pending'), contact: null, coordinatedByKayad: false } });
+    e.handover.mockResolvedValue({ handover: { steps: steps('current', 'pending'), contact: null, coordinatedByKayard: false } });
     render(<WinnerHandoverPanel auctionId="a1" />);
     expect(await screen.findByText(/KES 95,000/)).toBeInTheDocument();
     expect(screen.queryByText(/directly with/)).toBeNull();
   });
   it('after payment shows the dealer contact as a tap-to-call link and says KAYARD.KE is not part of it', async () => {
-    e.handover.mockResolvedValue({ handover: { steps: steps('done', 'current'), contact: { name: 'Kenya Motors', phone: '0722000111' }, coordinatedByKayad: false } });
+    e.handover.mockResolvedValue({ handover: { steps: steps('done', 'current'), contact: { name: 'Kenya Motors', phone: '0722000111' }, coordinatedByKayard: false } });
     render(<WinnerHandoverPanel auctionId="a1" />);
     expect(await screen.findByText(/KAYARD.KE is not part of that arrangement/)).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /0722000111/ })).toHaveAttribute('href', 'tel:0722000111');
   });
   it('private seller: no phone, a safety note instead', async () => {
-    e.handover.mockResolvedValue({ handover: { steps: steps('done', 'current'), contact: null, coordinatedByKayad: true } });
+    e.handover.mockResolvedValue({ handover: { steps: steps('done', 'current'), contact: null, coordinatedByKayard: true } });
     render(<WinnerHandoverPanel auctionId="a1" />);
     expect(await screen.findByText(/KAYARD.KE coordinates collection/)).toBeInTheDocument();
     expect(screen.queryByRole('link')).toBeNull();

@@ -121,7 +121,7 @@ const cp = await reporter.raw('/api/cms/pages?status=draft'); const cc = await r
 const cs = await moderator.raw('/api/cms/pages'); const co = await own.raw('/api/cms/pages');
 check('F4. CMS Studio reads: personal and dealer accounts are refused (403) - drafts are no longer readable by any signed-in user', cp.status === 403 && cc.status === 403 && cd.status === 403, [cp.status, cc.status, cd.status]);
 check('F5. CMS Studio reads: staff (moderator) and super admin still load them (200)', cs.status === 200 && co.status === 200, [cs.status, co.status]);
-const pf = await fetch((process.env.KAYAD_JOURNEY_BASE || 'http://127.0.0.1:5055') + '/api/cms/faqs'); const pp = await fetch((process.env.KAYAD_JOURNEY_BASE || 'http://127.0.0.1:5055') + '/api/cms/pages/s/does-not-exist');
+const pf = await fetch((process.env.KAYARD_JOURNEY_BASE || 'http://127.0.0.1:5055') + '/api/cms/faqs'); const pp = await fetch((process.env.KAYARD_JOURNEY_BASE || 'http://127.0.0.1:5055') + '/api/cms/pages/s/does-not-exist');
 check('F6. public CMS (FAQs, published page by slug) stays reachable without signing in (404 for a missing page, not 401)', pf.status === 200 && pp.status === 404, [pf.status, pp.status]);
 const amod = await moderator.raw('/api/automation/stats');
 check('F7. automation read endpoints keep the deliberate Phase 15 any-staff gate (staff reach it: 503 not-provisioned, not 403)', amod.status === 503, amod.status);

@@ -9,7 +9,7 @@ BASE="${1:?base}"; LOG="${2:-/dev/stdout}"
 case "${PGHOST:-}" in 127.0.0.1|localhost|::1) ;; *) echo "REFUSING: host is not loopback"; exit 2;; esac
 case "$BASE" in *_disposable) ;; *) echo "REFUSING: database must end with _disposable"; exit 2;; esac
 exec > >(tee "$LOG") 2>&1
-DB="kayad16_sep_$$_disposable"; pass=0; fail=0
+DB="kayard16_sep_$$_disposable"; pass=0; fail=0
 q(){ psql -X -q -At -d "$DB" -c "$1" 2>&1 | tr -d '\n'; }
 chk(){ local g; g="$(q "$2")"; if [ "$g" = "$3" ]; then pass=$((pass+1)); echo "PASS  $1"; else fail=$((fail+1)); echo "FAIL  $1 :: want [$3] got [$g]"; fi; }
 cleanup(){ psql -X -q -d postgres -c "DROP DATABASE IF EXISTS \"$DB\"" >/dev/null 2>&1; }; trap cleanup EXIT

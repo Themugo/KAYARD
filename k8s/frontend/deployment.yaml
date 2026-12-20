@@ -1,10 +1,10 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: kayad-frontend
-  namespace: kayad
+  name: kayard-frontend
+  namespace: kayard
   labels:
-    app: kayad-frontend
+    app: kayard-frontend
     version: v1
 spec:
   replicas: 2
@@ -15,16 +15,16 @@ spec:
       maxUnavailable: 0
   selector:
     matchLabels:
-      app: kayad-frontend
+      app: kayard-frontend
   template:
     metadata:
       labels:
-        app: kayad-frontend
+        app: kayard-frontend
         version: v1
     spec:
       containers:
-      - name: kayad-frontend
-        image: kayad-frontend:latest
+      - name: kayard-frontend
+        image: kayard-frontend:latest
         imagePullPolicy: Always
         ports:
         - containerPort: 80

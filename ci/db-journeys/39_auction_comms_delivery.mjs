@@ -3,7 +3,7 @@
 import fs from 'node:fs';
 import { makeUser, q, check, finish, uid, PW, listingForm } from './lib.mjs';
 const { initSupabase } = await import('../../backend/utils/supabase.js'); initSupabase();
-const OUT = process.env.KAYAD_CI_OUT || new URL('./out/', import.meta.url).pathname;
+const OUT = process.env.KAYARD_CI_OUT || new URL('./out/', import.meta.url).pathname;
 const LOG = process.env.BREVO_STUB_LOG || `${OUT}/brevo-stub.log`;
 const mails = () => (fs.existsSync(LOG) ? fs.readFileSync(LOG, 'utf8').trim().split('\n').filter(Boolean).map((l) => JSON.parse(l)) : []);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -47,7 +47,7 @@ check('COMMIT: in-app notice exists', inApp(L1.id, 'commitment') >= 1);
 
 // ---- 2. auction closes with a sale -> winner / losers / organiser / follower
 q(`update auction_security_holds set status='refund_pending' where id='${holdId}'`);
-const h2 = mkHold(L2, 'kayad', 'refund_pending'); mkHold(W, 'dealer', 'applied');
+const h2 = mkHold(L2, 'kayard', 'refund_pending'); mkHold(W, 'dealer', 'applied');
 q(`insert into auction_follows(auction_id,user_id) values ('${car}','${F.id}') on conflict do nothing`);
 const { emitAuctionOutcome } = await import('../../backend/services/communicationEvents.service.js');
 m0 = mails().length;

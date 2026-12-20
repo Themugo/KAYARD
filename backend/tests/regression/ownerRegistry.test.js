@@ -1,7 +1,7 @@
 // ============================================================
 // STAGE 5B (2026-10-19) — OWNER REGISTRY: database-backed membership as the source of owner privilege.
 // Drives the REAL config/owners.js predicates and the REAL services/ownerRegistry.service.js; only the snapshot
-// RPC is injected. EVIDENCE TIER: mocked (the SQL behind kayad_owner_snapshot is covered by the disposable-PG checks).
+// RPC is injected. EVIDENCE TIER: mocked (the SQL behind kayard_owner_snapshot is covered by the disposable-PG checks).
 // ============================================================
 import { jest, describe, test, expect, beforeEach, afterEach, afterAll } from "@jest/globals";
 
@@ -38,7 +38,7 @@ describe("legacy behaviour is preserved until the store exists", () => {
     expect(owners.isOwnerEmail("someone@example.test")).toBe(false);
   });
   test("store not installed (function missing) ⇒ legacy, so shipping the code before the migration cannot lock anyone out", async () => {
-    for (const error of [{ code: "PGRST202", message: "Could not find the function public.kayad_owner_snapshot" }, { code: "42883", message: "function kayad_owner_snapshot() does not exist" }]) {
+    for (const error of [{ code: "PGRST202", message: "Could not find the function public.kayard_owner_snapshot" }, { code: "42883", message: "function kayard_owner_snapshot() does not exist" }]) {
       registry.__testing.enable(async () => ({ data: null, error }));
       await registry.ensureFresh();
       expect(registry.describe().mode).toBe("legacy");

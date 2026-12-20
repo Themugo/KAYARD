@@ -9,8 +9,8 @@ import { q, check, finish, makeUser, uid } from './lib.mjs';
 
 const ROOT = new URL('../../', import.meta.url).pathname;
 const MIG = `${ROOT}supabase/migrations/20261129140000_auto_services_two_canonical_models.sql`;
-const OUT = process.env.KAYAD_CI_OUT || new URL('./out/', import.meta.url).pathname;
-const psqlFile = (f) => execFileSync('psql', ['-h', process.env.PGHOST || '127.0.0.1', '-p', process.env.PGPORT || '54329', '-U', process.env.PGUSER || 'postgres', '-d', process.env.KAYAD_JOURNEY_DB, '-q', '-v', 'ON_ERROR_STOP=1', '-f', f], { encoding: 'utf8' });
+const OUT = process.env.KAYARD_CI_OUT || new URL('./out/', import.meta.url).pathname;
+const psqlFile = (f) => execFileSync('psql', ['-h', process.env.PGHOST || '127.0.0.1', '-p', process.env.PGPORT || '54329', '-U', process.env.PGUSER || 'postgres', '-d', process.env.KAYARD_JOURNEY_DB, '-q', '-v', 'ON_ERROR_STOP=1', '-f', f], { encoding: 'utf8' });
 const ev = {};
 
 // ---------- A. migration rehearsal ----------

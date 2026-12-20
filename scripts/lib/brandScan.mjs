@@ -4,15 +4,15 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-const WORD = /(?<![A-Za-z0-9_\-./#@])(KAYAD|Kayad)(?![A-Za-z0-9_])/g;
+const WORD = /(?<![A-Za-z0-9_\-./#@])(KAYARD|Kayard)(?![A-Za-z0-9_])/g;
 const SCAN_EXT = new Set(['.js', '.jsx', '.ts', '.tsx', '.mjs', '.cjs', '.html', '.webmanifest', '.txt', '.xml', '.svg']);
 const SKIP_DIR = new Set(['node_modules', 'dist', '.git', '__tests__', 'tests', 'test', 'coverage', 'out', 'evidence']);
 
 /** Allowed, with the reason each is kept. A hit is allowed when the line matches `test`. */
 export const ALLOWED = [
-  { why: 'Persisted reference/code prefix (KAYAD-XXX-…): stored in unique, length-limited columns; renaming risks overflow and mixed history', test: (line, m) => /^-(?:[A-Za-z$]|KE)/.test(line.slice(m.index + m[0].length)) },
-  { why: 'Legacy-value detector for admin branding migration (must keep matching the OLD stored value)', test: (line) => /=== 'KAYAD'\)|includes\('KAYAD Motors Kenya Ltd\.'\)|title !== "KAYAD \| Kenya's/.test(line) },
-  { why: 'M-Pesa AccountReference and inspection booking-reference prefix: appear on customer statements/records and are reconciled; owner decision required', test: (line) => /AccountReference|const prefix = 'KAYAD/.test(line) },
+  { why: 'Persisted reference/code prefix (KAYARD-XXX-…): stored in unique, length-limited columns; renaming risks overflow and mixed history', test: (line, m) => /^-(?:[A-Za-z$]|KE)/.test(line.slice(m.index + m[0].length)) },
+  { why: 'Legacy-value detector for admin branding migration (must keep matching the OLD stored value)', test: (line) => /=== 'KAYARD'\)|includes\('KAYARD Motors Kenya Ltd\.'\)|title !== "KAYARD \| Kenya's/.test(line) },
+  { why: 'M-Pesa AccountReference and inspection booking-reference prefix: appear on customer statements/records and are reconciled; owner decision required', test: (line) => /AccountReference|const prefix = 'KAYARD/.test(line) },
 ];
 
 const isComment = (line) => /^\s*(\/\/|\*|\/\*|#|<!--)/.test(line);

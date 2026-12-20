@@ -1,8 +1,8 @@
 import { execSync } from 'child_process';
 // Disposable-only guard (CI): backend and database come from the environment; defaults match the local audit stack.
-const _DB=process.env.KAYAD_JOURNEY_DB||'kayad_t', _PG_PORT=process.env.PGPORT||'54329', _PG_HOST=process.env.PGHOST||'127.0.0.1', _PG_USER=process.env.PGUSER||'postgres';
-if(!/^kayad_(t|ci|test|recon|journey)/.test(_DB)||!['127.0.0.1','localhost'].includes(_PG_HOST)) throw new Error('Refusing to run: database must be a loopback disposable kayad_* database');
-export const B=process.env.KAYAD_JOURNEY_BASE||'http://127.0.0.1:5055';
+const _DB=process.env.KAYARD_JOURNEY_DB||'kayard_t', _PG_PORT=process.env.PGPORT||'54329', _PG_HOST=process.env.PGHOST||'127.0.0.1', _PG_USER=process.env.PGUSER||'postgres';
+if(!/^kayard_(t|ci|test|recon|journey)/.test(_DB)||!['127.0.0.1','localhost'].includes(_PG_HOST)) throw new Error('Refusing to run: database must be a loopback disposable kayard_* database');
+export const B=process.env.KAYARD_JOURNEY_BASE||'http://127.0.0.1:5055';
 if(!/^https?:\/\/(127\.0\.0\.1|localhost)(:\d+)?/.test(B)) throw new Error('Refusing to run: backend is not loopback');
 export const q=s=>execSync(`psql -h ${_PG_HOST} -p ${_PG_PORT} -U ${_PG_USER} -d ${_DB} -q -tAc "${s.replace(/"/g,'\\"')}"`).toString().trim();
 export const PW='Str0ng!Passw0rd';

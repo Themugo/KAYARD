@@ -58,10 +58,10 @@ describe("registration repair: broken registration function, retry and recovery"
   };
   const good = (email) => ({ name: "Repair Test", email, password: "Str0ng!Pass", role: "user" });
 
-  afterEach(() => { delete brokenFunctions.kayad_register_identity_atomic; });
+  afterEach(() => { delete brokenFunctions.kayard_register_identity_atomic; });
 
   it("placeholder function (2F005, no RETURN) -> honest 503 with a stable code, and nothing is persisted", async () => {
-    brokenFunctions.kayad_register_identity_atomic = "no_return";
+    brokenFunctions.kayard_register_identity_atomic = "no_return";
     const res = await post(good("placeholder@example.com"));
     const body = await res.json();
     expect(res.status).toBe(503);
@@ -72,7 +72,7 @@ describe("registration repair: broken registration function, retry and recovery"
   });
 
   it("function that returns no user row (HTTP 200, null body) is never reported as a created account", async () => {
-    brokenFunctions.kayad_register_identity_atomic = "empty";
+    brokenFunctions.kayard_register_identity_atomic = "empty";
     const res = await post(good("emptybody@example.com"));
     const body = await res.json();
     expect(res.status).toBe(503);
@@ -82,9 +82,9 @@ describe("registration repair: broken registration function, retry and recovery"
   });
 
   it("retry after the function is repaired succeeds with the same payload and creates exactly one account", async () => {
-    brokenFunctions.kayad_register_identity_atomic = "no_return";
+    brokenFunctions.kayard_register_identity_atomic = "no_return";
     expect((await post(good("retry@example.com"))).status).toBe(503);
-    delete brokenFunctions.kayad_register_identity_atomic;
+    delete brokenFunctions.kayard_register_identity_atomic;
     const ok = await post(good("retry@example.com"));
     expect(ok.status).toBe(201);
     expect((await ok.json()).user.email).toBe("retry@example.com");

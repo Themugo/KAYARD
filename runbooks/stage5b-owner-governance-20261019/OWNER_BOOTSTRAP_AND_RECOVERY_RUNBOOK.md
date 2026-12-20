@@ -1,4 +1,4 @@
-# KAYAD — Owner bootstrap & recovery runbook (Stage 5B)
+# KAYARD — Owner bootstrap & recovery runbook (Stage 5B)
 
 Status: **procedure ready; nothing here has been run against the hosted database.** Everything below was rehearsed only on a disposable PostgreSQL + the real application (see TEST_EVIDENCE_MATRIX_5B.md).
 
@@ -8,7 +8,7 @@ Status: **procedure ready; nothing here has been run against the hosted database
 - Every step writes to the append-only `owner_membership_events` ledger (who, what, when, result, reason).
 
 ## 1. Initial bootstrap (two designated owners)
-Preconditions: migration `20261019120000_stage5b_owner_governance` approved and applied (Decision D1); `WEBHOIST_EMAIL=kayadautomotives@gmail.com,jimmythemugo@gmail.com` set in the deployment; Brevo credentials present.
+Preconditions: migration `20261019120000_stage5b_owner_governance` approved and applied (Decision D1); `WEBHOIST_EMAIL=kayardautomotives@gmail.com,jimmythemugo@gmail.com` set in the deployment; Brevo credentials present.
 1. Each person registers normally (or already has an account) and **verifies their mailbox**. Registration of a designated address by anyone else cannot yield privilege: an unverified designated account is refused at login/refresh/session (Stage 5A `isUnverifiedOwner` guard, unchanged).
 2. Operator (from a trusted machine with the production service-role environment):
    - `npm run owner:bootstrap -- --plan` — read-only; prints, per designated identity, a masked address and a state word (no tokens).

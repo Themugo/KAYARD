@@ -1,6 +1,6 @@
 # Stage 5D — Migration inventory, disposable rehearsal and rollback (Gate 4)
 
-**Nothing was applied to Supabase or any shared database.** All rehearsal ran on local PostgreSQL 16, DB `kayad5d_hostedlike_disposable` (name suffix `_disposable`, loopback only). Evidence tier **P**.
+**Nothing was applied to Supabase or any shared database.** All rehearsal ran on local PostgreSQL 16, DB `kayard5d_hostedlike_disposable` (name suffix `_disposable`, loopback only). Evidence tier **P**.
 
 ## Inventory
 * Repo: 181 migration files. Hosted: 135 applied. Name-matched baseline: 118.

@@ -5,11 +5,11 @@ PASS A4 staff-owned vehicle is gated, not exempt
 PASS A5 plain 'user'-owned vehicle is gated
 PASS A6 private seller WITHOUT a proposal is blocked (5F.9 hole closed)
 PASS A7 unknown vehicle id is blocked
-PASS B1 kayad_start_auction_atomic rejects
-PASS B2 kayad_start_scheduled_auction_atomic rejects (re-evaluated at activation)
-PASS B3 kayad_start_auction_atomic rejects a NULL-owner vehicle
-PASS B4 kayad_place_bid_atomic rejects
-PASS B5 kayad_auto_bid_atomic creates nothing
+PASS B1 kayard_start_auction_atomic rejects
+PASS B2 kayard_start_scheduled_auction_atomic rejects (re-evaluated at activation)
+PASS B3 kayard_start_auction_atomic rejects a NULL-owner vehicle
+PASS B4 kayard_place_bid_atomic rejects
+PASS B5 kayard_auto_bid_atomic creates nothing
 PASS B6 BACKSTOP: direct UPDATE cars SET auction_status='live' is refused
 PASS B7 BACKSTOP: publishing an auction setup is refused
 PASS B8 a DRAFT setup (not published) is still allowed

@@ -1,5 +1,5 @@
 // Exactly-once listing creation. The DATABASE is the authority (cars.creation_idempotency_key + uq_cars_owner_creation_key and, for
-// subscription dealers, kayad_create_dealer_listing_atomic). This module only derives the owner-scoped key and a canonical request hash,
+// subscription dealers, kayard_create_dealer_listing_atomic). This module only derives the owner-scoped key and a canonical request hash,
 // and classifies what an existing listing with that key means for the new request.
 import crypto from "node:crypto";
 

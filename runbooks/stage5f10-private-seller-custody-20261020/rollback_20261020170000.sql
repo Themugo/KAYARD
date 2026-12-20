@@ -6,7 +6,7 @@
 BEGIN;
 DROP TRIGGER IF EXISTS trg_cars_private_seller_backstop ON cars;
 DROP TRIGGER IF EXISTS trg_auction_setups_private_seller_backstop ON auction_setups;
-CREATE OR REPLACE FUNCTION kayad_place_bid_atomic(
+CREATE OR REPLACE FUNCTION kayard_place_bid_atomic(
   p_car_id UUID,
   p_user_id UUID,
   p_amount NUMERIC,
@@ -121,7 +121,7 @@ BEGIN
 END;
 $$;
 
-CREATE OR REPLACE FUNCTION kayad_auto_bid_atomic(p_car_id UUID)
+CREATE OR REPLACE FUNCTION kayard_auto_bid_atomic(p_car_id UUID)
 RETURNS JSONB
 LANGUAGE plpgsql
 SECURITY DEFINER
@@ -198,7 +198,7 @@ BEGIN
 END;
 $$;
 
-CREATE OR REPLACE FUNCTION kayad_start_auction_atomic(
+CREATE OR REPLACE FUNCTION kayard_start_auction_atomic(
   p_car_id UUID,
   p_duration_ms BIGINT,
   p_starting_bid NUMERIC,
@@ -262,7 +262,7 @@ BEGIN
 END;
 $$;
 
-CREATE OR REPLACE FUNCTION kayad_start_scheduled_auction_atomic(
+CREATE OR REPLACE FUNCTION kayard_start_scheduled_auction_atomic(
   p_car_id UUID,
   p_scheduled_end_at TIMESTAMPTZ,
   p_starting_bid NUMERIC,
@@ -315,7 +315,7 @@ BEGIN
 END;
 $$;
 
-CREATE OR REPLACE FUNCTION kayad_settle_bid_payment_atomic(
+CREATE OR REPLACE FUNCTION kayard_settle_bid_payment_atomic(
   p_payment_id UUID,
   p_receipt TEXT
 )
@@ -379,7 +379,7 @@ BEGIN
     v_applied := true;
   END IF;
 
-  SELECT kayad_post_ledger_entry_atomic(
+  SELECT kayard_post_ledger_entry_atomic(
     'auction-bid-confirmation:' || v_payment.id::text,
     v_payment.user_id,
     v_payment.amount,
@@ -405,20 +405,20 @@ BEGIN
 END;
 $$;
 
-REVOKE ALL ON FUNCTION kayad_place_bid_atomic(UUID,UUID,NUMERIC,TEXT,TEXT,NUMERIC,TEXT,TEXT) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION kayad_place_bid_atomic(UUID,UUID,NUMERIC,TEXT,TEXT,NUMERIC,TEXT,TEXT) TO service_role;
-REVOKE ALL ON FUNCTION kayad_auto_bid_atomic(UUID) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION kayad_auto_bid_atomic(UUID) TO service_role;
-REVOKE ALL ON FUNCTION kayad_start_auction_atomic(UUID,BIGINT,NUMERIC,NUMERIC,TEXT) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION kayad_start_auction_atomic(UUID,BIGINT,NUMERIC,NUMERIC,TEXT) TO service_role;
-REVOKE ALL ON FUNCTION kayad_start_scheduled_auction_atomic(UUID,TIMESTAMPTZ,NUMERIC,NUMERIC,TEXT) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION kayad_start_scheduled_auction_atomic(UUID,TIMESTAMPTZ,NUMERIC,NUMERIC,TEXT) TO service_role;
-REVOKE ALL ON FUNCTION kayad_settle_bid_payment_atomic(UUID, TEXT) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION kayad_settle_bid_payment_atomic(UUID, TEXT) TO service_role;
-DROP FUNCTION IF EXISTS kayad_private_seller_gate_batch(uuid[]);
-DROP FUNCTION IF EXISTS kayad_private_seller_assert_eligible(uuid);
-DROP FUNCTION IF EXISTS kayad_cars_private_seller_backstop();
-DROP FUNCTION IF EXISTS kayad_auction_setups_private_seller_backstop();
+REVOKE ALL ON FUNCTION kayard_place_bid_atomic(UUID,UUID,NUMERIC,TEXT,TEXT,NUMERIC,TEXT,TEXT) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION kayard_place_bid_atomic(UUID,UUID,NUMERIC,TEXT,TEXT,NUMERIC,TEXT,TEXT) TO service_role;
+REVOKE ALL ON FUNCTION kayard_auto_bid_atomic(UUID) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION kayard_auto_bid_atomic(UUID) TO service_role;
+REVOKE ALL ON FUNCTION kayard_start_auction_atomic(UUID,BIGINT,NUMERIC,NUMERIC,TEXT) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION kayard_start_auction_atomic(UUID,BIGINT,NUMERIC,NUMERIC,TEXT) TO service_role;
+REVOKE ALL ON FUNCTION kayard_start_scheduled_auction_atomic(UUID,TIMESTAMPTZ,NUMERIC,NUMERIC,TEXT) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION kayard_start_scheduled_auction_atomic(UUID,TIMESTAMPTZ,NUMERIC,NUMERIC,TEXT) TO service_role;
+REVOKE ALL ON FUNCTION kayard_settle_bid_payment_atomic(UUID, TEXT) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION kayard_settle_bid_payment_atomic(UUID, TEXT) TO service_role;
+DROP FUNCTION IF EXISTS kayard_private_seller_gate_batch(uuid[]);
+DROP FUNCTION IF EXISTS kayard_private_seller_assert_eligible(uuid);
+DROP FUNCTION IF EXISTS kayard_cars_private_seller_backstop();
+DROP FUNCTION IF EXISTS kayard_auction_setups_private_seller_backstop();
 -- the gate function itself is kept until nothing references it; transition functions are kept so history stays writable by the owner only.
-DROP FUNCTION IF EXISTS kayad_private_seller_gate(uuid, boolean);
+DROP FUNCTION IF EXISTS kayard_private_seller_gate(uuid, boolean);
 COMMIT;

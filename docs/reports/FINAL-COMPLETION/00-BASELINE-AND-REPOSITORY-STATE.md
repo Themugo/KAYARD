@@ -2,7 +2,7 @@
 
 | Item | Value |
 |---|---|
-| Repository | https://github.com/Themugo/KAYAD (sandbox worktree `/home/claude/p4`; owner's checkout `C:\Users\hp\Desktop\KAYARD-KE`) |
+| Repository | https://github.com/Themugo/KAYARD (sandbox worktree `/home/claude/p4`; owner's checkout `C:\Users\hp\Desktop\KAYARD-KE`) |
 | Verified baseline | `origin/main` = **8e42413** "Final platform completion..." (parent 0400502). The brief's baseline `0400502` is superseded: 8e42413 adds only the previous phase's changes |
 | Tree check | tree hash of 8e42413 = `25d035c2...`, identical to the tree delivered in the previous patch (verified with a temporary index; nothing in the owner's index was touched) |
 | Work branch | detached worktree `p4` at 8e42413. Other worktrees (`p1/repo`, `p1/work`, `p2`, `p3`) untouched. `p3` still holds uncommitted copies of the same previous work (superseded) |

@@ -1,7 +1,7 @@
 # 05 — Migration Rehearsal
 
 ## What WAS executed (disposable DB, not staging)
-- Bootstrap + all **210** repository migrations applied in filename order to empty Postgres 16: **0 failures**, 233 public tables (`kayad_ref`). VERIFIED for a clean database only.
+- Bootstrap + all **210** repository migrations applied in filename order to empty Postgres 16: **0 failures**, 233 public tables (`kayard_ref`). VERIFIED for a clean database only.
 - New migration `20261122120000_listing_creation_idempotency.sql` applied on top of the chain and exercised by journey 15 (30/30 checks) and journeys 13/14.
 
 ## What was NOT executed (BLOCKED — no staging)
@@ -20,7 +20,7 @@ Applying the chain onto a copy of hosted (diverged ledger: 91 repo migrations ab
 2. Run remaining definition queries (03 #7); drill into the 50 differing tables column-by-column.
 3. Author **new forward** reconciliation migrations only (never edit historical ones), idempotent (`IF NOT EXISTS`, guarded `DO` blocks), reviewed by owner per D-20.
 4. Apply in order inside transactions where possible; capture timings and locks (`CREATE INDEX CONCURRENTLY` for large tables outside transaction).
-5. Post-apply: re-run definition diff (expect zero), run `ci/db-journeys` journeys against staging, backend smoke, financial invariants (`kayad_validate_wave2_invariants()`), row-count/checksum comparison with step 1.
+5. Post-apply: re-run definition diff (expect zero), run `ci/db-journeys` journeys against staging, backend smoke, financial invariants (`kayard_validate_wave2_invariants()`), row-count/checksum comparison with step 1.
 6. Ship backend **together with** `20261122120000` (new backend sends `p_request_hash`; migration drops the 3-arg function).
 
 ## Prohibited (and not done)

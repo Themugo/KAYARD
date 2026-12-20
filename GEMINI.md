@@ -1,6 +1,6 @@
-# KAYAD Development Guide
+# KAYARD Development Guide
 
-KAYAD is a production automotive marketplace for Kenya.
+KAYARD is a production automotive marketplace for Kenya.
 
 ## Mission
 

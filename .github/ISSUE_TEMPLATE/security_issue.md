@@ -50,4 +50,4 @@ Add any other context about the security vulnerability.
 
 ---
 
-**Thank you for helping keep KAYAD secure!**
+**Thank you for helping keep KAYARD secure!**

@@ -136,8 +136,8 @@ psql:/home/claude/e/tests/e12_test.sql:32: NOTICE:  truncate cascades to table "
  26 | E1-26 second reversal with new key refused                       | PASS | 
  27 | E1-27 reversal restores balances for that txn                    | PASS | 
  28 | E1-28 insufficient balance rolled back                           | PASS | 
- 29 | E1-29 anon cannot execute kayad_fin_post                         | PASS | 
- 30 | E1-30 authenticated cannot execute kayad_fin_post/reverse        | PASS | 
+ 29 | E1-29 anon cannot execute kayard_fin_post                         | PASS | 
+ 30 | E1-30 authenticated cannot execute kayard_fin_post/reverse        | PASS | 
  31 | E1-31 authenticated cannot read ledger tables                    | PASS | 
  32 | E1-32 all posted txns balance (reconciliation)                   | PASS | 
  33 | E2-01 unpaused payment posting works                             | PASS | 

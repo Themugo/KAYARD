@@ -18,12 +18,12 @@ There is no second status system: the stored column `cars.status` is the only st
 
 | From → To | Action | Who | Enforced by | Result when refused |
 |---|---|---|---|---|
-| Active → Paused | Pause | Owner (`/api/dealer/cars/:id/pause`), staff with `canEditCars` (bulk `/api/dealer-platform/inventory/bulk`) | `kayad_dealer_listing_lifecycle_atomic` (row lock) | 409 `ALREADY_PAUSED`, `LISTING_NOT_PUBLISHED`, `TRANSACTION_LOCK`, `OFFER_SETTLEMENT_LOCK`, `AUCTION_OR_BID_LOCK`, `ALREADY_SOLD`, `LISTING_STATE_LOCKED` |
+| Active → Paused | Pause | Owner (`/api/dealer/cars/:id/pause`), staff with `canEditCars` (bulk `/api/dealer-platform/inventory/bulk`) | `kayard_dealer_listing_lifecycle_atomic` (row lock) | 409 `ALREADY_PAUSED`, `LISTING_NOT_PUBLISHED`, `TRANSACTION_LOCK`, `OFFER_SETTLEMENT_LOCK`, `AUCTION_OR_BID_LOCK`, `ALREADY_SOLD`, `LISTING_STATE_LOCKED` |
 | Paused → Active | Republish | same | service pre-check (complete listing) + same atomic function | 422 `LISTING_INCOMPLETE` (lists what is missing), 409 `ALREADY_PUBLISHED`, plus the locks above |
 | Draft → Active | Publish | same | same | same |
 | Under review → Active | (not a dealer action) | — | pre-check | 409 `LISTING_UNDER_REVIEW` |
 | Active / Paused / Draft / Under review → Sold | Mark sold | Owner (`/mark-sold`), bulk | atomic function, one audit/sale row | 409 locks; `ALREADY_SOLD` |
-| Sold → anything | — | nobody through the app | service guard + DB trigger `trg_cars_sold_read_only` | 409 `ALREADY_SOLD` / `LISTING_SOLD_READ_ONLY`; only `kayad_admin_correct_sold_listing` (admin, reason ≥ 10 chars, audited) |
+| Sold → anything | — | nobody through the app | service guard + DB trigger `trg_cars_sold_read_only` | 409 `ALREADY_SOLD` / `LISTING_SOLD_READ_ONLY`; only `kayard_admin_correct_sold_listing` (admin, reason ≥ 10 chars, audited) |
 | Rejected / Reserved → anything | — | nobody (dealer) | atomic function | 409 `LISTING_STATE_LOCKED` |
 
 ## What publication requires

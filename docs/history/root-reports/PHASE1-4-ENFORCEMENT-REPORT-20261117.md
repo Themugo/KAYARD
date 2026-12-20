@@ -15,7 +15,7 @@ The delivered source archive was extracted and ZIP integrity was verified. The p
    - Replaced the legacy amber warning utility classes with the canonical KAYARD teal/neutral palette.
 2. `public/favicon.svg`
    - Aligned the existing favicon gradient colors with the canonical KAYARD deep teal, slate teal and teal accent tokens.
-3. `scripts/validate-kayad-navbar-branding.mjs`
+3. `scripts/validate-kayard-navbar-branding.mjs`
    - Corrected stale assertions to match the approved `public/branding/kayard-k-mark.png` default and the actual legacy-mark migration behavior. The implementation itself was already aligned with the Phase 2 brand identity validator.
 
 No account architecture, API contract, database migration, authorization policy, payment/escrow behavior, or user data was changed.
@@ -76,7 +76,7 @@ These are source-contract results, not proof of live backend authorization or ru
 
 - `src/features/OwnershipPlatform/pages/PersonalActivityTimeline.tsx`
 - `public/favicon.svg`
-- `scripts/validate-kayad-navbar-branding.mjs`
+- `scripts/validate-kayard-navbar-branding.mjs`
 - `PHASE1-4-ENFORCEMENT-REPORT-20261117.md` (this report)
 
 ## Release decision

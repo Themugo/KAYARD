@@ -9,7 +9,7 @@ import { makeUser, q, check, finish, B } from './lib.mjs';
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
 const ROOT = path.resolve(new URL('../..', import.meta.url).pathname);
-const OUT = process.env.KAYAD_CI_OUT || path.join(ROOT, 'ci/db-journeys/out');
+const OUT = process.env.KAYARD_CI_OUT || path.join(ROOT, 'ci/db-journeys/out');
 const SHOTS = path.join(OUT, 'browser55'); fs.mkdirSync(SHOTS, { recursive: true });
 const PORT = 5198; const BASE = `http://127.0.0.1:${PORT}`;
 const adminU = await makeUser({ tag: 'br55adm', dbRole: 'superadmin' });
@@ -45,7 +45,7 @@ for (const w of [360, 768, 1280]) {
   await go(p, '/');
   const f = p.getByTestId('public-footer');
   check('A. the homepage footer renders from the footer config with the original links', await f.isVisible() && (await f.getByRole('navigation', { name: 'Explore KAYARD.KE' }).getByRole('link').count()) === 10 && (await f.getByRole('navigation', { name: 'Legal' }).getByRole('link').count()) === 2);
-  check('A. the footer shows NO contact details by default (owner must confirm them first)', (await p.getByTestId('footer-contact').count()) === 0 && !/kayad\.space/.test(await text(p)));
+  check('A. the footer shows NO contact details by default (owner must confirm them first)', (await p.getByTestId('footer-contact').count()) === 0 && !/kayard\.space/.test(await text(p)));
   check('A. no horizontal overflow on the homepage at 360px', (await overflow(p)) <= 1, await overflow(p));
   await f.scrollIntoViewIfNeeded(); await p.screenshot({ path: path.join(SHOTS, 'footer-home-360.png') });
   // a footer link navigates (was a button before: behaviour preserved)

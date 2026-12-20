@@ -1,4 +1,4 @@
-# KAYAD owner recovery — staging gate (no mutation)
+# KAYARD owner recovery — staging gate (no mutation)
 
 ## Non-negotiable safety rules
 

@@ -3,7 +3,7 @@
  *
  * KAYARD has two inspection products that live in two canonical records
  * (see INSPECTION_PRODUCT_DISCOVERY.md):
- *   - "kayad":    a KAYARD vehicle inspection (vehicle_inspections, /api/inspections/order|my)
+ *   - "kayard":    a KAYARD vehicle inspection (vehicle_inspections, /api/inspections/order|my)
  *   - "provider": a booking with a verified provider (inspection_bookings, /api/inspection/bookings)
  *
  * This module only PROJECTS what the server returned into one customer-facing
@@ -13,7 +13,7 @@
 import type { BackendInspectionOrder } from '../../services/inspectionApi';
 import type { Booking } from '../InspectionMarketplace/types/inspection';
 
-export type InspectionProduct = 'kayad' | 'provider';
+export type InspectionProduct = 'kayard' | 'provider';
 export type StatusTone = 'neutral' | 'active' | 'success' | 'danger';
 
 export interface InspectionStatusView {
@@ -49,11 +49,11 @@ export interface InspectionRecord {
   createdAt?: string;
   hasReport: boolean;
   report?:
-    | { kind: 'kayad'; order: BackendInspectionOrder }
+    | { kind: 'kayard'; order: BackendInspectionOrder }
     | { kind: 'provider'; reportId: string; number?: string };
 }
 
-const KAYAD_STATUS: Record<string, InspectionStatusView> = {
+const KAYARD_STATUS: Record<string, InspectionStatusView> = {
   // The backend keeps the historical value `pending_payment` for a freshly
   // requested order. A KAYARD vehicle inspection request does not take payment,
   // so the customer-facing meaning is simply "requested".
@@ -96,7 +96,7 @@ const humanise = (value: string) => value.replace(/_/g, ' ').replace(/^\w/, (c) 
 
 export function kayardStatusView(status: string | undefined): InspectionStatusView {
   if (!status) return UNKNOWN_STATUS;
-  return KAYAD_STATUS[status] || { ...UNKNOWN_STATUS, label: humanise(status) };
+  return KAYARD_STATUS[status] || { ...UNKNOWN_STATUS, label: humanise(status) };
 }
 
 export function providerStatusView(status: string | undefined): InspectionStatusView {
@@ -128,8 +128,8 @@ export function kayardOrderToRecord(order: BackendInspectionOrder): InspectionRe
   const status = kayardStatusView(order.status);
   const completed = order.status === 'completed';
   return {
-    key: `kayad:${id}`,
-    product: 'kayad',
+    key: `kayard:${id}`,
+    product: 'kayard',
     reference: id,
     vehicleId: order.car?.id || order.car?._id,
     vehicleTitle: order.car?.title || 'Vehicle',
@@ -142,7 +142,7 @@ export function kayardOrderToRecord(order: BackendInspectionOrder): InspectionRe
     canPay: false,
     createdAt: order.createdAt,
     hasReport: completed,
-    report: completed ? { kind: 'kayad', order } : undefined,
+    report: completed ? { kind: 'kayard', order } : undefined,
   };
 }
 
@@ -190,7 +190,7 @@ export function sortRecords(records: InspectionRecord[]): InspectionRecord[] {
 // inspector's notes, a schemaless checklist array and evidence images. There
 // is NO verdict, VIN/logbook check or category score - none is shown.
 // ---------------------------------------------------------------------------
-export interface KayadReportView {
+export interface KayardReportView {
   reference: string;
   vehicleTitle: string;
   score: number | undefined;
@@ -203,7 +203,7 @@ export interface KayadReportView {
   photos: string[];
 }
 
-export function kayardReportView(order: BackendInspectionOrder): KayadReportView {
+export function kayardReportView(order: BackendInspectionOrder): KayardReportView {
   const score = typeof order.overallScore === 'number' && Number.isFinite(order.overallScore) ? order.overallScore : undefined;
   const evidence = [...(order.images || []), ...(order.evidence || [])];
   const photos = [...new Set(evidence.map((e) => (typeof e === 'string' ? e : e?.url)).filter((u): u is string => typeof u === 'string' && /^https?:\/\//i.test(u)))];

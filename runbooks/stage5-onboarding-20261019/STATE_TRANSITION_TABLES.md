@@ -1,4 +1,4 @@
-# KAYAD Stage 5 — Onboarding state machines (as implemented)
+# KAYARD Stage 5 — Onboarding state machines (as implemented)
 
 Server state is the only authority. No client-supplied role, status, approval, verification or `isVerifiedDealer` value is read from any request body for these transitions (mass-assignment tests: `stage5RegistrationAndLifecycle`, `onboardingFlow`).
 HTTP codes are the codes the implementation returns. "Evidence" names the test file that pins the behaviour.

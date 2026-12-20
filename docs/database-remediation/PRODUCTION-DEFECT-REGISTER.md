@@ -32,8 +32,8 @@ Status vocabulary: **FIXED-LOCAL** confirmed and fixed locally · **OPEN** confi
 |---|---|---|---|
 | DI-01 | HIGH | Migration `20261212100000` guard blocked reinstatement of a previously approved dealer whose `dealer_verifications.submitted_at` is NULL (a fresh submission would have been required) — contradicts dealer-independence. Guard now applies to the initial decision only. Negative control proves the original fails journey 53 §7. **Hosted impact today: 0 rows** (2 approved verifications, 0 NULL `submitted_at`; migration not applied on hosted). | FIXED-LOCAL, TESTED-LOCAL (journeys 30, 33, 53); not deployed; migration still needs OWNER approval |
 | DI-02 | LOW | `deadlineService` tells a pending applicant "Verification Expired … closed" after 30 days but changes no state (misleading copy; touches pending applications only, never approved dealers). | OPEN (cosmetic) |
-| BR-01 | MED | Brand: misspelling/legacy forms in customer-visible text (spaced "KAYARD KE" in 250 files, upper-case "KAYARD MOTOR HUB" legal name, invented "Ltd" suffix in the PDF footer, invented JSON-LD alternate names, `KAYAD-` customer-visible references, M-Pesa `AccountReference` "KAYAD"). Fixed by context; gate `validate-brand-identity` added. | FIXED-LOCAL; frontend 2,270 tests pass; **hosted brand values unchanged — OWNER** (migration `20261121170000` retargeted, unapplied) |
-| BR-02 | INFO | Technical identifiers (`kayad_*` DB objects, CSS, `X-KAYAD-*` headers, env/localStorage keys, internal reference codes) intentionally retained. | DOCUMENTED (see brand doc; plan R-14) |
+| BR-01 | MED | Brand: misspelling/legacy forms in customer-visible text (spaced "KAYARD KE" in 250 files, upper-case "KAYARD MOTOR HUB" legal name, invented "Ltd" suffix in the PDF footer, invented JSON-LD alternate names, `KAYARD-` customer-visible references, M-Pesa `AccountReference` "KAYARD"). Fixed by context; gate `validate-brand-identity` added. | FIXED-LOCAL; frontend 2,270 tests pass; **hosted brand values unchanged — OWNER** (migration `20261121170000` retargeted, unapplied) |
+| BR-02 | INFO | Technical identifiers (`kayard_*` DB objects, CSS, `X-KAYARD-*` headers, env/localStorage keys, internal reference codes) intentionally retained. | DOCUMENTED (see brand doc; plan R-14) |
 | DB-03 | HIGH | Hosted-only objects: provenance established (19/25 functions + 7 tables in hosted migration SQL; **5 functions have no recorded CREATE**). | provenance VERIFIED-HOSTED; recovery migration BLOCKED on DDL export; apply = OWNER |
 | TST-01 | MED | Earlier report said "56 of 56" journeys; actual entries were **57**. Corrected in the journey reconciliation report. | FIXED (report) |
 | TST-02 | LOW | `/admin/stats` is cached 300 s; journey 26 asserts `<=`; new `backend/tests/cache/adminStatsCacheRefresh.test.js` proves eventual correctness (after TTL and after invalidation). | TESTED-LOCAL |
@@ -43,9 +43,9 @@ Status vocabulary: **FIXED-LOCAL** confirmed and fixed locally · **OPEN** confi
 | ID | Sev | Finding | Status |
 |---|---|---|---|
 | DB-04 | HIGH | 14 hosted tables used by the app have no repo DDL (one, `inspection_provider_availability`, has no hosted CREATE record either); repo-only rebuild lacks them | confirmed, unresolved; needs capture v2 + reviewed migration |
-| DB-05 | MED | `kayad_admin_get_control_plane`: `LIMIT 50` applies to a single aggregate row, not the audit rows (code reading, not executed) | unverified by execution; hosted function unchanged |
-| DB-06 | MED | `kayad_admin_approve_action`: if the registry row is missing/disabled the superadmin-approval check is skipped (code reading) | unverified by execution; owner decision |
-| DB-07 | LOW | `kayad_admin_authorize_capability` enforces minimum role only for `admin`/`superadmin` values | unverified by execution |
+| DB-05 | MED | `kayard_admin_get_control_plane`: `LIMIT 50` applies to a single aggregate row, not the audit rows (code reading, not executed) | unverified by execution; hosted function unchanged |
+| DB-06 | MED | `kayard_admin_approve_action`: if the registry row is missing/disabled the superadmin-approval check is skipped (code reading) | unverified by execution; owner decision |
+| DB-07 | LOW | `kayard_admin_authorize_capability` enforces minimum role only for `admin`/`superadmin` values | unverified by execution |
 | JRN-04 | closed locally | Journeys 24/26 weakened assertions restored and strengthened; 58/58 pass | tested locally only |
 | CACHE-01 | LOW | `invalidateCache("dealer"/"user")` patterns match no key; behaviour observed correct | unproven, not changed |
 | OPS-01 | open | `inspection`/brand tagline: hosted `brandTagline` is "PREMIUM AUTOMOTIVES MARKETPLACE" | owner decision |

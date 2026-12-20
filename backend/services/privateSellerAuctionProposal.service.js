@@ -1,5 +1,5 @@
 // Stage 5F.10 — thin application wrapper over the ONLY writers of private-seller auction proposal state:
-// kayad_psap_create / kayad_psap_apply_event / kayad_vcc_apply (SECURITY DEFINER, service_role only).
+// kayard_psap_create / kayard_psap_apply_event / kayard_vcc_apply (SECURITY DEFINER, service_role only).
 // The route decides which capacity the caller is *claiming* (seller / provider / admin) from the mounted
 // endpoint; the database independently verifies that the authenticated user actually holds that capacity.
 // Nothing here trusts a client-supplied role, user id, or state.
@@ -37,7 +37,7 @@ export function requireIdempotencyKey(req) {
 
 export async function createProposal({ carId, sellerUserId, idem }) {
   if (!UUID_RE.test(String(carId))) throw Object.assign(new Error("Invalid vehicle"), { status: 400, code: "INVALID_VEHICLE" });
-  const { data, error } = await getSupabase().rpc("kayad_psap_create", { p_car_id: carId, p_seller_user_id: sellerUserId, p_idem: idem });
+  const { data, error } = await getSupabase().rpc("kayard_psap_create", { p_car_id: carId, p_seller_user_id: sellerUserId, p_idem: idem });
   if (error) throw mapDbError(error);
   return data;
 }
@@ -47,7 +47,7 @@ export async function applyEvent({ proposalId, event, actorUserId, actorRole, pa
   if (!EVENTS_BY_ROLE[actorRole].includes(event)) throw Object.assign(new Error("This action is not available to this role"), { status: 403, code: "FORBIDDEN_EVENT_FOR_ROLE" });
   if (!UUID_RE.test(String(proposalId))) throw Object.assign(new Error("Invalid proposal"), { status: 400, code: "INVALID_PROPOSAL" });
   const safePayload = payload && typeof payload === "object" && !Array.isArray(payload) ? payload : {};
-  const { data, error } = await getSupabase().rpc("kayad_psap_apply_event", {
+  const { data, error } = await getSupabase().rpc("kayard_psap_apply_event", {
     p_proposal_id: proposalId, p_event: event, p_actor_user_id: actorUserId, p_actor_role: actorRole, p_payload: safePayload, p_idem: idem,
   });
   if (error) throw mapDbError(error);
@@ -60,7 +60,7 @@ export async function applyCapabilityAction({ providerId, providerKind, action, 
   if (!["request", "approve", "suspend", "revoke"].includes(action)) throw Object.assign(new Error("Unknown capability action"), { status: 400, code: "INVALID_ACTION" });
   if (action === "request" && actorRole !== "provider") throw Object.assign(new Error("Only the partner can request custody capability"), { status: 403, code: "FORBIDDEN_EVENT_FOR_ROLE" });
   if (action !== "request" && actorRole !== "admin") throw Object.assign(new Error("Only an administrator can change custody capability"), { status: 403, code: "FORBIDDEN_EVENT_FOR_ROLE" });
-  const { data, error } = await getSupabase().rpc("kayad_vcc_apply", {
+  const { data, error } = await getSupabase().rpc("kayard_vcc_apply", {
     p_provider_id: providerId, p_provider_kind: providerKind, p_action: action, p_actor_user_id: actorUserId, p_actor_role: actorRole, p_payload: payload && typeof payload === "object" ? payload : {},
   });
   if (error) throw mapDbError(error);
@@ -83,7 +83,7 @@ export async function getSellerProposalDetail({ proposalId, sellerUserId }) {
 }
 
 export async function listProviderProposals(userId) {
-  const { data, error } = await getSupabase().rpc("kayad_psap_provider_ids", { p_user: userId });
+  const { data, error } = await getSupabase().rpc("kayard_psap_provider_ids", { p_user: userId });
   if (error) throw mapDbError(error);
   const ids = Array.isArray(data) ? data : [];
   if (!ids.length) return [];

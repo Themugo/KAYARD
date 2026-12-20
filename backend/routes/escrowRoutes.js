@@ -318,7 +318,7 @@ router.get("/:id/funding-instructions", protect, validateObjectId, asyncHandler(
   const rules = await getEscrowRules();
   const releaseDays = await releaseDaysForEscrow(escrow); // this escrow's own recorded terms, never a later policy change
   const account = await getPrimaryEscrowAccount();
-  return res.json({ success: true, data: { fundingMethod: "bank_transfer", rules: { releaseDays, minimumAmount: rules.minimumAmount, maximumAmount: rules.maximumAmount }, account: sanitizeEscrowAccount(account), amount: escrow.amount, reference: escrow.fundingReference || `KAYAD-ESCROW-${escrow.id}` } });
+  return res.json({ success: true, data: { fundingMethod: "bank_transfer", rules: { releaseDays, minimumAmount: rules.minimumAmount, maximumAmount: rules.maximumAmount }, account: sanitizeEscrowAccount(account), amount: escrow.amount, reference: escrow.fundingReference || `KAYARD-ESCROW-${escrow.id}` } });
 }));
 
 router.post("/:id/verify-funding", protect, escrowReconcileOnly, idempotencyCheck, validateObjectId, asyncHandler(async (req, res) => {

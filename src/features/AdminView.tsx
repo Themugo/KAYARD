@@ -452,8 +452,8 @@ export const AdminView: React.FC<AdminViewProps> = ({ vehicles, onQuickViewVehic
         </div>
         {/* Decorative showroom scene (brand imagery already shipped under /public/hero). No data, no controls, hidden from assistive tech. */}
         <div className="kayard-command-hero-visual" aria-hidden="true" data-testid="hero-visual">
-          <img className="kayard-command-hero-car is-back" src="/hero/kayad-mercedes-gle-cutout.png" alt="" loading="eager" decoding="async" width="1028" height="610" />
-          <img className="kayard-command-hero-car is-front" src="/hero/kayad-land-cruiser-cutout.png" alt="" loading="eager" decoding="async" width="1021" height="634" />
+          <img className="kayard-command-hero-car is-back" src="/hero/kayard-mercedes-gle-cutout.png" alt="" loading="eager" decoding="async" width="1028" height="610" />
+          <img className="kayard-command-hero-car is-front" src="/hero/kayard-land-cruiser-cutout.png" alt="" loading="eager" decoding="async" width="1021" height="634" />
         </div>
         <div className="kayard-command-actions" aria-label="Quick Actions">
           <div className="kayard-command-actions-heading"><strong>Quick Actions</strong><span>Common workspaces</span></div>

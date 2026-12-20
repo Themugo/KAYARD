@@ -13,7 +13,7 @@ Method: source reading of `main`, plus real-browser (Playwright, 390px mobile) j
 
 ## Registration
 - One canonical form (`/register` -> `OnboardingFlow`), one endpoint (`POST /api/v1/auth/register`, also `/api/auth/register`). VERIFIED.
-- Atomic account creation via RPC `kayad_register_identity_atomic` (present locally and on hosted). VERIFIED (existence); transaction behaviour tested in an earlier session on the checkpoint, not re-run in isolation on `main`.
+- Atomic account creation via RPC `kayard_register_identity_atomic` (present locally and on hosted). VERIFIED (existence); transaction behaviour tested in an earlier session on the checkpoint, not re-run in isolation on `main`.
 - Non-blocking email: `void deliver(...).catch(...)` retained. VERIFIED (code).
 - Duplicate email: 409; case-variant duplicate rejected, one row. VERIFIED (browser).
 - Double tap: exactly 1 POST. VERIFIED (browser).

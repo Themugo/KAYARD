@@ -20,7 +20,7 @@ async function run(w, h, label, view, auth) {
     const m = await page.evaluate(() => {
       const r = (s) => { const e = document.querySelector(s); if (!e) return null; const b = e.getBoundingClientRect(); return { x: Math.round(b.x), y: Math.round(b.y + scrollY), w: Math.round(b.width), h: Math.round(b.height) }; };
       const hero = document.querySelector('[class*="hero"], [data-testid*="hero"], section'); const cards = [...document.querySelectorAll('article')];
-      const nav = document.querySelector('nav[aria-label*="obile" i], [data-testid*="bottom-nav"], .kayad-mobile-nav, nav.fixed');
+      const nav = document.querySelector('nav[aria-label*="obile" i], [data-testid*="bottom-nav"], .kayard-mobile-nav, nav.fixed');
       const navRect = nav ? nav.getBoundingClientRect() : null;
       return { sw: document.documentElement.scrollWidth, iw: innerWidth, cards: cards.length, cardW: cards[0] ? Math.round(cards[0].getBoundingClientRect().width) : null, cols: cards.length ? new Set(cards.map((c) => Math.round(c.getBoundingClientRect().x))).size : 0, nav: navRect ? { top: Math.round(navRect.top), h: Math.round(navRect.height), pos: getComputedStyle(nav).position } : null, h1: document.querySelector('h1')?.textContent?.trim().slice(0, 50) || null, ih: innerHeight, docH: document.documentElement.scrollHeight };
     });

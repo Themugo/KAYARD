@@ -2,7 +2,7 @@
 
 | Item | Value |
 |---|---|
-| Repository | https://github.com/Themugo/KAYAD |
+| Repository | https://github.com/Themugo/KAYARD |
 | Worktree for this phase | `/home/claude/p7` (detached at `8e42413`), created from `p6`; `p1`–`p6` preserved untouched |
 | Baseline commit | `8e424139d65f3972958ed3fb571036e0b926c5f0` |
 | `origin/main` at start of phase | `50733e2` "Feature/final platform completion (#264)" (3 commits ahead of the baseline; includes #263 and #264) |

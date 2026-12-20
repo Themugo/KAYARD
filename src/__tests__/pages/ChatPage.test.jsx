@@ -27,7 +27,7 @@ describe('Canonical ChatView', () => {
   it('renders the unified communication surface', async () => {
     render(<MemoryRouter><ChatView user={{ id: 'u1', name: 'Test User', role: 'buyer' }} /></MemoryRouter>);
     // "Unified Operations Communication Center" never existed in the actual
-    // component (UnifiedCommunicationHub renders a "KAYAD MESSAGES" eyebrow
+    // component (UnifiedCommunicationHub renders a "KAYARD MESSAGES" eyebrow
     // and a "Your conversations" <h1 id="messages-heading">) - this
     // assertion was stale from an earlier draft and always failed. Assert
     // the real, current heading instead.

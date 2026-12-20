@@ -3,7 +3,7 @@ import { createRequire } from 'node:module'; import fs from 'node:fs'; import { 
 const require = createRequire(new URL('../../package.json', import.meta.url).pathname); const { chromium } = require('playwright');
 const BASE = process.env.BASE || 'http://127.0.0.1:5299', OUT = process.env.OUT || 'reports/evidence/command-centre';
 const PW = 'Str0ng!Passw0rd'; fs.mkdirSync(OUT, { recursive: true });
-const sql = (s) => execFileSync('psql', ['-h', '127.0.0.1', '-U', 'postgres', '-d', 'kayad_ci', '-Atc', s], { encoding: 'utf8', env: { ...process.env, PGPASSWORD: 'localdev' } }).trim();
+const sql = (s) => execFileSync('psql', ['-h', '127.0.0.1', '-U', 'postgres', '-d', 'kayard_ci', '-Atc', s], { encoding: 'utf8', env: { ...process.env, PGPASSWORD: 'localdev' } }).trim();
 const email = (prefix) => sql(`select email from users where email like '${prefix}-%' order by created_at desc limit 1`);
 const actors = { owner: email('cca'), manager: email('ccmanage'), sales_agent: email('ccsales_'), lot_agent: email('cclot_ag'), finance_officer: email('ccfinanc'), viewer: email('ccviewer'), custom_team_lead: email('cccustom'), empty_dealer: email('ccempty') };
 const axeSrc = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
@@ -15,7 +15,7 @@ async function session(role, width = 390, height = 844) {
   p.on('pageerror', (e) => errs.push(e.message)); p.on('console', (m) => { if (m.type() === 'error') consoleErrs.push(m.text().slice(0, 160)); });
   p.on('response', (r) => { if (r.status() >= 400 && r.url().includes('/api/') && !/\/auth\/(me|refresh)$/.test(new URL(r.url()).pathname)) failed.push(`${r.status()} ${new URL(r.url()).pathname}`); });
   await p.goto(`${BASE}/login`, { waitUntil: 'domcontentloaded' }); await p.waitForSelector('input[type=email]', { timeout: 15000 });
-  await p.fill('input[type=email]', actors[role]); await p.fill('input[type=password]', PW); await p.click('.kayad-auth-submit'); await p.waitForTimeout(3500);
+  await p.fill('input[type=email]', actors[role]); await p.fill('input[type=password]', PW); await p.click('.kayard-auth-submit'); await p.waitForTimeout(3500);
   await p.goto(`${BASE}/?nav=dealer-dashboard`, { waitUntil: 'domcontentloaded' }); await p.waitForTimeout(3500);
   return { ctx, p, errs, failed, consoleErrs };
 }

@@ -342,9 +342,9 @@ export const MOCK_ESCROW_DEALS: EscrowTransaction[] = [
     updatedAt: '12 mins ago',
     depositDate: '2026-07-28 14:30',
     paymentMethod: 'Bank Wire Transfer (RTGS)',
-    bankReference: 'KAYAD-ESC-REF',
-    vaultHolder: 'KAYAD Escrow Vault (Nairobi)',
-    whoControlsFunds: 'KAYAD Escrow Vault (Neutral Hold)',
+    bankReference: 'KAYARD-ESC-REF',
+    vaultHolder: 'KAYARD Escrow Vault (Nairobi)',
+    whoControlsFunds: 'KAYARD Escrow Vault (Neutral Hold)',
     inspectionStatus: 'Report Available',
     inspectionReportId: 'INS-2026-8801',
     inspectionScore: 94,
@@ -363,7 +363,7 @@ export const MOCK_ESCROW_DEALS: EscrowTransaction[] = [
         id: 'log-2',
         timestamp: '2026-07-28 02:30 PM',
         title: 'Vault Deposit Received (Ksh 6,850,000)',
-        description: 'Funds received via RTGS in KAYAD Escrow Vault #KAYAD-ESC-REF.',
+        description: 'Funds received via RTGS in KAYARD Escrow Vault #KAYARD-ESC-REF.',
         actor: 'Bank Custodian',
         type: 'success'
       },
@@ -406,7 +406,7 @@ export const MOCK_ESCROW_DEALS: EscrowTransaction[] = [
     step: 2,
     updatedAt: '1 hour ago',
     depositDate: 'Pending Deposit',
-    paymentMethod: 'KAYAD M-Pesa Till / Bank RTGS',
+    paymentMethod: 'KAYARD M-Pesa Till / Bank RTGS',
     bankReference: 'Awaiting Payment',
     vaultHolder: 'our escrow custodian Bank Custody',
     whoControlsFunds: 'Awaiting Buyer Funds (Buyer holds cash)',
@@ -511,7 +511,7 @@ export const MOCK_ESCROW_DEALS: EscrowTransaction[] = [
     updatedAt: '2 days ago',
     depositDate: '2026-07-20 09:00',
     paymentMethod: 'the partner bank Wire',
-    bankReference: 'KAYAD-ESC-REF',
+    bankReference: 'KAYARD-ESC-REF',
     vaultHolder: 'our escrow custodian Custody',
     whoControlsFunds: 'Disbursed to Seller (Deal Closed)',
     inspectionStatus: 'Completed',
@@ -524,7 +524,7 @@ export const MOCK_ESCROW_DEALS: EscrowTransaction[] = [
         id: 'log-401',
         timestamp: '2026-07-20 09:00 AM',
         title: 'Vault Deposit Confirmed',
-        description: 'Ksh 4,800,000 deposited into KAYAD Escrow Vault.',
+        description: 'Ksh 4,800,000 deposited into KAYARD Escrow Vault.',
         actor: 'Bank Custodian',
         type: 'success'
       },
@@ -540,7 +540,7 @@ export const MOCK_ESCROW_DEALS: EscrowTransaction[] = [
         id: 'log-403',
         timestamp: '2026-07-22 04:30 PM',
         title: 'Funds Released to Seller',
-        description: 'KAYAD Custodian disbursed Ksh 4,800,000 to Apex Executive Imports.',
+        description: 'KAYARD Custodian disbursed Ksh 4,800,000 to Apex Executive Imports.',
         actor: 'Bank Custodian',
         type: 'success'
       }
@@ -567,10 +567,10 @@ export const MOCK_ESCROW_DEALS: EscrowTransaction[] = [
     step: 3,
     updatedAt: '3 hours ago',
     depositDate: '2026-07-27 16:00',
-    paymentMethod: 'KAYAD M-Pesa Vault',
-    bankReference: 'KAYAD-DISP-00912',
-    vaultHolder: 'KAYAD Escrow Vault (Frozen)',
-    whoControlsFunds: 'KAYAD Legal & KAYAD Trustee (Frozen in Vault)',
+    paymentMethod: 'KAYARD M-Pesa Vault',
+    bankReference: 'KAYARD-DISP-00912',
+    vaultHolder: 'KAYARD Escrow Vault (Frozen)',
+    whoControlsFunds: 'KAYARD Legal & KAYARD Trustee (Frozen in Vault)',
     inspectionStatus: 'Reinspection Required',
     inspectionReportId: 'INS-2026-8805',
     inspectionScore: 68,
@@ -588,7 +588,7 @@ export const MOCK_ESCROW_DEALS: EscrowTransaction[] = [
       ],
       updates: [
         { timestamp: '2026-07-29 09:30 AM', author: 'Brian Kiprop (Buyer)', note: 'Opened dispute due to transmission fault code found in inspection report.' },
-        { timestamp: '2026-07-29 10:15 AM', author: 'KAYAD Legal & Compliance', note: 'Transaction paused. Custodian funds locked in KAYAD Escrow Vault #KAYAD-DISP-00912. Reinspection requested.' }
+        { timestamp: '2026-07-29 10:15 AM', author: 'KAYARD Legal & Compliance', note: 'Transaction paused. Custodian funds locked in KAYARD Escrow Vault #KAYARD-DISP-00912. Reinspection requested.' }
       ]
     },
     timelineLogs: [
@@ -633,7 +633,7 @@ export const MOCK_MESSAGES: ChatMessage[] = [
     ...defaultVehicleProps,
     id: 'm2',
     sender: 'user',
-    text: 'Is the 150-point inspection report uploaded to KAYAD Escrow?',
+    text: 'Is the 150-point inspection report uploaded to KAYARD Escrow?',
     timestamp: '09:32 AM',
     vehicleTitle: 'Toyota Land Cruiser Prado TX-L 2.8L'
   },
@@ -641,7 +641,7 @@ export const MOCK_MESSAGES: ChatMessage[] = [
     ...defaultVehicleProps,
     id: 'm3',
     sender: 'seller',
-    text: 'Yes! Certified by KAYAD Inspectors yesterday. You can lock this price with Escrow protection anytime.',
+    text: 'Yes! Certified by KAYARD Inspectors yesterday. You can lock this price with Escrow protection anytime.',
     timestamp: '09:35 AM',
     vehicleTitle: 'Toyota Land Cruiser Prado TX-L 2.8L'
   }

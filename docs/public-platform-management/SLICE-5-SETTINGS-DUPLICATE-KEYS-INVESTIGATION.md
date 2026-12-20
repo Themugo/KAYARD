@@ -8,7 +8,7 @@ Seeded into `system_settings` by `20260710043248_..._seed_system_settings.sql` a
 
 | Key (system_settings / platform_config) | Hosted system_settings (read-only SELECT) | Hosted platform_config | Diverged? |
 |---|---|---|---|
-| `platform_name` / `platform_name` | `"KAYAD"` | `'KAYARD '` (trailing space) | **Yes** |
+| `platform_name` / `platform_name` | `"KAYARD"` | `'KAYARD '` (trailing space) | **Yes** |
 | `allow_guest_browsing` / `allow_guest_browsing` | `true` | `true` | No |
 | `require_dealer_approval` / `require_dealer_approval` | `true` | `false` | **Yes** |
 | `escrow_release_days` / `escrow_release_days` | `3` | `3` | No |
@@ -35,7 +35,7 @@ Test/documentation references exist: a preflight read-only script, a migration t
 ## Risks if left as is
 
 1. **A future developer or admin tool could read the dead rows and get conflicting values** (`require_dealer_approval=true` and `max_listing_images=8` contradict the live values; the first also contradicts the one-time approval policy).
-2. `platform_name` in the dead row still uses the retired spelling `KAYAD`.
+2. `platform_name` in the dead row still uses the retired spelling `KAYARD`.
 3. Settings > General shows recorded-only controls (escrow days, bid commitment, guest browsing, dealer approval) that do not change enforcement. This is already disclosed by the API's `recordedOnly` list; the screen should keep saying so.
 
 ## Safe migration strategy (proposal; needs owner approval, NOT executed)
@@ -56,7 +56,7 @@ Hosted project `ubvgixwhfybbyjuvxboj`, SELECT only. No value or setting was chan
 
 | Key | `system_settings` | `platform_config` | Diverged |
 |---|---|---|---|
-| platform_name | "KAYAD" | "KAYARD " (trailing space) | yes |
+| platform_name | "KAYARD" | "KAYARD " (trailing space) | yes |
 | allow_guest_browsing | true | true | no |
 | require_dealer_approval | true | false | yes |
 | escrow_release_days | 3 | 3 | no |
@@ -66,7 +66,7 @@ Hosted project `ubvgixwhfybbyjuvxboj`, SELECT only. No value or setting was chan
 Only in `system_settings`: `dealer_commission_pct` (5), `min_bid_increment` (5000). Rows seeded 2026-09-08.
 
 **Consumers, by layer**
-- *SQL functions:* seven reference these tables (`kayad_transition_escrow_atomic`, `create_private_listing_atomic`, `settle_purchase_payment_atomic`, `grant_dealer_subscription_atomic`, `verify_escrow_funding_atomic`, `escrow_eligibility`, `register_identity_atomic`). They read the keys `dealer_commission`, `escrow_rules`, `packages`, `onboarding_policy`. **None reads any of the six keys** (checked snake_case and camelCase).
+- *SQL functions:* seven reference these tables (`kayard_transition_escrow_atomic`, `create_private_listing_atomic`, `settle_purchase_payment_atomic`, `grant_dealer_subscription_atomic`, `verify_escrow_funding_atomic`, `escrow_eligibility`, `register_identity_atomic`). They read the keys `dealer_commission`, `escrow_rules`, `packages`, `onboarding_policy`. **None reads any of the six keys** (checked snake_case and camelCase).
 - *Triggers:* only `updated_at` triggers. *Views:* none reference either table. *Scheduled jobs:* `cron.job` does not exist on hosted. *RLS:* both tables have RLS on with **no policies and no anon/authenticated grants** (not publicly readable); the repo's first full-schema migration had a `select_system_settings` policy that hosted evidently no longer has.
 - *Backend:* no code reads the six `system_settings` rows. From `platform_config`: `platformName`, `allowGuestBrowsing` only via the public-config allow-list and Settings UI; `maxListingImages` via `carController.effectiveMaxListingImages()` (hard ceiling 20); `escrowReleaseDays`, `bidCommitmentPct`, `allowGuestBrowsing`, `requireDealerApproval` are `RECORDED_ONLY_SETTINGS`. Workers (email, fraud, image, notification, seo, sms) do not read them.
 - *Frontend / admin / integrations:* the Settings UI reads and writes `platform_config` only.
@@ -74,6 +74,6 @@ Only in `system_settings`: `dealer_commission_pct` (5), `min_bid_increment` (500
 
 **Canonical source:** `platform_config` is the only store with live readers; `system_settings` holds the structured policy objects (`onboarding_policy`, `dealer_commission`, `escrow_rules`, `packages`) that SQL functions do read. The six duplicated keys in `system_settings` are unread.
 
-**Brand and policy implications.** Hosted `platform_name` ("KAYAD" / "KAYARD ") is not shown to the public (brand text is code-fixed as KAYARD.KE; Kayard Motor Hub is the legal entity). Dealer approval follows the permanent one-time initial approval policy via `onboarding_policy`; the diverging `require_dealer_approval` keys are not consulted by anything and must not be read as a recurring-approval switch.
+**Brand and policy implications.** Hosted `platform_name` ("KAYARD" / "KAYARD ") is not shown to the public (brand text is code-fixed as KAYARD.KE; Kayard Motor Hub is the legal entity). Dealer approval follows the permanent one-time initial approval policy via `onboarding_policy`; the diverging `require_dealer_approval` keys are not consulted by anything and must not be read as a recurring-approval switch.
 
 **Recommendation (owner decision D-06/D-12, nothing done):** do not delete; later, by approved migration, retire the unread `system_settings` copies or sync them, choosing `max_listing_images` and `require_dealer_approval` values deliberately.

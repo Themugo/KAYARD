@@ -12,9 +12,9 @@ Scope: production implementation on top of MI-01 (all MI-01 work preserved). Not
 | Reference | Why |
 |---|---|
 | `BrandingContext.tsx` legacy logo/logoText/footer mapping | Admin-saved branding that still contains old values is mapped, never silently overwritten; uploaded assets are untouched. |
-| `PageJourneyNavigation.tsx`, `VehicleMarketplace.tsx` `'KAYAD EA …'` comparison | Normaliser that rewrites a previously saved hero default to the new copy. |
-| `mpesaService.js` AccountReference `KAYAD`, `bookingService.js` prefix `KAYAD` | External integration / already-issued reference formats. |
-| `KAYAD_COLORS`, `KAYADLive`, `kayad_*` storage keys, `kayad-*` CSS classes/files, `kayad.space` domain/emails, env names | Identifiers/contracts, not user-visible brand. |
+| `PageJourneyNavigation.tsx`, `VehicleMarketplace.tsx` `'KAYARD EA …'` comparison | Normaliser that rewrites a previously saved hero default to the new copy. |
+| `mpesaService.js` AccountReference `KAYARD`, `bookingService.js` prefix `KAYARD` | External integration / already-issued reference formats. |
+| `KAYARD_COLORS`, `KAYARDLive`, `kayard_*` storage keys, `kayard-*` CSS classes/files, `kayad.space` domain/emails, env names | Identifiers/contracts, not user-visible brand. |
 | DB columns, migrations, supabase, API paths | Not renamed (contracts). |
 
 ## 3. Branding files changed

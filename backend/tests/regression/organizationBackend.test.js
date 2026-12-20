@@ -24,7 +24,7 @@ const B1 = 'b1111111-0000-4000-8000-000000000001', B2 = 'b1111111-0000-4000-8000
 const membership = (id, user, role, o = {}) => ({ id, provider_id: P, user_id: user, access_role: role, branch_id: null, affiliation_status: 'confirmed', is_active: true, ...o });
 const contextRpc = (f, name, a) => {
   rpcCalls.push([name, a]);
-  if (name === 'kayad_org_context') {
+  if (name === 'kayard_org_context') {
     const prov = f.tables.inspection_providers.find((p) => p.id === a.p_provider);
     if (prov && prov.user_id === a.p_user) return { data: [{ is_owner: true, access_role: 'owner', branch_id: null, staff_id: null }], error: null };
     const user = f.tables.users.find((u) => u.id === a.p_user);
@@ -176,7 +176,7 @@ describe('scoped reads', () => {
   test('the actor passed to the database is always the caller, and the invite resolves the invitee server-side', async () => {
     fake.tables.users.push({ id: U(20), email: 'new@x.co', status: 'approved' });
     await svc.inviteMember(ADMIN, P, { email: ' NEW@x.co ', accessRole: 'inspector', title: 'junior_inspector', branchId: B1, ttlHours: 99999 });
-    const [name, args] = rpcCalls.at(-1); expect(name).toBe('kayad_org_member_invite'); expect(args).toMatchObject({ p_actor: ADMIN, p_provider: P, p_user: U(20), p_ttl_hours: 720 });
+    const [name, args] = rpcCalls.at(-1); expect(name).toBe('kayard_org_member_invite'); expect(args).toMatchObject({ p_actor: ADMIN, p_provider: P, p_user: U(20), p_ttl_hours: 720 });
     await expect(svc.inviteMember(ADMIN, P, { email: 'nobody@x.co', accessRole: 'finance' })).rejects.toMatchObject({ statusCode: 404 });
   });
 });

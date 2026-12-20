@@ -14,9 +14,9 @@ const server = read("backend/server.js");
 const backendPackage = JSON.parse(read("backend/package.json"));
 const configMap = read("k8s/backend/configmap.yaml");
 const deployment = read("k8s/backend/deployment.yaml");
-const helmValues = read("helm/kayad-backend/values.yaml");
-const helmDeployment = read("helm/kayad-backend/templates/deployment.yaml");
-const helmSecret = read("helm/kayad-backend/templates/secret.yaml");
+const helmValues = read("helm/kayard-backend/values.yaml");
+const helmDeployment = read("helm/kayard-backend/templates/deployment.yaml");
+const helmSecret = read("helm/kayard-backend/templates/secret.yaml");
 const ingress = read("k8s/ingress.yaml");
 const securityWorkflow = read(".github/workflows/security.yml");
 
@@ -27,7 +27,7 @@ check("R25 does not parse the raw X-Forwarded-For header as client identity", !/
 check("R25 fails closed when proxy CIDRs are missing or invalid", /if \(!cidrs\.length \|\| !remoteAddress\) return false/.test(mpesa) && /catch \{\s*\/\/ Invalid operator configuration/.test(mpesa));
 check("Production Kubernetes config explicitly sets MPESA_ENV=production", /MPESA_ENV:\s*["']production["']/.test(configMap));
 check("Kubernetes ConfigMap exposes trusted proxy CIDRs with a blank fail-closed default", /MPESA_TRUSTED_PROXY_CIDRS:\s*["']{2}/.test(configMap));
-check("Kubernetes Deployment consumes the ConfigMap", /envFrom:[\s\S]*?configMapRef:[\s\S]*?name:\s*kayad-backend-config/.test(deployment));
+check("Kubernetes Deployment consumes the ConfigMap", /envFrom:[\s\S]*?configMapRef:[\s\S]*?name:\s*kayard-backend-config/.test(deployment));
 check("Helm production values set MPESA_ENV=production", /MPESA_ENV:\s*["']production["']/.test(helmValues));
 check("Helm values expose trusted proxy CIDRs with a blank fail-closed default", /MPESA_TRUSTED_PROXY_CIDRS:\s*["']{2}/.test(helmValues));
 check("Helm Deployment emits configured environment values", /range \$key, \$value := \.Values\.env/.test(helmDeployment));

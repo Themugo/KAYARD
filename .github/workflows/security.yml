@@ -38,7 +38,7 @@ jobs:
         with:
           category: "/language:javascript"
 
-  # R21 fix (KAYAD Phase 37): the repository ships its own .gitleaks.toml at
+  # R21 fix (KAYARD Phase 37): the repository ships its own .gitleaks.toml at
   # the project root, but no workflow or npm script ever invoked gitleaks, so
   # that configuration had no effect — a secret committed to the repo would
   # not have been caught by CI. This job actually runs it against that config.

@@ -1,5 +1,5 @@
 [data-testid="admin-command-centre"]{max-width:none!important;padding:16px 18px 36px;background:var(--admin-canvas);color:var(--admin-ink);min-height:100vh}
-.kayard-command-hero{position:relative;isolation:isolate;display:flex;gap:22px;align-items:center;justify-content:space-between;min-height:180px;padding:25px 26px;border-radius:var(--admin-radius-lg);overflow:hidden;color:var(--admin-surface);background:linear-gradient(90deg,rgba(10,51,64,.96),rgba(10,51,64,.72) 65%,rgba(10,51,64,.92)),url('/hero/kayad-kenyan-highlands-road.svg') center/cover,var(--admin-brand-deep)}
+.kayard-command-hero{position:relative;isolation:isolate;display:flex;gap:22px;align-items:center;justify-content:space-between;min-height:180px;padding:25px 26px;border-radius:var(--admin-radius-lg);overflow:hidden;color:var(--admin-surface);background:linear-gradient(90deg,rgba(10,51,64,.96),rgba(10,51,64,.72) 65%,rgba(10,51,64,.92)),url('/hero/kayard-kenyan-highlands-road.svg') center/cover,var(--admin-brand-deep)}
 .kayard-command-hero-content{position:relative;z-index:1}.kayard-command-eyebrow{display:flex;align-items:center;gap:8px;font-size:11px;font-weight:800;letter-spacing:.09em}.kayard-command-hero h1{font-size:clamp(23px,2.5vw,34px);font-weight:800;line-height:1.2;margin:9px 0 4px}.kayard-command-hero h1 span{color:var(--admin-accent-bright)}.kayard-command-hero p{font-size:13px;color:var(--admin-brand-soft)}.kayard-command-meta{display:flex;flex-wrap:wrap;gap:20px;margin-top:19px;font-size:11px;color:var(--admin-brand-soft)}
 .kayard-command-actions{width:250px;flex-shrink:0;background:rgba(10,51,64,.86);padding:15px;border-radius:var(--admin-radius-md)}.kayard-command-actions strong{display:block;font-size:12px;margin-bottom:9px}.kayard-command-actions>div{display:grid;grid-template-columns:1fr 1fr;gap:7px}.kayard-command-actions a{background:var(--admin-surface);color:var(--admin-brand-dark);text-align:center;text-decoration:none;font-weight:700;font-size:10px;padding:10px 4px;border-radius:var(--admin-radius-sm)}.kayard-command-actions a:hover{background:var(--admin-brand-soft)}
 .kayard-command-toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;color:var(--admin-muted-content);font-size:11px;margin:8px 0}.kayard-command-specialists{margin-bottom:6px}.kayard-command-specialists>button{font-size:11px;color:var(--admin-brand);text-decoration:underline}.kayard-command-tool-links{display:flex;flex-wrap:wrap;gap:6px;padding:12px;background:var(--admin-surface);border:1px solid var(--admin-border);border-radius:var(--admin-radius-md)}.kayard-command-tool-links button{font-size:11px;padding:7px 10px;border:1px solid var(--admin-border);border-radius:var(--admin-radius-sm)}.kayard-command-tool-links button.selected{background:var(--admin-brand);color:var(--admin-surface)}
@@ -78,7 +78,7 @@
   padding:clamp(22px,2.4vw,30px);
   border:1px solid rgba(19,184,166,.18);
   border-radius:15px;
-  background-image:linear-gradient(100deg,rgba(10,51,64,.94) 0%,rgba(10,51,64,.82) 54%,rgba(10,51,64,.60) 100%),url('/hero/kayad-kenyan-highlands-road.svg');
+  background-image:linear-gradient(100deg,rgba(10,51,64,.94) 0%,rgba(10,51,64,.82) 54%,rgba(10,51,64,.60) 100%),url('/hero/kayard-kenyan-highlands-road.svg');
   background-position:center,center 48%;
   background-size:cover,cover;
   box-shadow:0 14px 34px rgba(10,51,64,.16),inset 0 1px 0 rgba(255,255,255,.08);
@@ -482,7 +482,7 @@
 [data-testid="admin-command-centre"] .kayard-command-hero{
   min-height:190px;
   padding:clamp(18px,1.9vw,24px) clamp(18px,2.1vw,26px);
-  background-image:linear-gradient(95deg,rgba(7,31,41,.96) 0%,rgba(8,42,54,.90) 34%,rgba(8,42,54,.46) 62%,rgba(8,42,54,.18) 100%),url('/hero/kayad-showroom-backdrop.svg');
+  background-image:linear-gradient(95deg,rgba(7,31,41,.96) 0%,rgba(8,42,54,.90) 34%,rgba(8,42,54,.46) 62%,rgba(8,42,54,.18) 100%),url('/hero/kayard-showroom-backdrop.svg');
   background-position:center,right center;
   background-size:cover,cover;
   background-repeat:no-repeat;

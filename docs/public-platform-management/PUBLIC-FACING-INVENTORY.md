@@ -3,7 +3,7 @@
 Method: the real code was read (routing table `src/utils/knownRoutes.ts`, `src/App.tsx`, admin route table `AdminRouteSurface.tsx`, sidebar, `backend/routes/*`), plus read-only hosted SELECTs for row counts. Labels: **VERIFIED** (code or hosted output seen), **UNVERIFIED**. This is an audit of what exists; no module was invented. It is a structured inventory of routes, features and configuration sources, not a line-by-line scan of every string (see the register's limits).
 
 ## A. Public routes (from `knownRoutes.ts`)
-Exact: `/ /login /admin/login /register /forgot-password /reset-password /verify-email /owner-invite /force-password-change /notifications /gallery /marketplace /auction /auctions /escrow /support /inspections /financing /sell /sell-car /sell-vehicle /saved /profile /payments /chat /account/ownership /dashboard /buyer-platform /seller-platform /seller-dashboard /dealer /inspector/dashboard /dealer/setup /dealer/onboarding /dealer/auction-setup /dealer/auction-operations /dealer/auction-money /dealer/payment-methods /terms /privacy /how-it-works /about /admin`. Prefixes: `/admin/ /auction/ /cars/ /showroom/ /dealer/auction-operations/`. In-app navigation also uses `?nav=` ids (marketplace, dealers, auctions, inspection-marketplace, kayadlive, escrow, financing, support). Only the first group of those are truly public; account, dealer and admin areas are authenticated.
+Exact: `/ /login /admin/login /register /forgot-password /reset-password /verify-email /owner-invite /force-password-change /notifications /gallery /marketplace /auction /auctions /escrow /support /inspections /financing /sell /sell-car /sell-vehicle /saved /profile /payments /chat /account/ownership /dashboard /buyer-platform /seller-platform /seller-dashboard /dealer /inspector/dashboard /dealer/setup /dealer/onboarding /dealer/auction-setup /dealer/auction-operations /dealer/auction-money /dealer/payment-methods /terms /privacy /how-it-works /about /admin`. Prefixes: `/admin/ /auction/ /cars/ /showroom/ /dealer/auction-operations/`. In-app navigation also uses `?nav=` ids (marketplace, dealers, auctions, inspection-marketplace, kayardlive, escrow, financing, support). Only the first group of those are truly public; account, dealer and admin areas are authenticated.
 
 ## B. Public surfaces and their configuration source
 | Surface | Component / API | Configuration source today | Admin screen | Status |
@@ -21,7 +21,7 @@ Exact: `/ /login /admin/login /register /forgot-password /reset-password /verify
 | About, How it works | `pages/InfoPages.tsx` | code | none | code-only |
 | Terms, Privacy | `pages/LegalPage.tsx` | code | none | code-only (intentional, review-gated) |
 | FAQs | `SupportFAQ` -> `/api/cms/faqs` | `cms_faqs` (0 rows hosted) | Content Studio | live path, no content |
-| KAYARD Live content | `KAYADLive` -> `getCMSContent` | `cms_contents` (0 rows) | Content Studio | live path, no content |
+| KAYARD Live content | `KAYARDLive` -> `getCMSContent` | `cms_contents` (0 rows) | Content Studio | live path, no content |
 | Content Studio pages | `/api/cms/pages/s/:slug` | `cms_pages` (0 rows) | Content Studio | **no public consumer** |
 | Banners, campaigns (CMS) | `/api/cms/banners`, `/campaigns` (staff only) | `cms_banners`, `cms_campaigns` (0 rows) | Content Studio | **no public consumer** |
 | SEO titles, descriptions, canonical | `index.html`, `utils/seoMeta.ts`, `pageTitle.ts` | code | none | code-only (protected) |

@@ -25,7 +25,7 @@ const seed = (profileOver = {}) => createFakeSupabase({
   ],
   professional_qualifications: [],
 });
-beforeEach(() => { sent.length = 0; failDelivery = false; fake = seed(); rpcImpl = async (name) => (name === 'kayad_assignments_needing_attention' ? { data: [], error: null } : { data: { ok: true }, error: null }); });
+beforeEach(() => { sent.length = 0; failDelivery = false; fake = seed(); rpcImpl = async (name) => (name === 'kayard_assignments_needing_attention' ? { data: [], error: null } : { data: { ok: true }, error: null }); });
 const to = (uid) => sent.filter((n) => n.userId === uid);
 
 describe('submission', () => {
@@ -65,7 +65,7 @@ describe('decisions reach only the right people', () => {
   });
   test('suspension while the person still holds active work additionally tells administrators to reassign', async () => {
     fake = seed({ status: 'suspended' });
-    rpcImpl = async (name) => (name === 'kayad_assignments_needing_attention' ? { data: [{ kind: 'inspection_booking', work_id: 'bk', provider_id: 'biz-A', staff_id: 's1', user_id: ids.person, profession: 'inspector', work_status: 'inspector_assigned', profile_status: 'suspended', reason: 'suspended' }], error: null } : { data: { ok: true }, error: null });
+    rpcImpl = async (name) => (name === 'kayard_assignments_needing_attention' ? { data: [{ kind: 'inspection_booking', work_id: 'bk', provider_id: 'biz-A', staff_id: 's1', user_id: ids.person, profession: 'inspector', work_status: 'inspector_assigned', profile_status: 'suspended', reason: 'suspended' }], error: null } : { data: { ok: true }, error: null });
     await pro.adminDecide(ids.admin1, ids.profile, 'suspend', 'x'); await flush();
     expect(sent.filter((n) => n.title === 'Active work needs reassigning').map((n) => n.userId).sort()).toEqual([ids.admin1, ids.admin2].sort());
     expect(JSON.stringify(sent.filter((n) => n.title === 'Active work needs reassigning'))).not.toMatch(/bk|biz-A|p-1/);   // no work or person identifiers in the text

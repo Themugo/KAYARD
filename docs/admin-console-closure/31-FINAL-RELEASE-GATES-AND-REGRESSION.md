@@ -12,7 +12,7 @@
 | Authorisation journeys re-run after the route fixes | journeys 14, 26, 29, 31, 32, 33, 34, 35 | 0 | 2, 22, 114, 73, 5, 107, 33, 5 assertions pass |
 | Browser sweep, 53 routes × 2 roles × 2 widths | `ci/browser/admin-sweep.mjs` | 0 | 212 rows, 0 problems |
 | axe + keyboard + overflow | `ci/browser/admin-a11y.mjs` | 0 | 0 serious/critical pages |
-| Disposable restore rehearsal | `pg_dump -Fc` → `pg_restore` into a fresh `kayad_ci_restore` | 0 | 242 tables, 306 functions, 149 policies, 791 indexes, 639 rows identical |
+| Disposable restore rehearsal | `pg_dump -Fc` → `pg_restore` into a fresh `kayard_ci_restore` | 0 | 242 tables, 306 functions, 149 policies, 791 indexes, 639 rows identical |
 | Screen reader | — | — | **NOT PERFORMED** (no NVDA in this environment) |
 
 **First-run failures, disclosed.** (1) Journey 35 failed on its first runs (own probe bugs, then real findings: 63 any-staff routes). Each was fixed in the code, not in the test, and the checks were tightened, not weakened (5xx baseline is explicit and a new 5xx fails). (2) Vitest `PublishedDesignRuntime` failed once in the 237-file run (`expected '' to be '#AA0000'`, a CSS-variable timing assertion under load) and passed 5/5 twice in isolation. It is the same class of load-timing failure seen earlier on Windows; no test was weakened. A re-run of the full suite was not repeated.
@@ -32,7 +32,7 @@ Evidence copies: `evidence/final-regression-2/`, `evidence/sweep-final/`, `evide
 | Financial operation safety | **NOT VERIFIED** | authorisation tested; no money movement or hosted function body checked; logic frozen |
 | Screen-reader accessibility | **NOT VERIFIED** | no screen reader available; gate open |
 | Migration ledger parity | **FAIL** | 47 repository migrations missing hosted, 34 unrecorded, 3 recorded-but-incomplete, 18 unknown (security hardening among them) |
-| Hosted schema compatibility | **FAIL** | the six named objects: five absent hosted; `kayad_transition_escrow_atomic` present |
+| Hosted schema compatibility | **FAIL** | the six named objects: five absent hosted; `kayard_transition_escrow_atomic` present |
 | Disposable restore rehearsal | **PASS** | doc 30 |
 | Production migration runbook | **PASS** (prepared, not approved) | doc 30 |
 | Regression suite | **PASS** | with the disclosed first-run vitest timing failure |

@@ -1,5 +1,5 @@
 /*
- * KAYAD Super Admin visual/behaviour harness (TEST HARNESS — not production).
+ * KAYARD Super Admin visual/behaviour harness (TEST HARNESS — not production).
  * Serves nothing itself: point it at a running `vite preview` (or dev) server.
  * Every /api/** request is intercepted and answered from the FIXTURES below, so
  * screenshots show the real built frontend rendering deterministic TEST FIXTURE

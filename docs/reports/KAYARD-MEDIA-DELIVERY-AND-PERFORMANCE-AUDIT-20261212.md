@@ -41,7 +41,7 @@ The marketplace inventory request used a 20-second first timeout followed by a 4
 
 - No new Supabase table or migration is required: `cars.images` already stores JSON image records and the public projection already allowlists `images` for both summary and detail responses.
 - Cloudinary remains the durable public image store; Supabase remains the listing metadata store.
-- Existing Cloudinary `kayad/cars` folder and historical public IDs are intentionally preserved. This correction does not rename existing media paths or rewrite old listing records.
+- Existing Cloudinary `kayard/cars` folder and historical public IDs are intentionally preserved. This correction does not rename existing media paths or rewrite old listing records.
 - Existing listings with `/uploads/...` or missing Cloudinary metadata require a separate read-only inventory audit and controlled repair/backfill. No existing records were rewritten in this source pass.
 
 ## Verification

@@ -13,16 +13,16 @@
       "pattern": "^https://127.0.0.1"
     },
     {
-      "pattern": "^http://kayad"
+      "pattern": "^http://kayard"
     },
     {
-      "pattern": "^https://kayad"
+      "pattern": "^https://kayard"
     },
     {
-      "pattern": "^http://api.kayad"
+      "pattern": "^http://api.kayard"
     },
     {
-      "pattern": "^https://api.kayad"
+      "pattern": "^https://api.kayard"
     }
   ],
   "timeout": "20s",

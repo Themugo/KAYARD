@@ -3,7 +3,7 @@
 Method: the R16B archive (SHA-256 `16015b2e…35da8f`, verified) was extracted to a separate directory and compared file-by-file with this tree (`diff -rq`, excluding `node_modules`, build output, run output). Raw result: `evidence/diff-vs-r16b-archive.txt` (+ this docs folder). No R16B migration was modified.
 
 ## New
-* `supabase/migrations/20261203100000_provider_capacity_and_nearby_reconciliation.sql` (+ guarded rollback `supabase/rollback/…rollback.sql`): `kayad_provider_capacity`, `kayad_provider_capacities`, reconciled `kayad_find_nearby_inspection_providers`, `kayad_assignments_needing_attention`, assignee-guard triggers (bookings, garage job cards), capacity gate in garage request create.
+* `supabase/migrations/20261203100000_provider_capacity_and_nearby_reconciliation.sql` (+ guarded rollback `supabase/rollback/…rollback.sql`): `kayard_provider_capacity`, `kayard_provider_capacities`, reconciled `kayard_find_nearby_inspection_providers`, `kayard_assignments_needing_attention`, assignee-guard triggers (bookings, garage job cards), capacity gate in garage request create.
 * `backend/professionals/capacity.js` (single JS consumer, fails closed).
 * Tests: `backend/tests/inspection/r17CapacityAndPrivacy.test.js`, `r17Notifications.test.js`; journey `52_r17_capacity_nearby_and_isolation.mjs`; `r17_snapshot_rehearsal.sh`, `r17_snapshot_mechanism_test.sh`.
 ## Modified

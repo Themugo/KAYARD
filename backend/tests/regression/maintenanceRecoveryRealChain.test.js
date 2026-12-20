@@ -30,7 +30,7 @@ const builder = (table) => {
   return b;
 };
 // owner store not installed: the snapshot function does not exist; log RPC is best effort
-const rpc = async (name) => (name === "kayad_owner_snapshot" ? { data: null, error: { code: "PGRST202", message: "Could not find the function public.kayad_owner_snapshot" } } : { data: null, error: { code: "PGRST202", message: "missing" } });
+const rpc = async (name) => (name === "kayard_owner_snapshot" ? { data: null, error: { code: "PGRST202", message: "Could not find the function public.kayard_owner_snapshot" } } : { data: null, error: { code: "PGRST202", message: "missing" } });
 jest.unstable_mockModule("../../utils/supabase.js", () => ({ getSupabase: () => ({ from: builder, rpc }), isSupabaseConnected: () => true }));
 jest.unstable_mockModule("../../utils/auditAfterCommit.js", () => ({ auditAfterCommit: async (e) => { audits.push(e); return e; } }));
 const quiet = { logError: () => {}, logWarn: () => {}, logInfo: () => {} };
@@ -85,7 +85,7 @@ beforeEach(async () => {
   };
   auths = Object.fromEntries(Object.keys(users).map((k) => [k, { tokenVersion: 0, password: hash }]));
   __resetSystemStatusState(); __resetMaintenanceTeamCache();
-  registry.__testing.enable(async () => rpc("kayad_owner_snapshot")); // production-like: registry ACTIVE, store not installed -> legacy
+  registry.__testing.enable(async () => rpc("kayard_owner_snapshot")); // production-like: registry ACTIVE, store not installed -> legacy
 });
 
 const CSRF = "csrf-token-value";

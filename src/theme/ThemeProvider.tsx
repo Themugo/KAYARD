@@ -17,7 +17,7 @@ const ThemeContext = createContext<ThemeContextType>({
 
 export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [mode, setModeState] = useState<'dark' | 'light'>(() => {
-    const saved = localStorage.getItem('kayad_theme_mode') || localStorage.getItem('kayad_theme');
+    const saved = localStorage.getItem('kayard_theme_mode') || localStorage.getItem('kayard_theme');
     if (saved === 'dark' || saved === 'light') {
       return saved;
     }
@@ -32,8 +32,8 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       targetMode = newMode;
     }
     setModeState(targetMode);
-    localStorage.setItem('kayad_theme_mode', targetMode);
-    localStorage.setItem('kayad_theme', targetMode);
+    localStorage.setItem('kayard_theme_mode', targetMode);
+    localStorage.setItem('kayard_theme', targetMode);
   };
 
   const toggleTheme = () => {

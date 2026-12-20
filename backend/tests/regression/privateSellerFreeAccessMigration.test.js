@@ -8,7 +8,7 @@ const sql = readFileSync(migrationPath, "utf8");
 describe("private seller free-access migration contract", () => {
   test("preflights the capability table and identity RPC instead of creating a partial substitute", () => {
     expect(sql).toContain("Preflight failed: apply/reconcile 20261025100000_private_seller_capability.sql");
-    expect(sql).toContain("Preflight failed: expected kayad_register_identity_atomic signature is missing");
+    expect(sql).toContain("Preflight failed: expected kayard_register_identity_atomic signature is missing");
   });
 
   test("preserves legacy pending seller records: never rewrites existing users to approved", () => {

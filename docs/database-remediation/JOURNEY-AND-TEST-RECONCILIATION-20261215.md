@@ -35,7 +35,7 @@ Assertions: **1,820 PASS lines** (journey 12 prints each result twice and is cou
 No validator, RLS policy, grant, constraint or business rule was removed or relaxed in product code.
 
 ## 5. Disposable-database fixture exceptions — production effect
-* J39 runs `alter table auction_setups disable trigger user … enable trigger user` around ONE update to simulate time passing. It affects only the throw-away `kayad_ci` database that `run.sh` drops; the trigger (`kayad_lock_published_auction_setup`) is untouched in migrations. **No production behaviour is affected.**
+* J39 runs `alter table auction_setups disable trigger user … enable trigger user` around ONE update to simulate time passing. It affects only the throw-away `kayard_ci` database that `run.sh` drops; the trigger (`kayard_lock_published_auction_setup`) is untouched in migrations. **No production behaviour is affected.**
 * Harness env `REGISTRATION_IP_RATE_LIMIT_MAX=100000`, `RECOVERY_RATE_LIMIT_MAX=100000` raise limiters only for the harness process. Production limiters unchanged.
 * The `ci-owner@example.test` owner fixture and direct SQL fixtures exist only in the disposable DB.
 

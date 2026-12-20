@@ -48,7 +48,7 @@ router.post(
     if (folder === CHAT_UPLOAD_FOLDER && !hasImageSignature(req.file.buffer, req.file.mimetype)) {
       return res.status(400).json({ success: false, code: "UPLOAD_CONTENT_MISMATCH", message: "File content does not match its declared type" });
     }
-    const result = await uploadImage(req.file, `kayad/${folder}`, {
+    const result = await uploadImage(req.file, `kayard/${folder}`, {
       generateVariants: folder !== "documents" && folder !== "receipts" && folder !== "temp",
       preserveOriginal: true,
       userId: String(req.user._id || req.user.id),
@@ -91,7 +91,7 @@ router.post(
       return res.status(400).json({ success: false, message: "Chat files are uploaded one at a time via POST /api/upload" });
     }
     const isPrivate = PRIVATE_FOLDERS.includes(folder);
-    const results = await uploadMultiple(req.files, `kayad/${folder}`, {
+    const results = await uploadMultiple(req.files, `kayard/${folder}`, {
       userId: String(req.user._id || req.user.id),
       visibility: isPrivate ? "private" : "public",
     });
@@ -118,7 +118,7 @@ router.get(
     }
 
     const isAdmin = ["admin", "superadmin"].includes(req.user.role);
-    // record.folder is stored as "kayad/<folder>"; compare the bare folder name (the old comparison never matched).
+    // record.folder is stored as "kayard/<folder>"; compare the bare folder name (the old comparison never matched).
     const isPrivate = PRIVATE_FOLDERS.includes(bareFolder(record.folder)) || parseMetadata(record).visibility === "private";
     const requesterId = String(req.user._id || req.user.id);
     if (isPrivate && !isAdmin && String(record.userId || "") !== requesterId) {

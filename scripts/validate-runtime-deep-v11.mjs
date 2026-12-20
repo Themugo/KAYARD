@@ -19,7 +19,7 @@ expect(health.includes('checkSupabaseReadiness') && health.includes('res.status(
 expect(health.includes('Cache-Control'), 'Health probes are explicitly non-cacheable');
 expect(search.includes("db.distinct('cars', 'brand', filters)") && search.includes("db.distinct('cars', 'condition', filters)"), 'Search facets use full-set database distinct queries');
 expect(!search.includes("limit: 500,\n    offset: 0,\n    count: true"), 'Search facets no longer derive values from an arbitrary 500-row sample');
-expect(search.includes('kayad:search:facets:') && search.includes('cacheSet(cacheKey, result, 60)'), 'Search facets use short-lived cache protection');
+expect(search.includes('kayard:search:facets:') && search.includes('cacheSet(cacheKey, result, 60)'), 'Search facets use short-lived cache protection');
 expect(searchRoutes.includes('validateQuery') && searchRoutes.includes('searchFacetsQuerySchema'), 'Search facets query is validated at the route boundary');
 expect(querySchema.includes('export const searchFacetsQuerySchema'), 'Search facets have a dedicated query contract');
 expect(validate.includes('searchFacetsQuerySchema'), 'Validation facade exports the search facets schema');

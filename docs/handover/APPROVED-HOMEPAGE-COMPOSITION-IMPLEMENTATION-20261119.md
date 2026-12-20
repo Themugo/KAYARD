@@ -24,14 +24,14 @@ Approved reference: user-provided desktop/mobile homepage screenshot (19 Novembe
 - `src/components/home/premium-hero.css`
 - `src/features/VehicleMarketplace/components/VehicleMarketplace.tsx`
 - `src/__tests__/components/PremiumHero.test.tsx`
-- `scripts/validate-kayad-homepage-redesign.mjs`
+- `scripts/validate-kayard-homepage-redesign.mjs`
 - `scripts/validate-homepage-responsive-polish-20261114.mjs`
 - `scripts/validate-homepage-compact-layout.mjs`
 
 ## Validation executed
 
 Passed:
-- `validate-kayad-homepage-redesign.mjs`
+- `validate-kayard-homepage-redesign.mjs`
 - `validate-hero-mobile-assets.mjs`
 - `validate-hero-admin-control.mjs`
 - `validate-homepage-responsive-polish-20261114.mjs` (9/9)

@@ -1,5 +1,5 @@
 /** Session-scoped admin view state (dashboard place-keeping). Cleared on confirmed sign-out. */
-export const COMMAND_VIEW_KEY = 'kayad.admin.command-centre.view.v1';
+export const COMMAND_VIEW_KEY = 'kayard.admin.command-centre.view.v1';
 export const ADMIN_VIEW_STATE_KEYS: readonly string[] = [COMMAND_VIEW_KEY];
 
 export function clearAdminViewState(): void {

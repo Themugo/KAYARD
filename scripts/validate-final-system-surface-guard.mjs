@@ -12,7 +12,7 @@ const checks = [
   ['Admin surface is role-gated', app.includes("activeNav === 'admin' && isAdmin") && app.includes("path === '/admin'") && app.includes('<RequireAdmin>')],
   ['Dealer workspace is role-gated', app.includes("activeNav === 'dealer-dashboard' && !isDealer && !isAdmin") && app.includes("path === '/dealer'")],
   // Stage 21 deliberately added 'escrow-operations' to the protected set
-  // (documented in KAYAD_STAGE21_SELL_AUTH_PUBLIC_SWEEP_AUDIT_20261012.md:
+  // (documented in KAYARD_STAGE21_SELL_AUTH_PUBLIC_SWEEP_AUDIT_20261012.md:
   // "Updated the navigation validator to assert the actual protected-navigation
   // set, including the existing escrow-operations route") — a strictly more
   // restrictive change, not a weakening. This check's literal string was never
@@ -25,7 +25,7 @@ const checks = [
   ['Private workspaces suppress the public notice strip', app.includes('{!privateWorkspaceNavs.has(activeNav) && <TopNoticeStrip />}')],
   ['Support FAQ case CTA uses its actual data label', faq.includes("if (faq.nextStep === 'Open a support case')")],
   // Stage 32 (validate-mobile-menu-polish.mjs, documented in
-  // KAYAD_STAGE36_SHOWROOM_CANONICAL_SEARCH_MOBILE_POLISH_20261012.md's
+  // KAYARD_STAGE36_SHOWROOM_CANONICAL_SEARCH_MOBILE_POLISH_20261012.md's
   // lineage) deliberately removed the dock's duplicate 'menu' tab in favor
   // of 'saved', because the Navbar header's own hamburger already opens the
   // one shared drawer ("existing header hamburger remains the menu opener").

@@ -23,16 +23,16 @@ describe('saved branding reaches the login / register shell', () => {
   });
 
   it('a save elsewhere in the app refreshes the logo without a reload', async () => {
-    getPublicConfig.mockResolvedValueOnce(cfg({ logoType: 'image', logoUrl: '/api/admin/public/logo/aaaa111122223333.png', logoText: 'KAYAD' }));
+    getPublicConfig.mockResolvedValueOnce(cfg({ logoType: 'image', logoUrl: '/api/admin/public/logo/aaaa111122223333.png', logoText: 'KAYARD' }));
     const { container } = render(<BrandingProvider><BrandMark /></BrandingProvider>);
     await waitFor(() => expect(container.querySelector('img')?.getAttribute('src')).toBe('/api/admin/public/logo/aaaa111122223333.png'));
-    getPublicConfig.mockResolvedValueOnce(cfg({ logoType: 'image', logoUrl: '/api/admin/public/logo/fedcba9876543210.webp', logoText: 'KAYAD' }));
+    getPublicConfig.mockResolvedValueOnce(cfg({ logoType: 'image', logoUrl: '/api/admin/public/logo/fedcba9876543210.webp', logoText: 'KAYARD' }));
     act(() => { announceBrandingUpdated(); });
     await waitFor(() => expect(container.querySelector('img')?.getAttribute('src')).toBe('/api/admin/public/logo/fedcba9876543210.webp'));
   });
 
-  it('migrates the previous built-in KAYAD logo and name to the approved KAYARD identity', async () => {
-    getPublicConfig.mockResolvedValue(cfg({ logoType: 'image', logoUrl: '/branding/kayad-mark.png', logoText: 'KAYAD' }));
+  it('migrates the previous built-in KAYARD logo and name to the approved KAYARD identity', async () => {
+    getPublicConfig.mockResolvedValue(cfg({ logoType: 'image', logoUrl: '/branding/kayard-mark.png', logoText: 'KAYARD' }));
     const { container } = render(<BrandingProvider><BrandMark /></BrandingProvider>);
     await waitFor(() => expect(container.querySelector('img')?.getAttribute('src')).toBe('/branding/kayard-ke-logo.png'));
     expect(screen.getByText('KAYARD.KE')).toBeInTheDocument();

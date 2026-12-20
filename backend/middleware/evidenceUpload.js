@@ -80,7 +80,7 @@ export const uploadEvidenceSingle = uploadEvidence.single("file");
 
 export const uploadEvidenceToCloudinary = async (file, type = "document") => {
   if (!file) throw new Error("No file provided");
-  const folder = `kayad/evidence/${type}`;
+  const folder = `kayard/evidence/${type}`;
   const isVideo = file.mimetype.startsWith("video/");
   const result = await uploadImage(file, folder, {
     generateVariants: !isVideo,

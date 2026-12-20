@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import "./lib/finalSchemaView.mjs";
 /**
  * Maintained KAYARD handover gate.
  * Runs the current architecture/source-contract checks that are relevant to
@@ -37,5 +38,5 @@ for (const [label, file] of checks) {
     if (result.error) console.error(result.error.message);
   }
 }
-console.log(`\nKAYAD maintained handover core: ${checks.length - failed}/${checks.length} ${failed ? 'FAILED' : 'PASS'}`);
+console.log(`\nKAYARD maintained handover core: ${checks.length - failed}/${checks.length} ${failed ? 'FAILED' : 'PASS'}`);
 if (failed) process.exitCode = 1;

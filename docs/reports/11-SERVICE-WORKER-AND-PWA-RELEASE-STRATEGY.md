@@ -8,7 +8,7 @@ Stale-while-revalidate on all non-root navigations; cache-first `.json` (incl. `
 * Only content-hashed `/assets/*` files are cached (cache-first, shared across releases because they are immutable). An HTML response returned for a missing asset is **never** cached.
 * Never intercepted: `/api/*`, `/uploads/*`, `/sw.js`, any `.json`/`.webmanifest` (so `release.json` is always fresh).
 * Images: stale-while-revalidate with a 120-entry cap. Auth endpoints are never touched.
-* Activation deletes every cache the worker does not own (legacy `kayad-mobile-v2`, `kayad-static-v2`, `kayad-images-v2`, earlier names).
+* Activation deletes every cache the worker does not own (legacy `kayard-mobile-v2`, `kayard-static-v2`, `kayard-images-v2`, earlier names).
 * `sw.js` is **not** stamped per release, so a deploy does not force every browser to reinstall the worker (reinstall churn is the one place headless Chromium stalled, see 12). It changes only when worker logic changes.
 * The worker never reloads a page. `skipWaiting` on install; **no `clients.claim()`** (open pages are never switched mid-navigation; the next navigation uses the new worker).
 * Push, notification-click and sync handlers preserved.

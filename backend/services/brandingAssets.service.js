@@ -62,7 +62,7 @@ export async function keepLogoFile(file, actorId = null) {
   const externalConfigured = Boolean(process.env.CLOUDINARY_CLOUD_NAME && process.env.CLOUDINARY_API_KEY && process.env.CLOUDINARY_API_SECRET);
   if (externalConfigured) {
     try {
-      const up = await uploadImage(file, "kayad/branding", { generateVariants: true, preserveOriginal: true });
+      const up = await uploadImage(file, "kayard/branding", { generateVariants: true, preserveOriginal: true });
       if (up?.url && typeof up.url === "string" && isAllowedLogoUrl(up.url)) return { url: up.url, thumb: up.thumb, storage: "external" };
       logWarn("Logo host returned an unusable URL; using built-in storage", { code: "LOGO_UPLOAD_INVALID_RESPONSE" });
     } catch (err) {

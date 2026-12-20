@@ -9,7 +9,7 @@ import { makeUser, q, check, finish, uid } from './lib.mjs';
 if (!/^https?:\/\/(127\.0\.0\.1|localhost)/.test(process.env.SUPABASE_URL || '')) throw new Error('Refusing to run: SUPABASE_URL must be a loopback PostgREST');
 const { initSupabase } = await import('../../backend/utils/supabase.js'); initSupabase();
 const { handleMpesaCallback } = await import('../../backend/services/paymentCallback.service.js');
-const OUT = process.env.KAYAD_CI_OUT || new URL('./out/', import.meta.url).pathname;
+const OUT = process.env.KAYARD_CI_OUT || new URL('./out/', import.meta.url).pathname;
 const LOG = process.env.BREVO_STUB_LOG || `${OUT}/brevo-stub.log`, FAIL = `${OUT}/brevo-stub.fail`;
 const mails = () => (fs.existsSync(LOG) ? fs.readFileSync(LOG, 'utf8').trim().split('\n').filter(Boolean).map((l) => JSON.parse(l)) : []);
 const to = (m) => (m.to || []).map((t) => t.email).join(',');

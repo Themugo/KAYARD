@@ -12,7 +12,7 @@ describe("private-seller eligibility service (DB gate client)", () => {
   test("calls the non-locking DB gate and returns eligible for non-private sellers", async () => {
     rpc.mockResolvedValue({ data: { eligible: true, scope: "not_private_seller", blockers: [] }, error: null });
     const r = await svc.evaluatePrivateSellerAuctionEligibility({ id: ID });
-    expect(rpc).toHaveBeenCalledWith("kayad_private_seller_gate", { p_car_id: ID, p_lock: false });
+    expect(rpc).toHaveBeenCalledWith("kayard_private_seller_gate", { p_car_id: ID, p_lock: false });
     expect(r.eligible).toBe(true);
   });
   test("blocked vehicle -> 409 PRIVATE_SELLER_AUCTION_NOT_ELIGIBLE with blockers", async () => {

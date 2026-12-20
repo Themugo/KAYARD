@@ -1,10 +1,10 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: {{ include "kayad-backend.fullname" . }}
+  name: {{ include "kayard-backend.fullname" . }}
   namespace: {{ .Release.Namespace }}
   labels:
-    {{- include "kayad-backend.labels" . | nindent 4 }}
+    {{- include "kayard-backend.labels" . | nindent 4 }}
 spec:
   replicas: {{ .Values.replicaCount }}
   strategy:
@@ -14,11 +14,11 @@ spec:
       maxUnavailable: 0
   selector:
     matchLabels:
-      {{- include "kayad-backend.selectorLabels" . | nindent 6 }}
+      {{- include "kayard-backend.selectorLabels" . | nindent 6 }}
   template:
     metadata:
       labels:
-        {{- include "kayad-backend.selectorLabels" . | nindent 8 }}
+        {{- include "kayard-backend.selectorLabels" . | nindent 8 }}
     spec:
       {{- with .Values.podSecurityContext }}
       securityContext:
@@ -43,109 +43,109 @@ spec:
         - name: SUPABASE_URL
           valueFrom:
             secretKeyRef:
-              name: {{ include "kayad-backend.fullname" . }}-secrets
+              name: {{ include "kayard-backend.fullname" . }}-secrets
               key: supabase-url
         {{- end }}
         {{- if .Values.secrets.supabaseServiceKey }}
         - name: SUPABASE_SERVICE_ROLE_KEY
           valueFrom:
             secretKeyRef:
-              name: {{ include "kayad-backend.fullname" . }}-secrets
+              name: {{ include "kayard-backend.fullname" . }}-secrets
               key: supabase-service-key
         {{- end }}
         {{- if .Values.secrets.redisUrl }}
         - name: REDIS_URL
           valueFrom:
             secretKeyRef:
-              name: {{ include "kayad-backend.fullname" . }}-secrets
+              name: {{ include "kayard-backend.fullname" . }}-secrets
               key: redis-url
         {{- end }}
         {{- if .Values.secrets.jwtSecret }}
         - name: JWT_SECRET
           valueFrom:
             secretKeyRef:
-              name: {{ include "kayad-backend.fullname" . }}-secrets
+              name: {{ include "kayard-backend.fullname" . }}-secrets
               key: jwt-secret
         {{- end }}
-        {{- /* R23 fix (KAYAD Phase 38): these three, plus FRONTEND_URL/BACKEND_URL/
+        {{- /* R23 fix (KAYARD Phase 38): these three, plus FRONTEND_URL/BACKEND_URL/
              BREVO_FROM_EMAIL under .Values.env above, were missing entirely.
              backend/utils/env.js's validateEnv() hard-requires them in
-             production — see KAYAD_PHASE38_GAP_AND_RISK_REGISTER.md R23. */}}
+             production — see KAYARD_PHASE38_GAP_AND_RISK_REGISTER.md R23. */}}
         {{- if .Values.secrets.refreshTokenSecret }}
         - name: REFRESH_TOKEN_SECRET
           valueFrom:
             secretKeyRef:
-              name: {{ include "kayad-backend.fullname" . }}-secrets
+              name: {{ include "kayard-backend.fullname" . }}-secrets
               key: refresh-token-secret
         {{- end }}
         {{- if .Values.secrets.sessionSecret }}
         - name: SESSION_SECRET
           valueFrom:
             secretKeyRef:
-              name: {{ include "kayad-backend.fullname" . }}-secrets
+              name: {{ include "kayard-backend.fullname" . }}-secrets
               key: session-secret
         {{- end }}
         {{- if .Values.secrets.brevoApiKey }}
         - name: BREVO_API_KEY
           valueFrom:
             secretKeyRef:
-              name: {{ include "kayad-backend.fullname" . }}-secrets
+              name: {{ include "kayard-backend.fullname" . }}-secrets
               key: brevo-api-key
         {{- end }}
         {{- if .Values.secrets.mpesaShortcode }}
         - name: MPESA_SHORTCODE
           valueFrom:
             secretKeyRef:
-              name: {{ include "kayad-backend.fullname" . }}-secrets
+              name: {{ include "kayard-backend.fullname" . }}-secrets
               key: mpesa-shortcode
         {{- end }}
         {{- if .Values.secrets.sentryDsn }}
         - name: SENTRY_DSN
           valueFrom:
             secretKeyRef:
-              name: {{ include "kayad-backend.fullname" . }}-secrets
+              name: {{ include "kayard-backend.fullname" . }}-secrets
               key: sentry-dsn
         {{- end }}
         {{- if .Values.secrets.mpesaConsumerKey }}
         - name: MPESA_CONSUMER_KEY
           valueFrom:
             secretKeyRef:
-              name: {{ include "kayad-backend.fullname" . }}-secrets
+              name: {{ include "kayard-backend.fullname" . }}-secrets
               key: mpesa-consumer-key
         {{- end }}
         {{- if .Values.secrets.mpesaConsumerSecret }}
         - name: MPESA_CONSUMER_SECRET
           valueFrom:
             secretKeyRef:
-              name: {{ include "kayad-backend.fullname" . }}-secrets
+              name: {{ include "kayard-backend.fullname" . }}-secrets
               key: mpesa-consumer-secret
         {{- end }}
         {{- if .Values.secrets.mpesaPasskey }}
         - name: MPESA_PASSKEY
           valueFrom:
             secretKeyRef:
-              name: {{ include "kayad-backend.fullname" . }}-secrets
+              name: {{ include "kayard-backend.fullname" . }}-secrets
               key: mpesa-passkey
         {{- end }}
         {{- if .Values.secrets.cloudinaryCloudName }}
         - name: CLOUDINARY_CLOUD_NAME
           valueFrom:
             secretKeyRef:
-              name: {{ include "kayad-backend.fullname" . }}-secrets
+              name: {{ include "kayard-backend.fullname" . }}-secrets
               key: cloudinary-cloud-name
         {{- end }}
         {{- if .Values.secrets.cloudinaryApiKey }}
         - name: CLOUDINARY_API_KEY
           valueFrom:
             secretKeyRef:
-              name: {{ include "kayad-backend.fullname" . }}-secrets
+              name: {{ include "kayard-backend.fullname" . }}-secrets
               key: cloudinary-api-key
         {{- end }}
         {{- if .Values.secrets.cloudinaryApiSecret }}
         - name: CLOUDINARY_API_SECRET
           valueFrom:
             secretKeyRef:
-              name: {{ include "kayad-backend.fullname" . }}-secrets
+              name: {{ include "kayard-backend.fullname" . }}-secrets
               key: cloudinary-api-secret
         {{- end }}
         resources:
@@ -175,7 +175,7 @@ spec:
       volumes:
       - name: uploads
         persistentVolumeClaim:
-          claimName: {{ include "kayad-backend.fullname" . }}-pvc
+          claimName: {{ include "kayard-backend.fullname" . }}-pvc
       {{- end }}
       {{- with .Values.nodeSelector }}
       nodeSelector:

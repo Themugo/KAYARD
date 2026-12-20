@@ -21,12 +21,12 @@ const log = (name, ok, detail) => { total++; if (!ok) { failures++; failList.pus
 
 async function newPage(browser, w, h, { authed = false, cars = CARS } = {}) {
   const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1, isMobile: w < 900, hasTouch: w < 900 });
-  if (authed) await ctx.addInitScript(() => { try { localStorage.setItem('kayad_session_hint', '1'); } catch { /* ignore */ } });
+  if (authed) await ctx.addInitScript(() => { try { localStorage.setItem('kayard_session_hint', '1'); } catch { /* ignore */ } });
   const page = await ctx.newPage(); page.__errors = []; page.__api = []; page.__writes = [];
   page.on('request', (rq) => { if (rq.method() !== 'GET' && !/analytics/.test(rq.url())) page.__writes.push(`${rq.method()} ${new URL(rq.url()).pathname}`); });
   page.on('pageerror', (e) => page.__errors.push(String(e).slice(0, 200)));
   await page.route('**/fixtures/hero/*.svg', (r) => { const f = path.join(FIX, path.basename(new URL(r.request().url()).pathname)); return fs.existsSync(f) ? r.fulfill({ status: 200, contentType: 'image/svg+xml', body: fs.readFileSync(f) }) : r.fulfill({ status: 404, body: '' }); });
-  await page.route(/googleapis|kayad\.space/, (r) => r.abort());
+  await page.route(/googleapis|kayard\.space/, (r) => r.abort());
   await page.route('**/api/**', async (route) => {
     const p = new URL(route.request().url()).pathname;
     const json = (status, body) => route.fulfill({ status, contentType: 'application/json', body: JSON.stringify(body) });

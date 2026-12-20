@@ -63,8 +63,8 @@ export const InspectionReportModal: React.FC<InspectionReportModalProps> = ({ re
 
   return (
     <Modal isOpen onClose={onClose} title={`Inspection report — ${record.vehicleTitle}`} size="xl">
-      {record.report.kind === 'kayad' ? (
-        <KayadReport record={record} />
+      {record.report.kind === 'kayard' ? (
+        <KayardReport record={record} />
       ) : loading ? (
         <p role="status" className="flex items-center gap-2 text-sm text-[#64748B] py-8 justify-center"><Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" /> Loading your report…</p>
       ) : error ? (
@@ -82,8 +82,8 @@ export const InspectionReportModal: React.FC<InspectionReportModalProps> = ({ re
   );
 };
 
-const KayadReport: React.FC<{ record: InspectionRecord }> = ({ record }) => {
-  if (record.report?.kind !== 'kayad') return null;
+const KayardReport: React.FC<{ record: InspectionRecord }> = ({ record }) => {
+  if (record.report?.kind !== 'kayard') return null;
   const view = kayardReportView(record.report.order);
   return (
     <div className="space-y-5">

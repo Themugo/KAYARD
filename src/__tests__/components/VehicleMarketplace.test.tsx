@@ -336,13 +336,13 @@ describe('VehicleMarketplace - real inventory grid (redesigned layout)', () => {
   const quickPrices = () => within(sidebar().getByRole('group', { name: 'Quick maximum price' })).getAllByRole('button').map((b) => b.textContent);
 
   it('year and price choices come from the Super Admin search settings, not fixed values', async () => {
-    window.localStorage.setItem('kayad_home_page_config_v1', JSON.stringify({ filterOptions: { priceSteps: [1500000, 3000000, 12000000], yearFrom: 2012 } }));
+    window.localStorage.setItem('kayard_home_page_config_v1', JSON.stringify({ filterOptions: { priceSteps: [1500000, 3000000, 12000000], yearFrom: 2012 } }));
     try {
       await renderMarketplace({ ...baseProps });
       expect((sidebar().getByLabelText('From year') as HTMLInputElement).placeholder).toBe('2012');
       expect(quickPrices()).toEqual(['< 1.5M', '< 3M', '< 12M', 'Any']);
     } finally {
-      window.localStorage.removeItem('kayad_home_page_config_v1');
+      window.localStorage.removeItem('kayard_home_page_config_v1');
     }
   });
 
@@ -428,8 +428,8 @@ describe('VehicleMarketplace - real inventory grid (redesigned layout)', () => {
     });
 
     const showcaseConfig = () => ({ config: { heroPresentation: { vehicleSource: 'showcase', showcaseFallbackEnabled: true, showcaseVehicles: [
-      { id: 'showcase-land-cruiser', make: 'Toyota', model: 'Land Cruiser 300', year: 0, image: '/hero/kayad-land-cruiser-cutout.png', mobileImage: '/hero/kayad-land-cruiser-mobile.webp', tagline: 'Premium SUV · 4WD · Automatic', enabled: true },
-      { id: 'showcase-mercedes-gle', make: 'Mercedes-Benz', model: 'GLE', year: 0, image: '/hero/kayad-mercedes-gle-cutout.png', mobileImage: '/hero/kayad-mercedes-gle-mobile.webp', tagline: 'Luxury SUV · Automatic', enabled: true },
+      { id: 'showcase-land-cruiser', make: 'Toyota', model: 'Land Cruiser 300', year: 0, image: '/hero/kayard-land-cruiser-cutout.png', mobileImage: '/hero/kayard-land-cruiser-mobile.webp', tagline: 'Premium SUV · 4WD · Automatic', enabled: true },
+      { id: 'showcase-mercedes-gle', make: 'Mercedes-Benz', model: 'GLE', year: 0, image: '/hero/kayard-mercedes-gle-cutout.png', mobileImage: '/hero/kayard-mercedes-gle-mobile.webp', tagline: 'Luxury SUV · Automatic', enabled: true },
     ] } } });
 
     // Approved policy (15 Nov 2026): showcase artwork is used ONLY when there is no real eligible vehicle, is labelled illustrative, and never shows a price.
@@ -1081,7 +1081,7 @@ describe('VehicleMarketplace - admin home page customization', () => {
     fireEvent.click(screen.getByText('List view'));
 
     await waitFor(() => {
-      const saved = JSON.parse(localStorage.getItem('kayad_home_page_config_v1') || '{}');
+      const saved = JSON.parse(localStorage.getItem('kayard_home_page_config_v1') || '{}');
       expect(saved.inventoryLayout).toMatchObject({ columns: 3, cardDensity: 'standard', viewMode: 'list' });
     });
   });

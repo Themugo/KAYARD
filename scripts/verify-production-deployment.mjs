@@ -41,7 +41,7 @@ async function checkReleaseIdentity() {
   }
   try {
     const response = await fetchWithTimeout(`${deploymentUrl}/release.json`, {
-      headers: { accept: 'application/json', 'user-agent': 'KAYAD-production-verifier/1.0' },
+      headers: { accept: 'application/json', 'user-agent': 'KAYARD-production-verifier/1.0' },
     });
     if (!response.ok) {
       failures.push(`Release identity: HTTP ${response.status} for /release.json`);
@@ -60,7 +60,7 @@ async function checkReleaseIdentity() {
 
 async function fetchRelease(baseUrl) {
   const response = await fetchWithTimeout(`${baseUrl}/release.json?_=${Date.now()}`, {
-    headers: { accept: 'application/json', 'cache-control': 'no-cache', 'user-agent': 'KAYAD-production-verifier/1.0' },
+    headers: { accept: 'application/json', 'cache-control': 'no-cache', 'user-agent': 'KAYARD-production-verifier/1.0' },
   });
   if (!response.ok) throw new Error(`HTTP ${response.status}`);
   const type = response.headers.get('content-type') || '';
@@ -97,7 +97,7 @@ async function checkFrontend(name, baseUrl) {
   if (!baseUrl) return;
   try {
     const response = await fetchWithTimeout(`${baseUrl}/`, {
-      headers: { 'user-agent': 'KAYAD-production-verifier/1.0' },
+      headers: { 'user-agent': 'KAYARD-production-verifier/1.0' },
     });
     const body = await response.text();
     const contentType = response.headers.get('content-type') || '';
@@ -128,7 +128,7 @@ async function checkFrontend(name, baseUrl) {
 async function checkAuthCsrf() {
   try {
     const response = await fetchWithTimeout(`${apiUrl}/api/v1/auth/csrf`, {
-      headers: { accept: 'application/json', 'user-agent': 'KAYAD-production-verifier/1.0' },
+      headers: { accept: 'application/json', 'user-agent': 'KAYARD-production-verifier/1.0' },
     });
     const text = await response.text();
     let payload;
@@ -156,7 +156,7 @@ async function checkApiRoute(name, baseUrl, path, validator) {
   if (!baseUrl) return;
   try {
     const response = await fetchWithTimeout(`${baseUrl}${path}`, {
-      headers: { accept: 'application/json', 'user-agent': 'KAYAD-production-verifier/1.0' },
+      headers: { accept: 'application/json', 'user-agent': 'KAYARD-production-verifier/1.0' },
     });
     const text = await response.text();
     let payload;
@@ -200,7 +200,7 @@ const validateCarsPayload = (payload) => {
 async function checkApi() {
   try {
     const response = await fetchWithTimeout(`${apiUrl}/health`, {
-      headers: { accept: 'application/json', 'user-agent': 'KAYAD-production-verifier/1.0' },
+      headers: { accept: 'application/json', 'user-agent': 'KAYARD-production-verifier/1.0' },
     });
     const text = await response.text();
     let payload;
@@ -229,7 +229,7 @@ async function checkApi() {
       warnings.push('API health: service reports degraded status (HTTP 200)');
     }
 
-    const buildId = payload?.buildId || response.headers.get('x-kayad-build-id') || '';
+    const buildId = payload?.buildId || response.headers.get('x-kayard-build-id') || '';
     if (!buildId || buildId === 'unknown') {
       warnings.push('API health: runtime build identity is unknown; deployment drift cannot be conclusively diagnosed from the API');
     } else {
@@ -245,7 +245,7 @@ async function checkApi() {
   }
 }
 
-console.log('KAYAD production deployment verification');
+console.log('KAYARD production deployment verification');
 console.log(`Deployment URL: ${deploymentUrl || '(not supplied)'}`);
 console.log(`Public URL: ${publicUrl}`);
 console.log(`API URL: ${apiUrl}`);

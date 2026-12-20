@@ -24,11 +24,11 @@ check('unknown B2C callbacks persist into webhook_events', /webhook_events/.test
 check('unknown B2C callback is replay-deduped', /dedupeKey/.test(b2c) && /onConflict: "dedupe_key"/.test(b2c));
 check('partial/split dispute buyer settlement creates refund record', /v_buyer_amount/.test(migration) && /refunds\(/.test(migration));
 check('payment-less dispute refunds are supported', /NEW\.payment/.test(migration) && /escrow_id = NEW\.id/.test(migration));
-check('escrow status reconciles purchase outcome in database', /kayad_sync_purchase_outcome_from_escrow/.test(migration));
+check('escrow status reconciles purchase outcome in database', /kayard_sync_purchase_outcome_from_escrow/.test(migration));
 check('purchase outcome reconciliation is trigger-bound', /trg_escrow_purchase_outcome_reconciliation/.test(migration) && /AFTER UPDATE OF status ON public\.escrows/.test(migration));
 check('escrow transition updates escrow, car and payment within atomic SQL function', /UPDATE public\.escrows SET status=p_next_status/.test(escrowAtomic) && /UPDATE public\.cars SET sold=true/.test(escrowAtomic) && /UPDATE public\.payments SET status='released'/.test(escrowAtomic));
 check('purchase outcome trigger updates canonical outcome in the same database transaction', /UPDATE public\.purchase_outcomes/.test(migration) && /AFTER UPDATE OF status ON public\.escrows/.test(migration));
-check('refund settlement posts ledger and completes refund atomically', /kayad_post_ledger_entry_atomic/.test(refundAtomic) && /UPDATE public\.refunds SET status='completed'/.test(refundAtomic));
+check('refund settlement posts ledger and completes refund atomically', /kayard_post_ledger_entry_atomic/.test(refundAtomic) && /UPDATE public\.refunds SET status='completed'/.test(refundAtomic));
 check('purchase outcome schema contains canonical escrow link', /escrow_id UUID REFERENCES public\.escrows/.test(purchase));
 check('emergency escrow close uses atomic transition', /nextStatus: STATES\.CLOSED/.test(escrowService) && /atomicTransitionEscrow/.test(escrowService) && !/update\(\"escrows\", escrow\.id/.test(escrowService));
 

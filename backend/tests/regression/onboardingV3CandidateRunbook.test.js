@@ -36,8 +36,8 @@ describe('ONBOARDING V3 candidate runbook', () => {
   test('step 9 revokes client roles explicitly, re-grants only service_role, and fails loudly if a function is missing', () => {
     const s = strip(rd('runbooks/ONBOARDING_V3_CANDIDATE_9_explicit_client_revokes.sql'));
     expect(s).toMatch(/REVOKE ALL ON FUNCTION %s FROM PUBLIC, anon, authenticated/);
-    expect(s).toMatch(/kayad_rotate_refresh_token/);
-    expect(s).toMatch(/kayad_register_identity_atomic/);
+    expect(s).toMatch(/kayard_rotate_refresh_token/);
+    expect(s).toMatch(/kayard_register_identity_atomic/);
     expect(s).toMatch(/RAISE EXCEPTION/);
     expect(s).not.toMatch(/GRANT EXECUTE[^;]*TO (anon|authenticated|PUBLIC)/i);
     expect(s).not.toMatch(/\b(DROP|DELETE|TRUNCATE|UPDATE)\b/i);

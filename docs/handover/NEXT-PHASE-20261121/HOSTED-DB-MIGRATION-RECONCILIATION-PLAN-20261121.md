@@ -5,9 +5,9 @@
 ## 0. LOCAL-ONLY migrations — do not apply to hosted without separate written approval
 | Migration | Purpose | Depends on (missing on hosted) |
 |---|---|---|
-| `20261121090000_offer_action_replay_lookup_fix.sql` | replay lookup fix in `kayad_offer_action` | `marketplace_offers` chain (`20261110120000`) |
-| `20261121100000_reconciliation_issue_rows.sql` | `kayad_reconciliation_issue_rows` (JSONB issues → rows) | none beyond `reconciliation_reports` (present) |
-| `20261121110000_offer_settlement_binding.sql` | settlement/reservation tables, payment guard trigger, `kayad_offer_action` redeclared | offer chain + `purchase_outcomes` chain |
+| `20261121090000_offer_action_replay_lookup_fix.sql` | replay lookup fix in `kayard_offer_action` | `marketplace_offers` chain (`20261110120000`) |
+| `20261121100000_reconciliation_issue_rows.sql` | `kayard_reconciliation_issue_rows` (JSONB issues → rows) | none beyond `reconciliation_reports` (present) |
+| `20261121110000_offer_settlement_binding.sql` | settlement/reservation tables, payment guard trigger, `kayard_offer_action` redeclared | offer chain + `purchase_outcomes` chain |
 Anything dated after hosted tracking `20260922060457` (82 files) is **unapplied or partially applied** on hosted; the three above are additionally unreleased in git.
 
 ## 1. Definition-level comparison (method; BLOCKED until a clone exists)
@@ -15,7 +15,7 @@ No staging/clone is reachable, so equality of definitions cannot be shown. Proce
 1. Build the *expected* schema: empty PG16, apply 205 repo migrations (done: 205/205, `ci-run4/migrations.txt`).
 2. Dump both with the same queries and diff: tables/columns (`information_schema.columns`), constraints (`pg_get_constraintdef` per `pg_constraint`), indexes (`pg_get_indexdef`), functions (`pg_get_functiondef`, ordered by name+args), triggers (`pg_get_triggerdef`), RLS (`pg_class.relrowsecurity`, `pg_policies`), grants (`information_schema.role_routine_grants`, table grants), extensions, enum types.
 3. Classify every difference: *repo-ahead* (expected, the 82), *hosted-only* (e.g. `escrow_anomalies`, hand-run SQL), *divergent definition* (must be resolved by a human before any apply).
-Findings already established (read-only): 42 of 79 audited migrations ABSENT, 11 PARTIAL, 15 PRESENT-untracked, 11 no-objects; hosted has `kayad_settle_purchase_payment_atomic` (older body), `escrow_anomalies` (not created by any repo migration).
+Findings already established (read-only): 42 of 79 audited migrations ABSENT, 11 PARTIAL, 15 PRESENT-untracked, 11 no-objects; hosted has `kayard_settle_purchase_payment_atomic` (older body), `escrow_anomalies` (not created by any repo migration).
 
 ## 2. Migration dependency map (hard order)
 ```
@@ -32,7 +32,7 @@ The remaining ~70 files between `20260922…` and `20261117…` must be classifi
 | Purchase payments on hosted | **0** → the new `payments` guard trigger cannot reject an existing row |
 | Pending payments / fractional amounts | 0 / 0 |
 | `payments.amount` type | bigint (whole KES) — matches `agreed_amount BIGINT` |
-| `reconciliation_reports.issues` shape | 2,878 rows, all JSON arrays, none non-empty → `kayad_reconciliation_issue_rows` yields 0 rows; no backfill |
+| `reconciliation_reports.issues` shape | 2,878 rows, all JSON arrays, none non-empty → `kayard_reconciliation_issue_rows` yields 0 rows; no backfill |
 | `escrow_anomalies` | 0 rows (and the writer is broken, GAP-ANOMALY) |
 | Rows that need re-run before apply (to do on the clone) | unique-index preconditions (`uq_offer_settlement_active_vehicle` is on a new table: none); any existing `leads/cars` FK orphans; NOT NULL additions with no default |
 

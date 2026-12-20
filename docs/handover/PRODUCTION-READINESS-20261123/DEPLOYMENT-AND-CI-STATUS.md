@@ -13,7 +13,7 @@ So everything in the release branch, code and migration files, is on `main`. Not
 ## Deployment pipeline — Confirmed (repo files)
 - `.github/workflows/deploy.yml`: **every push to `main`** runs validation and then deploys the frontend to Vercel (`vercel deploy --prebuilt --prod`) if the three Vercel secrets exist. → The merges at 07:01 and 10:47 most likely triggered production frontend deploys (run result: Unverified).
 - `vercel.json`: `/api/*` and `/uploads/*` are rewritten to `https://api.kayad.space`; the browser never calls Supabase (no `createClient`/`VITE_SUPABASE_*` in `src/`).
-- `render.yaml`: service `kayad-backend` (Docker, oregon); no `autoDeploy` key, so Render's default (auto-deploy on push to the linked branch) is **Inferred**, not confirmed; `SUPABASE_URL`/keys are `sync:false` (values not visible).
+- `render.yaml`: service `kayard-backend` (Docker, oregon); no `autoDeploy` key, so Render's default (auto-deploy on push to the linked branch) is **Inferred**, not confirmed; `SUPABASE_URL`/keys are `sync:false` (values not visible).
 
 ## Which backend is live — mixed evidence
 - Confirmed: a Node client with the service role calls `ubvgixwhfybbyjuvxboj.supabase.co` continuously (users/user_auth/refresh_tokens, analytics, reconciliation jobs).
@@ -22,7 +22,7 @@ So everything in the release branch, code and migration files, is on `main`. Not
 - Frontend → API target: Confirmed in `vercel.json`; the live Vercel project's commit: Unverified.
 
 ## Owner steps to turn Unverified into Confirmed (no secrets)
-Render → `kayad-backend` → Deploys: latest live deploy commit SHA and time; Environment: only the host part of `SUPABASE_URL`. Vercel → Deployments: production commit SHA/branch. GitHub → Actions → "Deploy to Production": did the 07:01 and 10:47 runs succeed? (`gh run list --repo Themugo/KAYAD --workflow "Deploy to Production" --limit 5`).
+Render → `kayard-backend` → Deploys: latest live deploy commit SHA and time; Environment: only the host part of `SUPABASE_URL`. Vercel → Deployments: production commit SHA/branch. GitHub → Actions → "Deploy to Production": did the 07:01 and 10:47 runs succeed? (`gh run list --repo Themugo/KAYARD --workflow "Deploy to Production" --limit 5`).
 
 ## Consequence
 Because `main` is already merged and deploys automatically, the "hold the merge" gate can no longer be applied. The live app is now running code that expects database objects hosted does not have. See `LISTING-RPC-COMPATIBILITY.md`, `LOGIN-ROOT-CAUSE.md` and `PRODUCTION-RECONCILIATION-PLAN.md` (database-first sequence).

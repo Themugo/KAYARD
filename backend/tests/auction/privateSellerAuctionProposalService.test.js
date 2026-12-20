@@ -28,7 +28,7 @@ describe("proposal service: capacity is fixed by the mount point and re-verified
   test("allowed event passes actor, role and idempotency key to the single DB writer", async () => {
     rpc.mockResolvedValue({ data: { ok: true }, error: null });
     await svc.applyEvent({ proposalId: P, event: "proposal_submitted", actorUserId: U, actorRole: "seller", payload: { a: 1 }, idem: "k-12345678" });
-    expect(rpc).toHaveBeenCalledWith("kayad_psap_apply_event", { p_proposal_id: P, p_event: "proposal_submitted", p_actor_user_id: U, p_actor_role: "seller", p_payload: { a: 1 }, p_idem: "k-12345678" });
+    expect(rpc).toHaveBeenCalledWith("kayard_psap_apply_event", { p_proposal_id: P, p_event: "proposal_submitted", p_actor_user_id: U, p_actor_role: "seller", p_payload: { a: 1 }, p_idem: "k-12345678" });
   });
   test("DB authorisation failures map to 403/409/422, unknown DB failures never leak as 200 or raw text", async () => {
     rpc.mockResolvedValueOnce({ data: null, error: { message: "NOT_AN_ADMIN", code: "42501" } });

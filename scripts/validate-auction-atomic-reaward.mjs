@@ -4,7 +4,7 @@ const root = process.cwd();
 const service = fs.readFileSync(path.join(root, "backend/services/auctionFulfilment.service.js"), "utf8");
 const sql = fs.readFileSync(path.join(root, "supabase/migrations/20261114130000_auction_atomic_reaward.sql"), "utf8");
 const checks = [
-  ["service calls atomic RPC", service.includes("kayad_reaward_auction_outcome_atomic") && service.includes("getSupabase().rpc(")],
+  ["service calls atomic RPC", service.includes("kayard_reaward_auction_outcome_atomic") && service.includes("getSupabase().rpc(")],
   ["no split bid claim remains in re-award", !service.slice(service.indexOf("export async function reawardAuctionOutcome")).includes('updateMany("bids"')],
   ["SQL locks outcome", /auction_outcomes[\s\S]*?FOR UPDATE/i.test(sql)],
   ["SQL locks candidate bid", /bids[\s\S]*?FOR UPDATE/i.test(sql)],

@@ -1,4 +1,4 @@
--- KAYAD Stage 4 — G2 CANDIDATE, LOW-LOCK VARIANT (NOT APPLIED). NOT EXECUTED — REQUIRES EXPLICIT AUTHORIZATION.
+-- KAYARD Stage 4 — G2 CANDIDATE, LOW-LOCK VARIANT (NOT APPLIED). NOT EXECUTED — REQUIRES EXPLICIT AUTHORIZATION.
 -- Supersedes the single-transaction Stage 3 candidate (../stage3-database-contract-20261018/03_G2_CANDIDATE_…) for production-sized data.
 -- Still requires owner decision D3 = "rejected is a canonical listing status".
 --

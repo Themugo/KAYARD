@@ -4,7 +4,7 @@ New forward-only migrations (both sort after `20261121150000_brand_kayard_ke_see
 
 1. `20261121160000_dealer_listing_lifecycle_and_numbers.sql`
    * Adds `cars.listing_number`, `cars.sold_at`; tables `dealer_listing_lifecycle_events`, `dealer_listing_counters` (RLS on, no policies, `service_role` only).
-   * Functions: `kayad_dealer_listing_lifecycle_atomic`, `kayad_admin_correct_sold_listing`, `kayad_cars_assign_listing_number`, `kayad_cars_listing_number_immutable`, `kayad_cars_sold_read_only`, `kayad_listing_manually_sold`, `kayad_escrow_listing_sale_guard`, `kayad_settlement_listing_sale_guard`. Execute rights: `service_role` only.
+   * Functions: `kayard_dealer_listing_lifecycle_atomic`, `kayard_admin_correct_sold_listing`, `kayard_cars_assign_listing_number`, `kayard_cars_listing_number_immutable`, `kayard_cars_sold_read_only`, `kayard_listing_manually_sold`, `kayard_escrow_listing_sale_guard`, `kayard_settlement_listing_sale_guard`. Execute rights: `service_role` only.
    * Triggers: `cars` (BEFORE INSERT numbering, BEFORE UPDATE immutability and sold read-only), `escrows` (BEFORE INSERT / UPDATE OF status), `marketplace_offer_settlements` (created only if the table exists).
    * Idempotent: applied twice on the disposable DB; the backfill only fills missing numbers. Backfill takes `SHARE ROW EXCLUSIVE` on `cars` for its duration (short on current volumes; schedule outside peak).
 2. `20261121170000_brand_kayard_ke_normalize_platform_config.sql` — exact-variant brand normalisation (see branding report).

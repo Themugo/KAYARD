@@ -1,8 +1,8 @@
-# KAYAD free private-seller access correction — source audit report
+# KAYARD free private-seller access correction — source audit report
 
 **Date:** 10 November 2026
-**Baseline archive:** `KAYAD-INSPECTION-CANCELLATION-REFUND-FIXED-20261110.zip`
-**Project root preserved:** `KAYAD-HOMEPAGE-REDESIGN-WORK/`
+**Baseline archive:** `KAYARD-INSPECTION-CANCELLATION-REFUND-FIXED-20261110.zip`
+**Project root preserved:** `KAYARD-HOMEPAGE-REDESIGN-WORK/`
 
 ## Owner requirement implemented
 
@@ -35,7 +35,7 @@ The correction modifies 23 existing project files and adds 4 files (one forward 
 
 ### Frontend
 - Dashboard seller panel explains free access and no approval/package selection in the default policy.
-- Private Seller Studio copy no longer says KAYAD approval is required.
+- Private Seller Studio copy no longer says KAYARD approval is required.
 - Existing account dashboard and workspace gates use the effective server capability state.
 - Pending/rejected application UI remains available only for the future approval-required mode.
 

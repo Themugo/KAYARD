@@ -6,7 +6,7 @@ describe("G-24 migration is additive and safe", () => {
   it("only creates the index when existing data is clean, normalised and partial", () => {
     expect(sql).toMatch(/IF EXISTS \(SELECT 1 FROM public\.dealer_business_name_conflicts\)/);
     expect(sql).toMatch(/CREATE UNIQUE INDEX IF NOT EXISTS dealers_business_name_unique/);
-    expect(sql).toMatch(/WHERE public\.kayad_normalize_business_name\(business_name\) IS NOT NULL/);
+    expect(sql).toMatch(/WHERE public\.kayard_normalize_business_name\(business_name\) IS NOT NULL/);
   });
   it("review views are not exposed to anon/authenticated", () => { expect(sql).toMatch(/REVOKE ALL ON public\.dealer_business_name_conflicts.*FROM PUBLIC, anon, authenticated/); });
   it("is present in the ordered migration list", () => {

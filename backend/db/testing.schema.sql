@@ -1,5 +1,5 @@
 -- ============================================================
-// KAYAD ENTERPRISE QUALITY ENGINEERING PLATFORM - DATABASE SCHEMA
+// KAYARD ENTERPRISE QUALITY ENGINEERING PLATFORM - DATABASE SCHEMA
 // Quality assurance framework for every release
 -- ============================================================
 
@@ -261,7 +261,7 @@ CREATE TABLE IF NOT EXISTS defects (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
 
   -- Defect
-  defect_code VARCHAR(50) UNIQUE NOT NULL, -- KAYAD-DEF-XXXXXXXX
+  defect_code VARCHAR(50) UNIQUE NOT NULL, -- KAYARD-DEF-XXXXXXXX
 
   -- Details
   title VARCHAR(300) NOT NULL,

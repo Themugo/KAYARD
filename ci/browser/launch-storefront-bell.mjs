@@ -1,7 +1,7 @@
 // Real-browser launch checks on the DISPOSABLE stack only: dealer uploads a logo and banner in Settings, the public storefront renders at 7 widths,
 // a buyer follows a vehicle link, and the dealer notification bell agrees with the database (unread count, list, mark read, reload persistence).
 import { createRequire } from 'node:module'; import fs from 'node:fs'; import crypto from 'node:crypto';
-process.env.KAYAD_JOURNEY_BASE ||= 'http://127.0.0.1:5065'; process.env.KAYAD_JOURNEY_DB ||= 'kayad_ci'; process.env.PGPORT ||= '5432'; process.env.PGPASSWORD ||= 'ci-disposable-only';
+process.env.KAYARD_JOURNEY_BASE ||= 'http://127.0.0.1:5065'; process.env.KAYARD_JOURNEY_DB ||= 'kayard_ci'; process.env.PGPORT ||= '5432'; process.env.PGPASSWORD ||= 'ci-disposable-only';
 const { PW, q, Client } = await import('../db-journeys/lib.mjs');
 const require = createRequire(new URL('../../package.json', import.meta.url).pathname); const { chromium } = require('playwright');
 const BASE = 'http://127.0.0.1:5299', OUT = 'docs/launch-readiness/evidence';

@@ -22,7 +22,7 @@ vi.mock('../../context/BrandingContext', () => ({
   DEFAULT_LOGO_DARK_URL: '/branding/kayard-ke-logo-dark.png',
   onBrandLogoError: () => {},
   useBranding: () => ({
-    branding: { logoType: 'icon', logoText: 'KAYAD' },
+    branding: { logoType: 'icon', logoText: 'KAYARD' },
     loading: false,
     hydrated: true,
   }),
@@ -48,9 +48,9 @@ describe('Navbar', () => {
     onOpenAlerts: vi.fn(), onLogout: vi.fn(), unreadCount: 0,
   };
 
-  it('renders KAYAD branding', () => {
+  it('renders KAYARD branding', () => {
     render(<MemoryRouter><Navbar {...guestProps} /></MemoryRouter>);
-    expect(screen.getAllByText('KAYAD').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('KAYARD').length).toBeGreaterThan(0);
   });
 
   it('places the mobile menu as the final header control after the brand and utility actions', () => {
@@ -96,7 +96,7 @@ describe('Navbar', () => {
 
   // Approved product contract (Stage 4 -> present): the signed-out header exposes ONE combined
   // "Sign In / Sign Up" entry that routes to the standalone /login surface, and /login itself carries
-  // the "Create your KAYAD account" link to /register (asserted in pages/LoginPage.test.jsx and
+  // the "Create your KAYARD account" link to /register (asserted in pages/LoginPage.test.jsx and
   // validate-explicit-auth-flows). There is deliberately no second header control for registration.
   it('renders a single combined Sign In / Sign Up entry for guests (registration is reached through /login)', () => {
     render(<MemoryRouter><Navbar {...guestProps} /></MemoryRouter>);
@@ -154,17 +154,17 @@ describe('Navbar', () => {
   // reload. With `authLoading` true, neither the signed-in nor the
   // signed-out control should render.
   it('a returning member sees neither the signed-in menu nor the sign-in button while the session check is still in flight', () => {
-    window.localStorage.setItem('kayad_session_hint', '1');
+    window.localStorage.setItem('kayard_session_hint', '1');
     try {
       render(<MemoryRouter><Navbar {...guestProps} authLoading={true} /></MemoryRouter>);
       expect(screen.queryByRole('button', { name: /sign in/i })).toBeNull();
       expect(screen.queryByRole('button', { name: /create account/i })).toBeNull();
       expect(screen.queryByText(/sign in \/ sign up/i)).toBeNull();
-    } finally { window.localStorage.removeItem('kayad_session_hint'); }
+    } finally { window.localStorage.removeItem('kayard_session_hint'); }
   });
 
   it('a first-time or signed-out visitor gets a working Sign In immediately, without waiting for the session check', () => {
-    window.localStorage.removeItem('kayad_session_hint');
+    window.localStorage.removeItem('kayard_session_hint');
     render(<MemoryRouter><Navbar {...guestProps} authLoading={true} /></MemoryRouter>);
     expect(screen.getByText(/sign in \/ sign up/i)).toBeTruthy();
   });
@@ -221,14 +221,14 @@ describe('Navbar', () => {
 
 
   it('does not show a signed-out prompt while a returning member session is still being checked', () => {
-    localStorage.setItem('kayad_session_hint', '1');
+    localStorage.setItem('kayard_session_hint', '1');
     render(<MemoryRouter><Navbar {...guestProps} authLoading /></MemoryRouter>);
     fireEvent.click(screen.getByRole('button', { name: /toggle navigation menu/i }));
     const drawer = screen.getByRole('dialog');
     expect(screen.getByRole('status', { name: /checking your account/i })).toBeTruthy();
     expect(drawer.querySelector('button')?.textContent).not.toMatch(/sign in|sign up/i);
-    expect(screen.queryByText('Welcome to KAYAD')).toBeNull();
-    localStorage.removeItem('kayad_session_hint');
+    expect(screen.queryByText('Welcome to KAYARD')).toBeNull();
+    localStorage.removeItem('kayard_session_hint');
   });
 
   it('locks background page scrolling while the mobile drawer is open and restores prior styles', () => {

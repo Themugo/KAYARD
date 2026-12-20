@@ -256,11 +256,15 @@ const parseRegistrationIdempotencyKey = (raw) => {
   const value = Array.isArray(raw) ? raw[0] : raw;
   return typeof value === "string" && REGISTRATION_IDEMPOTENCY_KEY_RE.test(value) ? value : null;
 };
-const deriveRegistrationVerifyToken = ({ key, email, role, password }) => {
+// The domain-separation label was renamed with the brand. Accounts created by an attempt made before the rename stored a token
+// derived with the previous label, so a retry of such an attempt is still recognised (isReplayOfSameAttempt tries both).
+const REGISTRATION_TOKEN_LABEL = "kayard-registration-v1";
+const LEGACY_REGISTRATION_TOKEN_LABEL = "kayad-registration-v1";
+const deriveRegistrationVerifyToken = ({ key, email, role, password }, label = REGISTRATION_TOKEN_LABEL) => {
   const secret = process.env.JWT_SECRET;
   if (!key || !secret) return null;
   return crypto.createHmac("sha256", secret)
-    .update(["kayad-registration-v1", key, email, role, password].join("\u0000"))
+    .update([label, key, email, role, password].join("\u0000"))
     .digest("hex");
 };
 const registrationMessage = (role) => role === "dealer"
@@ -298,9 +302,15 @@ const isReplayOfSameAttempt = async (existingUser, ctx) => {
   if (!ctx || !existingUser || existingUser.emailVerified) return false;
   const auth = await UserAuth.findOne({ user: existingUser._id }).select("+emailVerifyToken +emailVerifyExpire");
   if (!auth?.emailVerifyToken) return false;
-  const expected = Buffer.from(hashToken(ctx.derivedVerifyToken));
   const stored = Buffer.from(String(auth.emailVerifyToken));
-  return expected.length === stored.length && crypto.timingSafeEqual(expected, stored);
+  const matches = (token) => {
+    if (!token) return false;
+    const expected = Buffer.from(hashToken(token));
+    return expected.length === stored.length && crypto.timingSafeEqual(expected, stored);
+  };
+  if (matches(ctx.derivedVerifyToken)) return true;
+  if (matches(ctx.legacyDerivedVerifyToken)) { ctx.derivedVerifyToken = ctx.legacyDerivedVerifyToken; return true; }
+  return false;
 };
 
 // The first response was lost but this same attempt created the account: answer exactly as the original success did.
@@ -384,7 +394,8 @@ export const register = async (req, res) => {
 
     const idempotencyKey = parseRegistrationIdempotencyKey(req.headers?.["idempotency-key"]);
     const derivedVerifyToken = deriveRegistrationVerifyToken({ key: idempotencyKey, email, role, password });
-    replayContext = derivedVerifyToken ? { derivedVerifyToken, role } : null;
+    const legacyDerivedVerifyToken = deriveRegistrationVerifyToken({ key: idempotencyKey, email, role, password }, LEGACY_REGISTRATION_TOKEN_LABEL);
+    replayContext = derivedVerifyToken ? { derivedVerifyToken, legacyDerivedVerifyToken, role } : null;
 
     const existing = await User.findOne({ email });
     if (existing) {
@@ -412,7 +423,7 @@ export const register = async (req, res) => {
     // profiles/dealer triggers + user_auth either all commit or all roll back.
     // This removes the historical half-created-account window between two
     // independent Supabase inserts.
-    const { data: createdRow, error: identityError } = await getSupabase().rpc("kayad_register_identity_atomic", {
+    const { data: createdRow, error: identityError } = await getSupabase().rpc("kayard_register_identity_atomic", {
       p_name: String(name).trim(),
       p_email: email,
       p_role: role,
@@ -429,7 +440,7 @@ export const register = async (req, res) => {
     // function (it was found in that state on the hosted project). Never continue with an empty identity: nothing
     // would have been persisted, yet the caller would be told the account exists and an email would be attempted.
     if (!createdRow || typeof createdRow !== "object" || !createdRow.id) {
-      const broken = new Error("kayad_register_identity_atomic returned no user row");
+      const broken = new Error("kayard_register_identity_atomic returned no user row");
       broken.code = "REGISTER_FUNCTION_INVALID";
       throw broken;
     }
@@ -512,7 +523,7 @@ export const register = async (req, res) => {
     if (String(err?.code) === "23505" || err?.code === 11000) {
       return R.error(res, "An account with that email already exists", 409);
     }
-    // PGRST202 / 42883: the kayad_register_identity_atomic function is not in
+    // PGRST202 / 42883: the kayard_register_identity_atomic function is not in
     // the database, i.e. supabase/migrations were not applied to this project.
     // Say so with a stable code instead of an opaque 500.
     // 2F005: the function ran to its end without RETURN (placeholder body). Same operator action: restore the function
@@ -520,7 +531,7 @@ export const register = async (req, res) => {
     // rather than a generic 500 that invites endless retries.
     if (err?.code === "PGRST202" || err?.code === "42883" || err?.code === "2F005" || err?.code === "REGISTER_FUNCTION_INVALID") {
       console.error(
-        "❌ DATABASE MIGRATION REQUIRED: public.kayad_register_identity_atomic is missing. " +
+        "❌ DATABASE MIGRATION REQUIRED: public.kayard_register_identity_atomic is missing. " +
           "Apply supabase/migrations/20261001090000_registration_onboarding_integrity.sql or, if the function exists but is a placeholder, " +
           "supabase/migrations/20261122200000_restore_register_identity_atomic.sql (owner approval required for hosted databases).",
       );

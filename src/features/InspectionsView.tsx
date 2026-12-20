@@ -82,12 +82,12 @@ function useInspectionRecords(ownerKey: string | null) {
     // Immediately bind the visible state to this account; records from a prior account must never linger.
     setState((previous) => previous.ownerKey === ownerKey ? previous : { ownerKey, records: [], kayardError: null, providerError: null });
     if (!quiet) setLoading(true);
-    const [kayad, provider] = await Promise.allSettled([getMyInspections(), inspectionApi.getCustomerBookings()]);
+    const [kayard, provider] = await Promise.allSettled([getMyInspections(), inspectionApi.getCustomerBookings()]);
     if (!alive.current || mine !== seq.current) return;
     const records: InspectionRecord[] = [];
     let kayardError: string | null = null;
     let providerError: string | null = null;
-    if (kayad.status === 'fulfilled') records.push(...(kayad.value?.orders || []).map(kayardOrderToRecord));
+    if (kayard.status === 'fulfilled') records.push(...(kayard.value?.orders || []).map(kayardOrderToRecord));
     else kayardError = 'Your KAYARD.KE inspection requests could not be loaded.';
     if (provider.status === 'fulfilled') records.push(...(provider.value?.bookings || []).map(providerBookingToRecord));
     else providerError = 'Your provider bookings could not be loaded.';
@@ -153,7 +153,7 @@ export const InspectionsView: React.FC<InspectionsViewProps> = ({
   const shown = tab === 'reports' ? reportRecords : records;
 
   // Realtime is only a reconcile signal: the API stays the source of truth.
-  const kayardIds = records.filter((r) => r.product === 'kayad').map((r) => r.reference).join(',');
+  const kayardIds = records.filter((r) => r.product === 'kayard').map((r) => r.reference).join(',');
   useEffect(() => {
     if (!signedIn || !kayardIds) return;
     const channels = kayardIds.split(',').map((id) => socket.joinInspection(id, { onUpdate: () => { void refresh(); } })).filter(Boolean);
@@ -164,8 +164,8 @@ export const InspectionsView: React.FC<InspectionsViewProps> = ({
   // Legacy cross-page event used by older entry points.
   useEffect(() => {
     const open = () => setProviderOpen(true);
-    window.addEventListener('kayad:open-inspection-provider-application', open);
-    return () => window.removeEventListener('kayad:open-inspection-provider-application', open);
+    window.addEventListener('kayard:open-inspection-provider-application', open);
+    return () => window.removeEventListener('kayard:open-inspection-provider-application', open);
   }, []);
 
   const startRequest = () => {
@@ -333,7 +333,7 @@ export const InspectionsView: React.FC<InspectionsViewProps> = ({
                     <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
                       <div className="min-w-0">
                         <h3 className="text-base font-black text-[#12576d] break-words">{r.vehicleTitle}</h3>
-                        <p className="text-xs text-[#64748B] mt-0.5">{r.product === 'kayad' ? `Matched inspection${r.providerName ? ` · carried out by ${r.providerName}` : ' · KAYARD.KE is matching a provider'}` : `Provider booking${r.providerName ? ` · ${r.providerName}` : ''}`} · Ref <span className="font-mono break-all">{r.reference}</span></p>
+                        <p className="text-xs text-[#64748B] mt-0.5">{r.product === 'kayard' ? `Matched inspection${r.providerName ? ` · carried out by ${r.providerName}` : ' · KAYARD.KE is matching a provider'}` : `Provider booking${r.providerName ? ` · ${r.providerName}` : ''}`} · Ref <span className="font-mono break-all">{r.reference}</span></p>
                       </div>
                       <span className={`self-start text-xs font-bold px-3 py-1 rounded-full border ${TONE[r.status.tone]}`}>{r.status.label}</span>
                     </div>

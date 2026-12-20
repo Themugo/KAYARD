@@ -1,4 +1,4 @@
-# KAYAD buyer/seller offer negotiation — staging UAT
+# KAYARD buyer/seller offer negotiation — staging UAT
 
 Status: **prepared, not executed**. Do not apply the offer migration to production based on source validators alone.
 

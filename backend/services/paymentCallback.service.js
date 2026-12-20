@@ -322,7 +322,7 @@ export const handleMpesaCallback = async (callbackData) => {
         throw new Error('Inspection payment is missing its booking reference');
       }
       const { data: inspectionPayment, error: inspectionPaymentError } = await getSupabase().rpc(
-        'kayad_process_inspection_payment_atomic',
+        'kayard_process_inspection_payment_atomic',
         {
           p_booking_id: bookingId,
           p_payment_method: 'mpesa',

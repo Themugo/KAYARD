@@ -2,7 +2,7 @@
 const { chromium } = require('/opt/npm-tools/node_modules/playwright');
 const { execSync } = require('child_process');
 const OUT = process.argv[2], PW = 'Str0ng!Passw0rd', BASE = 'http://127.0.0.1:4302';
-const email = execSync(`psql -h 127.0.0.1 -U postgres -d kayad_ci -tAc "select email from users where email like 'dealera-%' order by created_at desc limit 1"`).toString().trim();
+const email = execSync(`psql -h 127.0.0.1 -U postgres -d kayard_ci -tAc "select email from users where email like 'dealera-%' order by created_at desc limit 1"`).toString().trim();
 const VPS = [[1920,1080],[1440,900],[1280,800],[1024,768],[768,1024],[430,932],[390,844],[375,812],[360,800]];
 const SECTIONS = ['overview','inventory','banking'];
 (async () => {

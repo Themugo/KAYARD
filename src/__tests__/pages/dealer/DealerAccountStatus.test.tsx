@@ -20,7 +20,7 @@ describe('Dealer Hub account status', () => {
     m.getSubscription.mockResolvedValue({ entitlement: { status: 'none', subscriptionRequired: false } });
     render(<DealerAccountStatus />);
     expect(await screen.findByText('Approved')).toBeInTheDocument();
-    expect(screen.queryByText(/Pending KAYAD review/)).toBeNull();
+    expect(screen.queryByText(/Pending KAYARD review/)).toBeNull();
   });
   it('shows business verification as in review: drafts allowed, publishing only after approval', async () => {
     m.getVerificationStatus.mockResolvedValue({ onboardingStage: 'pending_approval' });

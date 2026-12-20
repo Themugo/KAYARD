@@ -10,7 +10,7 @@
 | B4 | 5B owner migration not applied on hosted | **OPEN** | owner decision D1 (5B) + reviewed apply |
 | B5 | 5C subscription RPC fix not applied (candidate, unapplied) | **OPEN** | decision D5C-B, apply with rollback ready |
 | B6 | Communication control rows on hosted unknown | **OPEN** | preflight §8 |
-| B7 | The two designated real owner identities (`kayadautomotives@gmail.com`, `jimmythemugo@gmail.com`) not activated or verified | **OPEN** | `OWNER_ACTIVATION_READINESS_CHECKLIST_5C.md` |
+| B7 | The two designated real owner identities (`kayardautomotives@gmail.com`, `jimmythemugo@gmail.com`) not activated or verified | **OPEN** | `OWNER_ACTIVATION_READINESS_CHECKLIST_5C.md` |
 | B8 | `adminOnly` admits `ghost_checker` (O5C-01) | **OPEN** | route review, decision D5C-A |
 | B9 | Wholesale/trade listings have no column (503) | **OPEN** | schema decision |
 | B10 | Deployed revision unknown | **OPEN** | compare deployed commit with `d9bfccfb` / this ZIP |

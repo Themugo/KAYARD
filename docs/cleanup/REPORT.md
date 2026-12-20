@@ -17,7 +17,7 @@ Rule: delete only where a live replacement serving the same purpose was verified
 - src/components/home/SellCarBanner.tsx
 - src/components/home/TrustMetricsBar.tsx
 - src/components/home/VehicleCollectionsSection.tsx
-- src/components/home/WhyKayadComparison.tsx
+- src/components/home/WhyKayardComparison.tsx
 - src/pages/home/components/HomeHero.jsx
 - src/pages/home/components/HomeFeaturePillars.jsx
 - src/features/VehicleMarketplace/components/HeroDesktopVehicle.tsx
@@ -58,6 +58,6 @@ DealerAuctionSetupWizard has no unit test; the deleted DealerAuctionSetup test t
 
 ## Hosted DB audit (read-only SELECT, project ubvgixwhfybbyjuvxboj)
 - Roles: only user (4), dealer (3), superadmin (1) in users and profiles. Clean.
-- No pending cars; no KAYAD text in website_settings, cms_seo_configs, cms_nav_items, ad_slots, admin_control_registry.
+- No pending cars; no KAYARD text in website_settings, cms_seo_configs, cms_nav_items, ad_slots, admin_control_registry.
 - STALE: platform_config.support_email = support@kayad.space (1 row).
 - Fix added as supabase/migrations/20261217220000_support_email_canonical_domain.sql (with rollback). NOT applied to any hosted DB; applies only through the gated deploy.

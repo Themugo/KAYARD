@@ -5,7 +5,7 @@ import path from 'node:path';
 
 const expectedProject = 'ubvgixwhfybbyjuvxboj';
 const args = process.argv.slice(2);
-const projectRef = process.env.KAYAD_SUPABASE_PROJECT_REF || expectedProject;
+const projectRef = process.env.KAYARD_SUPABASE_PROJECT_REF || expectedProject;
 const allowApply = args.includes('--apply');
 const dryRunOnly = args.includes('--dry-run') || !allowApply;
 
@@ -16,12 +16,12 @@ function run(command, commandArgs) {
 }
 
 if (projectRef !== expectedProject) {
-  console.error(`Refusing KAYAD production bootstrap: expected ${expectedProject}, received ${projectRef}.`);
+  console.error(`Refusing KAYARD production bootstrap: expected ${expectedProject}, received ${projectRef}.`);
   process.exit(1);
 }
 
 if (!fs.existsSync(path.resolve('supabase/migrations'))) {
-  console.error('supabase/migrations directory not found. Run from KAYAD repository root.');
+  console.error('supabase/migrations directory not found. Run from KAYARD repository root.');
   process.exit(1);
 }
 
@@ -39,14 +39,14 @@ if (dryRunOnly) {
 
 // Stage 3 (2026-10-13) fail-closed guard: production migration history has drifted from this repository (see
 // docs/production/prestaging-security-and-migration-drift-20261013.md §7–§9). The dry run above stays available; applying does not.
-if (process.env.KAYAD_MIGRATION_DRIFT_ACKNOWLEDGED !== 'reconciled-and-authorized') {
+if (process.env.KAYARD_MIGRATION_DRIFT_ACKNOWLEDGED !== 'reconciled-and-authorized') {
   console.error('\nRefusing --apply: migration history drift is unresolved. Only after it is reconciled and the push is authorized');
-  console.error('in writing, re-run with KAYAD_MIGRATION_DRIFT_ACKNOWLEDGED=reconciled-and-authorized.');
+  console.error('in writing, re-run with KAYARD_MIGRATION_DRIFT_ACKNOWLEDGED=reconciled-and-authorized.');
   process.exit(3);
 }
 
-console.log('\nApplying KAYAD production migrations.');
+console.log('\nApplying KAYARD production migrations.');
 run('supabase', ['db', 'push']);
 run('supabase', ['migration', 'list']);
 run('node', ['scripts/verify-supabase-production.mjs']);
-console.log('\nKAYAD production Supabase bootstrap completed.');
+console.log('\nKAYARD production Supabase bootstrap completed.');

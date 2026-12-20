@@ -10,4 +10,4 @@ Not done, in this stage:
 - No commit, push, force-push, branch rewrite or destructive Git cleanup.
 - No credential, token, OTP, reset link or service key printed or stored in any artifact (automated scan at packaging).
 
-Done: source edits **in an isolated work copy only**; tests on a **disposable PostgreSQL** (database names end `_disposable`, loopback only) with **stub** providers and `@kayad-test.example` identities.
+Done: source edits **in an isolated work copy only**; tests on a **disposable PostgreSQL** (database names end `_disposable`, loopback only) with **stub** providers and `@kayard-test.example` identities.

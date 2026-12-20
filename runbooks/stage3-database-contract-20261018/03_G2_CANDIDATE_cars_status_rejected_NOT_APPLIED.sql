@@ -1,4 +1,4 @@
--- KAYAD Stage 3 — G2 CANDIDATE (NOT APPLIED). Requires owner decision D3 = "rejected is canonical".
+-- KAYARD Stage 3 — G2 CANDIDATE (NOT APPLIED). Requires owner decision D3 = "rejected is canonical".
 -- Evidence: 3 writers (admin moderation adminRoutes.js:576, duplicateController.js:169, reportController.js:227 listing_removed),
 --   7 server readers (bidController.js:198; auctionController.js:90,126,169,242,329; carController update guard) and admin/dealer UI.
 -- Source constraint cars_status_check (20260710043200_…_foundational_tables.sql:207; confirmed in 2026-10-11 replay inventory) excludes 'rejected'.

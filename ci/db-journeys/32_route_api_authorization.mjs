@@ -53,5 +53,5 @@ const adminPaths = []; for (const p of all) { const r = await as('admin', p); if
 check('T4 no 5xx for anonymous/personal/dealer/admin/moderator on any route read endpoint (provisioning 503 counted separately)', t4bad.filter((x) => x.slice(1).some((s) => s >= 500 && s !== 503)).length === 0 && adminPaths.filter((x) => x[x.length - 1] !== 503).length === 0, { t4bad, adminPaths });
 check('T5 4xx/5xx bodies for anonymous/personal/dealer carry no SQL or PostgREST internals', t5bad.length === 0, t5bad);
 console.log(`# info: authenticated-shared endpoints (readable by any signed-in user, non-staff-looking): ${[...new Set(shared)].length}`);
-fs.writeFileSync(process.env.KAYAD_CI_OUT ? `${process.env.KAYAD_CI_OUT}/32_route_api_authorization.summary.json` : '/tmp/32_summary.json', JSON.stringify({ endpoints: all.length, publicReadable: pub, shared: [...new Set(shared)], uniqueToRestricted, t3bad, t4bad }, null, 1));
+fs.writeFileSync(process.env.KAYARD_CI_OUT ? `${process.env.KAYARD_CI_OUT}/32_route_api_authorization.summary.json` : '/tmp/32_summary.json', JSON.stringify({ endpoints: all.length, publicReadable: pub, shared: [...new Set(shared)], uniqueToRestricted, t3bad, t4bad }, null, 1));
 finish('32_route_api_authorization');

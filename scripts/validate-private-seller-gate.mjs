@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import "./lib/finalSchemaView.mjs";
 // Static contract validator for Stage 5F.10. It proves the *wiring* exists (the behavioural proof is test:pg:private-seller-custody and test:http:private-seller-custody).
 import { readFileSync, existsSync } from 'node:fs';
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
@@ -7,21 +8,21 @@ const mig = read(MIG);
 const checks = [];
 const ok = (name, cond) => checks.push([name, !!cond]);
 
-for (const fn of ['kayad_place_bid_atomic', 'kayad_auto_bid_atomic', 'kayad_start_auction_atomic', 'kayad_start_scheduled_auction_atomic', 'kayad_settle_bid_payment_atomic']) {
+for (const fn of ['kayard_place_bid_atomic', 'kayard_auto_bid_atomic', 'kayard_start_auction_atomic', 'kayard_start_scheduled_auction_atomic', 'kayard_settle_bid_payment_atomic']) {
   const m = new RegExp(`CREATE OR REPLACE FUNCTION ${fn}\\([\\s\\S]*?\\n\\$\\$;`).exec(mig);
   ok(`${fn} re-created in migration`, m);
-  ok(`${fn} evaluates the gate inside its transaction`, m && /kayad_private_seller_(assert_eligible|gate)\(/.test(m[0]));
-  ok(`${fn} locks the car before the gate`, m && m[0].search(/FOR UPDATE/) !== -1 && m[0].search(/FOR UPDATE/) < m[0].search(/kayad_private_seller_(assert_eligible|gate)\(/));
+  ok(`${fn} evaluates the gate inside its transaction`, m && /kayard_private_seller_(assert_eligible|gate)\(/.test(m[0]));
+  ok(`${fn} locks the car before the gate`, m && m[0].search(/FOR UPDATE/) !== -1 && m[0].search(/FOR UPDATE/) < m[0].search(/kayard_private_seller_(assert_eligible|gate)\(/));
 }
 ok('cars backstop trigger', /trg_cars_private_seller_backstop/.test(mig));
 ok('auction_setups publish backstop trigger', /trg_auction_setups_private_seller_backstop/.test(mig));
 ok('audit tables append-only', /append[-_ ]only/i.test(mig) && /BEFORE UPDATE OR DELETE|BEFORE UPDATE OR DELETE OR TRUNCATE|TRUNCATE/.test(mig));
 ok('RLS enabled on proposal tables', (mig.match(/ENABLE ROW LEVEL SECURITY/g) || []).length >= 4);
-ok('gate functions not executable by anon/authenticated', /REVOKE ALL ON FUNCTION kayad_private_seller_gate\(uuid, boolean\) FROM PUBLIC/.test(mig) && !/GRANT EXECUTE ON FUNCTION kayad_private_seller_gate\(uuid, boolean\) TO (anon|authenticated)/.test(mig));
+ok('gate functions not executable by anon/authenticated', /REVOKE ALL ON FUNCTION kayard_private_seller_gate\(uuid, boolean\) FROM PUBLIC/.test(mig) && !/GRANT EXECUTE ON FUNCTION kayard_private_seller_gate\(uuid, boolean\) TO (anon|authenticated)/.test(mig));
 ok('rollback runbook exists and is non-destructive', existsSync(new URL('../runbooks/stage5f10-private-seller-custody-20261020/rollback_20261020170000.sql', import.meta.url)) && !/DROP TABLE|TRUNCATE\s+TABLE|DELETE FROM private_seller/i.test(read('runbooks/stage5f10-private-seller-custody-20261020/rollback_20261020170000.sql')));
 
 const svc = read('backend/services/privateSellerAuctionEligibility.service.js');
-ok('service calls the DB gate', /kayad_private_seller_gate/.test(svc) && /kayad_private_seller_gate_batch/.test(svc));
+ok('service calls the DB gate', /kayard_private_seller_gate/.test(svc) && /kayard_private_seller_gate_batch/.test(svc));
 ok('service has no "no proposal => eligible" shortcut', !/not_private_seller_proposal/.test(svc) && !/findOne\(/.test(svc));
 ok('service fails closed with 503', /ELIGIBILITY_UNAVAILABLE/.test(svc) && /status: 503/.test(svc));
 

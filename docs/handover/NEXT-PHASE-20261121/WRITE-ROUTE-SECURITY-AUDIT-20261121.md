@@ -43,7 +43,7 @@ Labels: **MAPPED** = resolved from source by `scripts/write-route-matrix.py` (a 
 |---|---|---|---|---|---|
 | `POST /api/reconciliation/run`, `/reports/:id/resolve`, `/alerts/*` | `router.use(protect)`, `allowRoles(admin,superadmin,finance,accounts)` | controller | n/a (staff) | none | OK (analyzer showed "none": false negative). Resolve is a state change with no idempotency key: acceptable because resolving is monotonic |
 | `POST /api/escrow/operations/{reconcile,anomaly-scan,case/:id/payout}` | `protect` + role guards (`escrowReconcileOnly`/`OperateOnly`/`SettlementOnly`) | `validateObjectId` | staff | `idempotencyCheck` | OK |
-| `POST /api/wallet/refunds/:holdId` | `protect` | destination whitelisted in service | `kayad_auction_refund_to_wallet_atomic(p_user_id)` binds hold to user | atomic RPC is idempotent | OK |
+| `POST /api/wallet/refunds/:holdId` | `protect` | destination whitelisted in service | `kayard_auction_refund_to_wallet_atomic(p_user_id)` binds hold to user | atomic RPC is idempotent | OK |
 | `POST /api/wallet/withdraw` | `protect` | inline only | wallet row of `req.user`; payout **only** to the user's own profile phone | optional client key, else random | **Finding W-1 (fixed)** |
 | `PUT /api/dealer/cars/:id/auction/*` | `dealerGuard = [protect, allowRoles(dealer), requireDealerVerification]` (variable the analyzer missed) | service | `userId` passed to services; `getAuctionSetup` returns `forbidden` | n/a | OK (ownership in save/publish services **not** read in depth) |
 | `POST /api/leads/:id/offers/:id/pay`, settlement cancel | `protect`, buyer-only in service, `paymentLimiter`, freeze | strict zod | DB trigger binds buyer + amount | DB-level (one active settlement) | OK — TESTED (74 DB-backed checks) |

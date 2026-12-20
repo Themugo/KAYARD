@@ -10,7 +10,7 @@ vi.mock('../../services/favoriteApi', () => ({
   FavoriteApiError: class extends Error {},
 }));
 
-const KEY = 'kayad.guestSavedVehicles';
+const KEY = 'kayard.guestSavedVehicles';
 beforeEach(() => { window.localStorage.clear(); fav.getFavorites.mockReset(); fav.toggleFavorite.mockReset(); });
 
 describe('saving a vehicle while signed out', () => {

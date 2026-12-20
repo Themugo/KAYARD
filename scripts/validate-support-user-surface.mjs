@@ -23,7 +23,7 @@ const bannedClaims = [
 if (app.includes("React.lazy(() => import('./features/SupportView'))")) pass('App mounts the canonical SupportView'); else fail('canonical SupportView mount');
 if (support.includes('createSupportCase') && support.includes('getMySupportCases') && support.includes('getSupportCase') && support.includes('replyToSupportCase') && support.includes('rateSupportCase')) pass('user support surface uses canonical case APIs'); else fail('support case API coverage');
 if (support.includes('Open a support case') && support.includes('Track support to resolution')) pass('support page exposes end-to-end case flow'); else fail('end-to-end case flow');
-if (support.includes('Auctions') && support.includes('Inspection') && support.includes('Escrow') && support.includes('Financing') && support.includes('service_provider')) pass('support covers core KAYAD business surfaces'); else fail('business surface coverage');
+if (support.includes('Auctions') && support.includes('Inspection') && support.includes('Escrow') && support.includes('Financing') && support.includes('service_provider')) pass('support covers core KAYARD business surfaces'); else fail('business surface coverage');
 if (support.includes('Do not send passwords, OTPs')) pass('sensitive-data guidance is present'); else fail('sensitive-data guidance');
 if (api.includes('/api/support/my-tickets') && api.includes('/messages`')) pass('support API exposes owned-case retrieval and replies'); else fail('support API retrieval/reply');
 if (controller.includes('ticketNumber: t.ticket_number')) pass('user ticket projection exposes stable case reference'); else fail('ticket reference projection');

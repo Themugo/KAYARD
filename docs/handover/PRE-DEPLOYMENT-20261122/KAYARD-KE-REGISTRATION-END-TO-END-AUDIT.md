@@ -3,18 +3,18 @@
 Date 2026-11-22. Inspection only. Evidence tiers: S source, M mocked, L local disposable stack with loopback provider stub, H hosted read-only, P provider acceptance (none obtained), D mailbox delivery (none obtained).
 
 ## 1. Confirmed root cause
-The hosted `kayad_register_identity_atomic` is a placeholder (md5 `f414d98a357862f9270796a4965d6900`, 709 chars): role check, then comments, no insert, no RETURN. PostgreSQL raises 2F005, PostgREST answers 400, every registration fails (H: two live 400s on 2026-11-22 13:11:10 and 13:11:40 UTC). Before the repair the backend turned this into a generic 500. Full provenance, with confirmed / inferred / unknown separated, is in `KAYARD-KE-RESTORATION-REVIEW.md` §2.
+The hosted `kayard_register_identity_atomic` is a placeholder (md5 `f414d98a357862f9270796a4965d6900`, 709 chars): role check, then comments, no insert, no RETURN. PostgreSQL raises 2F005, PostgREST answers 400, every registration fails (H: two live 400s on 2026-11-22 13:11:10 and 13:11:40 UTC). Before the repair the backend turned this into a generic 500. Full provenance, with confirmed / inferred / unknown separated, is in `KAYARD-KE-RESTORATION-REVIEW.md` §2.
 
 ## 2. Assumptions (not proven)
 * The placeholder was pasted manually around 2026-11-10 (inference from CRLF endings, a variable that exists only in the 2026-11-10 draft, and `xmin` ordering). Who/why is unknown.
-* The hosted project `ubvgixwhfybbyjuvxboj` ("KAYAD EA") is the database behind the live API. Not confirmed (needs Render `SUPABASE_URL`).
+* The hosted project `ubvgixwhfybbyjuvxboj` ("KAYARD EA") is the database behind the live API. Not confirmed (needs Render `SUPABASE_URL`).
 * The earlier working function matched the repository's minimum patch. Corroborated only by behaviour (3 users, 8 emails, 2026-10-20 to 2026-11-09).
 
 ## 3. Flow and where each step stands
 | Step | Behaviour | Evidence |
 |---|---|---|
 | Form → `POST /api/v1/auth/register` | validation, role mapping (only `dealer` stays a dealer; every other role is a personal `user`; unified account preserved) | S, M, L |
-| RPC `kayad_register_identity_atomic` | inserts `users` + `user_auth` atomically; triggers create profile/dealer rows | L (journey 20 B, C; rehearsal F1-F7). **H: broken today** |
+| RPC `kayard_register_identity_atomic` | inserts `users` + `user_auth` atomically; triggers create profile/dealer rows | L (journey 20 B, C; rehearsal F1-F7). **H: broken today** |
 | Token | raw token emailed; only SHA-256 stored; 24 h expiry | S, L |
 | Email dispatch | asynchronous after commit via `communicationGateway.deliver` → `communication_deliveries` (queued → sent → delivered only by Brevo webhook) | S, L |
 | Verify link → `verifyEmail` | token consumed, user marked verified; on a failure after consumption the token is restored (repair) | L (journey 20 F) |

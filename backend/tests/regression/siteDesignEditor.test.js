@@ -12,7 +12,7 @@ import express from "express";
 process.env.JWT_SECRET = process.env.JWT_SECRET || "test-secret-key-32-chars-minimum-x";
 process.env.REQUIRE_EMAIL_VERIFICATION = "false";
 process.env.NODE_ENV = "test";
-process.env.CLOUDINARY_CLOUD_NAME = "kayadtest"; process.env.CLOUDINARY_API_KEY = "k"; process.env.CLOUDINARY_API_SECRET = "s";
+process.env.CLOUDINARY_CLOUD_NAME = "kayardtest"; process.env.CLOUDINARY_API_KEY = "k"; process.env.CLOUDINARY_API_SECRET = "s";
 process.env.WEBHOIST_EMAIL = "owner@example.test";
 delete process.env.WEBHOIST_EMAILS;
 const SECRET = process.env.JWT_SECRET;
@@ -95,7 +95,7 @@ const settingsTable = (t) => ({
 const rpc = jest.fn(async (name, args) => {
   world.rpcCalls.push({ name, args: { ...args } });
   if (world.rpcFail) return { data: null, error: world.rpcFail };
-  if (name !== "kayad_apply_dealer_verification_atomic") return { data: null, error: { code: "PGRST202", message: `no function ${name}` } };
+  if (name !== "kayard_apply_dealer_verification_atomic") return { data: null, error: { code: "PGRST202", message: `no function ${name}` } };
   const { p_user, p_action, p_admin, p_reason } = args;
   const fail = (message) => ({ data: null, error: { code: "P0001", message } });
   if (!["approve", "reject", "suspend"].includes(p_action)) return fail("Invalid verification action");
@@ -127,7 +127,7 @@ jest.unstable_mockModule("../../utils/supabase.js", () => ({
 }));
 
 
-const uploadImage = jest.fn(async () => ({ url: "https://res.cloudinary.com/kayadtest/image/upload/v1/kayad/branding/logo.png", thumb: "t" }));
+const uploadImage = jest.fn(async () => ({ url: "https://res.cloudinary.com/kayardtest/image/upload/v1/kayard/branding/logo.png", thumb: "t" }));
 jest.unstable_mockModule("../../config/cloudinary.js", () => ({ uploadImage, default: {} }));
 const designRoutes = (await import("../../routes/siteDesignRoutes.js")).default;
 const { DEFAULT_DESIGN, validateDesign, extractLive, STARTERS } = await import("../../utils/siteDesign.js");
@@ -151,7 +151,7 @@ const call = async (method, path, who = "admin-1", body) => {
   const r = await fetch(`${base}/api/admin/site-designs${path}`, { method, headers: { "content-type": "application/json", ...(who ? { authorization: `Bearer ${token(who)}` } : {}) }, body: body === undefined ? undefined : JSON.stringify(body) });
   return { status: r.status, body: await r.json().catch(() => ({})) };
 };
-const mk = async (name = "Spring", from = { type: "starter", id: "kayad-default" }) => (await call("POST", "/", "admin-1", { name, from })).body.design;
+const mk = async (name = "Spring", from = { type: "starter", id: "kayard-default" }) => (await call("POST", "/", "admin-1", { name, from })).body.design;
 const tweak = (d, fn) => { const c = JSON.parse(JSON.stringify(d.config)); fn(c); return c; };
 const live = async () => extractLive(await PlatformConfig.findOne());
 const actions = () => secCreate.mock.calls.map(([e]) => e.action);
@@ -238,7 +238,7 @@ describe("multiple saved designs", () => {
 
 describe("publish, identify, preview data, rollback", () => {
   test("publishing needs confirmation, then really changes the platform config the public site reads", async () => {
-    store.doc = { platformName: "KAYAD", dealerCommission: 7, branding: { logoUrl: "/branding/kayad-road-mark.svg", logoType: "image", primaryColor: "#176B87", customKeep: "yes" }, heroPresentation: { stageHeightPct: 90, floatingCards: [{ id: "c" }] }, navigation: { x: 1 } };
+    store.doc = { platformName: "KAYARD", dealerCommission: 7, branding: { logoUrl: "/branding/kayard-road-mark.svg", logoType: "image", primaryColor: "#176B87", customKeep: "yes" }, heroPresentation: { stageHeightPct: 90, floatingCards: [{ id: "c" }] }, navigation: { x: 1 } };
     const d = await mk("Spring");
     const cfg = tweak(d, (c) => { c.colors.primaryColor = "#AA0000"; c.brand.logoText = "SPRING"; c.typography.fontDisplay = "Georgia"; c.hero.overlayOpacityPct = 55; c.announcement.text = "Spring sale"; c.announcement.backgroundColor = "#123456"; });
     const saved = (await call("PUT", `/${d.id}`, "admin-1", { expectedRevision: d.revision, config: cfg })).body.design;
@@ -250,7 +250,7 @@ describe("publish, identify, preview data, rollback", () => {
     expect(doc.branding).toMatchObject({ primaryColor: "#AA0000", logoText: "SPRING", customKeep: "yes", logoType: "image" });
     expect(doc.fontDisplay).toBe("Georgia");
     expect(doc.heroPresentation).toMatchObject({ overlayOpacityPct: 55, tickerFallbackText: "Spring sale", tickerBackgroundColor: "#123456", stageHeightPct: 90, floatingCards: [{ id: "c" }] });
-    expect(doc.dealerCommission).toBe(7); expect(doc.platformName).toBe("KAYAD"); expect(doc.navigation).toEqual({ x: 1 }); // unrelated settings untouched
+    expect(doc.dealerCommission).toBe(7); expect(doc.platformName).toBe("KAYARD"); expect(doc.navigation).toEqual({ x: 1 }); // unrelated settings untouched
     expect(actions()).toContain("site_design_published");
     expect(auditCreate.mock.calls.length + secCreate.mock.calls.length).toBeGreaterThan(0);
   });
@@ -276,7 +276,7 @@ describe("publish, identify, preview data, rollback", () => {
     const r = await call("POST", `/${d.id}/publish`, "admin-1", { confirm: true, expectedRevision: d.revision }); expect(r.status).toBe(409);
   });
   test("rollback restores the previous published design, survives a new session, and is recorded", async () => {
-    const a = await mk("Alpha", { type: "starter", id: "kayad-default" }); const b = await mk("Beta", { type: "starter", id: "deep-navy" });
+    const a = await mk("Alpha", { type: "starter", id: "kayard-default" }); const b = await mk("Beta", { type: "starter", id: "deep-navy" });
     const pa = (await call("POST", `/${a.id}/publish`, "admin-1", { confirm: true })).body.publication;
     await new Promise((r) => setTimeout(r, 5));
     await call("POST", `/${b.id}/publish`, "admin-1", { confirm: true });
@@ -298,7 +298,7 @@ describe("publish, identify, preview data, rollback", () => {
     expect((await call("POST", `/rollback/${pa.id}`, "admin-1", { confirm: true })).status).toBe(200);
   });
   test("if the publication cannot be recorded, the live site is restored and the failure is reported", async () => {
-    store.doc = { branding: { primaryColor: "#176B87", logoType: "image", logoUrl: "/branding/kayad-road-mark.svg" } };
+    store.doc = { branding: { primaryColor: "#176B87", logoType: "image", logoUrl: "/branding/kayard-road-mark.svg" } };
     const d = await mk("Fails"); await call("PUT", `/${d.id}`, "admin-1", { expectedRevision: d.revision, config: tweak(d, (c) => { c.colors.primaryColor = "#AA0000"; }) });
     fakeDb.state.failPublicationInsert = true;
     const r = await call("POST", `/${d.id}/publish`, "admin-1", { confirm: true });
@@ -313,10 +313,10 @@ describe("logo asset upload for a design", () => {
   const upload = async (who, fd) => { const r = await fetch(`${base}/api/admin/site-designs/assets/logo`, { method: "POST", headers: who ? { authorization: `Bearer ${token(who)}` } : {}, body: fd }); return { status: r.status, body: await r.json().catch(() => ({})) }; };
   const PNG = Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), Buffer.alloc(64)]);
   test("a real multipart PNG is stored and returns a URL, without touching the live logo", async () => {
-    store.doc = { branding: { logoUrl: "/branding/kayad-road-mark.svg", logoType: "image" } };
+    store.doc = { branding: { logoUrl: "/branding/kayard-road-mark.svg", logoType: "image" } };
     const r = await upload("admin-1", form("logo.png", "image/png", PNG));
-    expect(r.status).toBe(201); expect(r.body.url).toMatch(/^https:\/\/res\.cloudinary\.com\/kayadtest\//); expect(uploadImage).toHaveBeenCalledTimes(1);
-    expect(store.doc.branding.logoUrl).toBe("/branding/kayad-road-mark.svg");
+    expect(r.status).toBe(201); expect(r.body.url).toMatch(/^https:\/\/res\.cloudinary\.com\/kayardtest\//); expect(uploadImage).toHaveBeenCalledTimes(1);
+    expect(store.doc.branding.logoUrl).toBe("/branding/kayard-road-mark.svg");
     const d = await mk(); const saved = await call("PUT", `/${d.id}`, "admin-1", { expectedRevision: d.revision, config: tweak(d, (c) => { c.brand.logoUrl = r.body.url; }) });
     expect(saved.status).toBe(200); expect(saved.body.design.config.brand.logoUrl).toBe(r.body.url);
     await call("POST", `/${d.id}/publish`, "admin-1", { confirm: true });
@@ -331,10 +331,10 @@ describe("logo asset upload for a design", () => {
   });
   test("image host failing falls back to the built-in store; the live logo is still untouched", async () => {
     uploadImage.mockRejectedValueOnce(new Error("provider down"));
-    store.doc = { branding: { logoUrl: "/branding/kayad-road-mark.svg" } };
+    store.doc = { branding: { logoUrl: "/branding/kayard-road-mark.svg" } };
     const r = await upload("admin-1", form("logo.png", "image/png", PNG));
     expect(r.status).toBe(201); expect(r.body.storage).toBe("database"); expect(r.body.url).toMatch(/^\/api\/admin\/public\/logo\/[0-9a-f]{16}\.png$/);
-    expect(store.doc.branding.logoUrl).toBe("/branding/kayad-road-mark.svg");
+    expect(store.doc.branding.logoUrl).toBe("/branding/kayard-road-mark.svg");
     const d = await mk(); const saved = await call("PUT", `/${d.id}`, "admin-1", { expectedRevision: d.revision, config: tweak(d, (c) => { c.brand.logoUrl = r.body.url; }) });
     expect(saved.status).toBe(200); // the built-in URL is accepted by design validation
   });
@@ -342,9 +342,9 @@ describe("logo asset upload for a design", () => {
     const keep = process.env.CLOUDINARY_API_SECRET; delete process.env.CLOUDINARY_API_SECRET;
     try {
       const ok = await upload("admin-1", form("logo.png", "image/png", PNG)); expect(ok.status).toBe(201); expect(ok.body.storage).toBe("database");
-      kvFail = true; store.doc = { branding: { logoUrl: "/branding/kayad-road-mark.svg" } };
+      kvFail = true; store.doc = { branding: { logoUrl: "/branding/kayard-road-mark.svg" } };
       const bad = await upload("admin-1", form("logo2.png", "image/png", Buffer.concat([PNG, Buffer.from([1])])));
-      expect(bad.status).toBe(503); expect(bad.body.code).toBe("LOGO_STORAGE_UNAVAILABLE"); expect(store.doc.branding.logoUrl).toBe("/branding/kayad-road-mark.svg");
+      expect(bad.status).toBe(503); expect(bad.body.code).toBe("LOGO_STORAGE_UNAVAILABLE"); expect(store.doc.branding.logoUrl).toBe("/branding/kayard-road-mark.svg");
     } finally { kvFail = false; process.env.CLOUDINARY_API_SECRET = keep; }
   });
 });

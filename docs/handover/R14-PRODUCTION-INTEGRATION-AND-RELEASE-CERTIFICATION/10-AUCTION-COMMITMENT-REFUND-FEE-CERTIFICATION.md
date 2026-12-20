@@ -8,7 +8,7 @@ NOT RUN: real Daraja commitment payment (BLOCKED), commitment amount versus plat
 
 ## Refund (journey 38: 17 REFUND/DESK checks)
 PASS: loser requests (idempotent, dealer notified once); dealer desk shows bidder alias not real name; KAYARD-held money refused on the dealer desk (409, wallet path); other dealer cannot see or mark; personal account cannot open desk; method/reference validation (422); recording is idempotent; totals move owed → refunded; bidder notified; failed provider e-mail does not block the request (journey 39).
-NOT RUN: refund to wallet RPC (`kayad_auction_refund_to_wallet_atomic`) end to end; partial refunds; reversal; real money (never).
+NOT RUN: refund to wallet RPC (`kayard_auction_refund_to_wallet_atomic`) end to end; partial refunds; reversal; real money (never).
 
 ## Fee (journey 38: 15 FEE checks)
 PASS: default success fee OFF until owner sets a rate; admin sets 3% (min 5,000, max 150,000); 25% refused; sale accrues exactly KES 75,000 on 2,500,000; accrual idempotent (one fee per outcome); defaulted sale voids; re-award re-opens at the new price (2,000,000 → 60,000); no sale → no fee; dealer statement / admin desk / other dealer isolation; paid fee cannot be altered (409); dealer told once. **Rates are owner configuration; none invented** — the 3% above is test data.

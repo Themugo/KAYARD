@@ -78,7 +78,7 @@ async function rpc(name, args) {
 const unwrap = (r) => { if (!r || r.ok !== true) throw ownerError(r?.code || "OWNER_INVALID_REQUEST"); return r; };
 
 export async function logEvent(action, result, { actor = null, actorLabelText = "system", email = null, target = null, reason = null, meta = {} } = {}) {
-  try { await rpc("kayad_owner_log_event", { p_action: action, p_result: result, p_actor: actor, p_actor_label: actorLabelText, p_email: email, p_target: target, p_reason: reason, p_meta: meta }); }
+  try { await rpc("kayard_owner_log_event", { p_action: action, p_result: result, p_actor: actor, p_actor_label: actorLabelText, p_email: email, p_target: target, p_reason: reason, p_meta: meta }); }
   catch (e) { logWarn("owner event could not be recorded", { event: "owner.event_failed", action, code: e?.code }); }
 }
 
@@ -197,7 +197,7 @@ export async function inviteOwner({ actor, email, confirmEmail, password, mfaCod
   requireTypedConfirmation(confirmEmail, target);
   await requireStepUp(actor, password, mfaCode);
   const token = newToken();
-  const r = unwrap(await rpc("kayad_owner_issue_invitation", { p_email: target, p_kind: kind, p_token_hash: sha(token), p_expires: new Date(Date.now() + inviteTtlMs()).toISOString(), p_actor: actor.id, p_actor_label: label(actor), p_note: note ? String(note).slice(0, 500) : null }));
+  const r = unwrap(await rpc("kayard_owner_issue_invitation", { p_email: target, p_kind: kind, p_token_hash: sha(token), p_expires: new Date(Date.now() + inviteTtlMs()).toISOString(), p_actor: actor.id, p_actor_label: label(actor), p_note: note ? String(note).slice(0, 500) : null }));
   registry.invalidate({ taint: false }); // invitation only: no privilege changed
   const mail = await sendInvitationEmail({ id: r.id, email: target, token, kind, invitedBy: normalizeOwnerEmail(actor.email), resend: false });
   await registry.ensureFresh();
@@ -217,7 +217,7 @@ export async function resendInvitation({ actor, invitationId, confirmEmail, pass
   requireTypedConfirmation(confirmEmail, row.email);
   await requireStepUp(actor, password, mfaCode);
   const token = newToken();
-  const r = unwrap(await rpc("kayad_owner_resend_invitation", { p_invitation_id: invitationId, p_token_hash: sha(token), p_expires: new Date(Date.now() + inviteTtlMs()).toISOString(), p_actor: actor.id, p_actor_label: label(actor), p_cooldown_seconds: Number(process.env.OWNER_INVITE_RESEND_COOLDOWN_SECONDS ?? 60) }));
+  const r = unwrap(await rpc("kayard_owner_resend_invitation", { p_invitation_id: invitationId, p_token_hash: sha(token), p_expires: new Date(Date.now() + inviteTtlMs()).toISOString(), p_actor: actor.id, p_actor_label: label(actor), p_cooldown_seconds: Number(process.env.OWNER_INVITE_RESEND_COOLDOWN_SECONDS ?? 60) }));
   registry.invalidate({ taint: false });
   const mail = await sendInvitationEmail({ id: r.id, email: r.email, token, kind: r.kind, invitedBy: normalizeOwnerEmail(actor.email), resend: true });
   return { invitation: { id: r.id, email: r.email, kind: r.kind, expiresAt: r.expires_at }, emailDelivered: mail.delivered, emailStatus: mail.status };
@@ -227,7 +227,7 @@ export async function revokeInvitation({ actor, invitationId, confirmEmail, pass
   const row = await invitationRow(invitationId);
   requireTypedConfirmation(confirmEmail, row.email);
   await requireStepUp(actor, password, mfaCode);
-  unwrap(await rpc("kayad_owner_revoke_invitation", { p_invitation_id: invitationId, p_actor: actor.id, p_actor_label: label(actor), p_reason: String(reason || "revoked by owner").slice(0, 500) }));
+  unwrap(await rpc("kayard_owner_revoke_invitation", { p_invitation_id: invitationId, p_actor: actor.id, p_actor_label: label(actor), p_reason: String(reason || "revoked by owner").slice(0, 500) }));
   registry.invalidate({ taint: false });
   return { revoked: true };
 }
@@ -256,7 +256,7 @@ export async function removeOwner({ actor, targetUserId, confirmEmail, password,
   const why = String(reason || "").trim();
   if (why.length < 3) throw new OwnerError("REASON_REQUIRED", "Give a short reason; it is recorded in the audit history.", 400);
   await requireStepUp(actor, password, mfaCode);
-  const r = unwrap(await rpc("kayad_owner_revoke_membership_atomic", { p_target_user: targetUserId, p_actor: actor.id, p_actor_label: label(actor), p_reason: why.slice(0, 500) }));
+  const r = unwrap(await rpc("kayard_owner_revoke_membership_atomic", { p_target_user: targetUserId, p_actor: actor.id, p_actor_label: label(actor), p_reason: why.slice(0, 500) }));
   afterRevocation(targetUserId);
   await registry.ensureFresh();
   await notifyOwners("An owner was removed", `${mask(normalizeOwnerEmail(actor.email))} removed ${mask(m.email)} as a platform owner. Their sessions were ended.`, { alsoTo: [m.email] });
@@ -285,7 +285,7 @@ export async function recoverOwner({ actor, targetUserId, confirmEmail, password
   if (!VERIFIED_VIA.has(verifiedVia) || String(note || "").trim().length < 10) throw new OwnerError("RECOVERY_EVIDENCE_REQUIRED", "Record how the person's identity was verified out of band (not by e-mail alone) and a short note.", 400);
   await requireStepUp(actor, password, mfaCode);
   if (!resumed) {
-    unwrap(await rpc("kayad_owner_revoke_membership_atomic", { p_target_user: targetUserId, p_actor: actor.id, p_actor_label: label(actor), p_reason: `recovery: ${verifiedVia}: ${String(note).trim()}`.slice(0, 500) }));
+    unwrap(await rpc("kayard_owner_revoke_membership_atomic", { p_target_user: targetUserId, p_actor: actor.id, p_actor_label: label(actor), p_reason: `recovery: ${verifiedVia}: ${String(note).trim()}`.slice(0, 500) }));
     afterRevocation(targetUserId);
   }
   // Phase 16: the recovered owner may have lost their authenticator device; their second factor is removed now and re-enrolled after they accept.
@@ -294,7 +294,7 @@ export async function recoverOwner({ actor, targetUserId, confirmEmail, password
   const token = newToken();
   let r;
   try {
-    r = unwrap(await rpc("kayad_owner_issue_invitation", { p_email: m.email, p_kind: "recovery", p_token_hash: sha(token), p_expires: new Date(Date.now() + inviteTtlMs()).toISOString(), p_actor: actor.id, p_actor_label: label(actor), p_note: `verified via ${verifiedVia}` }));
+    r = unwrap(await rpc("kayard_owner_issue_invitation", { p_email: m.email, p_kind: "recovery", p_token_hash: sha(token), p_expires: new Date(Date.now() + inviteTtlMs()).toISOString(), p_actor: actor.id, p_actor_label: label(actor), p_note: `verified via ${verifiedVia}` }));
   } catch (e) {
     // The membership is already revoked (the safe state). Say so and make the retry possible instead of leaving the person stranded.
     await logEvent("recovery_issue", "failed", { actor: actor.id, actorLabelText: label(actor), email: m.email, target: m.user_id, reason: String(e?.code || "error").slice(0, 80) });
@@ -326,7 +326,7 @@ export async function acceptInvitation({ token, name, password, authUserId }) {
     if (v) throw new OwnerError("OWNER_PASSWORD_POLICY", v, 400);
     hash = await bcrypt.hash(password, 12);
   }
-  const r = unwrap(await rpc("kayad_owner_accept_invitation_atomic", { p_token_hash: sha(token), p_name: String(name || "").slice(0, 120) || null, p_password_hash: hash, p_authenticated_user: authUserId || null }));
+  const r = unwrap(await rpc("kayard_owner_accept_invitation_atomic", { p_token_hash: sha(token), p_name: String(name || "").slice(0, 120) || null, p_password_hash: hash, p_authenticated_user: authUserId || null }));
   invalidateUserCache(r.user_id);
   registry.invalidate();
   await registry.ensureFresh();
@@ -335,7 +335,7 @@ export async function acceptInvitation({ token, name, password, authUserId }) {
   // bootstrap switches itself off once every designated identity is established
   try {
     const established = new Set(registry.currentOwners().map(([e]) => e));
-    if (OWNER_EMAILS.length && OWNER_EMAILS.every((e) => established.has(e))) await rpc("kayad_owner_bootstrap_close", { p_actor_label: "system:auto", p_reason: "all designated owners established" });
+    if (OWNER_EMAILS.length && OWNER_EMAILS.every((e) => established.has(e))) await rpc("kayard_owner_bootstrap_close", { p_actor_label: "system:auto", p_reason: "all designated owners established" });
   } catch (e) { logWarn("bootstrap auto-close not completed", { error: e?.message }); }
   await notifyOwners("An owner joined", `${mask(r.email)} accepted an owner invitation (${r.kind}) and is now an active platform owner.`);
   return { accepted: true, email: mask(r.email), accountCreated: r.account_created, credentialsReset: r.credentials_reset };
@@ -345,7 +345,7 @@ export async function acceptInvitation({ token, name, password, authUserId }) {
 /** State of each DESIGNATED identity, without exposing anything beyond a masked address and a state word. */
 export async function bootstrapReport() {
   const sb = getSupabase();
-  const snap = await rpc("kayad_owner_snapshot");
+  const snap = await rpc("kayard_owner_snapshot");
   const owners = new Map((snap.owners || []).map((o) => [normalizeOwnerEmail(o.email), o]));
   const pending = new Set((snap.pending_emails || []).map(normalizeOwnerEmail));
   const rows = [];
@@ -380,9 +380,9 @@ export async function bootstrapApply({ operator, resendPending = false }) {
     if (row.state === "invitation_pending") {
       if (!resendPending) { out.push({ identity: row.identity, result: "invitation_already_pending" }); continue; }
       const { data } = await getSupabase().from("owner_invitations").select("id").eq("email", row.email).eq("status", "pending").maybeSingle();
-      r = await rpc("kayad_owner_resend_invitation", { p_invitation_id: data?.id, p_token_hash: sha(token), p_expires: new Date(Date.now() + inviteTtlMs()).toISOString(), p_actor: null, p_actor_label: label_, p_cooldown_seconds: 60 });
+      r = await rpc("kayard_owner_resend_invitation", { p_invitation_id: data?.id, p_token_hash: sha(token), p_expires: new Date(Date.now() + inviteTtlMs()).toISOString(), p_actor: null, p_actor_label: label_, p_cooldown_seconds: 60 });
     } else {
-      r = await rpc("kayad_owner_issue_invitation", { p_email: row.email, p_kind: "bootstrap", p_token_hash: sha(token), p_expires: new Date(Date.now() + inviteTtlMs()).toISOString(), p_actor: null, p_actor_label: label_, p_note: "initial owner bootstrap" });
+      r = await rpc("kayard_owner_issue_invitation", { p_email: row.email, p_kind: "bootstrap", p_token_hash: sha(token), p_expires: new Date(Date.now() + inviteTtlMs()).toISOString(), p_actor: null, p_actor_label: label_, p_note: "initial owner bootstrap" });
     }
     if (!r?.ok) { out.push({ identity: row.identity, result: `refused:${r?.code}` }); continue; }
     const mail = await sendInvitationEmail({ id: r.id, email: row.email, token, kind: "bootstrap", invitedBy: "the KAYARD.KE platform operator", resend: row.state === "invitation_pending" });
@@ -404,8 +404,8 @@ export async function emergencyRecovery({ operator, incident }) {
     const token = newToken();
     const { data: pend } = await getSupabase().from("owner_invitations").select("id").eq("email", email).eq("status", "pending").maybeSingle();
     const r = pend
-      ? await rpc("kayad_owner_resend_invitation", { p_invitation_id: pend.id, p_token_hash: sha(token), p_expires: new Date(Date.now() + inviteTtlMs()).toISOString(), p_actor: null, p_actor_label: label_, p_cooldown_seconds: 60 })
-      : await rpc("kayad_owner_issue_invitation", { p_email: email, p_kind: "recovery", p_token_hash: sha(token), p_expires: new Date(Date.now() + inviteTtlMs()).toISOString(), p_actor: null, p_actor_label: label_, p_note: `emergency recovery, incident ${String(incident).trim().slice(0, 40)}` });
+      ? await rpc("kayard_owner_resend_invitation", { p_invitation_id: pend.id, p_token_hash: sha(token), p_expires: new Date(Date.now() + inviteTtlMs()).toISOString(), p_actor: null, p_actor_label: label_, p_cooldown_seconds: 60 })
+      : await rpc("kayard_owner_issue_invitation", { p_email: email, p_kind: "recovery", p_token_hash: sha(token), p_expires: new Date(Date.now() + inviteTtlMs()).toISOString(), p_actor: null, p_actor_label: label_, p_note: `emergency recovery, incident ${String(incident).trim().slice(0, 40)}` });
     if (!r?.ok) { out.push({ identity: mask(email), result: `refused:${r?.code}` }); continue; }
     const mail = await sendInvitationEmail({ id: r.id, email, token, kind: "recovery", invitedBy: "the KAYARD.KE platform operator", resend: !!pend });
     out.push({ identity: mask(email), result: mail.delivered ? "recovery_invitation_sent" : `recovery_invitation_created_email_${mail.status}` });

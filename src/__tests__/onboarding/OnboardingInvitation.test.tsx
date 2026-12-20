@@ -45,7 +45,7 @@ describe('invitation-first registration (/register?next=/dealer/setup?invite=…
     expect(m.register.mock.calls[0][0]).not.toHaveProperty('businessName');
     expect(await screen.findByText(/We sent a verification link to mugo.james27@gmail.com/)).toBeInTheDocument();
     // the invitation path (validated, in-app) is what survives the verification round trip; no password or token elsewhere
-    const stored = JSON.parse(window.localStorage.getItem('kayad:auth-intent') || '{}');
+    const stored = JSON.parse(window.localStorage.getItem('kayard:auth-intent') || '{}');
     expect(stored.next).toBe(NEXT);
     expect(JSON.stringify(window.localStorage)).not.toContain(STRONG);
     // sign-in after verification returns to the same invitation

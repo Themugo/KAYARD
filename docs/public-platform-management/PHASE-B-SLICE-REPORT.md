@@ -20,7 +20,7 @@ Backend: `supabase/migrations/20261216100000_public_content_documents.sql` (NOT 
 
 Frontend: `src/content/{publicContentDefaults.ts, publicContentIcons.tsx, publicContentOptions.ts, usePublicContent.ts}`, `src/components/layout/PublicFooter.tsx`, `src/pages/InfoPages.tsx` (renders from content), `src/pages/admin/{PublicContentEditor.tsx, PublicPlatformManagement.tsx}`, `src/App.tsx` (inline footer replaced), `src/config/publicPlatformRegistry.ts`, `src/config/vehicleBodyTypes.ts` and the six body-type consumers, `src/features/AdminView.tsx`, `src/pages/admin/{AdminSettings.jsx, AdminSettingsOnboarding.jsx}`, `src/styles/dark-theme.generated.css` (regenerated for one new colour class). Removed: `src/hooks/usePublicContact.ts` (the earlier second contact source).
 
-Tests: `src/__tests__/content/publicContent.test.tsx`, `src/__tests__/config/vehicleBodyTypes.test.ts`, `src/__tests__/admin/onboardingSingleLocation.test.ts`, updates to `PublicPlatformManagement.test.tsx` and `AdminSettingsOnboarding.test.jsx`; journeys `ci/db-journeys/54_public_content_cms.mjs`, `55_public_content_browser.mjs` (registered in `run.sh`; 55 is opt-in with `KAYAD_CI_BROWSER=1`).
+Tests: `src/__tests__/content/publicContent.test.tsx`, `src/__tests__/config/vehicleBodyTypes.test.ts`, `src/__tests__/admin/onboardingSingleLocation.test.ts`, updates to `PublicPlatformManagement.test.tsx` and `AdminSettingsOnboarding.test.jsx`; journeys `ci/db-journeys/54_public_content_cms.mjs`, `55_public_content_browser.mjs` (registered in `run.sh`; 55 is opt-in with `KAYARD_CI_BROWSER=1`).
 
 Docs: the five registers/spec in this folder updated; `SLICE-5-SETTINGS-DUPLICATE-KEYS-INVESTIGATION.md`, `LEGAL-PAGES-INVENTORY-AND-PROPOSAL.md`, `baseline/` (verbatim copies of the original `InfoPages.tsx` and `LegalPage.tsx`).
 
@@ -105,7 +105,7 @@ VERIFIED over HTTP (journey 54): after publish and after unpublish the public ro
 
 ### Investigations (read-only on hosted)
 - Six settings pairs: no consumers of the `system_settings` copies anywhere; canonical source `platform_config` (SLICE-5 doc, updated).
-- Hosted has `kayad_append_only_guard()`; public content tables are absent (migration unapplied).
+- Hosted has `kayard_append_only_guard()`; public content tables are absent (migration unapplied).
 
 ### Final results
 See IMPLEMENTATION-AND-TEST-REPORT.md (Phase B.1 section) and PHASE-B1-ACCEPTANCE-MATRIX.md. New documents: PHASE-B1-ACCEPTANCE-AUDIT.md, MIGRATION-SAFETY-REPORT-20261216100000.md, OWNER-DECISION-REGISTER.md.

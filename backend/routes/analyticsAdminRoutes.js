@@ -56,7 +56,7 @@ router.get("/export", guarded(async (req, res) => {
   if (!r.ok) return bad(res, r);
   await logActionFromReq(req, "analytics_report_exported", { target: kind, targetModel: "Analytics", details: { kind, range: r.range.key, from: r.range.from, to: r.range.to } });
   res.set("Content-Type", "text/csv; charset=utf-8");
-  res.set("Content-Disposition", `attachment; filename="kayad-traffic-${kind}-${r.range.from.slice(0, 10)}_${r.range.to.slice(0, 10)}.csv"`);
+  res.set("Content-Disposition", `attachment; filename="kayard-traffic-${kind}-${r.range.from.slice(0, 10)}_${r.range.to.slice(0, 10)}.csv"`);
   res.set("Cache-Control", "no-store");
   res.send(exportCsv(r, kind));
 }));

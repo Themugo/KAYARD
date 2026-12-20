@@ -1,14 +1,14 @@
 {{/*
 Expand the name of the chart.
 */}}
-{{- define "kayad-backend.name" -}}
+{{- define "kayard-backend.name" -}}
 {{- default .Chart.Name .Values.nameOverride | trunc 63 | trimSuffix "-" }}
 {{- end }}
 
 {{/*
 Create a default fully qualified app name.
 */}}
-{{- define "kayad-backend.fullname" -}}
+{{- define "kayard-backend.fullname" -}}
 {{- if .Values.fullnameOverride }}
 {{- .Values.fullnameOverride | trunc 63 | trimSuffix "-" }}
 {{- else }}
@@ -24,16 +24,16 @@ Create a default fully qualified app name.
 {{/*
 Create chart name and version as used by the chart label.
 */}}
-{{- define "kayad-backend.chart" -}}
+{{- define "kayard-backend.chart" -}}
 {{- printf "%s-%s" .Chart.Name .Chart.Version | replace "+" "_" | trunc 63 | trimSuffix "-" }}
 {{- end }}
 
 {{/*
 Common labels
 */}}
-{{- define "kayad-backend.labels" -}}
-helm.sh/chart: {{ include "kayad-backend.chart" . }}
-{{ include "kayad-backend.selectorLabels" . }}
+{{- define "kayard-backend.labels" -}}
+helm.sh/chart: {{ include "kayard-backend.chart" . }}
+{{ include "kayard-backend.selectorLabels" . }}
 {{- if .Chart.AppVersion }}
 app.kubernetes.io/version: {{ .Chart.AppVersion | quote }}
 {{- end }}
@@ -43,7 +43,7 @@ app.kubernetes.io/managed-by: {{ .Release.Service }}
 {{/*
 Selector labels
 */}}
-{{- define "kayad-backend.selectorLabels" -}}
-app.kubernetes.io/name: {{ include "kayad-backend.name" . }}
+{{- define "kayard-backend.selectorLabels" -}}
+app.kubernetes.io/name: {{ include "kayard-backend.name" . }}
 app.kubernetes.io/instance: {{ .Release.Name }}
 {{- end }}

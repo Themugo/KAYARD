@@ -3,7 +3,7 @@
 // ONE definition of "may this person be assigned / act as an inspector or mechanic?":
 //   an APPROVED profile of that profession whose expires_at is empty or still in the future.
 // pending / draft / submitted / under_review / more_information_required / rejected / suspended / revoked / expired => NOT eligible.
-// There is no legacy-role fallback. Mirrors the SQL helper public.kayad_professional_valid(user, profession), which is the
+// There is no legacy-role fallback. Mirrors the SQL helper public.kayard_professional_valid(user, profession), which is the
 // authoritative gate inside the database functions; this module is the application-layer pre-check and the source of UI status.
 // ============================================================
 import { getSupabase } from '../utils/supabase.js';

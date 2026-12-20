@@ -7,7 +7,7 @@
 // D1/D2: createOrder() started an M-Pesa charge that the payment callback
 //     cannot settle for vehicle_inspections (it requires metadata.bookingId and
 //     the settlement RPC only handles inspection_bookings), and ignored the
-//     result of that initiation. A request must not take money KAYAD cannot
+//     result of that initiation. A request must not take money KAYARD cannot
 //     attribute.
 // ============================================================
 
@@ -100,7 +100,7 @@ describe("legacy inspection listMine() — same order projection as the other en
   });
 });
 
-describe("legacy inspection createOrder() — never starts a charge KAYAD cannot settle", () => {
+describe("legacy inspection createOrder() — never starts a charge KAYARD cannot settle", () => {
   beforeEach(() => jest.clearAllMocks());
 
   test("creates the order and the chat bridge without calling initiatePayment", async () => {
@@ -124,7 +124,7 @@ describe("legacy inspection createOrder() — never starts a charge KAYAD cannot
     const payload = response.json.mock.calls[0][0];
     expect(payload).toEqual(expect.objectContaining({ success: true, checkoutRequestID: null }));
     expect(payload.order.id).toBe("insp-9");
-    expect(rpcMock).toHaveBeenCalledWith("kayad_bridge_inspection_execution", expect.objectContaining({ p_vehicle_inspection_id: "insp-9" }));
+    expect(rpcMock).toHaveBeenCalledWith("kayard_bridge_inspection_execution", expect.objectContaining({ p_vehicle_inspection_id: "insp-9" }));
   });
 
   test("still rejects a duplicate active inspection and a missing vehicle", async () => {

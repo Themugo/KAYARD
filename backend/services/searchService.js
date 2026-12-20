@@ -76,7 +76,7 @@ export async function searchVehicles(params = {}) {
 
 export async function getSearchFacets(params = {}) {
   const filters = buildFilters(params);
-  const cacheKey = `kayad:search:facets:${JSON.stringify(Object.fromEntries(Object.entries(params).sort(([a], [b]) => a.localeCompare(b))))}`;
+  const cacheKey = `kayard:search:facets:${JSON.stringify(Object.fromEntries(Object.entries(params).sort(([a], [b]) => a.localeCompare(b))))}`;
   const cached = await cacheGet(cacheKey);
   if (cached) return cached;
 
@@ -119,7 +119,7 @@ export async function getSearchFacets(params = {}) {
 export async function getSearchSuggestions(query, limit = MAX_AUTOCOMPLETE) {
   const q = clean(query);
   if (!q || q.length < 2) return [];
-  const cacheKey = `kayad:search:suggestions:${q.toLowerCase()}`;
+  const cacheKey = `kayard:search:suggestions:${q.toLowerCase()}`;
   const cached = await cacheGet(cacheKey);
   if (cached) return cached;
   // Use full-dataset distinct values instead of an arbitrary first 500 rows,

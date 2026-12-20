@@ -1,5 +1,5 @@
 -- ============================================================
-// KAYAD TRUST, COMPLIANCE & GOVERNANCE CENTER - DATABASE SCHEMA
+// KAYARD TRUST, COMPLIANCE & GOVERNANCE CENTER - DATABASE SCHEMA
 // Governance layer for automotive ecosystem integrity
 -- ============================================================
 
@@ -157,7 +157,7 @@ CREATE TABLE IF NOT EXISTS dispute_cases (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
 
   -- Case Reference
-  case_number VARCHAR(20) UNIQUE NOT NULL, -- KAYAD-D-XXXXXXXX
+  case_number VARCHAR(20) UNIQUE NOT NULL, -- KAYARD-D-XXXXXXXX
 
   -- Classification
   dispute_type VARCHAR(50) NOT NULL, -- 'buyer_vs_seller', 'buyer_vs_dealer', 'buyer_vs_inspector', 'dealer_vs_inspector', 'auction_dispute', 'inspection_appeal', 'payment_dispute', 'listing_dispute', 'fraud_report'
@@ -277,7 +277,7 @@ CREATE TABLE IF NOT EXISTS fraud_reports (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
 
   -- Report Reference
-  report_number VARCHAR(20) UNIQUE NOT NULL, -- KAYAD-F-XXXXXXXX
+  report_number VARCHAR(20) UNIQUE NOT NULL, -- KAYARD-F-XXXXXXXX
 
   -- Classification
   report_type VARCHAR(50) NOT NULL, -- 'fake_listing', 'fake_dealer', 'identity_fraud', 'inspection_fraud', 'auction_manipulation', 'document_forgery', 'scam_attempt', 'suspicious_behaviour', 'duplicate_listing'
@@ -434,7 +434,7 @@ CREATE TABLE IF NOT EXISTS certifications (
 
   -- Issuer
   issuing_authority VARCHAR(200),
-  issuing_authority_type VARCHAR(30), -- 'kayad', 'external', 'government'
+  issuing_authority_type VARCHAR(30), -- 'kayard', 'external', 'government'
 
   -- Validity
   issued_at DATE NOT NULL,

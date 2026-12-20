@@ -1,7 +1,7 @@
 /* global console, document, process, setTimeout */
 const { chromium } = require('/opt/npm-tools/node_modules/playwright');
 const { execSync } = require('child_process');
-const sql = q => execSync(`psql -h 127.0.0.1 -p 54329 -U postgres -d kayad_t -q -c "${q}"`, { stdio: 'pipe' });
+const sql = q => execSync(`psql -h 127.0.0.1 -p 54329 -U postgres -d kayard_t -q -c "${q}"`, { stdio: 'pipe' });
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 (async () => {
   sql(`update system_settings set value = jsonb_set(value,'{isMaintenanceMode}','true') where key='system_status'`); await sleep(11000);

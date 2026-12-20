@@ -1,4 +1,4 @@
--- KAYAD Stage 4A — READ-ONLY preflight for the three flagged pending migrations (2026-10-18):
+-- KAYARD Stage 4A — READ-ONLY preflight for the three flagged pending migrations (2026-10-18):
 --   20260930110000_advanced_identity_session_hardening.sql   (refresh_tokens: hash backfill, NOT NULL, DROP COLUMN token — IRREVERSIBLE)
 --   20261008120000_escrow_seller_capability_authority.sql    (users: bulk backfill escrow_capability_status = 'granted')
 --   20261011121000_profiles_role_sync_repair.sql             (profiles.role overwritten from users.role — can raise OR lower RLS privilege)

@@ -3,7 +3,7 @@ Method: SQL read from `supabase/migrations/` and compared with the hosted-schema
 
 ## Objects missing on hosted (Confirmed)
 `purchase_outcomes`, `auction_setups`, `auction_platform_policies`, `auction_outcomes`, `marketplace_offers`, `marketplace_offer_events`, `marketplace_offer_settlements`, `dealer_listing_lifecycle_events`, `dealer_listing_counters`, `personal_listing_lifecycle_events`, `purchase_outcome_events`; columns `cars.listing_number`, `cars.sold_at`, `cars.creation_idempotency_key`, `cars.creation_request_hash`. Present: `leads`, `payments`, `escrows`, `cars`, `bids`, `users`, `dealers` (`escrows.car`, `payments.car_id/metadata/type` exist).
-Also referenced by live code but **defined in no migration at all** (Confirmed by search of all 211 files): table `error_budgets`, RPC `kayad_owner_snapshot`, table `marketplace_healths`.
+Also referenced by live code but **defined in no migration at all** (Confirmed by search of all 211 files): table `error_budgets`, RPC `kayard_owner_snapshot`, table `marketplace_healths`.
 
 ## Creators
 | Object | Created by |
@@ -31,7 +31,7 @@ cars ─► 20261122120000 listing idempotency (cars columns + RPC)           [i
 ## Findings
 - **F-offers (Reproduced locally):** `20261110120000` + `20261121090000` apply cleanly to a hosted-shaped DB; they reference only `leads`, `cars`, `users`; they create two tables and RPCs; no trigger on an existing table. Candidate for an isolated group. Journey `legacy-j4_offers`/`05_offer_payment` run on the full chain, not the reduced one (reduced-group journey: NOT TESTED).
 - **F-settlement (Confirmed):** `20261121110000` fails on hosted shape (`relation public.purchase_outcomes does not exist`, atomic rollback) and adds two triggers on `payments` and one on `purchase_outcomes` — financial.
-- **F-lifecycle (Reproduced locally):** `20261121160000` applies structurally without its dependencies, but `kayad_dealer_listing_lifecycle_atomic` then fails at runtime: `relation "public.purchase_outcomes" does not exist` (it also reads `marketplace_offer_settlements`). Applying it alone would break dealer hide/publish/mark-sold. It also adds 3 triggers on `cars` and a backfill `UPDATE` of every dealer car.
+- **F-lifecycle (Reproduced locally):** `20261121160000` applies structurally without its dependencies, but `kayard_dealer_listing_lifecycle_atomic` then fails at runtime: `relation "public.purchase_outcomes" does not exist` (it also reads `marketplace_offer_settlements`). Applying it alone would break dealer hide/publish/mark-sold. It also adds 3 triggers on `cars` and a backfill `UPDATE` of every dealer car.
 - **F-auction (Confirmed):** the repo auction functions need `auction_setups`/`auction_platform_policies`; hosted bodies are the older, pre-setup versions.
 - **Reduced non-financial release is only partly useful:** offers core makes the "offers" figure available; settlements, auction outcomes and team activity stay unavailable, so the dashboard banner remains. No migration was written to hide the banner.
 

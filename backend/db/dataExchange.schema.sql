@@ -1,5 +1,5 @@
 -- ============================================================
-// KAYAD AUTOMOTIVE DATA EXCHANGE - DATABASE SCHEMA
+// KAYARD AUTOMOTIVE DATA EXCHANGE - DATABASE SCHEMA
 // Trusted marketplace for verified automotive intelligence
 -- ============================================================
 

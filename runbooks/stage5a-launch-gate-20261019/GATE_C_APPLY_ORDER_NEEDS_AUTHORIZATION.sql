@@ -1,7 +1,7 @@
--- KAYAD STAGE 5A — GATE C MIGRATION CANDIDATE.  *** NOT APPLIED. DO NOT RUN WITHOUT THE OWNER'S WRITTEN AUTHORIZATION. ***
+-- KAYARD STAGE 5A — GATE C MIGRATION CANDIDATE.  *** NOT APPLIED. DO NOT RUN WITHOUT THE OWNER'S WRITTEN AUTHORIZATION. ***
 -- This file contains no executable DDL on purpose: the candidate is the repository's own ordered migration chain
 -- (supabase/migrations, 181 files), which was replayed from empty on a disposable PostgreSQL 17 with 0 failures
--- (evidence/pg_replay_20261019.log).  The hosted project "KAYAD EA" (ubvgixwhfybbyjuvxboj) is missing objects the app needs
+-- (evidence/pg_replay_20261019.log).  The hosted project "KAYARD EA" (ubvgixwhfybbyjuvxboj) is missing objects the app needs
 -- (see HOSTED_DB_READONLY_VERIFICATION_REPORT.md), and its migration history does NOT match the repo's file names, so the
 -- Supabase CLI cannot simply "push"; history must be reconciled deliberately.
 --
@@ -18,7 +18,7 @@
 --      per the preflight, at minimum the identity chain:
 --        20260930110000_advanced_identity_session_hardening.sql
 --        20260930112000_identity_email_normalization.sql
---        20261001090000_registration_onboarding_integrity.sql        (kayad_register_identity_atomic)
+--        20261001090000_registration_onboarding_integrity.sql        (kayard_register_identity_atomic)
 --        20261001220000_database_contract_alignment.sql              (RPC grants / contract alignment)
 --        20261011090000_users_security_state_columns.sql
 --        20261011093000_revoke_client_execute_on_kayad_rpcs.sql

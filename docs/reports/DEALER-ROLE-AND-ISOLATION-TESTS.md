@@ -1,6 +1,6 @@
 # Dealer Command Centre — Role and Isolation Tests (rev 2)
 
-Evidence: disposable local stack only (Postgres `kayad_ci`, PostgREST, local API). Production NOT TESTED.
+Evidence: disposable local stack only (Postgres `kayard_ci`, PostgREST, local API). Production NOT TESTED.
 
 ## Role matrix (API, journey 18, real invite/accept; role matrix unchanged)
 `GET /api/dealer-platform/command-centre`

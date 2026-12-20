@@ -54,7 +54,7 @@ export const isUuid = (v) => typeof v === "string" && UUID_SEG.test(v);
 export function normalizePath(raw) {
   if (typeof raw !== "string" || !raw.startsWith("/") || raw.length > 400) return null;
   let url;
-  try { url = new URL(raw, "http://kayad.local"); } catch { return null; }
+  try { url = new URL(raw, "http://kayard.local"); } catch { return null; }
   let p = url.pathname.toLowerCase();
   if (p === "/admin" || p.startsWith("/admin/") || p === "/api" || p.startsWith("/api/")) return null;
   p = p

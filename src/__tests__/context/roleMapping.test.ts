@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { mapBackendRoleToFrontend } from '../../context/AuthContext';
 
 /**
- * KAYAD Phase 2 - dedicated regression test for this phase's explicitly
+ * KAYARD Phase 2 - dedicated regression test for this phase's explicitly
  * named critical issue: "Do NOT map individual_seller -> buyer or
  * collapse distinct backend roles into unrelated frontend roles."
  *

@@ -21,8 +21,8 @@ Source, unit/integration tests, type-check, production build, DB-level lifecycle
 
 ## B. Repository integrity
 
-- Source directory: `KAYAD/` (root name preserved). **No `.git` in the archive**; none was created or assumed.
-- Preserved previous corrections (inspected, no defect found, **kept**): `PersonalActivityTimeline.tsx` teal/neutral palette; `public/favicon.svg` brand gradient; `validate-kayad-navbar-branding.mjs` assertions.
+- Source directory: `KAYARD/` (root name preserved). **No `.git` in the archive**; none was created or assumed.
+- Preserved previous corrections (inspected, no defect found, **kept**): `PersonalActivityTimeline.tsx` teal/neutral palette; `public/favicon.svg` brand gradient; `validate-kayard-navbar-branding.mjs` assertions.
 - `docs/` is **absent from the supplied archive** (trimmed to fit 30 MB). This is why five validators fail here (see D).
 - The archive's `scripts/validate-personal-lifecycle-db.sh` had lost its executable bit; I restored it.
 
@@ -31,7 +31,7 @@ Source, unit/integration tests, type-check, production build, DB-level lifecycle
 | Phase | Scope | Result |
 |---|---|---|
 | 1 | Unified personal identity/dashboard; role separation | PASS — one identity (`/auth/me`), no buyer/seller shell rendered, dealer role does not load personal inbox (J1, J4); dealer/personal separation checked in source and by route/DB tests |
-| 2 | KAYARD KE brand identity | PASS after fixes — `validate-kayard-brand-identity-phase2` passes; stale titles/mocks/assertions corrected; PWA icon SVGs aligned to approved favicon; "KAYARD Live" inconsistency fixed. **Residual:** ~115 user-visible "KAYAD" strings remain in `src` (finding F-02) |
+| 2 | KAYARD KE brand identity | PASS after fixes — `validate-kayard-brand-identity-phase2` passes; stale titles/mocks/assertions corrected; PWA icon SVGs aligned to approved favicon; "KAYARD Live" inconsistency fixed. **Residual:** ~115 user-visible "KAYARD" strings remain in `src` (finding F-02) |
 | 3 | My Account | PASS — `validate:phase3-my-account` passes; J6 |
 | 4 | Personal activity | PASS — `validate:phase4-personal-activity` passes; J5 |
 
@@ -97,14 +97,14 @@ Desktop (1280) and mobile (390), plus the 18-width sweep: no horizontal overflow
 |---|---|
 | `src/utils/navLocation.ts` | **Real defect (Phase 4):** `dashboard:seller-enquiries` was not an allowed navigation id, so selecting *Seller enquiries* in the dashboard sent users to the public home page. Added the alias. |
 | `src/__tests__/utils/navLocation.test.ts` | New regression test: all 13 personal dashboard section ids resolve to `dashboard` with their section preserved |
-| `src/utils/pageTitle.ts`, `src/pages/KAYADLive.tsx` | Partial-rebrand defect: footer said "KAYARD Live" while page, title and copy said "KAYAD Live" |
+| `src/utils/pageTitle.ts`, `src/pages/KAYARDLive.tsx` | Partial-rebrand defect: footer said "KAYARD Live" while page, title and copy said "KAYARD Live" |
 | `public/icons/icon-192.svg`, `icon-512.svg`, `badge-72.svg` | Still used an older navy palette; aligned to the approved `favicon.svg` (identical structure) |
 | `src/__tests__/features/PersonalActivityTimeline.test.tsx` | Fixture returned the same offer event for both conversations (the component correctly showed 2 rows). Made events lead-specific; added no-duplicate and unavailable-offer-source tests |
 | `src/__tests__/utils/pageTitle.test.ts`, `src/__tests__/pages/PublicSweep1105.test.tsx` | Title suffix updated to approved "KAYARD KE" |
 | `src/__tests__/components/Navbar.test.jsx`, `NavbarStaffMenu.test.jsx`, `src/__tests__/App.test.jsx`, `src/__tests__/AppDealerRouting.test.jsx` | `BrandingContext` mocks lacked `DEFAULT_LOGO_URL`/`onBrandLogoError` added in Phase 2 |
 | `src/__tests__/components/ListingPolish.test.tsx` | Gradient ban narrowed: the approved K mark icons use a brand gradient; lettering and filter bans kept everywhere; the flat road-mark symbol stays gradient-free |
 | `backend/tests/regression/siteDesignEditor.test.js` | Default `logoText` is now "KAYARD KE" (Phase 2 default in `utils/siteDesign.js`) |
-| `scripts/validate-homepage-search-metadata.mjs`, `validate-kayad-distinctive-brand-hero.mjs`, `validate-stage25-admin-logo-identity-20261012.mjs`, `validate-public-journeys-final.mjs`, `validate-unified-navigation-convergence.mjs` | Stale KAYAD-era strings/asset names aligned to the Phase 2 approved identity; security/routing intent unchanged |
+| `scripts/validate-homepage-search-metadata.mjs`, `validate-kayard-distinctive-brand-hero.mjs`, `validate-stage25-admin-logo-identity-20261012.mjs`, `validate-public-journeys-final.mjs`, `validate-unified-navigation-convergence.mjs` | Stale KAYARD-era strings/asset names aligned to the Phase 2 approved identity; security/routing intent unchanged |
 | `scripts/browser-journeys-phase1-4.mjs` | New journey harness (no new framework) |
 | `scripts/validate-personal-lifecycle-db.sh` | Executable bit restored |
 
@@ -132,7 +132,7 @@ No backend authorization, financial or lifecycle rule was changed. No assertion 
 | B-04 | Medium | `docs/` absent from this archive, so 5 validators fail | Restore `docs/` from the full repository |
 | B-05 | Medium | No real-device, M-Pesa, Brevo, push-notification testing | Staging UAT |
 | F-01 | Low | Listing *creation* wizard, buyer-side accept/decline, real password change not exercised in E2E | Add to staging runs |
-| F-02 | Low | ~115 user-visible "KAYAD" strings remain in `src` (partial rebrand) | Product decision on naming scope, then bulk replace with test updates |
+| F-02 | Low | ~115 user-visible "KAYARD" strings remain in `src` (partial rebrand) | Product decision on naming scope, then bulk replace with test updates |
 | F-03 | Low | Orphaned retired shells and the duplicate `layout/Footer.tsx` | Owner approval, migrate validators, then delete |
 | F-04 | Low | Backend jest must run chunked (single-process OOM) | Chunk in CI or raise heap |
 | F-05 | Medium | Frontend prod-dependency audit: 5 high (Vite toolchain) | Planned Vite/plugin upgrade with a full re-test; build-time exposure rather than runtime |

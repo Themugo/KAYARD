@@ -3,7 +3,7 @@
 **Status: candidate only. Not applied anywhere shared. Applying it requires Decision D1 (OWNER_DECISION_REGISTER_STAGE5B.md).**
 
 ## Application order
-0. **Hosted prerequisites first.** The candidate's `kayad_owner_usable()` is a `LANGUAGE sql` function validated at creation, so it **fails to apply** on a database lacking `users.deactivated_at` etc. Apply the Stage 5A Gate C chain (HOSTED_SCHEMA_PREREQUISITES_5B.md) and re-run the preflight until every prerequisite row is present. No hosted compatibility is claimed without fresh authorised evidence.
+0. **Hosted prerequisites first.** The candidate's `kayard_owner_usable()` is a `LANGUAGE sql` function validated at creation, so it **fails to apply** on a database lacking `users.deactivated_at` etc. Apply the Stage 5A Gate C chain (HOSTED_SCHEMA_PREREQUISITES_5B.md) and re-run the preflight until every prerequisite row is present. No hosted compatibility is claimed without fresh authorised evidence.
 1. Run MIGRATION_PREFLIGHT_READONLY_5B.sql; review.
 2. Deploy the Stage 5B application code **first or together**: with the store absent the registry stays in *legacy mode* (Stage 5A behaviour, owners continue to work), so code-before-migration is safe.
 3. Apply the candidate (single transaction; re-runnable/idempotent — verified twice on disposable PG).

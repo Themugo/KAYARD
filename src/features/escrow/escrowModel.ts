@@ -3,7 +3,7 @@ import type { BackendEscrow, EscrowPartyAction, EscrowStatus, EscrowViewerRole }
 /**
  * Plain-language model of the escrow lifecycle, one-to-one with the backend's
  * eight states (backend/services/escrowStateMachine.js and the
- * kayad_transition_escrow_atomic RPC). Nothing here decides whether an action
+ * kayard_transition_escrow_atomic RPC). Nothing here decides whether an action
  * is allowed — the server returns `availableActions` — this file only words
  * what the states and facts mean, without claiming more than the records prove.
  */
@@ -48,7 +48,7 @@ export interface StatusStory {
   headline: string;
   detail: string;
   /** Who has to move next. */
-  waitingOn: 'you' | 'other' | 'kayad' | 'none';
+  waitingOn: 'you' | 'other' | 'kayard' | 'none';
   /** What the records do and do not show about the money. Never "vault"/"locked" language. */
   funds: string;
 }
@@ -95,14 +95,14 @@ export function storyFor(deal: BackendEscrow, role: EscrowViewerRole): StatusSto
         detail: buyer
           ? 'The seller confirmed delivery. Releasing is done by KAYARD.KE staff after your request; if something is wrong, raise a dispute before release.'
           : 'Delivery is confirmed. KAYARD.KE staff release the funds; the buyer can still raise a dispute until then.',
-        waitingOn: buyer ? 'you' : 'kayad',
+        waitingOn: buyer ? 'you' : 'kayard',
         funds: `${amount} is recorded as held in escrow by KAYARD.KE.`,
       };
     case 'disputed':
       return {
         headline: 'A dispute is open',
         detail: 'KAYARD.KE staff are reviewing it. The escrow cannot be released or refunded until staff decide.',
-        waitingOn: 'kayad',
+        waitingOn: 'kayard',
         funds: wasFunded ? `${amount} stays recorded as held while the dispute is reviewed.` : 'No funds were recorded as received before the dispute was opened.',
       };
     case 'released':
@@ -111,14 +111,14 @@ export function storyFor(deal: BackendEscrow, role: EscrowViewerRole): StatusSto
         detail: seller
           ? 'The escrow has been released for settlement. Paying it out to you is a separate step handled by KAYARD.KE; closing the escrow does not by itself prove the money has arrived.'
           : 'The escrow has been released for settlement to the seller. Payout is a separate step handled by KAYARD.KE.',
-        waitingOn: seller ? 'kayad' : 'none',
+        waitingOn: seller ? 'kayard' : 'none',
         funds: 'Released for settlement. This screen does not show whether the payout has reached the seller.',
       };
     case 'refunded':
       return {
         headline: buyer ? 'Your refund was approved' : 'Refund approved',
         detail: 'A refund to the buyer was approved. Paying it out is a separate step handled by KAYARD.KE; you will be notified when it is settled.',
-        waitingOn: buyer ? 'kayad' : 'none',
+        waitingOn: buyer ? 'kayard' : 'none',
         funds: 'A refund was approved. This screen does not show whether it has been paid out.',
       };
     case 'closed':

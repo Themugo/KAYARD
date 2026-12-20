@@ -5,6 +5,7 @@ import { defineConfig } from "vitest/config";
 export default defineConfig({
   test: {
     environment: "node",
+    setupFiles: ["./tests/setup/finalSchemaView.js"],
     include: [
       "tests/csrfAvailability.test.js",
       "tests/productionRuntimeCorrections.test.js",

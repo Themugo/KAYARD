@@ -12,7 +12,7 @@
 | Repository validators (`scripts/validate-*.mjs`) | **352 pass, 6 fail** (`evidence/validators.txt`) |
 
 ## The 6 validator failures
-`validate-communications-provider-certification`, `validate-kayad-navbar-branding`, `validate-live-runtime`, `validate-local-supabase`, `validate-release`, `validate-stage27-brand-identity-admin-editability-20261012`. These fail identically on unmodified `origin/main` (needing live providers / hosted state, or pinning older branding). None were weakened or edited. They are not caused by this work but they are **not fixed**, and `validate-release` failing means the repository's own release gate is red.
+`validate-communications-provider-certification`, `validate-kayard-navbar-branding`, `validate-live-runtime`, `validate-local-supabase`, `validate-release`, `validate-stage27-brand-identity-admin-editability-20261012`. These fail identically on unmodified `origin/main` (needing live providers / hosted state, or pinning older branding). None were weakened or edited. They are not caused by this work but they are **not fixed**, and `validate-release` failing means the repository's own release gate is red.
 
 ## Notes on method
 * A defect in my own batch script (its glob also matched stale `.log` files) was found and fixed, then Jest was re-run cleanly; the numbers above are from the clean run.

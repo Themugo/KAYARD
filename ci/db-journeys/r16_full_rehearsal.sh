@@ -7,11 +7,11 @@
 #   5. rehearses ROLLBACK / RECOVERY: reverse-order rollback, legacy state hash identical, then forward re-apply works again.
 # EVIDENCE TIER: disposable local. It is NOT the restored-hosted-copy rehearsal (BLOCKED until the owner supplies a snapshot).
 # RESTORED-COPY MODE moved to r17_snapshot_rehearsal.sh (the hosted ledger is 104 migrations behind the repository, so the copy needs the whole replay).
-# Loopback + kayad_ci* only. Never touches hosted Supabase.
+# Loopback + kayard_ci* only. Never touches hosted Supabase.
 set -uo pipefail
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"; HERE="$ROOT/ci/db-journeys"
 export PGHOST="${PGHOST:-127.0.0.1}" PGPORT="${PGPORT:-5432}" PGUSER="${PGUSER:-postgres}"
-DB="kayad_ci_rehearsal16b"; OUT="${KAYAD_CI_OUT:-$ROOT/ci/db-journeys/out}"; mkdir -p "$OUT"
+DB="kayard_ci_rehearsal16b"; OUT="${KAYARD_CI_OUT:-$ROOT/ci/db-journeys/out}"; mkdir -p "$OUT"
 case "$PGHOST" in 127.0.0.1|localhost|::1) ;; *) echo "REFUSING: not loopback"; exit 2;; esac
 P="psql -X -q -v ON_ERROR_STOP=1"; Q="psql -X -At -v ON_ERROR_STOP=1 -d $DB"; QE="psql -X -At -d $DB"
 MIG="$ROOT/supabase/migrations"; RB="$ROOT/supabase/rollback"
@@ -62,11 +62,11 @@ O1=$($Q -c "select id from users where email='o1@r16.test'"); O3=$($Q -c "select
 BK1=$($Q -c "select id from inspection_bookings where booking_reference='RH-1'"); BK2=$($Q -c "select id from inspection_bookings where booking_reference='RH-2'")
 LI=$($Q -c "select id from users where email='li@r16.test'"); PI=$($Q -c "select id from users where email='pi@r16.test'"); MECH=$($Q -c "select id from users where email='mech@r16.test'")
 SLI=$($Q -c "select id from inspection_staff where user_id='$LI'"); SPI=$($Q -c "select id from inspection_staff where user_id='$PI'")
-ck "F6 tenant isolation: owner of business B cannot access business A's booking (and vice-versa)" $([ "$($Q -c "select (kayad_org_booking_access('$BK1','$O3') is null)::text||(kayad_org_booking_access('$BK2','$O1') is null)::text||(kayad_org_booking_access('$BK1','$O1') is not null)::text")" = "truetruetrue" ] && echo 1 || echo 0)
-ck "F7 tenant isolation: a member of A cannot act on B's booking and a garage member sees no inspection booking" $([ "$($Q -c "select (kayad_org_booking_access('$BK2','$LI') is null)::text||(kayad_org_booking_access('$BK1','$MECH') is null)::text")" = "truetrue" ] && echo 1 || echo 0)
+ck "F6 tenant isolation: owner of business B cannot access business A's booking (and vice-versa)" $([ "$($Q -c "select (kayard_org_booking_access('$BK1','$O3') is null)::text||(kayard_org_booking_access('$BK2','$O1') is null)::text||(kayard_org_booking_access('$BK1','$O1') is not null)::text")" = "truetruetrue" ] && echo 1 || echo 0)
+ck "F7 tenant isolation: a member of A cannot act on B's booking and a garage member sees no inspection booking" $([ "$($Q -c "select (kayard_org_booking_access('$BK2','$LI') is null)::text||(kayard_org_booking_access('$BK1','$MECH') is null)::text")" = "truetrue" ] && echo 1 || echo 0)
 # ---- behaviour impact of the stricter rule (owner decision 1) ----
 try() { $QE -c "$1" 2>&1; }
-asg() { try "select kayad_org_booking_assign('$O1','$BK1','$1')"; }
+asg() { try "select kayard_org_booking_assign('$O1','$BK1','$1')"; }
 ck "G1 IMPACT: a legacy ghost_checker inspector with no professional profile can no longer be assigned (ORG_PROFESSIONAL_NOT_VERIFIED)" $(o=$(asg $SLI); case "$o" in *ORG_PROFESSIONAL_NOT_VERIFIED*) echo 1;; *) echo 0;; esac)
 ck "G2 IMPACT: a plain-user inspector with no profile cannot be assigned either" $(o=$(asg $SPI); case "$o" in *ORG_PROFESSIONAL_NOT_VERIFIED*) echo 1;; *) echo 0;; esac)
 # ---- the OPTIONAL governed backfill (R17: DRAFT shells only, never approval; dry-run default; explicit confirmation to write) ----
@@ -90,16 +90,16 @@ $Q -c "insert into garage_job_cards (job_id, provider_id) select id, provider_id
 $P -d "$DB" -f "$RB/$M2.rollback.sql" >/dev/null 2>&1 && ck "RB2 migration-2 rollback REFUSES to drop garage tables holding a job card without explicit data-loss consent" 0 || ck "RB2 migration-2 rollback REFUSES to drop garage tables holding a job card without explicit data-loss consent" 1
 fi
 $P -d "$DB" -f "$RB/$M4.rollback.sql" >/dev/null 2>"$OUT/r16full-rb-$M4.err" && ck "RB rollback $M4 (capacity functions dropped; nearby function restored to the hosted-captured definition; garage request function restored)" 1 || ck "RB rollback $M4" 0
-ck "RB0 after the R17 rollback kayad_provider_capacity is gone" $([ "$($Q -c "select count(*) from pg_proc where proname in ('kayad_provider_capacity','kayad_provider_capacities','kayad_assignments_needing_attention')")" = "0" ] && echo 1 || echo 0)
+ck "RB0 after the R17 rollback kayard_provider_capacity is gone" $([ "$($Q -c "select count(*) from pg_proc where proname in ('kayard_provider_capacity','kayard_provider_capacities','kayard_assignments_needing_attention')")" = "0" ] && echo 1 || echo 0)
 $P -d "$DB" -f "$RB/$M3.rollback.sql" >/dev/null 2>"$OUT/r16full-rb-$M3.err" && ck "RB rollback $M3 (restores the four original functions, drops the two helpers)" 1 || ck "RB rollback $M3" 0
-( echo "SET kayad.allow_data_loss = 'on';"; cat "$RB/$M2.rollback.sql" ) | $P -d "$DB" -f - >/dev/null 2>"$OUT/r16full-rb-$M2.err" && ck "RB rollback $M2 with explicit consent" 1 || ck "RB rollback $M2 with explicit consent" 0
+( echo "SET kayard.allow_data_loss = 'on';"; cat "$RB/$M2.rollback.sql" ) | $P -d "$DB" -f - >/dev/null 2>"$OUT/r16full-rb-$M2.err" && ck "RB rollback $M2 with explicit consent" 1 || ck "RB rollback $M2 with explicit consent" 0
 if [ "$MODE" = synthetic ]; then
-ck "RB1 after the gate rollback the two gate helper functions are gone" $([ "$($Q -c "select count(*) from pg_proc where proname in ('kayad_professional_valid','kayad_professional_grant_from_application')")" = "0" ] && echo 1 || echo 0)
+ck "RB1 after the gate rollback the two gate helper functions are gone" $([ "$($Q -c "select count(*) from pg_proc where proname in ('kayard_professional_valid','kayard_professional_grant_from_application')")" = "0" ] && echo 1 || echo 0)
 fi
 # migration-1 rollback must refuse while profile data / garage roles exist (safety), then succeed with consent after reassigning
 if [ "$MODE" = synthetic ]; then
 $P -d "$DB" -f "$RB/$M1.rollback.sql" >/dev/null 2>&1 && ck "RB3 migration-1 rollback REFUSES while professional data exists and no consent was given" 0 || ck "RB3 migration-1 rollback REFUSES while professional data exists and no consent was given" 1
-( echo "SET kayad.allow_data_loss = 'on';"; cat "$RB/$M1.rollback.sql" ) | $P -d "$DB" -f - >/dev/null 2>"$OUT/r16full-rb-$M1.err" && ck "RB4 migration-1 rollback succeeds with explicit consent (no garage-role members existed)" 1 || ck "RB4 migration-1 rollback with consent" 0
+( echo "SET kayard.allow_data_loss = 'on';"; cat "$RB/$M1.rollback.sql" ) | $P -d "$DB" -f - >/dev/null 2>"$OUT/r16full-rb-$M1.err" && ck "RB4 migration-1 rollback succeeds with explicit consent (no garage-role members existed)" 1 || ck "RB4 migration-1 rollback with consent" 0
 else
 $P -d "$DB" -f "$RB/$M1.rollback.sql" >/dev/null 2>&1; true
 fi
@@ -112,7 +112,7 @@ fi
 # ---- forward RE-APPLY after rollback (recovery path) ----
 for m in $M1 $M2 $M3 $M4; do $P -d "$DB" -f "$MIG/$m.sql" >/dev/null 2>"$OUT/r16full-reapply-$m.err" && ck "RC re-apply $m after rollback" 1 || ck "RC re-apply $m after rollback" 0; done
 R2=$($Q -c "$SNAP"); [ "$R2" = "$POST" ] && ck "RC1 after re-applying, legacy rows are still identical to their pre-rollback state" 1 || ck "RC1 legacy hash after re-apply" 0
-ck "RC2 the gate is back in force after recovery" $([ "$($Q -c "select count(*) from pg_proc where proname='kayad_professional_valid'")" = "1" ] && echo 1 || echo 0)
+ck "RC2 the gate is back in force after recovery" $([ "$($Q -c "select count(*) from pg_proc where proname='kayard_professional_valid'")" = "1" ] && echo 1 || echo 0)
 printf '{"tier":"%s","mode":"%s","hostedCopyRehearsal":"%s","preR16Migrations":"%s","before":"%s","after":"%s","failures":%s}\n' "disposable-local" "$MODE" "$([ $MODE = snapshot ] && echo 'RESTORED COPY SUPPLIED BY OWNER (see log)' || echo 'BLOCKED (no snapshot)')" "$BEFORE" "$B" "$A" "$FAIL" > "$OUT/r16-full-rehearsal.json"
 $P -d postgres -c "drop database if exists $DB" >/dev/null 2>&1
 echo "r16_full_rehearsal ($MODE): failures=$FAIL"; exit $FAIL

@@ -372,8 +372,8 @@ export default function DealerDashboard({ user, onOpenAuth, onNavigate }) {
   const branding = useBrandingSafe();
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   // Desktop sidebar can collapse to icons; remembered per browser as a convenience only (storage may be unavailable).
-  const [sidebarCollapsed, setSidebarCollapsed] = useState<boolean>(() => { try { return window.localStorage.getItem('kayad.dealer.sidebar') === 'collapsed'; } catch { return false; } });
-  const toggleSidebar = () => setSidebarCollapsed((v) => { const next = !v; try { window.localStorage.setItem('kayad.dealer.sidebar', next ? 'collapsed' : 'open'); } catch { /* storage unavailable */ } return next; });
+  const [sidebarCollapsed, setSidebarCollapsed] = useState<boolean>(() => { try { return window.localStorage.getItem('kayard.dealer.sidebar') === 'collapsed'; } catch { return false; } });
+  const toggleSidebar = () => setSidebarCollapsed((v) => { const next = !v; try { window.localStorage.setItem('kayard.dealer.sidebar', next ? 'collapsed' : 'open'); } catch { /* storage unavailable */ } return next; });
   const [searchText, setSearchText] = useState('');
   const searchInputRef = useRef<HTMLInputElement | null>(null);
   const [period, setPeriod] = useState<PeriodDays>(30);
@@ -746,7 +746,7 @@ export default function DealerDashboard({ user, onOpenAuth, onNavigate }) {
       // reads loan_applications filtered by dealer: req.user.id) - the
       // dashboard's Finance tab just never called it, showing a stale
       // "not backed by a canonical dealer-scoped data contract yet"
-      // placeholder instead. See KAYAD_DEALER_CAPABILITY_WIRING_MATRIX.md.
+      // placeholder instead. See KAYARD_DEALER_CAPABILITY_WIRING_MATRIX.md.
       finance: dealerApi.getFinanceApplications,
     };
     const loader = loaders[activeSection];
@@ -900,8 +900,8 @@ export default function DealerDashboard({ user, onOpenAuth, onNavigate }) {
 
   // (Hooks stay above the signed-out early return so the hook order never changes when the user arrives after the first render.)
   // Each group opens and closes on its own. The group holding the active page is always opened when you navigate to it.
-  const [closedGroups, setClosedGroups] = useState<string[]>(() => { try { const v = JSON.parse(window.localStorage.getItem('kayad.dealer.navClosed') || '[]'); return Array.isArray(v) ? v.filter((x) => typeof x === 'string') : []; } catch { return []; } });
-  const toggleNavGroup = (id: string) => setClosedGroups((prev) => { const next = prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]; try { window.localStorage.setItem('kayad.dealer.navClosed', JSON.stringify(next)); } catch { /* optional convenience */ } return next; });
+  const [closedGroups, setClosedGroups] = useState<string[]>(() => { try { const v = JSON.parse(window.localStorage.getItem('kayard.dealer.navClosed') || '[]'); return Array.isArray(v) ? v.filter((x) => typeof x === 'string') : []; } catch { return []; } });
+  const toggleNavGroup = (id: string) => setClosedGroups((prev) => { const next = prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]; try { window.localStorage.setItem('kayard.dealer.navClosed', JSON.stringify(next)); } catch { /* optional convenience */ } return next; });
   useEffect(() => {
     // An unresolved status (projection missing, dashboard still loading) must not bounce an approved dealer off a deep link or refresh.
     const statusStillResolving = dealerApprovalStatus === 'unavailable' && loading;
@@ -1870,7 +1870,7 @@ export default function DealerDashboard({ user, onOpenAuth, onNavigate }) {
                   even though a real, authorized, already-live backend contract
                   existed (dealer-platform's /team endpoints, protected by
                   dealerOrgAccess("canManageTeam") - see
-                  KAYAD_DEALER_GAP_AND_RISK_REGISTER.md R4). Bound to the safe
+                  KAYARD_DEALER_GAP_AND_RISK_REGISTER.md R4). Bound to the safe
                   dealer-platform team endpoint only - never the separate,
                   legacy dealerRoutes.js duplicate flagged in that same register. */}
               {teamLoading && team.length === 0 ? (
@@ -1888,7 +1888,7 @@ export default function DealerDashboard({ user, onOpenAuth, onNavigate }) {
               <h3 className="text-xl font-bold text-[#0A3340] mb-6">Reputation</h3>
               {/* Phase 12 fix: getReputation already existed, live and
                   dealer-scoped, with no dashboard entry point anywhere (see
-                  KAYAD_DEALER_GAP_AND_RISK_REGISTER.md R5). Added as its own
+                  KAYARD_DEALER_GAP_AND_RISK_REGISTER.md R5). Added as its own
                   section rather than folding it into Settings/Analytics,
                   since neither of those has a UI built for it either. */}
               {reputationLoading ? (

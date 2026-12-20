@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # R16 migration rehearsal (Phase 15) on a DISPOSABLE database: builds the schema from every migration BEFORE R16, seeds synthetic legacy rows,
 # records before-counts and row hashes, applies the two R16 migrations (twice, to prove idempotency), then proves nothing legacy changed.
-# EVIDENCE TIER: disposable local. This is NOT a restored-hosted-copy rehearsal (BLOCKED: no snapshot). Loopback + kayad_ci* only.
+# EVIDENCE TIER: disposable local. This is NOT a restored-hosted-copy rehearsal (BLOCKED: no snapshot). Loopback + kayard_ci* only.
 set -uo pipefail
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"; HERE="$ROOT/ci/db-journeys"
 export PGHOST="${PGHOST:-127.0.0.1}" PGPORT="${PGPORT:-5432}" PGUSER="${PGUSER:-postgres}"
-DB="kayad_ci_rehearsal16"; OUT="${KAYAD_CI_OUT:-$ROOT/ci/db-journeys/out}"; mkdir -p "$OUT"
+DB="kayard_ci_rehearsal16"; OUT="${KAYARD_CI_OUT:-$ROOT/ci/db-journeys/out}"; mkdir -p "$OUT"
 case "$PGHOST" in 127.0.0.1|localhost|::1) ;; *) echo "REFUSING: not loopback"; exit 2;; esac
 P="psql -X -q -v ON_ERROR_STOP=1"; Q="psql -X -At -v ON_ERROR_STOP=1 -d $DB"
 $P -d postgres -c "drop database if exists $DB" -c "create database $DB" || exit 2
@@ -35,7 +35,7 @@ ck "R5 legacy staff roles are untouched; a garage role is refused in the INSPECT
 ck "R6 a garage role is accepted in the GARAGE business" $($Q -c "insert into inspection_staff (provider_id,user_id,role,access_role,affiliation_status,is_active) select p.id,u.id,'workshop_technician','mechanic','confirmed',true from inspection_providers p, users u where p.company_name='Legacy Garage' and u.email='c1@r16.test'" >/dev/null 2>&1 && echo 1 || echo 0)
 ck "R7 professional_events is append-only" $($Q -c "insert into professional_profiles (user_id,profession) select id,'mechanic' from users where email='c1@r16.test'; insert into professional_events (profile_id,event_type) select id,'x' from professional_profiles limit 1; update professional_events set reason='y'" >/dev/null 2>&1 && echo 0 || echo 1)
 ck "R8 new tables are not readable by anon/authenticated (RLS + revoked grants)" $([ "$($Q -c "select count(*) from information_schema.role_table_grants where table_name in ('professional_profiles','professional_qualifications','professional_events','garage_estimates','garage_estimate_items','garage_job_cards') and grantee in ('anon','authenticated','PUBLIC')")" = "0" ] && echo 1 || echo 0)
-ck "R9 R16 functions are executable by service_role only" $([ "$($Q -c "select count(*) from information_schema.routine_privileges where routine_name in ('kayad_garage_request_create','kayad_garage_estimate_save','kayad_garage_job_act','kayad_professional_submit','kayad_professional_decide','kayad_professional_qualification_decide') and grantee in ('anon','authenticated','PUBLIC')")" = "0" ] && echo 1 || echo 0)
+ck "R9 R16 functions are executable by service_role only" $([ "$($Q -c "select count(*) from information_schema.routine_privileges where routine_name in ('kayard_garage_request_create','kayard_garage_estimate_save','kayard_garage_job_act','kayard_professional_submit','kayard_professional_decide','kayard_professional_qualification_decide') and grantee in ('anon','authenticated','PUBLIC')")" = "0" ] && echo 1 || echo 0)
 printf '{"tier":"disposable-local","hostedCopyRehearsal":"BLOCKED (no snapshot)","preR16Migrations":%s,"before":"%s","after":"%s","failures":%s}\n' "$BEFORE" "$B" "$A" "$FAIL" > "$OUT/r16-migration-rehearsal.json"
 $P -d postgres -c "drop database if exists $DB" >/dev/null 2>&1
 echo "r16_migration_rehearsal: failures=$FAIL"; exit $FAIL

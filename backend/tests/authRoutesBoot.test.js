@@ -43,8 +43,8 @@ describe("canonical CSRF bootstrap runtime path", () => {
   it("GET /api/v1/auth/csrf returns 200, a token, headers and the cookie", async () => {
     const res = await fetch(`${base}/api/v1/auth/csrf`);
     expect(res.status).toBe(200);
-    expect(res.headers.get("x-kayad-canonical-route")).toBe("/api/v1/auth/csrf");
-    expect(res.headers.get("x-kayad-api-contract")).toBe("v1");
+    expect(res.headers.get("x-kayard-canonical-route")).toBe("/api/v1/auth/csrf");
+    expect(res.headers.get("x-kayard-api-contract")).toBe("v1");
     expect(res.headers.get("cache-control")).toBe("no-store");
     const body = await res.json();
     expect(body.success).toBe(true);

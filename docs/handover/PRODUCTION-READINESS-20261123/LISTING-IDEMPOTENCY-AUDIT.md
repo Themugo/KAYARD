@@ -4,7 +4,7 @@
 ## What the live code does (Confirmed, source)
 1. All three listing forms (`DealerListingForm.tsx`, `PersonalSellingModule.tsx`, `PrivateSellerPlatform.tsx`) call `createCar(payload, { idempotencyKey })` and send the `Idempotency-Key` header.
 2. `carController.createCar` → `readListingIdempotency` → when a key is present it first runs `Car.findOne({ dealer, creationIdempotencyKey })` = a read of **`cars.creation_idempotency_key`**.
-3. Only when an admin has saved a policy requiring a subscription (`system_settings.dealer_listing_policy.subscriptionRequired = true`) does it call RPC `kayad_create_dealer_listing_atomic` with `p_dealer_id, p_listing, p_idempotency_key, p_request_hash` (no fallback in `utils/atomicTransactions.js`). Hosted has **no** `dealer_listing_policy` row (Confirmed), so the default `subscriptionRequired=false` applies and approved dealers use the non-RPC path.
+3. Only when an admin has saved a policy requiring a subscription (`system_settings.dealer_listing_policy.subscriptionRequired = true`) does it call RPC `kayard_create_dealer_listing_atomic` with `p_dealer_id, p_listing, p_idempotency_key, p_request_hash` (no fallback in `utils/atomicTransactions.js`). Hosted has **no** `dealer_listing_policy` row (Confirmed), so the default `subscriptionRequired=false` applies and approved dealers use the non-RPC path.
 4. Duplicate protection on the non-RPC path is the unique index `uq_cars_owner_creation_key` plus `creation_request_hash`.
 
 ## What hosted has (Confirmed)

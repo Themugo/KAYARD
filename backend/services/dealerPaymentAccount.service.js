@@ -50,7 +50,7 @@ export async function resolveDealerCollection(dealerUserId) {
       },
       accountId: row.id, kind: row.kind, shortcode: row.shortcode,
     };
-  } catch { return null; } // unreadable credentials: fall back to KAYAD-held, never to a guess
+  } catch { return null; } // unreadable credentials: fall back to KAYARD-held, never to a guess
 }
 
 /** Admin queue. Never includes credentials; includes the owner's name so staff can check it against the dealer's KYC before verifying. */

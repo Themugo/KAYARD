@@ -11,7 +11,7 @@ const json = (r) => JSON.parse(r.stdout);
 
 describe("owner-bootstrap --verify-designated", () => {
   test("exact configuration → every expected address is configuredExactly, nothing unexpected", () => {
-    const r = run("owner-one@kayad-test.example,owner-two@kayad-test.example", ["--verify-designated", "owner-one@kayad-test.example,owner-two@kayad-test.example"]);
+    const r = run("owner-one@kayard-test.example,owner-two@kayard-test.example", ["--verify-designated", "owner-one@kayard-test.example,owner-two@kayard-test.example"]);
     expect(r.status).toBe(0);
     const j = json(r);
     expect(j.configuredCount).toBe(2);
@@ -20,23 +20,23 @@ describe("owner-bootstrap --verify-designated", () => {
   });
 
   test("a one-letter spelling difference is caught even though --plan-style masking would hide it", () => {
-    const r = run("owner-one@kayad-test.example,ownr-two-typo@kayad-test.example", ["--verify-designated", "owner-one@kayad-test.example,owner-two@kayad-test.example"]);
+    const r = run("owner-one@kayard-test.example,ownr-two-typo@kayard-test.example", ["--verify-designated", "owner-one@kayard-test.example,owner-two@kayard-test.example"]);
     const j = json(r);
     expect(j.expected.map((e) => e.configuredExactly)).toEqual([true, false]);
     expect(j.configuredButNotExpectedCount).toBe(1);
     // the two masked identities of the typo'd pair are indistinguishable, which is exactly why this mode exists
-    expect(j.expected[1].identity).toBe("ow***@kayad-test.example");
+    expect(j.expected[1].identity).toBe("ow***@kayard-test.example");
   });
 
   test("never prints a configured value (only the masked form of what the operator typed)", () => {
-    const r = run("hidden-configured-value@kayad-test.example", ["--verify-designated", "other@kayad-test.example"]);
+    const r = run("hidden-configured-value@kayard-test.example", ["--verify-designated", "other@kayard-test.example"]);
     expect(r.status).toBe(0);
     expect(r.stdout + r.stderr).not.toContain("hidden-configured-value");
     expect(json(r).expected[0].configuredExactly).toBe(false);
   });
 
   test("uses the runtime normalisation: case, surrounding space and full-width look-alikes", () => {
-    const r = run("  Owner-One@Kayad-Test.Example ", ["--verify-designated", "ｏｗｎｅｒ-one@kayad-test.example"]);
+    const r = run("  Owner-One@Kayard-Test.Example ", ["--verify-designated", "ｏｗｎｅｒ-one@kayard-test.example"]);
     expect(json(r).expected[0].configuredExactly).toBe(true);
   });
 

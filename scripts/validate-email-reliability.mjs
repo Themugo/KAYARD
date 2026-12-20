@@ -19,7 +19,7 @@ const resend = auth.slice(resendStart, resendEnd);
 const saveIndex = resend.indexOf("userAuth.emailVerifyToken = nextVerifyTokenHash");
 const deliveryIndex = resend.indexOf("const verificationDelivery = await deliver");
 
-check("registration commits users/user_auth atomically before non-blocking verification delivery", auth.includes("kayad_register_identity_atomic") && auth.includes("p_password_hash") && auth.includes("void deliver(verificationPayload).catch"));
+check("registration commits users/user_auth atomically before non-blocking verification delivery", auth.includes("kayard_register_identity_atomic") && auth.includes("p_password_hash") && auth.includes("void deliver(verificationPayload).catch"));
 check("registration does not delete a committed identity when verification delivery fails", !auth.includes("User.findByIdAndDelete(user.id)") && auth.includes("void deliver(verificationPayload).catch"));
 check("registration leaves verification retryable when delivery is unavailable", auth.includes("void deliver(verificationPayload).catch") && auth.includes("resendVerification"));
 check("resend generates replacement token without persisting it first", resend.includes("const nextVerifyTokenHash = hashToken(verifyToken)") && !resend.includes("await userAuth.save();\n\n    try {"));

@@ -1,6 +1,6 @@
 #!/bin/bash
 # scripts/cleanup-logs.sh
-# Log cleanup script for KAYAD
+# Log cleanup script for KAYARD
 
 set -e
 
@@ -9,7 +9,7 @@ LOG_DIR="./logs"
 RETENTION_DAYS=30
 MAX_LOG_SIZE_MB=100
 
-echo "🧹 Log Cleanup Script for KAYAD"
+echo "🧹 Log Cleanup Script for KAYARD"
 echo "================================"
 echo ""
 

@@ -5,7 +5,7 @@ Authority: the reference screenshot is the design authority; the existing app is
 ## Data flow (verified by reading source)
 | Item | Finding |
 |---|---|
-| Route / page | `/` → `VehicleMarketplace.tsx` (`isHomePage`), wrapper `.kayad-homepage`. |
+| Route / page | `/` → `VehicleMarketplace.tsx` (`isHomePage`), wrapper `.kayard-homepage`. |
 | Hero | `PremiumHero.tsx` is presentation-only. Parent owns state (`heroLeftVehicle`, `heroPairIndex`, handlers). |
 | Featured source | `getCars({featured:true})` + `getCurrentFeaturedCampaignCarIds`; policy in `heroSelection.ts`: campaign → real featured → illustrative cut-outs. |
 | Is the featured vehicle real? | Yes when a campaign or `featured` listing exists (real listing, real destination). Only when none exist does the hero fall back to illustrative artwork, which is labelled illustrative and gets **no** "View Listing" action. No vehicle is hardcoded. |

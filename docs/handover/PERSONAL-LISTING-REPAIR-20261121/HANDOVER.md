@@ -7,7 +7,7 @@ Nothing here is committed, pushed, deployed, or applied to hosted. Hosted Supaba
 The My Vehicles route built owner action eligibility from ten record sets and was blanket fail-closed: if ANY one read failed, every listing was marked "unavailable" and Edit details / Manage photos were disabled with "could not load this listing's account records".
 The hosted project does not have several tables those reads need (PostgREST 404 / PGRST205), and lacks the lifecycle RPC. So every hosted owner got the warning, even though the listing, owner, bids, escrows and photos were all valid. The earlier "missing migrations" explanation was only part of it: the code treated "table not deployed" the same as "database failed".
 
-Hosted objects absent (cause of the failing reads): personal listing lifecycle events, visibility events, purchase outcomes, offer settlements, seller-capability tables, and function `kayad_personal_listing_lifecycle_atomic`.
+Hosted objects absent (cause of the failing reads): personal listing lifecycle events, visibility events, purchase outcomes, offer settlements, seller-capability tables, and function `kayard_personal_listing_lifecycle_atomic`.
 
 ## 2. Fix (FIXED, VERIFIED on a hosted-shaped disposable DB)
 * Each record set is classified `ok | missing | error`. A missing relation (42P01/PGRST205) cannot hold records, so it is an empty set and reported as `degraded`. Any other read error is unknown and fails closed — but only for the actions that depend on it.

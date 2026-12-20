@@ -159,15 +159,15 @@ export const Navbar: React.FC<NavbarProps> = ({
       openMobileMenu();
       window.scrollTo({ top: 0, behavior: prefersReducedMotion ? 'auto' : 'smooth' });
     };
-    window.addEventListener('kayad:open-mobile-menu', openMenu);
-    return () => window.removeEventListener('kayad:open-mobile-menu', openMenu);
+    window.addEventListener('kayard:open-mobile-menu', openMenu);
+    return () => window.removeEventListener('kayard:open-mobile-menu', openMenu);
   }, [openMobileMenu, prefersReducedMotion]);
 
   // The mobile dock closes the menu when one of its destinations is chosen (the menu sits above the dock, so it is never covered).
   useEffect(() => {
     const close = () => setMobileMenuOpen(false);
-    window.addEventListener('kayad:close-mobile-menu', close);
-    return () => window.removeEventListener('kayad:close-mobile-menu', close);
+    window.addEventListener('kayard:close-mobile-menu', close);
+    return () => window.removeEventListener('kayard:close-mobile-menu', close);
   }, []);
 
   useEffect(() => {

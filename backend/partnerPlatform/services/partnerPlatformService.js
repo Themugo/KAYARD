@@ -166,7 +166,7 @@ class PartnerPlatformService {
     }
 
     const credentialCode = await this.generateCredentialCode();
-    const apiKey = `kayad_${environment}_${crypto.randomBytes(16).toString('hex')}`;
+    const apiKey = `kayard_${environment}_${crypto.randomBytes(16).toString('hex')}`;
     const apiSecret = crypto.randomBytes(32).toString('hex');
     const apiSecretHash = await this.hashSecret(apiSecret);
 
@@ -195,7 +195,7 @@ class PartnerPlatformService {
    * Generate OAuth credentials
    */
   async generateOAuthCredentials(applicationId) {
-    const oauthClientId = `kayad_oauth_${crypto.randomBytes(8).toString('hex')}`;
+    const oauthClientId = `kayard_oauth_${crypto.randomBytes(8).toString('hex')}`;
     const oauthClientSecret = crypto.randomBytes(32).toString('hex');
     const oauthClientSecretHash = await this.hashSecret(oauthClientSecret);
 
@@ -347,7 +347,7 @@ class PartnerPlatformService {
    * Deliver webhook
    */
   async deliverWebhook(webhook, eventType, eventData) {
-    const deliveryCode = `KAYAD-WD-${Date.now().toString(36).toUpperCase()}`;
+    const deliveryCode = `KAYARD-WD-${Date.now().toString(36).toUpperCase()}`;
     const payload = {
       event: eventType,
       timestamp: new Date().toISOString(),
@@ -380,10 +380,10 @@ class PartnerPlatformService {
           method: 'POST',
           headers: {
             'content-type': 'application/json',
-            'user-agent': 'KAYAD-Webhook/1.0',
-            'x-kayad-event': eventType,
-            'x-kayad-delivery': deliveryCode,
-            'x-kayad-signature': signature,
+            'user-agent': 'KAYARD-Webhook/1.0',
+            'x-kayard-event': eventType,
+            'x-kayard-delivery': deliveryCode,
+            'x-kayard-signature': signature,
           },
           body: JSON.stringify(payload),
           signal: controller.signal,
@@ -395,10 +395,10 @@ class PartnerPlatformService {
         const updatedDelivery = await db.update('webhook_deliveries', delivery.id, {
           request_headers: {
             'content-type': 'application/json',
-            'user-agent': 'KAYAD-Webhook/1.0',
-            'x-kayad-event': eventType,
-            'x-kayad-delivery': deliveryCode,
-            'x-kayad-signature': signature,
+            'user-agent': 'KAYARD-Webhook/1.0',
+            'x-kayard-event': eventType,
+            'x-kayard-delivery': deliveryCode,
+            'x-kayard-signature': signature,
           },
           response_status: responseStatus,
           response_body: responseBody,
@@ -760,7 +760,7 @@ class PartnerPlatformService {
   async generatePartnerCode() {
     const timestamp = Date.now().toString(36).toUpperCase();
     const random = crypto.randomBytes(2).toString('hex').toUpperCase();
-    return `KAYAD-PART-${timestamp.slice(-6)}${random}`;
+    return `KAYARD-PART-${timestamp.slice(-6)}${random}`;
   }
 
   /**
@@ -769,7 +769,7 @@ class PartnerPlatformService {
   async generateApplicationCode() {
     const timestamp = Date.now().toString(36).toUpperCase();
     const random = crypto.randomBytes(2).toString('hex').toUpperCase();
-    return `KAYAD-App-${timestamp.slice(-6)}${random}`;
+    return `KAYARD-App-${timestamp.slice(-6)}${random}`;
   }
 
   /**
@@ -778,7 +778,7 @@ class PartnerPlatformService {
   async generateCredentialCode() {
     const timestamp = Date.now().toString(36).toUpperCase();
     const random = crypto.randomBytes(2).toString('hex').toUpperCase();
-    return `KAYAD-Key-${timestamp.slice(-6)}${random}`;
+    return `KAYARD-Key-${timestamp.slice(-6)}${random}`;
   }
 
   /**
@@ -787,7 +787,7 @@ class PartnerPlatformService {
   async generateWebhookCode() {
     const timestamp = Date.now().toString(36).toUpperCase();
     const random = crypto.randomBytes(2).toString('hex').toUpperCase();
-    return `KAYAD-Webhook-${timestamp.slice(-6)}${random}`;
+    return `KAYARD-Webhook-${timestamp.slice(-6)}${random}`;
   }
 
   /**
@@ -796,7 +796,7 @@ class PartnerPlatformService {
   async generateTicketCode() {
     const timestamp = Date.now().toString(36).toUpperCase();
     const random = crypto.randomBytes(2).toString('hex').toUpperCase();
-    return `KAYAD-Support-${timestamp.slice(-6)}${random}`;
+    return `KAYARD-Support-${timestamp.slice(-6)}${random}`;
   }
 
   /**

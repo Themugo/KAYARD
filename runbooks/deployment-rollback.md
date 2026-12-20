@@ -155,7 +155,7 @@ tail -100 backend/logs/app.log | grep -i deploy
    cd backend
    node -e "
    const { restoreBackup } = require('./services/backupService.js');
-   restoreBackup('kayad-backup-<pre-deployment-timestamp>.gz');
+   restoreBackup('kayard-backup-<pre-deployment-timestamp>.gz');
    "
    ```
 

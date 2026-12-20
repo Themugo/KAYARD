@@ -63,8 +63,8 @@ Existing frontend/backend suites were **not re-run** (no existing file changed a
 - Caveat: `p_via_dealer_workflow` is a parameter of a service-role-only function; E2 must ensure only the dealer suspension service passes `true` (test planned).
 
 ## 6. Known defects and unresolved risks
-1. **Dual writers still exist** (`toggle-ban`, deactivate, `/staff/:id`, dealer approval, `kayad_identity_set_status`). A direct write makes `access_state` drift from legacy columns until E2 (demonstrated: 1 drift row). `gov_consistency_report()` detects it. Enforce mode is implemented and tested but **off**, so the running app is not broken; until E2 this contradicts "no dual sources of truth".
-2. `kayad_identity_set_status` was missed by my first audit; unused by backend code; overlaps the new functions; retire or wrap in E2.
+1. **Dual writers still exist** (`toggle-ban`, deactivate, `/staff/:id`, dealer approval, `kayard_identity_set_status`). A direct write makes `access_state` drift from legacy columns until E2 (demonstrated: 1 drift row). `gov_consistency_report()` detects it. Enforce mode is implemented and tested but **off**, so the running app is not broken; until E2 this contradicts "no dual sources of truth".
+2. `kayard_identity_set_status` was missed by my first audit; unused by backend code; overlaps the new functions; retire or wrap in E2.
 3. Backfill is a mapping, not verification (suspended legacy dealers become access `suspended` with an `approved` application). Hosted data may differ.
 4. `registration_applications.user_id` is `ON DELETE CASCADE` so the current hard-delete route keeps working; hard delete removes application rows (not events). E4 replaces hard delete.
 5. Reset clears the e-mail verification token only; the secure resume link and user notification are E3. A `pending` notification record is written; **nothing is sent in E1**.
@@ -93,4 +93,4 @@ Existing frontend/backend suites were **not re-run** (no existing file changed a
 E1 is implemented and evidenced on the local database with the interim gaps above. It is not wired to the application, not applied to hosted databases, and not production-ready.
 
 ## 9. Decisions requested before E2
-(a) Schedule the lockout slice as E2a or after E2? (b) Retire or wrap `kayad_identity_set_status` in E2? (c) Confirm dealer approval stays in the dealer approval service and calls the registration transition only after it passes. (d) Authorise E2.
+(a) Schedule the lockout slice as E2a or after E2? (b) Retire or wrap `kayard_identity_set_status` in E2? (c) Confirm dealer approval stays in the dealer approval service and calls the registration transition only after it passes. (d) Authorise E2.

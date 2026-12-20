@@ -8,7 +8,7 @@ const checks = [
   ['bank transfer custody mode', fs.readFileSync('backend/services/escrowConfiguration.service.js','utf8').includes('fundingMethods: ["bank_transfer"]')],
   ['admin escrow rules endpoint', fs.readFileSync('backend/routes/adminRoutes.js','utf8').includes('router.get("/escrow/config"')],
   ['admin escrow accounts endpoint', fs.readFileSync('backend/routes/adminRoutes.js','utf8').includes('router.get("/escrow/accounts"')],
-  ['atomic bank funding verification', fs.readFileSync('supabase/migrations/20260907150000_escrow_custody_admin_configuration.sql','utf8').includes('kayad_verify_escrow_funding_atomic')],
+  ['atomic bank funding verification', fs.readFileSync('supabase/migrations/20260907150000_escrow_custody_admin_configuration.sql','utf8').includes('kayard_verify_escrow_funding_atomic')],
   ['funding instructions endpoint', fs.readFileSync('backend/routes/escrowRoutes.js','utf8').includes('router.get("/:id/funding-instructions"')],
   ['listing escrow eligibility is server-computed from canonical seller capability', fs.readFileSync('backend/controllers/carController.js','utf8').includes('req.body.escrowEnabled = await getEscrowEnabledForNewOrEditedCar(seller.id, seller.role);') && fs.readFileSync('backend/services/escrowCapability.service.js','utf8').includes('getEscrowEnabledForNewOrEditedCar')],
   ['legacy dealer escrow admin controls removed', !fs.readFileSync('backend/routes/adminRoutes.js','utf8').includes('/users/:id/escrow-approve')],

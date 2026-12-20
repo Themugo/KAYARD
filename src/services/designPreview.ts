@@ -1,7 +1,7 @@
 // Design PREVIEW for the public site, held only in this browser tab (sessionStorage). Nothing is saved or published by previewing.
 // The preview is merged into the public-config response at ONE point (adminAPI.getPublicConfig), so every consumer - branding CSS
 // variables, fonts, hero, announcement strip - renders the draft exactly as it would render once published.
-export const PREVIEW_KEY = 'kayad_design_preview';
+export const PREVIEW_KEY = 'kayard_design_preview';
 
 export interface DesignConfig {
   brand: Record<string, any>; colors: Record<string, any>; typography: Record<string, any>; hero: Record<string, any>; announcement: Record<string, any>;

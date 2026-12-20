@@ -12,7 +12,7 @@ for (const w of widths) {
   await p.goto(BASE + '/', { waitUntil: 'domcontentloaded' }); await p.waitForTimeout(3500);
   const m = await p.evaluate(() => {
     const R = (e) => { if (!e) return null; const b = e.getBoundingClientRect(); return { x: b.left, y: b.top + scrollY, w: b.width, h: b.height, r: b.right, b: b.bottom + scrollY }; };
-    const hero = document.querySelector('.kayad-public-hero'); const img = document.querySelector('.kk-hero__img'); const cap = document.querySelector('.kk-hero__caption'); const ctl = document.querySelector('.kk-hero__controls'); const sc = document.querySelector('.kk-hero__shortcuts');
+    const hero = document.querySelector('.kayard-public-hero'); const img = document.querySelector('.kk-hero__img'); const cap = document.querySelector('.kk-hero__caption'); const ctl = document.querySelector('.kk-hero__controls'); const sc = document.querySelector('.kk-hero__shortcuts');
     const chips = [...document.querySelectorAll('button')].find((x) => x.textContent.trim() === 'All');
     const H = R(hero), I = R(img), C = R(cap), K = R(ctl), S = R(sc);
     const ov = (a, b) => a && b && a.x < b.r && a.r > b.x && a.y < b.b && a.b > b.y;

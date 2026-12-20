@@ -32,7 +32,7 @@ Tested with isolated loopback mock servers: `node --test ci/verifier-mock-tests.
 |---|---|
 | `public/sw.js` | Never intercepts `/api/` (auth, payments, CSRF), `/uploads/`, `/sw.js`, `*.json`, manifests → auth/payment calls always hit the network (login/registration scenarios pass). Navigations network-first (dealer routes always current); shell cached only as offline fallback; hashed assets cache-first; HTML never cached as an asset; activation deletes only non-owned caches; no `clients.claim()`; `skipWaiting` on install; push/notification handlers kept. Risk: the one-time legacy-worker replacement stall (see rehearsal §1). Not re-verified: push notifications on devices. |
 | `vercel.json` | `/` and `/index.html` and manifest revalidate; `/assets/*` immutable; `/sw.js`, `/release.json` no-store; icons/branding/hero 1 h + SWR. No CSP/auth header touched. Valid JSON; `validate:vercel-ci` PASS. Hosted effect unverified. |
-| `vite.config.ts` release identity | Emits `release.json`, meta tag, `__KAYAD_RELEASE_ID__`; `verify:dist` checks consistency; `sw.js` deliberately not stamped. |
+| `vite.config.ts` release identity | Emits `release.json`, meta tag, `__KAYARD_RELEASE_ID__`; `verify:dist` checks consistency; `sw.js` deliberately not stamped. |
 | `releaseWatcher.ts` / `ReleaseUpdateBanner.tsx` | Banner only; never auto-reloads; stale-chunk recovery reloads once, skips when the user edited an input, no loop inside 60 s → forms keep input (scenarios 8, 9). |
 | `verify-dist-integrity.mjs` | Checks meta vs release.json, referenced assets exist, chunk imports resolve, hashed names, no sw placeholder. PASS on this build. |
 | Installed PWAs | manifest unchanged; worker replaces silently. Real installed-app behaviour NOT tested (device evidence needed). |

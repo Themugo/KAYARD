@@ -10,7 +10,7 @@
 
 1. The inventory toolbar placed the title/description and a dense collection of controls in the same horizontal flex row at wide desktop widths. The result was a compressed heading area and controls that competed for the same visual line.
 2. The existing card renderer already had a shared canonical vehicle record and working save, detail, inspection-request and seller-contact actions. The main opportunity was consistent card rhythm: image proportion, title height, price emphasis, metadata spacing, inspection status and action alignment.
-3. Grid and List deliberately share the same vehicle records and actions but have different responsive renderers. New card presentation rules therefore needed to be scoped to `.kayad-inventory-grid` so they could not override the established horizontal List renderer.
+3. Grid and List deliberately share the same vehicle records and actions but have different responsive renderers. New card presentation rules therefore needed to be scoped to `.kayard-inventory-grid` so they could not override the established horizontal List renderer.
 4. The existing 3/4/5 column container-query contract in `src/index.css` was already corrected and covered by 06A–06D. It was preserved rather than introducing a second grid-column algorithm.
 5. Pagination was server-backed and correctly retained Previous/Next, page-size 12/24/48 and page-one resets on query changes. Its presentation exposed only `Page X of Y`; it did not show the visible result range or allow direct navigation to a numbered page.
 6. Mobile has less space for numbered pagination. It needs the current page and Previous/Next to remain clear without forcing a wide row of page numbers.
@@ -27,7 +27,7 @@
 
 ### 2.2 Grid card rhythm
 
-- Scoped the new card layout rules to `.kayad-inventory-grid` only; List mode remains on its existing horizontal layout rules.
+- Scoped the new card layout rules to `.kayard-inventory-grid` only; List mode remains on its existing horizontal layout rules.
 - Standardised Grid media to a protected 4:3 aspect ratio.
 - Made Grid cards stretch evenly within their CSS grid row and use a consistent vertical flex structure.
 - Balanced title height, price hierarchy, metadata spacing and inspection-status row height.

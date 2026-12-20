@@ -16,7 +16,7 @@ Risk: C critical · H high · M medium · L low. Owner column = who must act. No
 | R-11 | GitHub: environments `production-database`, `production`, secrets, branch protection, Render paid plan, then a real dry run of the pipeline | H | Owner access | Owner | NOT TESTED in GitHub (do not claim operational) |
 | R-12 | Provider certification (Daraja, Brevo, Cloudinary) and `validate:live-runtime` | H | credentials | Owner | BLOCKED |
 | R-13 | Verify PostgREST binary authenticity (compare asset digest on the release page or build from source) | M | – | Owner | UNVERIFIED |
-| R-14 | Technical `kayad_*`/`X-KAYAD-*` identifier rename — only with a versioned deprecation | L | partners/webhook consumers | Owner | DEFERRED (documented) |
+| R-14 | Technical `kayard_*`/`X-KAYARD-*` identifier rename — only with a versioned deprecation | L | partners/webhook consumers | Owner | DEFERRED (documented) |
 | R-15 | Hosted brand values (`platform_config` etc.): approve retargeted migration `20261121170000` or edit in admin console | M | R-06 | Owner | NOT APPLIED |
 | R-16 | `p.status` and `L-mxil8cwl-42703`: need Render/app logs for the failing request | M | logs | Owner | UNVERIFIED |
 | R-17 | Reword the "Verification Expired" notice (DI-02) | L | – | Claude | OPEN |

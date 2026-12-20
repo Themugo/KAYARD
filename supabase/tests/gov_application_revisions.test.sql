@@ -60,17 +60,17 @@ SELECT pg_temp.chk('S2-12 withdrawal is idempotent: no second event',
   AND (SELECT count(*)=1 FROM account_status_events WHERE user_id='e2000000-0000-0000-0000-000000000002' AND action='withdraw'));
 SELECT pg_temp.chk('S2-13 the withdraw event is attributed to the OWNER', (SELECT actor_id='e2000000-0000-0000-0000-000000000002' FROM account_status_events WHERE user_id='e2000000-0000-0000-0000-000000000002' AND action='withdraw'));
 SELECT pg_temp.chk('S2-14 approving a withdrawn application is refused by the database and changes nothing',
-  pg_temp.err($q$SELECT kayad_apply_dealer_verification_atomic('e2000000-0000-0000-0000-000000000002','approve','e2000000-0000-0000-0000-0000000000a1','approve test')$q$) LIKE 'APPLICATION_NOT_SUBMITTED%'
+  pg_temp.err($q$SELECT kayard_apply_dealer_verification_atomic('e2000000-0000-0000-0000-000000000002','approve','e2000000-0000-0000-0000-0000000000a1','approve test')$q$) LIKE 'APPLICATION_NOT_SUBMITTED%'
   AND (SELECT verification_status='pending' FROM dealer_verifications WHERE "user"='e2000000-0000-0000-0000-000000000002')
   AND (SELECT role='dealer' AND status='pending' FROM users WHERE id='e2000000-0000-0000-0000-000000000002'));
 SELECT pg_temp.chk('S2-15 rejecting a withdrawn application is also refused',
-  pg_temp.err($q$SELECT kayad_apply_dealer_verification_atomic('e2000000-0000-0000-0000-000000000002','reject','e2000000-0000-0000-0000-0000000000a1','reject test')$q$) LIKE 'APPLICATION_NOT_SUBMITTED%');
+  pg_temp.err($q$SELECT kayard_apply_dealer_verification_atomic('e2000000-0000-0000-0000-000000000002','reject','e2000000-0000-0000-0000-0000000000a1','reject test')$q$) LIKE 'APPLICATION_NOT_SUBMITTED%');
 UPDATE dealer_verifications SET submitted_at='2026-12-04 09:00:00+00' WHERE "user"='e2000000-0000-0000-0000-000000000002';
 SELECT pg_temp.chk('S2-16 owner re-applies after withdrawal: NEW attempt 2 for the same business, linked to the withdrawn attempt',
   (SELECT count(*)=2 AND count(*) FILTER (WHERE state='withdrawn' AND attempt_no=1)=1 AND count(*) FILTER (WHERE state='pending_review' AND attempt_no=2)=1
      AND count(DISTINCT business_id)=1 FROM registration_applications WHERE user_id='e2000000-0000-0000-0000-000000000002' AND kind='dealer')
   AND (SELECT prior_attempt_id=(SELECT id FROM registration_applications WHERE user_id='e2000000-0000-0000-0000-000000000002' AND attempt_no=1) FROM registration_applications WHERE user_id='e2000000-0000-0000-0000-000000000002' AND attempt_no=2));
-CREATE TEMP TABLE _a AS SELECT pg_temp.err($q$SELECT kayad_apply_dealer_verification_atomic('e2000000-0000-0000-0000-000000000002','approve','e2000000-0000-0000-0000-0000000000a1','approve after reapply')$q$) AS e;
+CREATE TEMP TABLE _a AS SELECT pg_temp.err($q$SELECT kayard_apply_dealer_verification_atomic('e2000000-0000-0000-0000-000000000002','approve','e2000000-0000-0000-0000-0000000000a1','approve after reapply')$q$) AS e;
 SELECT pg_temp.chk('S2-17 after re-applying the application can be decided again (approve succeeds, attempt 2 approved)',
   (SELECT e='NO_ERROR' FROM _a) AND (SELECT state='approved' FROM registration_applications WHERE user_id='e2000000-0000-0000-0000-000000000002' AND attempt_no=2), (SELECT e FROM _a));
 SELECT pg_temp.chk('S2-18 an approved application cannot be withdrawn',

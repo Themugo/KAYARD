@@ -37,7 +37,7 @@ check('Financial attempt/event/webhook tables have RLS and client access revoked
     'webhook_events ENABLE ROW LEVEL SECURITY', 'REVOKE ALL ON TABLE public.payment_attempts FROM anon, authenticated',
     'REVOKE ALL ON TABLE public.payment_events FROM anon, authenticated',
     'REVOKE ALL ON TABLE public.webhook_events FROM anon, authenticated']));
-check('Backend-only kayad RPC execution is revoked from client roles',
+check('Backend-only kayard RPC execution is revoked from client roles',
   has('supabase/migrations/20261011093000_revoke_client_execute_on_kayad_rpcs.sql', [
     'REVOKE ALL ON FUNCTION %s FROM PUBLIC, anon, authenticated', 'GRANT EXECUTE ON FUNCTION %s TO service_role']));
 check('Auth refresh rotation and session invalidation controls are present',
@@ -68,6 +68,6 @@ for (const item of checks) {
   if (item.detail) console.log(`  ${item.detail}`);
   if (!item.ok) failed++;
 }
-console.log(`\nKAYAD security/identity/finance source gate: ${checks.length - failed}/${checks.length} ${failed ? 'FAILED' : 'PASS'}`);
+console.log(`\nKAYARD security/identity/finance source gate: ${checks.length - failed}/${checks.length} ${failed ? 'FAILED' : 'PASS'}`);
 console.log('LIMIT: source checks only; live PostgreSQL replay, authenticated API tests, provider UAT and browser/device tests remain separate release gates.');
 if (failed) process.exitCode = 1;

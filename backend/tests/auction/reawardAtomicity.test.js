@@ -10,7 +10,7 @@ const migration = fs.readFileSync(path.join(root, "supabase/migrations/202611151
 
 describe("atomic auction re-award", () => {
   it("uses one database RPC instead of split bid/outcome writes", () => {
-    expect(service).toContain("kayad_reaward_auction_outcome_atomic");
+    expect(service).toContain("kayard_reaward_auction_outcome_atomic");
     expect(service).toContain(".rpc(");
     const body = service.slice(service.indexOf("export async function reawardAuctionOutcome"));
     expect(body).not.toContain('updateMany("bids"');

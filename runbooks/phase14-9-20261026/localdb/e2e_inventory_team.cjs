@@ -67,12 +67,12 @@ async function approvedDealer() {
   A = await approvedDealer();
   // race: a reservation committed in another session while the delete waits on the row lock
   const rc = seedCar(A.id, 'race reserved');
-  const holder = spawn('psql', ['-h', '127.0.0.1', '-p', process.env.PGPORT || '54329', '-U', 'postgres', '-d', process.env.PGDB || 'kayad_t', '-q', '-c', `begin; update cars set status='reserved' where id='${rc}'; select pg_sleep(2.5); commit;`]);
+  const holder = spawn('psql', ['-h', '127.0.0.1', '-p', process.env.PGPORT || '54329', '-U', 'postgres', '-d', process.env.PGDB || 'kayard_t', '-q', '-c', `begin; update cars set status='reserved' where id='${rc}'; select pg_sleep(2.5); commit;`]);
   await new Promise((z) => setTimeout(z, 700));
   r = await del(A, rc); await holderDone(holder);
   check('A race: a reservation committing during the delete makes the delete fail (409), not silently succeed', r.status === 409 && car(rc)[0] === '-' && car(rc)[1] === 'reserved', r.status + ' ' + JSON.stringify(r.body).slice(0,120) + JSON.stringify(car(rc)));
   const rb = seedCar(A.id, 'race bid');
-  const holder2 = spawn('psql', ['-h', '127.0.0.1', '-p', process.env.PGPORT || '54329', '-U', 'postgres', '-d', process.env.PGDB || 'kayad_t', '-q', '-c', `begin; update cars set bids_count=1 where id='${rb}'; select pg_sleep(2.5); commit;`]);
+  const holder2 = spawn('psql', ['-h', '127.0.0.1', '-p', process.env.PGPORT || '54329', '-U', 'postgres', '-d', process.env.PGDB || 'kayard_t', '-q', '-c', `begin; update cars set bids_count=1 where id='${rb}'; select pg_sleep(2.5); commit;`]);
   await new Promise((z) => setTimeout(z, 700));
   r = await del(A, rb); await holderDone(holder2);
   check('A race: a bid counter committing during the delete makes the delete fail (409)', r.status === 409 && car(rb)[0] === '-', r.status);

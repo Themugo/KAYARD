@@ -38,10 +38,10 @@ export async function checkDealerOnboardingReadiness(deps) {
     }
   };
   const checks = await Promise.all([
-    run("register_function", "Dealer registration function", () => d.rpc("kayad_register_identity_atomic", { p_name: "readiness", p_email: "readiness@invalid.local", p_role: "__readiness_probe__", p_phone: "", p_business_name: null, p_location: null, p_referred_by: null, p_password_hash: "x", p_email_verify_token: "x", p_email_verify_expire: new Date().toISOString() }),
+    run("register_function", "Dealer registration function", () => d.rpc("kayard_register_identity_atomic", { p_name: "readiness", p_email: "readiness@invalid.local", p_role: "__readiness_probe__", p_phone: "", p_business_name: null, p_location: null, p_referred_by: null, p_password_hash: "x", p_email_verify_token: "x", p_email_verify_expire: new Date().toISOString() }),
       (err) => String(err?.code) === "22023"),
     run("dealer_columns", "Dealer onboarding columns", () => d.selectDealerColumns(), (err) => !err),
-    run("approval_function", "Dealer approval function", () => d.rpc("kayad_apply_dealer_verification_atomic", { p_user: "00000000-0000-0000-0000-000000000000", p_action: "__readiness_probe__", p_admin: "00000000-0000-0000-0000-000000000000", p_reason: "readiness" }),
+    run("approval_function", "Dealer approval function", () => d.rpc("kayard_apply_dealer_verification_atomic", { p_user: "00000000-0000-0000-0000-000000000000", p_action: "__readiness_probe__", p_admin: "00000000-0000-0000-0000-000000000000", p_reason: "readiness" }),
       (err) => /Invalid verification action/i.test(String(err?.message || ""))),
     run("verification_table", "Dealer application records", () => d.selectVerifications(), (err) => !err),
   ]);

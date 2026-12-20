@@ -8,8 +8,8 @@ import { cacheDelPattern } from "./cache.js";
 export const PUBLIC_LISTING_CACHE_PATTERNS = Object.freeze([
   "cars:list:*",
   "vehicle_search:*",
-  "kayad:search:facets:*",
-  "kayad:search:suggestions:*",
+  "kayard:search:facets:*",
+  "kayard:search:suggestions:*",
   // Phase 13F: the shared response-cache family (`cache:GET:<url>`) that serves GET /api/cars/:id and its by-id sub-resources.
   // Scoped to the car routes only so unrelated cached responses (e.g. admin stats) are NOT flushed by a seller decision.
   "cache:GET:/api/cars*",

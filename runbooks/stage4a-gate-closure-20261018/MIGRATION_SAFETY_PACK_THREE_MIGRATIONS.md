@@ -1,4 +1,4 @@
-# KAYAD Stage 4A — Safety pack for the three flagged pending migrations (2026-10-18)
+# KAYARD Stage 4A — Safety pack for the three flagged pending migrations (2026-10-18)
 
 **Status: NOT EXECUTED on any hosted database.** Disposable-database evidence only (PostgreSQL 16.15, own cluster, unix socket, synthetic data, database names `rehearsal4a*`; logs in `evidence/stage4a-20261018/`). Do not use `supabase db push --include-all`. Do not infer the hosted schema from the 2026-10-11 catalog report; the preflight SQL reads the real target.
 
@@ -20,7 +20,7 @@ Stage 4 said `20260930110000` "ends sessions". That was wrong. The migration bac
 ## M1 — 20260930110000 advanced identity/session hardening  (DESTRUCTIVE / IRREVERSIBLE: DROP COLUMN token)
 | | |
 |---|---|
-| Data impact | Adds columns; hashes every existing token; fills `family_id`/`session_id`; unique index on `token_hash`; `token_hash NOT NULL`; **drops `token`**; creates `kayad_rotate_refresh_token` (definer, `search_path=public`, execute only for `service_role`); enables RLS. |
+| Data impact | Adds columns; hashes every existing token; fills `family_id`/`session_id`; unique index on `token_hash`; `token_hash NOT NULL`; **drops `token`**; creates `kayard_rotate_refresh_token` (definer, `search_path=public`, execute only for `service_role`); enables RLS. |
 | Preflight | `02` section A: shape (A1), population and unusable rows (A2), collisions (A3). |
 | Expected | `rows_with_neither_token_nor_hash = 0`, `duplicate_plaintext_tokens = 0`, `duplicate_existing_hashes = 0`. |
 | Abort | Any non-zero above (the migration would fail, or lose data). Do **not** delete rows from the script; owner decides about unusable rows. No verified backup ⇒ no apply. |

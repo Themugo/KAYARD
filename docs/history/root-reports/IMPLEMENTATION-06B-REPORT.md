@@ -9,7 +9,7 @@
 
 ### 1.1 Mobile Grid/List controls changed React state but not the card layout
 
-The canonical toolbar rendered Grid and List controls on phones and correctly updated `viewMode` / `data-view-mode`. However, the mobile stylesheet applied the same forced vertical `.kayad-vehicle-card` layout to both modes. The shopper could select List but saw effectively the same image-first card as Grid.
+The canonical toolbar rendered Grid and List controls on phones and correctly updated `viewMode` / `data-view-mode`. However, the mobile stylesheet applied the same forced vertical `.kayard-vehicle-card` layout to both modes. The shopper could select List but saw effectively the same image-first card as Grid.
 
 ### 1.2 Category shortcuts could leave a hidden second category filter active
 

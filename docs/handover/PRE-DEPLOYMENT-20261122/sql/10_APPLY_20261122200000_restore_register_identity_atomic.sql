@@ -1,4 +1,4 @@
--- Restore public.kayad_register_identity_atomic (registration RPC).
+-- Restore public.kayard_register_identity_atomic (registration RPC).
 --
 -- WHY: read-only inspection of the hosted project (2026-11-22) found this function replaced by a placeholder body
 -- ("Other function logic" / "Remaining registration logic"): it validates the role and then reaches END without
@@ -40,7 +40,7 @@ BEGIN
 END;
 $preflight$;
 
-CREATE OR REPLACE FUNCTION public.kayad_register_identity_atomic(
+CREATE OR REPLACE FUNCTION public.kayard_register_identity_atomic(
   p_name TEXT,
   p_email TEXT,
   p_role TEXT,
@@ -107,9 +107,9 @@ BEGIN
 END;
 $$;
 
-REVOKE ALL ON FUNCTION public.kayad_register_identity_atomic(TEXT,TEXT,TEXT,TEXT,TEXT,TEXT,UUID,TEXT,TEXT,TIMESTAMPTZ)
+REVOKE ALL ON FUNCTION public.kayard_register_identity_atomic(TEXT,TEXT,TEXT,TEXT,TEXT,TEXT,UUID,TEXT,TEXT,TIMESTAMPTZ)
   FROM PUBLIC, anon, authenticated;
-GRANT EXECUTE ON FUNCTION public.kayad_register_identity_atomic(TEXT,TEXT,TEXT,TEXT,TEXT,TEXT,UUID,TEXT,TEXT,TIMESTAMPTZ)
+GRANT EXECUTE ON FUNCTION public.kayard_register_identity_atomic(TEXT,TEXT,TEXT,TEXT,TEXT,TEXT,UUID,TEXT,TEXT,TIMESTAMPTZ)
   TO service_role;
 
 -- Refuse to commit if the definition that ended up in the catalogue is not the real one.
@@ -118,9 +118,9 @@ DECLARE def text;
 BEGIN
   SELECT pg_get_functiondef(p.oid) INTO def
     FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
-   WHERE n.nspname = 'public' AND p.proname = 'kayad_register_identity_atomic';
+   WHERE n.nspname = 'public' AND p.proname = 'kayard_register_identity_atomic';
   IF def IS NULL OR def NOT ILIKE '%INSERT INTO public.users%' OR def NOT ILIKE '%INSERT INTO public.user_auth%' OR def NOT ILIKE '%RETURN to_jsonb(v_user)%' THEN
-    RAISE EXCEPTION 'Postcheck failed: kayad_register_identity_atomic is not the full registration function';
+    RAISE EXCEPTION 'Postcheck failed: kayard_register_identity_atomic is not the full registration function';
   END IF;
 END;
 $postcheck$;
@@ -133,4 +133,4 @@ NOTIFY pgrst, 'reload schema';
 --   select p.prosecdef, length(pg_get_functiondef(p.oid)) > 1500 as full_body,
 --          has_function_privilege('service_role', p.oid, 'EXECUTE') as service_role_can_call,
 --          not has_function_privilege('anon', p.oid, 'EXECUTE') as anon_blocked
---     from pg_proc p where p.proname = 'kayad_register_identity_atomic';
+--     from pg_proc p where p.proname = 'kayard_register_identity_atomic';

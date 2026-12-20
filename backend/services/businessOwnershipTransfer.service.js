@@ -34,7 +34,7 @@ export async function initiateTransfer({ ownerId, businessId, toEmail, reason })
   const { data: target } = await sb().from("users").select("id,name,email").eq("email", email).maybeSingle();
   // The same answer for "no such account" and "ineligible account" so the endpoint does not enumerate users.
   if (!target) throw mapError(new Error("RECIPIENT_NOT_ELIGIBLE"));
-  const id = await rpc("kayad_ownership_transfer_initiate", { p_business: businessId, p_from: ownerId, p_to: target.id, p_reason: reason || null });
+  const id = await rpc("kayard_ownership_transfer_initiate", { p_business: businessId, p_from: ownerId, p_to: target.id, p_reason: reason || null });
   const { data: biz } = await sb().from("inspection_providers").select("company_name").eq("id", businessId).maybeSingle();
   const name = biz?.company_name || "a business";
   await Promise.all([
@@ -46,7 +46,7 @@ export async function initiateTransfer({ ownerId, businessId, toEmail, reason })
 
 export async function acceptTransfer({ userId, transferId }) {
   const { data: before } = await sb().from("business_ownership_transfers").select("from_user,business_id").eq("id", transferId).maybeSingle();
-  const businessId = await rpc("kayad_ownership_transfer_complete", { p_transfer: transferId, p_actor: userId });
+  const businessId = await rpc("kayard_ownership_transfer_complete", { p_transfer: transferId, p_actor: userId });
   const { data: biz } = await sb().from("inspection_providers").select("company_name").eq("id", businessId).maybeSingle();
   const name = biz?.company_name || "your business";
   await Promise.all([
@@ -56,8 +56,8 @@ export async function acceptTransfer({ userId, transferId }) {
   return { businessId };
 }
 
-export const declineTransfer = ({ userId, transferId }) => rpc("kayad_ownership_transfer_close", { p_transfer: transferId, p_actor: userId, p_as: "declined" });
-export const cancelTransfer = ({ userId, transferId }) => rpc("kayad_ownership_transfer_close", { p_transfer: transferId, p_actor: userId, p_as: "cancelled" });
+export const declineTransfer = ({ userId, transferId }) => rpc("kayard_ownership_transfer_close", { p_transfer: transferId, p_actor: userId, p_as: "declined" });
+export const cancelTransfer = ({ userId, transferId }) => rpc("kayard_ownership_transfer_close", { p_transfer: transferId, p_actor: userId, p_as: "cancelled" });
 
 export async function listMine(userId) {
   const { data, error } = await sb().from("business_ownership_transfers")

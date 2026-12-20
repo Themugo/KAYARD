@@ -11,7 +11,7 @@ const throwMapped = (error) => { throw isGateRefusal(error) ? toGateConflict(err
  */
 
 export async function atomicCreateDealerListing({ dealerId, listing, idempotencyKey, requestHash = null }) {
-  const { data, error } = await getSupabase().rpc("kayad_create_dealer_listing_atomic", {
+  const { data, error } = await getSupabase().rpc("kayard_create_dealer_listing_atomic", {
     p_dealer_id: dealerId,
     p_listing: listing,
     p_idempotency_key: idempotencyKey,
@@ -31,7 +31,7 @@ export async function atomicPlaceBid({
   status,
   checkoutRequestId = null,
 }) {
-  const { data, error } = await getSupabase().rpc("kayad_place_bid_atomic", {
+  const { data, error } = await getSupabase().rpc("kayard_place_bid_atomic", {
     p_car_id: carId,
     p_user_id: userId,
     p_amount: amount,
@@ -46,7 +46,7 @@ export async function atomicPlaceBid({
 }
 
 export async function atomicConfirmBidPayment(checkoutRequestId, receipt = null) {
-  const { data, error } = await getSupabase().rpc("kayad_confirm_bid_payment_atomic", {
+  const { data, error } = await getSupabase().rpc("kayard_confirm_bid_payment_atomic", {
     p_checkout_request_id: checkoutRequestId,
     p_receipt: receipt,
   });
@@ -56,7 +56,7 @@ export async function atomicConfirmBidPayment(checkoutRequestId, receipt = null)
 
 
 export async function atomicAutoBid(carId) {
-  const { data, error } = await getSupabase().rpc("kayad_auto_bid_atomic", {
+  const { data, error } = await getSupabase().rpc("kayard_auto_bid_atomic", {
     p_car_id: carId,
   });
   if (error) throwMapped(error);
@@ -64,7 +64,7 @@ export async function atomicAutoBid(carId) {
 }
 
 export async function atomicCloseAuction(carId, winnerBidId = null) {
-  const { data, error } = await getSupabase().rpc("kayad_close_auction_atomic", {
+  const { data, error } = await getSupabase().rpc("kayard_close_auction_atomic", {
     p_car_id: carId,
     p_winner_bid_id: winnerBidId,
   });
@@ -73,7 +73,7 @@ export async function atomicCloseAuction(carId, winnerBidId = null) {
 }
 
 export async function atomicSettleBidPayment(paymentId, receipt = null) {
-  const { data, error } = await getSupabase().rpc("kayad_settle_bid_payment_atomic", {
+  const { data, error } = await getSupabase().rpc("kayard_settle_bid_payment_atomic", {
     p_payment_id: paymentId,
     p_receipt: receipt,
   });
@@ -82,7 +82,7 @@ export async function atomicSettleBidPayment(paymentId, receipt = null) {
 }
 
 export async function atomicSettlePurchasePayment(paymentId, receipt = null) {
-  const { data, error } = await getSupabase().rpc("kayad_settle_purchase_payment_atomic", {
+  const { data, error } = await getSupabase().rpc("kayard_settle_purchase_payment_atomic", {
     p_payment_id: paymentId,
     p_receipt: receipt,
   });
@@ -91,7 +91,7 @@ export async function atomicSettlePurchasePayment(paymentId, receipt = null) {
 }
 
 export async function atomicTransitionPurchaseOutcome({ outcomeId, nextStatus, collectionStatus = null, transferStatus = null, reference = null, reason = null, ownershipVehicleId = null }) {
-  const { data, error } = await getSupabase().rpc("kayad_transition_purchase_outcome_atomic", {
+  const { data, error } = await getSupabase().rpc("kayard_transition_purchase_outcome_atomic", {
     p_outcome_id: outcomeId, p_next_status: nextStatus, p_collection_status: collectionStatus,
     p_transfer_status: transferStatus, p_reference: reference, p_reason: reason, p_ownership_vehicle_id: ownershipVehicleId,
   });
@@ -100,7 +100,7 @@ export async function atomicTransitionPurchaseOutcome({ outcomeId, nextStatus, c
 }
 
 export async function atomicVerifyEscrowFunding(escrowId, actorId, fundingReference) {
-  const { data, error } = await getSupabase().rpc("kayad_verify_escrow_funding_atomic", {
+  const { data, error } = await getSupabase().rpc("kayard_verify_escrow_funding_atomic", {
     p_escrow_id: escrowId,
     p_actor_id: actorId,
     p_reference: fundingReference,
@@ -118,7 +118,7 @@ export async function atomicTransitionEscrow({
   idempotencyKey = null,
   reason = null,
 }) {
-  const { data, error } = await getSupabase().rpc("kayad_transition_escrow_atomic", {
+  const { data, error } = await getSupabase().rpc("kayard_transition_escrow_atomic", {
     p_escrow_id: escrowId,
     p_next_status: nextStatus,
     p_actor_id: actorId,
@@ -132,13 +132,13 @@ export async function atomicTransitionEscrow({
 
 
 export async function atomicStartAuction({ carId, durationMs, startingBid, reservePrice = null, reserveMode = "none" }) {
-  const { data, error } = await getSupabase().rpc("kayad_start_auction_atomic", { p_car_id: carId, p_duration_ms: durationMs, p_starting_bid: startingBid, p_reserve_price: reservePrice, p_reserve_mode: reserveMode });
+  const { data, error } = await getSupabase().rpc("kayard_start_auction_atomic", { p_car_id: carId, p_duration_ms: durationMs, p_starting_bid: startingBid, p_reserve_price: reservePrice, p_reserve_mode: reserveMode });
   if (error) throwMapped(error);
   return data;
 }
 
 export async function atomicStartScheduledAuction({ carId, scheduledEndAt, startingBid, reservePrice = null, reserveMode = "none" }) {
-  const { data, error } = await getSupabase().rpc("kayad_start_scheduled_auction_atomic", {
+  const { data, error } = await getSupabase().rpc("kayard_start_scheduled_auction_atomic", {
     p_car_id: carId,
     p_scheduled_end_at: scheduledEndAt,
     p_starting_bid: startingBid,
@@ -150,7 +150,7 @@ export async function atomicStartScheduledAuction({ carId, scheduledEndAt, start
 }
 
 export async function atomicExtendAuction({ carId, extraMs }) {
-  const { data, error } = await getSupabase().rpc("kayad_extend_auction_atomic", { p_car_id: carId, p_extra_ms: extraMs });
+  const { data, error } = await getSupabase().rpc("kayard_extend_auction_atomic", { p_car_id: carId, p_extra_ms: extraMs });
   if (error) throw error;
   return data;
 }
@@ -163,7 +163,7 @@ export async function atomicExtendAuction({ carId, extraMs }) {
 // for the same sale. These two RPCs lock the same auction_outcomes row
 // first, so only one of the two transitions can ever apply.
 export async function atomicSettleAuctionWinnerPayment({ outcomeId, paymentId, winnerUserId, expectedAmount, actualAmount, receipt = null }) {
-  const { data, error } = await getSupabase().rpc("kayad_settle_auction_winner_payment_atomic", {
+  const { data, error } = await getSupabase().rpc("kayard_settle_auction_winner_payment_atomic", {
     p_outcome_id: outcomeId,
     p_payment_id: paymentId,
     p_winner_user_id: winnerUserId,
@@ -176,7 +176,7 @@ export async function atomicSettleAuctionWinnerPayment({ outcomeId, paymentId, w
 }
 
 export async function atomicDefaultAuctionWinner({ outcomeId, actorId, reawardAllowed }) {
-  const { data, error } = await getSupabase().rpc("kayad_default_auction_winner_atomic", {
+  const { data, error } = await getSupabase().rpc("kayard_default_auction_winner_atomic", {
     p_outcome_id: outcomeId,
     p_actor_id: actorId,
     p_reaward_allowed: reawardAllowed,
@@ -186,7 +186,7 @@ export async function atomicDefaultAuctionWinner({ outcomeId, actorId, reawardAl
 }
 
 export async function atomicResolveDispute({ escrowId, actorId, decision, amount = null, sellerAmount = null, buyerAmount = null, reason = null, idempotencyKey = null }) {
-  const { data, error } = await getSupabase().rpc('kayad_resolve_dispute_atomic', {
+  const { data, error } = await getSupabase().rpc('kayard_resolve_dispute_atomic', {
     p_escrow_id: escrowId, p_actor_id: actorId, p_decision: decision,
     p_amount: amount, p_seller_amount: sellerAmount, p_buyer_amount: buyerAmount,
     p_reason: reason, p_idempotency_key: idempotencyKey,

@@ -148,10 +148,10 @@ async function setupStorage() {
   console.log('\n1. Go to: https://supabase.com/dashboard → Storage');
   console.log('2. Click "New Bucket"');
   console.log('3. Configure bucket:');
-  console.log('   - Name: kayad-images');
+  console.log('   - Name: kayard-images');
   console.log('   - Public bucket: ✅ CHECK THIS');
   console.log('4. Click "Create bucket"');
-  console.log('\n5. Click on the "kayad-images" bucket');
+  console.log('\n5. Click on the "kayard-images" bucket');
   console.log('6. Go to "Policies" tab');
   console.log('7. Add policies for public read access:');
   console.log('   - Policy name: "Public Read Access"');
@@ -176,22 +176,22 @@ async function createStorageBucketAPI() {
   const { status, data } = await supabaseRequest('GET', '/storage/v1/bucket');
 
   if (status === 200 && Array.isArray(data)) {
-    const existing = data.find(b => b.id === 'kayad-images');
+    const existing = data.find(b => b.id === 'kayard-images');
     if (existing) {
-      console.log('   ✅ Bucket "kayad-images" already exists');
+      console.log('   ✅ Bucket "kayard-images" already exists');
       return { success: true, existing: true };
     }
   }
 
   // Create bucket
   const createResult = await supabaseRequest('POST', '/storage/v1/bucket', {
-    id: 'kayad-images',
-    name: 'kayad-images',
+    id: 'kayard-images',
+    name: 'kayard-images',
     public: true,
   });
 
   if (createResult.status === 200 || createResult.status === 201) {
-    console.log('   ✅ Bucket "kayad-images" created successfully');
+    console.log('   ✅ Bucket "kayard-images" created successfully');
 
     // Add public read policy
     console.log('   📋 Adding public read policy...');
@@ -245,7 +245,7 @@ function printSummary() {
   console.log('║     → Use the versioned migration chain                        ║');
   console.log('║                                                                ║');
   console.log('║  3. 🗄️  Setup Storage Bucket                                  ║');
-  console.log('║     → Create "kayad-images" bucket in Storage                  ║');
+  console.log('║     → Create "kayard-images" bucket in Storage                  ║');
   console.log('║                                                                ║');
   console.log('║  4. 🔐 Configure RLS Policies                                 ║');
   console.log('║     → Enable Row Level Security on tables                     ║');
@@ -261,7 +261,7 @@ async function main() {
   const args = process.argv.slice(2);
   const command = args[0] || '--all';
 
-  console.log('\n🚀 KAYAD Supabase Setup Script');
+  console.log('\n🚀 KAYARD Supabase Setup Script');
   console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
 
   // Verify connection first

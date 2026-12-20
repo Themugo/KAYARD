@@ -1,8 +1,8 @@
 {
   "dashboard": {
-    "title": "KAYAD Backend - Overview",
-    "uid": "kayad-backend-overview",
-    "tags": ["kayad", "backend"],
+    "title": "KAYARD Backend - Overview",
+    "uid": "kayard-backend-overview",
+    "tags": ["kayard", "backend"],
     "timezone": "browser",
     "schemaVersion": 16,
     "version": 1,

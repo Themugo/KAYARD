@@ -66,7 +66,7 @@ Three older audit scripts fail on homepage/dealer content unrelated to navigatio
 
 ## 9. Files changed in R18
 Created: `src/pages/InfoPages.tsx`, `src/__tests__/pages/InfoPages.test.tsx`, `scripts/validate-info-pages-r18.mjs`, `public/branding/kayard-ke-logo-wordmark.png`, `public/branding/kayard-ke-logo-dark-wordmark.png`, this report and evidence.
-Modified: `src/components/Navbar.tsx`, `src/styles/kayad-mobile-menu.css`, `src/App.tsx`, `src/utils/{knownRoutes,pageTitle,seoMeta}.ts`, `src/styles/dark-theme.generated.css`, `src/__tests__/components/Navbar.test.jsx`, `src/__tests__/pages/PublicSweep1105.test.tsx`, `scripts/{browser-certify-mobile-menu-20261201,browser-certify-mobile-nav,browser-accessibility-audit,validate-mobile-menu-quick-access,validate-unified-mobile-menu}.mjs`.
+Modified: `src/components/Navbar.tsx`, `src/styles/kayard-mobile-menu.css`, `src/App.tsx`, `src/utils/{knownRoutes,pageTitle,seoMeta}.ts`, `src/styles/dark-theme.generated.css`, `src/__tests__/components/Navbar.test.jsx`, `src/__tests__/pages/PublicSweep1105.test.tsx`, `scripts/{browser-certify-mobile-menu-20261201,browser-certify-mobile-nav,browser-accessibility-audit,validate-mobile-menu-quick-access,validate-unified-mobile-menu}.mjs`.
 
 ## 10. Screenshot evidence (`screenshots/`)
 Final mobile menu: `menu-guest-360/390/430.png` · Marketplace expanded: `menu-marketplace-expanded-390.png` · Auto Services expanded: `menu-auto-services-expanded-390.png` · How It Works: `how-it-works-360/390/430/1280.png`, `how-it-works-390-full.png` · About: `about-360/390/430/1280.png`, `about-390-full.png` · Bottom navigation: `dock-guest-320…768.png` · Desktop navigation: `desktop-1280.png` · Also buyer/dealer/admin menus and landscape.

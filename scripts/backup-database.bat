@@ -1,12 +1,12 @@
 @echo off
 REM scripts/backup-database.bat
-REM Supabase/PostgreSQL backup helper for KAYAD
+REM Supabase/PostgreSQL backup helper for KAYARD
 
 setlocal
 set BACKUP_DIR=.\backups\supabase
 set TIMESTAMP=%date:~-4,4%%date:~-7,2%%date:~-10,2%_%time:~0,2%%time:~3,2%%time:~6,2%
 set TIMESTAMP=%TIMESTAMP: =0%
-set BACKUP_NAME=kayad_backup_%TIMESTAMP%.sql
+set BACKUP_NAME=kayard_backup_%TIMESTAMP%.sql
 
 if not exist "%BACKUP_DIR%" mkdir "%BACKUP_DIR%"
 
@@ -22,7 +22,7 @@ if "%SUPABASE_DB_URL%"=="" (
   exit /b 1
 )
 
-echo Starting KAYAD Supabase/PostgreSQL backup...
+echo Starting KAYARD Supabase/PostgreSQL backup...
 supabase db dump --db-url "%SUPABASE_DB_URL%" --file "%BACKUP_DIR%\%BACKUP_NAME%"
 if %errorlevel% neq 0 (
   echo ERROR: Supabase database backup failed.

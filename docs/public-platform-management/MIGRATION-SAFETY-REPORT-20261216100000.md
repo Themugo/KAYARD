@@ -9,7 +9,7 @@ Evidence labels: VERIFIED = executed and output seen on a disposable local Postg
 | `public.public_content_documents` | PK `kind` text CHECK in (`about`,`how_it_works`,`footer`); `draft` jsonb; `draft_revision` int >= 0; `published` jsonb; `published_revision` int; `published_at`; `published_by` uuid; `updated_at`; `updated_by` uuid. CHECK: `published` and `published_revision` are both null or both set. |
 | `public.public_content_revisions` | `id` uuid PK (gen_random_uuid); `kind` FK to documents; `revision` int; `action` CHECK in (`draft`,`publish`,`unpublish`); `content` jsonb; `actor_id`; `created_at`. |
 | Index | `idx_public_content_revisions_kind (kind, created_at DESC)`; plus the two PK indexes. |
-| Trigger | `trg_public_content_revisions_append_only` BEFORE UPDATE OR DELETE, calls `public.kayad_append_only_guard()`. |
+| Trigger | `trg_public_content_revisions_append_only` BEFORE UPDATE OR DELETE, calls `public.kayard_append_only_guard()`. |
 | Seed | Three rows (`about`, `how_it_works`, `footer`) with `draft` and `published` NULL. No public content is published by the migration. |
 
 It does not touch, alter or drop any existing table, column, function, policy or data. It is additive.
@@ -22,7 +22,7 @@ It does not touch, alter or drop any existing table, column, function, policy or
 - Public pages never read the tables directly; they read `GET /api/public-content/:kind` (published copy only).
 
 ## 3. Dependencies
-- `public.kayad_append_only_guard()` must exist. HOSTED-READ: it exists on hosted (defined by `20261201100000`, search-path hardened by `20261215100000`). The earlier assumption that it depended on `20261209095000` was wrong; no unapplied migration is needed for this function.
+- `public.kayard_append_only_guard()` must exist. HOSTED-READ: it exists on hosted (defined by `20261201100000`, search-path hardened by `20261215100000`). The earlier assumption that it depended on `20261209095000` was wrong; no unapplied migration is needed for this function.
 - `gen_random_uuid()` (core in PG13+). No extensions required.
 - HOSTED-READ: `public_content_documents` / `public_content_revisions` do not exist on hosted, so there is no name clash.
 - Application dependency: backend `publicContent.service.js` uses `getSupabase()` (service role). Until the migration is applied the API must be deployed with the tables present, otherwise the admin editor shows an error and public pages fall back to the built-in defaults (frontend `publicContentDefaults.ts`), which equal the approved copy.

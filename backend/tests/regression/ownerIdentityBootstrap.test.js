@@ -1,7 +1,7 @@
 // ============================================================
 // STAGE 5A (2026-10-19) — GATE A: OWNER IDENTITY & BOOTSTRAP SECURITY.
 //
-// Defect demonstrated before the fix (see KAYAD_STAGE5A report, finding A1):
+// Defect demonstrated before the fix (see KAYARD_STAGE5A report, finding A1):
 //   the owner is identified purely by EMAIL (config/owners.js). Public registration did not
 //   reserve owner emails, and protect()/login exempted the owner from email verification.
 //   With no email provider configured (login gate off) a public registrant using the owner's

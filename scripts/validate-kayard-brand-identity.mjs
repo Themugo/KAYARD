@@ -15,7 +15,7 @@ assert.match(branding, /logoText:\s*'KAYARD.KE'/);
 assert.match(branding, /logoUrl:\s*'\/branding\/kayard-ke-logo\.png'/);
 assert.ok(exists("public/branding/kayard-ke-logo.png"), "Approved KAYARD.KE standalone logo asset exists");
 assert.match(branding, /DEFAULT_LOGO_URL\s*=\s*'\/branding\/kayard-ke-logo\.png'/);
-assert.match(branding, /KAYAD'\)\s*merged\.logoText\s*=\s*'KAYARD.KE'/);
+assert.match(branding, /KAYARD'\)\s*merged\.logoText\s*=\s*'KAYARD.KE'/);
 assert.match(read("src/components/Navbar.tsx"), /aria-label="KAYARD.KE marketplace home"/);
 assert.match(read("src/components/Navbar.tsx"), /DEFAULT_LOGO_URL/);
 assert.match(read("src/components/BrandMark.tsx"), /DEFAULT_LOGO_URL/);

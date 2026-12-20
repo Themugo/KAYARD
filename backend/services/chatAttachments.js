@@ -27,8 +27,8 @@ export const MAX_CHAT_ATTACHMENTS = 10;
 export const ATTACHMENT_URL_TTL_SECONDS = 120;
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-/** `kayad/chat`, `chat`, `kayad/chat/` -> `chat` (records store the Cloudinary folder path, routes use the bare name). */
-export const bareFolder = (folder) => String(folder || "").replace(/^\/+|\/+$/g, "").replace(/^kayad\//, "");
+/** `kayard/chat`, legacy `kayad/chat`, `chat`, `kayard/chat/` -> `chat` (records store the Cloudinary folder path, routes use the bare name). */
+export const bareFolder = (folder) => String(folder || "").replace(/^\/+|\/+$/g, "").replace(/^kay(?:ar)?d\//, "");
 
 export const parseMetadata = (record) => {
   if (!record?.metadata) return {};

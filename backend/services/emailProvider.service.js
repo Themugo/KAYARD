@@ -16,7 +16,7 @@ export const getBrevoConfig = () => ({
   webhookConfigured: Boolean(process.env.BREVO_WEBHOOK_TOKEN),
 });
 
-export const sendBrevoEmail = async ({ to, subject, html, text, from = getFrom(), fromName = getFromName(), replyTo, tags = ["kayad-transactional"] }) => {
+export const sendBrevoEmail = async ({ to, subject, html, text, from = getFrom(), fromName = getFromName(), replyTo, tags = ["kayard-transactional"] }) => {
   if (!process.env.BREVO_API_KEY) throw new Error("Brevo provider is not configured");
   if (!to || !subject) throw new Error("Brevo email requires recipient and subject");
 

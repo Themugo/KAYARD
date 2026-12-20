@@ -11,7 +11,7 @@ assert.ok(hub.indexOf("setInputText(current => current === text ? '' : current);
 assert.ok(api.includes('pendingMessageKeys') && api.includes('const persisted = await chatFetch<BackendMessage>'), 'message sends must use one explicit request and a stable idempotency key for a user-initiated retry');
 const sendImplementation = api.slice(api.indexOf('export async function sendChatMessage'), api.indexOf('/** POST /api/chat/:chatId/seen'));
 assert.ok(!/for\s*\(|while\s*\(/.test(sendImplementation), 'message POST must not loop/retry automatically after an uncertain result');
-assert.ok(controller.includes('kayad_append_chat_message'), 'message writes must use serialized database RPC');
+assert.ok(controller.includes('kayard_append_chat_message'), 'message writes must use serialized database RPC');
 assert.ok(sql.includes('FOR UPDATE'), 'message append/read updates must serialize on the chat row');
 assert.ok(sql.includes("'seenBy'"), 'read receipts must be persisted in seenBy');
 assert.ok(controller.includes('!seenBy.includes(String(req.user.id))'), 'unread count must be user-specific and normalize UUID string representations');

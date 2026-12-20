@@ -17,7 +17,7 @@ PASS  request: POST carries the chosen vehicle and phone
 PASS  request: confirmation is the server order + truthful status
 PASS  tracked: record appears in My inspections after reload from the API
 PASS  tracked: stage progress is exposed as a list with current step
-PASS  tracked: no payment/pay button for a KAYAD request
+PASS  tracked: no payment/pay button for a KAYARD request
 PASS  no page errors
 PASS  failure: error shown, NOT an empty state
 PASS  failure: retry recovers and shows the real booking

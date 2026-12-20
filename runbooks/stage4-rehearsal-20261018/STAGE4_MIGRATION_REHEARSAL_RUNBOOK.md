@@ -1,4 +1,4 @@
-# KAYAD Stage 4 — Migration-Chain Rehearsal Runbook (2026-10-18)
+# KAYARD Stage 4 — Migration-Chain Rehearsal Runbook (2026-10-18)
 
 **Status: NOT EXECUTED against any hosted database. Every step that writes requires explicit owner authorization.**
 Nothing in this folder is placed under `supabase/migrations/`, and nothing here may be run with `supabase db push --include-all`.
@@ -17,7 +17,7 @@ The eight onboarding-chain migrations depend on one another in this order and on
 2. `20260930111500`
 3. `20260930112000` — creates `uq_users_email_normalized`; **fails if normalised duplicate emails exist**.
 4. `20260930113000`
-5. `20261001090000` — creates `kayad_register_identity_atomic` (SECURITY DEFINER). Registration returns 503 `DATABASE_MIGRATION_REQUIRED` until applied.
+5. `20261001090000` — creates `kayard_register_identity_atomic` (SECURITY DEFINER). Registration returns 503 `DATABASE_MIGRATION_REQUIRED` until applied.
 6. `20261001220000` — creates `uq_user_auth_user_canonical`; **fails if a user has several credential rows**.
 7. `20261011090000`
 8. `20261011121000` — adds `profiles.updated_at`, definer trigger `sync_profile_role_from_user()` (search_path pinned) and a **one-time reconciliation of profiles.role to users.role** (data-changing; list diffs first).
@@ -62,7 +62,7 @@ Run `01_READONLY_IDENTITY_LIFECYCLE_PREFLIGHT.sql` on the **approved, identified
 ## 6. Post-migration verification
 - `refresh_tokens.token` absent; `token_hash` populated for all live rows.
 - `uq_users_email_normalized` and `uq_user_auth_user_canonical` valid.
-- `kayad_register_identity_atomic`: definer, pinned search_path, privileges as F1.
+- `kayard_register_identity_atomic`: definer, pinned search_path, privileges as F1.
 - `users_profiles_role_mismatch = 0`; trigger present; `profiles_role_check` unchanged.
 - Escrow capability counts equal the owner-approved population.
 

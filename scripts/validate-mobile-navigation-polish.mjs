@@ -10,7 +10,7 @@ const navCss = read('src/styles/kayard-navigation.css');
 const indexCss = read('src/index.css');
 const bottom = read('src/components/MobileBottomNav.tsx');
 const checks = [
-  ['mobile menu remains the canonical Navbar drawer', navbar.includes('id="kayard-mobile-drawer"') && navbar.includes("kayad:open-mobile-menu")],
+  ['mobile menu remains the canonical Navbar drawer', navbar.includes('id="kayard-mobile-drawer"') && navbar.includes("kayard:open-mobile-menu")],
   ['drawer is an accessible modal dialog', navbar.includes('role="dialog" aria-modal="true"')],
   ['drawer is a full-viewport fixed surface (follows the visible area)', navbar.includes('kmm-drawer') && menuCss.includes('inset: 0')],
   ['drawer retains safe-area bottom padding', menuCss.includes('calc(24px + env(safe-area-inset-bottom))')],
@@ -23,7 +23,7 @@ const checks = [
   ['small tablet drawer keeps the same single-page list hierarchy (max-width 760px, centred)', menuCss.includes('max-width: 760px') && menuCss.includes('.kmm-primary { display: block; }')],
   ['menu sits above the canonical dock and the dock follows the menu\'s dark surface (approved reference)', menuCss.includes('body.kayard-mobile-menu-is-open .kayard-mobile-bottom-nav {') && menuCss.includes('body:has(.kayard-mobile-bottom-nav) .kmm-drawer')],
   ['no legacy dock selectors remain in the navigation stylesheet', !navCss.includes('.kayard-mobile-bottom-nav') && !navCss.includes('kayard-mobile-menu-is-open')],
-  ['dock stays interactive under the menu and closes it when a destination is chosen', dockSrc.includes('CLOSE_MOBILE_MENU_EVENT') && navbar.includes("'kayad:close-mobile-menu'")],
+  ['dock stays interactive under the menu and closes it when a destination is chosen', dockSrc.includes('CLOSE_MOBILE_MENU_EVENT') && navbar.includes("'kayard:close-mobile-menu'")],
   ['drawer links have high-visibility keyboard focus', menuCss.includes('.kmm-row:focus-visible') && menuCss.includes('outline: 2px solid var(--kmm-accent)')],
   ['drawer respects reduced motion', navCss.includes('@media(prefers-reduced-motion:reduce)')],
   ['drawer has an in-panel close control and a logo header', navbar.includes('kmm-header__close') && navbar.includes('kmm-header__logo') && navbar.includes('aria-label="Close navigation menu"')],
@@ -47,7 +47,7 @@ const checks = [
   ['notifications remain reachable in the drawer', navbar.includes("navigate('/notifications')")],
   ['role-specific dealer workspace remains role-gated and unified', navbar.includes("user?.role === 'dealer'") && navbar.includes('Dealer workspace')],
   ['role-specific staff workspace remains role-gated and unified', navbar.includes('isStaffAccount &&') && navbar.includes('Admin Console')],
-  ['source still contains escape and event-listener cleanup hooks', navbar.includes("e.key !== 'Escape'") && navbar.includes("window.removeEventListener('kayad:close-mobile-menu', close)") && navbar.includes("window.removeEventListener('kayad:open-mobile-menu', openMenu)")],
+  ['source still contains escape and event-listener cleanup hooks', navbar.includes("e.key !== 'Escape'") && navbar.includes("window.removeEventListener('kayard:close-mobile-menu', close)") && navbar.includes("window.removeEventListener('kayard:open-mobile-menu', openMenu)")],
 ];
 let failed = 0;
 for (const [name, ok] of checks) {

@@ -59,7 +59,7 @@ for r in P:
     out.append(dict(method='GET', path=path, required_role=required, anonymous=r['anonymous'], user=r['user'], dealer=r['dealer'], admin=r['admin'], superadmin=r['superadmin'],
         expected_unauth='401', expected_unauthorized='403 for non-staff on staff routes', root_cause=detail, object=obj, category=cat, spa_referenced='yes' if spa else 'no',
         priority_tier=tier, disposition=disp, owner_decision=owner, regression_evidence='validation-logs/phase13h/probe-after-13H.json; no 5xx in the 76 browser journey checks'))
-w = csv.DictWriter(open('KAYAD_PHASE13H_REMAINING_ROUTE_FAILURE_REGISTER.csv', 'w', newline=''), fieldnames=list(out[0].keys())); w.writeheader(); w.writerows(out)
+w = csv.DictWriter(open('KAYARD_PHASE13H_REMAINING_ROUTE_FAILURE_REGISTER.csv', 'w', newline=''), fieldnames=list(out[0].keys())); w.writeheader(); w.writerows(out)
 import collections
 print(len(out), 'rows'); print(collections.Counter(o['category'] for o in out)); print(collections.Counter(o['priority_tier'] for o in out)); print(collections.Counter(o['disposition'].split(':')[0] for o in out))
 print('public 5xx:', [o['path'] for o in out if o['required_role'].startswith('public')])

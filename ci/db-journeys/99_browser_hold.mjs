@@ -10,7 +10,7 @@ const mkDealer = async (tag) => { const d = await makeUser({ tag, role: 'dealer'
 const dealer = await mkDealer('bdealer');
 const personal = await makeUser({ tag: 'bpersonal' });
 const buyer = await makeUser({ tag: 'bbuyer' });
-const IMG = ['/hero/kayad-prado.png', '/hero/kayad-mercedes-gle-clean.png', '/hero/kayad-land-cruiser-clean.png', '/hero/kayad-mercedes-gle.png', '/hero/kayad-land-cruiser.png', '/hero/kayad-prado.png', '/hero/kayad-mercedes-gle-clean.png', '/hero/kayad-land-cruiser-clean.png'];
+const IMG = ['/hero/kayard-prado.png', '/hero/kayard-mercedes-gle-clean.png', '/hero/kayard-land-cruiser-clean.png', '/hero/kayard-mercedes-gle.png', '/hero/kayard-land-cruiser.png', '/hero/kayard-prado.png', '/hero/kayard-mercedes-gle-clean.png', '/hero/kayard-land-cruiser-clean.png'];
 const CARS = [['2020 Mazda CX-5', 'Mazda', 'CX-5', 2020, 1900000, 124000, 'Diesel', 'Automatic', 'Kiambu Rd'], ['2016 Land Cruiser V8', 'Toyota', 'Land Cruiser', 2016, 3500000, 165000, 'Petrol', 'Automatic', 'Nairobi'],
   ['2019 Toyota Prado TX-L Executive Edition With Sunroof And Full Leather Package Extended Name For Testing', 'Toyota', 'Prado', 2019, 98500000, 88000, 'Diesel', 'Automatic', 'Westlands, Nairobi'], ['2018 Mercedes GLE', 'Mercedes', 'GLE', 2018, 6200000, 54000, 'Petrol', 'Automatic', 'Karen'],
   ['2015 Toyota Fielder', 'Toyota', 'Fielder', 2015, 890000, 142000, 'Petrol', 'Automatic', 'Mombasa'], ['2021 Land Cruiser 300', 'Toyota', 'Land Cruiser', 2021, 21000000, 12000, 'Diesel', 'Automatic', 'Nairobi'], ['2017 Subaru Forester', 'Subaru', 'Forester', 2017, 2100000, 98000, 'Petrol', 'CVT', 'Nakuru'], ['2014 Nissan X-Trail', 'Nissan', 'X-Trail', 2014, 1250000, 160000, 'Petrol', 'Automatic', 'Eldoret']];

@@ -30,7 +30,7 @@ assert(/const fullRequestPath = \(req\) =>\s*`\$\{req\.baseUrl \|\| ""\}\$\{req\
   "CSRF exemption path must be rebuilt from req.baseUrl + req.path (mounted under /api)");
 assert(!csrf.includes('isCsrfExemptPath(req.path)'),
   "CSRF exemption must not match the mount-relative req.path");
-assert(csrf.includes('if (req.kayadMachineAuthenticated === true) return next();'),
+assert(csrf.includes('if (req.kayardMachineAuthenticated === true) return next();'),
   "Machine-authenticated requests must be explicitly compatible with CSRF middleware");
 
 const routeFiles = fs.readdirSync(path.join(root, "backend/routes")).filter((f) => f.endsWith(".js"));

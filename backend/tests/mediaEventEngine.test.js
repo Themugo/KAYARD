@@ -1,5 +1,5 @@
 // ============================================================
-// KAYAD MEDIA EVENT ENGINE - TESTS
+// KAYARD MEDIA EVENT ENGINE - TESTS
 // ============================================================
 
 import { describe, test, expect, beforeAll, afterAll, beforeEach, jest } from '@jest/globals';

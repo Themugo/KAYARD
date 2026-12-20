@@ -4,16 +4,16 @@ import {
 } from '../../utils/vehicleImageSources';
 import { getCloudinarySrcSet } from '../../utils/helpers';
 
-const PLAIN = 'https://res.cloudinary.com/demo/image/upload/v1700000000/kayad/cars/abc.jpg';
-const FULL = 'https://res.cloudinary.com/demo/image/upload/c_limit,w_1400,h_900/q_auto:good/f_auto/fl_progressive/v1700000000/kayad/cars/abc.jpg';
-const CARD = 'https://res.cloudinary.com/demo/image/upload/c_fill,g_auto,h_400,w_600/q_auto:good/f_auto/v1700000000/kayad/cars/abc.jpg';
+const PLAIN = 'https://res.cloudinary.com/demo/image/upload/v1700000000/kayard/cars/abc.jpg';
+const FULL = 'https://res.cloudinary.com/demo/image/upload/c_limit,w_1400,h_900/q_auto:good/f_auto/fl_progressive/v1700000000/kayard/cars/abc.jpg';
+const CARD = 'https://res.cloudinary.com/demo/image/upload/c_fill,g_auto,h_400,w_600/q_auto:good/f_auto/v1700000000/kayard/cars/abc.jpg';
 
 describe('vehicle image delivery URLs', () => {
   it('derives width-limited renditions of the same asset and never upscales (c_limit)', () => {
-    expect(vehicleImageAtWidth(PLAIN, 640)).toBe('https://res.cloudinary.com/demo/image/upload/c_limit,w_640,q_auto:good,f_auto/v1700000000/kayad/cars/abc.jpg');
+    expect(vehicleImageAtWidth(PLAIN, 640)).toBe('https://res.cloudinary.com/demo/image/upload/c_limit,w_640,q_auto:good,f_auto/v1700000000/kayard/cars/abc.jpg');
   });
   it('replaces existing transformation segments instead of stacking them (full and card derivatives)', () => {
-    const expected = 'https://res.cloudinary.com/demo/image/upload/c_limit,w_800,q_auto:good,f_auto/v1700000000/kayad/cars/abc.jpg';
+    const expected = 'https://res.cloudinary.com/demo/image/upload/c_limit,w_800,q_auto:good,f_auto/v1700000000/kayard/cars/abc.jpg';
     expect(vehicleImageAtWidth(FULL, 800)).toBe(expected);
     expect(vehicleImageAtWidth(CARD, 800)).toBe(expected);
   });

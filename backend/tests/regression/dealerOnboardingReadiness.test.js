@@ -4,7 +4,7 @@ import fs from "fs";
 import { checkDealerOnboardingReadiness, REQUIRED_MIGRATION } from "../../services/dealerOnboardingReadiness.service.js";
 
 const healthy = () => ({
-  rpc: jest.fn(async (name) => name === "kayad_register_identity_atomic"
+  rpc: jest.fn(async (name) => name === "kayard_register_identity_atomic"
     ? { data: null, error: { code: "22023", message: "Invalid self-registration role" } }
     : { data: null, error: { code: "P0001", message: "Invalid verification action" } }),
   selectDealerColumns: jest.fn(async () => ({ data: [], error: null })),
@@ -14,8 +14,8 @@ const healthy = () => ({
 // What the hosted database answers today: no registration function, no onboarding columns.
 const hostedLike = () => ({
   ...healthy(),
-  rpc: jest.fn(async (name) => name === "kayad_register_identity_atomic"
-    ? { data: null, error: { code: "PGRST202", message: "Could not find the function public.kayad_register_identity_atomic" } }
+  rpc: jest.fn(async (name) => name === "kayard_register_identity_atomic"
+    ? { data: null, error: { code: "PGRST202", message: "Could not find the function public.kayard_register_identity_atomic" } }
     : { data: null, error: { code: "P0001", message: "Invalid verification action" } }),
   selectDealerColumns: jest.fn(async () => ({ data: null, error: { code: "42703", message: "column dealers.bio does not exist" } })),
 });
@@ -68,7 +68,7 @@ describe("dealer onboarding readiness", () => {
   });
   test("the migration is idempotent and restates only the required objects", () => {
     const sql = fs.readFileSync(new URL(`../../../runbooks/dealer-onboarding-hosted-patch-20261102/${REQUIRED_MIGRATION}`, import.meta.url), "utf8");
-    for (const needle of ["ADD COLUMN IF NOT EXISTS bio", "onboarding_completed_at", "CREATE OR REPLACE FUNCTION public.kayad_register_identity_atomic", "ON CONFLICT (\"user\") DO NOTHING", "TO service_role", "'suspended'"]) expect(sql).toContain(needle);
+    for (const needle of ["ADD COLUMN IF NOT EXISTS bio", "onboarding_completed_at", "CREATE OR REPLACE FUNCTION public.kayard_register_identity_atomic", "ON CONFLICT (\"user\") DO NOTHING", "TO service_role", "'suspended'"]) expect(sql).toContain(needle);
     expect(sql).not.toMatch(/\bDROP (TABLE|COLUMN)\b|\bDELETE FROM\b|\bTRUNCATE\b/i);
   });
 });

@@ -32,7 +32,7 @@ import { getCarById, mapBackendCarToVehicle } from '../services/vehicleApi';
  * comparison into CompareContext, the app's existing persisted client-state
  * boundary, so favorites and comparison no longer have competing sources.
  */
-const GUEST_SAVED_KEY = 'kayad.guestSavedVehicles';
+const GUEST_SAVED_KEY = 'kayard.guestSavedVehicles';
 function readGuestSaved(): string[] {
   try {
     const raw = window.localStorage.getItem(GUEST_SAVED_KEY);

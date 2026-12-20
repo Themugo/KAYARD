@@ -16,11 +16,11 @@ import { detectImageType } from '../../../components/admin/LogoUploader';
 
 const PNG = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 1, 2, 3, 4];
 const file = (bytes: number[], name = 'logo.png', type = 'image/png') => new File([new Uint8Array(bytes)], name, { type });
-const cfg = (branding: any = {}) => ({ success: true, config: { platformName: 'KAYAD', branding } });
+const cfg = (branding: any = {}) => ({ success: true, config: { platformName: 'KAYARD', branding } });
 
 beforeEach(() => {
   Object.values(m).forEach((f: any) => f.mockReset?.());
-  m.getConfig.mockResolvedValue(cfg({ logoType: 'image', logoUrl: '/branding/kayad-road-mark.svg' }));
+  m.getConfig.mockResolvedValue(cfg({ logoType: 'image', logoUrl: '/branding/kayard-road-mark.svg' }));
   m.getAuditLog.mockResolvedValue({ entries: [] });
 });
 const openBranding = async () => {
@@ -69,7 +69,7 @@ describe('Branding tab - logo upload', () => {
     const alert = await screen.findByRole('alert');
     expect(alert).toHaveTextContent('LOGO_STORAGE_UNAVAILABLE');
     expect(alert).toHaveTextContent(/current logo was not changed/i);
-    expect(screen.getByAltText('Current logo')).toHaveAttribute('src', '/branding/kayad-road-mark.svg');
+    expect(screen.getByAltText('Current logo')).toHaveAttribute('src', '/branding/kayard-road-mark.svg');
     expect(screen.queryByText(/applied to the site/)).toBeNull();
   });
   it('controls are disabled during an upload, so it cannot be started twice', async () => {
@@ -96,7 +96,7 @@ describe('Branding tab - logo upload', () => {
     expect(m.updateConfig.mock.calls[0][0].branding.logoUrl).toBe('/branding/kayard-ke-logo.png');
   });
   it('navbar and footer colours are editable, sent on save, and can be reset to the default', async () => {
-    m.getConfig.mockResolvedValue(cfg({ logoType: 'image', logoUrl: '/branding/kayad-road-mark.svg' }));
+    m.getConfig.mockResolvedValue(cfg({ logoType: 'image', logoUrl: '/branding/kayard-road-mark.svg' }));
     m.updateConfig.mockResolvedValue({ success: true, config: {} });
     await openBranding();
     const input = screen.getByLabelText('Footer background value');

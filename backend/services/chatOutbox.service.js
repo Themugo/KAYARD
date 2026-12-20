@@ -31,7 +31,7 @@ export const buildNewMessageEvent = (chatId, m) => ({
 
 export const markChatOutboxResult = async (eventId, ok, error = null) => {
   if (disabledReason) return false;
-  try { await rpc("kayad_finish_chat_outbox", { p_event_id: eventId, p_ok: ok, p_error: error ? String(error.message || error) : null }); return true; }
+  try { await rpc("kayard_finish_chat_outbox", { p_event_id: eventId, p_ok: ok, p_error: error ? String(error.message || error) : null }); return true; }
   catch (e) { logWarn("chat outbox finish failed", { eventId, error: e?.message }); return false; }
 };
 
@@ -59,8 +59,8 @@ export const runChatOutboxOnce = async ({ limit = 20, leaseSeconds = 60, minAgeS
   if (disabledReason) return { claimed: 0, delivered: 0, failed: 0, disabled: disabledReason };
   const { sendNotification } = await import("./notification.service.js");
   const notify = deps.notify || sendNotification;
-  const exists = deps.exists || (async (userId, messageId) => Boolean(await rpc("kayad_chat_notification_exists", { p_user_id: userId, p_message_id: messageId })));
-  const rows = await rpc("kayad_claim_chat_outbox", { p_limit: limit, p_lease_seconds: leaseSeconds, p_min_age_seconds: minAgeSeconds });
+  const exists = deps.exists || (async (userId, messageId) => Boolean(await rpc("kayard_chat_notification_exists", { p_user_id: userId, p_message_id: messageId })));
+  const rows = await rpc("kayard_claim_chat_outbox", { p_limit: limit, p_lease_seconds: leaseSeconds, p_min_age_seconds: minAgeSeconds });
   let delivered = 0, failed = 0;
   for (const row of rows || []) {
     try { await deliverChatOutboxEvent(row, { ...deps, notify, exists }); await markChatOutboxResult(row.event_id, true); delivered++; }
@@ -69,7 +69,7 @@ export const runChatOutboxOnce = async ({ limit = 20, leaseSeconds = 60, minAgeS
   return { claimed: (rows || []).length, delivered, failed };
 };
 
-export const getChatOutboxStats = async () => rpc("kayad_chat_outbox_stats", {});
+export const getChatOutboxStats = async () => rpc("kayard_chat_outbox_stats", {});
 
 export const startChatOutboxWorker = ({ intervalMs = 15000, minAgeSeconds = 30 } = {}) => {
   if (process.env.CHAT_OUTBOX_WORKER === "off") return { stop() {} };
@@ -83,7 +83,7 @@ export const startChatOutboxWorker = ({ intervalMs = 15000, minAgeSeconds = 30 }
         const st = await getChatOutboxStats();
         if (st.dead > 0 || st.oldestUndeliveredSeconds > 300) logWarn("chat outbox backlog", st);
       }
-      if (ticks % 240 === 0) await rpc("kayad_purge_chat_outbox", { p_retention_days: 7 });
+      if (ticks % 240 === 0) await rpc("kayard_purge_chat_outbox", { p_retention_days: 7 });
     } catch (e) { logWarn("chat outbox tick failed", { error: e?.message }); } finally { running = false; }
   };
   const timer = setInterval(tick, intervalMs); timer.unref?.();

@@ -1,4 +1,4 @@
-# R23 fix (KAYAD Phase 38): this ConfigMap previously existed but was never
+# R23 fix (KAYARD Phase 38): this ConfigMap previously existed but was never
 # actually consumed — backend/deployment.yaml had no `envFrom` referencing it,
 # so none of these values ever reached the container (NODE_ENV/PORT were
 # separately duplicated as literal values directly in the Deployment, masking
@@ -10,8 +10,8 @@
 apiVersion: v1
 kind: ConfigMap
 metadata:
-  name: kayad-backend-config
-  namespace: kayad
+  name: kayard-backend-config
+  namespace: kayard
 data:
   NODE_ENV: "production"
   MPESA_ENV: "production"
@@ -24,7 +24,7 @@ data:
   # Required by backend/utils/env.js's validateEnv() in production — without
   # these, every backend pod calls process.exit(1) before binding to its port
   # (confirmed by running validateEnv() directly against this manifest's exact
-  # env set; see KAYAD_PHASE38_GAP_AND_RISK_REGISTER.md R23 for the evidence).
+  # env set; see KAYARD_PHASE38_GAP_AND_RISK_REGISTER.md R23 for the evidence).
   FRONTEND_URL: "https://kayard.co.ke"
   BACKEND_URL: "https://api.kayard.co.ke"
   BREVO_FROM_EMAIL: "no-reply@kayard.co.ke"

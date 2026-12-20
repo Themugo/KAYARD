@@ -11,7 +11,7 @@ Everything here is **local and disposable-only**. Every script refuses a databas
 | `ui/ui_5f10.mjs` | 23 Chromium checks (desktop/tablet/phone, axe WCAG2A/AA, keyboard) | real disposable stack + headless Chromium |
 
 ## Re-running (loopback only)
-1. Disposable PostgreSQL 16 on 127.0.0.1 with the local Supabase shim and all repo migrations replayed (`kayad5f10_full_disposable` = base replay + the 5F.10 migration). `npm run test:pg:stage5f10` clones that template into a throw-away `*_disposable` database and drops it afterwards. Set `PG_TEMPLATE_DB`, `PGHOST`, `PGPORT`, `PGUSER`.
+1. Disposable PostgreSQL 16 on 127.0.0.1 with the local Supabase shim and all repo migrations replayed (`kayard5f10_full_disposable` = base replay + the 5F.10 migration). `npm run test:pg:stage5f10` clones that template into a throw-away `*_disposable` database and drops it afterwards. Set `PG_TEMPLATE_DB`, `PGHOST`, `PGPORT`, `PGUSER`.
 2. For the HTTP/UI scripts start PostgREST on a clone of the template, a prefix proxy (`/rest/v1`→root), the backend (`SUPABASE_URL` → proxy, a *local* JWT secret), and for the UI `VITE_DEV_API_TARGET=<backend> npx vite`. Then `JWT_SECRET=<local secret> npm run test:http:stage5f10` and `npm run test:ui:stage5f10`.
 3. Unit/integration suites need no stack: `cd backend && npm run test:jest`, `npx vitest run` at the root.
 

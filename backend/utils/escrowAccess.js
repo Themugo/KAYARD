@@ -56,7 +56,7 @@ export function canViewAnyEscrow(user) {
 
 // Roles that may drive money-moving escrow actions (release, refund, close)
 // and act on behalf of a party (confirm vehicle / delivery). This mirrors the
-// role lists inside the database function kayad_transition_escrow_atomic and
+// role lists inside the database function kayard_transition_escrow_atomic and
 // services/escrowStateMachine.js. The database trusts the p_role string the
 // application passes, so this check is the real gate: it must be applied
 // before a handler hands "admin" to the service layer.

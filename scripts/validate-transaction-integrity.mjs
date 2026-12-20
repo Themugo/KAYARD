@@ -1,3 +1,4 @@
+import "./lib/finalSchemaView.mjs";
 import fs from "node:fs";
 import path from "node:path";
 
@@ -17,14 +18,14 @@ const favorites = read("backend/controllers/favoriteController.js");
 
 pass("No stale Mongo session cleanup remains in bid controller", !bidController.includes("session.abortTransaction") && !bidController.includes("session.endSession"));
 pass("Auto-bid uses atomic RPC", bidController.includes("atomicAutoBid"));
-pass("Atomic auto-bid RPC wrapper exists", atomic.includes("kayad_auto_bid_atomic"));
-pass("Atomic auction close RPC wrapper exists", atomic.includes("kayad_close_auction_atomic"));
+pass("Atomic auto-bid RPC wrapper exists", atomic.includes("kayard_auto_bid_atomic"));
+pass("Atomic auction close RPC wrapper exists", atomic.includes("kayard_close_auction_atomic"));
 pass("Auction close service delegates settlement to DB", close.includes("atomicCloseAuction"));
 pass("Auction close supports forced winner atomically", close.includes("winnerBidId"));
 pass("Canonical refund ledger migration exists", refundMigration.includes("INSERT INTO refunds"));
 pass("Refund duplicate protection exists", refundMigration.includes("idx_refunds_one_active_per_payment"));
-pass("Auto-bid function locks car row", migration.includes("kayad_auto_bid_atomic") && migration.includes("FOR UPDATE"));
-pass("Close function locks car row", migration.includes("kayad_close_auction_atomic") && migration.includes("FOR UPDATE"));
+pass("Auto-bid function locks car row", migration.includes("kayard_auto_bid_atomic") && migration.includes("FOR UPDATE"));
+pass("Close function locks car row", migration.includes("kayard_close_auction_atomic") && migration.includes("FOR UPDATE"));
 pass("Close function marks winner and losers", migration.includes("status = 'won'") && migration.includes("status = 'lost'"));
 pass("Reconciliation uses refunds table", reconciliation.includes('findAll("refunds"'));
 pass("Refund endpoint is truthful", escrowController.includes("Escrow refund queued for processing"));

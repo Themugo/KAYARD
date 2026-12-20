@@ -69,7 +69,7 @@ describe("CL-2 a local revocation followed by a database hiccup must fail closed
 describe("CL-3 'not installed' must not downgrade to the env list once the store has been seen", () => {
   test("PGRST202 after a good read ⇒ fail closed; the removed designated owner does NOT regain privilege", async () => {
     let installed = true;
-    registry.__testing.enable(async () => (installed ? snap([[U2, "someone@example.test"]]) : { data: null, error: { code: "PGRST202", message: "Could not find the function public.kayad_owner_snapshot in the schema cache" } }));
+    registry.__testing.enable(async () => (installed ? snap([[U2, "someone@example.test"]]) : { data: null, error: { code: "PGRST202", message: "Could not find the function public.kayard_owner_snapshot in the schema cache" } }));
     await registry.ensureFresh();
     expect(owners.isOwnerEmail("designated-a@example.test")).toBe(false);
     installed = false; now += 1500; registry.invalidate({ taint: false });

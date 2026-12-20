@@ -84,14 +84,14 @@ const ORGANIZERS = {
     id: 'org-ncba',
     name: 'our escrow custodian',
     type: 'commercial_bank' as AuctionOrganizerType,
-    logo: 'https://ui-avatars.com/api/?name=KAYAD&background=1E3063&color=fff&size=128',
+    logo: 'https://ui-avatars.com/api/?name=KAYARD&background=1E3063&color=fff&size=128',
     isVerified: true,
     verificationBadge: 'bank' as const,
     profileUrl: '/organizer/ncba-bank',
     contact: {
       phone: '+254 722 889 012',
       email: 'repossessed@ncbank.co.ke',
-      address: 'KAYAD Tower, Upper Hill Road, Nairobi',
+      address: 'KAYARD Tower, Upper Hill Road, Nairobi',
       website: 'https://www.ncbagroup.com/kenya',
       businessHours: 'Mon-Fri: 8:00 AM - 5:00 PM',
       operatingRegion: 'Nationwide',
@@ -101,7 +101,7 @@ const ORGANIZERS = {
     completedAuctions: 156,
     paymentDetails: {
       bankName: 'our escrow custodian PLC',
-      accountName: 'KAYAD Asset Disposal Account',
+      accountName: 'KAYARD Asset Disposal Account',
       accountNumber: '0123456789012',
       paybill: '880100',
     },
@@ -238,7 +238,7 @@ export const INITIAL_AUCTION_SESSIONS: AuctionSession[] = [
     termsAndConditions: [
       'the partner bank Repossession Asset Sale #4092.',
       '150-Point physical inspection report available for download.',
-      'Logbook title transfer handled directly via KAYAD Escrow Vault & NTSA TIMS.',
+      'Logbook title transfer handled directly via KAYARD Escrow Vault & NTSA TIMS.',
       'Winning bidder must complete payment within 48 hours.'
     ],
     bidHistory: [
@@ -335,7 +335,7 @@ export const INITIAL_AUCTION_SESSIONS: AuctionSession[] = [
     reserveMet: true,
     termsAndConditions: [
       'Auction completed and reserve met.',
-      'Payment transferred via KAYAD Escrow Vault.'
+      'Payment transferred via KAYARD Escrow Vault.'
     ],
     bidHistory: [
       { id: 'be1', bidderName: 'Peter O.', bidderLocation: 'Mombasa', amount: 3200000, timestamp: 'Ended 4 days ago', status: 'Winning' },

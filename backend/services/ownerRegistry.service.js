@@ -30,7 +30,7 @@ const staleMax = () => num(process.env.OWNER_REGISTRY_STALE_MAX_MS, 30000);
 const NOT_INSTALLED = (error) => {
   const code = String(error?.code || "");
   const msg = String(error?.message || "");
-  return code === "PGRST202" || code === "42883" || /could not find the function|does not exist/i.test(msg) && /kayad_owner_snapshot/i.test(msg);
+  return code === "PGRST202" || code === "42883" || /could not find the function|does not exist/i.test(msg) && /kayard_owner_snapshot/i.test(msg);
 };
 
 /** Strict parse. Anything unexpected throws → treated as an unreadable store (fail closed), never as "no owners needed". */
@@ -52,7 +52,7 @@ export function parseSnapshot(data) {
 
 async function load() {
   if (store) return store();
-  return getSupabase().rpc("kayad_owner_snapshot");
+  return getSupabase().rpc("kayard_owner_snapshot");
 }
 
 async function refresh() {

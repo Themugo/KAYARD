@@ -37,10 +37,10 @@ pass("Compose healthcheck does not depend on curl being installed", /\["CMD", "n
 pass("Render Key Value wiring uses modern keyvalue type", /type:\s*keyvalue/.test(render) && /type:\s*keyvalue/.test(staging));
 pass("staging email provider is Brevo-only", /BREVO_API_KEY/.test(staging) && !/SENDGRID_API_KEY|EMAIL_HOST|EMAIL_PORT|EMAIL_USER|EMAIL_PASS/.test(staging));
 pass("runtime build identity uses Render's documented commit variable", /RENDER_GIT_COMMIT/.test(server) && !/RENDER_GIT_COMMIT_SHA/.test(server));
-pass("health exposes runtime build identity", /buildId: req\.app\?\.locals\?\.kayadBuildId/.test(health));
-pass("runtime identity response headers are emitted", /X-KAYAD-Build-ID/.test(server) && /X-KAYAD-Environment/.test(server));
+pass("health exposes runtime build identity", /buildId: req\.app\?\.locals\?\.kayardBuildId/.test(health));
+pass("runtime identity response headers are emitted", /X-KAYARD-Build-ID/.test(server) && /X-KAYARD-Environment/.test(server));
 pass("production verifier accepts the backend's real health status", /\['ok', 'healthy', 'degraded'\]/.test(verifier));
-pass("production verifier checks runtime build identity", /x-kayad-build-id|payload\?\.buildId/.test(verifier));
+pass("production verifier checks runtime build identity", /x-kayard-build-id|payload\?\.buildId/.test(verifier));
 pass("Vercel proxies /api before SPA fallback", (() => {
   const rw = vercel.rewrites || [];
   const api = rw.findIndex((r) => r.source === "/api/:path*" && r.destination === "https://api.kayard.co.ke/api/:path*");

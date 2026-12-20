@@ -50,7 +50,7 @@ Evidence is from executed flows (`ci/db-journeys/19_dealer_ledger_reconciliation
 |---|---|---|
 | Dealer dashboard (owner) | Command centre figures equal escrow, payout, refund and ledger records for every flow exercised | Direct-mode sales are not represented (D4) |
 | Team workspace (members) | Inventory/Leads/Customers tabs follow permissions | There was no overview; now a permission-aware **Overview** tab (see `DEALER-TEAM-WORKSPACE-OVERVIEW.md`). Assigned enquiries and tasks are not supported by the data model |
-| Banking and payouts | Settlement details, payout state machine, ledger posting on payout | **`kayad_prepare_dealer_payout_atomic` fails for every call (D1), on the hosted database too**: no payout can be created |
+| Banking and payouts | Settlement details, payout state machine, ledger posting on payout | **`kayard_prepare_dealer_payout_atomic` fails for every call (D1), on the hosted database too**: no payout can be created |
 | Escrow release | Ledger posting is atomic with the state change | Release API answers 400 after committing (D3); commission is recomputed at release (D2) |
 | Legacy `/earnings`, `/summary` | Isolated per dealership | Total is 0 for released sales; the list shows unreleased payments (see `LEGACY-EARNINGS-ENDPOINT-AUDIT.md`). No mounted screen consumes them |
 | Hosted schema | Core financial tables and all columns the endpoint reads exist | Six tables used by repository code are absent (D6); the endpoint now hides figures from missing optional sources |

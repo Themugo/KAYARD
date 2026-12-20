@@ -16,7 +16,7 @@ const checks = [
   ['Account profile is supplied by the canonical Profile component', /profileContent=\{<Profile/.test(app) && /personalSection==='account'/.test(hub)],
   ['Single personal mobile dock has the five approved destinations', ['Home','Buy/Sell','Auctions','Services','Account'].every((l) => dockSrc.includes(`label: '${l}'`))],
   ['Sell (menu Sell Vehicle action) opens Create Listing inside the unified dashboard', /dashboard:create-listing/.test(navbarSrc) && app.includes("if (path === '/sell' || path === '/sell-car' || path === '/sell-vehicle') return <Navigate to=\"/?nav=dashboard&section=create-listing\"")],
-  ['Listing wizard keeps canonical vehicle create API and draft state', /createCar\(/.test(seller) && /kayad\.privateSeller\.listingDraft\.v1/.test(seller)],
+  ['Listing wizard keeps canonical vehicle create API and draft state', /createCar\(/.test(seller) && /kayard\.privateSeller\.listingDraft\.v1/.test(seller)],
   ['Participant escrow is the single personal deals surface', /ParticipantEscrowDesk/.test(buyer) && !/EscrowCenterSection|getMyEscrows/.test(seller)],
   ['Responsive dock safe-area spacing remains enabled', /safe-area-inset-bottom/.test(dockSrc) && menuCss.includes('kayard-mobile-bottom-nav') && menuCss.includes('env(safe-area-inset-bottom)')],
   ['Dealer business navigation remains independent', /DealerDashboard/.test(app) && /dealership-workspace/.test(hub)],

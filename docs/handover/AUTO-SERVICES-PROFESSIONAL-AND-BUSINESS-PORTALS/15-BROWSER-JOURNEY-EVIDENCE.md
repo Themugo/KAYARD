@@ -11,7 +11,7 @@
 ## Journey 49 — garage and professionals against the real SQL (not a browser journey)
 * `ci/db-journeys/49_r16_garage_and_professionals.mjs` drives the real RPCs on the disposable DB through the backend services: **55 / 55 PASS** in the final runs. Included in `run.sh`.
 
-## Regression browser journeys (inside `run.sh`, `KAYAD_CI_BROWSER=1`)
+## Regression browser journeys (inside `run.sh`, `KAYARD_CI_BROWSER=1`)
 Three consecutive full runs, each `overall=PASS`; journeys 43 (browser UI), 44 (two auto-services models), 46 (R15 legacy inspector + tenant isolation), 47 (R15 migration rehearsal) and 49 each `fails=0` in all three runs.
 
 ## Not run this segment

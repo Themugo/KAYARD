@@ -1,5 +1,5 @@
 // Dealer registration contract (scenarios 1-3) through the REAL CSRF, routes, validation, controller and model layer against a fake
-// PostgREST that enforces the repo schema and mirrors kayad_register_identity_atomic (users + user_auth + the trigger-created dealers row).
+// PostgREST that enforces the repo schema and mirrors kayard_register_identity_atomic (users + user_auth + the trigger-created dealers row).
 process.env.NODE_ENV = "test";
 process.env.REGISTRATION_IP_RATE_LIMIT_MAX = "100000"; // the aggregate per-IP sign-up limiter (audit H1) must not throttle this in-process suite
 process.env.JWT_SECRET ||= "test-jwt-secret-test-jwt-secret-1234";
@@ -98,7 +98,7 @@ describe("dealer registration creates the expected pending records (scenarios 1,
 
 describe("registration when the database migration is missing (the hosted condition)", () => {
   let h;
-  beforeAll(async () => { h = await boot({ missingFunctions: ["kayad_register_identity_atomic"] }); });
+  beforeAll(async () => { h = await boot({ missingFunctions: ["kayard_register_identity_atomic"] }); });
   afterAll(async () => { await h.close(); });
   it("fails with 503 DATABASE_MIGRATION_REQUIRED and creates nothing", async () => {
     const res = await h.post({ name: "Late", email: "late@example.com", password: PASS, role: "dealer", businessName: "Late Motors", location: "Mombasa", phone: "0712345678" });

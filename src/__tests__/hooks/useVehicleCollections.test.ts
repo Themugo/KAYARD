@@ -4,7 +4,7 @@ import { useVehicleCollections } from '../../hooks/useVehicleCollections';
 import { Vehicle } from '../../types';
 
 /**
- * KAYAD Phase 1 (architecture hardening) - first coverage for this
+ * KAYARD Phase 1 (architecture hardening) - first coverage for this
  * hook, extracted verbatim from App.tsx. Verifies the moved logic
  * preserves the saved-vehicle contract. Phase 47 moves comparison out
  * of this hook into the app's single persisted CompareContext source.
@@ -82,7 +82,7 @@ describe('useVehicleCollections', () => {
 });
 
 /**
- * KAYAD Phase 2 (eliminate mock business state) - real favorites
+ * KAYARD Phase 2 (eliminate mock business state) - real favorites
  * integration. Every test mocks fetch() and asserts on the actual
  * request made or the actual resulting state, matching this program's
  * established standard (real request shapes, not just "doesn't crash").

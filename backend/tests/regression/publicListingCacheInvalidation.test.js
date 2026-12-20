@@ -15,7 +15,7 @@ describe("public listing cache invalidation (in-memory)", () => {
 
   test("helper covers every cache family that serves public inventory, including vehicle_search", () => {
     expect([...PUBLIC_LISTING_CACHE_PATTERNS].sort()).toEqual(
-      ["cache:GET:/api/cars*", "cache:GET:/api/v1/cars*", "cache:GET:/api/valuation/matrix*", "cars:list:*", "kayad:search:facets:*", "kayad:search:suggestions:*", "vehicle_search:*"].sort(),
+      ["cache:GET:/api/cars*", "cache:GET:/api/v1/cars*", "cache:GET:/api/valuation/matrix*", "cars:list:*", "kayard:search:facets:*", "kayard:search:suggestions:*", "vehicle_search:*"].sort(),
     );
   });
 
@@ -23,16 +23,16 @@ describe("public listing cache invalidation (in-memory)", () => {
     const listingKey = 'vehicle_search:anonymous:/:{"brand":"Toyota","limit":"50"}:';
     await cache.cacheSet(listingKey, { data: [{ id: "deleted-car" }] }, 300);
     await cache.cacheSet("cars:list:page1", { x: 1 }, 300);
-    await cache.cacheSet("kayad:search:facets:{}", { x: 1 }, 300);
-    await cache.cacheSet("kayad:search:suggestions:toy", { x: 1 }, 300);
+    await cache.cacheSet("kayard:search:facets:{}", { x: 1 }, 300);
+    await cache.cacheSet("kayard:search:suggestions:toy", { x: 1 }, 300);
     await cache.cacheSet("cache:GET:/api/admin/stats", { keep: true }, 300);
 
     await invalidatePublicListingCaches();
 
     expect(await cache.cacheGet(listingKey)).toBeNull();
     expect(await cache.cacheGet("cars:list:page1")).toBeNull();
-    expect(await cache.cacheGet("kayad:search:facets:{}")).toBeNull();
-    expect(await cache.cacheGet("kayad:search:suggestions:toy")).toBeNull();
+    expect(await cache.cacheGet("kayard:search:facets:{}")).toBeNull();
+    expect(await cache.cacheGet("kayard:search:suggestions:toy")).toBeNull();
     expect(await cache.cacheGet("cache:GET:/api/admin/stats")).toEqual({ keep: true });
   });
 });

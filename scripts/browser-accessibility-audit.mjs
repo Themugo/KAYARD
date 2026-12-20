@@ -8,11 +8,11 @@ const axePath = process.env.AXE_PATH || require.resolve('axe-core/axe.min.js');
 const AXE = fs.readFileSync(axePath, 'utf8');
 const BASE = process.argv[2] || 'http://127.0.0.1:4173';
 const USERS = { public: null, buyer: { id: 'b', name: 'Wanjiru Kamau', email: 'b@example.test', role: 'user' }, dealer: { id: 'd', name: 'Prime Motors', email: 'd@example.test', role: 'dealer' }, admin: { id: 'a', name: 'James Mugo', email: 'a@example.test', role: 'superadmin' } };
-const cars = Array.from({ length: 6 }, (_, i) => ({ id: 'c' + i, _id: 'c' + i, title: `${2018 + i} Toyota Prado`, brand: 'Toyota', model: 'Prado', year: 2018 + i, price: 2500000, mileage: 50000, fuel: 'Petrol', transmission: 'Automatic', bodyType: 'SUV', city: 'Nairobi', status: 'available', images: [{ url: '/hero/kayad-prado.png' }], createdAt: new Date().toISOString() }));
+const cars = Array.from({ length: 6 }, (_, i) => ({ id: 'c' + i, _id: 'c' + i, title: `${2018 + i} Toyota Prado`, brand: 'Toyota', model: 'Prado', year: 2018 + i, price: 2500000, mileage: 50000, fuel: 'Petrol', transmission: 'Automatic', bodyType: 'SUV', city: 'Nairobi', status: 'available', images: [{ url: '/hero/kayard-prado.png' }], createdAt: new Date().toISOString() }));
 const out = { ranAt: new Date().toISOString(), axe: [], keyboard: [] }; const b = await chromium.launch();
 async function ctxFor(role, w, h) {
   const user = USERS[role]; const ctx = await b.newContext({ viewport: { width: w, height: h }, isMobile: w < 700, hasTouch: w < 700 });
-  if (user) await ctx.addInitScript(() => { try { localStorage.setItem('kayad_session_hint', '1'); } catch {} });
+  if (user) await ctx.addInitScript(() => { try { localStorage.setItem('kayard_session_hint', '1'); } catch {} });
   await ctx.route('**/api/**', (r) => { const p = new URL(r.request().url()).pathname; const j = (s, x) => r.fulfill({ status: s, contentType: 'application/json', body: JSON.stringify(x) });
     if (/auth\/csrf$/.test(p)) return j(200, { csrfToken: 'x'.repeat(48) });
     if (!user && /auth\/(refresh|session)/.test(p)) return j(401, { success: false, message: 'Not signed in' });

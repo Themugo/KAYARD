@@ -1,6 +1,6 @@
 #!/bin/bash
 # ─────────────────────────────────────────────────────────────
-# KAYAD SSL Certificate Setup Script
+# KAYARD SSL Certificate Setup Script
 # Generates self-signed certificates for development or
 # provides instructions for production SSL setup
 # ─────────────────────────────────────────────────────────────
@@ -63,7 +63,7 @@ generate_self_signed_cert() {
     openssl req -x509 -nodes -days 365 -newkey rsa:2048 \
         -keyout nginx/ssl/key.pem \
         -out nginx/ssl/cert.pem \
-        -subj "/C=KE/ST=Nairobi/L=Nairobi/O=KAYAD/OU=IT/CN=${DOMAIN}"
+        -subj "/C=KE/ST=Nairobi/L=Nairobi/O=KAYARD/OU=IT/CN=${DOMAIN}"
 
     chmod 600 nginx/ssl/key.pem
     chmod 644 nginx/ssl/cert.pem
@@ -83,7 +83,7 @@ generate_csr() {
     COUNTRY=${2:-KE}
     STATE=${3:-Nairobi}
     CITY=${4:-Nairobi}
-    ORGANIZATION=${5:-KAYAD}
+    ORGANIZATION=${5:-KAYARD}
     ORGANIZATIONAL_UNIT=${6:-IT}
 
     # Generate private key
@@ -215,7 +215,7 @@ main() {
             update_nginx_config "$2"
             ;;
         help)
-            echo "KAYAD SSL Certificate Setup Script"
+            echo "KAYARD SSL Certificate Setup Script"
             echo ""
             echo "Usage: $0 {dev|csr|letsencrypt|verify|info|update-nginx} [options]"
             echo ""
@@ -231,7 +231,7 @@ main() {
             echo ""
             echo "Examples:"
             echo "  $0 dev api.kayard.co.ke"
-            echo "  $0 csr api.kayard.co.ke KE Nairobi Nairobi KAYAD IT"
+            echo "  $0 csr api.kayard.co.ke KE Nairobi Nairobi KAYARD IT"
             echo "  $0 letsencrypt api.kayard.co.ke admin@kayard.co.ke"
             echo "  $0 verify"
             echo "  $0 info"

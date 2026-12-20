@@ -34,10 +34,10 @@ describe('signOut is server-confirmed', () => {
     authMocks.logout.mockResolvedValue(undefined);
     const { result } = renderHook(() => useAuth(), { wrapper });
     await waitFor(() => expect(result.current.user).not.toBeNull());
-    window.sessionStorage.setItem('kayad.admin.command-centre.view.v1', '{"search":"x"}');
+    window.sessionStorage.setItem('kayard.admin.command-centre.view.v1', '{"search":"x"}');
     await act(async () => { expect((await result.current.signOut()).ok).toBe(true); });
     expect(result.current.user).toBeNull();
-    expect(window.sessionStorage.getItem('kayad.admin.command-centre.view.v1')).toBeNull();
+    expect(window.sessionStorage.getItem('kayard.admin.command-centre.view.v1')).toBeNull();
   });
 
   it('treats 401 as a confirmed sign-out', async () => {

@@ -2,7 +2,7 @@
 const crypto = require('crypto');
 const { execFileSync } = require('child_process');
 const BASE = process.env.API_BASE || 'http://127.0.0.1:5055';
-const PG = { host: '127.0.0.1', port: process.env.PGPORT || '54329', user: 'postgres', db: process.env.PGDB || 'kayad_t' };
+const PG = { host: '127.0.0.1', port: process.env.PGPORT || '54329', user: 'postgres', db: process.env.PGDB || 'kayard_t' };
 if (!/^127\.0\.0\.1|^localhost/.test(new URL(BASE).host)) throw new Error('Refusing to run against a non-local API');
 const sql = (q) => execFileSync('psql', ['-h', PG.host, '-p', PG.port, '-U', PG.user, '-d', PG.db, '-Atq', '-c', q], { encoding: 'utf8' }).trim();
 const results = [];

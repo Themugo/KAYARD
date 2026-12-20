@@ -1,5 +1,5 @@
 -- ============================================================
-// KAYAD ENTERPRISE IDENTITY & ACCESS MANAGEMENT - DATABASE SCHEMA
+// KAYARD ENTERPRISE IDENTITY & ACCESS MANAGEMENT - DATABASE SCHEMA
 // Security backbone for automotive ecosystem
 -- ============================================================
 
@@ -10,7 +10,7 @@ CREATE TABLE IF NOT EXISTS users (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
 
   -- Identity
-  user_code VARCHAR(50) UNIQUE NOT NULL, -- KAYAD-User-XXXXXXXX
+  user_code VARCHAR(50) UNIQUE NOT NULL, -- KAYARD-User-XXXXXXXX
 
   -- Authentication
   email VARCHAR(200) NOT NULL UNIQUE,
@@ -61,7 +61,7 @@ CREATE TABLE IF NOT EXISTS organizations (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
 
   -- Organization
-  org_code VARCHAR(50) UNIQUE NOT NULL, -- KAYAD-Org-XXXXXXXX
+  org_code VARCHAR(50) UNIQUE NOT NULL, -- KAYARD-Org-XXXXXXXX
   org_name VARCHAR(200) NOT NULL,
   org_type VARCHAR(30) NOT NULL, -- 'dealer', 'inspection', 'auction', 'bank', 'insurance', 'government', 'fleet', 'partner', 'internal'
 

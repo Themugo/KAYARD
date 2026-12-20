@@ -201,7 +201,7 @@ export const createOrder = asyncHandler(async (req, res) => {
   // never be settled: the payment callback's inspection branch requires
   // payment.metadata.bookingId and throws "Inspection payment is missing its
   // booking reference" otherwise (services/paymentCallback.service.js), and the
-  // settlement RPC kayad_process_inspection_payment_atomic only operates on
+  // settlement RPC kayard_process_inspection_payment_atomic only operates on
   // inspection_bookings, not vehicle_inspections. The result of initiatePayment
   // was also never checked, so an invalid phone number or an in-flight payment
   // still created the inspection. A request must not take money KAYARD cannot
@@ -213,7 +213,7 @@ export const createOrder = asyncHandler(async (req, res) => {
   const { data: inspection, error } = await getSupabase().from('vehicle_inspections').insert({ car_id: carId, requester_id: req.user.id, status: 'requested', notes }).select('*').single();
   if (error) throw new AppError(error.message, 500);
 
-  const { data: bridge, error: bridgeError } = await getSupabase().rpc('kayad_bridge_inspection_execution', { p_vehicle_inspection_id: inspection.id, p_car_id: carId, p_buyer_id: req.user.id, p_provider_id: null });
+  const { data: bridge, error: bridgeError } = await getSupabase().rpc('kayard_bridge_inspection_execution', { p_vehicle_inspection_id: inspection.id, p_car_id: carId, p_buyer_id: req.user.id, p_provider_id: null });
   if (bridgeError) throw new AppError(bridgeError.message, 500);
   const chatId = bridge?.chatId || null;
   if (getIO()) getIO().to(`user_${req.user.id}`).emit('inspectionUpdated', { inspectionId: inspection.id, status: 'pending_payment', digitalInspectionId: inspection.id, chatId });
@@ -273,7 +273,7 @@ export const assign = asyncHandler(async (req, res) => {
   const { data, error } = await getSupabase().from('vehicle_inspections').update({ inspector_id: inspectorId, status: 'assigned', updated_at: new Date().toISOString() }).eq('id', inspection.id).select('*').single();
   if (error) throw new AppError(error.message, 500);
   const { data: car } = await getSupabase().from('cars').select('dealer_id').eq('id', inspection.car_id).maybeSingle();
-  const { data: chatId, error: chatError } = await getSupabase().rpc('kayad_get_or_create_inspection_chat', { p_vehicle_inspection_id: inspection.id, p_car_id: inspection.car_id, p_buyer_id: inspection.requester_id, p_seller_id: car?.dealer_id || null, p_inspector_id: inspectorId });
+  const { data: chatId, error: chatError } = await getSupabase().rpc('kayard_get_or_create_inspection_chat', { p_vehicle_inspection_id: inspection.id, p_car_id: inspection.car_id, p_buyer_id: inspection.requester_id, p_seller_id: car?.dealer_id || null, p_inspector_id: inspectorId });
   if (chatError) throw new AppError(chatError.message, 500);
   await audit(req, 'inspection_assigned', inspection, { inspectorId, from: 'requested', to: 'assigned' });
   res.json({ success: true, order: legacyOrder({ ...data, chat_id: chatId }) });

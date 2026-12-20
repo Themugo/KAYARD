@@ -8,7 +8,7 @@ const BASE = process.argv[2] || 'http://127.0.0.1:4173';
 const OUT = 'docs/audits/screenshots/dealer'; fs.mkdirSync(OUT, { recursive: true });
 const L = (o = {}) => ({ total: 0, new: 0, contacted: 0, negotiating: 0, inspectionBooked: 0, reserved: 0, sold: 0, lost: 0, ...o });
 const LONG = 'Toyota Land Cruiser Prado TX-L 7-Seater Diesel Automatic Fully Loaded Low Mileage Single Owner ' .repeat(2);
-const veh = (i, o = {}) => ({ id: `v${i}`, title: `2019 Toyota Prado ${i}`, image: '/hero/kayad-prado.png', status: 'available', views: 120 * i, leads: i, price: 5200000, ...o });
+const veh = (i, o = {}) => ({ id: `v${i}`, title: `2019 Toyota Prado ${i}`, image: '/hero/kayard-prado.png', status: 'available', views: 120 * i, leads: i, price: 5200000, ...o });
 const mk = (o) => ({ success: true, data: { overview: { totalListings: 0, totalViews: 0, leads: L(), revenue: { total: 0 }, listingStatus: {}, ...o.overview }, recentActivity: o.activity || [], topPerformers: { vehicles: o.vehicles || [] } } });
 const STATES = {
   'new-dealer': mk({}),
@@ -23,7 +23,7 @@ const VPS = [320, 360, 390, 768, 1024, 1440];
 const browser = await chromium.launch(); let fails = 0;
 for (const [name, payload] of Object.entries(STATES)) for (const w of VPS) {
   const ctx = await browser.newContext({ viewport: { width: w, height: w < 700 ? 800 : 900 }, isMobile: w < 700, hasTouch: w < 700 });
-  await ctx.addInitScript(() => localStorage.setItem('kayad_session_hint', '1'));
+  await ctx.addInitScript(() => localStorage.setItem('kayard_session_hint', '1'));
   const page = await ctx.newPage(); const errs = []; page.on('pageerror', (e) => errs.push(e.message));
   await page.route('**/api/**', (r) => { const p = new URL(r.request().url()).pathname; const j = (s, b) => r.fulfill({ status: s, contentType: 'application/json', body: JSON.stringify(b) });
     if (/csrf$/.test(p)) return j(200, { success: true, csrfToken: 'x'.repeat(48) });

@@ -2,7 +2,7 @@ import { getSupabase } from "../utils/supabase.js";
 
 /**
  * Canonical dealer listing lifecycle (Draft -> Active -> Paused -> Sold). Every status change that matters to a transaction goes
- * through kayad_dealer_listing_lifecycle_atomic, which locks the listing row, refuses while a funded escrow / purchase outcome /
+ * through kayard_dealer_listing_lifecycle_atomic, which locks the listing row, refuses while a funded escrow / purchase outcome /
  * accepted-offer settlement / auction or bids exist, writes status + sold flag + sold_at and the audit/sale row in ONE transaction.
  * Individual mark-sold, bulk sold and the dealer-platform bulk endpoint all use this module, so there is no second implementation.
  */
@@ -41,7 +41,7 @@ export function mapLifecycleError(error) {
 }
 
 export async function transitionDealerListing({ dealerId, carId, action, actorId = null, sale = {} }) {
-  const { data, error } = await getSupabase().rpc("kayad_dealer_listing_lifecycle_atomic", {
+  const { data, error } = await getSupabase().rpc("kayard_dealer_listing_lifecycle_atomic", {
     p_car_id: carId, p_dealer_id: dealerId, p_action: action, p_actor_id: actorId || dealerId, p_sale: sale || {},
   });
   if (error) throw mapLifecycleError(error);

@@ -24,7 +24,7 @@ check('Production security gate retained', exists('scripts/validate-security-rel
 check('Phase 6 release gate retained', exists('scripts/validate-node-runtime-release-gate.mjs') && exists('scripts/certify-live.mjs'));
 check('No private-key material in operational files', !/(BEGIN (RSA|OPENSSH|EC) PRIVATE KEY|ghp_[A-Za-z0-9]{20,}|sk-[A-Za-z0-9]{20,})/.test(read('backend/config/alerting.js')+read('backend/config/sentry.js')));
 
-console.log('===== KAYAD PHASE 8 OPERATIONS & RECOVERY CERTIFICATION =====');
+console.log('===== KAYARD PHASE 8 OPERATIONS & RECOVERY CERTIFICATION =====');
 for(const [n,o,d] of checks) console.log(`${o?'PASS':'FAIL'} | ${n}${d?` | ${d}`:''}`);
 console.log(`\nRESULT: ${checks.length-failures.length}/${checks.length} PASS`);
 if(failures.length){console.error('\nFailures:\n- '+failures.join('\n- '));process.exit(1)}

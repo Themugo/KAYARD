@@ -6,7 +6,7 @@ Scope honesty: this run did **not** execute authenticated lifecycle journeys. Fi
 
 | Lifecycle | Code present | Backend tests | DB | Status |
 |---|---|---|---|---|
-| Listings & moderation | yes (`carController`, verification controllers) | jest suites pass (personal listing photo-removal fails only due to missing `CLOUDINARY_*` env; passes 11/11 with placeholders) | `kayad_personal_listing_lifecycle_atomic` applies locally; **absent on hosted** | PARTIAL - code verified, hosted not ready |
+| Listings & moderation | yes (`carController`, verification controllers) | jest suites pass (personal listing photo-removal fails only due to missing `CLOUDINARY_*` env; passes 11/11 with placeholders) | `kayard_personal_listing_lifecycle_atomic` applies locally; **absent on hosted** | PARTIAL - code verified, hosted not ready |
 | Private seller listing | yes; capability model, not a second account | `personalListing*` tests (1 jest-collection defect, below) | as above | PARTIAL |
 | Dealer listings | yes | dealer tests pass | present on hosted (older migrations) | VERIFIED (code/tests) |
 | Offers / counteroffers / negotiation | `leadRoutes.js` -> `offerNegotiationController.js` -> `offerNegotiation.service.js` (`performOfferAction` takes `idempotencyKey`) | **only 1 jest file references it** (`buyerNegotiationChatReference.test.js`); no behavioural test of the offer state machine or its idempotency found | `marketplace_offers` with `idx_marketplace_offers_one_pending_per_lead` unique index applies locally; **absent on hosted** | **GAP: untested state machine; not deployable to hosted yet** |

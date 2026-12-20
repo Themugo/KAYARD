@@ -1,6 +1,6 @@
 # 13 - Database and migration reconciliation
 
-Hosted project "KAYAD EA", read-only SELECT only. Nothing was written or applied.
+Hosted project "KAYARD EA", read-only SELECT only. Nothing was written or applied.
 
 ## History (VERIFIED, `evidence/hosted-migrations.txt`)
 - 135 hosted migrations, last version `20260922060457`. Repo has 209 migration files that apply cleanly to a fresh database.

@@ -200,7 +200,7 @@ async function run() {
     await page.context().close();
   }
   // 4b. real raster assets shipped in the repo (not inventory photographs): proves object-fit behaviour on real PNG/WebP/JPEG files
-  for (const [asset, i] of [['/hero/kayad-nairobi-kicc.jpg', 0], ['/hero/kayad-land-cruiser-cutout.png', 1], ['/hero/kayad-mercedes-gle-mobile.webp', 5]]) {
+  for (const [asset, i] of [['/hero/kayard-nairobi-kicc.jpg', 0], ['/hero/kayard-land-cruiser-cutout.png', 1], ['/hero/kayard-mercedes-gle-mobile.webp', 5]]) {
     for (const w of [390, 768, 1440]) {
       const page = await newPage(browser, w, heightFor(w), [mkCar(i, { images: [{ url: asset }] }), mkCar(2)]);
       const tag = `raster ${path.basename(asset)} @${w}`; const m = await layout(page, tag, '', w);

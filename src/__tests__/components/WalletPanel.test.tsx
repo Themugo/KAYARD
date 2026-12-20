@@ -14,7 +14,7 @@ beforeEach(() => { vi.clearAllMocks(); });
 
 describe('WalletPanel', () => {
   it('lets a loser keep the refund in the wallet, then reloads', async () => {
-    w.get.mockResolvedValueOnce({ wallet: { balance: 0, transactions: [], refundable: [{ holdId: 'h1', auctionId: 'a1', amount: 5000, custody: 'kayad' }] } })
+    w.get.mockResolvedValueOnce({ wallet: { balance: 0, transactions: [], refundable: [{ holdId: 'h1', auctionId: 'a1', amount: 5000, custody: 'kayard' }] } })
          .mockResolvedValue({ wallet: { balance: 5000, transactions: [], refundable: [] } });
     w.refund.mockResolvedValue({});
     render(<WalletPanel auctionId="a1" />);
@@ -23,7 +23,7 @@ describe('WalletPanel', () => {
     expect(await screen.findByText('KES 5000')).toBeInTheDocument();
   });
   it('can send the refund to M-Pesa', async () => {
-    w.get.mockResolvedValue({ wallet: { balance: 0, transactions: [], refundable: [{ holdId: 'h1', auctionId: 'a1', amount: 5000, custody: 'kayad' }] } });
+    w.get.mockResolvedValue({ wallet: { balance: 0, transactions: [], refundable: [{ holdId: 'h1', auctionId: 'a1', amount: 5000, custody: 'kayard' }] } });
     w.refund.mockResolvedValue({});
     render(<WalletPanel />);
     fireEvent.click(await screen.findByText('Send to my M-Pesa'));

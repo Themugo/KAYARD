@@ -10,7 +10,7 @@ export type ReleaseInfo = { releaseId?: string; commit?: string; generatedAt?: s
 const UNKNOWN = new Set(['', 'dev', 'unknown']);
 
 export function getRunningReleaseId(): string {
-  try { return typeof __KAYAD_RELEASE_ID__ === 'string' ? __KAYAD_RELEASE_ID__ : 'dev'; } catch { return 'dev'; }
+  try { return typeof __KAYARD_RELEASE_ID__ === 'string' ? __KAYARD_RELEASE_ID__ : 'dev'; } catch { return 'dev'; }
 }
 
 export function isNewerRelease(running: string, remote?: string | null): boolean {
@@ -48,8 +48,8 @@ export function startReleaseWatcher(opts: {
   return () => { stopped = true; doc.removeEventListener('visibilitychange', onVisible); win.removeEventListener('focus', onVisible); win.clearInterval(timer); };
 }
 
-const RELOAD_KEY = 'kayad_chunk_reload';
-export const STALE_CHUNK_EVENT = 'kayad:stale-chunk';
+const RELOAD_KEY = 'kayard_chunk_reload';
+export const STALE_CHUNK_EVENT = 'kayard:stale-chunk';
 
 /**
  * A lazy chunk that no longer exists on the host (old HTML after a deploy) fails to load. Recovery = ONE reload per 60 s.

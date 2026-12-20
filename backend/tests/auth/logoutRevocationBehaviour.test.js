@@ -1,7 +1,7 @@
 // Stage 3 (2026-10-13) — BEHAVIOURAL logout contract (closes the Stage 2 gap "no behavioural logout-then-reuse test").
 // Uses the REAL middleware/auth.js protect(), the REAL authController logout()/refreshToken(), the REAL JWT signing in
 // utils/generateToken.js and real jsonwebtoken. Only persistence is replaced by a small STATEFUL in-memory store whose
-// rotate() mirrors kayad_rotate_refresh_token (20260930110000): revoked/expired/version-mismatched → family revoked,
+// rotate() mirrors kayard_rotate_refresh_token (20260930110000): revoked/expired/version-mismatched → family revoked,
 // status 'reuse_detected'; otherwise one new row and the old row revoked. The SQL itself is rehearsed on PostgreSQL by
 // scripts/rehearse-extended-migration-local.sh (C1–C8, S7b). No network, no database, no email.
 import { jest, describe, test, expect, beforeEach } from "@jest/globals";

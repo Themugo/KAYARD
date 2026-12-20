@@ -321,7 +321,7 @@ export const b2cCallback = async (req, res) => {
           const providerAmount = Number(result.amount);
           const expectedAmount = Number(payoutForVerification.net_amount);
           if (!Number.isFinite(providerAmount) || Math.round(providerAmount * 100) !== Math.round(expectedAmount * 100)) {
-            await sb.rpc("kayad_mark_dealer_payout_atomic", {
+            await sb.rpc("kayard_mark_dealer_payout_atomic", {
               p_payout: payout.id,
               p_status: "failed",
               p_conversation_id: conversationId,
@@ -332,7 +332,7 @@ export const b2cCallback = async (req, res) => {
           }
         }
 
-        await sb.rpc("kayad_mark_dealer_payout_atomic", {
+        await sb.rpc("kayard_mark_dealer_payout_atomic", {
           p_payout: payout.id,
           p_status: result.success ? "paid" : "failed",
           p_conversation_id: conversationId,

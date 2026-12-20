@@ -709,7 +709,7 @@ class IdentityService {
 
   async generateUserCode() {
     const timestamp = Date.now().toString(36).toUpperCase();
-    return `KAYAD-User-${timestamp.slice(-8)}`;
+    return `KAYARD-User-${timestamp.slice(-8)}`;
   }
 
   async hashPassword(password) {

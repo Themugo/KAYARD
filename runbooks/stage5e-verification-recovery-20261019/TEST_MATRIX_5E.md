@@ -1,6 +1,6 @@
 # Test matrix (Stage 5E — verification-recovery scope)
 
-Evidence tiers: **S** source inspection · **M** mocked unit/integration · **P** disposable PostgreSQL · **R** disposable real stack (real SPA + API + PostgreSQL, **stub** mail/SMS/Cloudinary — *not* live delivery) · **B** real Chromium on the disposable stack. **No hosted (H) or live (L) evidence was produced in this stage.** Environment: Node v22.22.2, npm 10.9.4, PostgreSQL 16 on 127.0.0.1:54339, DB `kayad5c_disposable` (+ `*_disposable` clones). Logs: `evidence/stage5e2-20261019/`.
+Evidence tiers: **S** source inspection · **M** mocked unit/integration · **P** disposable PostgreSQL · **R** disposable real stack (real SPA + API + PostgreSQL, **stub** mail/SMS/Cloudinary — *not* live delivery) · **B** real Chromium on the disposable stack. **No hosted (H) or live (L) evidence was produced in this stage.** Environment: Node v22.22.2, npm 10.9.4, PostgreSQL 16 on 127.0.0.1:54339, DB `kayard5c_disposable` (+ `*_disposable` clones). Logs: `evidence/stage5e2-20261019/`.
 
 | Check | Command | Tier | Result (observed) | Limitations |
 |---|---|---|---|---|

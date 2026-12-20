@@ -8,7 +8,7 @@ if (!rel.releaseId) fail.push('release.json has no releaseId'); else ok(`release
 const meta = html.match(/<meta name="kayard-release" content="([^"]+)"/)?.[1];
 if (meta !== rel.releaseId) fail.push(`index.html meta (${meta}) != release.json (${rel.releaseId})`); else ok('index.html meta matches release.json');
 const sw = read('sw.js');
-if (sw.includes('__KAYAD_RELEASE_ID__')) fail.push('sw.js contains an unresolved release placeholder'); else ok('sw.js is release-independent (no reinstall churn per deploy)');
+if (sw.includes('__KAYARD_RELEASE_ID__')) fail.push('sw.js contains an unresolved release placeholder'); else ok('sw.js is release-independent (no reinstall churn per deploy)');
 const refs = [...html.matchAll(/(?:src|href)="(\/assets\/[^"]+)"/g)].map((m) => m[1]);
 if (!refs.length) fail.push('index.html references no /assets files');
 for (const r of refs) if (!fs.existsSync(path.join(dist, r))) fail.push(`missing referenced asset ${r}`);

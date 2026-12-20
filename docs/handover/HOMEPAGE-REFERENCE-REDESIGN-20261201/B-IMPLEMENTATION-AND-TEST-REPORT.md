@@ -7,7 +7,7 @@ Nothing was committed, pushed or deployed. No migration, schema, API, selection-
 |---|---|
 | `src/components/home/premium-hero-showcase.css` | Rewritten to the reference: two-column hero, outlined pill, underlined heading, framed contain-fit photo, `n / N` counter, overlaid arrows, compact teal panel, mint tiles straddling the hero edge, clamp()/grid sizing, breakpoints <360, 400–599, landscape, ≥600, ≥900, ≥1280, ≥1600. |
 | `src/components/home/PremiumHero.tsx` | Counter and arrows inside the frame, compact trust list, details panel with a real "View Listing" action (only for real, non-illustrative vehicles), dot collapsing (`data-many` >5, `data-huge` >12). |
-| `src/components/Navbar.tsx`, `src/styles/kayad-navigation.css` | Signed-in bell with an unread dot only when unread > 0 (uses the existing notification signal). |
+| `src/components/Navbar.tsx`, `src/styles/kayard-navigation.css` | Signed-in bell with an unread dot only when unread > 0 (uses the existing notification signal). |
 | `src/features/VehicleMarketplace/components/VehicleMarketplace.tsx` | Search + Filters above the inventory panel (same single search field/state), "View All" (clears filters), heading/toolbar wrappers. |
 | `src/features/VehicleMarketplace/components/homepage-reference.css` (new) | Chips, search row, white inventory panel, toolbar, compact phone cards (mileage + fuel), 2 columns from 360px. |
 | Tests/validators | `PremiumHero.test.tsx`, `PremiumHeroMobileLayout.test.ts`, `VehicleMarketplace.test.tsx`, `validate-homepage-compact-layout.mjs` updated to the new markup (assertions moved, not removed; new assertions added for counter, panel action, trust list, 44px controls). |

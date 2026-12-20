@@ -4,7 +4,7 @@ import path from "node:path";
 
 const root = process.cwd();
 const backendDir = path.join(root, "backend");
-const env = { ...process.env, NODE_ENV: "development", PORT: "5099", HOST: "127.0.0.1", LOG_SILENT: "true", DISABLE_REDIS: "true", KAYAD_ISOLATED_RUNTIME: "true" };
+const env = { ...process.env, NODE_ENV: "development", PORT: "5099", HOST: "127.0.0.1", LOG_SILENT: "true", DISABLE_REDIS: "true", KAYARD_ISOLATED_RUNTIME: "true" };
 // Keep local degraded-mode certification deterministic and independent of
 // developer-machine infrastructure. Production/live certification covers
 // real Supabase/Redis integrations separately.

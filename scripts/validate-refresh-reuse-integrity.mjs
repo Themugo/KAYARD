@@ -10,7 +10,7 @@ const checks = [
   ['rotation RPC detects revoked or expired token', migration.includes('IF old_row.is_revoked OR old_row.expires_at <= now()')],
   ['rotation RPC revokes entire family on reuse', migration.includes("WHERE family_id = old_row.family_id AND is_revoked = false") && migration.includes("'refresh_reuse'")],
   ['controller increments token version after reuse', controller.includes("result?.status === \"reuse_detected\"") && controller.includes('$inc: { tokenVersion: 1 }')],
-  ['refresh model uses canonical rotation RPC', model.includes('kayad_rotate_refresh_token')],
+  ['refresh model uses canonical rotation RPC', model.includes('kayard_rotate_refresh_token')],
 ];
 
 for (const [name, ok] of checks) console.log(`${ok ? 'PASS' : 'FAIL'} ${name}`);

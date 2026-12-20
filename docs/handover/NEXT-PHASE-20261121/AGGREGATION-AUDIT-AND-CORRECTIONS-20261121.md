@@ -22,7 +22,7 @@ Each was **reproduced against a real database** (1,300 `payments` + 1,100 `audit
 * **Anything else throws `AggregateUnsupportedError`** (code `AGGREGATE_UNSUPPORTED`). No silent skipping.
 * `aggregate()` now reads the table in 1000-row pages ordered by `id` until empty (hard stop at 500k rows → loud error, never a partial total) and pushes down only filters whose SQL semantics equal Mongo's (equality, `$gt/$gte/$lt/$lte/$in`; **not** `$ne/$nin`, which differ on NULL). The engine re-checks every condition.
 * Behavioural changes callers should know: `$avg` now ignores missing values (Mongo semantics) instead of counting them as 0; results previously empty because of D2 now contain data.
-* Limits: still an in-memory scan. Money/counts on large tables should move to SQL/RPC (as done for reconciliation via `kayad_reconciliation_issue_rows`). Not changed here.
+* Limits: still an in-memory scan. Money/counts on large tables should move to SQL/RPC (as done for reconciliation via `kayard_reconciliation_issue_rows`). Not changed here.
 
 ## 3. Call sites (32) — all classified
 All 32 pipelines use only operators the engine now supports (checked from the operator inventory below); none will throw. Defects D1/D2 affected **every** one.

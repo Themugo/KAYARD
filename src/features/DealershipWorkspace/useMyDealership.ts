@@ -6,7 +6,7 @@ export type DealershipChoice = { dealerId: string; dealershipName: string };
 export type MyDealership = { loading: boolean; membership: DealershipMembership | null; ambiguous: boolean; choices: DealershipChoice[]; error: boolean };
 
 const cache = new Map<string, Promise<{ membership: DealershipMembership | null; ambiguous: boolean; choices?: DealershipChoice[] }>>();
-const ORG_KEY = 'kayad_dealer_org';
+const ORG_KEY = 'kayard_dealer_org';
 /** Remember which dealership this person is working in (sent as X-Dealer-Org; the server validates it against their ACTIVE memberships). */
 export function selectDealership(dealerId: string | null) {
   try { if (dealerId) localStorage.setItem(ORG_KEY, dealerId); else localStorage.removeItem(ORG_KEY); } catch { /* storage unavailable */ }

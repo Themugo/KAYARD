@@ -1,5 +1,5 @@
 -- ============================================================
-// KAYAD ENTERPRISE PARTNER PLATFORM - DATABASE SCHEMA
+// KAYARD ENTERPRISE PARTNER PLATFORM - DATABASE SCHEMA
 // Partner integration infrastructure
 -- ============================================================
 
@@ -10,7 +10,7 @@ CREATE TABLE IF NOT EXISTS partner_organizations (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
 
   -- Organization
-  organization_code VARCHAR(50) UNIQUE NOT NULL, -- KAYAD-PART-XXXXXXXX
+  organization_code VARCHAR(50) UNIQUE NOT NULL, -- KAYARD-PART-XXXXXXXX
   organization_name VARCHAR(200) NOT NULL,
 
   -- Category
@@ -57,7 +57,7 @@ CREATE TABLE IF NOT EXISTS partner_applications (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
 
   -- Application
-  application_code VARCHAR(50) UNIQUE NOT NULL, -- KAYAD-App-XXXXXXXX
+  application_code VARCHAR(50) UNIQUE NOT NULL, -- KAYARD-App-XXXXXXXX
 
   -- Partner
   partner_id UUID REFERENCES partner_organizations(id) ON DELETE CASCADE,
@@ -102,7 +102,7 @@ CREATE TABLE IF NOT EXISTS api_credentials (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
 
   -- Credential
-  credential_code VARCHAR(50) UNIQUE NOT NULL, -- KAYAD-Key-XXXXXXXX
+  credential_code VARCHAR(50) UNIQUE NOT NULL, -- KAYARD-Key-XXXXXXXX
 
   -- Application
   application_id UUID REFERENCES partner_applications(id) ON DELETE CASCADE,
@@ -186,7 +186,7 @@ CREATE TABLE IF NOT EXISTS webhook_configs (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
 
   -- Config
-  config_code VARCHAR(50) UNIQUE NOT NULL, -- KAYAD-Webhook-XXXXXXXX
+  config_code VARCHAR(50) UNIQUE NOT NULL, -- KAYARD-Webhook-XXXXXXXX
 
   -- Application
   application_id UUID REFERENCES partner_applications(id) ON DELETE CASCADE,
@@ -362,7 +362,7 @@ CREATE TABLE IF NOT EXISTS partner_tickets (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
 
   -- Ticket
-  ticket_code VARCHAR(50) UNIQUE NOT NULL, -- KAYAD-Support-XXXXXXXX
+  ticket_code VARCHAR(50) UNIQUE NOT NULL, -- KAYARD-Support-XXXXXXXX
 
   -- Partner
   partner_id UUID REFERENCES partner_organizations(id),

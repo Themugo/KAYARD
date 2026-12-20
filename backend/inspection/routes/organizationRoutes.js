@@ -5,7 +5,7 @@
 //   /:providerId/...               organization-scoped, capability-gated by requireOrgAccess (standing recomputed per request)
 //
 // Authorization is layered: (1) requireAuth, (2) requireOrgAccess(capability) — DB standing, uniform 404 for strangers,
-// (3) the `kayad_org_*` PostgreSQL function re-verifies the precise per-row authority (role rank, branch scope, self-change)
+// (3) the `kayard_org_*` PostgreSQL function re-verifies the precise per-row authority (role rank, branch scope, self-change)
 // inside the same transaction as the write. The organization id in the URL is the only organization identifier ever used; a body
 // that tries to supply organizationId / role-authority fields fails strict validation.
 // ============================================================

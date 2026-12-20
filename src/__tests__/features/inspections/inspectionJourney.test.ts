@@ -4,7 +4,7 @@ import {
 } from '../../../features/InspectionsView/inspectionJourney';
 
 describe('inspection journey model', () => {
-  it('maps backend KAYAD statuses to truthful customer labels (pending_payment is just "requested")', () => {
+  it('maps backend KAYARD statuses to truthful customer labels (pending_payment is just "requested")', () => {
     expect(kayardStatusView('pending_payment').label).toBe('Request received');
     expect(kayardStatusView('requested').stage).toBe(0);
     expect(kayardStatusView('assigned').label).toBe('Inspector assigned');
@@ -18,7 +18,7 @@ describe('inspection journey model', () => {
     expect(providerStatusView('cancelled')).toMatchObject({ tone: 'danger', stage: -1 });
   });
 
-  it('a KAYAD order is a no-payment request and only has a report when completed', () => {
+  it('a KAYARD order is a no-payment request and only has a report when completed', () => {
     const open = kayardOrderToRecord({ id: 'o1', status: 'pending_payment', car: { id: 'c1', title: 'Prado' } } as never);
     expect(open.paymentText).toMatch(/No payment/);
     expect(open.canPay).toBe(false);
@@ -41,7 +41,7 @@ describe('inspection journey model', () => {
     expect(sortRecords([r('old', '2026-01-01'), r('none'), r('new', '2026-05-01')]).map((x: { key: string }) => x.key)).toEqual(['new', 'old', 'none']);
   });
 
-  it('the KAYAD report shows only what the server stored: no invented verdict, null score stays absent', () => {
+  it('the KAYARD report shows only what the server stored: no invented verdict, null score stays absent', () => {
     const view = kayardReportView({
       id: 'o', status: 'completed', overallScore: null, conditionRating: 'good_condition', inspectorNotes: ' Clean ',
       checklist: [{ item: 'Brakes', status: 'ok' }, { nonsense: true }, 'x'], images: [{ url: 'https://x/1.jpg' }, { url: 'javascript:alert(1)' }], evidence: [{ url: 'https://x/1.jpg' }],

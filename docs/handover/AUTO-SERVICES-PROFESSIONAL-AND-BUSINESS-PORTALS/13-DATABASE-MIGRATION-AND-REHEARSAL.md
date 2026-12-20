@@ -5,13 +5,13 @@
 ## Migrations added (forward-only, additive, idempotent)
 | File | Purpose |
 |---|---|
-| `20261201100000_garage_roles_and_professional_profiles.sql` | garage access roles + CHECKs, garage-only role trigger, org rank/scope/validity helpers, `professional_profiles`, `professional_qualifications`, `professional_events` (append-only), RPCs `kayad_professional_submit`, `kayad_professional_decide`, `kayad_professional_qualification_decide` |
-| `20261201110000_garage_service_operations.sql` | widened `service_jobs` (new columns + status CHECK), `garage_estimates`, `garage_estimate_items`, `garage_job_cards`, `kayad__garage_fail`, `kayad__garage_event`, `kayad__garage_assignable`, `kayad_garage_request_create`, `kayad_garage_estimate_save`, `kayad_garage_job_act` |
+| `20261201100000_garage_roles_and_professional_profiles.sql` | garage access roles + CHECKs, garage-only role trigger, org rank/scope/validity helpers, `professional_profiles`, `professional_qualifications`, `professional_events` (append-only), RPCs `kayard_professional_submit`, `kayard_professional_decide`, `kayard_professional_qualification_decide` |
+| `20261201110000_garage_service_operations.sql` | widened `service_jobs` (new columns + status CHECK), `garage_estimates`, `garage_estimate_items`, `garage_job_cards`, `kayard__garage_fail`, `kayard__garage_event`, `kayard__garage_assignable`, `kayard_garage_request_create`, `kayard_garage_estimate_save`, `kayard_garage_job_act` |
 
 No existing table is dropped, no existing column is removed or re-typed, and no existing row is rewritten.
 
 ## Rehearsal method (`ci/db-journeys/r16_migration_rehearsal.sh`)
-1. Create a fresh `kayad_ci_rehearsal16` database (script refuses non-loopback hosts and non-`kayad_ci*` names).
+1. Create a fresh `kayard_ci_rehearsal16` database (script refuses non-loopback hosts and non-`kayard_ci*` names).
 2. Apply the bootstrap and every migration older than R16 (223 migrations).
 3. Seed synthetic legacy rows only (2 providers — one inspection business, one garage; 2 staff; 5 service jobs across legacy statuses; 5 users). No real data.
 4. Record row counts and an md5 over staff roles/affiliation, job statuses/idempotency keys and provider type/lifecycle.
@@ -23,7 +23,7 @@ No existing table is dropped, no existing column is removed or re-typed, and no 
 * Before: `providers=2 staff=2 jobs=5 users=5 h=1255302a21391f44baf5325e1531c42d`
 * After (both migrations applied twice): identical string, identical hash.
 * Failures: **0** (13 of 13 assertions PASS).
-* The scratch database `kayad_ci_dev` (all migrations + R16) also had both migrations applied twice with no error, and the journeys ran against it three times in a row.
+* The scratch database `kayard_ci_dev` (all migrations + R16) also had both migrations applied twice with no error, and the journeys ran against it three times in a row.
 
 ## What this does NOT prove
 * Behaviour on the real hosted data volume, extensions, RLS policies, grants or roles — **NOT VERIFIED** (needs a restored copy).
@@ -40,6 +40,6 @@ See doc 18 and the notes at the foot of each migration file. Prefer forward reco
 
 ## R16B update (approved decision 4)
 * Third migration: `20261202100000_professional_assignment_gate.sql` (redefines four functions, adds two service_role-only helpers; idempotent; applied twice).
-* Rollback scripts (never auto-applied): `supabase/rollback/20261202100000_*.rollback.sql`, `20261201110000_*.rollback.sql`, `20261201100000_*.rollback.sql`; data-loss guarded by `kayad.allow_data_loss='on'`.
+* Rollback scripts (never auto-applied): `supabase/rollback/20261202100000_*.rollback.sql`, `20261201110000_*.rollback.sql`, `20261201100000_*.rollback.sql`; data-loss guarded by `kayard.allow_data_loss='on'`.
 * **Full rehearsal** `ci/db-journeys/r16_full_rehearsal.sh` — disposable DB, 223 pre-R16 migrations, synthetic legacy seed: legacy row hash identical after applying all three migrations twice (F1); ownership, memberships, credentials preserved (F2–F4); new tables empty (F5); tenant isolation (F6–F7); behaviour change shown and backfill verified (G1–G5); guarded rollback refusals (RB2, RB3), rollback with consent (RB4), legacy rows identical across rollback (RB5) and re-apply (RC1), CHECK restored (RB6), gate back (RC2). **failures=0, two consecutive runs.** A defect found in the migration-1 rollback script during this run was fixed.
 * Tier: disposable local only. **Hosted-copy rehearsal: BLOCKED.** Runbook and approval request: doc 21. Production migration: NOT APPROVED, NOT APPLIED.

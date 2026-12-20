@@ -2317,7 +2317,7 @@ router.patch(
     const sb = getSupabase();
     let result;
     if (dealerPackage === "none") {
-      const rpc = await sb.rpc("kayad_revoke_dealer_subscription_atomic", {
+      const rpc = await sb.rpc("kayard_revoke_dealer_subscription_atomic", {
         p_dealer: dealerId,
         p_reason: "admin_revoke",
       });
@@ -2328,7 +2328,7 @@ router.patch(
       if (!plans.some((p) => p.id === dealerPackage)) {
         return res.status(400).json({ success: false, message: "Invalid dealer plan" });
       }
-      const rpc = await sb.rpc("kayad_grant_dealer_subscription_atomic", {
+      const rpc = await sb.rpc("kayard_grant_dealer_subscription_atomic", {
         p_dealer: dealerId,
         p_plan_id: dealerPackage,
         p_duration_days: days,
@@ -2375,7 +2375,7 @@ router.post(
     const planId = "starter";
     let modifiedCount = 0;
     for (const dealer of dealers) {
-      const rpc = await sb.rpc("kayad_grant_dealer_subscription_atomic", {
+      const rpc = await sb.rpc("kayard_grant_dealer_subscription_atomic", {
         p_dealer: dealer.id,
         p_plan_id: planId,
         p_duration_days: days,

@@ -1,5 +1,5 @@
 /* global setTimeout, console, process */
-// PHASE 16B - owner/dealer separation: crafted requests, mass assignment, stale sessions, KAYAD-domain addresses, and TOTP lockout under
+// PHASE 16B - owner/dealer separation: crafted requests, mass assignment, stale sessions, KAYARD-domain addresses, and TOTP lockout under
 // concurrency. Disposable local stack only (backend -> PostgREST -> disposable PostgreSQL); DB needs the owner-governance + owner-MFA
 // candidates and the backend needs WEBHOIST_EMAIL=owner148@example.test + OWNER_MFA_ENCRYPTION_KEY. Ground truth is always read from the DB.
 const L = require('../../phase16-20261026/e2e_lib.cjs');
@@ -90,8 +90,8 @@ const isOwnerView = async (u) => (await call('GET', '/api/owner', auth(u))).stat
   sql(`update owner_memberships set status='revoked' where user_id='${o1.id}' and false`); // (membership revocation itself is covered by the Phase 16/16A suites; here: a stolen non-owner session never becomes owner)
   check('S5 the fixture owner session still works (control)', (await isOwnerView(o1)) === 200);
 
-  // ======== S6 KAYAD-domain / lookalike addresses carry no privilege ========
-  for (const em of ['kayadautomotives@gmail.com', 'ops@kayad.co.ke', 'admin@kayadautomotives.com', 'jimmythemugo@gmail.com'.replace('gmail.com', 'gmail.com.evil.test')]) {
+  // ======== S6 KAYARD-domain / lookalike addresses carry no privilege ========
+  for (const em of ['kayardautomotives@gmail.com', 'ops@kayad.co.ke', 'admin@kayadautomotives.com', 'jimmythemugo@gmail.com'.replace('gmail.com', 'gmail.com.evil.test')]) {
     const e2 = em.replace(/@.*/, '') + '+' + Date.now() + '@' + em.split('@')[1];
     const r = await call('POST', '/api/auth/register', { body: { name: 'Domain', email: e2, password: L.PASSWORD, phone: '07' + String(10000000 + Math.floor(Math.random() * 89999999)), role: 'user' } });
     const id = sql(`select id from users where email='${e2.toLowerCase()}'`);

@@ -1,6 +1,7 @@
 // jest.config.js
 export default {
   testEnvironment: "node",
+  setupFiles: ["<rootDir>/tests/setup/finalSchemaView.js"],
   preset: null,
   transform: {},
   testMatch: ["**/tests/**/*.test.js"],

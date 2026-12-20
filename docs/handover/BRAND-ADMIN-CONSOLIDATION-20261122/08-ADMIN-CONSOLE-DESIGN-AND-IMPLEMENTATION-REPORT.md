@@ -11,7 +11,7 @@ The brief asks for a premium, real-data-only command centre with rationalised na
 ## Changes made in this phase
 | Change | Evidence |
 |---|---|
-| **Dashboard layout defect fixed**: the business-flow block lacked a full-width grid span; it took column 1 and pushed the main panels into the 238 px rail column (page about 10,600 px tall, per-letter word breaks, links 9 px wide), rail placed at the bottom. One rule added: `.kayad-command-overview>.kayad-command-business-flow{grid-column:1/-1}`. Page now about 1,900 px | screenshots/admin-dashboard-after-layout-fix.png; guard test `adminCommandOverviewLayout.test.ts`; DOM measurements in this session |
+| **Dashboard layout defect fixed**: the business-flow block lacked a full-width grid span; it took column 1 and pushed the main panels into the 238 px rail column (page about 10,600 px tall, per-letter word breaks, links 9 px wide), rail placed at the bottom. One rule added: `.kayard-command-overview>.kayard-command-business-flow{grid-column:1/-1}`. Page now about 1,900 px | screenshots/admin-dashboard-after-layout-fix.png; guard test `adminCommandOverviewLayout.test.ts`; DOM measurements in this session |
 | Quick-action tiles no longer break words mid-word; actions panel widened with auto-fit grid | CSS, screenshots |
 | Dark logo variant for the navy sidebar/header (`BrandMark tone="dark"`) | doc 02; derived asset needs owner approval |
 | Skip link and `id=main-content` on the admin shell | doc 12 A-01 |

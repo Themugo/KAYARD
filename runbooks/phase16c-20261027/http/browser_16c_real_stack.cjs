@@ -64,7 +64,7 @@ const AXE = fs.readFileSync(require.resolve('axe-core/axe.min.js', { paths: [pro
   let seeded = 0;
   for (const i of [6, 7, 8]) {
     const e = `ledger${i}_${Date.now()}@example.test`; const h = require('crypto').randomBytes(32).toString('hex');
-    const r = sql(`select (kayad_owner_issue_invitation('${e}','invitation','${h}',now()+interval '2 days','${o.id}','${OWNER}','16C ledger fixture')::jsonb)->>'ok'`);
+    const r = sql(`select (kayard_owner_issue_invitation('${e}','invitation','${h}',now()+interval '2 days','${o.id}','${OWNER}','16C ledger fixture')::jsonb)->>'ok'`);
     if (/true|t/.test(String(r))) seeded++;
   }
   check('K7 ledger fixture: invitations created through the real API (3)', seeded === 3, 'seeded=' + seeded);

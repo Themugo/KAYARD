@@ -4,9 +4,9 @@ import '../styles/kayard-mobile-menu.css';
 import { usePrefersReducedMotion } from '../hooks/useMediaQuery';
 
 /** Event the Navbar listens for to open its existing mobile menu (single menu implementation). */
-export const OPEN_MOBILE_MENU_EVENT = 'kayad:open-mobile-menu';
+export const OPEN_MOBILE_MENU_EVENT = 'kayard:open-mobile-menu';
 /** Dispatched when a dock destination is chosen so an open menu (which sits above the dock) closes. */
-export const CLOSE_MOBILE_MENU_EVENT = 'kayad:close-mobile-menu';
+export const CLOSE_MOBILE_MENU_EVENT = 'kayard:close-mobile-menu';
 
 interface MobileBottomNavProps {
   /** Retained for call-site compatibility. Account identity does not select a different mobile dock. */

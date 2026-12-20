@@ -137,7 +137,7 @@ export async function activateDealerSubscriptionFromPayment(payment) {
   if (Number(payment.amount) !== Number(snapshot.price)) throw new Error("Subscription payment amount does not match the purchased plan");
 
   const sb = getSupabase();
-  const { data, error } = await sb.rpc("kayad_activate_dealer_subscription_atomic", {
+  const { data, error } = await sb.rpc("kayard_activate_dealer_subscription_atomic", {
     p_payment_id: payment.id,
     p_dealer: payment.user,
     p_plan_id: snapshot.id,
@@ -156,14 +156,14 @@ export async function activateDealerSubscriptionFromPayment(payment) {
 
 export async function cancelDealerSubscription(dealerId) {
   const sb = getSupabase();
-  const { data, error } = await sb.rpc("kayad_cancel_dealer_subscription_atomic", { p_dealer: dealerId });
+  const { data, error } = await sb.rpc("kayard_cancel_dealer_subscription_atomic", { p_dealer: dealerId });
   if (error) throw error;
   return data;
 }
 
 export async function reactivateDealerSubscription(dealerId) {
   const sb = getSupabase();
-  const { data, error } = await sb.rpc("kayad_reactivate_dealer_subscription_atomic", { p_dealer: dealerId });
+  const { data, error } = await sb.rpc("kayard_reactivate_dealer_subscription_atomic", { p_dealer: dealerId });
   if (error) throw error;
   return data;
 }

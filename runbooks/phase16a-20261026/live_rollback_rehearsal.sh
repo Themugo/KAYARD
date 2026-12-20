@@ -4,7 +4,7 @@
 # Usage: PGHOST=127.0.0.1 PGPORT=54329 PGUSER=postgres ./live_rollback_rehearsal.sh <populated_db> <mfa_candidate> <mfa_rollback> <5b_candidate> <5b_rollback>
 set -u; SRC="${1:?}"; MC="${2:?}"; MR="${3:?}"; GC="${4:?}"; GR="${5:?}"
 case "${PGHOST:-}" in 127.0.0.1|localhost|::1) ;; *) echo "REFUSING: not loopback"; exit 2;; esac
-DB="kayad16a_rb_$$_disposable"; pass=0; fail=0
+DB="kayard16a_rb_$$_disposable"; pass=0; fail=0
 q(){ psql -X -q -At -d "$DB" -c "$1" 2>&1 | tr -d '\n'; }
 chk(){ local g; g="$(q "$2")"; if [ "$g" = "$3" ]; then pass=$((pass+1)); echo "PASS  $1"; else fail=$((fail+1)); echo "FAIL  $1 :: want [$3] got [$g]"; fi; }
 trap 'psql -X -q -d postgres -c "DROP DATABASE IF EXISTS \"$DB\"" >/dev/null 2>&1' EXIT
@@ -19,7 +19,7 @@ psql -X -q -v ON_ERROR_STOP=1 -d "$DB" -f "$MR" >/dev/null 2>&1; chk "MFA rollba
 chk "owner governance still intact after the MFA rollback only (layers roll back independently)" "select (to_regclass('owner_memberships') is not null)::text" "true"
 psql -X -q -d "$DB" -c "select 1" >/dev/null
 refuse="$(psql -X -q -v ON_ERROR_STOP=1 -d "$DB" -1 -f "$GR" 2>&1 | grep -c REFUSING)"; chk "5B rollback REFUSES without the explicit confirmation variable" "select '$refuse'" "1"
-psql -X -q -v ON_ERROR_STOP=1 -v confirm_events_exported=yes -d "$DB" -1 -f "$GR" >/dev/null 2>&1; chk "5B rollback ran: owner tables and kayad_owner* functions gone" "select ((to_regclass('owner_memberships') is null) and (to_regclass('owner_invitations') is null) and (to_regclass('owner_membership_events') is null) and (select count(*) from pg_proc where proname like 'kayad_owner%')=0)::text" "true"
+psql -X -q -v ON_ERROR_STOP=1 -v confirm_events_exported=yes -d "$DB" -1 -f "$GR" >/dev/null 2>&1; chk "5B rollback ran: owner tables and kayard_owner* functions gone" "select ((to_regclass('owner_memberships') is null) and (to_regclass('owner_invitations') is null) and (to_regclass('owner_membership_events') is null) and (select count(*) from pg_proc where proname like 'kayard_owner%')=0)::text" "true"
 chk "identity data (users, credentials, profiles, sessions, dealers, verifications) is byte-identical after both rollbacks" "$ID" "$before"
 chk "users.email_verified / role / super_admin untouched (rollback never edits roles)" "select count(*) from users where lower(email) in ('owner148@example.test')" "1"
 psql -X -q -v ON_ERROR_STOP=1 -d "$DB" -1 -f "$GC" >/dev/null 2>&1; psql -X -q -v ON_ERROR_STOP=1 -d "$DB" -f "$MC" >/dev/null 2>&1

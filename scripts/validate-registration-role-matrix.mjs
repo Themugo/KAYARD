@@ -41,7 +41,7 @@ const checks = [
   ['verification delivery is non-blocking after atomic registration', controller.includes('void deliver(verificationPayload).catch') && !controller.includes('await deliver(verificationPayload)') && !controller.includes('User.findByIdAndDelete(user.id)')],
   ['registration returns a truthful role-specific onboarding message', /const registrationMessage = \(role\)/.test(controller) && /authorised administrator before you can publish listings/.test(controller) && /verify your email before signing in/.test(controller)],
   ['registration returns 201', /return res\.status\(201\)\.json\(\{/.test(controller)],
-  ['registration uses atomic database identity function', /kayad_register_identity_atomic/.test(controller)],
+  ['registration uses atomic database identity function', /kayard_register_identity_atomic/.test(controller)],
   ['dealer registration provisions dealer domain record', /sync_dealer_profile_from_user/.test(read('supabase/migrations/20261001090000_registration_onboarding_integrity.sql'))],
   ['inspector application table exists in migration chain', /CREATE TABLE IF NOT EXISTS public\.inspector_applications/.test(read('supabase/migrations/20261001090000_registration_onboarding_integrity.sql'))],
   ['registration does not issue an authenticated session', (() => {

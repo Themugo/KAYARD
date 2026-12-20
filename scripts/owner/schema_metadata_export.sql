@@ -1,4 +1,4 @@
--- KAYAD Phase 13H — READ-ONLY schema METADATA export for the database owner.
+-- KAYARD Phase 13H — READ-ONLY schema METADATA export for the database owner.
 -- Purpose: obtain the actual definition of the 24 production-only tables (plus admin_alerts) so that each can be classified
 -- (application-owned / externally managed / legacy / optional / protected) before any migration is written.
 -- SAFETY: catalog queries only. No SELECT from any application table, so NO customer, listing, identity, payment, token or secret data

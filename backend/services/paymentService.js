@@ -19,7 +19,7 @@ const formatPhone = (phone) => {
 // ── INITIATE ─────────────────────────────────────────────────
 export const initiatePayment = async ({ userId, carId, type, amount, phone, metadata: suppliedMetadata = {} }) => {
   // Freeze the escrow decision at the moment the buyer is shown the price. The
-  // settlement RPC (kayad_settle_purchase_payment_atomic) reads this instead of
+  // settlement RPC (kayard_settle_purchase_payment_atomic) reads this instead of
   // the raw cars.escrow_enabled column, so the vehicle badge, the platform
   // switch and the seller's current capability (computeEffectiveEscrowEnabled)
   // are what decides whether a purchase is escrow-protected — not whatever the

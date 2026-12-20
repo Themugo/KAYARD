@@ -7,13 +7,13 @@ review-frequency: quarterly
 status: active
 tags: [general]
 ---
-# KAYAD — Audit Fix Log
+# KAYARD — Audit Fix Log
 
-## 2026-10-10 — KAYAD Slate Teal Palette Convergence
+## 2026-10-10 — KAYARD Slate Teal Palette Convergence
 
 - Replaced rendered legacy amber/gold/yellow/orange accents with the canonical Slate Teal brand scale.
 - Replaced true-black and neutral-black visual surfaces/overlays with deep brand teal; body ink now uses the brand's deep teal/slate text palette.
-- Converged legacy charcoal/cream/surface/accent utility palettes to the existing KAYAD theme tokens.
+- Converged legacy charcoal/cream/surface/accent utility palettes to the existing KAYARD theme tokens.
 - Added runtime normalization for legacy admin-saved branding colors while preserving unrelated dealer white-label custom colors.
 - Added `npm run validate:brand-palette-convergence` to prevent palette regression.
 - Scope intentionally excludes semantic danger/error red and success green states, and does not change marketplace architecture, routes, data, payments, auction lifecycle, or backend behavior.
@@ -140,7 +140,7 @@ M-Pesa timestamp generation replaced with an 8-line native formatter. Removes de
 
 ### 29. Old branding throughout docs
 **Before:** `gari-motors`, `garimotors.co.ke`, `gari-backend` throughout DEPLOY.md, MONITORING.md, INTEGRATION.md.
-**After:** All replaced with `kayad`, `kayad.space`, `kayad-backend`.
+**After:** All replaced with `kayard`, `kayad.space`, `kayard-backend`.
 
 ## 📧 Round 3 — Email Pipeline Complete
 
@@ -185,7 +185,7 @@ All 14 transactional email templates are now programmatically bound to their res
 | 1 | 🟡 Medium | Write integration tests — `jest.config.js` exists but zero test files are present | **Done** — 7 test files created (`auth.test.js`, `cars.test.js`, `escrow.test.js`, `payment.test.js`, `security.test.js`, `utils.test.js`, `health.test.js`) |
 | 2 | 🟡 Medium | Add `VITE_WEBHOST_EMAIL` to all `src/` references if demo-bypass-by-email is still desired | **Done** — `import.meta.env.VITE_WEBHOST_EMAIL` referenced in `src/api/api.js:137` |
 | 3 | 🟡 Medium | Implement password reset flow (token fields exist on User, handler not fully wired) | **Done** — `forgotPassword` and `resetPassword` handlers in `authController.js`, routes wired at `authRoutes.js:113-114`, `sendPasswordResetEmail` in `email.service.js`, frontend `ForgotPasswordPage.jsx` and `ResetPasswordPage.jsx` fully implemented |
-| 4 | 🟢 Low | Add `aria-label` attributes to notification bell, user dropdown, and search buttons in Navbar | **Done** — `aria-label="Notifications"` on bell, `aria-label="User menu"` on user dropdown, `aria-label="Dealer packages"` on For Dealers button, `aria-label="Toggle menu"` on hamburger, `aria-label="Kayad home"` on logo |
+| 4 | 🟢 Low | Add `aria-label` attributes to notification bell, user dropdown, and search buttons in Navbar | **Done** — `aria-label="Notifications"` on bell, `aria-label="User menu"` on user dropdown, `aria-label="Dealer packages"` on For Dealers button, `aria-label="Toggle menu"` on hamburger, `aria-label="Kayard home"` on logo |
 | 5 | 🟢 Low | Add `<meta name="description">` tags per-route for SEO | **Done** — `src/hooks/usePageMeta.js` hook created and applied to `HomePage`, `Showroom`, `CarDetailPage`, `AuctionLivePage`, `AuctionCalendar`, `LoginPage`, `RegisterPage`, `ForgotPasswordPage`, `ResetPasswordPage`, `NotFoundPage` |
 | 6 | 🟢 Low | Implement `robots.txt` and `sitemap.xml` for SEO | **Done** — Both files present in `public/` |
 
@@ -270,7 +270,7 @@ The test was wrapping `<ForcePasswordChange>` in real `<AuthProvider>` and four 
 
 ### The discovery
 
-While auditing the frontend, found that `src/App.jsx` was a **775-line "Gemini Real-Time Repository Auditor"** mounted as the app root — completely unrelated to the KAYAD car-auction platform. It hard-coded calls to `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent`, rendered a code-pasting audit UI, and had **no React Router whatsoever**. The entire KAYAD frontend — `Navbar`, the 50+ pages in `src/pages/`, all the layouts, all five context providers — was sitting in the repo *unwired*. Whatever was deployed at `kayad-motors.vercel.app` was the auditor, not the actual car platform.
+While auditing the frontend, found that `src/App.jsx` was a **775-line "Gemini Real-Time Repository Auditor"** mounted as the app root — completely unrelated to the KAYARD car-auction platform. It hard-coded calls to `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent`, rendered a code-pasting audit UI, and had **no React Router whatsoever**. The entire KAYARD frontend — `Navbar`, the 50+ pages in `src/pages/`, all the layouts, all five context providers — was sitting in the repo *unwired*. Whatever was deployed at `kayad-motors.vercel.app` was the auditor, not the actual car platform.
 
 ### What changed
 
@@ -280,7 +280,7 @@ While auditing the frontend, found that `src/App.jsx` was a **775-line "Gemini R
 
 **3. Created `src/components/DealerLayout.jsx`.** Mirrors AdminLayout: sidebar + top breadcrumb bar + notifications icon + avatar. Breadcrumb segments are humanised via a `SEGMENT_LABELS` lookup (`add-car` → "Add Listing", `auction-setup` → "Auction Setup", etc.) so the URL doesn't leak into the UI.
 
-**4. Rewrote `src/App.jsx` from scratch.** A proper KAYAD root with five distinct concerns layered cleanly:
+**4. Rewrote `src/App.jsx` from scratch.** A proper KAYARD root with five distinct concerns layered cleanly:
 
 - **Provider stack** in the correct order: `ErrorBoundary` → `BrowserRouter` → `ToastProvider` → `AuthProvider` → `SocketProvider` (needs auth) → `NotificationProvider` (needs auth + socket) → `CompareProvider`.
 - **All 53 pages wired** via `<Routes>`: public (8), auth (6), authenticated user (8), inspector (2), dealer (10), admin (23), plus a `/cars` → `/showroom` redirect and a catch-all 404.
@@ -288,11 +288,11 @@ While auditing the frontend, found that `src/App.jsx` was a **775-line "Gemini R
 - **Layout wrappers** as tiny composition helpers: `<Public>` for public chrome, `<User>` for logged-in + email-verified, `<Authed>` for logged-in (no email check, for the verification flow itself), `<Dealer>` for seller area, `<Admin>` for staff area. Keeps the `<Routes>` block scannable at a glance.
 - **Scroll restoration** via a `<ScrollToTop />` that listens on `useLocation().pathname` and calls `window.scrollTo({top:0})` on every change.
 
-**5. Rewrote `src/__tests__/App.test.jsx`.** The old test rendered the auditor and asserted on its "KAYAD" header text. New test mocks `socket.io-client` and the `adminAPI.getConfig` network call, then smoke-tests that the full provider stack + router + Suspense fallback render without throwing. Page-level assertions live in their dedicated test files.
+**5. Rewrote `src/__tests__/App.test.jsx`.** The old test rendered the auditor and asserted on its "KAYARD" header text. New test mocks `socket.io-client` and the `adminAPI.getConfig` network call, then smoke-tests that the full provider stack + router + Suspense fallback render without throwing. Page-level assertions live in their dedicated test files.
 
 ### Bundle impact
 
-| | Before (Gemini auditor) | After (real KAYAD app) |
+| | Before (Gemini auditor) | After (real KAYARD app) |
 |---|---|---|
 | `index.html` initial JS | 758 KB / 65 KB gzipped | 60 KB / **14 KB gzipped** |
 | Functional pages | 0 (auditor only) | 53 |
@@ -416,7 +416,7 @@ CHANGES.md                             (this entry)
 
 ## Round 7 — Deployment + login audit & fixes
 
-Audit triggered by: Vercel deployment failing + login not working. Pulled the live repo (`Themugo/KAYAD`) and reproduced both.
+Audit triggered by: Vercel deployment failing + login not working. Pulled the live repo (`Themugo/KAYARD`) and reproduced both.
 
 ### Root cause: 6 GitHub-web-editor commits broke the build
 
@@ -431,9 +431,9 @@ Build now passes: 35 chunks, PWA SW generated, 0 lint errors.
 
 ### Root cause: demo login was fundamentally broken
 
-1. **Demo `login`/`register` returned `{ user }` with no `token`.** `AuthContext.login` ran `localStorage.setItem('kayad_token', data.token)` → stored the literal string `"undefined"`. On the next request `isDemoToken()` did `JSON.parse(atob("undefined"))` → threw → returned `false` → the app left demo mode → sent `"undefined"` to the live backend → 401 → user appeared logged out. **This silently broke every demo login.** → Added `makeDemoToken(user)` (base64 JSON carrying `email`, `role`, `superAdmin`, `demo:true`) and returned it from `login`, `register`, and `refresh`.
+1. **Demo `login`/`register` returned `{ user }` with no `token`.** `AuthContext.login` ran `localStorage.setItem('kayard_token', data.token)` → stored the literal string `"undefined"`. On the next request `isDemoToken()` did `JSON.parse(atob("undefined"))` → threw → returned `false` → the app left demo mode → sent `"undefined"` to the live backend → 401 → user appeared logged out. **This silently broke every demo login.** → Added `makeDemoToken(user)` (base64 JSON carrying `email`, `role`, `superAdmin`, `demo:true`) and returned it from `login`, `register`, and `refresh`.
 2. **Demo fallback was too narrow.** `withDemo` only fell back on pure network errors (`!err.response`). A free-tier backend returning 502/503/504 while asleep, or a 404 from a mis-deployed origin, would NOT trigger demo — so the whole site looked broken. → Introduced `shouldFallbackToDemo(err)` covering network errors, timeouts (`ECONNABORTED`), gateway errors (502/503/504), 404, and 401-with-demo-token. Applied to both `withDemo` and the startup `checkBackendAvailability`.
-3. **`isDemoToken()` missed the superadmin.** It only matched `@demo.com`; the superadmin is `admin@kayad.demo`. → Now also matches `.demo` suffix and the `demo:true` flag.
+3. **`isDemoToken()` missed the superadmin.** It only matched `@demo.com`; the superadmin is `admin@kayard.demo`. → Now also matches `.demo` suffix and the `demo:true` flag.
 4. **Demo accounts were invisible.** The LoginPage had no demo UI at all. → Added a one-click demo quick-login panel (Buyer / Dealer / Broker / Admin) that calls `enableDemoMode()` first so it works instantly regardless of backend state.
 
 ### Known issue flagged (not a code bug)
@@ -475,7 +475,7 @@ User report (running the live demo): save-car-after-edit, save-account, and comp
 The demo user session (`_demoUser`) was held **in memory only**, while the auth token persists in `localStorage`. After any page reload the app looked logged-in (token present) but `_demoUser` was `null`, so every write op — `cars.create` (complete listing), `cars.update` (save edit), `auth.updateProfile` (save account) — called `getDemoUser()`, got `null`, and threw 403/401.
 
 Fix (`src/data/demoAPI.js`):
-- Persist the demo user to `localStorage` (`kayad_demo_user`) in `setDemoUser`.
+- Persist the demo user to `localStorage` (`kayard_demo_user`) in `setDemoUser`.
 - `getDemoUser()` now rehydrates from storage, then from the auth token (looks the email up in `DEMO_USERS`, or reconstructs a minimal user from the token payload) when memory is empty.
 - `clearDemoUser()` clears both.
 - `updateProfile` now persists its change via `setDemoUser` so edits survive reloads.
@@ -733,7 +733,7 @@ Comprehensive audit after the user's independent build work. Overall the system 
 
 ### Demo admin / webhost removal (per request)
 Admin and webhost are operational roles never shown to prospects, so all demo access to them is gone:
-- Removed the demo `admin@demo.com` and `superadmin@kayad.demo` accounts from `DEMO_USERS`.
+- Removed the demo `admin@demo.com` and `superadmin@kayard.demo` accounts from `DEMO_USERS`.
 - Removed the **Admin** quick-login button from the login page (only Buyer / Dealer / Broker remain).
 - `adminAPI` no longer falls back to demo data (`withDemo` removed) — a real administrator always sees real data or a clear error, never fabricated demo numbers.
 - Repointed orphaned `demo-admin-1` references in demo reviews/chats/notifications to the real demo dealer (`demo-dealer-1`).
@@ -846,7 +846,7 @@ CHANGES.md                 (this entry)
 
 ### Owner model
 - New `backend/config/owners.js` — single source of truth for platform owners, identified by a **comma-separated `WEBHOIST_EMAIL`** list (identity by email, never a DB flag). Exposes `OWNER_EMAILS`, `MAIN_OWNER_EMAIL`, `isOwnerEmail`, `isMainOwnerEmail`, `isOwnerUser`.
-- Configured owners: `jimmythemugo@gmail.com` (primary) + `webhost@kayad.space` (second owner identity, kayad domain, same full powers). Both bypass all checks and can do everything an admin can.
+- Configured owners: `jimmythemugo@gmail.com` (primary) + `webhost@kayad.space` (second owner identity, kayard domain, same full powers). Both bypass all checks and can do everything an admin can.
 - `auth.js` and `rbac.js` now both source owner detection from this module.
 
 ### Bug fixed (latent)
@@ -970,7 +970,7 @@ CHANGES.md                     (this entry)
 Small-but-high-impact UX fixes now that the big gaps are closed.
 
 ### Dedicated Home tab
-Previously the only way home was clicking the KAYAD logo — non-obvious for most users. Added an explicit **Home** tab to the nav (desktop + mobile menu), active only on `/` (exact match). The logo + wordmark now serve purely as branding while still following the universal logo→home convention. Branding (logo text/image/tagline/colours) remains fully admin-controlled via the existing Admin → Settings → Branding page.
+Previously the only way home was clicking the KAYARD logo — non-obvious for most users. Added an explicit **Home** tab to the nav (desktop + mobile menu), active only on `/` (exact match). The logo + wordmark now serve purely as branding while still following the universal logo→home convention. Branding (logo text/image/tagline/colours) remains fully admin-controlled via the existing Admin → Settings → Branding page.
 
 ### Smart back navigation
 New reusable `BackButton` component that returns the user to the **actual previous page** in their history (`navigate(-1)`) — the gallery, homepage, dashboard or wherever they came from — instead of a fixed destination. Falls back to a sensible route (home/showroom) when there's no history (direct link or refresh, detected via `location.key`).

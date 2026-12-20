@@ -29,14 +29,14 @@ Expect `3` users. Tell Claude only the row count and how many lines `restore-err
 
 ## B. GitHub Actions failure 45108826385 (needs `gh` signed in as you)
 ```
-gh run view 45108826385 --repo Themugo/KAYAD --log-failed > failed.txt
-gh run list --repo Themugo/KAYAD --workflow "DB Journeys" --limit 15
+gh run view 45108826385 --repo Themugo/KAYARD --log-failed > failed.txt
+gh run list --repo Themugo/KAYARD --workflow "DB Journeys" --limit 15
 ```
 Send `failed.txt` and the list (workflow logs contain no secrets by design).
 
 ## C. Which backend commit and Supabase project are live (dashboards, no secrets)
-1. Render → `kayad-backend` → Events/Deploys: note the **commit SHA** of the latest live deploy and its time.
-2. Render → `kayad-backend` → Environment: read only the **host part of SUPABASE_URL** (should be `ubvgixwhfybbyjuvxboj`). Do not reveal values of any key/secret.
+1. Render → `kayard-backend` → Events/Deploys: note the **commit SHA** of the latest live deploy and its time.
+2. Render → `kayard-backend` → Environment: read only the **host part of SUPABASE_URL** (should be `ubvgixwhfybbyjuvxboj`). Do not reveal values of any key/secret.
 3. Vercel → project → Deployments: note the production deployment's commit SHA and branch.
 4. Optional public check: `curl -s -i https://api.kayad.space/health`
 

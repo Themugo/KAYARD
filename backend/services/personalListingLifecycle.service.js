@@ -18,7 +18,7 @@ const ERROR_MAP = {
 };
 
 export async function transitionPersonalListing({ carId, ownerId, action }) {
-  const { data, error } = await getSupabase().rpc("kayad_personal_listing_lifecycle_atomic", {
+  const { data, error } = await getSupabase().rpc("kayard_personal_listing_lifecycle_atomic", {
     p_car_id: carId,
     p_owner_id: ownerId,
     p_action: action,

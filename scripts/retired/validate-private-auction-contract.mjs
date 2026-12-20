@@ -4,9 +4,9 @@ import path from 'node:path';
 
 const root = process.cwd();
 const required = [
-  ['contract freeze', 'KAYAD_STAGE5F7_PHASE_A_CONTRACT_FREEZE.md'],
-  ['threat model', 'KAYAD_STAGE5F7_THREAT_MODEL.md'],
-  ['API authorization matrix', 'KAYAD_STAGE5F7_API_AUTHORIZATION_MATRIX.md'],
+  ['contract freeze', 'KAYARD_STAGE5F7_PHASE_A_CONTRACT_FREEZE.md'],
+  ['threat model', 'KAYARD_STAGE5F7_THREAT_MODEL.md'],
+  ['API authorization matrix', 'KAYARD_STAGE5F7_API_AUTHORIZATION_MATRIX.md'],
 ];
 const failures = [];
 const pass = [];
@@ -19,9 +19,9 @@ for (const [label, relative] of required) {
     else pass.push(`PASS ${label} exists and is substantive`);
   }
 }
-const contract = fs.readFileSync(path.join(root, 'KAYAD_STAGE5F7_PHASE_A_CONTRACT_FREEZE.md'), 'utf8');
-const threat = fs.readFileSync(path.join(root, 'KAYAD_STAGE5F7_THREAT_MODEL.md'), 'utf8');
-const matrix = fs.readFileSync(path.join(root, 'KAYAD_STAGE5F7_API_AUTHORIZATION_MATRIX.md'), 'utf8');
+const contract = fs.readFileSync(path.join(root, 'KAYARD_STAGE5F7_PHASE_A_CONTRACT_FREEZE.md'), 'utf8');
+const threat = fs.readFileSync(path.join(root, 'KAYARD_STAGE5F7_THREAT_MODEL.md'), 'utf8');
+const matrix = fs.readFileSync(path.join(root, 'KAYARD_STAGE5F7_API_AUTHORIZATION_MATRIX.md'), 'utf8');
 const requiredContractTerms = [
   'Physical vehicle custody is mandatory for every private-seller auction',
   'seller pays the disclosed inspection/custody charges',

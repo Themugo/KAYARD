@@ -94,12 +94,12 @@ for (const col of ["price=1", "title='x'", "status='available'", "sold=false", "
   check(`database refuses "${col}" on a sold listing`, !x.ok && /LISTING_SOLD_READ_ONLY/.test(JSON.stringify(x)), x);
 }
 check('counters (views) may still change on a sold listing', (await qAsync(`update cars set views=coalesce(views,0)+1 where id='${e1}'`)).ok);
-const nonAdmin = await qAsync(`select kayad_admin_correct_sold_listing('${e1}','${A.id}','trying to reopen my sale')`);
+const nonAdmin = await qAsync(`select kayard_admin_correct_sold_listing('${e1}','${A.id}','trying to reopen my sale')`);
 check('only an admin can correct a sold listing', !nonAdmin.ok && /ADMIN_REQUIRED/.test(JSON.stringify(nonAdmin)));
 const adm = await makeUser({ tag: 'adm', dbRole: 'admin' });
-const noReason = await qAsync(`select kayad_admin_correct_sold_listing('${e1}','${adm.id}','short')`);
+const noReason = await qAsync(`select kayard_admin_correct_sold_listing('${e1}','${adm.id}','short')`);
 check('an admin correction needs a reason', !noReason.ok && /REASON_REQUIRED/.test(JSON.stringify(noReason)));
-const fix = await qAsync(`select kayad_admin_correct_sold_listing('${e1}','${adm.id}','Sale recorded in error, customer confirmed')`);
+const fix = await qAsync(`select kayard_admin_correct_sold_listing('${e1}','${adm.id}','Sale recorded in error, customer confirmed')`);
 check('authorised admin correction succeeds, reopens and is audited', fix.ok && row(e1) === 'hidden|false|false' && q(`select count(*) from dealer_listing_lifecycle_events where car_id='${e1}' and action='admin_sold_correction' and reason like 'Sale recorded%'`) === '1', fix);
 check('after the correction the listing is an ordinary reopened listing again', row(e1) === 'hidden|false|false');
 
@@ -122,7 +122,7 @@ let bad = 0, wonSale = 0, wonEscrow = 0;
 for (let i = 0; i < 12; i++) {
   const rc = car(A, 'Race' + i);
   const [s, e] = await Promise.all([
-    qAsync(`select kayad_dealer_listing_lifecycle_atomic('${rc}','${A.id}','mark_sold','${A.id}','{}')`),
+    qAsync(`select kayard_dealer_listing_lifecycle_atomic('${rc}','${A.id}','mark_sold','${A.id}','{}')`),
     qAsync(`insert into escrows(buyer,seller,car,amount,status) values('${buyer.id}','${A.id}','${rc}',1000000,'funded')`),
   ]);
   const soldNow = q(`select status='sold' from cars where id='${rc}'`) === 't';
@@ -138,7 +138,7 @@ for (let i = 0; i < 8; i++) {
   const l2 = q(`insert into leads(buyer,dealer,vehicle,source) values('${buyer.id}','${A.id}','${rc}','chat') returning id`).split('\n')[0];
   const o2 = q(`insert into marketplace_offers(lead_id,vehicle_id,buyer_id,seller_id,sender_id,recipient_id,amount,idempotency_key,status) values('${l2}','${rc}','${buyer.id}','${A.id}','${buyer.id}','${A.id}',2500000,'k-'||gen_random_uuid(),'accepted') returning id`).split('\n')[0];
   await Promise.all([
-    qAsync(`select kayad_dealer_listing_lifecycle_atomic('${rc}','${A.id}','mark_sold','${A.id}','{}')`),
+    qAsync(`select kayard_dealer_listing_lifecycle_atomic('${rc}','${A.id}','mark_sold','${A.id}','{}')`),
     qAsync(`insert into marketplace_offer_settlements(offer_id,lead_id,vehicle_id,buyer_id,seller_id,agreed_amount,expires_at) values('${o2}','${l2}','${rc}','${buyer.id}','${A.id}',2500000,now()+interval '48 hours')`),
   ]);
   if (q(`select status='sold' from cars where id='${rc}'`) === 't' && Number(q(`select count(*) from marketplace_offer_settlements where vehicle_id='${rc}' and status in ('awaiting_payment','paid')`)) > 0) bad2++;

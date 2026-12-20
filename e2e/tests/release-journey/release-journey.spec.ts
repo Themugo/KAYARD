@@ -46,7 +46,7 @@ async function assertNoPageErrors(page: any, errors: string[]) {
   expect(errors.filter((e) => !/favicon/i.test(e))).toEqual([]);
 }
 
-test.describe('KAYAD Phase 5 — release buyer/dealer browser journey', () => {
+test.describe('KAYARD Phase 5 — release buyer/dealer browser journey', () => {
   test.skip(process.env.E2E_RELEASE !== '1', 'Set E2E_RELEASE=1 for the live staging/production release gate.');
   test.describe.configure({ mode: 'serial' });
 
@@ -59,7 +59,7 @@ test.describe('KAYAD Phase 5 — release buyer/dealer browser journey', () => {
 
     await page.goto(`/car/${encodeURIComponent(carId())}`);
     await expect(page.locator('body')).not.toBeEmpty();
-    await expect(page.locator('text=KAYAD').first()).toBeVisible();
+    await expect(page.locator('text=KAYARD').first()).toBeVisible();
 
     await page.goto('/auctions');
     await expect(page.locator('body')).not.toBeEmpty();
@@ -85,7 +85,7 @@ test.describe('KAYAD Phase 5 — release buyer/dealer browser journey', () => {
     await login(page, dealer());
     await page.goto('/dealer');
     await expect(page.locator('body')).not.toBeEmpty();
-    await expect(page.locator('text=KAYAD').first()).toBeVisible();
+    await expect(page.locator('text=KAYARD').first()).toBeVisible();
 
     await page.goto('/dealer/inventory');
     await expect(page.locator('body')).not.toBeEmpty();

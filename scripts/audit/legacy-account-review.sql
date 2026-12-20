@@ -15,7 +15,7 @@ select count(*) as dealers_missing_business_name from public.dealers_missing_bus
 -- G-25: dealers whose business name equals the owner's personal name (violates the company-name rule)
 select count(*) as dealers_named_after_owner
 from public.dealers d join public.users u on u.id = d."user"
-where public.kayad_normalize_business_name(d.business_name) = public.kayad_normalize_business_name(u.name);
+where public.kayard_normalize_business_name(d.business_name) = public.kayard_normalize_business_name(u.name);
 
 -- G-25: dealer rows whose user is a personal account (old in-place applications)
 select d.approved, count(*) as drafts

@@ -9,7 +9,7 @@
 4. Export the 38 hosted-only migration statements to a scratch directory (`supabase migration fetch`) and review; schema-only dump for a catalog diff. Re-run the read-only inventory (dated) once P0-1 is answered.
 
 **P2 — prepare, do not apply**
-5. Ordered, reviewed migration plan for the reconciled subset (privilege hardening `20261011120000…` + candidate for `kayad_activate_dealer_subscription_atomic`, email uniqueness, owner governance) with a tested restore point on the target; one window combining the governance migration and `owner-bootstrap --apply`.
+5. Ordered, reviewed migration plan for the reconciled subset (privilege hardening `20261011120000…` + candidate for `kayard_activate_dealer_subscription_atomic`, email uniqueness, owner governance) with a tested restore point on the target; one window combining the governance migration and `owner-bootstrap --apply`.
 6. Brevo readiness: sender-domain authentication, one authorised test message to an owner-controlled mailbox; fix `FRONTEND_URL`/`BREVO_*` presence.
 
 **P3 — only after P0–P2 and a named authorisation**

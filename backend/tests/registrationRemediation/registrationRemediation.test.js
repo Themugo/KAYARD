@@ -219,7 +219,7 @@ describe("M6 database boundary (static contract of the forward-only migration)",
   const dir = new URL("../../../supabase/migrations/", import.meta.url);
   const restore = fs.readFileSync(new URL("20261122200000_restore_register_identity_atomic.sql", dir), "utf8");
   const mig = fs.readFileSync(new URL("20261206090000_register_identity_retire_individual_seller.sql", dir), "utf8");
-  const sig = /kayad_register_identity_atomic\(\s*p_name TEXT,\s*p_email TEXT,\s*p_role TEXT,\s*p_phone TEXT,\s*p_business_name TEXT,\s*p_location TEXT,\s*p_referred_by UUID,\s*p_password_hash TEXT,\s*p_email_verify_token TEXT,\s*p_email_verify_expire TIMESTAMPTZ\s*\)/;
+  const sig = /kayard_register_identity_atomic\(\s*p_name TEXT,\s*p_email TEXT,\s*p_role TEXT,\s*p_phone TEXT,\s*p_business_name TEXT,\s*p_location TEXT,\s*p_referred_by UUID,\s*p_password_hash TEXT,\s*p_email_verify_token TEXT,\s*p_email_verify_expire TIMESTAMPTZ\s*\)/;
   it("keeps the exact signature of the restored function (no overload, no PostgREST ambiguity)", () => { expect(restore).toMatch(sig); expect(mig).toMatch(sig); });
   it("rejects everything except user|dealer, including individual_seller", () => {
     expect(mig).toMatch(/p_role NOT IN \('user','dealer'\)/);
@@ -239,7 +239,7 @@ describe("M6 database boundary (static contract of the forward-only migration)",
   });
   it("is the newest migration that defines the function (nothing later redefines it)", () => {
     const files = fs.readdirSync(dir).filter((f) => f.endsWith(".sql")).sort();
-    const defs = files.filter((f) => /CREATE OR REPLACE FUNCTION public\.kayad_register_identity_atomic/i.test(fs.readFileSync(new URL(f, dir), "utf8")));
+    const defs = files.filter((f) => /CREATE OR REPLACE FUNCTION public\.kayard_register_identity_atomic/i.test(fs.readFileSync(new URL(f, dir), "utf8")));
     expect(defs[defs.length - 1]).toBe("20261206090000_register_identity_retire_individual_seller.sql");
   });
   it("the application never sends the retired role to the RPC", () => {

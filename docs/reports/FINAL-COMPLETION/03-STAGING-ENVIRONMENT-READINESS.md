@@ -3,7 +3,7 @@
 **Status: BLOCKED — no isolated staging environment is available to this session.**
 
 ## Verified facts
-- Only one hosted Supabase project is reachable (read-only): "KAYAD EA". It is treated as production-equivalent; nothing was written to it.
+- Only one hosted Supabase project is reachable (read-only): "KAYARD EA". It is treated as production-equivalent; nothing was written to it.
 - No Docker daemon (so `supabase start` / `validate-local-supabase` cannot run); no Supabase branch/preview project; no staging credentials.
 - A disposable local Postgres 16 + PostgREST stack exists in this sandbox. It proves the repository chain, **not** hosted behaviour.
 

@@ -8,7 +8,7 @@ Evidence labels: VERIFIED (read in code or executed), NOT VERIFIED. Foundation: 
 | `src/components/onboarding/roles.ts` | Registration list had FIVE entries: Personal, Dealer, Garage / workshop, Inspection company, **Inspector or mechanic** (`professional`). The last is the third Auto Services choice. |
 | `src/features/InspectionsView/ProviderApplicationModal.tsx` | Application offered FOUR types: `individual_inspector`, `individual_mechanic`, `garage_business`, `inspection_company`. |
 | `src/components/OnboardingFlow.tsx` | A "How do you work? On my own / For a business" step existed only for `professional`. |
-| Live endpoint `POST /api/v1/phase22/providers/register` | Accepted ANY `businessType` (schema is `passthrough`) and passed it to RPC `kayad_create_inspection_provider_application`, which stores it as free text. (`providerService.createProvider` is not routed.) |
+| Live endpoint `POST /api/v1/phase22/providers/register` | Accepted ANY `businessType` (schema is `passthrough`) and passed it to RPC `kayard_create_inspection_provider_application`, which stores it as free text. (`providerService.createProvider` is not routed.) |
 | DB `inspection_providers.business_type` | `TEXT`, no constraint, no enum. Re-registration overwrote it (`coalesce`), so a verified business could flip type. |
 | Hosted DB (read-only SELECT) | `inspection_providers` exists with `business_type`; **0 rows**; `inspection_staff.access_role` absent (org migration not applied). So no live legacy data to migrate on hosted today. |
 

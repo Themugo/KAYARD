@@ -10,7 +10,7 @@ describe("personal listing lifecycle RPC boundary", () => {
   test("calls the dedicated atomic function with authenticated owner and action", async () => {
     rpc.mockResolvedValue({ data: { id: "car-1", previousStatus: "available", status: "hidden", action: "hide" }, error: null });
     const result = await transitionPersonalListing({ carId: "car-1", ownerId: "owner-1", action: "hide" });
-    expect(rpc).toHaveBeenCalledWith("kayad_personal_listing_lifecycle_atomic", {
+    expect(rpc).toHaveBeenCalledWith("kayard_personal_listing_lifecycle_atomic", {
       p_car_id: "car-1", p_owner_id: "owner-1", p_action: "hide",
     });
     expect(result.status).toBe("hidden");

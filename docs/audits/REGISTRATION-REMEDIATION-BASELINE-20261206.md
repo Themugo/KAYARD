@@ -16,7 +16,7 @@
 | Referral | `register()` creates a `credited` Referral and `$inc`s credits (500 KES default) in a detached async block right after the 201. Table `referrals` has only non-unique indexes on `referrer`/`referee` (check-then-insert race). Statuses: `pending|credited|expired`. Admin routes list and credit referrals (`adminRoutes.js` `/referrals/:id/credit`). |
 | Phone | zod `z.string().trim().max(40).optional()`; controller `formatPhone(x) \|\| x` stored garbage as given. UI requires phone for non-personal roles; backend did not. |
 | Names | `name: z.string().min(2).max(100)` without trim. |
-| RPC | Hosted and local `kayad_register_identity_atomic` accepted `individual_seller`. |
+| RPC | Hosted and local `kayard_register_identity_atomic` accepted `individual_seller`. |
 | Tests present | `tests/registrationFlow.e2e`, `registrationSafety.e2e`, `regression/dealerRegistrationPending.e2e`, `registrationRepair.e2e`, `validation/{auth.schema,registrationContract,registrationPrivilegedRoles}`, `regression/stage4IdentityLifecycle`, frontend `src/__tests__/onboarding/*`. |
 
 ## Baseline test results (scratch copy, before changes)
@@ -25,7 +25,7 @@
 
 ## Hosted database (read-only, project `ubvgixwhfybbyjuvxboj`, verified it is "KAYARD KE")
 - `list_migrations`: ends at `20260922060457`; no October–December migrations recorded.
-- `kayad_register_identity_atomic(p_name, p_email, p_role, p_phone, p_business_name, p_location, p_referred_by uuid, p_password_hash, p_email_verify_token, p_email_verify_expire)` **exists**, SECURITY DEFINER, `search_path=public`, `anon`/`authenticated` cannot execute, `service_role` can. Definition text equals the body of `20261122200000_restore_register_identity_atomic.sql` (inserts `users` + `user_auth`, `RETURN to_jsonb(v_user)`); not a placeholder.
+- `kayard_register_identity_atomic(p_name, p_email, p_role, p_phone, p_business_name, p_location, p_referred_by uuid, p_password_hash, p_email_verify_token, p_email_verify_expire)` **exists**, SECURITY DEFINER, `search_path=public`, `anon`/`authenticated` cannot execute, `service_role` can. Definition text equals the body of `20261122200000_restore_register_identity_atomic.sql` (inserts `users` + `user_auth`, `RETURN to_jsonb(v_user)`); not a placeholder.
 - Trigger `trg_sync_dealer_profile_from_user` present; tables `users`, `user_auth`, `dealers`, `inspector_applications`, `referrals` present.
 - Unique `users_email_key` on `email` present; **`uq_users_email_normalized` (lower(btrim(email))) is NOT present**.
 - `users_role_check` still admits `individual_seller` (needed for legacy rows).

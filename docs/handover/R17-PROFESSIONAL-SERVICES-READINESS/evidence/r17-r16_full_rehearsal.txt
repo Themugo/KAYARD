@@ -1,4 +1,4 @@
-NOTICE:  database "kayad_ci_rehearsal16b" does not exist, skipping
+NOTICE:  database "kayard_ci_rehearsal16b" does not exist, skipping
 pre-R16 migrations applied: 223
 before:   users=8 providers=3 staff=3 bookings=2 jobs=5 creds=1 apps=1 h=b1bed4294667f8f3023e1b5890daeec0
 PASS apply 20261201100000_garage_roles_and_professional_profiles (pass 1)
@@ -27,7 +27,7 @@ PASS G4b only after an explicit ADMIN approval (simulated here by the decision u
 PASS G5 the backfill is idempotent and never touches an existing profile (no duplicate, status stays approved)
 PASS RB2 migration-2 rollback REFUSES to drop garage tables holding a job card without explicit data-loss consent
 PASS RB rollback 20261203100000_provider_capacity_and_nearby_reconciliation (capacity functions dropped; nearby function restored to the hosted-captured definition; garage request function restored)
-PASS RB0 after the R17 rollback kayad_provider_capacity is gone
+PASS RB0 after the R17 rollback kayard_provider_capacity is gone
 PASS RB rollback 20261202100000_professional_assignment_gate (restores the four original functions, drops the two helpers)
 PASS RB rollback 20261201110000_garage_service_operations with explicit consent
 PASS RB1 after the gate rollback the two gate helper functions are gone

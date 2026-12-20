@@ -36,7 +36,7 @@ select to_regclass('public.profiles') as profiles, to_regclass('public.inspector
 
 -- P8 objects the chain creates must not already exist in a conflicting form
 select proname, pg_get_function_identity_arguments(oid) from pg_proc where pronamespace='public'::regnamespace
- and proname in ('kayad_register_identity_atomic','kayad_rotate_refresh_token','sync_dealer_profile_from_user','sync_profile_role_from_user'); -- baseline: 0 rows
+ and proname in ('kayard_register_identity_atomic','kayard_rotate_refresh_token','sync_dealer_profile_from_user','sync_profile_role_from_user'); -- baseline: 0 rows
 
 -- P9 blocking activity (do not apply while long transactions hold locks on users / refresh_tokens / communication_deliveries)
 select pid, state, now()-xact_start as xact_age, left(query,80) as q from pg_stat_activity where datname=current_database() and xact_start is not null and now()-xact_start > interval '30 seconds';

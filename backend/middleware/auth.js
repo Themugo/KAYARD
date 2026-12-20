@@ -157,7 +157,7 @@ export const protect = async (req, res, next) => {
     if ((user.deactivatedAt || accountStatus === "deactivated") && !isOwnerUser(user)) {
       return res.status(403).json({ success: false, code: "AUTH_FORBIDDEN", message: "Account deactivated" });
     }
-    // CORE PLATFORM (Stage E, E3/SE-17): the status workflow (kayad_identity_set_status) and the dealer suspension workflow set
+    // CORE PLATFORM (Stage E, E3/SE-17): the status workflow (kayard_identity_set_status) and the dealer suspension workflow set
     // users.status = 'suspended'. Until now only is_banned was enforced here, so a suspended account could sign in again and keep
     // using every protected route. A suspended account may only read its own session (to be told why) and sign out.
     if (user.status === "suspended" && !isOwnerUser(user) && !isSuspendedAccountAllowedPath(req)) {

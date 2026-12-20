@@ -10,7 +10,7 @@ vi.mock('../../api/httpRequest', async () => {
 const requestMock = vi.mocked(request);
 
 /**
- * KAYAD Fusion Phase 4/5 tests. Updated in Phase 5 to match the
+ * KAYARD Fusion Phase 4/5 tests. Updated in Phase 5 to match the
  * corrected real schema (brand not make, fuel not fuel_type,
  * location_city not location, images as JSONB objects not URL
  * strings, and real denormalized auction fields on the car row) -
@@ -38,7 +38,7 @@ describe('vehicleApi.getCars - real request shape', () => {
   });
 
   it('a network failure throws a clear, honest VehicleApiError, not a silent failure', async () => {
-    requestMock.mockRejectedValueOnce(new HttpRequestError('Unable to reach KAYAD servers. Please check your connection and try again.'));
+    requestMock.mockRejectedValueOnce(new HttpRequestError('Unable to reach KAYARD servers. Please check your connection and try again.'));
 
     let caughtError: unknown;
     try {
@@ -47,7 +47,7 @@ describe('vehicleApi.getCars - real request shape', () => {
       caughtError = err;
     }
     expect(caughtError).toBeInstanceOf(VehicleApiError);
-    expect((caughtError as VehicleApiError).message).toContain('Unable to reach KAYAD servers');
+    expect((caughtError as VehicleApiError).message).toContain('Unable to reach KAYARD servers');
     expect((caughtError as VehicleApiError).kind).toBe('network');
   });
 });
@@ -111,7 +111,7 @@ describe('mapBackendCarToVehicle - matches the real, corrected schema (Phase 5)'
       bodyType: 'SUV',
       city: 'Nairobi',
       images: [{ url: 'https://example.com/live.jpg' }],
-      dealer: { id: 'dealer-live-1', name: 'KAYAD Motors', role: 'dealer', dealerApprovedAt: '2026-01-01T00:00:00Z' },
+      dealer: { id: 'dealer-live-1', name: 'KAYARD Motors', role: 'dealer', dealerApprovedAt: '2026-01-01T00:00:00Z' },
       auctionStatus: 'live',
       currentBid: 9100000,
       bidsCount: 8,
@@ -124,7 +124,7 @@ describe('mapBackendCarToVehicle - matches the real, corrected schema (Phase 5)'
 
     const mapped = mapBackendCarToVehicle(canonicalCar);
     expect(mapped.sellerId).toBe('dealer-live-1');
-    expect(mapped.sellerName).toBe('KAYAD Motors');
+    expect(mapped.sellerName).toBe('KAYARD Motors');
     expect(mapped.sellerType).toBe('Verified Dealer');
     expect(mapped.location).toBe('Nairobi');
     expect(mapped.isAuction).toBe(true);

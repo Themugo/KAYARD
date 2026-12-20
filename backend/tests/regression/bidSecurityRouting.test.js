@@ -1,4 +1,4 @@
-// Commitment payment routing: private sellers are always KAYAD-held (seller-supplied account ignored), every car gets its
+// Commitment payment routing: private sellers are always KAYARD-held (seller-supplied account ignored), every car gets its
 // own M-Pesa AccountReference, no silent default amount, and bidder identity is one anonymous value everywhere.
 import { jest, describe, it, expect, beforeEach } from "@jest/globals";
 
@@ -35,7 +35,7 @@ describe("bid commitment routing", () => {
     expect(r.destination).toBeNull();
     expect(stk).toHaveBeenCalledWith("0712345678", 5000, { accountReference: "AUC-05752BF6", transactionDesc: "Bid commitment" });
   });
-  it("unverifiable seller type fails safe to KAYAD-held", async () => {
+  it("unverifiable seller type fails safe to KAYARD-held", async () => {
     gate.mockRejectedValue(new Error("down"));
     const r = await initiateBidSecurity({ auctionId: CAR, userId: "u1", phone: "0712345678", amount: 5000 });
     expect(r.recipient).toBe("platform");
@@ -61,7 +61,7 @@ describe("dealer-direct collection", () => {
     gate.mockResolvedValue({ eligible: true, scope: "not_private_seller" });
     dealerCollection.mockResolvedValueOnce({ overrides, kind: "till", shortcode: "174379" });
     const r = await initiateBidSecurity({ auctionId: CAR, userId: "u1", phone: "0712345678", amount: 5000, holdId: null });
-    expect(r.custody).toBe("kayad");
+    expect(r.custody).toBe("kayard");
     expect(dealerCollection).not.toHaveBeenCalled();
     expect(stk).toHaveBeenCalledWith("0712345678", 5000, { accountReference: "AUC-05752BF6", transactionDesc: "Bid commitment" });
   });
@@ -78,7 +78,7 @@ describe("dealer-direct collection", () => {
     dealerCollection.mockClear();
     const r = await initiateBidSecurity({ auctionId: CAR, userId: "u1", phone: "0712345678", amount: 5000 });
     expect(dealerCollection).not.toHaveBeenCalled();
-    expect(r.custody).toBe("kayad");
+    expect(r.custody).toBe("kayard");
   });
 });
 

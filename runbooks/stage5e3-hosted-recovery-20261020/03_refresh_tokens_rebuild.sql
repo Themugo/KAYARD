@@ -24,7 +24,7 @@ begin
 end
 $mig$;
 
-CREATE OR REPLACE FUNCTION public.kayad_rotate_refresh_token(
+CREATE OR REPLACE FUNCTION public.kayard_rotate_refresh_token(
   p_old_token_hash text,
   p_new_token_hash text,
   p_user_id uuid,
@@ -75,8 +75,8 @@ BEGIN
 END;
 $$;
 
-revoke all on function public.kayad_rotate_refresh_token(text,text,uuid,integer,uuid,text,text,text,timestamptz,uuid) from public;
-grant execute on function public.kayad_rotate_refresh_token(text,text,uuid,integer,uuid,text,text,text,timestamptz,uuid) to service_role;
+revoke all on function public.kayard_rotate_refresh_token(text,text,uuid,integer,uuid,text,text,text,timestamptz,uuid) from public;
+grant execute on function public.kayard_rotate_refresh_token(text,text,uuid,integer,uuid,text,text,text,timestamptz,uuid) to service_role;
 alter table public.refresh_tokens enable row level security;
 revoke all on public.refresh_tokens from anon, authenticated;
 grant select, insert, update, delete on public.refresh_tokens to service_role;

@@ -55,10 +55,10 @@ const ORCHESTRATION_DATA = {
 };
 
 const ACTIVE_WORKFLOWS = [
-  { id: 1, type: 'buyer', code: 'KAYAD-WF-A1B2C3', currentStep: 'book_inspection', vehicle: 'Toyota Land Cruiser 2020', initiator: 'John K.', startedAt: '2h ago', status: 'active' },
-  { id: 2, type: 'inspection', code: 'KAYAD-WF-D4E5F6', currentStep: 'evidence_collection', vehicle: 'Mercedes C-Class 2021', initiator: 'Premium Auto', startedAt: '1h ago', status: 'active' },
-  { id: 3, type: 'auction', code: 'KAYAD-WF-G7H8I9', currentStep: 'auction_broadcast', vehicle: 'BMW X5 2022', initiator: 'COA Auctions', startedAt: '30m ago', status: 'active' },
-  { id: 4, type: 'ownership', code: 'KAYAD-WF-J1K2L3', currentStep: 'ownership_transfer', vehicle: 'Nissan Patrol 2019', initiator: 'Auto Motors', startedAt: '45m ago', status: 'active' },
+  { id: 1, type: 'buyer', code: 'KAYARD-WF-A1B2C3', currentStep: 'book_inspection', vehicle: 'Toyota Land Cruiser 2020', initiator: 'John K.', startedAt: '2h ago', status: 'active' },
+  { id: 2, type: 'inspection', code: 'KAYARD-WF-D4E5F6', currentStep: 'evidence_collection', vehicle: 'Mercedes C-Class 2021', initiator: 'Premium Auto', startedAt: '1h ago', status: 'active' },
+  { id: 3, type: 'auction', code: 'KAYARD-WF-G7H8I9', currentStep: 'auction_broadcast', vehicle: 'BMW X5 2022', initiator: 'COA Auctions', startedAt: '30m ago', status: 'active' },
+  { id: 4, type: 'ownership', code: 'KAYARD-WF-J1K2L3', currentStep: 'ownership_transfer', vehicle: 'Nissan Patrol 2019', initiator: 'Auto Motors', startedAt: '45m ago', status: 'active' },
 ];
 
 const JOURNEY_STATS = {

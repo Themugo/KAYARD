@@ -9,7 +9,7 @@ Evidence (executed, `screenshots/dark-*.png`):
 Consequence: dark mode is neither captured nor certified. Per the brief it is **not** implemented here, and no second colour system was introduced.
 
 ## Proposal (one system, tokens first)
-1. **Tokens.** Add a `[data-theme="dark"]` override block to the existing contract (`--kayad-*`, `--brand-*`, `--admin-*`) — not new names. Proposed values (contrast measured against WCAG 2.2 AA):
+1. **Tokens.** Add a `[data-theme="dark"]` override block to the existing contract (`--kayard-*`, `--brand-*`, `--admin-*`) — not new names. Proposed values (contrast measured against WCAG 2.2 AA):
 
 | Role | Value | Pair measured | Ratio |
 |---|---|---|---|
@@ -24,6 +24,6 @@ Consequence: dark mode is neither captured nor certified. Per the brief it is **
 | card border (decorative) | `#2B5461` | on surface | 1.75 — decorative only; any border that *identifies* a control (inputs) needs ≥3:1, e.g. `#4F7C8A` |
 
 2. **Logo.** `kayard-ke-logo-dark.png` (added this phase) is the dark-surface lockup; `BrandMark tone="dark"` already selects it. Light surfaces keep the original.
-3. **Components needing work first** (largest blast radius): dashboards' stat tiles and cards (`rgb`/hex inline), tables and forms in admin legacy surface CSS (`kayad-admin-legacy-surface.css`), status badges (`ListingStatusBadge`), dialogs/drawers, charts, the public navbar/footer (approved homepage — owner sign-off needed), image backgrounds behind transparent PNGs.
+3. **Components needing work first** (largest blast radius): dashboards' stat tiles and cards (`rgb`/hex inline), tables and forms in admin legacy surface CSS (`kayard-admin-legacy-surface.css`), status badges (`ListingStatusBadge`), dialogs/drawers, charts, the public navbar/footer (approved homepage — owner sign-off needed), image backgrounds behind transparent PNGs.
 4. **Migration path.** (a) replace literal hex with tokens file-by-file starting with shared primitives (≈339 files — a mechanical but large change that needs the visual regression run per workspace); (b) mount `ThemeProvider` once; (c) add one toggle per workspace shell (personal, dealer, admin) with `system` default; (d) capture every major screen in dark and run axe contrast again before claiming support.
 5. **Decisions needed:** support dark mode at all (yes / only admin / no); whether the approved homepage may be themed; approval of the token values above and of the derived dark logo.

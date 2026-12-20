@@ -303,7 +303,7 @@ export const sendMessage = async (req, res) => {
       }
       throw attErr;
     }
-    const { data: rpcResult, error: rpcError } = await sb.rpc("kayad_append_chat_message_idempotent", {
+    const { data: rpcResult, error: rpcError } = await sb.rpc("kayard_append_chat_message_idempotent", {
       p_chat_id: chatId,
       p_sender_id: req.user.id,
       p_text: msgText,
@@ -508,7 +508,7 @@ export const markAsSeen = async (req, res) => {
     if (!chat.participants.some((p) => String(p) === String(req.user.id))) return res.status(403).json({ success: false, message: "Not authorized" });
 
     const sb = getSupabase();
-    const { error: seenError } = await sb.rpc("kayad_mark_chat_seen", { p_chat_id: chatId, p_user_id: req.user.id });
+    const { error: seenError } = await sb.rpc("kayard_mark_chat_seen", { p_chat_id: chatId, p_user_id: req.user.id });
     if (seenError) {
       const handled = respondToChatRpcError(res, seenError);
       if (handled) return handled;

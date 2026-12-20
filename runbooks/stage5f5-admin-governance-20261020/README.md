@@ -12,7 +12,7 @@ Render, Vercel or Brevo. The real-stack scripts refuse anything that is not the 
 
 ## Re-running (loopback only)
 1. Start the disposable stack exactly as in the Stage 5C runbook (`start_stack.sh`): PostgreSQL 54339 → PostgREST 54340 → prefix proxy 54341 → backend 5050 → Vite 5173,
-   with `KAYAD_ROOT` pointing at this tree. Database name must end in `_disposable`.
+   with `KAYARD_ROOT` pointing at this tree. Database name must end in `_disposable`.
 2. Copy `harness/*.mjs` next to the Stage 5C `lib.mjs` / `api.mjs` and run `node role_api_5f5.mjs` then `node ui_5f5_admin.mjs`.
 3. Unit/integration tests need no stack: `cd backend && npm run test:jest`, `npx vitest run` at the root.
 

@@ -1,4 +1,4 @@
--- KAYAD Stage 3 — READ-ONLY preflight for gates G1, G2 and G3 (2026-10-18).
+-- KAYARD Stage 3 — READ-ONLY preflight for gates G1, G2 and G3 (2026-10-18).
 -- SELECT-only. Emits no emails, password hashes, tokens or row-level personal data.
 -- Run first against an APPROVED, IDENTIFIED target (staging branch preferred). Never against an unidentified host.
 -- Wrap in a read-only transaction:
@@ -44,10 +44,10 @@ SELECT status, count(*) AS n FROM public.cars GROUP BY status ORDER BY n DESC;
 -- G3-a. Identity objects the current backend requires
 SELECT p.proname, pg_get_function_identity_arguments(p.oid) AS args, p.prosecdef AS security_definer, p.proconfig AS config
 FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
-WHERE n.nspname='public' AND p.proname IN ('kayad_register_identity_atomic','kayad_rotate_refresh_token','sync_dealer_profile_from_user','sync_profile_role_from_user');
+WHERE n.nspname='public' AND p.proname IN ('kayard_register_identity_atomic','kayard_rotate_refresh_token','sync_dealer_profile_from_user','sync_profile_role_from_user');
 SELECT p.proname, r.rolname AS grantee, has_function_privilege(r.oid, p.oid, 'EXECUTE') AS can_execute
 FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace CROSS JOIN pg_roles r
-WHERE n.nspname='public' AND p.proname='kayad_register_identity_atomic' AND r.rolname IN ('anon','authenticated','service_role');
+WHERE n.nspname='public' AND p.proname='kayard_register_identity_atomic' AND r.rolname IN ('anon','authenticated','service_role');
 
 -- G3-b. Identity-critical columns
 SELECT table_name, column_name FROM information_schema.columns

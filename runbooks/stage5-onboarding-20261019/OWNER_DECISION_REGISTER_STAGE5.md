@@ -1,4 +1,4 @@
-# KAYAD — Owner Decision Register (Stage 5 update)
+# KAYARD — Owner Decision Register (Stage 5 update)
 Stage 5 section first; the complete Stage 4A register follows unchanged (D3, D5–D17 remain as stated there, with the Stage 5 updates noted in S5-D2/S5-D4).
 Status key: **OPEN** · **IMPLEMENTED-SAFE** (owner may revert) · **GATED**.
 
@@ -37,7 +37,7 @@ Status key: **OPEN** · **IMPLEMENTED-SAFE** (owner may revert) · **GATED**.
 - Moves token consumption off GET to avoid scanner pre-fetch. Changes the public link flow.
 
 ---
-# KAYAD — Owner Decision Register (Stage 5 update, 2026-10-18/19) — includes all Stage 4A items unchanged below the Stage 5 section
+# KAYARD — Owner Decision Register (Stage 5 update, 2026-10-18/19) — includes all Stage 4A items unchanged below the Stage 5 section
 No decision below was made on the owner's behalf. "Implemented" means a minimal, reversible safety correction that does not choose a business policy; where it touches policy it is stated and can be reverted. Status key: **OPEN** (needs approval) · **IMPLEMENTED-SAFE** (done, owner may revert) · **GATED** (work prepared, not applied).
 
 ## D3 — `rejected` as a canonical listing status — OPEN / GATED

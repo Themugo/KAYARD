@@ -30,7 +30,7 @@ for f in files:
     for m in CF.finditer(text[f]): creates.setdefault(("function", m.group(1).lower()), f)
 # first creator wins (CREATE OR REPLACE later does not move the creation point)
 REF_T = re.compile(r"\b(?:FROM|JOIN|INTO|UPDATE|REFERENCES|TABLE(?:\s+IF\s+EXISTS)?|ON)\s+" + ident, re.I)
-REF_F = re.compile(r"\b(kayad_[a-z0-9_]+)\s*\(", re.I)
+REF_F = re.compile(r"\b(kayard_[a-z0-9_]+)\s*\(", re.I)
 
 inversions = []
 for i, f in enumerate(files):

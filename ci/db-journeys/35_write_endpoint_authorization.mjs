@@ -3,12 +3,12 @@
 // invalid body and a non-existent id. A guard answers 401/403 BEFORE the handler runs, so "refused" and "passed the guard" are distinguishable:
 //   401/403 = refused by the guard;  anything else (400/404/409/422/2xx) = the actor got past the guard.
 // Privileged actors are never used to create real data: bodies are empty and ids are non-existent. No money, escrow, payout or provider call is possible
-// (disposable stack uses stubs). Output: $KAYAD_CI_OUT/35_write_register.json (consumed by scripts/admin-closure-write-register.mjs).
+// (disposable stack uses stubs). Output: $KAYARD_CI_OUT/35_write_register.json (consumed by scripts/admin-closure-write-register.mjs).
 import fs from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { Client, makeUser, check, finish, uid, PW, B } from './lib.mjs';
 
-const OUT = process.env.KAYAD_CI_OUT || '/tmp';
+const OUT = process.env.KAYARD_CI_OUT || '/tmp';
 const csvPath = `${OUT}/35_write_routes.csv`;
 const ROOT = new URL('../../', import.meta.url).pathname;
 execFileSync('python3', [`${ROOT}scripts/admin-write-authorization-register.py`, csvPath], { stdio: ['ignore', 'pipe', 'inherit'] });

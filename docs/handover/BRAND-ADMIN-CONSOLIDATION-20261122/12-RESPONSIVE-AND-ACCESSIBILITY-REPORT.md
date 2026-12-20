@@ -77,7 +77,7 @@ Before: 3 px teal at 55% alpha, measured about 2.4 to 2.5:1 on white/tint surfac
 | A-04 | Serious | Scrollable listing-steps strip had no focusable content on step 1 (axe scrollable-region-focusable, 390 px) | FIXED: group role with tabindex 0 |
 | A-05 | Serious | Help text #64748B on #F0F8F6 = 4.41:1 (personal Account) | FIXED #475569 (7.0:1) |
 | A-06 | Serious | Earlier this phase: five contrast failures, nav toggle target size, scrollable alerts regions | FIXED (see doc 11/14 and git diff) |
-| A-07 | Critical (layout) | Admin dashboard main panels squeezed into the 238 px rail column, page about 10,600 px tall, words broken per letter, links 9 px wide | FIXED: `.kayad-command-business-flow{grid-column:1/-1}`; page now about 1,900 px; guard test added. Pre-existing in the baseline, found by full-page inspection |
+| A-07 | Critical (layout) | Admin dashboard main panels squeezed into the 238 px rail column, page about 10,600 px tall, words broken per letter, links 9 px wide | FIXED: `.kayard-command-business-flow{grid-column:1/-1}`; page now about 1,900 px; guard test added. Pre-existing in the baseline, found by full-page inspection |
 | A-08 | Medium | Dealer Settings verification card had no retry | FIXED + test |
 | A-09 | Medium | Dealer sections show 403 as a generic failure with a retry that cannot succeed | OPEN (design change across 15 sections; recommended shared component) |
 | A-10 | Low | Public pages: skip link not the first Tab stop | OPEN |

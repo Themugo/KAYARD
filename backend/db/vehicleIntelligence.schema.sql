@@ -1,5 +1,5 @@
 -- ============================================================
-// KAYAD VEHICLE INTELLIGENCE NETWORK - DATABASE SCHEMA
+// KAYARD VEHICLE INTELLIGENCE NETWORK - DATABASE SCHEMA
 // Intelligence layer for automotive ecosystem analytics
 -- ============================================================
 

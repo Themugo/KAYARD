@@ -14,7 +14,7 @@ interface CompareContextValue {
 const CompareCtx = createContext<CompareContextValue | null>(null);
 
 const MAX_COMPARE = 4;
-const STORAGE_KEY = 'kayad_compare_ids';
+const STORAGE_KEY = 'kayard_compare_ids';
 
 function loadPersisted(): string[] {
   try {

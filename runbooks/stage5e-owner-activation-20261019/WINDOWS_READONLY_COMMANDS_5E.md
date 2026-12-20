@@ -3,7 +3,7 @@
 None of these modifies files, the index or the working tree. `git fetch` only updates remote-tracking refs; if you prefer, skip it and use `git ls-remote`.
 
 ```cmd
-cd /d C:\Users\hp\Desktop\kayad-fresh
+cd /d C:\Users\hp\Desktop\kayard-fresh
 git status --short --branch
 git rev-parse HEAD
 git log --oneline -3

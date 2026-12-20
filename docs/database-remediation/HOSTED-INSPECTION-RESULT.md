@@ -20,8 +20,8 @@ Hosted also has versions with no same-version local file (matched by name): 2026
 Live evidence the deployed backend already needs slice 2: Postgres log `column registration_applications.withdrawn_at does not exist` (2026-12-12 04:16).
 
 ## 2. VERIFIED passes
-- Database contract (15-row condensed equivalent of the 16-check script): all PASS (cars/users, `cars_status_check` accepts draft, idempotency/listing_number columns and unique indexes, `users.access_state`/`deletion_state`, `gov__dealer_may_publish`, `gov__cars_publish_guard`, `gov_publish_listing`, `kayad_create_dealer_listing_atomic`, `kayad_dealer_listing_lifecycle_atomic`, triggers `trg_gov_cars_publish_guard` and `trg_cars_assign_listing_number`, featured-campaign tables).
-- Role model: `users_role_check` and `profiles_role_check` allow only user, dealer and the 10 staff roles. No retired roles in constraints, policies or views. `kayad_register_identity_atomic` rejects any `p_role` outside user/dealer; it keeps one unreachable `individual_seller` branch guarded by a missing table (harmless, cleanup candidate).
+- Database contract (15-row condensed equivalent of the 16-check script): all PASS (cars/users, `cars_status_check` accepts draft, idempotency/listing_number columns and unique indexes, `users.access_state`/`deletion_state`, `gov__dealer_may_publish`, `gov__cars_publish_guard`, `gov_publish_listing`, `kayard_create_dealer_listing_atomic`, `kayard_dealer_listing_lifecycle_atomic`, triggers `trg_gov_cars_publish_guard` and `trg_cars_assign_listing_number`, featured-campaign tables).
+- Role model: `users_role_check` and `profiles_role_check` allow only user, dealer and the 10 staff roles. No retired roles in constraints, policies or views. `kayard_register_identity_atomic` rejects any `p_role` outside user/dealer; it keeps one unreachable `individual_seller` branch guarded by a missing table (harmless, cleanup candidate).
 - Data: 8 users (dealer 3, superadmin 1, user 4). users.role = profiles.role for all; no orphans either way. 3 dealers are consistent across users/dealers/dealer_verifications (2 approved/onboarded, 1 pending with no verification row).
 - Cars: 3, all `available`; no null `dealer_id`, none missing a listing_number, no duplicate (dealer_id, listing_number) or idempotency key. Bids 0, orphan bids 0. Escrows 0.
 - `registration_applications`: 0 rows; no anon/authenticated grants.
@@ -48,18 +48,18 @@ No 42703 tied to dealer listing creation appears in Postgres logs. The earlier l
 - All new functions are revoked from PUBLIC/anon/authenticated and granted to service_role only. RLS enabled on the new table.
 Rollback files exist in `supabase/rollbacks/`; for slice 2, rolling back after the backfill would leave 3 rows to remove (that rollback should be reviewed before apply).
 
-## 5. Unverified-account dry run (read-only SELECT equivalent of `kayad_unverified_candidates(6,200)`)
+## 5. Unverified-account dry run (read-only SELECT equivalent of `kayard_unverified_candidates(6,200)`)
 The function is not installed, so this is a plain SELECT using the same logic (email_verified=false, role in user/dealer, TTL 6 h). **3 candidates, all past TTL:**
 | # | role | masked email | age |
 |---|---|---|---|
 | 1 | user | m***@gmail.com | ~259 h |
 | 2 | dealer | f***@gmail.com | ~259 h |
 | 3 | user | f***@gmai.com (typo domain) | ~64 h |
-The 4th "unverified/pending" account noted earlier is the pending dealer (email verified), so it is not a candidate. Whether each would be *purged* also depends on `kayad_unverified_purge_blocker` (HAS_DATA / DEALER_ACTIVITY); candidate #2 is a dealer, so its dealers row must be checked. **Owner review is required before the cleanup job is deployed**; with `UNVERIFIED_ACCOUNT_CLEANUP_ENABLED=false` nothing is deleted.
+The 4th "unverified/pending" account noted earlier is the pending dealer (email verified), so it is not a candidate. Whether each would be *purged* also depends on `kayard_unverified_purge_blocker` (HAS_DATA / DEALER_ACTIVITY); candidate #2 is a dealer, so its dealers row must be checked. **Owner review is required before the cleanup job is deployed**; with `UNVERIFIED_ACCOUNT_CLEANUP_ENABLED=false` nothing is deleted.
 
 ## 6. Security advisors (VERIFIED, `get_advisors security`)
 - 143 × INFO `rls_enabled_no_policy` (RLS on, no policies: deny-all to anon/authenticated; backend uses service role). Not a leak; matches design. No tables with RLS disabled were reported.
-- 12 × WARN `function_search_path_mutable` (gov__* helpers, kayad_append_only_guard, etc.). 1 × WARN `btree_gist` in public. Not changed (needs approval; low risk).
+- 12 × WARN `function_search_path_mutable` (gov__* helpers, kayard_append_only_guard, etc.). 1 × WARN `btree_gist` in public. Not changed (needs approval; low risk).
 
 ## 7. UNVERIFIED / not done
 - Backup or PITR status (not visible through the available tools). **Owner must confirm before Phase 2.**

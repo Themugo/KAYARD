@@ -1,12 +1,12 @@
 apiVersion: policy/v1
 kind: PodDisruptionBudget
 metadata:
-  name: kayad-backend-pdb
-  namespace: kayad
+  name: kayard-backend-pdb
+  namespace: kayard
   labels:
-    app: kayad-backend
+    app: kayard-backend
 spec:
   minAvailable: 2
   selector:
     matchLabels:
-      app: kayad-backend
+      app: kayard-backend

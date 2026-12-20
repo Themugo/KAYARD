@@ -13,6 +13,6 @@ Evidence: `evidence/before/` (34 runs, 15 widths × grid/list + 4 landscape) and
 
 ## Components
 Retain/refine: `VehicleMarketplace.tsx` (card JSX unchanged), `InventoryCardMedia.tsx`, `PremiumHero.tsx`, `BrandMark`, `BrandingContext`, `MobileBottomNav` (already pads `body`).
-Duplicates/risk: stacked CSS "passes" in `index.css`, `homepage-redesign.css`, `premium-hero.css`, `kayad-theme-convergence.css`. Approach: one scoped, final override block per file; no JSX/DOM/data change.
+Duplicates/risk: stacked CSS "passes" in `index.css`, `homepage-redesign.css`, `premium-hero.css`, `kayard-theme-convergence.css`. Approach: one scoped, final override block per file; no JSX/DOM/data change.
 Desktop risk: all new rules are inside `max-width: 639.98px` / `767.98px` media queries.
 Tests relevant: `inventoryPresentation.test.ts`, `VehicleMarketplace.test.tsx`, `InventoryCardMedia.test.tsx`, `PremiumHeroMobileLayout.test.ts`, branding tests, Navbar/App tests.

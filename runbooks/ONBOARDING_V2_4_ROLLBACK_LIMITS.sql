@@ -13,9 +13,9 @@
 begin;
   -- identity/session (shape only)
   alter table public.refresh_tokens add column if not exists token text;
-  -- drop function if exists public.kayad_rotate_refresh_token(text,text,uuid,integer,uuid,text,text,text,timestamptz,uuid);
+  -- drop function if exists public.kayard_rotate_refresh_token(text,text,uuid,integer,uuid,text,text,text,timestamptz,uuid);
   -- registration
-  -- drop function if exists public.kayad_register_identity_atomic(text,text,text,text,text,text,uuid,text,text,timestamptz);
+  -- drop function if exists public.kayard_register_identity_atomic(text,text,text,text,text,text,uuid,text,text,timestamptz);
   -- drop trigger if exists trg_sync_dealer_profile_from_user on public.users;
   -- email normalization
   -- drop index if exists public.uq_users_email_normalized;

@@ -30,7 +30,7 @@ check('pending (unaccepted) offer cannot be paid', r1.status === 409 && r1.j?.co
 const frac = await offer(buyer, L1, 2500000.5);
 check('a fractional-KES offer is rejected at submission with a clear message', frac.status === 400 && /whole number/i.test(JSON.stringify(frac.j)), [frac.status, frac.j?.message]);
 check('no offer row exists for the rejected fractional offer', q(`select count(*) from marketplace_offers where lead_id='${L1}' and amount<>trunc(amount)`) === '0');
-check('database function independently rejects fractional amounts', sqlFails(`select kayad_offer_action('${L1}'::uuid,'${buyer.id}'::uuid,'submit',100.5,null,null,'frac-${uid()}-key')`));
+check('database function independently rejects fractional amounts', sqlFails(`select kayard_offer_action('${L1}'::uuid,'${buyer.id}'::uuid,'submit',100.5,null,null,'frac-${uid()}-key')`));
 await act(buyer, L1, O1, 'withdraw');
 // ---- 3. accept -> authoritative agreed amount
 await offer(buyer, L1, 2600000); const O2 = lastOffer(L1);
@@ -95,7 +95,7 @@ check('duplicate initiation while a payment is pending is refused', dup.status =
 const cin = await buyer.raw(`/api/leads/${L1}/offers/${O2}/settlement/cancel`, { method: 'POST', body: {} });
 check('settlement cannot be cancelled while a payment is in flight', cin.status === 409 && cin.j?.code === 'PAYMENT_IN_PROGRESS', [cin.status, cin.j]);
 // ---- 8. settlement (SIMULATED provider confirmation) keeps the escrow amount equal to the agreed amount
-const settle = q(`select kayad_settle_purchase_payment_atomic('${pend}','SIMULATED-RECEIPT')::text`);
+const settle = q(`select kayard_settle_purchase_payment_atomic('${pend}','SIMULATED-RECEIPT')::text`);
 check('SIMULATED settlement: settlement is paid and linked to payment and escrow', settlementOf(O2, 'status') === 'paid' && settlementOf(O2, 'payment_id') === pend && settlementOf(O2, 'escrow_id') !== '', settle);
 check('escrow amount equals the agreed amount', q(`select amount from escrows where id=(select escrow_id from marketplace_offer_settlements where offer_id='${O2}')`).startsWith('2600000'), q(`select amount from escrows where payment='${pend}'`));
 check('purchase outcome amount equals the agreed amount', q(`select amount from purchase_outcomes where payment_id='${pend}'`).startsWith('2600000'));
@@ -174,12 +174,12 @@ const cb = car(seller, 900000, 'Callback'); const Lc = lead(buyer, seller, cb);
 await offer(buyer, Lc, 850000); const Oc = lastOffer(Lc); await act(seller, Lc, Oc, 'accept');
 const Sc = settlementOf(Oc, 'id');
 const pc1 = q(`insert into payments(user_id,car_id,type,amount,phone,status,metadata) values ('${buyer.id}','${cb}','purchase',850000,'${PHONE}','pending','{"escrowEligible":true}') returning id`);
-const calls = await Promise.all([1, 2, 3, 4, 5].map(() => qAsync(`select kayad_settle_purchase_payment_atomic('${pc1}','RCPT-DUP')::text`)));
+const calls = await Promise.all([1, 2, 3, 4, 5].map(() => qAsync(`select kayard_settle_purchase_payment_atomic('${pc1}','RCPT-DUP')::text`)));
 check('duplicate/concurrent callbacks all succeed without error (idempotent)', calls.every((c) => c.ok), calls.map((c) => c.err).filter(Boolean));
 check('exactly one escrow, one outcome and one paid event result', q(`select count(*) from escrows where payment='${pc1}'`) === '1' && q(`select count(*) from purchase_outcomes where payment_id='${pc1}'`) === '1' && q(`select count(*) from marketplace_offer_settlement_events where settlement_id='${Sc}' and event_type='paid'`) === '1' && settlementOf(Oc, 'status') === 'paid');
 check('exactly one ledger-relevant outcome amount equal to the agreed amount', q(`select amount from escrows where payment='${pc1}'`).startsWith('850000'));
 const after = q(`select count(*) from purchase_outcomes where payment_id='${pc1}'`);
-await qAsync(`select kayad_settle_purchase_payment_atomic('${pc1}','RCPT-LATE-DUP')::text`);
+await qAsync(`select kayard_settle_purchase_payment_atomic('${pc1}','RCPT-LATE-DUP')::text`);
 check('a delayed duplicate callback after completion changes nothing', q(`select count(*) from purchase_outcomes where payment_id='${pc1}'`) === after && q(`select count(*) from escrows where payment='${pc1}'`) === '1');
 check('out-of-order: a failure update after success does not undo the paid settlement', (await qAsync(`update payments set status='failed' where id='${pc1}'`), settlementOf(Oc, 'status') === 'paid'));
 // ---- races: cancel vs expiry vs callback on the same settlement, many rounds
@@ -191,11 +191,11 @@ for (let i = 0; i < rounds; i++) {
   const pr = q(`insert into payments(user_id,car_id,type,amount,phone,status,metadata) values ('${buyer.id}','${rc}','purchase',650000,'${PHONE}','pending','{"escrowEligible":true}') returning id`);
   q(`update marketplace_offer_settlements set expires_at=now()-interval '1 second' where id='${Sr}'`);
   const rs = await Promise.all([
-    qAsync(`select kayad_settle_purchase_payment_atomic('${pr}','RACE-${i}')::text`),
-    qAsync(`select kayad_offer_settlement_cancel('${Sr}','${seller.id}','race')::text`),
-    qAsync(`select kayad_offer_settlement_sweep('${rc}')`),
-    qAsync(`select kayad_offer_settlement_begin_payment('${Or}','${buyer.id}')::text`),
-    qAsync(`select kayad_offer_settlement_cancel('${Sr}','${buyer.id}','race2')::text`),
+    qAsync(`select kayard_settle_purchase_payment_atomic('${pr}','RACE-${i}')::text`),
+    qAsync(`select kayard_offer_settlement_cancel('${Sr}','${seller.id}','race')::text`),
+    qAsync(`select kayard_offer_settlement_sweep('${rc}')`),
+    qAsync(`select kayard_offer_settlement_begin_payment('${Or}','${buyer.id}')::text`),
+    qAsync(`select kayard_offer_settlement_cancel('${Sr}','${buyer.id}','race2')::text`),
   ]);
   if (rs.some((r) => /deadlock/i.test(r.err))) deadlocks++;
   const st = settlementOf(Or, 'status'); const paidPay = q(`select status from payments where id='${pr}'`);
@@ -211,7 +211,7 @@ await offer(buyer, Ll, 550000); const Ol = lastOffer(Ll); await act(seller, Ll, 
 const Sl = settlementOf(Ol, 'id');
 const pl = q(`insert into payments(user_id,car_id,type,amount,phone,status,metadata) values ('${buyer.id}','${lc}','purchase',550000,'${PHONE}','pending','{"escrowEligible":false}') returning id`);
 q(`update marketplace_offer_settlements set status='lapsed',cancel_reason='test' where id='${Sl}'`);
-q(`select kayad_settle_purchase_payment_atomic('${pl}','LATE')::text`);
+q(`select kayard_settle_purchase_payment_atomic('${pl}','LATE')::text`);
 check('payment that completes after the reservation lapsed commits the sale and is audited as late', settlementOf(Ol, 'status') === 'paid' && q(`select count(*) from marketplace_offer_settlement_events where settlement_id='${Sl}' and event_type='paid' and detail->>'late_payment'='true'`) === '1');
 // ---- Panic Room payments freeze covers payment initiation (and only starts of payments)
 const fc = car(seller, 500000, 'Freeze'); const Lf = lead(buyer, seller, fc);

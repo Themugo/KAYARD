@@ -26,7 +26,7 @@ Categories: **C1** admin-manageable content, **C2** admin-manageable business co
 | H20 | system values: listing counts, prices, statuses, transaction references, timestamps | derived data | yes | C4 | n/a | leave dynamic | none | none |
 
 ## C3 (must stay in code)
-Security constants, RLS/permission rules, API contracts, `kayad_*` identifiers, headers, localStorage keys, M-Pesa and provider credentials (never public settings), canonical URL/structured data.
+Security constants, RLS/permission rules, API contracts, `kayard_*` identifiers, headers, localStorage keys, M-Pesa and provider credentials (never public settings), canonical URL/structured data.
 
 ## Limits
 Strings inside every component, email template and PDF were not individually enumerated. The register lists the public-impact sources found by reading and targeted searches. Anything not listed is UNVERIFIED rather than assumed clean.

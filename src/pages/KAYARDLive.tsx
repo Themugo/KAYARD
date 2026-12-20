@@ -7,12 +7,12 @@ import { request } from '../api/httpRequest';
 import usePageMeta from '../hooks/usePageMeta';
 import type { Vehicle } from '../types';
 
-interface KAYADLiveProps {
+interface KAYARDLiveProps {
   onNavigate: (page: string) => void;
   onOpenVehicleDetails?: (vehicle: Vehicle | string) => void;
 }
 
-export const KAYARDLive: React.FC<KAYADLiveProps> = ({ onNavigate, onOpenVehicleDetails }) => {
+export const KAYARDLive: React.FC<KAYARDLiveProps> = ({ onNavigate, onOpenVehicleDetails }) => {
   const [newArrivals, setNewArrivals] = useState<Vehicle[]>([]);
   const [news, setNews] = useState<CMSContentItem[]>([]);
   const [guides, setGuides] = useState<CMSContentItem[]>([]);
@@ -42,7 +42,7 @@ export const KAYARDLive: React.FC<KAYADLiveProps> = ({ onNavigate, onOpenVehicle
 
   const openArticle = async (item: CMSContentItem) => {
     openedSlugRef.current = item.slug;
-    setSearchParams((current) => { const next = new URLSearchParams(current); next.set('nav', 'kayadlive'); next.set('article', item.slug); return next; }, { replace: false });
+    setSearchParams((current) => { const next = new URLSearchParams(current); next.set('nav', 'kayardlive'); next.set('article', item.slug); return next; }, { replace: false });
     setArticle(item); setArticleLoading(true); setArticleError(false);
     try {
       const full = await request<CMSContentItem>(`/api/cms/content/s/${encodeURIComponent(item.slug)}`);

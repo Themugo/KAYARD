@@ -10,7 +10,7 @@ Evidence tiers used below: **UNIT** (Vitest/jsdom) · **LOCAL-LIVE** (real app +
 - Git baseline of the working copy at the start of this task: HEAD `f2119c165` = `origin/main` (previous task); no uncommitted user work in the files touched.
 
 ## 2. Files inspected
-`PremiumHero.tsx`, `premium-hero.css`, `premium-hero-showcase.css`, `VehicleMarketplace.tsx` (hero wiring, `heroSelection`, `heroImageFor`, `emptyNote`), `types/heroPresentation.ts`, `InventoryCardMedia.tsx`, `src/index.css` (`.kayad-public-hero`), `package.json`, the two validators and the two historical browser scripts, existing tests `PremiumHero.test.tsx`, `PremiumHeroMobileLayout.test.ts`, `featured.e2e.cjs`.
+`PremiumHero.tsx`, `premium-hero.css`, `premium-hero-showcase.css`, `VehicleMarketplace.tsx` (hero wiring, `heroSelection`, `heroImageFor`, `emptyNote`), `types/heroPresentation.ts`, `InventoryCardMedia.tsx`, `src/index.css` (`.kayard-public-hero`), `package.json`, the two validators and the two historical browser scripts, existing tests `PremiumHero.test.tsx`, `PremiumHeroMobileLayout.test.ts`, `featured.e2e.cjs`.
 
 ## 3. Files modified / added
 | File | Change |
@@ -80,7 +80,7 @@ Nothing was staged, committed, pushed or deployed. Changed paths are listed in `
 
 ## 12. Round 2 — final photography and visual refinement (2026-12-07)
 
-**Image-source inspection (not assumed).** `public/hero/kayad-mercedes-gle-cutout.png` (27% transparent), `-gle.png` (63%), `-gle-clean.png` (30%), `-gle-mobile.webp` (27%) and `kayad-land-cruiser-*` (23–54%) are **transparent cutouts / generated showroom artwork**. `kayad-prado.png` is opaque artwork 380x185; `kayad-nairobi-kicc.jpg` is a photo with no vehicle. They were only reachable through the admin "showcase fallback" and are never used for real listings.
+**Image-source inspection (not assumed).** `public/hero/kayard-mercedes-gle-cutout.png` (27% transparent), `-gle.png` (63%), `-gle-clean.png` (30%), `-gle-mobile.webp` (27%) and `kayard-land-cruiser-*` (23–54%) are **transparent cutouts / generated showroom artwork**. `kayard-prado.png` is opaque artwork 380x185; `kayard-nairobi-kicc.jpg` is a photo with no vehicle. They were only reachable through the admin "showcase fallback" and are never used for real listings.
 
 **Changes.**
 - Each featured vehicle shows its **own complete photograph** (`object-fit: contain`, no crop, no mask/filter/transform on the `<img>`), with its real background. The blurred copy of the same photo (opacity .55) only fills unused side areas; it is never the primary view.

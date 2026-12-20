@@ -1,6 +1,6 @@
 /* global process, console, setTimeout */
 // INCIDENT 20261027 - owner lane under maintenance in DATABASE-MEMBERSHIP mode with MFA. Needs owner-governance + owner-MFA migrations and
-// a backend started with WEBHOIST_EMAIL=owner148@example.test and OWNER_MFA_ENCRYPTION_KEY. Real authenticator apps are NOT exercised (RFC 6238 code from KAYAD's own implementation).
+// a backend started with WEBHOIST_EMAIL=owner148@example.test and OWNER_MFA_ENCRYPTION_KEY. Real authenticator apps are NOT exercised (RFC 6238 code from KAYARD's own implementation).
 const L = require('../../phase16-20261026/e2e_lib.cjs');
 const { check, call, sql } = L;
 const OWNER = 'owner148@example.test';

@@ -10,7 +10,7 @@ Status labels: VERIFIED (executed, evidence) / FAILED / BLOCKED / NOT TESTED / N
 | No unusable layouts on small screens (1024: 2, 768: 2, ≤420: 1 column; no horizontal overflow) | VERIFIED | overflowX=false at all 7 widths |
 | Improved Grid and genuinely different List (horizontal rows desktop; image-left rows on phones); same filtered/sorted data feeds both | VERIFIED | screenshots `*-02-grid.png`, `*-03-list.png`; tests |
 | Filters/search/sort/pagination preserved; state in URL (q, location, make, model, body, fuel, transmission, condition, seller, color, price, year, km, auction, sort, page, view, cols) | VERIFIED (unit + browser round-trip) | `catalogueUrlState.test.ts`, VehicleMarketplace URL round-trip test |
-| Inspection banners and booking CTAs removed from catalogue cards (inspection feature kept) | VERIFIED | 0 `.kayad-vc-inspection` blocks at all widths; test |
+| Inspection banners and booking CTAs removed from catalogue cards (inspection feature kept) | VERIFIED | 0 `.kayard-vc-inspection` blocks at all widths; test |
 | Details: desktop dialog, full-screen mobile sheet; stable `?vehicleId=` URL | VERIFIED | `*-04-details.png` |
 | Back/close preserves catalogue state and scroll; no duplicate history entries when switching vehicles | VERIFIED | history delta 0 after Next; scroll before/after identical (e.g. 869→869 at 1024 with direct click) |
 | Prev/next follow the filtered+sorted result set | VERIFIED | "2 of 12" counter; `vehicleDetailHistory.test.ts` |

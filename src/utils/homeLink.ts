@@ -3,7 +3,7 @@
 // Public destinations only: private workspaces (admin, escrow operations, dealer workspace) are never reachable from
 // free text; the app still enforces access on every destination.
 const PUBLIC_NAV_IDS = new Set([
-  'marketplace', 'discovery', 'auctions', 'inspections', 'inspection-marketplace', 'financing', 'finance', 'escrow', 'support', 'dealers', 'kayadlive', 'saved', 'chat', 'dashboard',
+  'marketplace', 'discovery', 'auctions', 'inspections', 'inspection-marketplace', 'financing', 'finance', 'escrow', 'support', 'dealers', 'kayardlive', 'saved', 'chat', 'dashboard',
 ]);
 const DASHBOARD_SECTIONS = new Set(['overview', 'my-vehicles', 'create-listing', 'buying', 'messages', 'auctions', 'deals', 'performance', 'account', 'trust', 'settings', 'help', 'seller-enquiries', 'activity']);
 

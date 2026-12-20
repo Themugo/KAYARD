@@ -53,10 +53,10 @@ export const csrfProtection = (req, res, next) => {
 
   // Bearer Authorization is NOT a CSRF bypass. A browser attacker can add an
   // Authorization header, so authentication scheme alone is insufficient.
-  // Explicit machine-to-machine routes may set req.kayadMachineAuthenticated
+  // Explicit machine-to-machine routes may set req.kayardMachineAuthenticated
   // after validating their own non-browser credential. Provider callbacks are
   // already handled by the explicit path allowlist above.
-  if (req.kayadMachineAuthenticated === true) return next();
+  if (req.kayardMachineAuthenticated === true) return next();
 
   const token = req.headers["x-csrf-token"] || req.body?._csrf;
   const cookieToken = req.cookies?.["XSRF-TOKEN"];

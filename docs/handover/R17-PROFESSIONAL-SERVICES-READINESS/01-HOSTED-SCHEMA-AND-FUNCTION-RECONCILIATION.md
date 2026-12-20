@@ -8,7 +8,7 @@ Hosted access was **read-only** (catalogue queries only). Nothing was applied to
 | Hosted migration ledger | last version `20260922060457`; repository has 104+ later migrations (227 files total) | **Expected for an un-promoted environment — not an error, but the rollout is a full-chain replay, not four migrations** |
 | Hosted business data | 4 users; 0 providers, staff, bookings, jobs; 0 `ghost_checker` users | Nothing to backfill or migrate; only schema/functions |
 | R16/R16B/R17 objects on hosted | org, professional-profile, garage and gate functions absent | Expected (not yet deployed) |
-| `kayad_find_nearby_inspection_providers` | exists **only on hosted** (ledger `20260922*`), absent from repository | **Drift — reconciled in R17** by reviewed additive migration `20261203100000` |
+| `kayard_find_nearby_inspection_providers` | exists **only on hosted** (ledger `20260922*`), absent from repository | **Drift — reconciled in R17** by reviewed additive migration `20261203100000` |
 | Other hosted-only functions | 27 hosted-only functions, 35 whose body differs from the repo | **NOT VERIFIED** beyond the nearby function; require a restored-copy diff (doc 09) |
 
 ## The hosted nearby function (captured verbatim, read-only, 2026-11-30)

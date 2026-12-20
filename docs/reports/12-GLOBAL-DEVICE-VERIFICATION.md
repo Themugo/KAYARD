@@ -23,7 +23,7 @@ Custom vs canonical domain parity, DNS/CDN, multi-region and multi-network relea
 ```
 for h in https://www.kayad.space https://kayad.space https://<vercel-project>.vercel.app; do
   echo "== $h"; curl -sSI "$h/" | egrep -i "^(HTTP|cache-control|etag|age|x-vercel|server|last-modified)";
-  curl -sS "$h/release.json"; echo; curl -sS "$h/" | egrep -o 'kayad-release" content="[^"]+|assets/index-[^"]+\.js'; done
+  curl -sS "$h/release.json"; echo; curl -sS "$h/" | egrep -o 'kayard-release" content="[^"]+|assets/index-[^"]+\.js'; done
 dig +short www.kayad.space A; dig +short www.kayad.space CNAME; dig +short kayad.space A
 ```
 Expected after deploy: identical `releaseId`/`commit` on every host; `/` with `max-age=0, must-revalidate`; `/release.json` `no-store`.
@@ -33,7 +33,7 @@ In a browser on an affected device: DevTools → Application → Service Workers
 
 ---
 ## Owner procedure for Windows (CMD and PowerShell) — added 2026-11-22
-Step 0 — get the **real** expected release (do not guess it). In the Vercel dashboard open project `kayad-space` → Deployments → the one marked **Production** and note its commit SHA, and which domains it lists (www.kayad.space, kayad.space). Also note the latest "Deploy to Production" run on `main` in GitHub → Actions (green or red).
+Step 0 — get the **real** expected release (do not guess it). In the Vercel dashboard open project `kayard-space` → Deployments → the one marked **Production** and note its commit SHA, and which domains it lists (www.kayad.space, kayad.space). Also note the latest "Deploy to Production" run on `main` in GitHub → Actions (green or red).
 
 Step 1 — what each address serves (CMD; `curl.exe` ships with Windows 10/11):
 ```
@@ -43,9 +43,9 @@ curl.exe -sS -H "Cache-Control: no-cache" https://www.kayad.space/release.json
 curl.exe -sS -H "Cache-Control: no-cache" https://kayad.space/release.json
 curl.exe -sS -I https://www.kayad.space/sw.js
 curl.exe -sS -I https://www.kayad.space/dealer
-curl.exe -sS https://www.kayad.space/ | findstr /i "kayad-release assets/index-"
+curl.exe -sS https://www.kayad.space/ | findstr /i "kayard-release assets/index-"
 ```
-Look at: `HTTP` status/redirects, `cache-control` (`/` must say `max-age=0, must-revalidate`; `release.json` and `sw.js` `no-store`), `x-vercel-cache` / `age` (a large `age` on `/` is a red flag), `etag`. The `commit` in `release.json` must equal the Vercel production commit, and the `kayad-release` meta in the HTML must equal `releaseId`.
+Look at: `HTTP` status/redirects, `cache-control` (`/` must say `max-age=0, must-revalidate`; `release.json` and `sw.js` `no-store`), `x-vercel-cache` / `age` (a large `age` on `/` is a red flag), `etag`. The `commit` in `release.json` must equal the Vercel production commit, and the `kayard-release` meta in the HTML must equal `releaseId`.
 
 Step 2 — DNS and TLS (CMD, no `dig` needed):
 ```
@@ -95,14 +95,14 @@ foreach ($h in $hosts) {
   }
   try {
     $html = (Invoke-WebRequest -Uri "$h/" -UseBasicParsing -TimeoutSec 20).Content
-    $meta = [regex]::Match($html, 'name="kayad-release" content="([^"]+)"').Groups[1].Value
+    $meta = [regex]::Match($html, 'name="kayard-release" content="([^"]+)"').Groups[1].Value
     $assets = [regex]::Matches($html, '/assets/[^"''\s]+\.(js|css)') | ForEach-Object { $_.Value } | Select-Object -Unique
-    Write-Host "  html meta kayad-release = $meta"
+    Write-Host "  html meta kayard-release = $meta"
     Write-Host "  entry assets: $($assets -join ', ')"
   } catch { Write-Host "  HTML FAILED: $($_.Exception.Message)" -ForegroundColor Red }
 }
 ```
-Pass condition: every host prints **MATCHES**, the same `releaseId`, the same html meta value and the same entry assets; `/` shows `max-age=0, must-revalidate`; `/release.json` and `/sw.js` show `no-store`. Service-worker version: `/sw.js` is intentionally identical across releases (it is release-independent by design); compare its size (`curl.exe -sI https://www.kayad.space/sw.js` → `content-length`) between hosts, and in a browser DevTools → Application → Service Workers check there is a single worker and that it is the current one (cache names `kayad-shell-v3`, `kayad-assets-v3`, `kayad-images-v3` in Application → Cache Storage; names like `kayad-static-v2`/`kayad-mobile-v2` mean the old worker is still installed).
+Pass condition: every host prints **MATCHES**, the same `releaseId`, the same html meta value and the same entry assets; `/` shows `max-age=0, must-revalidate`; `/release.json` and `/sw.js` show `no-store`. Service-worker version: `/sw.js` is intentionally identical across releases (it is release-independent by design); compare its size (`curl.exe -sI https://www.kayad.space/sw.js` → `content-length`) between hosts, and in a browser DevTools → Application → Service Workers check there is a single worker and that it is the current one (cache names `kayard-shell-v3`, `kayard-assets-v3`, `kayard-images-v3` in Application → Cache Storage; names like `kayard-static-v2`/`kayard-mobile-v2` mean the old worker is still installed).
 
 ### Evidence request to the owner (send these, nothing else)
 1. Screenshot or text of Vercel → project → Deployments: the **Production** row (commit SHA, status, domains list).

@@ -1,4 +1,4 @@
--- KAYAD Phase 3 — read-only RLS inventory.
+-- KAYARD Phase 3 — read-only RLS inventory.
 -- Run against the target Supabase database with a privileged SQL session.
 -- This does not mutate schema or data.
 select

@@ -337,8 +337,8 @@ describe("B4 — Brevo adapter wire contract (HTTP stubbed; nothing is sent)", (
   });
 
   test("BREVO_FROM_EMAIL / BREVO_FROM_NAME override the sender", async () => {
-    process.env.BREVO_FROM_EMAIL = "verify@kayad.example";
-    process.env.BREVO_FROM_NAME = "KAYAD Verify";
+    process.env.BREVO_FROM_EMAIL = "verify@kayard.example";
+    process.env.BREVO_FROM_NAME = "KAYARD Verify";
 
     try {
       await sendBrevoEmail({
@@ -350,8 +350,8 @@ describe("B4 — Brevo adapter wire contract (HTTP stubbed; nothing is sent)", (
       });
 
       expect(JSON.parse(fetchSpy.mock.calls[0][1].body).sender).toEqual({
-        email: "verify@kayad.example",
-        name: "KAYAD Verify"
+        email: "verify@kayard.example",
+        name: "KAYARD Verify"
       });
     } finally {
       delete process.env.BREVO_FROM_EMAIL;

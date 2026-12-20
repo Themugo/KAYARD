@@ -1,10 +1,10 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: kayad-backend
-  namespace: kayad
+  name: kayard-backend
+  namespace: kayard
   labels:
-    app: kayad-backend
+    app: kayard-backend
     version: v1
 spec:
   replicas: 3
@@ -15,22 +15,22 @@ spec:
       maxUnavailable: 0
   selector:
     matchLabels:
-      app: kayad-backend
+      app: kayard-backend
   template:
     metadata:
       labels:
-        app: kayad-backend
+        app: kayard-backend
         version: v1
     spec:
       containers:
-      - name: kayad-backend
-        image: kayad-backend:latest
+      - name: kayard-backend
+        image: kayard-backend:latest
         imagePullPolicy: Always
         ports:
         - containerPort: 5000
           name: http
           protocol: TCP
-        # R23 fix (KAYAD Phase 38): previously this deployment never consumed
+        # R23 fix (KAYARD Phase 38): previously this deployment never consumed
         # k8s/backend/configmap.yaml at all. Wiring it here supplies
         # FRONTEND_URL/BACKEND_URL/BREVO_FROM_EMAIL, which backend/utils/env.js's
         # validateEnv() hard-requires in production — without them every pod
@@ -40,13 +40,13 @@ spec:
         # change to anything already working.
         envFrom:
         - configMapRef:
-            name: kayad-backend-config
+            name: kayard-backend-config
         env:
         - name: NODE_ENV
           value: "production"
         - name: PORT
           value: "5000"
-        # R23 fix (KAYAD Phase 38): REFRESH_TOKEN_SECRET, SESSION_SECRET and
+        # R23 fix (KAYARD Phase 38): REFRESH_TOKEN_SECRET, SESSION_SECRET and
         # BREVO_API_KEY are also hard-required by validateEnv() in production
         # and were previously absent from this manifest entirely. Added as
         # secretKeyRef entries alongside the other real secrets below — see
@@ -55,78 +55,78 @@ spec:
         - name: REFRESH_TOKEN_SECRET
           valueFrom:
             secretKeyRef:
-              name: kayad-secrets
+              name: kayard-secrets
               key: refresh-token-secret
         - name: SESSION_SECRET
           valueFrom:
             secretKeyRef:
-              name: kayad-secrets
+              name: kayard-secrets
               key: session-secret
         - name: BREVO_API_KEY
           valueFrom:
             secretKeyRef:
-              name: kayad-secrets
+              name: kayard-secrets
               key: brevo-api-key
         - name: MPESA_SHORTCODE
           valueFrom:
             secretKeyRef:
-              name: kayad-secrets
+              name: kayard-secrets
               key: mpesa-shortcode
         - name: SUPABASE_URL
           valueFrom:
             secretKeyRef:
-              name: kayad-secrets
+              name: kayard-secrets
               key: supabase-url
         - name: SUPABASE_SERVICE_ROLE_KEY
           valueFrom:
             secretKeyRef:
-              name: kayad-secrets
+              name: kayard-secrets
               key: supabase-service-key
         - name: REDIS_URL
           valueFrom:
             secretKeyRef:
-              name: kayad-secrets
+              name: kayard-secrets
               key: redis-url
         - name: JWT_SECRET
           valueFrom:
             secretKeyRef:
-              name: kayad-secrets
+              name: kayard-secrets
               key: jwt-secret
         - name: SENTRY_DSN
           valueFrom:
             secretKeyRef:
-              name: kayad-secrets
+              name: kayard-secrets
               key: sentry-dsn
               optional: true
         - name: MPESA_CONSUMER_KEY
           valueFrom:
             secretKeyRef:
-              name: kayad-secrets
+              name: kayard-secrets
               key: mpesa-consumer-key
         - name: MPESA_CONSUMER_SECRET
           valueFrom:
             secretKeyRef:
-              name: kayad-secrets
+              name: kayard-secrets
               key: mpesa-consumer-secret
         - name: MPESA_PASSKEY
           valueFrom:
             secretKeyRef:
-              name: kayad-secrets
+              name: kayard-secrets
               key: mpesa-passkey
         - name: CLOUDINARY_CLOUD_NAME
           valueFrom:
             secretKeyRef:
-              name: kayad-secrets
+              name: kayard-secrets
               key: cloudinary-cloud-name
         - name: CLOUDINARY_API_KEY
           valueFrom:
             secretKeyRef:
-              name: kayad-secrets
+              name: kayard-secrets
               key: cloudinary-api-key
         - name: CLOUDINARY_API_SECRET
           valueFrom:
             secretKeyRef:
-              name: kayad-secrets
+              name: kayard-secrets
               key: cloudinary-api-secret
         resources:
           requests:
@@ -157,7 +157,7 @@ spec:
       volumes:
       - name: uploads
         persistentVolumeClaim:
-          claimName: kayad-uploads-pvc
+          claimName: kayard-uploads-pvc
       affinity:
         podAntiAffinity:
           preferredDuringSchedulingIgnoredDuringExecution:
@@ -168,5 +168,5 @@ spec:
                 - key: app
                   operator: In
                   values:
-                  - kayad-backend
+                  - kayard-backend
               topologyKey: kubernetes.io/hostname

@@ -285,7 +285,7 @@ export const approveApplication = async (req, res) => {
     // R16B (owner decision 1): the person this approval creates must hold an approved professional inspector profile, otherwise the
     // stricter assignment rule would strand them. Governance-owned (admin re-checked in the database); never overrides a suspension.
     {
-      const { error: grantError } = await sb.rpc("kayad_professional_grant_from_application", { p_admin: req.user.id, p_user: user.id, p_application: application.id });
+      const { error: grantError } = await sb.rpc("kayard_professional_grant_from_application", { p_admin: req.user.id, p_user: user.id, p_application: application.id });
       if (grantError) throw grantError;
     }
 

@@ -5,7 +5,7 @@
 set -e
 
 echo "========================================="
-echo "   KAYAD Dependency Health Check"
+echo "   KAYARD Dependency Health Check"
 echo "========================================="
 echo ""
 

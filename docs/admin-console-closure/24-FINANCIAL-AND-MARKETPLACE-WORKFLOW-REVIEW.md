@@ -1,6 +1,6 @@
 # 24 — Financial and marketplace workflow review
 
-Evidence level: LOCAL / DISPOSABLE-DB only. Fixtures were created in throw-away databases (`kayad_ci_*`). **No money was moved; no refund, escrow release, payout, settlement, auction launch, live NTSA submission or real communication was performed. No financial function or RPC was modified or replaced.** Only access-control middleware was added to three routes (below).
+Evidence level: LOCAL / DISPOSABLE-DB only. Fixtures were created in throw-away databases (`kayard_ci_*`). **No money was moved; no refund, escrow release, payout, settlement, auction launch, live NTSA submission or real communication was performed. No financial function or RPC was modified or replaced.** Only access-control middleware was added to three routes (below).
 
 | Area | Authorisation | Validation | State transitions / idempotency | Replay / concurrency | Audit | Evidence |
 |---|---|---|---|---|---|---|
@@ -16,7 +16,7 @@ Evidence level: LOCAL / DISPOSABLE-DB only. Fixtures were created in throw-away 
 | Dealer suspension / reinstatement | Admin requests, Super Admin decides (doc 21) | yes | compare-and-swap | 4 simultaneous decisions → exactly 1 wins | `dealer_*_request_*` | journey 33 |
 
 ## Hosted function drift (read-only check 2026-11-24, updated in the final closure)
-The earlier wording "`transition_escrow` is absent" named the wrong object. Hosted `public` has no function called `transition_escrow`; the canonical function is `kayad_transition_escrow_atomic`, which **is present hosted (6 arguments; body not compared, financial logic frozen)**. `kayad_reconciliation_issue_rows` is absent hosted, as are `dealer_suspension_requests`, `reports`, `feedback` and `private_seller_capabilities` (evidence: `evidence/hosted-readonly/six-objects-20261124.txt`). **Noted; nothing replaced or created.**
+The earlier wording "`transition_escrow` is absent" named the wrong object. Hosted `public` has no function called `transition_escrow`; the canonical function is `kayard_transition_escrow_atomic`, which **is present hosted (6 arguments; body not compared, financial logic frozen)**. `kayard_reconciliation_issue_rows` is absent hosted, as are `dealer_suspension_requests`, `reports`, `feedback` and `private_seller_capabilities` (evidence: `evidence/hosted-readonly/six-objects-20261124.txt`). **Noted; nothing replaced or created.**
 
 ## Residual finding — CLOSED in the final closure (doc 28)
 The any-staff write routes listed here earlier (feature flags, hero, localization, organizations, regional config, queue/DLQ, notification retries, disputes, fraud, loans, dealer health score, auction integrity, reliability, metrics reset, cache flush and others) now require an **existing** permission. 63 routes that every staff role could pass became 9 (own-alert reads, idea board, automation task workflow = owner decision OD-5). One defect remains open because it touches the frozen auction flow: **UD-1** (anonymous `POST /api/bids/:id/bid` answers 200 "Processing" before authentication; no bid is placed).

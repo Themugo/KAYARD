@@ -5,7 +5,7 @@
 import { execFileSync } from 'node:child_process';
 import { makeUser, q, check, finish, uid, PW, listingForm } from './lib.mjs';
 
-const B = process.env.KAYAD_JOURNEY_BASE || 'http://127.0.0.1:5055';
+const B = process.env.KAYARD_JOURNEY_BASE || 'http://127.0.0.1:5055';
 const owner = async () => { const a = await makeUser({ tag: 'sadm', dbRole: 'superadmin' }); q(`update users set email='prev-owner-'||id||'@example.test' where email='ci-owner@example.test'`); q(`update users set email='ci-owner@example.test' where id='${a.id}'`); a.csrf = null; await a.raw('/api/v1/auth/login', { method: 'POST', body: { email: 'ci-owner@example.test', password: PW } }); a.csrf = null; return a; }; // the platform owner configured for the disposable stack
 const mk = (tag) => makeUser({ tag, role: 'dealer', extra: { businessName: `Scope ${tag} Motors ${uid()}`, phone: '254711000' + Math.floor(100 + Math.random() * 899), location: 'Nairobi', city: 'Nairobi' } });
 

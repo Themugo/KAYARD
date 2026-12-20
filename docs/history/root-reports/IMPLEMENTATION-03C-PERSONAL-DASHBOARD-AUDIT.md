@@ -123,7 +123,7 @@ The 12-step workflow remains intact: Start, Vehicle, Photos, Details, Ownership,
 
 The wizard explicitly states that its ownership declaration/logbook checkbox is not persisted by the current listing API and that document verification is handled through the Trust Center process. 03C did not pretend that this evidence is stored or verified. If KAYARD KE later requires durable ownership declarations or uploaded logbook evidence, that should be a separate additive backend/API/data-contract change with consent, retention and authorization rules—not a frontend-only checkbox.
 
-Drafts are now scoped to `kayad.privateSeller.listingDraft.v1:<user-id>`. The old unscoped browser key is not imported into a user account because its owner cannot be established safely. Existing drafts stored only under that old global key may need to be recreated. Selected File objects still must be reselected after reload, as before.
+Drafts are now scoped to `kayard.privateSeller.listingDraft.v1:<user-id>`. The old unscoped browser key is not imported into a user account because its owner cannot be established safely. Existing drafts stored only under that old global key may need to be recreated. Selected File objects still must be reselected after reload, as before.
 
 ---
 

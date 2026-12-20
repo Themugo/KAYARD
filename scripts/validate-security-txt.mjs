@@ -14,4 +14,4 @@ assert.match(value, /^Contact: mailto:security@kayard\.co\.ke$/m);
 assert.match(value, /^Canonical: https:\/\/kayard\.co\.ke\/.well-known\/security\.txt$/m);
 assert.match(value, /^Expires: 2027-09-12T00:00:00Z$/m);
 assert.doesNotMatch(value, /topline/i, 'No Topline contact or domain may remain');
-console.log('security.txt validation passed: 2 files identical; KAYAD contact, canonical URL and expiry verified.');
+console.log('security.txt validation passed: 2 files identical; KAYARD contact, canonical URL and expiry verified.');

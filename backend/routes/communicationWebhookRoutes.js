@@ -24,7 +24,7 @@ const verifyBrevoWebhook = (req) => {
 const requireWebhookSecret = (req, res, next) => {
   const configured = process.env.COMMUNICATION_WEBHOOK_SECRET;
   if (!configured) return res.status(503).json({ success: false, message: "Communication webhook not configured" });
-  const supplied = req.get("x-kayad-webhook-secret") || req.get("x-webhook-secret");
+  const supplied = req.get("x-kayard-webhook-secret") || req.get("x-webhook-secret");
   if (!timingSafeEqual(supplied, configured)) return res.status(401).json({ success: false, message: "Unauthorized webhook" });
   next();
 };
@@ -80,7 +80,7 @@ router.post("/twilio/status", validateWritePayload, asyncHandler(async (req, res
   const host = req.get("x-forwarded-host") || req.get("host");
   const callbackUrl = `${proto}://${host}${req.originalUrl}`;
   const providerVerified = Boolean(authToken && signature && twilio.validateRequest(authToken, signature, callbackUrl, req.body || {}));
-  const sharedSecretVerified = Boolean(process.env.COMMUNICATION_WEBHOOK_SECRET && timingSafeEqual(req.get("x-kayad-webhook-secret") || req.get("x-webhook-secret"), process.env.COMMUNICATION_WEBHOOK_SECRET));
+  const sharedSecretVerified = Boolean(process.env.COMMUNICATION_WEBHOOK_SECRET && timingSafeEqual(req.get("x-kayard-webhook-secret") || req.get("x-webhook-secret"), process.env.COMMUNICATION_WEBHOOK_SECRET));
   if (!providerVerified && !sharedSecretVerified) return res.status(401).json({ success: false, message: "Unauthorized Twilio webhook" });
   const { MessageSid, MessageStatus, ErrorCode, ErrorMessage, To, From } = req.body || {};
   const result = await handleProviderStatus({ provider: "twilio", providerMessageId: MessageSid, status: MessageStatus, error: ErrorMessage || ErrorCode, providerEventId: MessageSid, metadata: { to: To, from: From } });

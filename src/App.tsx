@@ -179,7 +179,9 @@ function AppInner() {
   }, [navigate, authUser?.role]);
 
   useEffect(() => {
-    const requested = new URLSearchParams(location.search).get('nav');
+    const rawNav = new URLSearchParams(location.search).get('nav');
+    // Old bookmarks and shared links use the pre-rename key; they keep working and are rewritten to the new key.
+    const requested = rawNav === 'kayadlive' ? 'kayardlive' : rawNav;
     setActiveNav(normalizeNav(requested), { replace: true });
     // Deep link used as a sign-in return destination: /?nav=inspections&action=apply-provider.
     // The action only opens a form; the backend still decides what the account may do.
@@ -809,7 +811,7 @@ function AppInner() {
             <AuctionsView user={user} onOpenAuth={handleOpenAuth} />
           )}
 
-          {activeNav === 'kayadlive' && (
+          {activeNav === 'kayardlive' && (
             <KAYARDLive onNavigate={(nav) => setActiveNav(nav)} onOpenVehicleDetails={handleOpenVehicleDetails} />
           )}
 

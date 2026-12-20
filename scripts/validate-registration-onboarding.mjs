@@ -140,7 +140,7 @@ const checks = [
   ],
   [
     'session expiry retries once through refresh before clearing auth state',
-    /_kayadRetried/.test(read('src/api/httpClient.ts')) &&
+    /_kayardRetried/.test(read('src/api/httpClient.ts')) &&
     /refreshSession/.test(read('src/api/httpClient.ts')) &&
     /post\('\/v1\/auth\/refresh'/.test(read('src/api/httpClient.ts')) &&
     !/auth\\\/(login|register|refresh|me|profile)/.test(read('src/api/httpClient.ts')),

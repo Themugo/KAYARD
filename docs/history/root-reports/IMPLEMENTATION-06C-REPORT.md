@@ -92,7 +92,7 @@
 - Marketplace core initiative validator: **12/12**.
 - TypeScript/JSX transpilation syntax check for modified component: **0 syntax diagnostics**.
 - TypeScript/JSX transpilation syntax check for modified test file: **0 syntax diagnostics**.
-- PostCSS parse of `src/index.css`, `homepage-redesign.css` and `kayad-theme-convergence.css`: passed.
+- PostCSS parse of `src/index.css`, `homepage-redesign.css` and `kayard-theme-convergence.css`: passed.
 
 ### Not certified in this environment
 

@@ -1,14 +1,14 @@
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
-  name: kayad-backend-netpol
-  namespace: kayad
+  name: kayard-backend-netpol
+  namespace: kayard
   labels:
-    app: kayad-backend
+    app: kayard-backend
 spec:
   podSelector:
     matchLabels:
-      app: kayad-backend
+      app: kayard-backend
   policyTypes:
   - Ingress
   - Egress
@@ -17,7 +17,7 @@ spec:
   - from:
     - podSelector:
         matchLabels:
-          app: kayad-frontend
+          app: kayard-frontend
     ports:
     - protocol: TCP
       port: 5000
@@ -59,14 +59,14 @@ spec:
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
-  name: kayad-frontend-netpol
-  namespace: kayad
+  name: kayard-frontend-netpol
+  namespace: kayard
   labels:
-    app: kayad-frontend
+    app: kayard-frontend
 spec:
   podSelector:
     matchLabels:
-      app: kayad-frontend
+      app: kayard-frontend
   policyTypes:
   - Ingress
   - Egress
@@ -84,7 +84,7 @@ spec:
   - to:
     - podSelector:
         matchLabels:
-          app: kayad-backend
+          app: kayard-backend
     ports:
     - protocol: TCP
       port: 5000
@@ -109,8 +109,8 @@ spec:
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
-  name: kayad-deny-all
-  namespace: kayad
+  name: kayard-deny-all
+  namespace: kayard
 spec:
   podSelector: {}
   policyTypes:

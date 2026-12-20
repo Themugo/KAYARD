@@ -6,7 +6,7 @@ Scope: `GET /api/dealer/earnings` and `GET /api/dealer/summary` (`backend/routes
 The task statement and revision 1 of the definitions said these endpoints "count successful payments that may still be held in escrow". The executed evidence shows something different:
 
 * Both sum `payments.dealer_amount` over payments with `status = 'success'`.
-* `dealer_amount` (and `platform_fee`) is written only by the release transaction (`kayad_transition_escrow_atomic`), which in the same statement moves `payments.status` from `success` to `released`.
+* `dealer_amount` (and `platform_fee`) is written only by the release transaction (`kayard_transition_escrow_atomic`), which in the same statement moves `payments.status` from `success` to `released`.
 * So the two conditions never hold together for an escrow sale. For a dealership with 3,532,838.65 KES of released sales the endpoints returned **total = 0** and `totalRevenue = 0`.
 * The `payments` list and `count` of `/earnings` still contain payments that are `success` but unreleased: one held escrow payment and one direct-mode payment (count = 2), each with `dealerAmount = 0`.
 

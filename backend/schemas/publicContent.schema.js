@@ -10,7 +10,7 @@ export const ICON_KEYS = Object.freeze(["car", "search", "message", "plus", "lan
 
 /** Internal destinations a content link may point to. Anything else is rejected. */
 export const LINK_TARGETS = Object.freeze([
-  "/?nav=marketplace", "/?nav=dealers", "/?nav=auctions", "/?nav=inspection-marketplace", "/?nav=kayadlive", "/?nav=escrow",
+  "/?nav=marketplace", "/?nav=dealers", "/?nav=auctions", "/?nav=inspection-marketplace", "/?nav=kayardlive", "/?nav=escrow",
   "/?nav=financing", "/?nav=support", "/register", "/how-it-works", "/about", "/terms", "/privacy",
 ]);
 export const LEGAL_TARGETS = Object.freeze(["/terms", "/privacy", "/?nav=support"]);

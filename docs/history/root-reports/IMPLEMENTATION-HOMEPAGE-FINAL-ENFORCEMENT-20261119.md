@@ -91,7 +91,7 @@ All 13 existing relevant validators passed after the final code changes:
 - `validate-marketplace-convergence.mjs`
 - `validate-marketplace-ui-convergence.mjs`
 - `validate-marketplace-initiative.mjs`
-- `validate-kayad-navbar-branding.mjs`
+- `validate-kayard-navbar-branding.mjs`
 
 The new `validate-homepage-final-enforcement.mjs` passed **15/15** contract checks.
 

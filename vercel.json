@@ -6,6 +6,14 @@
   "installCommand": "npm ci",
   "rewrites": [
     {
+      "source": "/hero/kayad-:file",
+      "destination": "/hero/kayard-:file"
+    },
+    {
+      "source": "/branding/kayad-:file",
+      "destination": "/branding/kayard-:file"
+    },
+    {
       "source": "/sitemap-:name(cars|dealers|auctions).xml",
       "destination": "https://api.kayard.co.ke/sitemap-:name.xml"
     },

@@ -15,7 +15,7 @@ const rowOf = (id) => sql(`select role||'/'||coalesce(super_admin::text,'null')|
 const prof = (id) => sql(`select coalesce((select role from profiles where id='${id}'),'none')`);
 const owners = () => sql('select count(*) from owner_memberships');
 const dbq = (role, sub, stmt) => { // run one statement as a Supabase DB role with a JWT subject, return output lines
-  const args = ['-h', '127.0.0.1', '-p', process.env.PGPORT || '54329', '-U', 'postgres', '-d', process.env.PGDB || 'kayad_t', '-Atq', '-c', `set role ${role}`, '-c', `select set_config('request.jwt.claim.sub','${sub}',false)`, '-c', stmt];
+  const args = ['-h', '127.0.0.1', '-p', process.env.PGPORT || '54329', '-U', 'postgres', '-d', process.env.PGDB || 'kayard_t', '-Atq', '-c', `set role ${role}`, '-c', `select set_config('request.jwt.claim.sub','${sub}',false)`, '-c', stmt];
   try { return execFileSync('psql', args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim().split('\n').slice(1).join('\n'); } catch (e) { return 'ERR:' + String(e.stderr || e.message).trim().split('\n')[0]; }
 };
 (async () => {

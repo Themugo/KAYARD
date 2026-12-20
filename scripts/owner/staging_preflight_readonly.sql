@@ -1,4 +1,4 @@
--- KAYAD Phase 13H — READ-ONLY staging preflight (catalog + migration-history queries only; reads NO application data).
+-- KAYARD Phase 13H — READ-ONLY staging preflight (catalog + migration-history queries only; reads NO application data).
 -- Run ONLY against the database you have positively identified as STAGING (see runbook section 2), with a read-only role:
 --   psql "$STAGING_READONLY_DB_URL" -v ON_ERROR_STOP=1 -f scripts/owner/staging_preflight_readonly.sql > staging_preflight.txt
 -- Return staging_preflight.txt; do not paste connection strings. Nothing here writes, migrates or alters anything.

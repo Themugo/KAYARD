@@ -1,6 +1,6 @@
 # Database migration reconciliation
 
-**Method.** Hosted Supabase project "KAYAD EA" was inspected with **read-only** tools only (`list_migrations` and `SELECT` against `information_schema`, `pg_proc`, `pg_trigger`, `pg_constraint`). Nothing was written, no migration applied, no production row changed. The repository chain (209 files) was applied in order to a **disposable** database in every run of `ci/db-journeys/run.sh` (209/209 OK).
+**Method.** Hosted Supabase project "KAYARD EA" was inspected with **read-only** tools only (`list_migrations` and `SELECT` against `information_schema`, `pg_proc`, `pg_trigger`, `pg_constraint`). Nothing was written, no migration applied, no production row changed. The repository chain (209 files) was applied in order to a **disposable** database in every run of `ci/db-journeys/run.sh` (209/209 OK).
 
 ## 1. Where hosted stands
 * Hosted migration history ends at **20260922** (`admin_control_schema_effect_capture_20260922`); about 123 entries.
@@ -15,7 +15,7 @@
 | `personal_listing_lifecycle_events` | **missing** |
 | `marketplace_offer_settlements`, `marketplace_offers` | **missing** (the offer / settlement guard is created only if the table exists, so the migration still applies, but the OFFER_SETTLEMENT lock then has nothing to guard until the earlier chain is applied) |
 | `purchase_outcomes`, `private_seller_listing_visibility_events` | **missing** |
-| `kayad_dealer_listing_lifecycle_atomic`, `kayad_personal_listing_lifecycle_atomic`, `kayad_listing_manually_sold`, `kayad_admin_correct_sold_listing`, `kayad_offer_settlement_outcome` | **missing** |
+| `kayard_dealer_listing_lifecycle_atomic`, `kayard_personal_listing_lifecycle_atomic`, `kayard_listing_manually_sold`, `kayard_admin_correct_sold_listing`, `kayard_offer_settlement_outcome` | **missing** |
 | triggers `trg_cars_sold_read_only`, `trg_cars_listing_number` | **missing** |
 | `cars` status CHECK | `available, sold, pending, reserved, hidden, draft` (**identical** to the disposable DB; there is no stored `rejected`) |
 | `lead_activities` columns | `id, lead, type, actor, actor_type, description, metadata, created_at` (identical; confirms the lead-note fix targets the right columns) |
@@ -24,7 +24,7 @@
 | data volume | `cars`: **2 rows**, both `available`, 2 distinct dealers. The backfill is trivial and the table lock is negligible |
 
 ## 3. Consequence for release
-The new application code calls `kayad_dealer_listing_lifecycle_atomic`. Until the pending chain is applied the code **fails closed**: status changes return 503 `LISTING_STATUS_SERVICE_UNAVAILABLE` and the listing is left unchanged. It never changes a listing without the safety checks. A disposable-DB pass is **not** proof that hosted behaves the same; it only proves that the whole chain applies cleanly to an empty schema.
+The new application code calls `kayard_dealer_listing_lifecycle_atomic`. Until the pending chain is applied the code **fails closed**: status changes return 503 `LISTING_STATUS_SERVICE_UNAVAILABLE` and the listing is left unchanged. It never changes a listing without the safety checks. A disposable-DB pass is **not** proof that hosted behaves the same; it only proves that the whole chain applies cleanly to an empty schema.
 
 ## 4. Ordered plan (staging first, then production)
 Prerequisites for both: a fresh backup / point-in-time-recovery marker; a maintenance window; `NOTIFY pgrst, 'reload schema'` after each function-signature change.

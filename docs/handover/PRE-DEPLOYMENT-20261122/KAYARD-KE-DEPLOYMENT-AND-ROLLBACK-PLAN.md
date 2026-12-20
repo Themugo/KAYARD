@@ -11,7 +11,7 @@
 | `95_ROLLBACK_RESTORE_CAPTURED_DEFINITION.sql` | yes | re-creates the placeholder (restores the outage); needs separate approval |
 | `99_TEST_ACCOUNT_CLEANUP_NEEDS_APPROVAL.sql` | yes | deletes only the acceptance test account; separate approval |
 
-Exact SQL change: `CREATE OR REPLACE FUNCTION public.kayad_register_identity_atomic(...)` (same signature/return), `REVOKE ALL ... FROM PUBLIC, anon, authenticated`, `GRANT EXECUTE ... TO service_role`, then `NOTIFY pgrst, 'reload schema'`. Only this one function object is affected; no table, data, trigger or policy changes.
+Exact SQL change: `CREATE OR REPLACE FUNCTION public.kayard_register_identity_atomic(...)` (same signature/return), `REVOKE ALL ... FROM PUBLIC, anon, authenticated`, `GRANT EXECUTE ... TO service_role`, then `NOTIFY pgrst, 'reload schema'`. Only this one function object is affected; no table, data, trigger or policy changes.
 
 ## 2. Preconditions (owner)
 1. Confirm the Render backend's `SUPABASE_URL` points at project ref `ubvgixwhfybbyjuvxboj`, and state whether it is production or staging.

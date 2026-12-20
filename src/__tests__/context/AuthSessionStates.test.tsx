@@ -115,10 +115,10 @@ describe('AuthProvider session states', () => {
     expect(authMocks.getMe.mock.calls.length).toBe(calls + 1); expect(screen.getByText('MESSAGES UI')).toBeTruthy();
   });
 
-  it('kayad:auth-expired (definitive refresh rejection) -> unauthenticated -> login', async () => {
+  it('kayard:auth-expired (definitive refresh rejection) -> unauthenticated -> login', async () => {
     authMocks.getMe.mockResolvedValue(USER);
     render(<App />); await flush();
-    await act(async () => { window.dispatchEvent(new Event('kayad:auth-expired')); }); await flush();
+    await act(async () => { window.dispatchEvent(new Event('kayard:auth-expired')); }); await flush();
     expect(screen.getByText('LOGIN PAGE')).toBeTruthy();
   });
 

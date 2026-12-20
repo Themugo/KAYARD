@@ -34,7 +34,7 @@ check('Vehicle detail page reserves dock clearance through tablet widths', /pb-2
 check('Listing cards use shared VehicleImage; modal and detail galleries retain full-vehicle contain', /<VehicleImage/.test(card) && /object-contain p-2/.test(modal) && /object-contain bg-\[#EEF7F5\] p-2/.test(detail));
 check('Existing detail gallery keyboard and touch interaction remains', /onTouchStart/.test(modal) && /onTouchEnd/.test(modal) && /ArrowRight/.test(modal));
 check('Existing marketplace search, filters and live inventory remain canonical', marketplace.includes('InventoryFilterPanel') && marketplace.includes('getCars') && marketplace.includes('gridItemsWithSponsors.map'));
-check('KAYAD navy and teal palette remains unchanged', /#0A3340/i.test(globalCss) && /#13B8A6/i.test(globalCss) && /#0A3340/i.test(homepage));
+check('KAYARD navy and teal palette remains unchanged', /#0A3340/i.test(globalCss) && /#13B8A6/i.test(globalCss) && /#0A3340/i.test(homepage));
 check('Mobile dock maintains five-column layout', /grid-template-columns:\s*repeat\(5,\s*minmax\(0,\s*1fr\)\)/.test(globalCss) || /grid-template-columns:\s*repeat\(5,\s*minmax\(0,\s*1fr\)\)/.test(navCss));
 
 for (const result of results) console.log(`${result.pass ? 'PASS' : 'FAIL'} ${result.label}`);
