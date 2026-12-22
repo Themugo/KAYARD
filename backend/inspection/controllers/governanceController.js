@@ -57,7 +57,9 @@ export const adminGet = asyncHandler(async (req, res) => {
   response.success(res, await gov.adminGetProvider(req.params.id));
 });
 export const adminProviderDecision = asyncHandler(async (req, res) => {
-  response.success(res, await gov.adminDecideProvider(req.user.id, req.params.id, req.body));
+  const out = await gov.adminDecideProvider(req.user.id, req.params.id, req.body);
+  try { await (await import('../services/inspectionNotify.js')).notifyProviderDecision(req.params.id, req.body?.decision, req.body?.notes || req.body?.reason); } catch { /* best-effort */ }
+  response.success(res, out);
 });
 export const adminCredentialDecision = asyncHandler(async (req, res) => {
   response.success(res, await gov.adminDecideCredential(req.user.id, req.params.id, req.body));
@@ -73,10 +75,28 @@ export const adminEndStaff = asyncHandler(async (req, res) => {
 export const myProvider = asyncHandler(async (req, res) => {
   const { data, error } = await getSupabase()
     .from('inspection_providers')
-    .select('id,company_name,trading_name,lifecycle_stage,verification_route,rejection_reason,info_requested,suspended_reason,registration_number,has_workshop,address')
+    .select('id,company_name,trading_name,lifecycle_stage,verification_route,rejection_reason,info_requested,suspended_reason,registration_number,has_workshop,address,offers_mobile,mobile_inspection_fee,business_hours,weekend_available,same_day_available,mpesa_paybill,mpesa_account,bank_name,bank_account_name,bank_account_number,insurance_policy,insurance_expires_at')
     .eq('user_id', req.user.id)
     .order('created_at', { ascending: false })
     .limit(1);
   if (error) throw error;
   response.success(res, { provider: (data && data[0]) || null });
+});
+
+// ---- platform fee terms (admin sets, provider reads) ----
+export const adminGetFees = asyncHandler(async (req, res) => {
+  response.success(res, await (await import('../services/providerFeeService.js')).getFeeState(req.params.id));
+});
+export const adminSetFees = asyncHandler(async (req, res) => {
+  const svc = await import('../services/providerFeeService.js');
+  const out = await svc.setFeeTerms(req.params.id, req.user.id, req.body);
+  try { await (await import('../../utils/securityLogger.js')).logActionFromReq(req, 'provider_fee_terms_set', { target: req.params.id, targetModel: 'InspectionProvider', details: { before: out.before, after: out.after, reason: req.body.reason } }); } catch { /* audit is best-effort here; the terms row itself records set_by and reason */ }
+  const a = out.after;
+  await (await import('../services/inspectionNotify.js')).notifyFeeTermsChanged(out.provider.userId, a.mode === 'per_deal' ? `The platform fee is now ${a.commissionPercent}%${a.flatFee ? ` + KES ${a.flatFee}` : ''} per paid booking.` : `Your account moved to a per-account plan of KES ${a.accountFeeMonthly} a month (recorded only, nothing is deducted yet).`, a.effectiveFrom);
+  response.success(res, { ...out.after, accountFeeCollected: false });
+});
+export const providerGetFees = asyncHandler(async (req, res) => {
+  const st = await (await import('../services/providerFeeService.js')).getFeeState(req.params.providerId);
+  const strip = ({ reason, ...t }) => t;
+  response.success(res, { current: strip(st.current), upcoming: st.upcoming.map(strip) });
 });

@@ -120,3 +120,14 @@ export async function getGovernanceAudit(params: { q?: string; category?: 'gover
 export async function getSecuritySignals(days = 7): Promise<SecuritySignals> {
   return (await request<{ success: boolean; signals: SecuritySignals }>(`/api/admin/governance/security-signals?days=${days}`)).signals;
 }
+
+// ── Provider platform fees (read: any admin; set: delegated provider_fee_manage only) ──
+export interface FeeTerms { id: string | null; mode: 'per_deal' | 'per_account'; commissionPercent: number; flatFee: number; minFee: number | null; maxFee: number | null; accountFeeMonthly: number; effectiveFrom: string | null; reason?: string; accountFeeCollected: boolean; isDefault?: boolean }
+export interface FeeState { current: FeeTerms; upcoming: FeeTerms[]; history: FeeTerms[] }
+export interface FeeInput { mode: 'per_deal' | 'per_account'; commissionPercent?: number; flatFee?: number; minFee?: number | null; maxFee?: number | null; accountFeeMonthly?: number; effectiveFrom?: string; reason: string }
+export async function getProviderFees(providerId: string): Promise<FeeState> {
+  return (await request<{ success: boolean; data: FeeState }>(`/api/admin/inspection-governance/providers/${providerId}/fees`)).data;
+}
+export async function setProviderFees(providerId: string, input: FeeInput): Promise<FeeTerms> {
+  return (await request<{ success: boolean; data: FeeTerms }>(`/api/admin/inspection-governance/providers/${providerId}/fees`, { method: 'PUT', body: input })).data;
+}

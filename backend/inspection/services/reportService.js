@@ -377,6 +377,7 @@ class ReportService {
     });
 
     logInfo('Inspection report created', { reportId: result.id, bookingId });
+    try { await (await import('./inspectionNotify.js')).notifyReportReady(bookingId); } catch { /* best-effort */ }
     return result;
   }
 

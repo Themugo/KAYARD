@@ -65,7 +65,9 @@ describe('route protection of the new endpoints', () => {
   test('admin governance router exposes decisions only as POST with validation', () => {
     const posts = adminGov.stack.filter((l) => l.route?.methods.post).map((l) => l.route.path);
     expect(posts).toEqual(expect.arrayContaining(['/providers/:id/decision', '/credentials/:id/decision', '/capabilities/:id/decision', '/staff/:id/end']));
-    expect(adminGov.stack.filter((l) => l.route?.methods.get).length).toBe(2);
+    // list, detail, and the read-only fee terms (any admin may read; PUT is gated by provider_fee_manage)
+    expect(adminGov.stack.filter((l) => l.route?.methods.get).length).toBe(3);
+    expect(adminGov.stack.some((l) => l.route?.path === '/providers/:id/fees' && l.route.methods.put)).toBe(true);
   });
 });
 

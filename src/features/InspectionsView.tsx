@@ -146,6 +146,8 @@ export const InspectionsView: React.FC<InspectionsViewProps> = ({
   const [workspaceOrg, setWorkspaceOrg] = useState<string | null>(null);
   const [reportRecord, setReportRecord] = useState<InspectionRecord | null>(null);
   const [payRecord, setPayRecord] = useState<InspectionRecord | null>(null);
+  const [accepting, setAccepting] = useState<string | null>(null);
+  const [acceptError, setAcceptError] = useState<string | null>(null);
   const [cancelRecord, setCancelRecord] = useState<InspectionRecord | null>(null);
   const { records, kayardError, providerError, loading, reload, refresh } = useInspectionRecords(ownerKey);
 
@@ -189,24 +191,10 @@ export const InspectionsView: React.FC<InspectionsViewProps> = ({
 
   return (
     <div className={`space-y-8 pb-16 ${viewMode === 'public' ? 'kayard-auto-services-view' : 'kayard-inspection-account-view'}`} data-kayard-surface="auto-services">
-      {viewMode === 'public' ? <section className="kayard-brand-hero kayard-auto-services-hero rounded-3xl text-white p-6 sm:p-10" aria-labelledby="insp-title">
-        <div className="kayard-services-hero-copy">
-          <p className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-[.16em] text-[#B8EEE7]">
-            <Wrench className="h-4 w-4" aria-hidden="true" /> Automotive services · Kenya
-          </p>
-          <h1 id="insp-title" className="mt-3 text-2xl sm:text-4xl font-black font-display max-w-2xl">Find the right independent expert for your car</h1>
-          <p className="mt-4 text-sm sm:text-base text-[#EEF7F5] max-w-2xl">KAYARD.KE is the platform connecting you with independent inspection businesses, garages and specialists. They carry out the work, not KAYARD.KE. Review each business and its service verification before you decide.</p>
-          <div className="kayard-services-trust-row mt-5 flex flex-wrap gap-2" aria-label="How automotive services work">
-            <span><ShieldCheck className="h-4 w-4" aria-hidden="true" /> Evidence reviewed</span>
-            <span><UserCheck className="h-4 w-4" aria-hidden="true" /> Independent providers</span>
-            <span><ClipboardCheck className="h-4 w-4" aria-hidden="true" /> Clear booking steps</span>
-          </div>
-          <div className="mt-6 flex flex-col sm:flex-row gap-3">
-            <Button variant="accent" size="lg" className="font-bold" onClick={startRequest}>Inspect a car before you buy <ArrowRight className="h-4 w-4" aria-hidden="true" /></Button>
-            <Button variant="outline" size="lg" className="!text-white !border-white/60" onClick={() => onOpenInspectionMarketplace?.()}>Find a mechanic or garage</Button>
-          </div>
-        </div>
-      </section> : null}
+      {viewMode === 'public' ? <header className="px-1" aria-labelledby="insp-title">
+        <h1 id="insp-title" className="text-2xl sm:text-3xl font-black font-display text-[#12576d]">Car services</h1>
+        <p className="mt-1 text-sm text-[#64748B]">What do you need today?</p>
+      </header> : null}
 
       {viewMode === 'account' && signedIn && <div role="tablist" aria-label="Your inspection records" className="flex gap-1 border-b border-[#D7E7E4] overflow-x-auto">
         {tabs.map((t, i) => (
@@ -229,74 +217,37 @@ export const InspectionsView: React.FC<InspectionsViewProps> = ({
 
       <div id="insp-panel" role="tabpanel" aria-labelledby={viewMode === 'public' ? 'insp-title' : `insp-tab-${tab}`} tabIndex={-1}>
         {viewMode === 'public' ? (
-          <div className="space-y-8">
-            <div className="grid md:grid-cols-2 gap-5">
-              <article className="kayard-service-lane rounded-2xl border border-[#D7E7E4] bg-white p-6 sm:p-7 flex flex-col" aria-labelledby="lane-inspect">
-                <ShieldCheck className="w-6 h-6 text-[#176B87]" aria-hidden="true" />
-                <h2 id="lane-inspect" className="mt-3 text-lg font-black text-[#12576d]">Inspect a car before you buy</h2>
-                <p className="mt-1.5 text-sm text-[#64748B]">An independent inspector checks the vehicle for you. Two ways to arrange it:</p>
-                <ul className="mt-3 space-y-3 text-sm text-[#64748B] flex-1">
-                  <li><strong className="text-[#0A3340]">Get matched.</strong> For a car listed on KAYARD.KE: send a request and KAYARD.KE assigns one of its verified independent inspectors. Their business name appears once assigned. Submitting takes no payment.</li>
-                  <li><strong className="text-[#0A3340]">Choose yourself.</strong> Compare independent inspection businesses, pick a package and a time slot, and pay by M-Pesa to confirm the booking.</li>
-                </ul>
-                <div className="mt-5 flex flex-wrap gap-2">
-                  <Button variant="primary" className="min-h-[44px]" onClick={startRequest}>{signedIn ? 'Get matched with an inspector' : 'Sign in to get matched'}</Button>
-                  <Button variant="secondary" className="min-h-[44px]" onClick={() => onOpenInspectionMarketplace?.('pre_purchase_inspection')}>Choose a provider <ArrowRight className="w-4 h-4" aria-hidden="true" /></Button>
-                </div>
-              </article>
-              <article className="kayard-service-lane rounded-2xl border border-[#D7E7E4] bg-white p-6 sm:p-7 flex flex-col" aria-labelledby="lane-fix">
+          <div className="space-y-4">
+            <div className="grid grid-cols-2 gap-3 md:grid-cols-4" role="group" aria-label="Car services">
+              <button type="button" onClick={startRequest} className="kayard-service-lane col-span-2 md:col-span-2 min-h-[112px] rounded-2xl bg-[#176B87] text-white p-5 text-left flex flex-col justify-between focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#13B8A6]">
+                <ShieldCheck className="w-7 h-7 text-[#B8EEE7]" aria-hidden="true" />
+                <span><span className="block text-lg font-black">Inspect a car before you buy</span><span className="block text-sm text-[#DDF3EF]">{signedIn ? 'Request an inspector. No payment to submit.' : 'Sign in, then request an inspector.'}</span></span>
+              </button>
+              <button type="button" onClick={() => onOpenInspectionMarketplace?.()} className="kayard-service-lane min-h-[112px] rounded-2xl border border-[#D7E7E4] bg-white p-4 text-left flex flex-col justify-between focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#176B87]">
                 <Wrench className="w-6 h-6 text-[#176B87]" aria-hidden="true" />
-                <h2 id="lane-fix" className="mt-3 text-lg font-black text-[#12576d]">Repairs, diagnostics and roadside help</h2>
-                <p className="mt-1.5 text-sm text-[#64748B] flex-1">Find verified independent garages, mechanics and specialists by service, vehicle make and location. Not sure what is wrong? Describe the symptom and see which kind of specialist to look for. KAYARD.KE lists providers; it does not take repair bookings, take payments for them or dispatch roadside help yet, so you contact the provider yourself.</p>
-                <div className="mt-5 flex flex-wrap gap-2">
-                  <Button variant="primary" className="min-h-[44px]" onClick={() => onOpenInspectionMarketplace?.()}>Find a provider <ArrowRight className="w-4 h-4" aria-hidden="true" /></Button>
-                  <Button variant="secondary" className="min-h-[44px]" onClick={() => onOpenInspectionMarketplace?.('roadside_recovery')}>Roadside and recovery</Button>
-                </div>
-              </article>
+                <span><span className="block font-black text-[#12576d]">Find a garage</span><span className="block text-xs text-[#64748B]">Repairs and diagnostics</span></span>
+              </button>
+              <button type="button" onClick={() => onOpenInspectionMarketplace?.('roadside_recovery')} className="kayard-service-lane min-h-[112px] rounded-2xl border border-[#D7E7E4] bg-white p-4 text-left flex flex-col justify-between focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#176B87]">
+                <MapPin className="w-6 h-6 text-[#176B87]" aria-hidden="true" />
+                <span><span className="block font-black text-[#12576d]">Roadside and recovery</span><span className="block text-xs text-[#64748B]">Towing and breakdown</span></span>
+              </button>
+              <button type="button" onClick={() => (signedIn ? openMyInspections('mine') : onOpenAuth?.())} className="kayard-service-lane col-span-2 md:col-span-2 min-h-[72px] rounded-2xl border border-[#D7E7E4] bg-white p-4 text-left flex items-center gap-3 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#176B87]">
+                <FileCheck className="w-6 h-6 text-[#176B87] shrink-0" aria-hidden="true" />
+                <span><span className="block font-black text-[#12576d]">{signedIn ? 'My bookings and reports' : 'Sign in to see my bookings'}</span><span className="block text-xs text-[#64748B]">Status, payments and inspection reports</span></span>
+              </button>
+              <button type="button" onClick={() => setProviderOpen(true)} className="kayard-provider-cta col-span-2 md:col-span-2 min-h-[72px] rounded-2xl border border-dashed border-[#BDE5DE] bg-[#F6FAF9] p-4 text-left flex items-center gap-3 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#176B87]">
+                <BriefcaseBusiness className="w-6 h-6 text-[#176B87] shrink-0" aria-hidden="true" />
+                <span><span className="block font-black text-[#12576d]">Apply as a provider</span><span className="block text-xs text-[#64748B]">Inspection, garage or specialist business</span></span>
+              </button>
             </div>
-
-            <section aria-labelledby="insp-trust" className="kayard-service-info rounded-2xl border border-[#D7E7E4] bg-white p-6">
-              <h2 id="insp-trust" className="text-base font-black text-[#12576d]">What verified means here</h2>
-              <ul className="mt-3 grid md:grid-cols-3 gap-4 text-sm text-[#64748B]">
-                <li><strong className="block text-[#0A3340]">The business is reviewed</strong>KAYARD.KE reviews a business’s identity and evidence before it is listed. It is not verified just by registering.</li>
-                <li><strong className="block text-[#0A3340]">Services are checked separately</strong>Each service a business offers is labelled declared or verified. Specialist work such as hybrid and electric vehicles is shown only once verified.</li>
-                <li><strong className="block text-[#0A3340]">People are linked, not assumed</strong>A mechanic is shown as part of a business only when both sides have confirmed it. Verification is not a guarantee of quality.</li>
-              </ul>
-            </section>
-
-            <section aria-labelledby="insp-next" className="kayard-service-info rounded-2xl border border-[#D7E7E4] bg-white p-6">
-              <h2 id="insp-next" className="text-base font-black text-[#12576d]">After you request or book an inspection</h2>
-              <ol className="mt-4 grid sm:grid-cols-2 lg:grid-cols-4 gap-4 text-sm">
-                {[
-                  [ClipboardCheck, 'Request or book', 'Your request or booking is saved against the vehicle with a reference.'],
-                  [UserCheck, 'Inspector assigned', 'An inspector is assigned and the status updates here.'],
-                  [MapPin, 'Vehicle inspected', 'The inspector records findings and photos.'],
-                  [FileCheck, 'Report in your account', 'The report appears under Reports. Only you can open it.'],
-                ].map(([Icon, title, copy], i) => {
-                  const I = Icon as typeof ClipboardCheck;
-                  return (
-                    <li key={title as string} className="flex gap-3">
-                      <span className="w-8 h-8 shrink-0 rounded-full bg-[#E8F5F3] text-[#12576d] flex items-center justify-center"><I className="w-4 h-4" aria-hidden="true" /></span>
-                      <span><strong className="block text-[#0A3340]">{i + 1}. {title as string}</strong><span className="text-[#64748B]">{copy as string}</span></span>
-                    </li>
-                  );
-                })}
+            <p className="px-1 text-xs text-[#64748B]">Prefer to pick your own inspector? <button type="button" className="font-bold text-[#176B87] underline min-h-[44px] px-1" onClick={() => onOpenInspectionMarketplace?.('pre_purchase_inspection')}>Choose a provider</button></p>
+            <section aria-labelledby="insp-next" className="kayard-service-info rounded-2xl border border-[#D7E7E4] bg-white p-4">
+              <h2 id="insp-next" className="sr-only">How an inspection works</h2>
+              <ol className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-bold text-[#12576d]">
+                {['Request', 'Inspector assigned', 'Car inspected', 'Report in your account'].map((t, i) => <li key={t} className="flex items-center gap-2">{i > 0 && <ArrowRight className="w-3 h-3 text-[#94A3B8]" aria-hidden="true" />}<span>{i + 1}. {t}</span></li>)}
               </ol>
             </section>
-
-            <section aria-labelledby="insp-providers" className="kayard-provider-cta rounded-2xl border border-dashed border-[#BDE5DE] bg-[#F6FAF9] p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <div>
-                <h2 id="insp-providers" className="text-sm font-black text-[#12576d] flex items-center gap-2"><BriefcaseBusiness className="w-4 h-4" aria-hidden="true" />Run an inspection, garage or specialist business?</h2>
-                <p className="text-xs text-[#64748B] mt-1">Apply to be listed with the services you offer. Applications are reviewed by KAYARD.KE and do not grant access automatically.</p>
-              </div>
-              <div className="flex flex-wrap gap-2">
-                <Button variant="secondary" size="sm" className="min-h-[44px]" onClick={() => setProviderOpen(true)}>Apply as a provider</Button>
-              </div>
-            </section>
-            {signedIn && <section className="rounded-2xl border border-[#D7E7E4] bg-white p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3" aria-label="Private inspection records">
-              <div><h2 className="text-sm font-black text-[#12576d]">Already requested or booked an inspection?</h2><p className="text-xs text-[#64748B] mt-1">Your references, booking status and private reports are available in your account workspace.</p></div>
-              <Button variant="primary" className="min-h-[44px]" onClick={() => openMyInspections('mine')}>View my inspections and reports</Button>
-            </section>}
+            <p className="px-1 text-xs text-[#64748B]" id="insp-trust">Independent providers do the work, not KAYARD.KE. Verified means we reviewed the business’s identity and evidence, not that its work is guaranteed. KAYARD.KE does not take repair bookings, take payments for them or dispatch roadside help yet, so you contact the provider yourself.</p>
           </div>
         ) : !signedIn ? (
           <div className="rounded-2xl border border-[#D7E7E4] bg-white p-8 text-center space-y-3">
@@ -347,10 +298,12 @@ export const InspectionsView: React.FC<InspectionsViewProps> = ({
                       {r.priceText && <div className="flex gap-2"><dt className="text-[#94A3B8]">{r.product === 'provider' ? 'Price' : 'Quoted fee'}</dt><dd>{r.priceText}</dd></div>}
                       {r.paymentText && <div className="flex gap-2"><dt className="text-[#94A3B8]">Payment</dt><dd>{r.paymentText}</dd></div>}
                     </dl>
+                    {acceptError && r.canAccept && <p role="alert" className="rounded-xl border border-rose-200 bg-rose-50 p-3 text-sm text-rose-800">{acceptError}</p>}
                     <div className="flex flex-wrap gap-2">
                       {r.hasReport && <Button size="sm" className="min-h-[44px]" variant="primary" onClick={() => setReportRecord(r)}><FileCheck className="w-4 h-4" aria-hidden="true" /> View report</Button>}
                       {r.canPay && <Button size="sm" className="min-h-[44px]" variant="accent" onClick={() => setPayRecord(r)}>Pay now</Button>}
                       {r.canPay && <Button size="sm" className="min-h-[44px]" variant="secondary" onClick={() => setCancelRecord(r)}>Cancel booking</Button>}
+                      {r.canAccept && <Button size="sm" className="min-h-[44px]" variant="accent" disabled={accepting === r.bookingId} onClick={async () => { setAccepting(r.bookingId!); setAcceptError(null); try { await inspectionApi.acceptInspection(r.bookingId!); await refresh(); } catch (e) { setAcceptError(e instanceof Error && e.message ? e.message : 'The inspection could not be accepted. Please try again.'); } finally { setAccepting(null); } }}>{accepting === r.bookingId ? 'Accepting…' : 'Accept inspection'}</Button>}
                       {r.vehicleId && onViewVehicleDetails && <Button size="sm" className="min-h-[44px]" variant="ghost" onClick={() => onViewVehicleDetails(r.vehicleId!)}>View vehicle</Button>}
                     </div>
                   </li>

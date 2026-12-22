@@ -30,6 +30,7 @@ $P -d "$DB" -f "$HERE/bootstrap.sql" || { echo "bootstrap failed"; exit 2; }
 $P -d "$DB" -c "alter role authenticator password '$APW'"
 FAILED_MIG=0; N=0; : > "$OUT/migrations.txt"
 for f in $(ls "$ROOT"/supabase/migrations/*.sql | sort); do
+  case " ${KAYARD_CI_SKIP_MIGRATIONS:-} " in *" $(basename "$f") "*) echo "SKIPPED $(basename "$f")" >>"$OUT/migrations.txt"; continue;; esac
   N=$((N+1)); if ! $P -d "$DB" -f "$f" >"$OUT/mig.tmp" 2>&1; then FAILED_MIG=$((FAILED_MIG+1)); echo "FAILED $(basename "$f")" >>"$OUT/migrations.txt"; echo "MIGRATION FAILED: $(basename "$f")" | tee -a "$OUT/summary.txt"; head -3 "$OUT/mig.tmp" | tee -a "$OUT/summary.txt"; else echo "OK     $(basename "$f")" >>"$OUT/migrations.txt"; fi
 done
 echo "migrations applied: $((N-FAILED_MIG))/$N" | tee -a "$OUT/summary.txt"
@@ -86,6 +87,9 @@ if [ -z "${ONLY_JOURNEYS:-}" ] || case " $ONLY_JOURNEYS " in *" 46_r15_legacy_in
 if [ -z "${ONLY_JOURNEYS:-}" ] || case " $ONLY_JOURNEYS " in *" 49_r16_garage_and_professionals "*) true;; *) false;; esac; then KAYARD_CI_OUT="$OUT" run_j 49_r16_garage_and_professionals "$HERE" 49_r16_garage_and_professionals.mjs; fi
 if [ -z "${ONLY_JOURNEYS:-}" ] || case " $ONLY_JOURNEYS " in *" 51_r16b_professional_assignment_gate "*) true;; *) false;; esac; then KAYARD_CI_OUT="$OUT" run_j 51_r16b_professional_assignment_gate "$HERE" 51_r16b_professional_assignment_gate.mjs; fi
 if [ -z "${ONLY_JOURNEYS:-}" ] || case " $ONLY_JOURNEYS " in *" 52_r17_capacity_nearby_and_isolation "*) true;; *) false;; esac; then KAYARD_CI_OUT="$OUT" run_j 52_r17_capacity_nearby_and_isolation "$HERE" 52_r17_capacity_nearby_and_isolation.mjs; fi
+if [ -z "${ONLY_JOURNEYS:-}" ] || case " $ONLY_JOURNEYS " in *" 70_provider_business_lifecycle "*) true;; *) false;; esac; then KAYARD_CI_OUT="$OUT" run_j 70_provider_business_lifecycle "$HERE" 70_provider_business_lifecycle.mjs; fi
+if [ -z "${ONLY_JOURNEYS:-}" ] || case " $ONLY_JOURNEYS " in *" 71_provider_fee_terms "*) true;; *) false;; esac; then KAYARD_CI_OUT="$OUT" run_j 71_provider_fee_terms "$HERE" 71_provider_fee_terms.mjs; fi
+if [ -z "${ONLY_JOURNEYS:-}" ] || case " $ONLY_JOURNEYS " in *" 72_pre_rename_database_compat "*) true;; *) false;; esac; then KAYARD_CI_OUT="$OUT" run_j 72_pre_rename_database_compat "$HERE" 72_pre_rename_database_compat.mjs; fi
 if [ -z "${ONLY_JOURNEYS:-}" ] || case " $ONLY_JOURNEYS " in *" 53_dealer_independence "*) true;; *) false;; esac; then KAYARD_CI_OUT="$OUT" run_j 53_dealer_independence "$HERE" 53_dealer_independence.mjs; fi
 if [ -z "${ONLY_JOURNEYS:-}" ] || case " $ONLY_JOURNEYS " in *" 54_public_content_cms "*) true;; *) false;; esac; then KAYARD_CI_OUT="$OUT" run_j 54_public_content_cms "$HERE" 54_public_content_cms.mjs; fi
 if [ -n "${KAYARD_CI_BROWSER:-}" ] && { [ -z "${ONLY_JOURNEYS:-}" ] || case " $ONLY_JOURNEYS " in *" 55_public_content_browser "*) true;; *) false;; esac; }; then JOURNEY_TIMEOUT=600 KAYARD_CI_OUT="$OUT" run_j 55_public_content_browser "$HERE" 55_public_content_browser.mjs; fi # real-browser journey: opt-in

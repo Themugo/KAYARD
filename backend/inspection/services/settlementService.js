@@ -46,6 +46,7 @@ class SettlementService {
       logError('Inspection payment failed', error, { bookingId });
       throw new AppError(error.message || 'Inspection payment failed', 409);
     }
+    try { await (await import('./inspectionNotify.js')).notifyBookingPaid(bookingId); } catch { /* best-effort */ }
     return data;
   }
 
@@ -187,6 +188,7 @@ class SettlementService {
       logError('Inspection settlement payout failed', error, { settlementId });
       throw new AppError(error.message || 'Inspection settlement payout failed', 409);
     }
+    try { await (await import('./inspectionNotify.js')).notifySettlementPaid(data); } catch { /* best-effort */ }
     return data;
   }
 

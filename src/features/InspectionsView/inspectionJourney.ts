@@ -45,6 +45,8 @@ export interface InspectionRecord {
   paymentText?: string;
   /** True only for a provider booking that still needs payment and can accept it. */
   canPay: boolean;
+  /** Provider booking whose report was delivered: the customer can accept it (which closes the job and releases the business's payout). */
+  canAccept: boolean;
   bookingId?: string;
   createdAt?: string;
   hasReport: boolean;
@@ -140,6 +142,7 @@ export function kayardOrderToRecord(order: BackendInspectionOrder): InspectionRe
     priceText: money(order.fee),
     paymentText: 'No payment taken by this request',
     canPay: false,
+    canAccept: false,
     createdAt: order.createdAt,
     hasReport: completed,
     report: completed ? { kind: 'kayard', order } : undefined,
@@ -168,6 +171,7 @@ export function providerBookingToRecord(booking: Booking): InspectionRecord {
     priceText: money(booking.totalPrice, booking.currency),
     paymentText: payment,
     canPay: open && booking.paymentStatus === 'pending',
+    canAccept: ['report_generated', 'customer_reviewed'].includes(booking.status) && booking.paymentStatus === 'fully_paid',
     bookingId: booking.id,
     createdAt: booking.createdAt,
     hasReport: Boolean(booking.report?.id),

@@ -83,6 +83,7 @@ class ProviderService {
     }
 
     const sanitizedUpdates = {};
+    // Opening hours are replaced whole (a partial week would silently close the other days).
     for (const key of allowedUpdates) {
       if (updates[key] !== undefined) {
         sanitizedUpdates[key] = updates[key];
@@ -93,6 +94,41 @@ class ProviderService {
     const result = await db.update(providersCollection, providerId, sanitizedUpdates);
     logInfo('Provider updated', { providerId });
     return result;
+  }
+
+  // ---- Package (price list) management. Server-authoritative: only the owner's own packages, never another business's. ----
+  async listOwnPackages(providerId) {
+    return db.find('inspection_packages', { provider_id: providerId });
+  }
+
+  async createPackage(providerId, input) {
+    const provider = await db.findById(providersCollection, providerId);
+    if (!provider) throw new AppError('Provider not found', 404);
+    if (!['VERIFIED', 'ACTIVE'].includes(provider.lifecycle_stage)) throw new AppError('Packages can be published once the business is verified', 409);
+    const existing = await db.find('inspection_packages', { provider_id: providerId, is_active: true });
+    if (existing.length >= 20) throw new AppError('A business can have at most 20 active packages', 409);
+    if (existing.some((p) => String(p.name).toLowerCase() === input.name.toLowerCase())) throw new AppError('A package with this name already exists', 409);
+    const row = await db.create('inspection_packages', {
+      provider_id: providerId, name: input.name, description: input.description ?? null,
+      inspection_type: input.inspectionType || 'pre_purchase', price: input.price, currency: 'KES',
+      estimated_duration_minutes: input.estimatedDurationMinutes ?? 60, is_active: input.isActive !== false,
+    });
+    logInfo('Inspection package created', { providerId, packageId: row?.id });
+    return row;
+  }
+
+  async updatePackage(providerId, packageId, input) {
+    const pkg = await db.findOne('inspection_packages', { id: packageId, provider_id: providerId });
+    if (!pkg) throw new AppError('Package not found', 404);
+    const map = { name: 'name', description: 'description', inspectionType: 'inspection_type', price: 'price', estimatedDurationMinutes: 'estimated_duration_minutes', isActive: 'is_active' };
+    const patch = { updated_at: new Date() };
+    for (const [k, col] of Object.entries(map)) if (input[k] !== undefined) patch[col] = input[k];
+    // A price change never alters bookings already made: bookings snapshot base_price at creation.
+    return db.update('inspection_packages', packageId, patch);
+  }
+
+  async archivePackage(providerId, packageId) {
+    return this.updatePackage(providerId, packageId, { isActive: false });
   }
 
   /**

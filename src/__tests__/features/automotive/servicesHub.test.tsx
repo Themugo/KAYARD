@@ -28,8 +28,7 @@ describe('Automotive services hub: states one truthful business model', () => {
   it('presents KAYARD.KE as the platform and independent providers as the performers', () => {
     renderHub();
     const text = document.body.textContent || '';
-    expect(text).toMatch(/KAYARD.KE is the platform/);
-    expect(text).toMatch(/They carry out the work, not KAYARD.KE/);
+    expect(text).toMatch(/Independent providers do the work, not KAYARD.KE/);
     expect(text).toMatch(/does not take repair bookings, take payments for them or dispatch roadside help/);
     expect(text).not.toMatch(/KAYARD.KE vehicle inspection|Request a KAYARD.KE inspection/);
   });
@@ -41,19 +40,22 @@ describe('Automotive services hub: states one truthful business model', () => {
     expect(open).toHaveBeenLastCalledWith('pre_purchase_inspection');
     fireEvent.click(screen.getByRole('button', { name: /Roadside and recovery/ }));
     expect(open).toHaveBeenLastCalledWith('roadside_recovery');
-    fireEvent.click(screen.getByRole('button', { name: /^Find a provider/ }));
-    expect(open).toHaveBeenLastCalledWith();
-    fireEvent.click(screen.getByRole('button', { name: /Find a mechanic or garage/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Find a garage/ }));
     expect(open).toHaveBeenLastCalledWith();
   });
 
-  it('explains what verified means without promising quality', () => {
+  it('says what verified means without promising quality, in one line', () => {
     renderHub();
     const text = document.body.textContent || '';
-    expect(text).toMatch(/not verified just by registering/);
-    expect(text).toMatch(/declared or verified/);
-    expect(text).toMatch(/only when both sides have confirmed it/);
-    expect(text).toMatch(/Verification is not a guarantee of quality/);
+    expect(text).toMatch(/Verified means we reviewed the business’s identity and evidence, not that its work is guaranteed/);
+  });
+
+  it('is an action screen: five direct actions, no marketing sections', () => {
+    renderHub();
+    const group = screen.getByRole('group', { name: 'Car services' });
+    expect(group.querySelectorAll('button').length).toBe(5);
+    expect(screen.queryByText(/What verified means here/)).toBeNull();
+    expect((document.body.textContent || '').length).toBeLessThan(1100);
   });
 
   it('the matched-inspection request shows who carries it out, or that a provider is still being matched', async () => {

@@ -9,7 +9,7 @@
 
 import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { motion } from 'framer-motion';
-import { SlidersHorizontal, Wrench, Shield, Info, PhoneCall } from 'lucide-react';
+import { SlidersHorizontal, Wrench, Shield, PhoneCall } from 'lucide-react';
 import { inspectionApi, automotiveApi, SearchProvidersParams } from '../services/api';
 import type { InspectionProvider, ServiceTaxonomy } from '../types/inspection';
 import ProviderCard from '../components/ProviderCard';
@@ -175,22 +175,13 @@ export default function InspectionMarketplacePage({ onViewMyInspections, onApply
 
   return (
     <div className="kayard-auto-services-marketplace min-h-screen" data-kayard-surface="auto-services-marketplace" style={{ backgroundColor: C.bg }}>
-      <header className="kayard-services-finder-hero py-10 md:py-12 px-4" style={{ backgroundColor: C.navy }}>
-        <div className="max-w-7xl mx-auto">
-          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="text-center">
-            <h1 className="text-3xl md:text-5xl font-bold mb-3 text-white">Find a verified inspector, garage or specialist</h1>
-            <p className="text-base md:text-xl mb-5 max-w-3xl mx-auto text-[#B8EEE7]">
-              Independent automotive businesses, checked by KAYARD.KE, matched to your vehicle and what you need done.
-            </p>
-          </motion.div>
-          <div role="note" className="max-w-3xl mx-auto rounded-xl bg-white/10 text-white/90 text-sm px-4 py-3 flex gap-2 items-start">
-            <Info size={18} className="mt-0.5 shrink-0" aria-hidden />
-            <p>KAYARD.KE is a technology platform. The businesses listed are independent: they do the work, set their prices and are responsible for it. “Verified” means KAYARD.KE reviewed the evidence shown. It reduces risk but is not a guarantee of any outcome.</p>
+      <header className="kayard-services-finder-hero py-5 px-4" style={{ backgroundColor: C.navy }}>
+        <div className="max-w-7xl mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h1 className="text-2xl font-bold text-white">Find a provider</h1>
+            <p role="note" className="text-sm text-[#B8EEE7]">KAYARD.KE is a technology platform. Businesses are independent: they do the work and set their prices. Verified means we reviewed their evidence, not a guarantee of any outcome.</p>
           </div>
-          <div className="max-w-2xl mx-auto mt-4 flex flex-col sm:flex-row items-center justify-center gap-2 text-xs text-[#DDF4F0]">
-            <span>Run an automotive business?</span>
-            <button type="button" className="font-bold text-[#B8EEE7] hover:text-white underline underline-offset-2 min-h-[44px] px-2" onClick={onApplyAsProvider}>Apply to join KAYARD.KE</button>
-          </div>
+          <button type="button" className="font-bold text-[#B8EEE7] hover:text-white underline underline-offset-2 min-h-[44px] px-2 shrink-0 text-sm" onClick={onApplyAsProvider}>Apply as a provider</button>
         </div>
       </header>
 
@@ -214,8 +205,7 @@ export default function InspectionMarketplacePage({ onViewMyInspections, onApply
 
       {/* What do you need? */}
       <section className="kayard-services-need max-w-7xl mx-auto px-4 pt-8" aria-labelledby="need-heading">
-        <h2 id="need-heading" className="text-xl md:text-2xl font-bold mb-1" style={{ color: C.navy }}>What do you need?</h2>
-        <p className="text-sm mb-4" style={{ color: C.soft }}>Pick a service, or describe what is happening if you do not know the cause.</p>
+        <h2 id="need-heading" className="text-xl font-bold mb-3" style={{ color: C.navy }}>What do you need?</h2>
 
         {taxonomyFailed && <p role="alert" className="text-sm text-red-700 mb-3">Service categories could not be loaded. You can still browse all businesses below.</p>}
 

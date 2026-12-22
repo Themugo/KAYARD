@@ -340,6 +340,7 @@ export const handleMpesaCallback = async (callbackData) => {
         paidAt: new Date(),
       });
       await markPaymentEventSafe(payment.id, 'inspection_payment_settled', { bookingId, receipt, inspectionPayment });
+      try { await (await import('../inspection/services/inspectionNotify.js')).notifyBookingPaid(bookingId); } catch { /* best-effort */ }
     }
 
     if (payment.type === "package_upgrade") {

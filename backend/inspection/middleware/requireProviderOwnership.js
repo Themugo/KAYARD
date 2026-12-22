@@ -33,7 +33,10 @@ export const requireProviderOwnership = async (req, res, next) => {
     }
 
     if (ADMIN_ROLES.includes(req.user.role)) {
-      return next();
+      // Platform staff MONITOR provider businesses (read-only). Operating one (prices, packages, bookings, payouts, reports) belongs to the
+      // account owner; the platform's own levers are the governance decisions and the fee terms, which live under /api/admin.
+      if (['GET', 'HEAD', 'OPTIONS'].includes(req.method)) return next();
+      return res.status(403).json({ success: false, code: 'ADMIN_READ_ONLY', message: 'Platform staff have read-only access to provider businesses. The provider operates its own account.' });
     }
 
     const provider = await providerService.getProviderById(req.params.providerId);

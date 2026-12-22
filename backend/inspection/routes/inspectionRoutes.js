@@ -16,7 +16,7 @@ import asyncHandler from '../../middleware/asyncHandler.js';
 import { response } from '../../utils/response.js';
 import { listPublicBranches } from '../services/organizationService.js';
 import { validate, validateObjectId } from '../../middleware/validate.js';
-import { inspectionPaymentSchema, inspectionPaymentInitiateSchema, inspectionBookingSchema } from '../../validation/providerMarketplace.schema.js';
+import { inspectionReportSchema, providerUpdateSchema, inspectionPackageSchema, inspectionPackageUpdateSchema, inspectionPaymentSchema, inspectionPaymentInitiateSchema, inspectionBookingSchema } from '../../validation/providerMarketplace.schema.js';
 import { csrfProtection } from '../../middleware/csrf.js';
 import { idempotencyCheck } from '../../middleware/idempotency.js';
 import { paymentLimiter } from '../../middleware/rateLimiter.js';
@@ -70,6 +70,7 @@ router.get('/bookings/:reference', requireAuth, controller.getBooking);
 
 // Cancel booking
 router.post('/bookings/:bookingId/cancel', requireAuth, controller.cancelBooking);
+router.post('/bookings/:bookingId/accept', requireAuth, controller.acceptInspection);
 
 // Submit review
 router.post('/reviews', requireAuth, controller.submitReview);
@@ -107,7 +108,13 @@ router.post('/affiliations/:staffId/leave', requireAuth, gov.leaveAffiliation);
 router.get('/provider/:providerId/dashboard', requireAuth, requireProviderOwnership, controller.getProviderDashboard);
 
 // Update provider
-router.put('/provider/:providerId', requireAuth, requireProviderOwnership, controller.updateProvider);
+// The provider's own platform-fee terms (read-only for the provider; the platform sets them)
+router.get('/provider/:providerId/fees', requireAuth, requireProviderOwnership, gov.providerGetFees);
+router.put('/provider/:providerId', requireAuth, requireProviderOwnership, validate(providerUpdateSchema), controller.updateProvider);
+router.get('/provider/:providerId/packages', requireAuth, requireProviderOwnership, controller.listOwnPackages);
+router.post('/provider/:providerId/packages', requireAuth, requireProviderOwnership, validate(inspectionPackageSchema), controller.createPackage);
+router.put('/provider/:providerId/packages/:packageId', requireAuth, requireProviderOwnership, validate(inspectionPackageUpdateSchema), controller.updatePackage);
+router.delete('/provider/:providerId/packages/:packageId', requireAuth, requireProviderOwnership, controller.archivePackage);
 
 // Add credential
 router.post('/provider/:providerId/credentials', requireAuth, requireProviderOwnership, validate(addCredentialSchema), controller.addCredential);
@@ -122,7 +129,7 @@ router.post('/provider/:providerId/bookings/:bookingId/status', requireAuth, req
 router.post('/provider/:providerId/bookings/:bookingId/assign', requireAuth, requireProviderOwnership, controller.assignInspector);
 
 // Create report
-router.post('/provider/:providerId/bookings/:bookingId/report', requireAuth, requireProviderOwnership, controller.createReport);
+router.post('/provider/:providerId/bookings/:bookingId/report', requireAuth, requireProviderOwnership, validate(inspectionReportSchema), controller.createReport);
 
 // Generate PDF
 router.post('/provider/:providerId/reports/:reportId/pdf', requireAuth, requireProviderOwnership, controller.generatePDF);
@@ -160,10 +167,10 @@ router.get('/provider/:providerId/earnings-summary', requireAuth, requireProvide
 
 // Process payment (admin)
 router.post('/bookings/:bookingId/payment/initiate', requireAuth, paymentLimiter, csrfProtection, idempotencyCheck, validate(inspectionPaymentInitiateSchema), controller.initiateInspectionPayment);
-router.post('/bookings/:bookingId/payment', requireRole(['admin']), validate(inspectionPaymentSchema), controller.processPayment);
+router.post('/bookings/:bookingId/payment', requireAuth, requireRole(['admin']), validate(inspectionPaymentSchema), controller.processPayment);
 
 // Process refund (admin; service fails closed until provider refund confirmation is integrated)
-router.post('/bookings/:bookingId/refund', requireRole(['admin']), controller.processRefund);
+router.post('/bookings/:bookingId/refund', requireAuth, requireRole(['admin']), controller.processRefund);
 
 /**
  * ============================================================

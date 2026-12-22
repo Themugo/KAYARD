@@ -26,6 +26,9 @@ const live = (id, business_type, o = {}) => ({ id, user_id: 'owner-' + id, compa
 const seed = (rows) => { fake = createFakeSupabase({ inspection_providers: rows, provider_service_capabilities: [], inspection_staff: [{ id: 'st1', provider_id: 'insp-full', user_id: 'secret-user-id', first_name: 'Private', last_name: 'Person', affiliation_status: 'confirmed', is_active: true }], professional_profiles: [], professional_qualifications: [] }, { rpc }); };
 beforeEach(() => { Object.values(dbMock).forEach((m) => m.mockReset()); capacities = {}; rpcCalls = []; rpcFails = false; });
 
+// Booking now enforces the business's published opening hours (journey 70), so booking fixtures publish a full week.
+const OPEN_ALL_WEEK = Object.fromEntries(['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'].map((d) => [d, { enabled: true, open: '08:00', close: '18:00' }]));
+
 describe('visibility is separate from capacity', () => {
   test.each([['inspection_company', 'insp-zero', 'insp-full'], ['garage_business', 'gar-zero', 'gar-full']])('%s: a verified business with ZERO eligible professionals stays listed but is not accepting; one with capacity is', async (bt, zero, full) => {
     seed([live(zero, bt), live(full, bt)]);
@@ -89,7 +92,7 @@ describe('slots and bookings never advertise or accept work nobody eligible can 
   const pkg = { id: 'pk', provider_id: 'x', is_active: true, price: 100 };
   test('createBooking: zero capacity => 409 PROVIDER_NO_CAPACITY before any slot or payment', async () => {
     seed([]);
-    dbMock.findById.mockImplementation(async (t) => (t === 'inspection_packages' ? { ...pkg, provider_id: 'insp-zero' } : live('insp-zero', 'inspection_company', { offers_mobile: true, has_workshop: true })));
+    dbMock.findById.mockImplementation(async (t) => (t === 'inspection_packages' ? { ...pkg, provider_id: 'insp-zero' } : live('insp-zero', 'inspection_company', { offers_mobile: true, has_workshop: true, business_hours: OPEN_ALL_WEEK })));
     await expect(bookingService.createBooking({ packageId: 'pk', isMobile: true, scheduledDate: '2099-01-01', scheduledTime: '10:00' }, 'cust')).rejects.toMatchObject({ statusCode: 409, details: expect.objectContaining({ code: 'PROVIDER_NO_CAPACITY' }) });
     expect(dbMock.create).not.toHaveBeenCalled();
   });
@@ -109,7 +112,7 @@ describe('a customer-chosen inspector is an assignment and passes the eligibilit
     fake = createFakeSupabase({ professional_profiles: profiles }, { rpc });
     capacities = { insp: 3 };
     dbMock.findOne.mockResolvedValue(null);
-    dbMock.findById.mockImplementation(async (t) => ({ inspection_packages: pkg, inspection_providers: live('insp', 'inspection_company', { offers_mobile: true, has_workshop: true }),
+    dbMock.findById.mockImplementation(async (t) => ({ inspection_packages: pkg, inspection_providers: live('insp', 'inspection_company', { offers_mobile: true, has_workshop: true, business_hours: OPEN_ALL_WEEK }),
       inspection_staff: staff, users: { id: 'u-x', role: 'user' } })[t]);
   };
   const baseStaff = { id: 'st-x', provider_id: 'insp', user_id: 'u-x', affiliation_status: 'confirmed', is_active: true, is_available: true, access_role: 'inspector' };

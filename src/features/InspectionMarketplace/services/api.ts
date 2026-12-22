@@ -282,6 +282,10 @@ export const inspectionApi = {
     return unwrapInspectionResponse(response);
   },
 
+  /** The customer accepts a delivered inspection. Closes the booking (settlement-eligible); blocked while a dispute is open. */
+  acceptInspection: async (bookingId: string) =>
+    unwrapInspectionResponse<{ status: string }>(await apiClient.post(`/api/inspection/bookings/${bookingId}/accept`, {})),
+
   /**
    * Cancel booking
    */
@@ -529,7 +533,18 @@ export const automotiveApi = {
       .filter(Boolean);
   },
 
+  listPackages: async (providerId: string) =>
+    unwrapInspectionResponse<any[]>(await apiClient.get(`/api/inspection/provider/${providerId}/packages`)),
+  createPackage: async (providerId: string, input: { name: string; description?: string | null; price: number; estimatedDurationMinutes?: number }) =>
+    unwrapInspectionResponse<any>(await apiClient.post(`/api/inspection/provider/${providerId}/packages`, input)),
+  updatePackage: async (providerId: string, packageId: string, input: Record<string, unknown>) =>
+    unwrapInspectionResponse<any>(await apiClient.put(`/api/inspection/provider/${providerId}/packages/${packageId}`, input)),
+  archivePackage: async (providerId: string, packageId: string) =>
+    unwrapInspectionResponse<any>(await apiClient.delete(`/api/inspection/provider/${providerId}/packages/${packageId}`)),
+
   /** The signed-in user's own business application, or null. */
+  getProviderFees: async (providerId: string) =>
+    unwrapInspectionResponse<{ current: { mode: 'per_deal' | 'per_account'; commissionPercent: number; flatFee: number; minFee: number | null; maxFee: number | null; accountFeeMonthly: number; effectiveFrom: string | null; isDefault?: boolean }; upcoming: Array<{ mode: 'per_deal' | 'per_account'; commissionPercent: number; flatFee: number; accountFeeMonthly: number; effectiveFrom: string }> }>(await apiClient.get(`/api/inspection/provider/${providerId}/fees`)),
   getMyProvider: async () =>
     unwrapInspectionResponse<{ provider: null | { id: string; company_name: string; trading_name?: string; lifecycle_stage: string; verification_route?: string | null; rejection_reason?: string | null; info_requested?: string | null; suspended_reason?: string | null; registration_number?: string | null; has_workshop?: boolean; address?: string | null } }>(await apiClient.get('/api/inspection/provider-me')),
   updateProviderProfile: async (providerId: string, patch: Record<string, unknown>) =>
