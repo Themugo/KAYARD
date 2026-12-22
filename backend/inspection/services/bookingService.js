@@ -3,6 +3,8 @@
 // ============================================================
 
 import db from './dbAdapter.js';
+import { getSupabase } from '../../utils/supabase.js';
+import { notifyBookingCreated, notifyInspectorAssigned } from './inspectionNotify.js';
 import { AppError } from '../../utils/AppError.js';
 import { logInfo, logError } from '../../utils/logger.js';
 import { incrementCounter } from '../../config/metrics.js';
@@ -24,6 +26,29 @@ const generateBookingReference = () => {
 /**
  * Booking Service - Handles inspection bookings
  */
+// ---- Scheduling rules (Kenya has no DST: EAT is a fixed UTC+3, so the offset is explicit and never depends on the server's timezone) ----
+const EAT = '+03:00';
+const DAY_NAMES = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
+export function nairobiNow(now = new Date()) {
+  const shifted = new Date(now.getTime() + 3 * 3600e3);
+  return { date: shifted.toISOString().slice(0, 10), time: shifted.toISOString().slice(11, 16) };
+}
+/** Throws AppError(400) unless date+time is a future, 30-minute-aligned slot inside the business's published hours for that weekday. */
+export function assertBookableSlot(provider, date, time, now = new Date()) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(String(date)) || !/^([01]\d|2[0-3]):[0-5]\d$/.test(String(time))) throw new AppError('Choose a valid date and time', 400);
+  const at = Date.parse(`${date}T${time}:00${EAT}`);
+  if (!Number.isFinite(at)) throw new AppError('Choose a valid date and time', 400);
+  if (at <= now.getTime()) throw new AppError('Choose a date and time in the future', 400);
+  if (Number(time.slice(3)) % 30 !== 0) throw new AppError('Inspections start on the hour or half hour', 400);
+  const today = nairobiNow(now).date;
+  if (date === today && provider.same_day_available === false) throw new AppError('This business does not take same-day bookings', 400);
+  const dow = new Date(`${date}T12:00:00Z`).getUTCDay();
+  if ((dow === 0 || dow === 6) && provider.weekend_available === false) throw new AppError('This business does not inspect on weekends', 400);
+  const hours = provider.business_hours?.[DAY_NAMES[dow]];
+  if (!hours?.enabled || !hours.open || !hours.close) throw new AppError('This business is not available on that day', 400);
+  if (time < hours.open || time >= hours.close) throw new AppError(`This business is open ${hours.open}-${hours.close} on that day`, 400);
+}
+
 class BookingService {
   /**
    * Create a new booking
@@ -67,6 +92,8 @@ class BookingService {
       if (!branch || branch.status !== 'active') throw new AppError('Selected branch is not available', 400);
       branchId = branch.id;
     }
+
+    assertBookableSlot(provider, bookingData.scheduledDate, bookingData.scheduledTime);
 
     // Check availability
     const slotFilters = {
@@ -163,7 +190,7 @@ class BookingService {
     // Create status history
     await this.addStatusHistory(result.id, null, 'booked', customerId);
 
-    // Send notification (would integrate with notification service)
+    await notifyBookingCreated(result.id);
     logInfo('Booking created', { bookingId: result.id, reference: booking.booking_reference });
     incrementCounter('inspection_booking_created');
 
@@ -346,8 +373,8 @@ class BookingService {
       'travelling': ['inspection_started', 'no_show'],
       'inspection_started': ['inspection_complete'],
       'inspection_complete': ['report_generated'],
-      'report_generated': ['customer_reviewed'],
-      'customer_reviewed': ['closed'],
+      // report_generated -> customer_reviewed -> closed are CUSTOMER/system steps (review, acceptance, 7-day auto-close). A provider can never
+      // close its own job: closing unlocks settlement.
     };
 
     const allowed = validTransitions[booking.status] || [];
@@ -417,7 +444,19 @@ class BookingService {
     // Stage 5F.16: one transactional, DB-authorised path (actor standing + branch scope + inspector eligibility + payment gate +
     // row lock + audit). The legacy in-app status check and two-step write are replaced by it.
     await assignBookingAuthoritative(userId, bookingId, staffId);
+    try { const st = await db.findById('inspection_staff', staffId); await notifyInspectorAssigned(bookingId, st?.user_id); } catch { /* notification is best-effort */ }
     return this.getBookingById(bookingId);
+  }
+
+  /**
+   * The customer accepts the delivered inspection. Closing is what makes a booking settlement-eligible, and it is blocked by an open dispute.
+   */
+  async acceptInspection(bookingId, userId) {
+    const booking = await this.getBookingById(bookingId);
+    if (String(booking.customer_id) !== String(userId)) throw new AppError('You do not have access to this booking', 403);
+    const { data, error } = await getSupabase().rpc('kayard_close_inspection_booking_atomic', { p_booking_id: bookingId, p_actor_id: userId, p_auto: false });
+    if (error) throw new AppError(error.message || 'Could not close the inspection', 409);
+    return { ...(data || {}), booking: await this.getBookingById(bookingId) };
   }
 
   /**
@@ -593,7 +632,7 @@ class BookingService {
     }
 
     // Get business hours for the day
-    const dayOfWeek = new Date(date).toLocaleDateString('en-US', { weekday: 'long' }).toLowerCase();
+    const dayOfWeek = DAY_NAMES[new Date(`${date}T12:00:00Z`).getUTCDay()];
     const businessHours = provider.business_hours?.[dayOfWeek];
 
     if (!businessHours?.enabled) {
@@ -623,8 +662,8 @@ class BookingService {
 
       // Check if slot is in the past
       const now = new Date();
-      const slotDate = new Date(`${date}T${timeStr}:00`);
-      const isPast = slotDate < now;
+      const slotDate = new Date(`${date}T${timeStr}:00${EAT}`);
+      const isPast = slotDate <= now;
 
       if (!isPast) {
         slots.push({

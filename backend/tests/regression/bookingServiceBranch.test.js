@@ -25,15 +25,17 @@ jest.unstable_mockModule('../../utils/logger.js', () => ({ logInfo: jest.fn(), l
 jest.unstable_mockModule('../../config/metrics.js', () => ({ incrementCounter: jest.fn() }));
 
 const { bookingService } = await import('../../inspection/services/bookingService.js');
+// Booking enforces published opening hours and a future date (journey 70): the fixture business is open every day.
+const OPEN_ALL_WEEK = Object.fromEntries(['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'].map((d) => [d, { enabled: true, open: '08:00', close: '18:00' }]));
 const P = 'p1', OTHER = 'p2', B_OK = 'b-ok', B_SUSP = 'b-susp', B_OTHER = 'b-other';
-const base = { packageId: 'pk1', customerName: 'C', customerEmail: 'c@x.co', customerPhone: '1', scheduledDate: '2026-12-01', scheduledTime: '10:00', isMobile: true };
+const base = { packageId: 'pk1', customerName: 'C', customerEmail: 'c@x.co', customerPhone: '1', scheduledDate: '2099-01-01', scheduledTime: '10:00', isMobile: true };
 
 beforeEach(() => {
   jest.clearAllMocks(); writes.length = 0;
   for (const k of Object.keys(rows)) delete rows[k];
   Object.assign(rows, {
     inspection_packages: [{ id: 'pk1', provider_id: P, is_active: true, price: 5000, currency: 'KES', inspection_type: 'pre_purchase' }],
-    inspection_providers: [{ id: P, status: 'active', verification_status: 'verified', lifecycle_stage: 'ACTIVE', business_type: 'inspection_company', offers_mobile: true, has_workshop: true, country: 'KE' }],
+    inspection_providers: [{ id: P, status: 'active', verification_status: 'verified', lifecycle_stage: 'ACTIVE', business_type: 'inspection_company', offers_mobile: true, has_workshop: true, country: 'KE', business_hours: OPEN_ALL_WEEK }],
     inspection_branches: [{ id: B_OK, provider_id: P, status: 'active' }, { id: B_SUSP, provider_id: P, status: 'suspended' }, { id: B_OTHER, provider_id: OTHER, status: 'active' }],
     inspection_bookings: [{ id: 'bk', provider_id: P, status: 'confirmed', payment_status: 'fully_paid' }],
     inspection_staff: [], inspection_status_history: [],

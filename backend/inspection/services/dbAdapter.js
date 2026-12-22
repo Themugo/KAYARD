@@ -79,8 +79,30 @@ async function findWithPagination(table, filters = {}, options = {}) {
   return result.data;
 }
 
+/**
+ * db.find(table, filters, { sort, skip, limit, projection }) - the call shape every inspection service uses.
+ *
+ * It used to be aliased straight to findAll(table, options), whose SECOND argument is an options object ({ filters, orderBy, ... }). Every
+ * call therefore passed its filters as "options", the filters were silently dropped and the query returned EVERY ROW of the table (a
+ * provider's booking list, a customer's bookings, earnings, settlements, transactions, reviews...). Found by journey 70; this is the
+ * tenant-isolation fix. Filters are now always applied, together with the old sort/skip/limit/projection shape.
+ */
+async function find(table, filters = {}, options = {}) {
+  const limit = options.limit || undefined;
+  const skip = options.skip || 0;
+  let orderBy;
+  if (options.sort && typeof options.sort === 'object') {
+    const entries = Object.entries(options.sort);
+    if (entries.length) orderBy = entries.map(([field, direction]) => ({ field, ascending: direction !== -1 && direction !== 'desc' }));
+  }
+  const query = { filters: filters || {}, orderBy, limit };
+  if (skip && limit) query.offset = skip;
+  if (options.projection && typeof options.projection === 'string') query.select = options.projection;
+  return findAll(table, query);
+}
+
 const db = {
-  find: findAll,
+  find,
   findById,
   findOne,
   create,

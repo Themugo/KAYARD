@@ -311,6 +311,8 @@ RETURNS void LANGUAGE sql SECURITY DEFINER SET search_path = public AS $$
 $$;
 
 -- ───────────── privileges: service_role only ─────────────
+-- Added in the 2026-12-22 rehearsal: the immutability trigger function must not be callable as an RPC by client roles (parity with the other definer/trigger functions).
+REVOKE ALL ON FUNCTION public.kayard_owner_events_immutable() FROM PUBLIC, anon, authenticated;
 REVOKE ALL ON FUNCTION public.kayard_owner_usable(uuid), public.kayard_owner_usable_count(), public.kayard_owner_event(text,text,uuid,text,text,uuid,text,jsonb) FROM PUBLIC, anon, authenticated, service_role;
 REVOKE ALL ON FUNCTION public.kayard_owner_snapshot(), public.kayard_owner_issue_invitation(text,text,text,timestamptz,uuid,text,text),
   public.kayard_owner_resend_invitation(uuid,text,timestamptz,uuid,text,integer), public.kayard_owner_revoke_invitation(uuid,uuid,text,text),

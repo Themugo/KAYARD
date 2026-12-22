@@ -52,9 +52,11 @@ export class ProviderMarketplaceService {
   }
 
   async openInspectionDispute(bookingId, actorId, type, description) {
-    return rpc('kayard_open_inspection_dispute_atomic', {
+    const out = await rpc('kayard_open_inspection_dispute_atomic', {
       p_booking_id: bookingId, p_actor_id: actorId, p_type: type, p_description: description,
     }, 'Inspection dispute creation failed');
+    try { await (await import('./inspectionNotify.js')).notifyDisputeOpened(bookingId, actorId); } catch { /* best-effort */ }
+    return out;
   }
 
   async addInspectionDisputeEvidence(disputeId, actorId, type, evidence) {

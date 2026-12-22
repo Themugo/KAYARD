@@ -100,3 +100,46 @@ export const inspectionBookingSchema = z.object({
   branchId: uuid.optional(),
   notes: z.string().trim().max(4000).optional(),
 });
+
+// ---- Provider self-service configuration (owner-side). Strict: unknown keys are refused, money and time are range-checked. ----
+const hhmm = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'Use HH:MM (24h)');
+const dayHours = z.object({ enabled: z.boolean(), open: hhmm.optional(), close: hhmm.optional() }).strict()
+  .refine((d) => !d.enabled || (d.open && d.close && d.open < d.close), 'open must be before close when a day is enabled');
+const DAYS = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'];
+export const businessHoursSchema = z.object(Object.fromEntries(DAYS.map((d) => [d, dayHours.optional()]))).strict();
+export const providerUpdateSchema = z.object({
+  company_name: text(160).optional(), trading_name: nullableText(160), email: z.string().trim().email().max(254).optional(),
+  phone: text(40).optional(), whatsapp: nullableText(40), website: z.string().trim().url().max(300).nullable().optional(),
+  county: text(120).optional(), town: text(120).optional(), address: text(300).optional(),
+  latitude: z.number().min(-90).max(90).optional(), longitude: z.number().min(-180).max(180).optional(),
+  service_radius_km: z.number().min(0).max(500).optional(), description: z.string().trim().max(4000).nullable().optional(),
+  has_workshop: z.boolean().optional(), offers_mobile: z.boolean().optional(),
+  mobile_inspection_fee: z.number().min(0).max(1000000).optional(),
+  weekend_available: z.boolean().optional(), same_day_available: z.boolean().optional(),
+  languages: z.array(text(40)).max(20).optional(), vehicle_types: z.array(text(40)).max(30).optional(), inspection_types: z.array(text(60)).max(30).optional(),
+  commercial_vehicles: z.boolean().optional(), electric_vehicles: z.boolean().optional(), luxury_vehicles: z.boolean().optional(),
+  business_hours: businessHoursSchema.optional(), payment_methods: z.array(text(40)).max(10).optional(),
+  bank_name: nullableText(120), bank_account_name: nullableText(160), bank_account_number: z.string().trim().regex(/^[0-9A-Za-z-]{4,34}$/, 'Invalid account number').nullable().optional(),
+  mpesa_paybill: z.string().trim().regex(/^\d{4,10}$/, 'Paybill/till must be 4-10 digits').nullable().optional(), mpesa_account: nullableText(60),
+  insurance_policy: nullableText(120), insurance_expires_at: z.string().trim().regex(/^\d{4}-\d{2}-\d{2}$/).nullable().optional(),
+  registration_number: nullableText(80), tax_id: nullableText(80),
+}).strict();
+
+export const inspectionPackageSchema = z.object({
+  name: text(120), description: z.string().trim().max(1000).nullable().optional(),
+  inspectionType: z.string().trim().min(1).max(60).optional(),
+  price: z.number().min(500, 'Minimum package price is KES 500').max(1000000),
+  currency: z.literal('KES').optional(),
+  estimatedDurationMinutes: z.number().int().min(15).max(600).optional(),
+  isActive: z.boolean().optional(),
+}).strict();
+export const inspectionPackageUpdateSchema = inspectionPackageSchema.partial().strict();
+
+// Inspection report payload: every category score is 0-100 (the same scale as inspection_reports.overall_score and its CHECK).
+const score100 = z.number().min(0).max(100).optional();
+export const inspectionReportSchema = z.object({
+  engineScore: score100, transmissionScore: score100, suspensionScore: score100, brakesScore: score100, electricalScore: score100,
+  interiorScore: score100, exteriorScore: score100, bodyScore: score100, paintScore: score100, tyresScore: score100,
+  undercarriageScore: score100, roadTestScore: score100,
+  findings: z.array(z.object({}).passthrough()).max(500).optional(),
+}).passthrough().refine((r) => Object.keys(r).some((k) => /Score$/.test(k)), 'Provide at least one category score');

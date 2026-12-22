@@ -55,3 +55,20 @@ export const addCredentialSchema = z.object({
   expiryDate: isoDate.optional(),
   documentUrl: safeDocUrl.optional(),
 }).strict();
+
+const money = z.number().finite().min(0).max(100000);
+export const providerFeeTermsSchema = z.object({
+  mode: z.enum(['per_deal', 'per_account']),
+  commissionPercent: z.number().finite().min(0).max(50).default(0),
+  flatFee: money.default(0),
+  minFee: money.nullable().optional(),
+  maxFee: money.nullable().optional(),
+  accountFeeMonthly: z.number().finite().min(0).max(1000000).default(0),
+  effectiveFrom: z.string().datetime().optional(),
+  reason: z.string().trim().min(10).max(500),
+}).strict().superRefine((v, ctx) => {
+  if (v.mode === 'per_deal' && v.commissionPercent === 0 && v.flatFee === 0) ctx.addIssue({ code: 'custom', path: ['commissionPercent'], message: 'A per-deal fee needs a percentage and/or a flat fee' });
+  if (v.mode === 'per_account' && v.accountFeeMonthly <= 0) ctx.addIssue({ code: 'custom', path: ['accountFeeMonthly'], message: 'A per-account fee needs a monthly amount' });
+  if (v.minFee != null && v.maxFee != null && v.minFee > v.maxFee) ctx.addIssue({ code: 'custom', path: ['minFee'], message: 'Minimum fee cannot exceed the cap' });
+  if (v.effectiveFrom && new Date(v.effectiveFrom).getTime() < Date.now() - 60000) ctx.addIssue({ code: 'custom', path: ['effectiveFrom'], message: 'Effective date cannot be in the past' });
+});

@@ -10,6 +10,7 @@ export const PERMISSIONS = Object.freeze({
   MANAGE_AUCTIONS: PERM.MANAGE_AUCTIONS,
   MANAGE_BIDS: PERM.MANAGE_AUCTIONS,
   PERSONAL_AUCTION_GRANT: PERM.PERSONAL_AUCTION_GRANT,
+  PROVIDER_FEE_MANAGE: PERM.PROVIDER_FEE_MANAGE,
   MANAGE_ESCROWS: PERM.MANAGE_ESCROW,
   VIEW_ESCROW: PERM.VIEW_ESCROW,
   OPERATE_ESCROW: PERM.OPERATE_ESCROW,
@@ -84,7 +85,9 @@ export function requirePermission(...permissions) {
         return res.status(401).json({ success: false, message: "Unauthorized" });
       }
 
-      if (req.user.role === "superadmin") {
+      // Superadmin passes every gate EXCEPT delegated-only permissions, which only the owner holds implicitly and
+      // everyone else (superadmin included) must have assigned individually.
+      if (req.user.role === "superadmin" && !permissions.some((p) => DELEGATED_ONLY_PERMISSIONS.includes(p))) {
         return next();
       }
 

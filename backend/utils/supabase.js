@@ -12,6 +12,38 @@ const PLACEHOLDERS = new Set([
 
 const isConfiguredValue = (value) => !PLACEHOLDERS.has(String(value || "").trim());
 
+/**
+ * Deploy-order safety net for the kayad_ -> kayard_ database function rename.
+ * The backend calls kayard_* functions. If the database has not had the rename migrations applied yet,
+ * PostgREST answers PGRST202 / 404 and every login refresh, session check and registration fails with a 500.
+ * Only for a missing kayard_* function, the SAME request is repeated once against the old kayad_* name.
+ * Nothing else is retried, and once the migrations are applied the fallback is never reached.
+ */
+export const installLegacyRpcFallback = (target) => {
+  if (!target || typeof target.rpc !== "function") return;
+  const original = target.rpc.bind(target);
+  target.rpc = (fn, ...rest) => {
+    const builder = original(fn, ...rest);
+    if (typeof fn !== "string" || !fn.startsWith("kayard_") || typeof builder?.then !== "function") return builder;
+    const originalThen = builder.then.bind(builder);
+    let retried = false;
+    builder.then = (onFulfilled, onRejected) => originalThen(async (res) => {
+      const missing = res?.error && (res.error.code === "PGRST202" || res.status === 404) && !retried;
+      if (!missing) return onFulfilled ? onFulfilled(res) : res;
+      retried = true;
+      try {
+        builder.url.pathname = builder.url.pathname.replace(`/rpc/${fn}`, `/rpc/kayad_${fn.slice("kayard_".length)}`);
+        const legacy = await new Promise((resolve, reject) => originalThen(resolve, reject));
+        const out = legacy?.error ? res : legacy; // the legacy name failing too keeps the original, clearer error
+        return onFulfilled ? onFulfilled(out) : out;
+      } catch {
+        return onFulfilled ? onFulfilled(res) : res;
+      }
+    }, onRejected);
+    return builder;
+  };
+};
+
 export const initSupabase = () => {
   // Re-initialization must be deterministic. This matters for tests, local
   // restart tooling, and any process that reloads configuration without a
@@ -35,6 +67,7 @@ export const initSupabase = () => {
         persistSession: false,
       },
     });
+    installLegacyRpcFallback(client);
     connected = true;
     console.log("✅ Supabase client initialized");
   } catch (err) {

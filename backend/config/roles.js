@@ -92,11 +92,12 @@ export const PERM = {
   // Personal-account auction grant (owner decision 2026-12-18): grant/revoke a personal account's right to run auctions.
   // Admins hold it only when the owner assigns it; superadmin and the owner hold it by default.
   PERSONAL_AUCTION_GRANT: "personal_auction_grant",
+  PROVIDER_FEE_MANAGE: "provider_fee_manage",
   FULL_ACCESS: "full_access", // superadmin + webhoist only
 };
 
 /** Delegated-only permissions: never implied by a role, including superadmin. Only the owner (webhoist) holds them implicitly. */
-export const DELEGATED_ONLY_PERMISSIONS = Object.freeze([PERM.DEALER_APPLICATION_REVIEW, PERM.DEALER_APPLICATION_APPROVE]);
+export const DELEGATED_ONLY_PERMISSIONS = Object.freeze([PERM.DEALER_APPLICATION_REVIEW, PERM.DEALER_APPLICATION_APPROVE, PERM.PROVIDER_FEE_MANAGE]);
 
 // ─── Role → Permissions Mapping ──────────────────────────────
 export const ROLE_PERMISSIONS = {
@@ -244,12 +245,14 @@ export const ASSIGNABLE_PERMISSIONS = [
   PERM.DEALER_APPLICATION_REVIEW,
   PERM.DEALER_APPLICATION_APPROVE,
   PERM.PERSONAL_AUCTION_GRANT,
+  PERM.PROVIDER_FEE_MANAGE,
 ];
 
 // Human-readable labels + descriptions for the superadmin assignment UI.
 export const PERM_LABELS = {
   [PERM.DEALER_APPLICATION_REVIEW]: { label: "Review dealer applications", desc: "Inspect submitted dealer applications and request corrections or more information. Cannot approve or reject.", group: "Dealer onboarding" },
   [PERM.DEALER_APPLICATION_APPROVE]: { label: "Approve or reject dealer applications", desc: "Record the one-time approval or rejection decision. Does not include inspection or any control over approved dealers.", group: "Dealer onboarding" },
+  [PERM.PROVIDER_FEE_MANAGE]: { label: "Set provider platform fees", desc: "Set what the platform charges an inspection or garage business: per deal (percentage and/or flat fee) or per account. Reason required, audited, provider notified. Cannot operate the business.", group: "Marketplace" },
   [PERM.PERSONAL_AUCTION_GRANT]: { label: "Grant personal-account auctions", desc: "Switch auctions on or off for an individual personal account (reason required, audited). Does not skip the per-vehicle safety steps.", group: "Marketplace" },
   [PERM.MANAGE_CARS]: { label: "Manage Listings", desc: "Approve, edit and remove car listings", group: "Marketplace" },
   [PERM.MANAGE_AUCTIONS]: {

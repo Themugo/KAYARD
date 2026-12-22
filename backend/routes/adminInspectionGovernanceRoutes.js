@@ -4,9 +4,10 @@
 import express from 'express';
 import { validate } from '../middleware/validate.js';
 import { allowRoles } from '../middleware/auth.js';
+import { requirePermission, PERMISSIONS } from '../middleware/rbac.js';
 import * as c from '../inspection/controllers/governanceController.js';
 import {
-  adminProviderDecisionSchema, adminCredentialDecisionSchema, adminCapabilityDecisionSchema,
+  adminProviderDecisionSchema, adminCredentialDecisionSchema, adminCapabilityDecisionSchema, providerFeeTermsSchema,
 } from '../validation/automotiveServices.schema.js';
 
 const router = express.Router();
@@ -18,6 +19,9 @@ router.use(allowRoles('admin', 'superadmin'));
 router.get('/providers', c.adminList);
 router.get('/providers/:id', c.adminGet);
 router.post('/providers/:id/decision', validate(adminProviderDecisionSchema), c.adminProviderDecision);
+// Fees: any admin may READ the terms; only holders of the delegated provider_fee_manage permission may change them.
+router.get('/providers/:id/fees', c.adminGetFees);
+router.put('/providers/:id/fees', requirePermission(PERMISSIONS.PROVIDER_FEE_MANAGE), validate(providerFeeTermsSchema), c.adminSetFees);
 router.post('/credentials/:id/decision', validate(adminCredentialDecisionSchema), c.adminCredentialDecision);
 router.post('/capabilities/:id/decision', validate(adminCapabilityDecisionSchema), c.adminCapabilityDecision);
 router.post('/staff/:id/end', c.adminEndStaff);

@@ -49,6 +49,19 @@ export const updateProvider = asyncHandler(async (req, res) => {
   response.success(res, provider);
 });
 
+export const listOwnPackages = asyncHandler(async (req, res) => {
+  response.success(res, await providerService.listOwnPackages(req.params.providerId));
+});
+export const createPackage = asyncHandler(async (req, res) => {
+  response.created(res, await providerService.createPackage(req.params.providerId, req.body));
+});
+export const updatePackage = asyncHandler(async (req, res) => {
+  response.success(res, await providerService.updatePackage(req.params.providerId, req.params.packageId, req.body));
+});
+export const archivePackage = asyncHandler(async (req, res) => {
+  response.success(res, await providerService.archivePackage(req.params.providerId, req.params.packageId));
+});
+
 // Get provider earnings
 export const getProviderEarnings = asyncHandler(async (req, res) => {
   const earnings = await providerService.getEarningsSummary(
@@ -132,6 +145,10 @@ export const assignInspector = asyncHandler(async (req, res) => {
 });
 
 // Cancel booking
+export const acceptInspection = asyncHandler(async (req, res) => {
+  response.success(res, await bookingService.acceptInspection(req.params.bookingId, req.user.id));
+});
+
 export const cancelBooking = asyncHandler(async (req, res) => {
   const { reason } = req.body;
   const result = await bookingService.cancelBooking(
@@ -348,6 +365,10 @@ export default {
   getProviderDashboard,
   createProvider,
   updateProvider,
+  listOwnPackages,
+  createPackage,
+  updatePackage,
+  archivePackage,
   getProviderEarnings,
   addCredential,
   // Booking
@@ -358,6 +379,7 @@ export default {
   updateBookingStatus,
   assignInspector,
   cancelBooking,
+  acceptInspection,
   getAvailableSlots,
   // Report
   createReport,

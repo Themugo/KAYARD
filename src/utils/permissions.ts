@@ -35,6 +35,7 @@ export const PERM = {
   BYPASS_RATE_LIMIT:  "bypass_rate_limit",
   PLATFORM_RECOVERY:  "platform_recovery",
   PERSONAL_AUCTION_GRANT:     "personal_auction_grant",
+  PROVIDER_FEE_MANAGE:        "provider_fee_manage",
   DEALER_APPLICATION_REVIEW:  "dealer_application_review",
   DEALER_APPLICATION_APPROVE: "dealer_application_approve",
   FULL_ACCESS:        "full_access",
@@ -64,7 +65,7 @@ export const ROLE_PERMISSIONS: Record<string, Permission[]> = {
                        PERM.MANAGE_SUPPORT, PERM.SUPPORT_OVERSIGHT, PERM.MANAGE_FINANCE, PERM.MANAGE_STAFF,
                        PERM.VIEW_LOGS, PERM.VIEW_ANALYTICS, PERM.MANAGE_INSPECTIONS,
                        PERM.MANAGE_PLATFORM, PERM.BYPASS_RATE_LIMIT],
-  superadmin:         Object.values(PERM).filter((p) => p !== PERM.DEALER_APPLICATION_REVIEW && p !== PERM.DEALER_APPLICATION_APPROVE),
+  superadmin:         Object.values(PERM).filter((p) => p !== PERM.DEALER_APPLICATION_REVIEW && p !== PERM.DEALER_APPLICATION_APPROVE && p !== PERM.PROVIDER_FEE_MANAGE),
 };
 
 export const ASSIGNABLE_PERMISSIONS: Permission[] = [
@@ -75,7 +76,7 @@ export const ASSIGNABLE_PERMISSIONS: Permission[] = [
   PERM.MANAGE_ADS, PERM.MANAGE_MODERATION, PERM.MANAGE_SUPPORT, PERM.SUPPORT_AGENT, PERM.SUPPORT_OVERSIGHT, PERM.MANAGE_FINANCE,
   PERM.MANAGE_STAFF, PERM.VIEW_LOGS, PERM.VIEW_SYSTEM_HEALTH, PERM.VIEW_ANALYTICS, PERM.MANAGE_INSPECTIONS,
   PERM.MANAGE_PLATFORM, PERM.BYPASS_RATE_LIMIT, PERM.PLATFORM_RECOVERY,
-  PERM.DEALER_APPLICATION_REVIEW, PERM.DEALER_APPLICATION_APPROVE, PERM.PERSONAL_AUCTION_GRANT,
+  PERM.DEALER_APPLICATION_REVIEW, PERM.DEALER_APPLICATION_APPROVE, PERM.PERSONAL_AUCTION_GRANT, PERM.PROVIDER_FEE_MANAGE,
 ];
 
 export interface PermLabel {
@@ -111,6 +112,7 @@ export const PERM_LABELS: Record<Permission, PermLabel> = {
   [PERM.VIEW_SYSTEM_HEALTH]: { label: "View System Health", desc: "Read platform and service health status (technical staff; granted individually)", group: "Operations" },
   [PERM.MANAGE_PLATFORM]:    { label: "Platform Settings",  desc: "Edit platform-wide settings",               group: "System" },
   [PERM.BYPASS_RATE_LIMIT]:  { label: "Bypass Rate Limit",  desc: "Exempt from API rate limiting",             group: "System" },
+  [PERM.PROVIDER_FEE_MANAGE]: { label: "Set provider platform fees", desc: "Set what the platform charges an inspection or garage business: per deal (percentage and/or flat fee) or per account. Reason required, audited, provider notified. Cannot operate the business.", group: "Marketplace" },
   [PERM.PERSONAL_AUCTION_GRANT]: { label: "Grant personal-account auctions", desc: "Switch auctions on or off for an individual personal account (reason required, audited). Does not skip the per-vehicle safety steps.", group: "Marketplace" },
   [PERM.DEALER_APPLICATION_REVIEW]: { label: "Review dealer applications", desc: "Inspect submitted dealer applications and request corrections or more information. Cannot approve or reject.", group: "Dealer onboarding" },
   [PERM.DEALER_APPLICATION_APPROVE]: { label: "Approve or reject dealer applications", desc: "Record the one-time approval or rejection decision. Does not include inspection or any control over approved dealers.", group: "Dealer onboarding" },

@@ -354,21 +354,23 @@ export function SessionRecovery() {
   const { sessionError, retrySession } = useAuth();
   const loc = useLocation();
   const detail = sessionError?.kind === 'network'
-    ? 'We could not reach the KAYARD.KE servers. Check your connection.'
-    : sessionError?.kind === 'server'
-      ? `The service is temporarily unavailable${sessionError.status ? ` (error ${sessionError.status})` : ''}.`
-      : sessionError?.kind === 'rate_limited'
-        ? 'Too many requests right now. Please wait a moment.'
-        : sessionError?.kind === 'csrf'
-          ? 'Your browser could not complete the security handshake.'
-          : 'We received an unexpected reply from the server.';
+    ? 'We could not reach KAYARD.KE. Check your internet connection.'
+    : sessionError?.kind === 'rate_limited'
+      ? 'Too many requests right now. Wait a moment, then try again.'
+      : sessionError?.kind === 'csrf'
+        ? 'Your browser could not complete the security check. Try again.'
+        : 'KAYARD.KE is having a short problem on our side.';
+  const btn: React.CSSProperties = { minHeight: 48, width: '100%', padding: '0 1.1rem', borderRadius: 12, fontWeight: 700, fontSize: 15, display: 'flex', alignItems: 'center', justifyContent: 'center', textDecoration: 'none' };
   return (
-    <div data-testid="session-recovery" role="alert" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', minHeight: '50vh', gap: '0.75rem', textAlign: 'center', padding: '2rem' }}>
-      <h1 style={{ fontSize: '1.25rem', fontWeight: 700 }}>We couldn&apos;t verify your session</h1>
-      <p style={{ maxWidth: 420, color: '#64748b', fontSize: 14 }}>{detail} You have not been signed out.</p>
-      <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap', justifyContent: 'center' }}>
-        <button type="button" data-testid="session-retry" onClick={retrySession} style={{ padding: '0.6rem 1.1rem', borderRadius: 10, fontWeight: 700, background: '#0A3340', color: '#fff' }}>Try again</button>
-        <a href={loginPathFor(loc)} style={{ padding: '0.6rem 1.1rem', borderRadius: 10, fontWeight: 700, border: '1px solid #BDE5DE' }}>Sign in</a>
+    <div data-testid="session-recovery" role="alert" style={{ display: 'flex', justifyContent: 'center', padding: '2.5rem 1rem' }}>
+      <div style={{ width: '100%', maxWidth: 420, background: '#fff', border: '1px solid #D7E7E4', borderRadius: 20, padding: '1.75rem 1.25rem', textAlign: 'center', boxShadow: '0 4px 18px rgba(10,51,64,.06)' }}>
+        <h1 style={{ fontSize: '1.25rem', fontWeight: 800, color: '#0A3340' }}>We couldn&apos;t open your account</h1>
+        <p style={{ marginTop: 8, color: '#475569', fontSize: 14 }}>{detail}</p>
+        <p style={{ marginTop: 4, color: '#64748b', fontSize: 13 }}>You are still signed in. Nothing was lost.</p>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginTop: 20 }}>
+          <button type="button" data-testid="session-retry" onClick={retrySession} style={{ ...btn, background: '#0A3340', color: '#fff' }}>Try again</button>
+          <a href={loginPathFor(loc)} style={{ ...btn, border: '1px solid #BDE5DE', color: '#12576d' }}>Sign in again</a>
+        </div>
       </div>
     </div>
   );

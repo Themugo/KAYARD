@@ -1097,6 +1097,19 @@ const startBackgroundServices = async (io) => {
     sliScheduler: "1-min SLI / 5-min budget / 1-min alerts",
   });
 
+  // Inspection bookings the customer never accepted close themselves after 7 days with no open dispute, so a provider is not left unpaid.
+  const INSPECTION_AUTOCLOSE_MS = 60 * 60 * 1000;
+  setInterval(async () => {
+    try {
+      const { getSupabase } = await import("./utils/supabase.js");
+      const { data, error } = await getSupabase().rpc("kayard_auto_close_inspection_bookings");
+      if (error) throw error;
+      if (data) logInfo("Inspection bookings auto-closed", { count: data });
+    } catch (e) {
+      logWarn("Inspection auto-close sweep failed", { error: e.message });
+    }
+  }, INSPECTION_AUTOCLOSE_MS).unref();
+
   if (isRedisConnected()) {
     const VIEW_FLUSH_MS = 60000;
     setInterval(async () => {

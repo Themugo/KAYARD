@@ -18,6 +18,7 @@ import {
   Settings,
 } from 'lucide-react';
 import { inspectionApi } from '../services/api';
+import { ProviderSettingsPanel } from '../components/ProviderSettingsPanel';
 import { OrganizationWorkspace } from '../organization/OrganizationWorkspace';
 import type { ProviderDashboard, Booking, EarningsSummary, BookingStatus } from '../types/inspection';
 
@@ -459,10 +460,8 @@ function SettingsTab({ providerId }: { providerId: string }) {
       <h2 className="text-lg font-bold mb-4" style={{ color: KAYARD_COLORS.lightNavy }}>
         Business Settings
       </h2>
-      <div className="text-center py-12" style={{ color: KAYARD_COLORS.softBlue }}>
-        <Settings size={48} className="mx-auto mb-4" />
-        <p>Business profile and package editing are managed from “My business” on the Inspections screen. Branches, team roles and invitations are in the Branches &amp; team tab.</p>
-      </div>
+      <ProviderSettingsPanel providerId={providerId} />
+      <p className="mt-6 text-xs" style={{ color: KAYARD_COLORS.softBlue }}>Business identity, credentials and services are managed from “My business” on the Inspections screen. Branches, team roles and invitations are in the Branches &amp; team tab.</p>
     </div>
   );
 }

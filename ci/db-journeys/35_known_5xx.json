@@ -114,6 +114,7 @@
  "POST /api/governance/risks",
  "POST /api/governance/standards",
  "POST /api/improvement/ideas/00000000-0000-4000-8000-0000000000aa/vote",
+ "POST /api/inspection/bookings/00000000-0000-4000-8000-0000000000aa/refund",
  "POST /api/listing-quality/car/00000000-0000-4000-8000-0000000000aa/recalculate",
  "POST /api/lowcode/dashboards",
  "POST /api/lowcode/forms",

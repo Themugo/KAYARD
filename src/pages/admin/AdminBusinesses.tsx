@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { AlertTriangle, Building2, Eye, RefreshCw, Search } from 'lucide-react';
 import { getBusiness, listBusinesses, type BusinessDetail, type BusinessKind, type BusinessList, type BusinessRow } from '../../services/adminApplicationsApi';
+import ProviderFeesPanel from './ProviderFeesPanel';
 import { Dialog, KIND_LABEL } from './AdminApplications';
 
 const KINDS: Array<{ value: BusinessKind | 'all'; label: string }> = [{ value: 'all', label: 'All business types' }, { value: 'dealer', label: 'Dealers' }, { value: 'inspection_company', label: 'Inspection businesses' }, { value: 'garage_business', label: 'Garage & services' }];
@@ -18,6 +19,7 @@ function Detail({ row, onClose }: { row: BusinessRow; onClose: () => void }) {
         <h3 className="mt-4 text-xs font-bold text-[#64748B]">Owner</h3>
         <p className="text-sm text-[#0A3340]">{d.owner ? `${d.owner.name || '—'} · ${d.owner.email || '—'}${d.owner.phone ? ` · ${d.owner.phone}` : ''}` : '—'}</p>
         {d.ownershipNote && <p className="mt-1 text-xs text-[#64748B]">{d.ownershipNote}</p>}
+        {row.kind !== 'dealer' && <ProviderFeesPanel providerId={row.id} />}
         <h3 className="mt-4 text-xs font-bold text-[#64748B]">Members ({d.members.length})</h3>
         {d.members.length === 0 ? <p className="text-sm text-[#64748B]">No staff yet.</p> : <ul className="mt-1 space-y-1 text-sm">{d.members.map((m, i) => <li key={i} className="rounded-lg border border-[#E7EFEE] p-2">{m.name || m.email || 'Member'} · <span className="text-[#64748B]">{m.role || '—'} · {m.status || '—'}</span></li>)}</ul>}
         <h3 className="mt-4 text-xs font-bold text-[#64748B]">Ownership transfers</h3>

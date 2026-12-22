@@ -120,7 +120,7 @@ describe('InspectionsView', () => {
 
   it('does not expose private record tabs on the public service page', () => {
     renderView({ viewMode: 'public' });
-    expect(screen.getByRole('heading', { name: /Find the right independent expert/ })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: /Car services/ })).toBeTruthy();
     expect(screen.queryByRole('tab', { name: 'My inspections' })).toBeNull();
     expect(screen.queryByRole('tab', { name: 'Reports' })).toBeNull();
   });
@@ -128,7 +128,7 @@ describe('InspectionsView', () => {
   it('routes private inspection history to the account workspace from the public page', () => {
     const open = vi.fn();
     renderView({ viewMode: 'public', onOpenMyInspections: open });
-    fireEvent.click(screen.getByRole('button', { name: /View my inspections and reports/ }));
+    fireEvent.click(screen.getByRole('button', { name: /My bookings and reports/ }));
     expect(open).toHaveBeenCalledWith('mine');
   });
 

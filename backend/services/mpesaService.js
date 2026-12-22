@@ -235,6 +235,10 @@ export const stkPush = async (phone, amount, configOverrides = {}) => {
       logInfo("M-Pesa STK push queued for retry", { phone, amount });
     }
 
+    if (err.code === "NOT_CONFIGURED" || err.code === "CIRCUIT_BREAKER_OPEN") {
+      // A platform-side outage, not a customer mistake: tell the client to retry later (503) without leaking configuration detail.
+      throw Object.assign(new Error("Mobile money payments are not configured or temporarily unavailable. Please try again shortly."), { code: err.code, statusCode: 503, status: 503 });
+    }
     throw new Error(err.response?.data?.errorMessage || err.message || "MPESA STK push failed");
   }
 };
