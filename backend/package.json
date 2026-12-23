@@ -41,7 +41,7 @@
     "@sentry/node": "^10.65.0",
     "@sentry/profiling-node": "^10.65.0",
     "@supabase/supabase-js": "^2.111.0",
-    "axios": "^1.8.0",
+    "axios": "^1.23.0",
     "bcryptjs": "^3.0.3",
     "bullmq": "^6.0.5",
     "cloudinary": "^2.10.0",
@@ -87,6 +87,8 @@
     "minimist": "^1.2.8",
     "ip-address": "^10.3.1",
     "tar": "^7.5.21",
-    "undici": "^6.27.1"
+    "undici": "^6.27.1",
+    "axios": "$axios",
+    "parse5": "8.1.1"
   }
 }
