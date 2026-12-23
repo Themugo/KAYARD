@@ -322,9 +322,10 @@ test.describe('KAYARD marketplace controls — browser interaction certification
         expect(geometry.contentWidth, `vehicle content missing at ${width}px in ${mode}`).toBeGreaterThan(0);
 
         if (width <= 767 && mode === 'grid') {
-          // Approved phone design: ONE full-width card on every phone-class screen (incl. 640-767px large/zoomed phones).
-          expect(geometry.gridColumns, `phone grid must be one column at ${width}px`).toBe(1);
-          expect(geometry.cardWidth, `phone card must span the row at ${width}px`).toBeGreaterThan(width - 48);
+          // Phone grid: two compact cards per row (one only on very narrow result areas); never the thumbnail strip.
+          expect(geometry.gridColumns, `phone grid must be 1-2 columns at ${width}px`).toBeLessThanOrEqual(2);
+          if (width >= 340) expect(geometry.gridColumns, `phone grid must be 2 columns at ${width}px`).toBe(2);
+          await expect(card.getByTestId('card-thumbnails')).toBeHidden();
         }
         if (width >= 768 && mode === 'grid') {
           expect(geometry.gridColumns, `tablet/desktop grid must show 2+ columns at ${width}px`).toBeGreaterThanOrEqual(2);
