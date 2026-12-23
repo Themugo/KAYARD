@@ -80,7 +80,12 @@
   .kayard-homepage .kayard-inventory-panel .kayard-market-toolbar-controls > .kayard-toolbar-control:not(label) { flex: 0 0 auto; width: auto; }
 }
 
-/* ───────── homepage catalogue: phones show ONE full-width card (2026-12-22); chips are real touch targets ───────── */
+/* ───────── homepage catalogue: two compact cards per row on phones (2026-12-23); chips are real touch targets ───────── */
+@media (max-width: 767.98px) {
+  @container kayard-inventory-results (min-width: 280px) {
+    .kayard-homepage .kayard-inventory-panel [data-testid="inventory-grid"][data-view-mode="grid"] { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 10px; }
+  }
+}
 .kayard-homepage .kayard-home-category-strip button { min-height: 42px !important; padding: 8px 16px !important; font-size: 13px; }   /* beats the legacy compact !important (34px) block */
 @media (min-width: 768px) { .kayard-homepage .kayard-home-category-strip button { min-height: 44px !important; } }
 @media (max-width: 359.98px) {
@@ -100,4 +105,26 @@
 /* Reference cards show mileage and fuel only on phones; transmission stays on list view, tablets and the detail page. */
 @media (max-width: 767.98px) {
   .kayard-homepage .kayard-inventory-panel .kayard-vehicle-card[data-layout="grid"] .kayard-vc-specs > :nth-child(n+3) { display: none; }
+}
+
+
+/* 2026-12-23 phone GRID: let the whole car show. Photo overlays are tiny so they never cover the vehicle:
+   small favourite button, small photo counter in the bottom-right corner, small Verified badge.
+   The thumbnail strip is for the vehicle details page only. */
+@media (max-width: 767.98px) {
+  .kayard-homepage [data-testid="inventory-grid"][data-view-mode="grid"] .kayard-vehicle-card .kayard-vc-media { aspect-ratio: 3 / 2; background: #EEF2F3; }
+  .kayard-homepage [data-testid="inventory-grid"][data-view-mode="grid"] .kayard-vehicle-card .kayard-vc-media img { object-fit: contain !important; object-position: center !important; }
+  .kayard-homepage [data-testid="inventory-grid"][data-view-mode="grid"] .kayard-vehicle-card [data-testid="card-thumbnails"] { display: none !important; }
+  .kayard-homepage [data-testid="inventory-grid"][data-view-mode="grid"] .kayard-vehicle-card .kayard-vc-media > div.absolute.inset-x-0.top-0 { padding: 5px; }
+  .kayard-homepage [data-testid="inventory-grid"][data-view-mode="grid"] .kayard-vehicle-card .kayard-vc-media button[aria-pressed] { width: 24px !important; height: 24px !important; background: rgba(255,255,255,.82) !important; box-shadow: none !important; }
+  .kayard-homepage [data-testid="inventory-grid"][data-view-mode="grid"] .kayard-vehicle-card .kayard-vc-media button[aria-pressed] svg { width: 12px !important; height: 12px !important; }
+  .kayard-homepage [data-testid="inventory-grid"][data-view-mode="grid"] .kayard-vehicle-card [data-testid="card-photo-counter"] { left: auto !important; right: 5px !important; bottom: 5px !important; padding: 1px 6px !important; font-size: 10px !important; gap: 3px !important; background: rgba(7,31,42,.62) !important; }
+  .kayard-homepage [data-testid="inventory-grid"][data-view-mode="grid"] .kayard-vehicle-card [data-testid="card-photo-counter"] svg { width: 10px; height: 10px; }
+  .kayard-homepage [data-testid="inventory-grid"][data-view-mode="grid"] .kayard-vehicle-card .kayard-vc-media > div.absolute.inset-x-0.top-0 span { font-size: 9.5px !important; padding: 2px 6px !important; }
+  .kayard-homepage [data-testid="inventory-grid"][data-view-mode="grid"] .kayard-vehicle-card .kayard-vc-media > div.absolute.inset-x-0.top-0 span svg { width: 10px; height: 10px; }
+}
+
+@media (max-width: 399.98px) {
+  .kayard-homepage [data-testid="inventory-grid"][data-view-mode="grid"] .kayard-vehicle-card .kayard-vc-cta { font-size: 11px !important; padding: 6px 4px !important; letter-spacing: -.01em; }
+  .kayard-homepage [data-testid="inventory-grid"][data-view-mode="grid"] .kayard-vehicle-card .kayard-vc-cta svg { display: none; }
 }
