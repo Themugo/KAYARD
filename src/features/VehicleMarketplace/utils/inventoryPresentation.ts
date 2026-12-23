@@ -4,12 +4,18 @@ export type InventoryGridColumns = 1 | 2 | 3 | 4 | 5;
  * Columns actually rendered for the result area's width. Mirrors the CSS
  * container queries in index.css (.kayard-inventory-grid):
  *   <320 -> 1, <760 -> 2, <940 -> 3, <1280 -> at most 4, >=1280 -> requested.
- * Phones get two columns (approved mobile design) whenever the result area is at least 320px wide; narrower areas keep one.
+ * Phone-class screens (viewport < 768px) always get ONE full-width card (approved mobile design);
+ * the two-column compact layout is for tablets and wider only.
  */
+export const PHONE_LAYOUT_MAX_VIEWPORT = 767;
+
 export function getEffectiveGridColumns(
   requested: 3 | 4 | 5,
   containerWidth: number,
+  phoneLayout = false,
 ): InventoryGridColumns {
+  // Phone-class screens (<768px viewport) always show the approved single full-width card.
+  if (phoneLayout) return 1;
   if (!(containerWidth > 0)) return requested; // not measured yet (SSR/first paint)
   if (containerWidth < 320) return 1;
   if (containerWidth < 760) return 2;
@@ -19,7 +25,8 @@ export function getEffectiveGridColumns(
 }
 
 /** Column choices that can really be rendered at this width (never offers an unusable layout). */
-export function getAvailableGridColumns(containerWidth: number): Array<3 | 4 | 5> {
+export function getAvailableGridColumns(containerWidth: number, phoneLayout = false): Array<3 | 4 | 5> {
+  if (phoneLayout) return [];
   if (!(containerWidth > 0)) return [3, 4, 5];
   if (containerWidth < 760) return [];
   if (containerWidth < 940) return [3];

@@ -269,12 +269,12 @@ test.describe('KAYARD marketplace controls — browser interaction certification
     await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   });
 
-  test('inventory Grid/List renders correctly at all six supported viewport widths', async ({ page }) => {
+  test('inventory Grid/List renders correctly at all supported phone, tablet and desktop widths', async ({ page }) => {
     await installVehicleApi(page);
     await page.setViewportSize({ width: 1440, height: 1000 });
     await waitForInventory(page);
 
-    const widths = [1440, 1280, 1024, 768, 390, 360];
+    const widths = [1440, 1280, 1024, 768, 767, 700, 640, 430, 390, 360];
     const grid = page.getByTestId('inventory-grid');
     const controls = page.getByTestId('inventory-view-controls');
     const gridButton = page.getByRole('button', { name: 'Grid view' });
@@ -321,8 +321,13 @@ test.describe('KAYARD marketplace controls — browser interaction certification
         expect(geometry.mediaWidth, `vehicle media missing at ${width}px in ${mode}`).toBeGreaterThan(0);
         expect(geometry.contentWidth, `vehicle content missing at ${width}px in ${mode}`).toBeGreaterThan(0);
 
-        if (width <= 639 && mode === 'grid') {
+        if (width <= 767 && mode === 'grid') {
+          // Approved phone design: ONE full-width card on every phone-class screen (incl. 640-767px large/zoomed phones).
           expect(geometry.gridColumns, `phone grid must be one column at ${width}px`).toBe(1);
+          expect(geometry.cardWidth, `phone card must span the row at ${width}px`).toBeGreaterThan(width - 48);
+        }
+        if (width >= 768 && mode === 'grid') {
+          expect(geometry.gridColumns, `tablet/desktop grid must show 2+ columns at ${width}px`).toBeGreaterThanOrEqual(2);
         }
         if (mode === 'list') {
           expect(geometry.mediaWidth, `list media must remain narrower than card at ${width}px`)

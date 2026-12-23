@@ -18,6 +18,11 @@ describe('inventory presentation contracts', () => {
     expect(getEffectiveGridColumns(requested, width)).toBe(expected);
   });
 
+  it('phone-class screens always render one full-width card, whatever the width', () => {
+    for (const w of [280, 360, 430, 600, 767]) expect(getEffectiveGridColumns(3, w, true)).toBe(1);
+    expect(getAvailableGridColumns(700, true)).toEqual([]);
+  });
+
   it('offers only column choices that can really render', () => {
     expect(getAvailableGridColumns(700)).toEqual([]);
     expect(getAvailableGridColumns(900)).toEqual([3]);

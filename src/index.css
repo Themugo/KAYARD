@@ -248,13 +248,13 @@
 .kayard-homepage .kayard-vehicle-card img {
   max-width: 100%;
 }
-@media (max-width: 639px) {
+@media (max-width: 767px) {
   .kayard-homepage { font-size: 14px; }
   .kayard-homepage .kayard-market-toolbar { gap: .625rem; }
   .kayard-homepage .kayard-market-toolbar .kayard-toolbar-control { width: 100%; }
   .kayard-homepage .kayard-market-toolbar .kayard-toolbar-control > * { width: 100%; }
 }
-@media (min-width: 640px) and (max-width: 1023px) {
+@media (min-width: 768px) and (max-width: 1023px) {
   .kayard-homepage .kayard-market-toolbar { align-items: stretch; }
 }
 @media (min-width: 1024px) {
@@ -284,12 +284,15 @@
   align-items: stretch;
 }
 
-/* Phones: two compact cards once the result area is >= 320px (approved mobile design), one below that.
+/* Phones (<768px viewport): always ONE full-width card (approved mobile design, see the phone block below).
+ * Tablets/desktop (>=768px): two compact cards once the result area is >= 320px.
  * Thresholds mirror getEffectiveGridColumns() in inventoryPresentation.ts:
  * <320 -> 1, <760 -> 2, <940 -> 3, <1280 -> max 4, >=1280 -> requested. */
-@container kayard-inventory-results (min-width: 320px) {
-  .kayard-inventory-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+@media (min-width: 768px) {
+  @container kayard-inventory-results (min-width: 320px) {
+    .kayard-inventory-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
   }
 }
 
@@ -316,7 +319,7 @@
 /* LIST layout: a genuine comparison row, not a stretched card.
  * [image | title + key specs | price + actions]. Below 640px the standard
  * stacked mobile card is used. */
-@media (min-width: 640px) {
+@media (min-width: 768px) {
   .kayard-vehicle-card[data-layout="list"] .kayard-vc-body {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(190px, 220px);
@@ -474,7 +477,7 @@
 /* Marketplace mobile comfort pass. Keep the editorial hero readable without
    letting the featured card, slide controls and primary actions collide on
    narrow phones. */
-@media (max-width: 639px) {
+@media (max-width: 767px) {
   .kayard-homepage {
     overflow-x: clip;
   }
@@ -503,7 +506,7 @@
 }
 
 /* KAYARD broadcast ticker: preserve admin height on desktop, compact the same canonical strip on phones. */
-@media (max-width: 639px) {
+@media (max-width: 767px) {
   .kayard-top-ticker { height: min(var(--kayard-ticker-height, 36px), 30px) !important; }
   .kayard-top-ticker .animate-marquee span { padding-top: 4px; padding-bottom: 4px; font-size: 9px; }
 }
@@ -524,7 +527,7 @@
 /* 2026-10-06 — controlled mobile product refinement.
    Presentation-only: fixes overlap, mobile density controls, inspection visual
    language and menu grouping without changing routes or business logic. */
-@media (max-width: 639px) {
+@media (max-width: 767px) {
   .kayard-homepage .kayard-search-bridge {
     margin-top: 12px !important;
   }
@@ -634,7 +637,7 @@
   display: none;
 }
 
-@media (max-width: 639px) {
+@media (max-width: 767px) {
   .kayard-inspection-page {
     padding-bottom: 0;
   }
@@ -800,7 +803,7 @@
 
 /* Stage 23 phone polish: keep the bottom dock out of modal/menu layering and
    give every tab a readable, stable hit area at 320–430px widths. */
-@media(max-width:639px) {
+@media(max-width:767px) {
   .kayard-header__bar { min-height:58px; }
   .kayard-cta { min-height:44px; }
   /* Phase 17: the brand takes the space the (non-shrinking) Sell Vehicle + menu controls leave free, so the
@@ -841,7 +844,7 @@
   outline: 2px solid #6DE4D8;
   outline-offset: 3px;
 }
-@media (max-width: 639px) {
+@media (max-width: 767px) {
   .kayard-home-hero__title {
     max-width: 12ch;
     letter-spacing: -.025em;
@@ -1040,14 +1043,14 @@
 
   /* Slimmer, flatter bottom dock with larger, clearer tap targets. */
 }
-@media (max-width: 639px) {
+@media (max-width: 767px) {
   .kayard-header .kayard-cta { min-height: 38px; padding: 0 11px; font-size: 12px; border-radius: 11px; gap: 5px; }
 }
 
 /* Phone inventory scaling (2026-11-03): one compact toolbar row and compact
    photo-left vehicle cards, so a phone shows several vehicles per screen
    instead of one card per screen. Presentation only - same data, same handlers. */
-@media (max-width: 639px) {
+@media (max-width: 767px) {
   .kayard-homepage .kayard-market-toolbar { margin-bottom: .75rem; border-radius: 18px; }
   .kayard-homepage .kayard-market-toolbar > div:first-child { gap: .625rem; padding: .75rem; }
   .kayard-homepage .kayard-market-toolbar .kayard-toolbar-blurb,
@@ -1096,7 +1099,7 @@
 
 /* Touch targets (2026-11-04): text links and chips that were 15-35px tall on phones now meet a ~40-44px tap size
    without changing how they look on desktop. */
-@media (max-width: 639px) {
+@media (max-width: 767px) {
   footer a, footer button { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding-inline: .5rem; }
   .kayard-homepage .kayard-search-bridge button { min-height: 40px; }
   a[href="/forgot-password"], a[href="/login"], a[href="/register"] { display: inline-flex; align-items: center; min-height: 40px; }
@@ -1215,20 +1218,14 @@
    different React state values. Grid keeps the editorial image-first card;
    List becomes a compact horizontal result with the image on the left. Both
    modes continue to render the same canonical vehicle card and action handlers. */
-@media (max-width: 639px) {
+@media (max-width: 767px) {
   .kayard-homepage [data-testid="inventory-grid"][data-view-mode="grid"] {
     display: grid !important;
     grid-template-columns: minmax(0, 1fr) !important;
     align-items: stretch;
     gap: .75rem;
   }
-  /* Approved mobile design: two compact cards when the result area is >= 320px. */
-  @container kayard-inventory-results (min-width: 320px) {
-    .kayard-homepage [data-testid="inventory-grid"][data-view-mode="grid"] {
-      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-      gap: 10px;
-    }
-  }
+  /* Approved mobile design (screenshot 1): ONE full-width card per row on every phone-class screen (<768px). */
 
   .kayard-homepage [data-testid="inventory-grid"][data-view-mode="grid"] .kayard-vehicle-card {
     display: flex !important;
@@ -1389,4 +1386,11 @@
   .kayard-homepage [data-testid="inventory-grid"][data-view-mode="list"] .kayard-vehicle-card .kayard-vc-body {
     padding: .6rem;
   }
+}
+
+/* 2026-12-22: LIST view is always ONE row per vehicle on every screen size. The container-query column
+   counts above (and the tablet 2-col rule) are for GRID view only; without this a tablet list showed 3 columns. */
+.kayard-inventory-grid[data-view-mode="list"],
+.kayard-homepage [data-testid="inventory-grid"][data-view-mode="list"] {
+  grid-template-columns: minmax(0, 1fr) !important;
 }
