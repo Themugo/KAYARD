@@ -1677,6 +1677,8 @@ const heroAutoplayAllowed = !prefersReducedMotion && heroRotationSwitchOn && (he
                         title={v.title}
                         images={v.images}
                         thumbs={v.imageThumbs}
+                        showThumbnails={false}
+                        showCounter={viewMode !== 'list'}
                         priority={idx < 3}
                         onOpen={() => handleVehicleSelect(v)}
                         className={viewMode === 'list' ? 'aspect-[16/10] w-full md:aspect-[4/3] md:h-auto md:w-[260px] md:shrink-0 md:self-stretch' : 'aspect-[16/11] w-full md:aspect-[4/3]'}

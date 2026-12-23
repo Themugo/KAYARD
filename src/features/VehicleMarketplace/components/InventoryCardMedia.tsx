@@ -15,6 +15,10 @@ interface Props {
   bottom?: React.ReactNode;
   /** First cards on screen: load right away at high priority instead of lazily. */
   priority?: boolean;
+  /** Thumbnail strip under the photo. The inventory cards turn it off: thumbnails belong on the vehicle details page. */
+  showThumbnails?: boolean;
+  /** The "1/4" photo counter over the photo (off for the list view so it never covers the car). */
+  showCounter?: boolean;
 }
 
 const MAX_THUMBS = 4;
@@ -25,7 +29,7 @@ const MAX_THUMBS = 4;
  * an expand control sit on the photo, and a thumbnail strip with a "+N More" tile
  * sits beneath it. Presentation only: it shows the listing's own photos.
  */
-const InventoryCardMedia: React.FC<Props> = ({ title, images = [], thumbs, className, onOpen, top, bottom, priority = false }) => {
+const InventoryCardMedia: React.FC<Props> = ({ title, images = [], thumbs, className, onOpen, top, bottom, priority = false, showThumbnails = true, showCounter = true }) => {
   const [index, setIndex] = useState(0);
   const [failed, setFailed] = useState(false);
   const total = images.length;
@@ -44,7 +48,7 @@ const InventoryCardMedia: React.FC<Props> = ({ title, images = [], thumbs, class
           className="transition-none"
         />
         <div className="absolute inset-x-0 top-0 flex items-start justify-between p-2.5">{top}</div>
-        {total > 0 && !failed && (
+        {showCounter && total > 0 && !failed && (
           <span
             data-testid="card-photo-counter"
             className="absolute bottom-2.5 left-2.5 z-[2] hidden items-center gap-1.5 rounded-full bg-[#071F2A]/80 px-2.5 py-1 text-[12px] font-bold text-white max-md:inline-flex"
@@ -63,7 +67,7 @@ const InventoryCardMedia: React.FC<Props> = ({ title, images = [], thumbs, class
         {bottom}
       </div>
 
-      {total > 1 && (
+      {showThumbnails && total > 1 && (
         <div data-testid="card-thumbnails" className="hidden grid-cols-4 gap-2 px-3 pt-2.5 max-md:grid" role="group" aria-label="Vehicle photos">
           {images.slice(0, MAX_THUMBS).map((src, i) => {
             const isMore = extra > 0 && i === MAX_THUMBS - 1;
