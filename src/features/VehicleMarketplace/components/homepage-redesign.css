@@ -58,7 +58,7 @@
   .kayard-public-hero__mobile-card { padding: 13px 10px !important; }
   .kayard-public-hero__primary-cta, .kayard-public-hero__secondary-cta { padding-left: 10px !important; padding-right: 10px !important; font-size: 10px !important; }
 }
-@media (min-width: 640px) {
+@media (min-width: 768px) {
   .kayard-home-quick-actions { margin-top: 16px; padding: 12px 14px; }
   .kayard-home-quick-action { min-height: 108px; }
   .kayard-home-quick-action__title { font-size: 14px; }
@@ -72,7 +72,7 @@
 }
 
 /* Phones: the inventory comes first. The four quick-action tiles duplicate the bottom dock and are hidden below 640px. */
-@media (max-width: 639.98px) {
+@media (max-width: 767.98px) {
   .kayard-home-quick-actions { display: none; }
   .kayard-public-hero__mobile-card p { display: none; }
   .kayard-public-hero__mobile-card { padding: 10px 10px !important; }
@@ -187,7 +187,7 @@
   .kayard-inventory-results { scroll-margin-top: 96px; }
 }
 
-@media (max-width: 639.98px) {
+@media (max-width: 767.98px) {
   .kayard-public-hero { padding-bottom: 12px; }
   .kayard-public-hero__mobile-card {
     padding: 15px 12px !important;
@@ -244,7 +244,7 @@
 /* 2026-11-14 — compact home/showroom pass from real-device screenshots.
    Presentation-only: keep configured hero content, live inventory, filters,
    category actions and retry behavior intact while reducing vertical travel. */
-@media (max-width: 639.98px) {
+@media (max-width: 767.98px) {
   .kayard-homepage { padding-bottom: calc(5.5rem + env(safe-area-inset-bottom)); }
   #market-journey {
     padding-top: 7px;
@@ -319,7 +319,7 @@
   .kayard-public-hero__mobile-stage .kayard-public-hero__vehicle-card > div:last-child { min-height: 42px !important; }
 }
 
-@media (max-width: 639.98px) {
+@media (max-width: 767.98px) {
   .kayard-mobile-filter-sheet > div:first-child { padding: 10px 14px !important; }
   .kayard-mobile-filter-sheet > div:nth-child(2) { padding: 12px 14px 104px !important; }
   .kayard-mobile-filter-sheet [data-testid="mobile-filter-panel"] { gap: 11px !important; }
@@ -342,7 +342,7 @@
 /* 2026-11-14 — design-direction implementation: compact 320–430px home.
    Keep the existing data/actions and theme; reduce vertical travel and protect
    the fixed mobile dock from covering the last actionable inventory content. */
-@media (max-width: 639.98px) {
+@media (max-width: 767.98px) {
   .kayard-homepage {
     padding-bottom: calc(96px + env(safe-area-inset-bottom)) !important;
   }
@@ -689,7 +689,7 @@
 /* 2026-11-16 — Stage 6 mobile discovery and inventory refinement.
    Preserve KAYARD navy/teal identity and the canonical five-destination dock.
    Presentation only: all controls continue to use VehicleMarketplace state. */
-@media (max-width: 639px) {
+@media (max-width: 767px) {
   .kayard-homepage .kayard-home-category-strip > div {
     gap: 8px;
     padding: 10px 14px;
@@ -806,7 +806,7 @@
   }
 }
 
-@media (min-width: 640px) and (max-width: 1023px) {
+@media (min-width: 768px) and (max-width: 1023px) {
   .kayard-homepage #market-results { scroll-margin-top: 18px; scroll-margin-bottom: 124px; }
   .kayard-homepage .kayard-market-toolbar-controls { gap: 8px; }
   .kayard-homepage .kayard-market-toolbar-controls .kayard-toolbar-control { min-height: 44px; }
@@ -877,13 +877,13 @@
   }
 }
 
-@media (min-width: 360px) and (max-width: 639px) {
+@media (min-width: 360px) and (max-width: 767px) {
   .kayard-homepage .kayard-market-toolbar-controls {
     min-width: 0;
   }
 }
 
-@media (min-width: 640px) and (max-width: 1023px) {
+@media (min-width: 768px) and (max-width: 1023px) {
   .kayard-homepage #market-results > .flex-1 {
     min-width: 0;
   }
@@ -948,7 +948,7 @@
   .kayard-filter-panel { top: 92px; max-height: calc(100vh - 112px); overflow-y: auto; scrollbar-width: thin; }
   .kayard-public-hero .kayard-hero-card { max-width: 560px; }
 }
-@media (max-width: 639.98px) {
+@media (max-width: 767.98px) {
   .kayard-public-hero { border-radius: 0 0 18px 18px; }
   .kayard-public-hero__mobile-card {
     background: linear-gradient(125deg,#062E3A 0%,#084957 70%,#087A78 100%) !important;
@@ -1064,7 +1064,7 @@
   .kayard-homepage .kayard-market-toolbar > div { gap: 10px; padding: 12px; }
   .kayard-inventory-search-row { margin-bottom: 14px; }
 }
-@media (max-width: 639.98px) {
+@media (max-width: 767.98px) {
   .kayard-homepage #market-results { padding-top: 6px; padding-bottom: 24px; }
   .kayard-homepage #market-results > .flex-1 { padding-inline: 12px; }
   .kayard-homepage .kayard-market-toolbar { margin-bottom: 8px; border-radius: 15px; }
@@ -1288,7 +1288,7 @@
   outline: 2px solid #13B8A6;
   outline-offset: 2px;
 }
-@media (max-width: 639.98px) {
+@media (max-width: 767.98px) {
   .kayard-homepage .kayard-market-toolbar > div:first-child {
     gap: 10px;
     padding: 12px;
@@ -1320,7 +1320,7 @@
     display: none;
   }
 }
-@media (min-width: 640px) and (max-width: 1023.98px) {
+@media (min-width: 768px) and (max-width: 1023.98px) {
   .kayard-homepage .kayard-market-toolbar .kayard-market-toolbar-controls {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1335,35 +1335,8 @@
  * Presentation only (same DOM, data and handlers). Scoped to phones (<640px) so tablet/desktop are untouched.
  * Grid: two compact cards whenever the result area is >= 320px (one card below, which keeps the earlier large card).
  * ═══════════════════════════════════════════════════════════════════════════════════════════════════ */
-@media (max-width: 639.98px) {
-  @container kayard-inventory-results (min-width: 320px) {
-    .kayard-homepage .kayard-inventory-grid { gap: 10px; grid-auto-rows: auto; }
-    .kayard-homepage .kayard-vehicle-card[data-layout="grid"] { border-radius: 16px; box-shadow: 0 4px 16px rgba(10, 51, 64, .07); transform: none; }
-    .kayard-homepage .kayard-vehicle-card[data-layout="grid"] .kayard-vc-media { aspect-ratio: 4 / 3; border-radius: 0; }
-    .kayard-homepage .kayard-vehicle-card[data-layout="grid"] .kayard-vc-media > img { padding: 0; } /* fit (cover / contain) is chosen per photo by VehicleImage */
-    .kayard-homepage .kayard-vehicle-card[data-layout="grid"] [data-testid="card-thumbnails"],
-    .kayard-homepage .kayard-vehicle-card[data-layout="grid"] .kayard-vc-media > button[aria-label^="Open "],
-    .kayard-homepage .kayard-vehicle-card[data-layout="grid"] .kayard-vc-loc,
-    .kayard-homepage .kayard-vehicle-card[data-layout="grid"] .kayard-vc-contact { display: none !important; }
-    .kayard-homepage .kayard-vehicle-card[data-layout="grid"] .kayard-vc-media > div:first-of-type { padding: 7px; }
-    .kayard-homepage .kayard-vehicle-card[data-layout="grid"] .kayard-vc-media > div:first-of-type span { font-size: 10.5px; padding: 3px 7px; }
-    .kayard-homepage .kayard-vehicle-card[data-layout="grid"] .kayard-vc-media > div:first-of-type button { width: 34px; height: 34px; }
-    .kayard-homepage .kayard-vehicle-card[data-layout="grid"] [data-testid="card-photo-counter"] { left: 7px; bottom: 7px; padding: 3px 8px; font-size: 11px; gap: 4px; }
-    .kayard-homepage .kayard-vehicle-card[data-layout="grid"] .kayard-vc-body { padding: 10px 10px 11px; }
-    .kayard-homepage .kayard-vehicle-card[data-layout="grid"] .kayard-vc-main { display: flex !important; flex-direction: column; align-items: stretch !important; }
-    .kayard-homepage .kayard-vehicle-card[data-layout="grid"] .kayard-vc-kicker { font-size: 11.5px; margin-bottom: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .kayard-homepage .kayard-vehicle-card[data-layout="grid"] .kayard-vc-main h3 {
-      font-size: 15px !important; line-height: 1.25; text-transform: none !important; min-height: 2.5em; overflow-wrap: anywhere; letter-spacing: -.005em;
-    }
-    .kayard-homepage .kayard-vehicle-card[data-layout="grid"] .kayard-vc-price { margin-top: 3px; text-align: left !important; justify-content: flex-start !important; font-size: 21px !important; line-height: 1.1; color: #0F7F73 !important; overflow-wrap: anywhere; }
-    .kayard-homepage .kayard-vehicle-card[data-layout="grid"] .kayard-vc-specs {
-      display: grid !important; grid-template-columns: minmax(0, 1fr) !important; grid-column: auto !important; grid-row: auto !important; justify-items: start !important;
-      margin: 6px 0 0 !important; padding: 0 !important; border: 0 !important; gap: 3px !important; font-size: 12px; color: #475569;
-    }
-    .kayard-homepage .kayard-vehicle-card[data-layout="grid"] .kayard-vc-specs > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .kayard-homepage .kayard-vehicle-card[data-layout="grid"] .kayard-vc-actions { display: grid !important; grid-template-columns: minmax(0, 1fr) !important; margin-top: auto; padding-top: 9px; }
-    .kayard-homepage .kayard-vehicle-card[data-layout="grid"] .kayard-vc-cta { min-height: 40px !important; font-size: 12px !important; line-height: 1.15; border-radius: 999px; padding: 6px 8px; border-color: #0F7F73; color: #0A5C54; white-space: normal; width: 100% !important; max-width: none !important; justify-self: stretch !important; }
-  }
+@media (max-width: 767.98px) {
+  /* 2026-12-22: the two-column compact phone GRID was retired; phones show ONE full-width card (see index.css phone block). */
   /* Phone LIST view (>=360px): landscape thumbnail showing the WHOLE car (4:3, contain-friendly) beside the details, then the two actions side by side
      across the full card. Same DOM: the body wrapper is flattened with display:contents so media / main / actions can sit on one grid. */
   @media (min-width: 360px) {
@@ -1432,7 +1405,7 @@
 }
 
 /* 2026-11-22 Phone cards: compact favourite button so the car stays visible */
-@media (max-width: 639.98px) {
+@media (max-width: 767.98px) {
   .kayard-homepage [data-testid="inventory-grid"] .kayard-vehicle-card .kayard-vc-media > div.absolute.inset-x-0.top-0 { padding: 6px !important; align-items: flex-start !important; }
   .kayard-homepage [data-testid="inventory-grid"] .kayard-vehicle-card .kayard-vc-media button[aria-pressed] {
     width: 28px !important; height: 28px !important; min-width: 0 !important; min-height: 0 !important; padding: 0 !important; flex: none !important; align-self: flex-start; position: relative;
@@ -1441,7 +1414,7 @@
   /* keep a 44px touch target without enlarging the visible circle */
   .kayard-homepage [data-testid="inventory-grid"] .kayard-vehicle-card .kayard-vc-media button[aria-pressed]::after { content: ""; position: absolute; inset: -8px; }
 }
-@media (max-width: 639.98px) {
+@media (max-width: 767.98px) {
   @container kayard-inventory-results (min-width: 320px) {
     .kayard-homepage [data-testid="inventory-grid"][data-view-mode="grid"] .kayard-vehicle-card .kayard-vc-media img { background: transparent; }
   }

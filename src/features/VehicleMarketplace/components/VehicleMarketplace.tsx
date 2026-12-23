@@ -20,7 +20,7 @@ import { adminAPI } from '../../../api/api';
 import { getCars, peekCars, getCarById, getCurrentFeaturedCampaignCarIds, mapBackendCarToVehicle, VehicleApiError, type GetCarsParams } from '../../../services/vehicleApi';
 import { classifyInventoryFailure, type InventoryFailure } from '../utils/inventoryAvailability';
 import { readCatalogueUrl, writeCatalogueUrl } from '../utils/catalogueUrlState';
-import { getAvailableGridColumns, getEffectiveGridColumns, validateInventoryFilterRanges } from '../utils/inventoryPresentation';
+import { getAvailableGridColumns, getEffectiveGridColumns, PHONE_LAYOUT_MAX_VIEWPORT, validateInventoryFilterRanges } from '../utils/inventoryPresentation';
 import { getSearchFacets, type SearchFacetsResponse } from '../../../services/searchApi';
 import { getVisibleAdSlots, recordAdEvent, AdSlot } from '../../../services/adApi';
 import { useHomePageConfig, ACCENT_THEME_CLASSES, DEFAULT_HOME_PAGE_CONFIG } from '../hooks/useHomePageConfig';
@@ -219,6 +219,20 @@ export const VehicleMarketplace: React.FC<VehicleMarketplaceProps> = ({
   const [showMobileFilterDrawer, setShowMobileFilterDrawer] = useState<boolean>(false);
   const inventoryResultsRef = useRef<HTMLDivElement | null>(null);
   const [inventoryResultsWidth, setInventoryResultsWidth] = useState(0);
+  // Phone-class screens (<768px CSS width, incl. large phones, zoomed-out and landscape phones) use the
+  // approved single full-width card; mirrors the CSS media queries in index.css.
+  const [phoneLayout, setPhoneLayout] = useState<boolean>(() =>
+    typeof window !== 'undefined' && typeof window.matchMedia === 'function'
+      ? window.matchMedia(`(max-width: ${PHONE_LAYOUT_MAX_VIEWPORT}px)`).matches
+      : false);
+  useEffect(() => {
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return;
+    const mq = window.matchMedia(`(max-width: ${PHONE_LAYOUT_MAX_VIEWPORT}px)`);
+    const onChange = () => setPhoneLayout(mq.matches);
+    onChange();
+    mq.addEventListener?.('change', onChange);
+    return () => mq.removeEventListener?.('change', onChange);
+  }, []);
 
   useEffect(() => {
     const element = inventoryResultsRef.current;
@@ -258,8 +272,8 @@ export const VehicleMarketplace: React.FC<VehicleMarketplaceProps> = ({
   }[homeConfig.inventoryLayout.cardDensity];
 
   // Mirror the CSS container-query breakpoints so requested and effective columns stay explicit.
-  const effectiveGridColumns = getEffectiveGridColumns(gridColumns, inventoryResultsWidth);
-  const availableGridColumns = getAvailableGridColumns(inventoryResultsWidth);
+  const effectiveGridColumns = getEffectiveGridColumns(gridColumns, inventoryResultsWidth, phoneLayout);
+  const availableGridColumns = getAvailableGridColumns(inventoryResultsWidth, phoneLayout);
 
   // Super Admin configurable search choices (Home page settings): price steps and the earliest year offered.
   const filterOptions = homeConfig.filterOptions ?? DEFAULT_HOME_PAGE_CONFIG.filterOptions;
@@ -1657,7 +1671,7 @@ const heroAutoplayAllowed = !prefersReducedMotion && heroRotationSwitchOn && (he
                     <article
                       key={v.id}
                       data-layout={viewMode}
-                      className={`kayard-vehicle-card group bg-white border border-[#D7E7E4] rounded-2xl overflow-hidden flex shadow-[0_6px_22px_rgba(11,29,58,0.055)] hover:shadow-[0_14px_34px_rgba(11,29,58,0.12)] hover:-translate-y-0.5 hover:border-[#176B87]/45 transition-all duration-200 ${viewMode === 'list' ? 'flex-col sm:flex-row' : 'flex-col'}`}
+                      className={`kayard-vehicle-card group bg-white border border-[#D7E7E4] rounded-2xl overflow-hidden flex shadow-[0_6px_22px_rgba(11,29,58,0.055)] hover:shadow-[0_14px_34px_rgba(11,29,58,0.12)] hover:-translate-y-0.5 hover:border-[#176B87]/45 transition-all duration-200 ${viewMode === 'list' ? 'flex-col md:flex-row' : 'flex-col'}`}
                     >
                       <InventoryCardMedia
                         title={v.title}
@@ -1665,11 +1679,11 @@ const heroAutoplayAllowed = !prefersReducedMotion && heroRotationSwitchOn && (he
                         thumbs={v.imageThumbs}
                         priority={idx < 3}
                         onOpen={() => handleVehicleSelect(v)}
-                        className={viewMode === 'list' ? 'aspect-[16/10] w-full sm:aspect-[4/3] sm:h-auto sm:w-[260px] sm:shrink-0 sm:self-stretch' : 'aspect-[16/11] w-full sm:aspect-[4/3]'}
+                        className={viewMode === 'list' ? 'aspect-[16/10] w-full md:aspect-[4/3] md:h-auto md:w-[260px] md:shrink-0 md:self-stretch' : 'aspect-[16/11] w-full md:aspect-[4/3]'}
                         top={<>
                           <div className="flex flex-wrap gap-1 max-w-[78%]">
                             {v.verified && (
-                              <span className="hidden max-sm:inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-1 rounded-full text-white shadow-sm bg-[#0A3340]/90 whitespace-nowrap">
+                              <span className="hidden max-md:inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-1 rounded-full text-white shadow-sm bg-[#0A3340]/90 whitespace-nowrap">
                                 <ShieldCheck className="w-3.5 h-3.5 text-[#13B8A6]" aria-hidden="true" /><span aria-hidden="true">Verified</span><span className="sr-only">Verified dealer</span>
                               </span>
                             )}
@@ -1707,7 +1721,7 @@ const heroAutoplayAllowed = !prefersReducedMotion && heroRotationSwitchOn && (he
                           <button
                             onClick={() => onToggleSave(v.id)}
                             aria-pressed={isSaved}
-                            className={`w-9 h-9 max-sm:w-10 max-sm:h-10 rounded-full shadow-sm flex items-center justify-center transition-colors focus-visible:ring-2 focus-visible:ring-white ${isSaved ? 'bg-rose-500 text-white' : 'bg-white/95 text-[#12576D] hover:text-rose-500'}`}
+                            className={`w-9 h-9 max-md:w-10 max-md:h-10 rounded-full shadow-sm flex items-center justify-center transition-colors focus-visible:ring-2 focus-visible:ring-white ${isSaved ? 'bg-rose-500 text-white' : 'bg-white/95 text-[#12576D] hover:text-rose-500'}`}
                             title={isSaved ? 'Remove from saved' : 'Save vehicle'}
                             aria-label={isSaved ? `Remove ${v.title} from saved vehicles` : `Save ${v.title}`}
                           >
@@ -1730,24 +1744,24 @@ const heroAutoplayAllowed = !prefersReducedMotion && heroRotationSwitchOn && (he
 
                       <div className={`kayard-vc-body ${inventoryDensity.body} flex-1 flex flex-col min-w-0`}>
                         {v.location && (
-                          <p className="kayard-vc-loc mb-2 hidden items-center gap-1.5 text-[14px] font-semibold text-[#0A3340] max-sm:flex">
+                          <p className="kayard-vc-loc mb-2 hidden items-center gap-1.5 text-[14px] font-semibold text-[#0A3340] max-md:flex">
                             <MapPin className="h-4 w-4 text-[#176B87] shrink-0" aria-hidden="true" /><span className="truncate">{v.location}</span>
                           </p>
                         )}
-                        <div className="kayard-vc-main flex flex-col max-sm:grid max-sm:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] max-sm:items-center max-sm:gap-x-3">
+                        <div className="kayard-vc-main flex flex-col max-md:grid max-md:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] max-md:items-center max-md:gap-x-3">
                         <div className="flex items-start justify-between gap-3">
                           <div className="min-w-0">
                             <p className="kayard-vc-kicker text-[11px] font-bold text-[#176B87] mb-1">{showLiveAuction ? 'Live auction' : showUpcomingAuction ? 'Upcoming auction' : showEndedAuction ? 'Auction ended' : v.verified ? 'Verified dealer' : v.isFeatured ? 'Featured vehicle' : 'Marketplace listing'}</p>
-                            <h3 className={`${inventoryDensity.title} font-extrabold leading-snug tracking-[-0.01em] text-navy-900 line-clamp-2 max-sm:text-[18px] max-sm:uppercase ${viewMode === 'grid' ? 'sm:min-h-[2.6em]' : ''}`}>
+                            <h3 className={`${inventoryDensity.title} font-extrabold leading-snug tracking-[-0.01em] text-navy-900 line-clamp-2 max-md:text-[18px] max-md:uppercase ${viewMode === 'grid' ? 'md:min-h-[2.6em]' : ''}`}>
                               {v.year} {v.make} {v.model}
                             </h3>
                           </div>
-                          {v.verified && <ShieldCheck className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5 max-sm:hidden" aria-label="Verified dealer" />}
+                          {v.verified && <ShieldCheck className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5 max-md:hidden" aria-label="Verified dealer" />}
                         </div>
 
-                        <div className={`kayard-vc-price mt-2 ${inventoryDensity.price} font-black tracking-tight text-navy-900 max-sm:text-[30px] max-sm:leading-none max-sm:!text-[#176B87]`}>{formatPriceM(v.price)}</div>
+                        <div className={`kayard-vc-price mt-2 ${inventoryDensity.price} font-black tracking-tight text-navy-900 max-md:text-[30px] max-md:leading-none max-md:!text-[#176B87]`}>{formatPriceM(v.price)}</div>
 
-                        <div className={`kayard-vc-specs mt-2.5 grid grid-cols-2 ${viewMode === 'list' ? 'sm:grid-cols-4' : ''} gap-x-2 gap-y-1.5 ${inventoryDensity.meta} font-medium text-[#64748B] max-sm:grid-cols-1 max-sm:col-start-2 max-sm:row-start-1 max-sm:row-span-2 max-sm:mt-0 max-sm:border-l max-sm:border-[#D7E7E4] max-sm:pl-3 max-sm:gap-y-2.5 max-sm:text-[13px] max-sm:text-[#334155]`}>
+                        <div className={`kayard-vc-specs mt-2.5 grid grid-cols-2 ${viewMode === 'list' ? 'md:grid-cols-4' : ''} gap-x-2 gap-y-1.5 ${inventoryDensity.meta} font-medium text-[#64748B] max-md:grid-cols-1 max-md:col-start-2 max-md:row-start-1 max-md:row-span-2 max-md:mt-0 max-md:border-l max-md:border-[#D7E7E4] max-md:pl-3 max-md:gap-y-2.5 max-md:text-[13px] max-md:text-[#334155]`}>
                           {v.mileage > 0 && <span className="inline-flex items-center gap-1.5 min-w-0"><Gauge className="w-3 h-3 text-navy-600 shrink-0" />{v.mileage.toLocaleString()} km</span>}
                           {v.fuelType && <span className="inline-flex items-center gap-1.5 min-w-0"><Fuel className="w-3 h-3 text-[var(--kayard-cyan)] shrink-0" />{v.fuelType}</span>}
                           {v.transmission && <span className="inline-flex items-center gap-1.5 min-w-0"><ArrowRightLeft className="w-3 h-3 text-[#94A3B8] shrink-0" />{v.transmission}</span>}
@@ -1756,11 +1770,11 @@ const heroAutoplayAllowed = !prefersReducedMotion && heroRotationSwitchOn && (he
 
                         </div>
 
-                        <div className={`kayard-vc-actions mt-auto pt-3 flex flex-col gap-2 ${viewMode === 'list' ? 'sm:flex-row sm:justify-end' : ''} max-sm:mt-4 max-sm:grid max-sm:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]`}>
+                        <div className={`kayard-vc-actions mt-auto pt-3 flex flex-col gap-2 ${viewMode === 'list' ? 'md:flex-row md:justify-end' : ''} max-md:mt-4 max-md:grid max-md:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]`}>
                           <button
                             type="button"
                             onClick={() => handleVehicleSelect(v)}
-                            className={`kayard-vc-cta w-full max-sm:capitalize max-sm:min-h-12 max-sm:text-[14px] inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#B8D9D6] bg-white hover:bg-[#DDF4F0] hover:border-navy-600/40 py-2.5 text-xs font-extrabold text-navy-700 transition-colors ${viewMode === 'list' ? 'sm:w-auto sm:px-6' : ''}`}
+                            className={`kayard-vc-cta w-full max-md:capitalize max-md:min-h-12 max-md:text-[14px] inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#B8D9D6] bg-white hover:bg-[#DDF4F0] hover:border-navy-600/40 py-2.5 text-xs font-extrabold text-navy-700 transition-colors ${viewMode === 'list' ? 'md:w-auto md:px-6' : ''}`}
                           >
                             View vehicle details <ChevronRight className="w-3.5 h-3.5" />
                           </button>
@@ -1768,7 +1782,7 @@ const heroAutoplayAllowed = !prefersReducedMotion && heroRotationSwitchOn && (he
                             type="button"
                             onClick={() => setContactVehicle({ id: v.id, title: v.title })}
                             aria-label={`Contact seller about ${v.title}`}
-                            className="kayard-vc-contact hidden min-h-12 items-center justify-center gap-2 rounded-xl bg-[#176B87] px-3 text-[14px] font-extrabold text-white hover:bg-[#12576D] max-sm:inline-flex focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#176B87]"
+                            className="kayard-vc-contact hidden min-h-12 items-center justify-center gap-2 rounded-xl bg-[#176B87] px-3 text-[14px] font-extrabold text-white hover:bg-[#12576D] max-md:inline-flex focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#176B87]"
                           >
                             <Phone className="h-4 w-4" aria-hidden="true" /> Contact Seller
                           </button>

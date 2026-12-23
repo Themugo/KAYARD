@@ -47,7 +47,7 @@ const InventoryCardMedia: React.FC<Props> = ({ title, images = [], thumbs, class
         {total > 0 && !failed && (
           <span
             data-testid="card-photo-counter"
-            className="absolute bottom-2.5 left-2.5 z-[2] hidden items-center gap-1.5 rounded-full bg-[#071F2A]/80 px-2.5 py-1 text-[12px] font-bold text-white max-sm:inline-flex"
+            className="absolute bottom-2.5 left-2.5 z-[2] hidden items-center gap-1.5 rounded-full bg-[#071F2A]/80 px-2.5 py-1 text-[12px] font-bold text-white max-md:inline-flex"
           >
             <Camera className="h-3.5 w-3.5" aria-hidden="true" /> {current + 1}/{total}
           </span>
@@ -56,7 +56,7 @@ const InventoryCardMedia: React.FC<Props> = ({ title, images = [], thumbs, class
           type="button"
           onClick={onOpen}
           aria-label={`Open ${title}`}
-          className="absolute bottom-2.5 right-2.5 z-[2] hidden h-10 w-10 items-center justify-center rounded-full bg-[#071F2A]/80 text-white max-sm:flex"
+          className="absolute bottom-2.5 right-2.5 z-[2] hidden h-10 w-10 items-center justify-center rounded-full bg-[#071F2A]/80 text-white max-md:flex"
         >
           <Maximize2 className="h-4 w-4" aria-hidden="true" />
         </button>
@@ -64,7 +64,7 @@ const InventoryCardMedia: React.FC<Props> = ({ title, images = [], thumbs, class
       </div>
 
       {total > 1 && (
-        <div data-testid="card-thumbnails" className="hidden grid-cols-4 gap-2 px-3 pt-2.5 max-sm:grid" role="group" aria-label="Vehicle photos">
+        <div data-testid="card-thumbnails" className="hidden grid-cols-4 gap-2 px-3 pt-2.5 max-md:grid" role="group" aria-label="Vehicle photos">
           {images.slice(0, MAX_THUMBS).map((src, i) => {
             const isMore = extra > 0 && i === MAX_THUMBS - 1;
             return (
