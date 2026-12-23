@@ -42,3 +42,15 @@ describe('InventoryCardMedia', () => {
     expect(screen.queryByTestId('card-photo-counter')).toBeNull();
   });
 });
+
+describe('InventoryCardMedia overlays can be switched off for the inventory cards', () => {
+  const props = { title: 'Car', images: ['https://a/1.jpg', 'https://a/2.jpg', 'https://a/3.jpg'], className: '', onOpen: () => {}, top: null };
+  it('renders no thumbnail strip when showThumbnails is false', () => {
+    render(<InventoryCardMedia {...props} showThumbnails={false} />);
+    expect(screen.queryByTestId('card-thumbnails')).toBeNull();
+  });
+  it('renders no photo counter when showCounter is false', () => {
+    render(<InventoryCardMedia {...props} showCounter={false} />);
+    expect(screen.queryByTestId('card-photo-counter')).toBeNull();
+  });
+});
