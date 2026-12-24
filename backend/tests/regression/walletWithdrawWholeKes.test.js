@@ -3,7 +3,8 @@ import { jest, describe, test, expect } from "@jest/globals";
 const withdraw = jest.fn(async () => ({ id: "w1", status: "processing" }));
 jest.unstable_mockModule("../../services/auctionWallet.service.js", () => ({ getWallet: jest.fn(), refundHold: jest.fn(), withdraw }));
 jest.unstable_mockModule("../../services/dealerPaymentAccount.service.js", () => ({ saveDealerPaymentAccount: jest.fn(), getDealerPaymentAccount: jest.fn(), reviewDealerPaymentAccount: jest.fn(), listDealerPaymentAccounts: jest.fn() }));
-jest.unstable_mockModule("../../middleware/auth.js", () => ({ protect: (req, res, next) => { req.user = { id: "u1", role: "user" }; next(); }, adminOnly: (q, r, n) => n(), allowRoles: () => (q, r, n) => n() }));
+jest.unstable_mockModule("../../middleware/auth.js", () => ({ protect: (req, res, next) => { req.user = { id: "u1", role: "user" }; next(); }, adminOnly: (q, r, n) => n(), requireApproved: (q, r, n) => n(), allowRoles: () => (q, r, n) => n() }));
+jest.unstable_mockModule("../../middleware/dealerVerification.js", () => ({ requireDealerVerification: (q, r, n) => n() }));
 const { default: router } = await import("../../routes/walletRoutes.js");
 const call = async (body) => {
   const layer = router.stack.find((l) => l.route?.path === "/withdraw" && l.route.methods.post);

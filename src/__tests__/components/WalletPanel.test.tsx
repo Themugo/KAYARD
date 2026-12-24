@@ -49,6 +49,16 @@ describe('WalletPanel', () => {
 });
 
 describe('DealerCollectionAccountPanel', () => {
+  it('distinguishes a failed account read from no account and retries before showing the form', async () => {
+    w.dealerAccount.mockRejectedValueOnce(new Error('offline')).mockResolvedValueOnce({ success: true, account: null });
+    render(<DealerCollectionAccountPanel />);
+    expect(await screen.findByRole('alert')).toHaveTextContent('Could not load your collection account');
+    expect(screen.queryByText('Save for verification')).toBeNull();
+    expect(w.saveDealerAccount).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
+    expect(await screen.findByText('No collection account configured.')).toBeInTheDocument();
+    expect(screen.getByText('Save for verification')).toBeEnabled();
+  });
   it('shows status, submits, and clears secrets afterwards', async () => {
     w.dealerAccount.mockResolvedValue({ account: { kind: 'paybill', shortcode: '174379', status: 'pending' } });
     w.saveDealerAccount.mockResolvedValue({ account: { kind: 'paybill', shortcode: '600111', status: 'pending' } });

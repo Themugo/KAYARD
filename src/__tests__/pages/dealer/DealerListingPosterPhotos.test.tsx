@@ -23,12 +23,20 @@ describe('photo helpers', () => {
     expect(makePoster([a, b, c], 2).map((f) => f.name)).toEqual(['c.jpg', 'a.jpg', 'b.jpg']);
     expect(makePoster([a, b, c], 0)).toEqual([a, b, c]);
   });
+  it('accepts original phone photos above 5 MB including the exact 10 MB ceiling', () => {
+    const a = img('phone.jpg', 'image/jpeg', 6 * 1024 * 1024);
+    const b = img('full.png', 'image/png', 10 * 1024 * 1024);
+    const c = img('over.webp', 'image/webp', 10 * 1024 * 1024 + 1);
+    const result = acceptPhotos([], [a, b, c], 10);
+    expect(result.next).toEqual([a, b]);
+    expect(result.message).toMatch(/over.webp.*larger than 10 MB/);
+  });
   it('acceptPhotos skips duplicates, wrong types, oversize files and anything over the limit, and says why', () => {
     const cur = [img('a.jpg')];
-    const r = acceptPhotos(cur, [img('a.jpg'), img('doc.pdf', 'application/pdf'), img('big.jpg', 'image/jpeg', 6 * 1024 * 1024), img('ok.png', 'image/png')], 2);
+    const r = acceptPhotos(cur, [img('a.jpg'), img('doc.pdf', 'application/pdf'), img('big.jpg', 'image/jpeg', 10 * 1024 * 1024 + 1), img('ok.png', 'image/png')], 2);
     expect(r.next.map((f) => f.name)).toEqual(['a.jpg', 'ok.png']);
     expect(r.message).toMatch(/doc\.pdf.*only JPG, PNG or WEBP/);
-    expect(r.message).toMatch(/big\.jpg.*larger than 5 MB/);
+    expect(r.message).toMatch(/big\.jpg.*larger than 10 MB/);
     const full = acceptPhotos([img('a.jpg'), img('b.jpg')], [img('c.jpg')], 2);
     expect(full.message).toMatch(/limit of 2 photos/);
   });
@@ -73,7 +81,7 @@ describe('existing-listing photos: choose the poster', () => {
     render(<DealerListingPhotos carId="c1" initialImages={imgs} onChanged={onChanged} />);
     expect(screen.queryByRole('button', { name: 'Make photo 1 the poster' })).toBeNull();
     await user.click(screen.getByRole('button', { name: 'Make photo 3 the poster' }));
-    await waitFor(() => expect(m.setCoverImage).toHaveBeenCalledWith('c1', 2));
+    await waitFor(() => expect(m.setCoverImage).toHaveBeenCalledWith('c1', 2, 'p3'));
     expect(await screen.findByRole('status')).toHaveTextContent(/poster updated/i);
     expect(within(screen.getByRole('list', { name: 'Current photos' })).getAllByRole('img')[0]).toHaveAttribute('src', 'u3');
     expect(onChanged).toHaveBeenCalled();
@@ -90,8 +98,8 @@ describe('existing-listing photos: choose the poster', () => {
     m.addCarImages.mockResolvedValue({ success: true, data: { images: [...imgs, { url: 'n1', public_id: 'n1' }] } });
     render(<DealerListingPhotos carId="c1" initialImages={imgs} />);
     expect(screen.getByLabelText('Add photos')).toBeEnabled();
-    fireEvent.change(document.getElementById('listing-add-photos')!, { target: { files: [img('new1.jpg')] } });
-    await waitFor(() => expect(m.addCarImages).toHaveBeenCalledWith('c1', [expect.any(File)]));
+    fireEvent.change(document.getElementById('listing-add-photos')!, { target: { files: [img('new1.jpg', 'image/jpeg', 6 * 1024 * 1024)] } });
+    await waitFor(() => expect(m.addCarImages).toHaveBeenCalledWith('c1', [expect.objectContaining({ name: 'new1.jpg', size: 6 * 1024 * 1024 })]));
     expect(screen.getByLabelText('Add photos')).toBeEnabled();
   });
 });

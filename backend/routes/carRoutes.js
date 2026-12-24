@@ -4,7 +4,8 @@ import { protect, dealerOnly, adminOnly, optionalAuth } from "../middleware/auth
 import asyncHandler from "../middleware/asyncHandler.js";
 import { validateObjectId, validateCar, validateQuery, carListQuerySchema, validateResponse, carResponseSchema, carListResponseSchema } from "../middleware/validate.js";
 
-import upload, { handleUploadError, cleanupUploadsOnError } from "../middleware/upload.js"; // STAGE 5C.1
+import { listingUpload, handleListingUploadError, cleanupUploadsOnError } from "../middleware/upload.js";
+import { uploadTimeout } from "../middleware/timeout.js";
 import { uploadLimiter, createLimiter } from "../middleware/rateLimiter.js";
 import { cacheResponse, cacheResponseAnonymous, invalidateCache } from "../middleware/cacheMiddleware.js";
 import { requirePublicListing } from "../middleware/publicListingVisibility.js"; // Phase 13F
@@ -311,9 +312,10 @@ router.post(
   sellerListingAccess({ write: true }),
   requireDealerVerification,
   uploadLimiter,
+  uploadTimeout,
   cleanupUploadsOnError,
-  upload.array("images", MAX_LISTING_IMAGES_PER_REQUEST),
-  handleUploadError,
+  listingUpload.array("images", MAX_LISTING_IMAGES_PER_REQUEST),
+  handleListingUploadError,
   validateCar,
   invalidateCache("cache:*"),
   asyncHandler(createCar),
@@ -421,9 +423,10 @@ router.post(
   sellerListingAccess({ write: true }),
   requireDealerVerification,
   uploadLimiter,
+  uploadTimeout,
   cleanupUploadsOnError,
-  upload.array("images", MAX_LISTING_IMAGES_PER_REQUEST),
-  handleUploadError,
+  listingUpload.array("images", MAX_LISTING_IMAGES_PER_REQUEST),
+  handleListingUploadError,
   invalidateCache("cache:*"),
   asyncHandler(addCarImages),
 );

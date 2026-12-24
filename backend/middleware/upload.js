@@ -3,6 +3,7 @@ import path from "path";
 import fs from "fs";
 import crypto from "crypto";
 import { logWarn, logError } from "../utils/logger.js";
+import { MAX_LISTING_IMAGE_BYTES, MAX_LISTING_IMAGES_PER_REQUEST } from "../config/listingLimits.js";
 
 // =============================
 // 📁 CONFIG
@@ -142,6 +143,14 @@ const upload = guardUploads(multer({
   limits,
 }));
 
+// Listing originals get a dedicated disk parser. Multer interprets fileSize
+// as the inclusive maximum; the boundary is covered by real multipart tests.
+export const listingUpload = guardUploads(multer({
+  storage: diskStorage,
+  fileFilter,
+  limits: { ...limits, fileSize: MAX_LISTING_IMAGE_BYTES, files: MAX_LISTING_IMAGES_PER_REQUEST },
+}));
+
 // =============================
 // 🚀 CLOUDINARY-READY UPLOAD
 // =============================
@@ -211,6 +220,17 @@ export const handleUploadError = (err, req, res, next) => {
   }
 
   next();
+};
+
+export const handleListingUploadError = (err, req, res, next) => {
+  if (err instanceof multer.MulterError && err.code === "LIMIT_FILE_SIZE") {
+    return res.status(413).json({
+      success: false,
+      code: "LISTING_IMAGE_TOO_LARGE",
+      message: `Each vehicle photo must be ${MAX_LISTING_IMAGE_BYTES / (1024 * 1024)} MB or smaller.`,
+    });
+  }
+  return handleUploadError(err, req, res, next);
 };
 
 export default upload;

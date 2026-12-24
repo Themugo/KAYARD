@@ -748,6 +748,7 @@ export const createCar = async (req, res) => {
       tablet: image.tablet || image.card || image.url,
       desktop: image.desktop || image.url,
       public_id: image.public_id,
+      ...(image.original_url ? { original_url: image.original_url } : {}),
       width: image.width || null,
       height: image.height || null,
       bytes: image.bytes || null,

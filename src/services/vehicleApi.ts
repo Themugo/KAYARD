@@ -635,7 +635,7 @@ export async function createCar(payload: CreateCarPayload, options: { idempotenc
     // The shared client defaults to Content-Type: application/json, and axios
     // serialises FormData to JSON (dropping the files) under that header.
     // Declaring multipart lets the browser set the boundary itself.
-    // A listing is one multipart upload of up to ten photos (5 MB each). The shared 30 s default is far too short on a mobile connection,
+    // A listing is one multipart upload of up to ten photos (10 MB each). The shared 30 s default is far too short on a mobile connection,
     // so the upload is given a realistic window; the Idempotency-Key makes a retry after any failure safe (no duplicate listing).
     return await request<CreateCarResponse>('/api/cars', {
       method: 'POST',
@@ -679,11 +679,11 @@ export async function updateCar(id: string, payload: UpdateCarPayload): Promise<
 
 // ---- Phase 14.6: existing-listing photo management and listing removal --------------------------------------------------
 // All three use routes that already exist and enforce owner-or-staff on the server:
-//   POST   /api/cars/:id/images          (multipart, <=10 files per request, administrator-configured per-listing cap up to 20, JPG/PNG/WEBP, 5 MB each)
+//   POST   /api/cars/:id/images          (multipart, <=10 files per request, administrator-configured per-listing cap up to 20, JPG/PNG/WEBP, 10 MB each)
 //   DELETE /api/cars/:id/images/:index   (index into the listing's current image array)
 //   DELETE /api/cars/:id                 (soft delete; owner-or-staff)
 export const LISTING_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
-export const LISTING_IMAGE_MAX_BYTES = 5 * 1024 * 1024;
+export const LISTING_IMAGE_MAX_BYTES = 10 * 1024 * 1024;
 export const LISTING_IMAGE_MAX_PER_REQUEST = 10;
 export const LISTING_IMAGE_MAX_PER_LISTING = 20;
 

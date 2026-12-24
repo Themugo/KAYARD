@@ -5,7 +5,9 @@ import { dealerBusinessOnly } from "../middleware/dealerIsolation.js"; // PHASE 
 import { dealerOrgAccess, requireApprovedDealer } from "../middleware/dealerOrgAccess.js";
 import { dealerWorkspaceAccess, myWorkspaceHandler } from "../middleware/dealerWorkspace.js";
 import asyncHandler from "../middleware/asyncHandler.js";
-import upload, { handleUploadError, cleanupUploadsOnError } from "../middleware/upload.js"; // STAGE 5C.1
+import { listingUpload, handleListingUploadError, cleanupUploadsOnError } from "../middleware/upload.js";
+import { uploadTimeout } from "../middleware/timeout.js";
+import { MAX_LISTING_IMAGES_PER_REQUEST } from "../config/listingLimits.js";
 import { uploadLimiter, chatLimiter, createLimiter, stepUpLimiter, invitationLimiter } from "../middleware/rateLimiter.js";
 import { requireDealerVerification } from "../middleware/dealerVerification.js";
 import {
@@ -108,7 +110,7 @@ router.put("/profile/:dealerId", protect, createLimiter, stepUpLimiter, asyncHan
 
 // Inventory
 router.get("/inventory", protect, dealerWorkspaceAccess(["canListCars","canEditCars","canDeleteCars","canManageAuctions"]), requireDealerWorkspaceEligibility, asyncHandler(getInventory));
-router.post("/inventory", protect, dealerWorkspaceAccess(["canListCars"]), requireDealerVerification, uploadLimiter, cleanupUploadsOnError, upload.array("images", 10), handleUploadError, validateCar, createLimiter, asyncHandler(createListing));
+router.post("/inventory", protect, dealerWorkspaceAccess(["canListCars"]), requireDealerVerification, uploadLimiter, uploadTimeout, cleanupUploadsOnError, listingUpload.array("images", MAX_LISTING_IMAGES_PER_REQUEST), handleListingUploadError, validateCar, createLimiter, asyncHandler(createListing));
 router.put("/inventory/:listingId", protect, dealerWorkspaceAccess(["canEditCars"]), requireDealerWorkspaceEligibility, validateCar, createLimiter, asyncHandler(updateListing));
 router.delete("/inventory/:listingId", protect, dealerWorkspaceAccess(["canDeleteCars"]), requireDealerWorkspaceEligibility, createLimiter, asyncHandler(deleteListing));
 router.post("/inventory/bulk-delete", protect, dealerWorkspaceAccess(["canDeleteCars"]), requireDealerWorkspaceEligibility, createLimiter, asyncHandler(bulkDeleteListings));

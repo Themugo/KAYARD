@@ -66,10 +66,10 @@ const DealerOverview: React.FC<Props> = (p) => {
         </div>
       </section>
 
-      {/* QUICK ACTIONS: the everyday jobs, in plain words. Approved dealers need no further approval for any of these. */}
+      {/* QUICK ACTIONS: the everyday jobs, in plain words. Approved dealers can list and add staff directly; featuring requests still receive platform review. */}
       <section aria-label="Quick actions" data-testid="quick-actions" className="dcc-card p-4">
         <h3 className="text-[15px] font-bold leading-tight">What would you like to do?</h3>
-        <p className="text-xs text-[var(--dcc-muted)]">List vehicles, add staff and ask for featuring any time. Your dealership is approved, so nothing here waits for approval.</p>
+        <p className="text-xs text-[var(--dcc-muted)]">Your dealership is approved. List vehicles and add staff directly. You may also request featuring, which KAYARD.KE reviews.</p>
         <div className="mt-3 dcc-quick grid grid-cols-2 gap-2 lg:grid-cols-4">
           <button type="button" onClick={p.onAdd} data-testid="qa-add" className="dcc-btn dcc-btn-primary justify-start whitespace-normal text-left"><Plus className="h-4 w-4 shrink-0" aria-hidden="true" />List a new vehicle</button>
           {p.onRequestFeature && <button type="button" onClick={p.onRequestFeature} data-testid="qa-feature" className="dcc-btn dcc-btn-ghost-dark justify-start whitespace-normal text-left"><Sparkles className="h-4 w-4 shrink-0" aria-hidden="true" />Request featuring</button>}

@@ -23,7 +23,7 @@ export function acceptPhotos(current: File[], picked: File[], max: number): { ne
   for (const f of picked) {
     if (seen.has(photoKey(f))) continue;
     if (!LISTING_IMAGE_TYPES.includes(f.type)) { skipped.push(`${f.name}: only JPG, PNG or WEBP`); continue; }
-    if (f.size > LISTING_IMAGE_MAX_BYTES) { skipped.push(`${f.name}: larger than 5 MB`); continue; }
+    if (f.size > LISTING_IMAGE_MAX_BYTES) { skipped.push(`${f.name}: larger than ${LISTING_IMAGE_MAX_BYTES / (1024 * 1024)} MB`); continue; }
     if (next.length >= max) { skipped.push(`${f.name}: limit of ${max} photos reached`); continue; }
     seen.add(photoKey(f)); next.push(f);
   }
@@ -54,7 +54,7 @@ const DealerListingPhotoPicker: React.FC<Props> = ({ files, onChange, max, disab
         className="w-full px-3 py-2 border border-[#B9D3CF] rounded-lg text-sm text-[#0A3340] bg-white"
         aria-invalid={error ? true : undefined} aria-describedby={error ? `${inputId}-error` : `${inputId}-hint`} />
       <p id={`${inputId}-hint`} className="text-xs text-[#475569] mt-1">
-        {files.length === 0 ? `Add 1–${max} photos (JPG, PNG or WEBP, up to 5 MB each). The first photo is the poster buyers see first.` : `${files.length} of ${max} photos. The first photo is the poster — use “Make poster” to change it.`}
+        {files.length === 0 ? `Add 1–${max} photos (JPG, PNG or WEBP, up to ${LISTING_IMAGE_MAX_BYTES / (1024 * 1024)} MB each). The first photo is the poster buyers see first.` : `${files.length} of ${max} photos. The first photo is the poster — use “Make poster” to change it.`}
       </p>
       {note && <p role="status" className="flex items-start gap-1 text-xs text-[#7A271A] mt-1"><AlertCircle className="w-3 h-3 mt-0.5 shrink-0" aria-hidden="true" />{note}</p>}
       {files.length > 0 && (
