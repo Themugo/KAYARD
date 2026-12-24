@@ -101,6 +101,7 @@ if [ -n "${KAYARD_CI_BROWSER:-}" ] && { [ -z "${ONLY_JOURNEYS:-}" ] || case " $O
 [ -n "${ONLY_JOURNEYS:-}" ] || SUPABASE_URL="http://127.0.0.1:$PROXY_PORT" SUPABASE_SERVICE_ROLE_KEY="$SR_JWT" run_j 06_aggregate_shim "$HERE" 06_aggregate_shim.mjs
 # Registration + e-mail verification + password recovery lifecycle (own line so it does not collide with the shared journey list above).
 { [ -z "${ONLY_JOURNEYS:-}" ] || case " $ONLY_JOURNEYS " in *" 20_registration_email_lifecycle "*) true;; *) false;; esac; } && run_j 20_registration_email_lifecycle "$HERE" 20_registration_email_lifecycle.mjs
+if [ -z "${ONLY_JOURNEYS:-}" ] || case " $ONLY_JOURNEYS " in *" 61_dealer_large_photo_upload "*) true;; *) false;; esac; then KAYARD_CI_OUT="$OUT" JOURNEY_TIMEOUT=600 run_j 61_dealer_large_photo_upload "$HERE" 61_dealer_large_photo_upload.mjs; fi
 # MUST run last: it drops the objects that are absent on the hosted project (a hosted-shaped schema) and then drives the whole owner lifecycle.
 [ -n "${ONLY_JOURNEYS:-}" ] || run_j 08_personal_listing_hosted_schema "$HERE" 08_personal_listing_hosted_schema.mjs
 echo "overall=$([ $RC = 0 ] && [ $FAILED_MIG = 0 ] && echo PASS || echo FAIL)" | tee -a "$OUT/summary.txt"

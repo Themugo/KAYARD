@@ -1,6 +1,8 @@
 /** Canonical listing image limits shared by route enforcement and owner inventory projections. */
 export const MAX_LISTING_IMAGES_CEILING = 20;
 export const MAX_LISTING_IMAGES_PER_REQUEST = 10;
+// Vehicle photos only; preserve the separate general-purpose upload limits.
+export const MAX_LISTING_IMAGE_BYTES = 10 * 1024 * 1024;
 
 /**
  * Pure: does a listing's photo count break the admin-configured cap?

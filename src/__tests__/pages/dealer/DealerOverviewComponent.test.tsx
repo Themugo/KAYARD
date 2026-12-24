@@ -43,14 +43,15 @@ describe('DealerOverview', () => {
     expect(screen.getByTestId('sales-empty')).toBeTruthy();
     expect(screen.getByTestId('attention-empty')).toBeTruthy();
   });
-  it('quick actions let an approved dealer list, request featuring and add staff without any approval step', () => {
+  it('quick actions let an approved dealer list and add staff directly, and request reviewed featuring', () => {
     const onOpen = vi.fn(); const onAdd = vi.fn(); const onRequestFeature = vi.fn();
     render(<DealerOverview {...base} data={data} onOpen={onOpen} onAdd={onAdd} onRequestFeature={onRequestFeature} />);
     const qa = screen.getByTestId('quick-actions');
     fireEvent.click(within(qa).getByRole('button', { name: 'List a new vehicle' })); expect(onAdd).toHaveBeenCalled();
     fireEvent.click(within(qa).getByRole('button', { name: 'Request featuring' })); expect(onRequestFeature).toHaveBeenCalled();
     fireEvent.click(within(qa).getByRole('button', { name: 'Add staff' })); expect(onOpen).toHaveBeenCalledWith('team');
-    expect(qa.textContent).toMatch(/nothing here waits for approval/);
+    expect(qa.textContent).toMatch(/List vehicles and add staff directly/);
+    expect(qa.textContent).toMatch(/request featuring, which KAYARD.KE reviews/);
   });
   it('hero and attention actions call the real navigation handlers', () => {
     const onOpen = vi.fn(); const onAdd = vi.fn();

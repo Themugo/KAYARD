@@ -19,7 +19,7 @@ export function validatePhotoFiles(files: File[], existingCount: number): string
   const wrongType = files.find((f) => !LISTING_IMAGE_TYPES.includes(f.type));
   if (wrongType) return `${wrongType.name}: only JPG, PNG or WEBP photos are accepted.`;
   const tooBig = files.find((f) => f.size > LISTING_IMAGE_MAX_BYTES);
-  if (tooBig) return `${tooBig.name}: each photo must be 5 MB or smaller.`;
+  if (tooBig) return `${tooBig.name}: each photo must be ${LISTING_IMAGE_MAX_BYTES / (1024 * 1024)} MB or smaller.`;
   return null;
 }
 
@@ -80,7 +80,7 @@ const DealerListingPhotos: React.FC<DealerListingPhotosProps> = ({ carId, initia
     if (busyRef.current) return;
     busyRef.current = true; setBusy(index); setError(null); setNotice(null); setRetry(null);
     try {
-      const res = await deleteCarImage(carId, index);
+      const res = await deleteCarImage(carId, index, images[index]?.public_id);
       if (res.success === false) throw new VehicleApiError(res.message || 'The photo could not be removed.', 'server');
       apply(res.data?.images);
       setConfirmIndex(null);
@@ -95,7 +95,7 @@ const DealerListingPhotos: React.FC<DealerListingPhotosProps> = ({ carId, initia
     if (busyRef.current || index === 0) return;
     busyRef.current = true; setBusy(index); setError(null); setNotice(null); setRetry(null);
     try {
-      const res = await setCoverImage(carId, index);
+      const res = await setCoverImage(carId, index, images[index]?.public_id);
       if (res.success === false) throw new VehicleApiError(res.message || 'The poster could not be changed.', 'server');
       apply(res.data?.images);
       setNotice('Poster updated. Buyers now see this photo first.');
@@ -171,7 +171,7 @@ const DealerListingPhotos: React.FC<DealerListingPhotosProps> = ({ carId, initia
         />
         <span className="text-xs text-[#475569]" aria-live="polite">{atLimit ? `This listing has the maximum of ${LISTING_IMAGE_MAX_PER_LISTING} photos. Remove one to add another.` : `${LISTING_IMAGE_MAX_PER_LISTING - images.length} more can be added. Photos upload as soon as you choose them.`}</span>
       </div>
-      <p id="listing-add-photos-hint" className="mt-1 text-xs text-[#475569]">JPG, PNG or WEBP, up to 5 MB each, {LISTING_IMAGE_MAX_PER_REQUEST} at a time. Existing photos are kept when you save the details.</p>
+      <p id="listing-add-photos-hint" className="mt-1 text-xs text-[#475569]">JPG, PNG or WEBP, up to {LISTING_IMAGE_MAX_BYTES / (1024 * 1024)} MB each, {LISTING_IMAGE_MAX_PER_REQUEST} at a time. Existing photos are kept when you save the details.</p>
 
       {error && (
         <div role="alert" className="mt-3 flex items-start gap-2 p-3 rounded-lg bg-[#FEF3F2] border border-[#FDA29B] text-sm text-[#7A271A]">

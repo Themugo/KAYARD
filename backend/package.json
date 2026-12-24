@@ -23,7 +23,7 @@
     "test:jest": "node --max-old-space-size=6144 --experimental-vm-modules ./node_modules/jest/bin/jest.js --forceExit --passWithNoTests",
     "test:dealer-schema-regression": "node --experimental-vm-modules ./node_modules/jest/bin/jest.js --runInBand tests/regression/dealerOnboardingSuspendSchemaReconciliation.test.js",
     "test:vitest": "vitest run --config vitest.config.js",
-    "test:node": "node --test --test-force-exit tests/response-lifecycle.test.js tests/node/personalListingEligibilityProjection.test.js tests/node/dealerLifecycleUnits.test.js",
+    "test:node": "node --test --test-force-exit tests/response-lifecycle.test.js tests/node/personalListingEligibilityProjection.test.js tests/node/dealerLifecycleUnits.test.js tests/node/listingUploadLimits.test.js",
     "test:chat-integrity": "node --test tests/integration/chat-message-integrity.integration.test.js",
     "test:soft-delete-integrity": "node --test --test-force-exit tests/integration/soft-delete-integrity.integration.test.js",
     "test:cache-invalidation": "node --test --test-force-exit tests/integration/cache-invalidation.integration.test.js",

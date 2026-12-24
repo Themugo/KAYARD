@@ -12,7 +12,7 @@ const checks = [
   ["post-commit failures are logged with listing ID", controller.includes("Post-commit ${postCommitEffects[index][0]} failed")],
   ["idempotency key remains supported", api.includes("Idempotency-Key")],
   ["server still requires uploaded images", controller.includes("if (!req.files || req.files.length === 0)")],
-  ["dealer verification and seller authorization remain on create route", routes.includes('sellerListingAccess({ write: true })') && routes.includes('requireDealerVerification') && routes.includes('upload.array("images"')],
+  ["dealer verification and seller authorization remain on create route", routes.includes('sellerListingAccess({ write: true })') && routes.includes('requireDealerVerification') && routes.includes('listingUpload.array("images"')],
 ];
 let failed = 0;
 for (const [name, ok] of checks) { console.log(`${ok ? "PASS" : "FAIL"} ${name}`); if (!ok) failed++; }

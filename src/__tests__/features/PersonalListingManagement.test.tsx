@@ -196,7 +196,7 @@ describe('Manage photos', () => {
     const section = await open();
     const input = section.querySelector('input[type="file"]') as HTMLInputElement;
     fireEvent.change(input, { target: { files: [new File(['x'], 'doc.pdf', { type: 'application/pdf' })] } });
-    expect((await screen.findByRole('alert')).textContent).toMatch(/JPG, PNG or WebP up to 5 MB/i);
+    expect((await screen.findByRole('alert')).textContent).toMatch(/JPG, PNG or WebP up to 10 MB/i);
     expect(api.addCarImages).not.toHaveBeenCalled();
   });
   it('uploads valid photos, reports progress through the API callback and confirms success', async () => {

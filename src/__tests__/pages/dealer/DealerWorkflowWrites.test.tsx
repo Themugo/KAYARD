@@ -19,7 +19,7 @@ const veh = vi.hoisted(() => {
   }
   return {
     getMyListings: vi.fn(), createCar: vi.fn(), updateCar: vi.fn(), addCarImages: vi.fn(), deleteCarImage: vi.fn(), deleteCar: vi.fn(), VehicleApiError,
-    LISTING_IMAGE_TYPES: ['image/jpeg', 'image/png', 'image/webp'], LISTING_IMAGE_MAX_BYTES: 5 * 1024 * 1024,
+    LISTING_IMAGE_TYPES: ['image/jpeg', 'image/png', 'image/webp'], LISTING_IMAGE_MAX_BYTES: 10 * 1024 * 1024,
     LISTING_IMAGE_MAX_PER_REQUEST: 10, LISTING_IMAGE_MAX_PER_LISTING: 20,
     // Idempotency helpers (mirror the real module's exports; the mocked createCar ignores the key)
     newSubmissionNonce: () => 'test-nonce', listingSubmissionKey: () => 'lst-test-key',
@@ -305,9 +305,9 @@ describe('Dealer photo management and listing removal (Phase 14.6, mocked)', () 
     fireEvent.change(screen.getByLabelText('Add photos'), { target: { files: [new File(['x'], 'a.gif', { type: 'image/gif' })] } });
     expect((await screen.findByRole('alert')).textContent).toMatch(/only JPG, PNG or WEBP/);
     const big = new File(['x'], 'big.jpg', { type: 'image/jpeg' });
-    Object.defineProperty(big, 'size', { value: 6 * 1024 * 1024 });
+    Object.defineProperty(big, 'size', { value: 10 * 1024 * 1024 + 1 });
     fireEvent.change(screen.getByLabelText('Add photos'), { target: { files: [big] } });
-    expect((await screen.findByRole('alert')).textContent).toMatch(/5 MB/);
+    expect((await screen.findByRole('alert')).textContent).toMatch(/10 MB/);
     expect(veh.addCarImages).not.toHaveBeenCalled();
   });
 
@@ -317,7 +317,7 @@ describe('Dealer photo management and listing removal (Phase 14.6, mocked)', () 
     fireEvent.click(screen.getByRole('button', { name: 'Remove photo 1' }));
     expect(veh.deleteCarImage).not.toHaveBeenCalled();
     fireEvent.click(within(screen.getByRole('group', { name: 'Confirm removing photo 1' })).getByRole('button', { name: /Remove/ }));
-    await waitFor(() => expect(veh.deleteCarImage).toHaveBeenCalledWith('c1', 0));
+    await waitFor(() => expect(veh.deleteCarImage).toHaveBeenCalledWith('c1', 0, 'p1'));
     await waitFor(() => expect(screen.getByRole('list', { name: 'Current photos' }).querySelectorAll('li')).toHaveLength(1));
     expect((screen.getByRole('button', { name: 'Remove photo 1' }) as HTMLButtonElement).disabled).toBe(true);
   });
