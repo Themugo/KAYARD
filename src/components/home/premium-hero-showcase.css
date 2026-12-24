@@ -1,713 +1,331 @@
-/* Single responsive presentation authority for the live marketplace hero.
-   Vehicle data and carousel ownership stay in VehicleMarketplace. */
+/* One responsive layout for the marketplace hero. The existing stage/hero
+   height budgets are deliberate; neither photo aspect ratio nor slide count
+   can enlarge them. Vehicle selection and commercial rules stay upstream. */
 .kk-hero--showcase {
   --kk-vpcs-hero-height: 456px;
   --kk-vpcs-frame-height: 318px;
   --kk-vpcs-rail-height: 72px;
   --kk-vpcs-control-space: 24px;
-  --kk-vpcs-card-height: 86px;
-  --kk-vpcs-card-bottom: 61px;
+  --kk-vpcs-card-height: 62px;
+  --kk-vpcs-gutter: clamp(26px, 5.2vw, 76px);
   --kk-vpcs-navy: #031a23;
-  --kk-vpcs-teal: #07535a;
   --kk-vpcs-cyan: #12d6cb;
-  --kk-vpcs-mint: #e6f9f6;
-  z-index: 2;
   min-height: var(--kk-vpcs-hero-height);
-  overflow: visible;
   background: var(--kk-vpcs-navy);
+  z-index: 2;
 }
-.kk-hero.kk-hero--showcase { overflow: visible; }
+.kk-hero.kk-hero--showcase { overflow: visible; padding-block: 0; border-radius: 0; }
 .kk-hero--showcase .kk-hero__bg {
-  background:
-    radial-gradient(ellipse at 76% 34%, rgba(16, 112, 135, .36) 0%, rgba(7, 78, 97, .18) 31%, transparent 65%),
-    linear-gradient(105deg, #031a23 0%, #042b36 48%, #07535a 100%);
+  background: radial-gradient(ellipse at 70% 40%, #106878 0%, transparent 70%), linear-gradient(110deg, #031a23 0%, #042c36 59%, #07535a 100%);
 }
-.kk-hero--showcase .kk-hero__custom-bg { background-size: cover; opacity: .96; }
-.kk-hero--showcase .kk-hero__arc { display: none; }
-.kk-hero--showcase .kk-hero__fade {
-  background: linear-gradient(90deg, rgba(3, 26, 35, .22) 0%, rgba(3, 26, 35, .08) 32%, transparent 58%);
-}
-.kk-hero--showcase::after {
-  position: absolute;
-  z-index: 1;
-  right: 0;
-  bottom: -62px;
-  left: 0;
-  height: 110px;
-  background: var(--kk-vpcs-mint);
-  content: '';
-  pointer-events: none;
-}
+.kk-hero--showcase .kk-hero__custom-bg { background-size: cover; }
+.kk-hero--showcase .kk-hero__fade { background: linear-gradient(90deg, #031a23b8, #031a2308 65%); }
 .kk-hero--showcase .kk-hero__inner {
   display: grid;
-  grid-template-columns: minmax(0, 47%) minmax(0, 53%);
-  grid-template-rows: minmax(0, 1fr) 100px;
+  grid-template-columns: minmax(0, 40%) minmax(0, 60%);
+  grid-template-rows: minmax(0, 1fr) auto;
+  width: 100%;
   height: var(--kk-vpcs-hero-height);
-  min-height: var(--kk-vpcs-hero-height);
-  max-width: 1704px;
+  max-width: 1920px;
   padding: 0;
 }
 .kk-hero--showcase .kk-hero__copy {
   position: relative;
+  z-index: 4;
   grid-column: 1;
   grid-row: 1;
-  z-index: 3;
-  align-self: start;
-  width: min(510px, calc(100% - clamp(28px, 5.2vw, 76px)));
-  max-width: 510px;
-  margin-top: 38px;
-  margin-left: clamp(28px, 5.2vw, 76px);
+  align-self: center;
+  min-width: 0;
+  max-width: 560px;
+  padding: 20px 12px 8px var(--kk-vpcs-gutter);
 }
-.kk-hero--showcase .kk-hero__eyebrow { min-height: 31px; padding-inline: 17px; }
+.kk-hero--showcase .kk-hero__eyebrow { min-height: 27px; padding-inline: 14px; letter-spacing: .055em; font-size: 11px; }
 .kk-hero--showcase .kk-hero__title {
   display: -webkit-box;
-  max-width: 8.4em;
-  margin-top: 10px;
+  max-width: 13em;
+  margin-top: 12px;
   overflow: hidden;
-  font-size: clamp(2.8rem, 4.1vw, 3.75rem);
-  line-height: .97;
+  font-size: clamp(2.15rem, 3.7vw, 4rem);
+  line-height: 1.02;
+  text-wrap: initial;
   -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
+  -webkit-line-clamp: 3;
 }
+.kk-hero--showcase .kk-hero__title > .kk-hero__accent { display: block; }
 .kk-hero--showcase .kk-hero__lead {
   display: -webkit-box;
-  max-width: 27em;
-  margin-top: 13px;
-  overflow: hidden;
-  font-size: clamp(15px, 1.18vw, 17px);
-  line-height: 1.42;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-}
-.kk-hero--showcase .kk-hero__trust {
-  position: relative;
-  grid-column: 1;
-  grid-row: 2;
-  z-index: 3;
-  align-self: start;
-  width: calc(100% - clamp(28px, 5.2vw, 76px) - 16px);
+  max-width: 29em;
   margin-top: 14px;
-  margin-left: clamp(28px, 5.2vw, 76px);
-  gap: 0;
-  flex-wrap: nowrap;
-  font-size: clamp(11px, .92vw, 14px);
-}
-.kk-hero--showcase .kk-hero__trust li {
-  min-height: 34px;
-  white-space: nowrap;
-  gap: 8px;
-  padding-right: clamp(9px, 1.2vw, 18px);
-}
-.kk-hero--showcase .kk-hero__trust li + li {
-  padding-left: clamp(9px, 1.2vw, 18px);
-  border-left: 1px solid rgba(255, 255, 255, .55);
-}
-.kk-hero--showcase .kk-hero__trust svg { width: 28px; height: 28px; }
-.kk-hero--showcase .kk-hero__stage {
-  position: relative;
-  display: grid;
-  grid-column: 2;
-  grid-row: 1 / 3;
-  grid-template-rows: var(--kk-vpcs-frame-height) var(--kk-vpcs-rail-height);
-  z-index: 3;
-  align-self: center;
-  width: auto;
-  height: calc(var(--kk-vpcs-frame-height) + var(--kk-vpcs-rail-height) + var(--kk-vpcs-control-space));
-  padding-bottom: var(--kk-vpcs-control-space);
-  margin-right: clamp(22px, 2.4vw, 40px);
-}
-.kk-hero--showcase .kk-hero__frame {
-  position: relative;
-  width: 100%;
-  height: var(--kk-vpcs-frame-height);
-  max-height: var(--kk-vpcs-frame-height);
-  min-width: 0;
   overflow: hidden;
-  contain: layout paint size;
-  border: 1px solid rgba(18, 214, 203, .22);
-  border-radius: 26px;
-  background:
-    radial-gradient(ellipse at 50% 52%, rgba(7, 83, 90, .14) 0%, rgba(3, 26, 35, .02) 72%, rgba(3, 26, 35, .16) 100%);
-  box-shadow: inset 0 0 28px rgba(3, 26, 35, .10), 0 0 0 1px rgba(18, 214, 203, .035);
+  font-size: clamp(14px, 1.15vw, 17px);
+  line-height: 1.45;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
 }
-.kk-hero--showcase .kk-hero__image-canvas {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  min-width: 0;
-  min-height: 0;
-  overflow: hidden;
-  isolation: isolate;
-  border-radius: inherit;
-  background: transparent;
-}
-.kk-hero--showcase .kk-hero__vehicle {
-  position: absolute;
-  z-index: 1;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  height: 100%;
-  overflow: hidden;
-  border: 0;
-  border-radius: inherit;
-  background: transparent;
-  box-shadow: none;
-}
-.kk-hero--showcase .kk-hero__photo-shell {
-  position: relative;
-  display: flex;
-  flex: 1 1 100%;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  height: 100%;
-  min-width: 0;
-  min-height: 0;
-  max-width: 100%;
-  max-height: 100%;
-  isolation: isolate;
-}
-.kk-hero--showcase .kk-hero__photo-shell picture {
-  display: flex;
-  flex: 1 1 100%;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  height: 100%;
-  min-width: 0;
-  min-height: 0;
-}
-.kk-hero--showcase .kk-hero__img--photo {
-  display: block;
-  flex: 0 1 auto;
-  width: 100%;
-  height: 100%;
-  max-width: 100%;
-  max-height: 100%;
-  object-fit: contain;
-  object-position: center;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  filter: none;
-  transform: none;
-  /* Softly dissolve the photograph into the fixed rectangular window.
-     The fade is intentionally shallow so vehicle details remain crisp. */
-  -webkit-mask-image:
-    linear-gradient(90deg, transparent 0, #00000052 2.2%, #000 7%, #000 93%, #00000052 97.8%, transparent 100%),
-    linear-gradient(180deg, transparent 0, #00000052 3%, #000 11%, #000 89%, #00000052 97%, transparent 100%);
-  -webkit-mask-composite: source-in;
-  mask-image:
-    linear-gradient(90deg, transparent 0, #00000052 2.2%, #000 7%, #000 93%, #00000052 97.8%, transparent 100%),
-    linear-gradient(180deg, transparent 0, #00000052 3%, #000 11%, #000 89%, #00000052 97%, transparent 100%);
-  mask-composite: intersect;
-}
-.kk-hero--showcase .kk-hero__img--cutout {
-  max-width: 100%;
-  max-height: 100%;
-  object-fit: contain;
-}
-.kk-hero--showcase [data-image-kind='cutout'] .kk-hero__img {
-  -webkit-mask-image: none;
-  mask-image: none;
-}
-.kk-hero--showcase .kk-hero__panel {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 1px auto;
-  align-items: center;
-  gap: clamp(8px, 1vw, 14px);
-  width: 100%;
-  height: var(--kk-vpcs-rail-height);
-  max-height: var(--kk-vpcs-rail-height);
-  margin: 0;
-  padding: 4px clamp(5px, .8vw, 12px);
-  overflow: hidden;
-  border: 0;
-  border-top: 1px solid rgba(18, 214, 203, .38);
-  border-radius: 0;
-  background: transparent;
-  box-shadow: none;
-  backdrop-filter: none;
-}
-.kk-hero--showcase .kk-hero__panel-text {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-rows: 14px 24px 15px;
-  align-content: center;
-  align-items: center;
-  min-width: 0;
-  overflow: hidden;
-}
-.kk-hero--showcase .kk-hero__panel-eyebrow,
-.kk-hero--showcase .kk-hero__panel-title,
-.kk-hero--showcase .kk-hero__panel-detail,
-.kk-hero--showcase .kk-hero__panel-price {
-  min-width: 0;
-  max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.kk-hero--showcase .kk-hero__panel-eyebrow { grid-column: 1; grid-row: 1; font-size: 11px; }
-.kk-hero--showcase .kk-hero__panel-eyebrow svg { width: 15px; height: 15px; }
-.kk-hero--showcase .kk-hero__panel-title { grid-column: 1; grid-row: 2; font-size: clamp(15px, 1.3vw, 20px); line-height: 1.05; }
-.kk-hero--showcase .kk-hero__panel-detail { grid-column: 1; grid-row: 3; font-size: 12px; line-height: 1.1; }
-.kk-hero--showcase .kk-hero__panel-price {
-  grid-column: 2;
-  grid-row: 1 / 4;
-  padding-left: clamp(8px, 1vw, 15px);
-  font-size: clamp(17px, 1.55vw, 23px);
-  line-height: 1;
-}
-.kk-hero--showcase .kk-hero__panel-rule { width: 1px; height: 32px; background: rgba(255, 255, 255, .42); }
-.kk-hero--showcase .kk-hero__panel-cta {
-  min-height: 38px;
-  max-width: 144px;
-  padding: 0 clamp(10px, 1.1vw, 17px);
-  overflow: hidden;
-  font-size: 14px;
-  white-space: nowrap;
-}
-@media (min-width: 900px) {
-  /* Details sit directly beneath the window, not halfway across a second invisible column. */
-  .kk-hero--showcase .kk-hero__panel { padding-left: clamp(24px, 2.5vw, 42px); }
-}
-@media (min-width: 900px) and (max-width: 1199.98px) {
-  .kk-hero--showcase .kk-hero__trust { font-size: 11px; }
-  .kk-hero--showcase .kk-hero__trust svg { width: 22px; height: 22px; }
-  .kk-hero--showcase .kk-hero__trust li { gap: 6px; padding-right: 7px; }
-  .kk-hero--showcase .kk-hero__trust li + li { padding-left: 7px; }
-  .kk-hero--showcase .kk-hero__panel { padding-left: 24px; }
-}
-.kk-hero--showcase .kk-hero__controls { pointer-events: none; }
-.kk-hero--showcase .kk-hero__ctl {
-  position: absolute;
-  top: calc(var(--kk-vpcs-frame-height) / 2 - 21px);
-  width: 42px;
-  height: 42px;
-  pointer-events: auto;
-}
-.kk-hero--showcase .kk-hero__ctl--prev { left: 0; }
-.kk-hero--showcase .kk-hero__ctl--next { right: 0; }
-.kk-hero--showcase .kk-hero__ctl--pause { right: 50%; bottom: 0; width: 28px; height: 28px; transform: translateX(50%); }
-.kk-hero--showcase .kk-hero__dots { bottom: 0; }
-.kk-hero--showcase .kk-hero__count {
-  position: absolute;
-  right: 50px;
-  bottom: 2px;
-  color: rgba(255, 255, 255, .8);
-  font-size: 10px;
-  pointer-events: none;
-}
-.kk-hero--showcase .kk-hero__shortcuts {
-  position: absolute;
-  z-index: 5;
-  right: clamp(26px, 2.7vw, 40px);
-  bottom: calc(-1 * var(--kk-vpcs-card-bottom));
-  left: clamp(26px, 2.7vw, 40px);
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: clamp(9px, 1vw, 14px);
-  height: var(--kk-vpcs-card-height);
-}
-.kk-hero--showcase .kk-hero__shortcut {
-  display: grid;
-  grid-template-columns: 42px minmax(0, 1fr) 30px;
-  grid-template-rows: 1fr 1fr;
-  grid-template-areas: 'icon title arrow' 'icon description arrow';
-  align-items: center;
-  column-gap: clamp(8px, .9vw, 13px);
-  row-gap: 2px;
-  min-height: var(--kk-vpcs-card-height);
-  padding: 10px clamp(12px, 1.4vw, 20px);
-  overflow: hidden;
-  border: 1px solid rgba(8, 74, 79, .13);
-  border-radius: 20px;
-  background: linear-gradient(180deg, #fff 0%, #f4fffc 100%);
-  box-shadow: 0 9px 22px rgba(0, 28, 35, .18), inset 0 1px 0 #fff;
-  transition: transform .18s ease, box-shadow .18s ease;
-}
-.kk-hero--showcase .kk-hero__shortcut:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 12px 25px rgba(0, 28, 35, .2), inset 0 1px 0 #fff;
-}
-.kk-hero--showcase .kk-hero__shortcut-icon { grid-area: icon; color: #081519; }
-.kk-hero--showcase .kk-hero__shortcut-icon svg { width: 31px; height: 31px; }
-.kk-hero--showcase .kk-hero__shortcut-label {
-  grid-area: title;
-  min-width: 0;
-  overflow: hidden;
-  font-size: clamp(14px, 1.2vw, 19px);
-  font-weight: 900;
-  line-height: 1.08;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.kk-hero--showcase .kk-hero__shortcut-description {
-  grid-area: description;
-  min-width: 0;
-  overflow: hidden;
-  color: #203840;
-  font-size: clamp(10px, .8vw, 12px);
-  font-weight: 600;
-  line-height: 1.15;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.kk-hero--showcase .kk-hero__shortcut-arrow {
-  grid-area: arrow;
-  justify-self: end;
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
-  color: #078f87;
-  background: #d9f7f1;
-}
-.kk-hero--showcase .kk-hero__shortcut-arrow svg { width: 18px; height: 18px; }
-.kk-hero--showcase .kk-hero__promo {
-  position: absolute;
-  z-index: 4;
-  top: 50%;
-  left: 50%;
-  display: grid;
-  justify-items: center;
-  gap: 6px;
-  width: min(76%, 492px);
-  max-width: 100%;
-  padding: 12px 18px;
-  color: #fff;
-  text-align: center;
-  transform: translate(-50%, -50%);
-  border: 1px solid rgba(255, 255, 255, .42);
-  border-radius: 18px;
-  background: rgba(3, 26, 35, .60);
-  backdrop-filter: blur(5px);
-}
-.kk-hero--showcase .kk-hero__promo-icon { width: 36px; height: 36px; color: var(--kk-vpcs-cyan); }
-.kk-hero--showcase .kk-hero__promo-title { color: #fff; font-size: clamp(13px, 1.45vw, 20px); font-weight: 900; line-height: 1.08; }
-.kk-hero--showcase .kk-hero__promo-body,
-.kk-hero--showcase .kk-hero__promo-description { color: rgba(255, 255, 255, .94); font-size: clamp(11px, 1vw, 14px); line-height: 1.25; }
-.kk-hero--showcase .kk-hero__promo-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; width: 100%; margin-top: 2px; }
+.kk-hero--showcase .kk-hero__ctas { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 20px; }
+.kk-hero--showcase .kk-hero__cta,
 .kk-hero--showcase .kk-hero__state-action {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  min-height: 34px;
-  padding: 0 14px;
-  border: 1px solid rgba(255, 255, 255, .75);
-  border-radius: 999px;
-  color: #fff;
-  font-size: 12px;
-  font-weight: 850;
-  white-space: nowrap;
+  gap: 8px;
+  min-height: 44px;
+  max-width: 100%;
+  padding: 0 15px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1.2;
   cursor: pointer;
 }
-.kk-hero--showcase .kk-hero__state-action--primary { border-color: var(--kk-vpcs-cyan); color: #032b35; background: var(--kk-vpcs-cyan); }
-.kk-hero--showcase .kk-hero__state-action--secondary { background: rgba(3, 26, 35, .18); }
-.kk-hero--showcase .kk-hero__state-action:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
-.kk-hero--showcase .kk-hero__promo-loader {
-  width: 22px;
-  height: 22px;
-  border: 2px solid rgba(255, 255, 255, .32);
-  border-top-color: var(--kk-vpcs-cyan);
-  border-radius: 50%;
-  animation: kk-hero-state-spin .8s linear infinite;
+.kk-hero--showcase .kk-hero__cta--primary,
+.kk-hero--showcase .kk-hero__state-action--primary { background: var(--kk-vpcs-cyan); color: #03272f; }
+.kk-hero--showcase .kk-hero__cta--secondary,
+.kk-hero--showcase .kk-hero__state-action--secondary { color: #fff; border-color: #ffffff82; background: #031a234d; }
+.kk-hero--showcase .kk-hero__cta:hover,
+.kk-hero--showcase .kk-hero__state-action:hover,
+.kk-hero--showcase .kk-hero__panel-cta:hover { filter: brightness(1.08); }
+.kk-hero--showcase .kk-hero__trust {
+  position: relative;
+  z-index: 4;
+  grid-column: 1;
+  grid-row: 2;
+  align-self: end;
+  padding: 10px 12px 23px var(--kk-vpcs-gutter);
+  gap: 6px 12px;
+  font-size: clamp(10px, .83vw, 12px);
 }
+.kk-hero--showcase .kk-hero__trust li { gap: 5px; line-height: 1.25; }
+.kk-hero--showcase .kk-hero__trust svg { width: 21px; height: 21px; }
+.kk-hero--showcase .kk-hero__stage {
+  grid-column: 2;
+  grid-row: 1 / 3;
+  z-index: 3;
+  width: 100%;
+  height: var(--kk-vpcs-hero-height);
+  min-height: 0;
+  isolation: isolate;
+  overflow: hidden;
+}
+.kk-hero--showcase .kk-hero__frame {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  contain: layout paint size;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+.kk-hero--showcase .kk-hero__image-canvas,
+.kk-hero--showcase .kk-hero__vehicle,
+.kk-hero--showcase .kk-hero__photo-shell { position: absolute; inset: 0; width: 100%; height: 100%; min-width: 0; min-height: 0; overflow: hidden; }
+.kk-hero--showcase .kk-hero__image-canvas { isolation: isolate; }
+.kk-hero--showcase .kk-hero__photo-shell { display: block; }
+.kk-hero--showcase .kk-hero__photo-shell picture { position: relative; z-index: 1; justify-content: center; }
+.kk-hero--showcase .kk-hero__img { width: 100%; height: 100%; max-width: 100%; max-height: 100%; object-position: center; }
+.kk-hero--showcase .kk-hero__img--photo { object-fit: cover; }
+.kk-hero--showcase .kk-hero__img--cutout { object-fit: contain; padding: 18px 24px 76px; }
+.kk-hero--showcase .kk-hero__photo-backdrop { display: none; position: absolute; inset: -16px; background-size: cover; background-position: center; filter: blur(16px) brightness(.58); transform: scale(1.05); pointer-events: none; }
+/* Real portrait/square/panoramic images retain their complete composition;
+   the same photograph softly extends to the edges instead of letterboxing. */
+.kk-hero--showcase .kk-hero__image-canvas:is([data-source-shape="portrait"], [data-source-shape="square"], [data-source-shape="panorama"], [data-image-fit="contain"]) .kk-hero__img--photo { object-fit: contain; }
+.kk-hero--showcase .kk-hero__image-canvas:is([data-source-shape="portrait"], [data-source-shape="square"], [data-source-shape="panorama"], [data-image-fit="contain"]) .kk-hero__photo-backdrop { display: block; background-image: var(--kk-photo-desktop); }
+@media (max-width: 1023.98px) {
+  .kk-hero--showcase .kk-hero__image-canvas:is([data-source-shape="portrait"], [data-source-shape="square"], [data-source-shape="panorama"], [data-image-fit="contain"]) .kk-hero__photo-backdrop { background-image: var(--kk-photo-mobile); }
+}
+/* Subtle edge blend, and a separate lower scrim only when information is shown. Neither intercepts a click. */
+.kk-hero--showcase .kk-hero__frame::after {
+  content: '';
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  background: linear-gradient(90deg, #06303b 0%, #031a2366 12%, transparent 32%);
+  pointer-events: none;
+}
+.kk-hero--showcase .kk-hero__stage[data-show-info="true"] .kk-hero__frame::after {
+  background: linear-gradient(0deg, #031a23f2 0%, #031a23a6 20%, transparent 48%), linear-gradient(90deg, #06303b 0%, #031a2355 13%, transparent 32%);
+}
+.kk-hero--showcase .kk-hero__panel {
+  position: absolute;
+  z-index: 4;
+  inset: auto clamp(18px, 3vw, 52px) 29px clamp(28px, 6vw, 100px);
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 14px;
+  pointer-events: none;
+}
+.kk-hero--showcase .kk-hero__panel-text { display: grid; gap: 4px; min-width: 0; flex: 1; }
+.kk-hero--showcase .kk-hero__panel-eyebrow { font-size: 11px; letter-spacing: .075em; line-height: 1.2; }
+.kk-hero--showcase .kk-hero__panel-eyebrow > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.kk-hero--showcase .kk-hero__panel-eyebrow svg { width: 14px; height: 14px; flex: 0 0 auto; }
+.kk-hero--showcase .kk-hero__panel-title { font-size: clamp(19px, 2.25vw, 32px); line-height: 1.1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.kk-hero--showcase .kk-hero__panel-detail { font-size: 13px; line-height: 1.2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.kk-hero--showcase .kk-hero__panel-price { font-size: clamp(20px, 2vw, 30px); line-height: 1.12; font-variant-numeric: tabular-nums; color: #8ef9e9; }
+.kk-hero--showcase .kk-hero__panel-rule { display: none; }
+.kk-hero--showcase .kk-hero__panel-cta { min-height: 44px; padding: 0 17px; border-radius: 8px; font-size: 13px; white-space: nowrap; pointer-events: auto; }
+.kk-hero--showcase .kk-hero__vehicle:focus-visible { outline-offset: -4px; z-index: 3; }
+.kk-hero--showcase .kk-hero__controls { inset: 0; z-index: 6; }
+.kk-hero--showcase .kk-hero__ctl { position: absolute; width: 44px; height: 44px; border-color: #ffffff65; pointer-events: auto; }
+.kk-hero--showcase .kk-hero__ctl--prev,
+.kk-hero--showcase .kk-hero__ctl--next { top: 43%; transform: translateY(-50%); }
+.kk-hero--showcase .kk-hero__ctl--prev { left: 14px; }
+.kk-hero--showcase .kk-hero__ctl--next { right: 14px; }
+.kk-hero--showcase .kk-hero__ctl--pause { top: 10px; right: 12px; }
+.kk-hero--showcase .kk-hero__count { position: absolute; top: 20px; left: 18px; padding: 5px 9px; border-radius: 999px; color: #fff; background: #031a23b8; font-size: 11px; font-weight: 700; }
+.kk-hero--showcase .kk-hero__dots {
+  top: 10px;
+  left: 50%;
+  max-width: calc(100% - 146px);
+  gap: 0;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  border-radius: 24px;
+  background: #031a2366;
+}
+.kk-hero--showcase .kk-hero__dot { flex: 0 0 44px; width: 44px; height: 44px; }
+.kk-hero--showcase .kk-hero__dot span { width: 18px; height: 6px; background: #ffffff80; }
+.kk-hero--showcase .kk-hero__dot[aria-current="true"] span { width: 25px; background: var(--kk-vpcs-cyan); }
+.kk-hero--showcase .kk-hero__dot:focus-visible { outline-offset: -3px; }
+.kk-hero--showcase .kk-hero__stage[data-presentation-state="empty"] .kk-hero__frame::after { background: linear-gradient(90deg, #06303b 0%, transparent 28%, #031a2350 58%, #031a23a6); }
+.kk-hero--showcase .kk-hero__promo-art { position: absolute; inset: 0; background: #06313c url('/hero/kayard-dealer-spotlight.webp') center / cover no-repeat; }
+.kk-hero--showcase .kk-hero__promo {
+  position: absolute;
+  z-index: 4;
+  inset: auto 5% 0 auto;
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  width: min(56%, 440px);
+  height: 100%;
+  gap: 10px;
+  padding: 18px 0;
+  color: white;
+  text-align: left;
+}
+.kk-hero--showcase .kk-hero__promo-eyebrow { font-size: 11px; letter-spacing: .13em; text-transform: uppercase; }
+.kk-hero--showcase .kk-hero__promo-title { font-size: clamp(23px, 2.8vw, 40px); font-weight: 850; line-height: 1.05; letter-spacing: -.035em; }
+.kk-hero--showcase .kk-hero__promo-title > span { display: block; color: #79e6d8; }
+.kk-hero--showcase .kk-hero__promo-body,
+.kk-hero--showcase .kk-hero__promo-description { color: #e4f4f2; font-size: 14px; line-height: 1.45; }
+.kk-hero--showcase .kk-hero__promo-actions { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 4px; }
+.kk-hero--showcase .kk-hero__state-action svg { width: 16px; height: 16px; flex: 0 0 auto; }
+.kk-hero--showcase .kk-hero__state-action:focus-visible { outline: 3px solid white; outline-offset: 2px; }
+.kk-hero--showcase .kk-hero__promo--error,
+.kk-hero--showcase .kk-hero__promo--loading { inset: 0; width: auto; padding: 24px 12%; justify-items: center; text-align: center; }
+.kk-hero--showcase .kk-hero__promo--error .kk-hero__promo-title { font-size: clamp(15px, 1.65vw, 23px); letter-spacing: 0; }
+.kk-hero--showcase .kk-hero__promo--loading .kk-hero__promo-title { font-size: 15px; }
+.kk-hero--showcase .kk-hero__promo-icon { width: 28px; height: 28px; color: var(--kk-vpcs-cyan); }
+.kk-hero--showcase .kk-hero__promo-loader { width: 20px; height: 20px; border: 2px solid #ffffff52; border-top-color: var(--kk-vpcs-cyan); border-radius: 100%; animation: kk-hero-state-spin .8s linear infinite; }
 @keyframes kk-hero-state-spin { to { transform: rotate(360deg); } }
-.kk-hero--showcase .kk-hero__promo--loading { min-height: 104px; align-content: center; }
-.kk-hero--showcase .kk-hero__promo--loading .kk-hero__promo-icon { width: 28px; height: 28px; }
-.kk-hero--showcase .kk-hero__promo--loading .kk-hero__promo-title { font-size: 14px; }
-.kk-hero--showcase .kk-hero__promo--error { border-color: rgba(18, 214, 203, .44); }
-.kk-hero--showcase .kk-hero__state-action:hover { filter: brightness(1.08); }
-@media (prefers-reduced-motion: reduce) {
-  .kk-hero--showcase .kk-hero__promo-loader { animation: none; }
+/* A low-profile, single white discovery strip. Its footprint is smaller than
+   the previous four floating tiles, while preserving all four actions. */
+.kk-hero--showcase .kk-hero__shortcuts {
+  position: absolute;
+  z-index: 5;
+  inset: auto var(--kk-vpcs-gutter) calc(-1 * var(--kk-vpcs-card-height)) var(--kk-vpcs-gutter);
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  min-height: var(--kk-vpcs-card-height);
+  background: #fff;
+  border: 1px solid #dce9e7;
+  border-radius: 0 0 12px 12px;
+  box-shadow: 0 5px 18px #031a2312;
 }
-
-/* Tablet portrait: keep every row bounded and move the stage below the copy. */
-@media (min-width: 600px) and (max-width: 899.98px) {
-  .kk-hero--showcase {
-    --kk-vpcs-frame-height: 210px;
-    --kk-vpcs-rail-height: 58px;
-    --kk-vpcs-control-space: 22px;
-    --kk-vpcs-card-height: 72px;
-    --kk-vpcs-card-bottom: 0px;
-    min-height: 0;
-  }
-  .kk-hero--showcase::after { display: none; }
-  .kk-hero--showcase .kk-hero__inner {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: none;
-    grid-template-areas: 'copy' 'trust' 'stage' 'actions';
-    gap: 0;
-    height: auto;
-    min-height: 0;
-    padding: 22px 24px 18px;
-  }
-  .kk-hero--showcase .kk-hero__copy,
-  .kk-hero--showcase .kk-hero__trust,
-  .kk-hero--showcase .kk-hero__stage,
-  .kk-hero--showcase .kk-hero__shortcuts {
-    position: relative;
-    inset: auto;
-    width: auto;
-    max-width: none;
-    transform: none;
-  }
-  .kk-hero--showcase .kk-hero__copy { grid-area: copy; padding-bottom: 9px; }
-  .kk-hero--showcase .kk-hero__trust { grid-area: trust; display: flex; margin: 0 0 9px; font-size: 11px; }
-  .kk-hero--showcase .kk-hero__trust svg { width: 20px; height: 20px; }
-  .kk-hero--showcase .kk-hero__stage {
-    grid-area: stage;
-    display: grid;
-    grid-template-rows: var(--kk-vpcs-frame-height) var(--kk-vpcs-rail-height);
-    height: calc(var(--kk-vpcs-frame-height) + var(--kk-vpcs-rail-height) + var(--kk-vpcs-control-space));
-    margin: 0 0 12px;
-  }
-  .kk-hero--showcase .kk-hero__shortcuts {
-    grid-area: actions;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px;
-    height: auto;
-  }
-  .kk-hero--showcase .kk-hero__shortcut { min-height: var(--kk-vpcs-card-height); padding-inline: 12px; }
+.kk-hero--showcase .kk-hero__shortcut { display: grid; grid-template-columns: 30px minmax(0, 1fr) 21px; grid-template-areas: 'icon title arrow' 'icon description arrow'; align-items: center; align-content: center; gap: 2px 10px; min-height: var(--kk-vpcs-card-height); padding: 7px clamp(8px, 1.2vw, 19px); }
+.kk-hero--showcase .kk-hero__shortcut + .kk-hero__shortcut { border-left: 1px solid #e0ebe9; }
+.kk-hero--showcase .kk-hero__shortcut:hover { background: #eafaf6; }
+.kk-hero--showcase .kk-hero__shortcut:focus-visible { outline-color: #007d78; outline-offset: -3px; }
+.kk-hero--showcase .kk-hero__shortcut-icon { grid-area: icon; color: #087c7b; }
+.kk-hero--showcase .kk-hero__shortcut-icon svg { width: 25px; height: 25px; }
+.kk-hero--showcase .kk-hero__shortcut-label { grid-area: title; font-size: clamp(12px, 1.05vw, 16px); font-weight: 850; line-height: 1.2; }
+.kk-hero--showcase .kk-hero__shortcut-description { grid-area: description; color: #52666c; font-size: 11px; line-height: 1.2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.kk-hero--showcase .kk-hero__shortcut-arrow { grid-area: arrow; color: #087c7b; }
+.kk-hero--showcase + .kayard-home-category-strip { position: relative; z-index: 1; padding-top: 69px !important; border-color: #dce9e7 !important; background: #f2f8f7 !important; }
+@media (max-width: 899.98px) {
+  .kk-hero--showcase { --kk-vpcs-frame-height: 210px; --kk-vpcs-rail-height: 58px; --kk-vpcs-control-space: 22px; --kk-vpcs-card-height: 62px; min-height: 0; }
+  .kk-hero--showcase .kk-hero__inner { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; grid-template-areas: 'copy' 'trust' 'stage' 'actions'; height: auto; padding: 18px 24px 14px; }
+  .kk-hero--showcase .kk-hero__copy { grid-area: copy; max-width: none; padding: 0 2px 6px; }
+  .kk-hero--showcase .kk-hero__title { font-size: clamp(2rem, 5.6vw, 3.2rem); max-width: 16em; margin-top: 7px; -webkit-line-clamp: 2; }
+  .kk-hero--showcase .kk-hero__lead { margin-top: 5px; max-width: 40em; font-size: 14px; -webkit-line-clamp: 2; }
+  .kk-hero--showcase .kk-hero__ctas { display: none; }
+  .kk-hero--showcase .kk-hero__trust { grid-area: trust; padding: 6px 2px; margin: 0 0 8px; border-top: 1px solid #ffffff20; border-bottom: 1px solid #ffffff20; }
+  .kk-hero--showcase .kk-hero__stage { grid-area: stage; height: calc(var(--kk-vpcs-frame-height) + var(--kk-vpcs-rail-height) + var(--kk-vpcs-control-space)); margin-bottom: 7px; }
+  .kk-hero--showcase .kk-hero__frame { border-radius: 12px; }
+  .kk-hero--showcase .kk-hero__frame::after { background: none; }
+  .kk-hero--showcase .kk-hero__stage[data-show-info="true"] .kk-hero__frame::after { background: linear-gradient(0deg, #031a23f5, #031a23b0 21%, transparent 56%); }
+  .kk-hero--showcase .kk-hero__panel { inset: auto 14px 14px; align-items: flex-end; }
+  .kk-hero--showcase .kk-hero__panel-title { font-size: 22px; }
+  .kk-hero--showcase .kk-hero__panel-price { font-size: 22px; }
+  .kk-hero--showcase .kk-hero__promo { width: min(62%, 400px); }
+  .kk-hero--showcase .kk-hero__promo--loading,
+  .kk-hero--showcase .kk-hero__promo--error { width: auto; }
+  .kk-hero--showcase .kk-hero__shortcuts { position: relative; inset: auto; grid-area: actions; grid-template-columns: repeat(2, minmax(0, 1fr)); border-radius: 10px; }
+  .kk-hero--showcase .kk-hero__shortcut:nth-child(3) { border-left: 0; }
+  .kk-hero--showcase .kk-hero__shortcut:nth-child(n+3) { border-top: 1px solid #e0ebe9; }
+  .kk-hero--showcase + .kayard-home-category-strip { padding-top: 14px !important; }
 }
-/* Mobile: compact copy, fixed presentation stage and the same four actions in a 2x2 grid. */
 @media (max-width: 599.98px) {
-  .kk-hero--showcase {
-    --kk-vpcs-frame-height: clamp(158px, 43vw, 202px);
-    --kk-vpcs-rail-height: 66px;
-    --kk-vpcs-control-space: 20px;
-    --kk-vpcs-card-height: 64px;
-    --kk-vpcs-card-bottom: 0px;
-    min-height: 0;
-  }
-  .kk-hero--showcase::after { display: none; }
-  .kk-hero--showcase .kk-hero__bg {
-    background-position: center;
-  }
-  .kk-hero--showcase .kk-hero__fade {
-    background: linear-gradient(90deg, rgba(3, 26, 35, .44), rgba(3, 26, 35, .08) 72%);
-  }
-  .kk-hero--showcase .kk-hero__inner {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: none;
-    grid-template-areas: 'copy' 'trust' 'stage' 'actions';
-    gap: 0;
-    height: auto;
-    min-height: 0;
-    padding: 14px 14px 16px;
-  }
-  .kk-hero--showcase .kk-hero__copy,
-  .kk-hero--showcase .kk-hero__trust,
-  .kk-hero--showcase .kk-hero__stage,
-  .kk-hero--showcase .kk-hero__shortcuts {
-    position: relative;
-    inset: auto;
-    width: auto;
-    max-width: none;
-    transform: none;
-  }
-  .kk-hero--showcase .kk-hero__copy { grid-area: copy; padding: 0 2px 7px; }
-  .kk-hero--showcase .kk-hero__eyebrow { min-height: 23px; padding: 4px 10px; font-size: 9px; }
-  .kk-hero--showcase .kk-hero__title {
-    max-width: 12em;
-    margin-top: 7px;
-    padding-bottom: 4px;
-    font-size: clamp(1.85rem, 8vw, 2.25rem);
-    line-height: .98;
-  }
-  .kk-hero--showcase .kk-hero__title > .kk-hero__accent { display: block; }
-  .kk-hero--showcase .kk-hero__lead { max-width: 30em; margin-top: 5px; font-size: 12px; line-height: 1.34; }
-  .kk-hero--showcase .kk-hero__trust {
-    grid-area: trust;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    min-height: 27px;
-    margin: 0 0 5px;
-    gap: 0;
-    font-size: 10px;
-  }
-  .kk-hero--showcase .kk-hero__trust li {
-    min-width: 0;
-    gap: 5px;
-    padding-right: 6px;
-    white-space: normal;
-    line-height: 1.05;
-  }
-  .kk-hero--showcase .kk-hero__trust li + li { padding-left: 6px; }
-  .kk-hero--showcase .kk-hero__trust li span { max-width: 64px; white-space: normal; }
-  .kk-hero--showcase .kk-hero__trust svg { width: 18px; height: 18px; }
-  .kk-hero--showcase .kk-hero__stage {
-    grid-area: stage;
-    display: grid;
-    grid-template-rows: var(--kk-vpcs-frame-height) var(--kk-vpcs-rail-height);
-    height: calc(var(--kk-vpcs-frame-height) + var(--kk-vpcs-rail-height) + var(--kk-vpcs-control-space));
-    margin: 0 0 8px;
-  }
-  .kk-hero--showcase .kk-hero__panel {
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: 2px 8px;
-    padding: 4px 3px;
-  }
-  .kk-hero--showcase .kk-hero__panel-text { display: contents; }
-  .kk-hero--showcase .kk-hero__panel-eyebrow { grid-column: 1; grid-row: 1; font-size: 9px; }
+  .kk-hero--showcase { --kk-vpcs-frame-height: clamp(158px, 43vw, 202px); --kk-vpcs-rail-height: 66px; --kk-vpcs-control-space: 20px; --kk-vpcs-card-height: 52px; }
+  .kk-hero--showcase .kk-hero__inner { padding: 10px 14px 12px; }
+  .kk-hero--showcase .kk-hero__eyebrow { min-height: 22px; padding: 3px 10px; font-size: 9.5px; }
+  .kk-hero--showcase .kk-hero__title { font-size: clamp(1.7rem, 7.4vw, 2.1rem); margin-top: 6px; line-height: 1; letter-spacing: -.035em; }
+  .kk-hero--showcase .kk-hero__lead { margin-top: 4px; font-size: 12.5px; line-height: 1.32; }
+  .kk-hero--showcase .kk-hero__trust { flex-wrap: nowrap; justify-content: space-between; gap: 4px; margin: 2px 0 7px; font-size: 10px; }
+  .kk-hero--showcase .kk-hero__trust li { flex: 1; gap: 4px; line-height: 1.12; }
+  .kk-hero--showcase .kk-hero__trust svg { width: 17px; height: 17px; }
+  .kk-hero--showcase .kk-hero__stage { margin-bottom: 6px; }
+  .kk-hero--showcase .kk-hero__panel { inset: auto 10px 10px; gap: 8px; }
+  .kk-hero--showcase .kk-hero__panel-text { gap: 3px; }
+  .kk-hero--showcase .kk-hero__panel-eyebrow { font-size: 9px; }
   .kk-hero--showcase .kk-hero__panel-eyebrow svg { width: 12px; height: 12px; }
-  .kk-hero--showcase .kk-hero__panel-price { grid-column: 2; grid-row: 1; padding-left: 0; font-size: 14px; }
-  .kk-hero--showcase .kk-hero__panel-title { grid-column: 1 / -1; grid-row: 2; font-size: 14px; }
-  .kk-hero--showcase .kk-hero__panel-detail { grid-column: 1; grid-row: 3; font-size: 10px; }
-  .kk-hero--showcase .kk-hero__panel-cta { grid-column: 2; grid-row: 3; min-height: 28px; padding-inline: 10px; font-size: 10px; }
-  .kk-hero--showcase .kk-hero__panel-rule { display: none; }
-  .kk-hero--showcase .kk-hero__controls { z-index: 7; }
-  .kk-hero--showcase .kk-hero__ctl { top: calc(var(--kk-vpcs-frame-height) / 2 - 15px); width: 30px; height: 30px; }
-  .kk-hero--showcase .kk-hero__ctl--prev { left: 0; }
-  .kk-hero--showcase .kk-hero__ctl--next { right: 0; }
-  .kk-hero--showcase .kk-hero__dots { bottom: 0; }
-  .kk-hero--showcase .kk-hero__dot { width: 22px; height: 25px; }
-  .kk-hero--showcase .kk-hero__dot span { width: 16px; height: 7px; }
-  .kk-hero--showcase .kk-hero__shortcuts {
-    grid-area: actions;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px;
-    height: auto;
-  }
-  .kk-hero--showcase .kk-hero__shortcut {
-    grid-template-columns: 24px minmax(0, 1fr) 21px;
-    min-height: var(--kk-vpcs-card-height);
-    padding: 7px 8px;
-    column-gap: 6px;
-    border-radius: 13px;
-  }
-  .kk-hero--showcase .kk-hero__shortcut-icon svg { width: 20px; height: 20px; }
-  .kk-hero--showcase .kk-hero__shortcut-label { font-size: 11px; }
-  .kk-hero--showcase .kk-hero__shortcut-description { font-size: 9px; }
-  .kk-hero--showcase .kk-hero__shortcut-arrow { width: 20px; height: 20px; }
-  .kk-hero--showcase .kk-hero__shortcut-arrow svg { width: 14px; height: 14px; }
-  .kk-hero--showcase .kk-hero__promo {
-    inset: 5px;
-    width: auto;
-    max-width: none;
-    padding: 6px 8px;
-    gap: 3px;
-    transform: none;
-    border-radius: 13px;
-  }
-  .kk-hero--showcase .kk-hero__promo-icon { width: 22px; height: 22px; }
-  .kk-hero--showcase .kk-hero__promo-title { font-size: 11px; }
+  .kk-hero--showcase .kk-hero__panel-title { font-size: 16px; }
+  .kk-hero--showcase .kk-hero__panel-detail { font-size: 10px; }
+  .kk-hero--showcase .kk-hero__panel-price { font-size: 17px; }
+  .kk-hero--showcase .kk-hero__panel-cta { min-height: 44px; padding-inline: 10px; font-size: 11px; }
+  .kk-hero--showcase .kk-hero__panel-cta svg { width: 13px; height: 13px; }
+  .kk-hero--showcase .kk-hero__img--cutout { padding: 8px 20px 65px; }
+  /* Keep a wide phone photo above the caption when its native proportions
+     would otherwise hide the front or rear; the same photo fills the stage. */
+  .kk-hero--showcase .kk-hero__image-canvas[data-image-fit="contain"][data-source-shape="landscape"] .kk-hero__img--photo { object-position: center top; }
+  .kk-hero--showcase .kk-hero__ctl--prev,
+  .kk-hero--showcase .kk-hero__ctl--next { top: 43%; }
+  .kk-hero--showcase .kk-hero__ctl--prev { left: 6px; }
+  .kk-hero--showcase .kk-hero__ctl--next { right: 6px; }
+  .kk-hero--showcase .kk-hero__ctl--pause { right: 6px; top: 6px; }
+  .kk-hero--showcase .kk-hero__dots { top: 6px; max-width: calc(100% - 120px); }
+  .kk-hero--showcase .kk-hero__count { left: 8px; top: 14px; }
+  .kk-hero--showcase .kk-hero__promo-art { background-position: 30% center; }
+  .kk-hero--showcase .kk-hero__stage[data-presentation-state="empty"] .kk-hero__frame::after { background: linear-gradient(90deg, #031a2320, #031a23ab 36%, #031a23e8); }
+  .kk-hero--showcase .kk-hero__promo { inset: 0 12px 0 auto; width: min(73%, 265px); gap: 6px; padding: 8px 0; }
+  .kk-hero--showcase .kk-hero__promo-eyebrow { font-size: 9px; }
+  .kk-hero--showcase .kk-hero__promo-title { font-size: 23px; }
   .kk-hero--showcase .kk-hero__promo-body,
-  .kk-hero--showcase .kk-hero__promo-description { font-size: 9px; line-height: 1.12; }
-  .kk-hero--showcase .kk-hero__promo-actions { gap: 5px; margin-top: 1px; }
-  .kk-hero--showcase .kk-hero__state-action { min-height: 25px; padding-inline: 8px; font-size: 9px; }
-  .kk-hero--showcase .kk-hero__state-action svg { width: 12px; height: 12px; }
-  .kk-hero--showcase .kk-hero__promo--loading { min-height: 90px; }
+  .kk-hero--showcase .kk-hero__promo-description { font-size: 12px; line-height: 1.35; }
+  .kk-hero--showcase .kk-hero__state-action { font-size: 11px; padding-inline: 10px; }
+  .kk-hero--showcase .kk-hero__promo-actions { gap: 5px; }
+  .kk-hero--showcase .kk-hero__promo--loading,
+  .kk-hero--showcase .kk-hero__promo--error { inset: 0; width: auto; padding: 12px; }
+  .kk-hero--showcase .kk-hero__promo--error .kk-hero__promo-actions { justify-content: center; }
+  .kk-hero--showcase .kk-hero__shortcut { grid-template-columns: 24px minmax(0, 1fr) 14px; padding: 6px 8px; gap: 2px 6px; }
+  .kk-hero--showcase .kk-hero__shortcut-icon svg { width: 21px; height: 21px; }
+  .kk-hero--showcase .kk-hero__shortcut-label { font-size: 12px; }
+  .kk-hero--showcase .kk-hero__shortcut-description { font-size: 9.5px; white-space: normal; line-height: 1.15; }
+  .kk-hero--showcase .kk-hero__shortcut-arrow svg { width: 14px; height: 14px; }
 }
 @media (max-width: 374.98px) {
   .kk-hero--showcase .kk-hero__inner { padding-inline: 11px; }
-  .kk-hero--showcase .kk-hero__title { font-size: 1.78rem; }
-  .kk-hero--showcase .kk-hero__panel-price { font-size: 12px; }
-  .kk-hero--showcase .kk-hero__panel-cta { padding-inline: 7px; font-size: 9px; }
-  .kk-hero--showcase .kk-hero__shortcut { grid-template-columns: 21px minmax(0, 1fr) 18px; column-gap: 4px; padding-inline: 6px; }
-  .kk-hero--showcase .kk-hero__shortcut-label { font-size: 10px; }
-  .kk-hero--showcase .kk-hero__shortcut-description { font-size: 8px; }
+  .kk-hero--showcase .kk-hero__promo-title { font-size: 20px; }
+  .kk-hero--showcase .kk-hero__promo-body { font-size: 11px; }
+  .kk-hero--showcase .kk-hero__panel-cta { padding-inline: 7px; font-size: 10px; }
+  .kk-hero--showcase .kk-hero__shortcut-description { font-size: 9px; }
 }
-@media (prefers-reduced-motion: reduce) {
-  .kk-hero--showcase .kk-hero__shortcut { transition: none; }
-}
-.kk-hero--showcase + .kayard-home-category-strip {
-  position: relative;
-  z-index: 1;
-  padding-top: 86px !important;
-  border-color: rgba(9, 83, 90, .12) !important;
-  background: var(--kk-vpcs-mint) !important;
-}
-@media (max-width: 899.98px) {
-  .kk-hero--showcase + .kayard-home-category-strip { padding-top: 14px !important; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .kk-hero--showcase .kk-hero__shortcut { transition: none; }
-}
-
-/* The fixed rectangular viewport is the visual window; the photo never defines its size.
-   The foreground information rail remains a separate grid row beneath it. */
-.kk-hero--showcase .kk-hero__frame,
-.kk-hero--showcase .kk-hero__image-canvas,
-.kk-hero--showcase .kk-hero__vehicle,
-.kk-hero--showcase .kk-hero__photo-shell { min-width: 0; min-height: 0; }
-.kk-hero--showcase .kk-hero__panel { position: relative; z-index: 4; }
-@media (max-width: 599.98px) {
-  .kk-hero--showcase .kk-hero__panel {
-    grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-rows: none;
-  }
-}
-
-/* Car-to-car transition: the photograph and its details rail (both keyed per vehicle) fade/slide in together inside the fixed window.
-   Opacity and a small horizontal offset only, so nothing changes size and the window never moves. */
-@keyframes kk-hero-showcase-slide-in {
-  from { opacity: 0; transform: translateX(14px); }
-  to { opacity: 1; transform: translateX(0); }
-}
-.kk-hero--showcase .kk-hero__photo-shell,
-.kk-hero--showcase .kk-hero__panel > * {
-  animation: kk-hero-showcase-slide-in .45s ease-out both;
-}
-@media (prefers-reduced-motion: reduce) {
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes kk-hero-showcase-slide-in { from { opacity: .5; } to { opacity: 1; } }
   .kk-hero--showcase .kk-hero__photo-shell,
-  .kk-hero--showcase .kk-hero__panel > * { animation: none; }
+  .kk-hero--showcase .kk-hero__panel { animation: kk-hero-showcase-slide-in .35s ease-out both; }
 }
-
-/* Phone polish (<600px): removes desktop offsets that leaked into the stacked layout (copy margin-top 38px + hero padding),
-   tightens the copy block and shortcut cards, and stops shortcut descriptions being cut off with an ellipsis.
-   The featured-vehicle stage (frame, details rail, controls) and its order/position are intentionally not modified here. */
-@media (max-width: 599.98px) {
-  .kk-hero.kk-hero--showcase { padding-block: 0; }
-  .kk-hero--showcase .kk-hero__inner { padding: 10px 14px 12px; }
-  .kk-hero--showcase .kk-hero__copy { margin: 0; padding: 0 2px 6px; }
-  .kk-hero--showcase .kk-hero__eyebrow { min-height: 22px; padding: 3px 10px; font-size: 9.5px; letter-spacing: .05em; }
-  .kk-hero--showcase .kk-hero__title {
-    margin-top: 6px;
-    padding-bottom: 2px;
-    font-size: clamp(1.7rem, 7.4vw, 2.1rem);
-    line-height: 1;
-    letter-spacing: -.035em;
-  }
-  .kk-hero--showcase .kk-hero__lead { margin-top: 4px; font-size: 12.5px; line-height: 1.32; }
-  .kk-hero--showcase .kk-hero__trust {
-    min-height: 0;
-    margin: 2px 0 8px;
-    padding: 6px 0;
-    border-top: 1px solid rgba(255, 255, 255, .12);
-    border-bottom: 1px solid rgba(255, 255, 255, .12);
-    font-size: 10.5px;
-    font-weight: 700;
-  }
-  .kk-hero--showcase .kk-hero__trust li { flex: 1 1 0; justify-content: flex-start; padding-inline: 8px 4px; }
-  .kk-hero--showcase .kk-hero__trust li:first-child { padding-left: 2px; }
-  .kk-hero--showcase .kk-hero__trust li span { max-width: none; }
-  .kk-hero--showcase .kk-hero__stage { margin-bottom: 6px; }
-  .kk-hero--showcase .kk-hero__shortcuts { gap: 7px; }
-  .kk-hero--showcase .kk-hero__shortcut {
-    min-height: 58px;
-    padding: 7px 8px;
-    border-radius: 14px;
-    box-shadow: 0 5px 14px rgba(0, 28, 35, .16), inset 0 1px 0 #fff;
-  }
-  .kk-hero--showcase .kk-hero__shortcut-label { font-size: 12px; }
-  .kk-hero--showcase .kk-hero__shortcut-description {
-    display: -webkit-box;
-    font-size: 9.5px;
-    line-height: 1.2;
-    white-space: normal;
-    text-overflow: clip;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-  }
-  .kk-hero--showcase .kk-hero__shortcut:active { transform: scale(.985); }
+@media (prefers-reduced-motion: reduce) {
+  .kk-hero--showcase .kk-hero__promo-loader { animation: none; }
 }

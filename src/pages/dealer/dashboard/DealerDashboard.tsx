@@ -914,6 +914,20 @@ export default function DealerDashboard({ user, onOpenAuth, onNavigate }) {
     const g = visibleDealerNavGroups.find((x) => x.items.some((i) => i.id === activeSection));
     if (g) setClosedGroups((prev) => (prev.includes(g.id) ? prev.filter((x) => x !== g.id) : prev));
   }, [activeSection, dealerApprovalGranted, dealerApprovalStatus, loading, visibleDealerNavGroups]);
+  // The homepage promotion opens the same existing inventory request form.
+  // This is a navigation hint only; the existing verified-dealer and server-side
+  // permission checks are still authoritative. Consume the hint only after mount.
+  useEffect(() => {
+    if (user?.role !== 'dealer' || !dealerApprovalGranted || dealerAccessBlocked || activeSection !== 'inventory' || listingForm || loading) return;
+    const url = new URL(window.location.href);
+    if (url.searchParams.get('mode') !== 'feature') return;
+    const el = document.querySelector<HTMLDetailsElement>('[data-testid="vehicle-requests"]');
+    if (!el) return;
+    el.open = true;
+    el.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
+    url.searchParams.delete('mode');
+    window.history.replaceState(window.history.state, '', url.pathname + url.search + url.hash);
+  }, [user?.role, dealerApprovalGranted, dealerAccessBlocked, activeSection, listingForm, loading, listingsLoaded]);
   if (dealerApplicationRejected) {
     return (
       <div className="min-h-screen bg-[#F6FAF9] flex items-center justify-center px-4">

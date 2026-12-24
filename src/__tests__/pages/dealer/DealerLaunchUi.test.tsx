@@ -119,6 +119,25 @@ describe('Dealer launch UI', () => {
     expect((box as HTMLTextAreaElement).value).toBe('Hello there');
   });
 
+  it('opens the existing featuring request panel from the homepage deep link without submitting', async () => {
+    window.history.replaceState({}, '', '/?nav=dealer-dashboard&section=inventory&mode=feature');
+    renderIt();
+    await screen.findByText('Live Prado');
+    const panel = screen.getByTestId('vehicle-requests') as HTMLDetailsElement;
+    await waitFor(() => expect(panel.open).toBe(true));
+    expect(await within(panel).findByLabelText('Vehicle')).toBeTruthy();
+    expect(api.createVehicleRequest).not.toHaveBeenCalled();
+    expect(window.location.search).not.toContain('mode=feature');
+  });
+
+  it('does not automatically open or submit the featuring request for a pending dealer', async () => {
+    window.history.replaceState({}, '', '/?nav=dealer-dashboard&section=inventory&mode=feature');
+    renderIt({ ...user, status: 'pending', dealerApprovalStatus: 'pending' });
+    await screen.findByText('Live Prado');
+    expect((screen.queryByTestId('vehicle-requests') as HTMLDetailsElement | null)?.open ?? false).toBe(false);
+    expect(api.createVehicleRequest).not.toHaveBeenCalled();
+  });
+
   it('sends a vehicle-specific request and states that a request is not an approval', async () => {
     window.history.replaceState({}, '', '/?nav=dealer-dashboard&section=inventory');
     renderIt();

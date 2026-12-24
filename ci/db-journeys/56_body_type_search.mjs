@@ -5,7 +5,8 @@ import { makeUser, q, check, finish, uid, B } from './lib.mjs';
 const dealer = await makeUser({ tag: 'dl56' }); // a plain account is enough to own the seeded rows
 const tag = uid();
 const ids = {};
-for (const [k, body] of [['wagon', 'Wagon'], ['swagon', 'Station Wagon'], ['truck', 'Truck'], ['pickup', 'Pickup'], ['suv', 'SUV']]) {
+const bodyTypes = [['wagon', 'Wagon'], ['swagon', 'Station Wagon'], ['truck', 'Truck'], ['pickup', 'Pickup'], ['suv', 'SUV']];
+for (const [k, body] of bodyTypes) {
   ids[k] = q(`insert into cars(title,brand,model,year,price,status,dealer_id,sold,body_type) values ('BT56 ${k} ${tag}','Toyota','Probox',2018,1500000,'available','${dealer.id}',false,'${body}') returning id`);
 }
 const get = async (p) => { const r = await fetch(`${B}${p}`); let j = null; try { j = await r.json(); } catch { /* none */ } return { status: r.status, j }; };
@@ -13,7 +14,12 @@ const idsOf = (j) => { const rows = j?.cars || j?.data || []; return (Array.isAr
 const has = (list, ...keys) => keys.every((k) => list.includes(String(ids[k])));
 const only = (list, ...keys) => list.filter((i) => Object.values(ids).map(String).includes(i)).sort().join() === keys.map((k) => String(ids[k])).sort().join();
 
-check('0. stored identifiers are untouched (both spellings exist side by side)', q(`select string_agg(body_type, ',' order by body_type) from cars where title like 'BT56 % ${tag}'`) === 'Pickup,SUV,Station Wagon,Truck,Wagon');
+// Compare exact stored values by fixture identity, not SQL text-sort order:
+// en_US and C database collations order Station Wagon and SUV differently.
+const stored = JSON.parse(q(`select coalesce(json_object_agg(id::text, body_type), '{}'::json) from cars where title like 'BT56 % ${tag}'`));
+check('0. stored identifiers are untouched (both spellings exist side by side)',
+  Object.keys(stored).length === bodyTypes.length && bodyTypes.every(([key, expected]) => stored[ids[key]] === expected),
+  { stored, expected: Object.fromEntries(bodyTypes.map(([key, body]) => [ids[key], body])) });
 
 for (const [label, base] of [['listing endpoint /api/cars', '/api/cars?limit=50&body='], ['search endpoint /api/search', '/api/search?limit=100&body=']]) {
   const w = await get(`${base}${encodeURIComponent('Wagon')}`); const sw = await get(`${base}${encodeURIComponent('Station Wagon')}`);
