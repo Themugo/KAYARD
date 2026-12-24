@@ -6,6 +6,7 @@ import type { BackendCar, CreateCarPayload } from '../../../services/vehicleApi'
 import DealerListingPhotos from './DealerListingPhotos';
 import DealerListingPhotoPicker from './DealerListingPhotoPicker';
 import { FUEL_TYPES, CONDITIONS } from '../../../constants/vehicleOptions';
+import { vehicleIdentity } from '../../../utils/vehicleDisplayName';
 import { formatThousands, parseFormattedNumber, handleFormattedInput } from '../../../utils/numberFormat';
 
 /**
@@ -28,7 +29,6 @@ export const LISTING_CONDITIONS: string[] = [...CONDITIONS];
 const MAX_IMAGES = 10;
 
 interface FormState {
-  title: string;
   brand: string;
   model: string;
   year: string;
@@ -47,14 +47,14 @@ interface FormState {
 type FieldErrors = Partial<Record<keyof FormState | 'images', string>>;
 
 const EMPTY: FormState = {
-  title: '', brand: '', model: '', year: '', price: '', mileage: '',
+  brand: '', model: '', year: '', price: '', mileage: '',
   fuel: '', transmission: '', color: '', condition: '', city: '', bodyType: '', features: '', description: '',
 };
 
 function fromCar(car: BackendCar): FormState {
   const str = (v: unknown) => (v === null || v === undefined ? '' : String(v));
   return {
-    title: str(car.title), brand: str(car.brand), model: str(car.model),
+    brand: str(car.brand), model: str(car.model),
     year: str(car.year), price: formatThousands(car.price), mileage: formatThousands(car.mileage),
     fuel: str(car.fuel).toLowerCase() === 'gasoline' ? 'Petrol' : str(car.fuel), transmission: str(car.transmission), color: str(car.color),
     condition: str(car.condition), city: str(car.city ?? car.location_city),
@@ -66,12 +66,12 @@ function fromCar(car: BackendCar): FormState {
 
 export function validateListing(form: FormState, mode: 'create' | 'edit', imageCount: number): FieldErrors {
   const errors: FieldErrors = {};
-  const title = form.title.trim();
-  if (title.length < 2) errors.title = 'Title must be at least 2 characters.';
-  else if (title.length > 200) errors.title = 'Title must be 200 characters or fewer.';
+  const title = vehicleIdentity(form.brand, form.model);
+  if (form.brand.trim() && form.model.trim() && (title.length < 2 || title.length > 200)) errors.model = 'Brand and model together must identify a vehicle in 2–200 characters.';
   if (!form.brand.trim()) errors.brand = 'Brand is required.';
   // Model, year and price are required by the database; a blank one used to pass this form and fail on the server.
   if (!form.model.trim()) errors.model = 'Model is required.';
+  else if (form.model.trim().length > 100) errors.model = 'Model must be 100 characters or fewer.';
   if (form.year.trim() === '') errors.year = 'Year is required.';
   else {
     const y = Number(form.year);
@@ -102,7 +102,7 @@ export function validateListing(form: FormState, mode: 'create' | 'edit', imageC
 function toPayload(form: FormState): CreateCarPayload {
   const num = (v: string) => (v.trim() === '' ? undefined : Number(v));
   return {
-    title: form.title.trim(),
+    title: vehicleIdentity(form.brand, form.model),
     brand: form.brand.trim(),
     model: form.model.trim() || undefined,
     year: num(form.year),
@@ -251,16 +251,11 @@ const DealerListingForm: React.FC<DealerListingFormProps> = ({ mode, car, onSave
       )}
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <div className="sm:col-span-2">
-          <Field id="listing-title" label="Title" required error={err('title')}>
-            <input id="listing-title" className={inputCls} value={form.title} onChange={set('title')} maxLength={200} disabled={submitting} {...aria('title')} />
-          </Field>
-        </div>
         <Field id="listing-brand" label="Brand" required error={err('brand')}>
           <input id="listing-brand" className={inputCls} value={form.brand} onChange={set('brand')} disabled={submitting} {...aria('brand')} />
         </Field>
         <Field id="listing-model" label="Model" required error={err('model')}>
-          <input id="listing-model" className={inputCls} value={form.model} onChange={set('model')} disabled={submitting} {...aria('model')} />
+          <input id="listing-model" className={inputCls} value={form.model} onChange={set('model')} maxLength={100} disabled={submitting} {...aria('model')} />
         </Field>
         <Field id="listing-year" label="Year" required error={err('year')}>
           <input id="listing-year" inputMode="numeric" className={inputCls} value={form.year} onChange={set('year')} disabled={submitting} {...aria('year')} />

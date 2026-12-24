@@ -20,7 +20,7 @@ vi.mock('../../../services/dealerPlatformApi', () => ({
 }));
 const cars = vi.hoisted(() => [
   { id: 's1', title: '2015 Prado', brand: 'Toyota', model: 'Prado', year: 2015, price: 4000000, status: 'sold', sold: true, listingNumber: 7, views: 1, createdAt: '2026-10-01T10:00:00Z', images: [] },
-  { id: 'a1', title: '2019 CX-5', brand: 'Mazda', model: 'CX-5', year: 2019, price: 3000000, status: 'available', listingNumber: 8, views: 1, createdAt: '2026-10-02T10:00:00Z', images: [] },
+  { id: 'a1', title: 'Mazda CX-5', brand: 'Mazda', model: 'CX-5', year: 2019, price: 3000000, status: 'available', listingNumber: 8, views: 1, createdAt: '2026-10-02T10:00:00Z', images: [] },
 ]);
 vi.mock('../../../services/vehicleApi', () => ({ getMyListings: vi.fn().mockResolvedValue(cars), deleteCar: vi.fn(), markCarSold: vi.fn() }));
 vi.mock('../../../features/escrow/ParticipantEscrowDesk', () => ({ ParticipantEscrowDesk: () => <div /> }));
@@ -32,7 +32,7 @@ describe('Dealer inventory: sold is read-only and numbers are permanent (DA-03, 
 
   it('a sold listing offers no edit, remove or mark-sold action and keeps its number', async () => {
     render(<DealerDashboard user={{ id: 'd1', name: 'Amani', role: 'dealer' }} onOpenAuth={vi.fn()} onNavigate={vi.fn()} />);
-    await screen.findByText('2019 CX-5');
+    await screen.findByText('Mazda CX-5');
     fireEvent.change(screen.getByLabelText('Filter by status'), { target: { value: 'sold' } });
     const row = screen.getAllByTestId('inventory-row')[0];
     expect(within(row).getByTestId('inventory-row-number').textContent).toBe('#7');
@@ -44,7 +44,7 @@ describe('Dealer inventory: sold is read-only and numbers are permanent (DA-03, 
 
   it('the account status / sign out footer is part of the sidebar and the menu button is labelled', async () => {
     render(<DealerDashboard user={{ id: 'd1', name: 'Amani', role: 'dealer' }} onOpenAuth={vi.fn()} onNavigate={vi.fn()} />);
-    await screen.findByText('2019 CX-5');
+    await screen.findByText('Mazda CX-5');
     const footer = screen.getByTestId('dealer-sidebar-footer');
     expect(within(footer).getByRole('button', { name: /Sign out/ })).toBeTruthy();
     const menu = screen.getByRole('button', { name: /Dealer menu/ });

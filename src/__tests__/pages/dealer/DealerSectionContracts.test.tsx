@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, screen, cleanup, fireEvent } from '@testing-library/react';
+import { render, screen, cleanup, fireEvent, waitFor, act, within } from '@testing-library/react';
 
 // Response bodies below mirror backend/controllers/dealerPlatformController.js (`res.json({ success, data })`).
 const api = vi.hoisted(() => ({
@@ -118,6 +118,25 @@ describe('Dealer section response contracts (Phase 14.3)', () => {
     api.getFinanceApplications.mockResolvedValue({ success: true, data: { items: [{ id: 'f1', vehicle: 'Toyota Axio', applicantName: 'J Doe', status: 'pending' }] } });
     await open('finance');
     expect(await screen.findByText('Toyota Axio')).toBeTruthy();
+  });
+
+  it('ignores a late error from a different operations page and retries the requested page', async () => {
+    let rejectAuctions!: (error: Error) => void;
+    api.getAuctionInventory.mockReturnValueOnce(new Promise((_resolve, reject) => { rejectAuctions = reject; }));
+    api.getFinanceApplications.mockResolvedValueOnce({ success: true, data: { items: [{ id: 'f1', vehicle: 'Toyota Axio', status: 'pending' }] } });
+    await open('overview');
+    fireEvent.click(within(screen.getByRole('navigation', { name: 'Dealer workspace' })).getByRole('button', { name: 'Auctions' }));
+    await waitFor(() => expect(api.getAuctionInventory).toHaveBeenCalled());
+    fireEvent.click(within(screen.getByRole('navigation', { name: 'Dealer workspace' })).getByRole('button', { name: 'Finance' }));
+    expect(await screen.findByText('Toyota Axio')).toBeTruthy();
+    await act(async () => rejectAuctions(new Error('late auction failure')));
+    expect(screen.queryByText(/Could not load auctions/)).toBeNull();
+    expect(screen.getByText('Toyota Axio')).toBeTruthy();
+    api.getAuctionInventory.mockResolvedValueOnce({ success: false }).mockResolvedValueOnce({ success: true, data: { items: [] } });
+    fireEvent.click(within(screen.getByRole('navigation', { name: 'Dealer workspace' })).getByRole('button', { name: 'Auctions' }));
+    expect(await screen.findByText('Could not load auctions. Please try again.')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Try Again' }));
+    expect(await screen.findByText('No auctions found for this dealership.')).toBeTruthy();
   });
 
   it('Analytics shows real zeros as 0 but absent fields as unavailable', async () => {

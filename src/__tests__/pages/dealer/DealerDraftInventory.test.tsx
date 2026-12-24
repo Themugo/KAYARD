@@ -27,7 +27,7 @@ import DealerDashboard from '../../../pages/dealer/dashboard/DealerDashboard';
 describe('Dealer private draft inventory (Slice 3)', () => {
   beforeEach(() => { window.history.replaceState({}, '', '/?nav=dealer-dashboard&section=inventory'); });
   afterEach(() => cleanup());
-  const open = async (status: string) => { render(<DealerDashboard user={{ id: 'u1', name: 'Amani', role: 'dealer', status, dealerApprovalStatus: status === 'pending' ? 'pending' : 'approved', accessState: 'active' }} onOpenAuth={vi.fn()} onNavigate={vi.fn()} />); await screen.findByText('2019 Private Draft'); return screen.getAllByTestId('inventory-row')[0]; };
+  const open = async (status: string) => { render(<DealerDashboard user={{ id: 'u1', name: 'Amani', role: 'dealer', status, dealerApprovalStatus: status === 'pending' ? 'pending' : 'approved', accessState: 'active' }} onOpenAuth={vi.fn()} onNavigate={vi.fn()} />); await screen.findByText('Toyota Fortuner'); return screen.getAllByTestId('inventory-row')[0]; };
 
   it('a dealer pending approval sees a private draft with no Publish button and a clear reason', async () => {
     const row = await open('pending');

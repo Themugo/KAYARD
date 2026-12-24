@@ -31,6 +31,7 @@ describe('gallery listing card shows only what the vehicle record supports', () 
     const { container } = render(<GalleryCard vehicle={v} />);
     const text = container.textContent || '';
     for (const t of ['Verified listing', '165,000 km', 'Petrol', 'Automatic', 'Nairobi', 'Available']) expect(text).toContain(t);
+    expect(container.querySelector('article img')?.parentElement?.textContent).not.toContain('Verified listing');
   });
   it('never substitutes unrelated stock photography when a vehicle has no photo', () => {
     const { container, getByTestId } = render(<GalleryCard vehicle={{ ...base, images: [], image: undefined }} />);
@@ -42,7 +43,7 @@ describe('gallery listing card shows only what the vehicle record supports', () 
     render(<GalleryCard vehicle={base} />);
     expect(screen.getByRole('button', { name: 'Next photo' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Previous photo' })).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: /^Save 2016 Toyota Land Cruiser V8/ }));
+    fireEvent.click(screen.getByRole('button', { name: /^Save 2016 Toyota Land Cruiser/ }));
     expect(toggle).toHaveBeenCalledWith('v1');
     fireEvent.click(screen.getByRole('button', { name: /View vehicle details/ }));
     expect(nav).toHaveBeenCalledWith('vehicle_detail', 'v1');

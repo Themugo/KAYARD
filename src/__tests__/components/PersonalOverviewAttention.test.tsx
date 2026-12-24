@@ -22,6 +22,8 @@ describe('PersonalOverview "Needs your attention"', () => {
     const onGo = vi.fn();
     render(<PersonalOverview {...base} onGo={onGo} metrics={{ ...base.metrics, enquiries: ready(2), deals: ready(1) }} trust={{ emailVerified: true, phone: 'unverified' }} />);
     expect(screen.getByText('2 buyer enquiries to answer')).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Your next steps' })).toBeTruthy();
+    expect(screen.queryByRole('heading', { name: 'Needs your attention' })).toBeNull();
     expect(screen.getByText('1 open deal in progress')).toBeTruthy();
     fireEvent.click(screen.getByText('Verify your phone number'));
     expect(onGo).toHaveBeenCalledWith('trust');

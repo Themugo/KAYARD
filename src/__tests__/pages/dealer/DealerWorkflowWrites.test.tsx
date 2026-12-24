@@ -53,7 +53,7 @@ describe('Dealer listing create/edit (Phase 14.4, mocked)', () => {
     fireEvent.click(await screen.findByRole('button', { name: /Add vehicle/i }));
     expect(window.location.search).toContain('mode=new');
     fireEvent.click(screen.getByRole('button', { name: 'Publish vehicle' }));
-    expect(await screen.findByText('Title must be at least 2 characters.')).toBeTruthy();
+    expect(screen.queryByLabelText(/^Title/)).toBeNull();
     expect(screen.getByText('Brand is required.')).toBeTruthy();
     // The database requires model, year and price: a blank one used to pass this form and fail on the server as an opaque 500.
     expect(screen.getByText('Model is required.')).toBeTruthy();
@@ -61,7 +61,7 @@ describe('Dealer listing create/edit (Phase 14.4, mocked)', () => {
     expect(screen.getByText('Price is required.')).toBeTruthy();
     expect(screen.getByText('Add at least one photo.')).toBeTruthy();
     expect(veh.createCar).not.toHaveBeenCalled();
-    fill(/^Title/, 'Prado'); fill(/^Brand/, 'Toyota'); fill(/^Price/, '0'); fill(/^Year/, '1800');  // price input is digits-only (commas), so a negative cannot be typed; zero still must be refused
+    fill(/^Brand/, 'Toyota'); fill(/^Price/, '0'); fill(/^Year/, '1800');  // price input is digits-only (commas), so a negative cannot be typed; zero still must be refused
     fireEvent.click(screen.getByRole('button', { name: 'Publish vehicle' }));
     expect(await screen.findByText('Price must be greater than zero.')).toBeTruthy();
     expect(screen.getByText(/between 1900 and 2030/)).toBeTruthy();
@@ -71,14 +71,14 @@ describe('Dealer listing create/edit (Phase 14.4, mocked)', () => {
     let resolve: (v: unknown) => void = () => {};
     veh.createCar.mockReturnValue(new Promise((r) => { resolve = r; }));
     await open('section=inventory&mode=new');
-    fill(/^Title/, 'Prado TX'); fill(/^Brand/, 'Toyota'); fill(/^Model/, 'Prado'); fill(/^Year/, '2018'); fill(/^Price/, '4800000');
+    fill(/^Brand/, 'Toyota'); fill(/^Model/, 'Prado'); fill(/^Year/, '2018'); fill(/^Price/, '4800000');
     fireEvent.change(screen.getByLabelText(/Photos/), { target: { files: [file()] } });
     const submit = screen.getByRole('button', { name: 'Publish vehicle' });
     fireEvent.click(submit);
     fireEvent.click(screen.getByRole('button', { name: /Saving/ }));
     fireEvent.submit(screen.getByRole('form', { name: 'Add vehicle' }));
     expect(veh.createCar).toHaveBeenCalledTimes(1);
-    expect(veh.createCar.mock.calls[0][0]).toMatchObject({ title: 'Prado TX', brand: 'Toyota', model: 'Prado', year: 2018, price: 4800000 });
+    expect(veh.createCar.mock.calls[0][0]).toMatchObject({ title: 'Toyota Prado', brand: 'Toyota', model: 'Prado', year: 2018, price: 4800000 });
     veh.getMyListings.mockResolvedValue([{ id: 'c2', title: 'Prado TX', brand: 'Toyota', status: 'draft' }]);
     resolve({ success: true, data: { id: 'c2' } });
     expect(await screen.findByText(/Vehicle submitted/)).toBeTruthy();
@@ -89,11 +89,11 @@ describe('Dealer listing create/edit (Phase 14.4, mocked)', () => {
   it('server rejection (403 unverified/unauthorized) is shown, entries are kept, and retry works', async () => {
     veh.createCar.mockRejectedValueOnce(new veh.VehicleApiError('Dealer verification required', 'server', 403)).mockResolvedValueOnce({ success: true, data: { id: 'c3' } });
     await open('section=inventory&mode=new');
-    fill(/^Title/, 'Prado TX'); fill(/^Brand/, 'Toyota'); fill(/^Model/, 'Prado'); fill(/^Year/, '2018'); fill(/^Price/, '4800000');
+    fill(/^Brand/, 'Toyota'); fill(/^Model/, 'Prado'); fill(/^Year/, '2018'); fill(/^Price/, '4800000');
     fireEvent.change(screen.getByLabelText(/Photos/), { target: { files: [file()] } });
     fireEvent.click(screen.getByRole('button', { name: 'Publish vehicle' }));
     expect((await screen.findByRole('alert')).textContent).toContain('Dealer verification required');
-    expect((screen.getByLabelText(/^Title/) as HTMLInputElement).value).toBe('Prado TX');
+    expect((screen.getByLabelText(/^Model/) as HTMLInputElement).value).toBe('Prado');
     fireEvent.click(screen.getByRole('button', { name: 'Publish vehicle' }));
     expect(await screen.findByText(/Vehicle submitted/)).toBeTruthy();
   });
@@ -101,8 +101,9 @@ describe('Dealer listing create/edit (Phase 14.4, mocked)', () => {
   it('edit prefills from the dealer\'s own listing and sends a partial update; cross-owner 403 is surfaced', async () => {
     veh.updateCar.mockRejectedValueOnce(new veh.VehicleApiError('Not authorized to update this listing', 'server', 403));
     await open('section=inventory');
-    fireEvent.click(await screen.findByRole('button', { name: /Edit Prado TX/ }));
-    expect((await screen.findByLabelText(/^Title/) as HTMLInputElement).value).toBe('Prado TX');
+    fireEvent.click(await screen.findByRole('button', { name: /Edit Toyota Prado/ }));
+    expect((await screen.findByLabelText(/^Brand/) as HTMLInputElement).value).toBe('Toyota');
+    expect(screen.queryByLabelText(/^Title/)).toBeNull();
     expect(window.location.search).toContain('mode=edit');
     fill(/^Price/, '4800000');
     fireEvent.click(screen.getByRole('button', { name: 'Save changes' }));
@@ -339,7 +340,7 @@ describe('Dealer photo management and listing removal (Phase 14.6, mocked)', () 
     veh.deleteCar.mockReturnValue(new Promise((r) => { resolve = r; }));
     await open('section=inventory');
     expect(await screen.findByText(/Updated 20 Oct 2026/)).toBeTruthy();
-    fireEvent.click(await screen.findByRole('button', { name: 'Remove Prado TX' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Remove Toyota Prado' }));
     expect(veh.deleteCar).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole('button', { name: 'Remove listing' }));
     expect(await screen.findByRole('button', { name: /Removing/ })).toBeTruthy();
@@ -353,10 +354,10 @@ describe('Dealer photo management and listing removal (Phase 14.6, mocked)', () 
   it('a failed removal keeps the listing and shows the reason; 403 is permission-specific', async () => {
     veh.deleteCar.mockRejectedValue(new veh.VehicleApiError('Not authorized to delete this listing', 'server', 403));
     await open('section=inventory');
-    fireEvent.click(await screen.findByRole('button', { name: 'Remove Prado TX' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Remove Toyota Prado' }));
     fireEvent.click(screen.getByRole('button', { name: 'Remove listing' }));
     expect((await screen.findByRole('alert')).textContent).toContain('do not have permission');
-    expect(screen.getByText('Prado TX')).toBeTruthy();
+    expect(screen.getByText('Toyota Prado')).toBeTruthy();
     expect(screen.queryByText('Listing removed from your inventory.')).toBeNull();
   });
 
@@ -378,10 +379,10 @@ describe('Dealer photo management and listing removal (Phase 14.6, mocked)', () 
   it('a server-side delete block (409) keeps the listing and shows the reason (14.7)', async () => {
     veh.deleteCar.mockRejectedValue(new veh.VehicleApiError('This listing has bids and cannot be deleted.', 'server', 409));
     await open('section=inventory');
-    fireEvent.click(await screen.findByRole('button', { name: 'Remove Prado TX' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Remove Toyota Prado' }));
     fireEvent.click(screen.getByRole('button', { name: 'Remove listing' }));
     expect((await screen.findByRole('alert')).textContent).toContain('has bids');
-    expect(screen.getByText('Prado TX')).toBeTruthy();
+    expect(screen.getByText('Toyota Prado')).toBeTruthy();
   });
 
   it('auction listings are not removable from this screen', async () => {

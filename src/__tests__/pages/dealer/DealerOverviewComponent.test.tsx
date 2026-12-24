@@ -18,7 +18,7 @@ afterEach(cleanup);
 describe('DealerOverview', () => {
   it('renders the hero, KPIs, donut legend, trend, attention and health from real data only', () => {
     render(<DealerOverview {...base} data={data} />);
-    expect(screen.getByText('Run your dealership from one place')).toBeTruthy();
+    expect(screen.getByText('Your dealership, at a glance')).toBeTruthy();
     expect(screen.getByTestId('kpi-inventory-value').textContent).toBe('10');
     expect(screen.getByTestId('kpi-leads-value').textContent).toBe('3');
     expect(screen.getByTestId('kpi-sales-value').textContent).toBe('2');
@@ -42,6 +42,13 @@ describe('DealerOverview', () => {
     expect(screen.getByTestId('inventory-empty')).toBeTruthy();
     expect(screen.getByTestId('sales-empty')).toBeTruthy();
     expect(screen.getByTestId('attention-empty')).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'All caught up' })).toBeTruthy();
+    expect(screen.queryByRole('heading', { name: 'Needs your attention' })).toBeNull();
+  });
+  it('does not claim all clear when the backend reports unavailable sources', () => {
+    render(<DealerOverview {...base} data={{ ...data, attention: [], unavailable: ['team_activity'] }} />);
+    expect(screen.queryByTestId('attention-empty')).toBeNull();
+    expect(screen.getByText('Actions are temporarily unavailable.')).toBeTruthy();
   });
   it('quick actions let an approved dealer list and add staff directly, and request reviewed featuring', () => {
     const onOpen = vi.fn(); const onAdd = vi.fn(); const onRequestFeature = vi.fn();
@@ -50,8 +57,7 @@ describe('DealerOverview', () => {
     fireEvent.click(within(qa).getByRole('button', { name: 'List a new vehicle' })); expect(onAdd).toHaveBeenCalled();
     fireEvent.click(within(qa).getByRole('button', { name: 'Request featuring' })); expect(onRequestFeature).toHaveBeenCalled();
     fireEvent.click(within(qa).getByRole('button', { name: 'Add staff' })); expect(onOpen).toHaveBeenCalledWith('team');
-    expect(qa.textContent).toMatch(/List vehicles and add staff directly/);
-    expect(qa.textContent).toMatch(/request featuring, which KAYARD.KE reviews/);
+    expect(qa.textContent).toContain('Quick actions');
   });
   it('hero and attention actions call the real navigation handlers', () => {
     const onOpen = vi.fn(); const onAdd = vi.fn();
