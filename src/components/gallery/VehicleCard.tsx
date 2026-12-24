@@ -1,3 +1,4 @@
+import { vehicleDisplayName } from '../../utils/vehicleDisplayName';
 import { useState } from 'react';
 import type { FC, KeyboardEvent, MouseEvent, ReactNode } from 'react';
 import {
@@ -53,9 +54,8 @@ export const VehicleCard: FC<VehicleCardProps> = ({ vehicle, viewMode = 'grid' }
   const priceText = Number.isFinite(priceVal) && priceVal > 0 ? `Ksh ${Number(priceVal).toLocaleString()}` : 'Price on request';
   const priceLabel = showBid ? 'Current bid' : isAuction ? 'Starting price' : 'Asking price';
 
-  const fullTitle = vehicle.title
-    ? (vehicle.title.startsWith(String(vehicle.year)) ? vehicle.title : `${vehicle.year} ${vehicle.title}`)
-    : `${vehicle.year} ${vehicle.make} ${vehicle.model}`;
+  const identity = vehicleDisplayName(vehicle);
+  const fullTitle = vehicle.year && !identity.startsWith(String(vehicle.year) + ' ') ? `${vehicle.year} ${identity}` : identity;
 
   const availability = vehicle.status === 'sold' ? { text: 'Sold', tone: 'sold' } : vehicle.status === 'pending' ? { text: 'Pending', tone: 'pending' } : vehicle.status === 'active' ? { text: 'Available', tone: 'ok' } : null;
   const auctionBadge = lifecycle === 'live' ? 'Live auction' : lifecycle === 'draft' ? 'Upcoming auction' : lifecycle === 'ended' ? 'Auction ended' : isAuction ? 'Auction' : null;
@@ -132,11 +132,6 @@ export const VehicleCard: FC<VehicleCardProps> = ({ vehicle, viewMode = 'grid' }
               <Gavel className="w-3 h-3" aria-hidden="true" />{auctionBadge}
             </span>
           )}
-          {vehicle.verified && (
-            <span className="inline-flex items-center gap-1 rounded-full bg-white/95 px-2.5 py-1 text-[11px] font-bold text-emerald-700 shadow-xs">
-              <CheckCircle2 className="w-3 h-3" aria-hidden="true" />Verified listing
-            </span>
-          )}
         </div>
 
         <button
@@ -163,6 +158,7 @@ export const VehicleCard: FC<VehicleCardProps> = ({ vehicle, viewMode = 'grid' }
             {availability.text}
           </span>
         )}
+        {vehicle.verified && <p className="flex items-center gap-1 text-xs font-semibold text-emerald-700"><CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />Verified listing</p>}
         <h3 className="text-base sm:text-[1.05rem] font-bold text-[#0A3340] leading-snug line-clamp-2 break-words">{fullTitle}</h3>
         <div className="min-w-0">
           <p className="text-[11px] font-semibold text-[#64748B]">{priceLabel}</p>

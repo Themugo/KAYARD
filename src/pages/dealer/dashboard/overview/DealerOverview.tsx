@@ -32,14 +32,14 @@ const Kpi: React.FC<{ id: string; icon: React.ElementType; label: string; value:
       {!loading && <Trend d={trend} testId={`kpi-${id}-trend`} />}
     </>
   );
-  const cls = 'dcc-card flex min-h-[78px] items-center gap-3 px-4 py-3';
+  const cls = 'dcc-card dcc-kpi flex min-h-[78px] items-center gap-3 px-4 py-3';
   return onOpen
     ? <button type="button" onClick={onOpen} aria-label={`${openLabel}: ${label}`} data-testid={`kpi-${id}`} className={`${cls} dcc-focus w-full text-left hover:border-[#B9D3CF]`}>{body}</button>
     : <div data-testid={`kpi-${id}`} className={cls}>{body}</div>;
 };
 
 const ATT_ICON: Record<string, React.ElementType> = { inventory: Car, leads: MessageSquare, auctions: Gavel, banking: Landmark, escrow: ShieldCheck, team: Building2 };
-const SEV_DOT: Record<string, string> = { critical: 'text-[#D92D20]', warning: 'text-[#D92D20]', info: 'text-[#D92D20]' };
+const SEV_DOT: Record<string, string> = { critical: 'text-[#D92D20]', warning: 'text-[#A25B12]', info: 'text-[#087E7B]' };
 
 const DealerOverview: React.FC<Props> = (p) => {
   const d = p.data; const known = !!d;
@@ -52,24 +52,24 @@ const DealerOverview: React.FC<Props> = (p) => {
     ? (added > 0 ? { direction: 'up', text: `+${added}${total - added > 0 ? ` (${Math.round((added / (total - added)) * 100)}%)` : ''}`, label: `${added} ${added === 1 ? 'vehicle' : 'vehicles'} added in the last ${days} days` } : { direction: 'flat', text: '0', label: `No vehicles added in the last ${days} days` }) : null;
   const health = healthRows(d?.health, p.verification);
   const attention = (d?.attention || []).slice(0, 6);
+  const hasWarning = attention.some((item) => item.severity === 'critical' || item.severity === 'warning');
+  const allClear = !p.loading && !!d && Array.isArray(d.attention) && attention.length === 0 && !d.unavailable?.length;
   const summary = (l: NonNullable<OverviewData['listings']>) => `${l.active} published, ${l.pendingApproval} on hold, ${l.sold} sold, ${l.draft} draft`;
   return (
     <div className="dcc space-y-4" data-testid="dealer-command-overview">
       {/* HERO */}
-      <section aria-label="Dealership command centre" data-testid="dealer-command-banner" className="dcc-hero px-6 py-5 sm:px-8 sm:py-6">
+      <section aria-label="Dealership command centre" data-testid="dealer-command-banner" className="dcc-hero dcc-workspace-banner">
         <div aria-hidden="true" className="dcc-hero-slash" />
         <div aria-hidden="true" className="dcc-hero-photo" style={{ backgroundImage: `url('${p.heroImage || '/hero/kayard-land-cruiser-cutout.png'}')`, backgroundSize: 'contain', backgroundPosition: 'right 3% center' }} />
         <div className="dcc-hero-copy">
-          <p className="text-[11px] font-extrabold uppercase tracking-[.14em] text-[var(--dcc-teal)]">KAYARD.KE · Dealer account</p>
-          <h2 className="mt-1 text-[26px] font-extrabold leading-tight sm:text-[30px]">Run your dealership from one place</h2>
-          <p className="mt-1 text-sm text-white/85">Inventory, enquiries, auctions, payouts and your team — all secure and connected.</p>
+          <h2 className="text-xl font-extrabold leading-tight sm:text-2xl">Your dealership, at a glance</h2>
+          <p className="mt-1 text-sm text-white/85">Manage vehicles, buyers and your team.</p>
         </div>
       </section>
 
       {/* QUICK ACTIONS: the everyday jobs, in plain words. Approved dealers can list and add staff directly; featuring requests still receive platform review. */}
       <section aria-label="Quick actions" data-testid="quick-actions" className="dcc-card p-4">
-        <h3 className="text-[15px] font-bold leading-tight">What would you like to do?</h3>
-        <p className="text-xs text-[var(--dcc-muted)]">Your dealership is approved. List vehicles and add staff directly. You may also request featuring, which KAYARD.KE reviews.</p>
+        <h3 className="text-[15px] font-bold leading-tight">Quick actions</h3>
         <div className="mt-3 dcc-quick grid grid-cols-2 gap-2 lg:grid-cols-4">
           <button type="button" onClick={p.onAdd} data-testid="qa-add" className="dcc-btn dcc-btn-primary justify-start whitespace-normal text-left"><Plus className="h-4 w-4 shrink-0" aria-hidden="true" />List a new vehicle</button>
           {p.onRequestFeature && <button type="button" onClick={p.onRequestFeature} data-testid="qa-feature" className="dcc-btn dcc-btn-ghost-dark justify-start whitespace-normal text-left"><Sparkles className="h-4 w-4 shrink-0" aria-hidden="true" />Request featuring</button>}
@@ -79,7 +79,7 @@ const DealerOverview: React.FC<Props> = (p) => {
       </section>
 
       {/* KPI ROW */}
-      <section aria-label="Key figures" className="grid grid-cols-1 gap-4 min-[560px]:grid-cols-2 xl:grid-cols-4" data-testid="kpi-row">
+      <section aria-label="Key figures" className="dcc-kpi-grid grid grid-cols-2 gap-3 xl:grid-cols-4" data-testid="kpi-row">
         <Kpi id="inventory" icon={Car} label="Total Inventory" loading={p.loading} value={d?.listings ? d.listings.total : '—'} trend={invTrend} onOpen={() => p.onOpen('inventory')} openLabel="Open inventory" />
         {canLeads && <Kpi id="leads" icon={MessageSquare} label="Active Leads" loading={p.loading} value={activeStages ?? (d?.leads ? d.leads.totalLeads : '—')} trend={delta(d?.period?.leads?.received, d?.period?.leads?.previousReceived)} onOpen={() => p.onOpen('leads')} openLabel="Open leads" />}
         {(!known || !!sales) && <Kpi id="sales" icon={BarChart3} label={`Sales (${days} days)`} loading={p.loading} value={sales ? sales.count : '—'} trend={delta(sales?.count, sales?.previousCount)} />}
@@ -111,11 +111,11 @@ const DealerOverview: React.FC<Props> = (p) => {
             : <div className="mt-2"><SalesTrendChart trend={sales.trend} /></div>}
         </section>
 
-        <section aria-labelledby="dcc-att-title" className="rounded-[var(--dcc-radius)] border border-[#F4C7C3] bg-[#FEF6F5] p-5 lg:col-span-2 xl:col-span-1" data-testid="dealer-needs-attention">
-          <h3 id="dcc-att-title" className="flex items-center gap-2 text-[17px] font-bold text-[#B42318]"><AlertTriangle className="h-5 w-5" aria-hidden="true" />Needs your attention</h3>
+        <section aria-labelledby="dcc-att-title" className={`dcc-card dcc-attention p-4 lg:col-span-2 xl:col-span-1 ${!p.loading && hasWarning ? 'dcc-attention-warning' : allClear ? 'dcc-attention-clear' : ''}`} data-testid="dealer-needs-attention">
+          <h3 id="dcc-att-title" className="flex items-center gap-2 text-[16px] font-bold">{allClear ? <CheckCircle2 className="h-5 w-5 shrink-0" aria-hidden="true" /> : !p.loading && hasWarning ? <AlertTriangle className="h-5 w-5 shrink-0" aria-hidden="true" /> : <Info className="h-5 w-5 shrink-0" aria-hidden="true" />}{allClear ? 'All caught up' : !p.loading && hasWarning ? 'Needs your attention' : 'Action centre'}</h3>
           {p.loading ? <div role="status" aria-label="Loading actions" className="mt-4 space-y-2">{[0, 1, 2].map((i) => <div key={i} className="h-10 animate-pulse rounded-lg bg-white/70" />)}</div>
-            : !d ? <p className="mt-4 text-sm text-[var(--dcc-muted)]">Actions are unavailable until your figures load.</p>
-            : attention.length === 0 ? <p className="mt-4 flex items-center gap-2 rounded-xl bg-white px-3 py-3 text-sm font-semibold text-[#0F7A4A]" data-testid="attention-empty"><CheckCircle2 className="h-5 w-5" aria-hidden="true" />You're all caught up. Nothing needs your attention.</p>
+            : !d || !Array.isArray(d.attention) || (!attention.length && !!d.unavailable?.length) ? <p className="mt-2 text-sm text-[var(--dcc-muted)]">Actions are temporarily unavailable.</p>
+            : allClear ? <p role="status" className="mt-2 text-sm" data-testid="attention-empty">No outstanding actions.</p>
             : <ul className="mt-3 space-y-1.5" data-testid="attention-queue">{attention.map((it) => { const Icon = ATT_ICON[it.target.section] || Info; return (
                 <li key={it.id}><button type="button" onClick={() => p.onOpen(it.target.section)} className="dcc-focus flex min-h-[44px] w-full items-center gap-3 rounded-xl bg-white px-3 py-2 text-left text-sm hover:shadow-sm" data-testid={`attention-${it.id}`}>
                   <Icon className={`h-5 w-5 shrink-0 ${SEV_DOT[it.severity] || ''}`} aria-hidden="true" /><span className="min-w-0 flex-1"><strong className="font-bold">{it.count}</strong> {it.label}</span><ChevronRight className="h-4 w-4 shrink-0 text-[var(--dcc-muted)]" aria-hidden="true" /></button></li>

@@ -101,8 +101,8 @@ export default function PersonalOverview({ density, sourceError, listings, listi
     <div className="space-y-4" data-kayard-personal-overview="true">
       {sourceError && <div role="alert" className="rounded-xl border border-[#B8D9D6] bg-[#F5FBFA] p-3 text-xs font-semibold text-[#0A3545]">{sourceError}</div>}
       {attention.length > 0 && (
-        <section className="rounded-xl border border-[#F2D9A6] bg-[#FFFBF0] p-3 sm:p-4" aria-labelledby="overview-attention-title" data-kayard-attention="true">
-          <div className="flex items-center gap-2"><Bell size={15} className="text-[#9A5B13]" aria-hidden="true" /><h2 id="overview-attention-title" className="text-sm font-black text-[#5C3A0B]">Needs your attention</h2></div>
+        <section className={`rounded-xl border p-3 sm:p-4 ${trust.emailVerified === false ? 'border-[#F2D9A6] bg-[#FFFBF0]' : 'border-[#D7E7E4] bg-white'}`} aria-labelledby="overview-attention-title" data-kayard-attention="true">
+          <div className="flex items-center gap-2"><Bell size={15} className={trust.emailVerified === false ? "text-[#9A5B13]" : "text-[#087E7B]"} aria-hidden="true" /><h2 id="overview-attention-title" className="text-sm font-black text-[#0A3340]">{trust.emailVerified === false ? "Needs your attention" : "Your next steps"}</h2></div>
           <ul className="mt-2 divide-y divide-[#F2D9A6]/70">
             {attention.map((a) => (
               <li key={a.key}><button type="button" onClick={a.run} className="flex min-h-12 w-full items-center gap-3 py-1.5 text-left"><span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-white text-[#9A5B13] ring-1 ring-[#F2D9A6]"><a.icon size={15} aria-hidden="true" /></span><span className="min-w-0 flex-1"><span className="block text-sm font-bold text-[#3B2A0A]">{a.label}</span><span className="block text-[11px] text-[#7A5A1E]">{a.desc}</span></span><ChevronRight size={16} className="shrink-0 text-[#9A5B13]" aria-hidden="true" /></button></li>

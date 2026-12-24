@@ -30,13 +30,13 @@ import DealerDashboard from '../../../pages/dealer/dashboard/DealerDashboard';
 describe('Dealer inventory: pause, republish and status labels', () => {
   beforeEach(() => { window.history.replaceState({}, '', '/?nav=dealer-dashboard&section=inventory'); setVis.mockReset(); });
   afterEach(() => cleanup());
-  const open = async () => { render(<DealerDashboard user={{ id: 'd1', name: 'Amani', role: 'dealer' }} onOpenAuth={vi.fn()} onNavigate={vi.fn()} />); await screen.findByText('2019 CX-5'); };
+  const open = async () => { render(<DealerDashboard user={{ id: 'd1', name: 'Amani', role: 'dealer', dealerApprovalStatus: 'approved', accessState: 'active' }} onOpenAuth={vi.fn()} onNavigate={vi.fn()} />); await screen.findByText('Mazda CX-5'); };
 
   it('shows one status vocabulary and the right control per status', async () => {
     await open();
     const rows = screen.getAllByTestId('inventory-row');
-    const active = rows.find((r) => within(r).queryByText('2019 CX-5'))!;
-    const paused = rows.find((r) => within(r).queryByText('2017 Fielder'))!;
+    const active = rows.find((r) => within(r).queryByText('Mazda CX-5'))!;
+    const paused = rows.find((r) => within(r).queryByText('Toyota Fielder'))!;
     expect(within(active).getByText('Active')).toBeTruthy();
     expect(within(active).getByTestId('listing-pause')).toBeTruthy();
     expect(within(active).queryByTestId('listing-publish')).toBeNull();
@@ -47,7 +47,7 @@ describe('Dealer inventory: pause, republish and status labels', () => {
   it('pausing updates the row and keeps its listing number', async () => {
     setVis.mockResolvedValue({ success: true, status: 'hidden' });
     await open();
-    const row = screen.getAllByTestId('inventory-row').find((r) => within(r).queryByText('2019 CX-5'))!;
+    const row = screen.getAllByTestId('inventory-row').find((r) => within(r).queryByText('Mazda CX-5'))!;
     fireEvent.click(within(row).getByTestId('listing-pause'));
     await within(row).findByText('Paused');
     expect(setVis).toHaveBeenCalledWith('a1', 'pause');
@@ -57,7 +57,7 @@ describe('Dealer inventory: pause, republish and status labels', () => {
   it('a refused republish leaves the row unchanged and shows the reason', async () => {
     setVis.mockResolvedValue({ success: false, message: 'Add the missing details before publishing: photos.' });
     await open();
-    const row = screen.getAllByTestId('inventory-row').find((r) => within(r).queryByText('2017 Fielder'))!;
+    const row = screen.getAllByTestId('inventory-row').find((r) => within(r).queryByText('Toyota Fielder'))!;
     fireEvent.click(within(row).getByTestId('listing-publish'));
     expect((await within(row).findByTestId('visibility-error')).textContent).toMatch(/photos/);
     expect(within(row).getByText('Paused')).toBeTruthy();
@@ -72,6 +72,6 @@ describe('Dealer inventory: pause, republish and status labels', () => {
     fireEvent.change(screen.getByLabelText('Filter by status'), { target: { value: 'hidden' } });
     const rows = screen.getAllByTestId('inventory-row');
     expect(rows).toHaveLength(1);
-    expect(within(rows[0]).getByText('2017 Fielder')).toBeTruthy();
+    expect(within(rows[0]).getByText('Toyota Fielder')).toBeTruthy();
   });
 });

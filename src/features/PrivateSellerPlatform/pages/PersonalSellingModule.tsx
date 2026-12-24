@@ -1,3 +1,4 @@
+import { vehicleIdentity, vehicleDisplayName } from '../../../utils/vehicleDisplayName';
 // ============================================================
 // KAYARD PERSONAL SELLING MODULE
 // Listing creation and management rendered inside the canonical DashboardHub
@@ -401,7 +402,7 @@ function ListingWizardSection({ draft, setDraft, draftStorageKey, onNavigate, on
       const v = form.vehicleInfo; const d = form.details; const c = form.condition;
       const description = [d.description, c.exterior && `Exterior: ${c.exterior}`, c.interior && `Interior: ${c.interior}`, c.engine && `Engine: ${c.engine}`, c.tyres && `Tyres: ${c.tyres}`, c.knownIssues && `Known issues: ${c.knownIssues}`, c.serviceHistory && `Service history: ${c.serviceHistory}`].filter(Boolean).join('\n\n');
       const listingPayload = {
-        title: `${v.year} ${v.make} ${v.model}`.trim(), brand: v.make.trim(), model: v.model.trim(), year: Number(v.year),
+        title: vehicleIdentity(v.make, v.model), brand: v.make.trim(), model: v.model.trim(), year: Number(v.year),
         vin: v.vin.trim() || undefined, registrationNumber: v.registration.trim() || undefined,
         bodyType: v.bodyType || undefined, mileage: Number(d.mileage) || 0, fuel: d.fuelType, transmission: d.transmission,
         color: d.color || undefined, condition: d.condition, description, city: d.city.trim(), price: Number(form.pricing.askingPrice),
@@ -540,7 +541,7 @@ function PersonalListingPhotoManager({ listing, onChanged }: { listing: BackendC
 
 function ListingQualitySection({ listings, loading, error, onRefresh, onNavigate }: { listings: BackendCar[]; loading: boolean; error?: string; onRefresh: () => void; onNavigate?: (nav: string) => void }) {
   const [editingId, setEditingId] = useState<string | null>(null);
-  const [editValues, setEditValues] = useState({ title: '', brand: '', model: '', year: '', price: '', mileage: '', fuel: '', transmission: '', bodyType: '', color: '', condition: '', city: '', description: '', features: '' });
+  const [editValues, setEditValues] = useState({ brand: '', model: '', year: '', price: '', mileage: '', fuel: '', transmission: '', bodyType: '', color: '', condition: '', city: '', description: '', features: '' });
   const [editSnapshot, setEditSnapshot] = useState('');
   const [savingId, setSavingId] = useState<string | null>(null);
   const [removingId, setRemovingId] = useState<string | null>(null);
@@ -553,7 +554,7 @@ function ListingQualitySection({ listings, loading, error, onRefresh, onNavigate
   const beginEdit = (listing: BackendCar) => {
     setActionError(''); setActionNotice(''); setEditingId(listing.id);
     const next = {
-      title: String(listing.title || ''), brand: String(listing.brand || ''), model: String(listing.model || ''), year: String(listing.year ?? ''),
+      brand: String(listing.brand || ''), model: String(listing.model || ''), year: String(listing.year ?? ''),
       price: String(listing.price ?? ''), mileage: String(listing.mileage ?? ''), fuel: String(listing.fuel || ''), transmission: String(listing.transmission || ''),
       bodyType: String(listing.bodyType || listing.body_type || ''), color: String(listing.color || ''), condition: String(listing.condition || ''),
       city: String(listing.city || listing.location_city || ''), description: String(listing.description || ''), features: Array.isArray(listing.features) ? listing.features.join(', ') : '',
@@ -574,7 +575,7 @@ function ListingQualitySection({ listings, loading, error, onRefresh, onNavigate
 
   const saveEdit = async (listing: BackendCar) => {
     const price = Number(editValues.price); const mileage = Number(editValues.mileage); const year = Number(editValues.year);
-    if (editValues.title.trim().length < 2 || !editValues.brand.trim() || !editValues.model.trim()) { setActionError('Enter a listing title, vehicle make and model.'); return; }
+    if (!editValues.brand.trim() || !editValues.model.trim() || vehicleIdentity(editValues.brand, editValues.model).length < 2 || vehicleIdentity(editValues.brand, editValues.model).length > 200 || editValues.model.trim().length > 100) { setActionError('Enter a valid vehicle brand and model.'); return; }
     if (!Number.isInteger(year) || year < 1900 || year > 2030) { setActionError('Enter a valid vehicle year.'); return; }
     if (!Number.isFinite(price) || price <= 0 || price > 100000000) { setActionError('Enter a valid asking price greater than zero.'); return; }
     if (!Number.isFinite(mileage) || mileage < 0 || mileage > 2000000) { setActionError('Enter a valid mileage of zero or more.'); return; }
@@ -584,7 +585,7 @@ function ListingQualitySection({ listings, loading, error, onRefresh, onNavigate
     setSavingId(listing.id); setActionError(''); setActionNotice('');
     try {
       const result = await updateCar(listing.id, {
-        title: editValues.title.trim(), brand: editValues.brand.trim(), model: editValues.model.trim(), year,
+        title: vehicleIdentity(editValues.brand, editValues.model), brand: editValues.brand.trim(), model: editValues.model.trim(), year,
         price, mileage, city: editValues.city.trim(), fuel: editValues.fuel.trim(), transmission: editValues.transmission.trim(),
         bodyType: editValues.bodyType.trim(), color: editValues.color.trim(), condition: editValues.condition.trim(),
         description: editValues.description.trim(), features: editValues.features.split(',').map((value) => value.trim()).filter(Boolean),
@@ -670,9 +671,9 @@ function ListingQualitySection({ listings, loading, error, onRefresh, onNavigate
         return (
           <article key={l.id} data-kayard-listing-card={l.id} className="rounded-xl border border-[#DCE9E7] bg-white p-3 shadow-[0_1px_2px_rgba(8,43,64,.05)] transition-shadow hover:shadow-[0_6px_18px_rgba(8,43,64,.07)] sm:p-4">
             <div className="flex min-w-0 flex-row items-start gap-3 sm:gap-4">
-              <ListingThumb src={l.images?.[0]?.thumb || l.images?.[0]?.url} fallback={l.images?.[0]?.url} alt={l.title || `${l.brand} ${l.model}`} count={l.images?.length || 0} className="h-24 w-28 sm:h-28 sm:w-40" />
+              <ListingThumb src={l.images?.[0]?.thumb || l.images?.[0]?.url} fallback={l.images?.[0]?.url} alt={vehicleDisplayName(l)} count={l.images?.length || 0} className="h-24 w-28 sm:h-28 sm:w-40" />
               <div className="min-w-0 flex-1">
-                <div className="flex flex-wrap items-start justify-between gap-2"><div className="min-w-0 flex-1">{typeof l.listingNumber === 'number' && <p data-testid="listing-number" className="mb-0.5 text-[11px] font-black uppercase tracking-wider text-[#176B87]" title="Your listing number: 1 is your first listing. It does not change when you filter or sort.">Listing #{l.listingNumber}</p>}<h3 className="break-words text-sm font-black leading-5 text-[#082B40] sm:text-base">{l.title || `${l.year} ${l.brand} ${l.model}`}</h3><p className="mt-1 text-[11px] leading-4 text-[#475569]">{facts || 'Vehicle details need completing'}</p></div><ListingStatusBadge status={l.status || 'unknown'} label={statusLabel}/></div>
+                <div className="flex flex-wrap items-start justify-between gap-2"><div className="min-w-0 flex-1">{typeof l.listingNumber === 'number' && <p data-testid="listing-number" className="mb-0.5 text-[11px] font-black uppercase tracking-wider text-[#176B87]" title="Your listing number: 1 is your first listing. It does not change when you filter or sort.">Listing #{l.listingNumber}</p>}<h3 className="break-words text-sm font-black leading-5 text-[#082B40] sm:text-base">{vehicleDisplayName(l)}</h3><p className="mt-1 text-[11px] leading-4 text-[#475569]">{facts || 'Vehicle details need completing'}</p></div><ListingStatusBadge status={l.status || 'unknown'} label={statusLabel}/></div>
                 <div className="mt-2 flex flex-wrap items-center justify-between gap-2"><div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1"><span className="text-base font-black text-[#0B6B63]">{Number(l.price) > 0 ? `KES ${Number(l.price).toLocaleString('en-KE')}` : 'Price not set'}</span><span data-testid="photo-count" className="text-[11px] font-semibold text-[#5B7480]">{(l.images?.length || 0)} photo{(l.images?.length || 0) === 1 ? '' : 's'}</span>{typeof l.views === 'number' && <span className="text-[11px] font-semibold text-[#5B7480]">{l.views.toLocaleString('en-KE')} views</span>}</div><div className="flex items-center gap-2" title="Listing completeness"><ListingScoreRing score={completeness.score}/><span className="max-w-[86px] text-[10px] font-semibold uppercase leading-4 tracking-wide text-[#5B7480]">Listing completeness</span></div></div>
               </div>
             </div>
@@ -692,7 +693,6 @@ function ListingQualitySection({ listings, loading, error, onRefresh, onNavigate
             {!permissions && <p className="mt-2 text-xs text-[#0A3340]">Listing actions are not available for this listing yet. Refresh the page; if this continues, contact support.</p>}
             {isEditing && <form className="mt-4 space-y-4 border-t border-[#E5EFED] pt-4" onSubmit={(event) => { event.preventDefault(); void saveEdit(l); }}>
               <section className="grid gap-3 sm:grid-cols-2"><div className="sm:col-span-2"><h4 className="text-xs font-black uppercase tracking-wide text-[#176B87]">Vehicle identity</h4></div>
-                <label className="text-xs font-bold text-[#526875] sm:col-span-2">Listing title<input required minLength={2} maxLength={200} value={editValues.title} onChange={(event) => setEditValues((current) => ({ ...current, title: event.target.value }))} className="mt-1 min-h-11 w-full rounded-lg border border-[#DCE9E7] px-3 text-sm text-[#0A3340]"/></label>
                 <label className="text-xs font-bold text-[#526875]">Make<input required minLength={1} value={editValues.brand} onChange={(event) => setEditValues((current) => ({ ...current, brand: event.target.value }))} className="mt-1 min-h-11 w-full rounded-lg border border-[#DCE9E7] px-3 text-sm text-[#0A3340]"/></label>
                 <label className="text-xs font-bold text-[#526875]">Model<input required minLength={1} maxLength={100} value={editValues.model} onChange={(event) => setEditValues((current) => ({ ...current, model: event.target.value }))} className="mt-1 min-h-11 w-full rounded-lg border border-[#DCE9E7] px-3 text-sm text-[#0A3340]"/></label>
                 <label className="text-xs font-bold text-[#526875]">Year<input required min="1900" max="2030" type="number" value={editValues.year} onChange={(event) => setEditValues((current) => ({ ...current, year: event.target.value }))} className="mt-1 min-h-11 w-full rounded-lg border border-[#DCE9E7] px-3 text-sm text-[#0A3340]"/></label>

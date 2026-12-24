@@ -67,7 +67,7 @@ describe('Listing form: required fields and server answers (listing audit)', () 
   it('Model, Year and Price are required, shown as such, and block the request', async () => {
     const user = userEvent.setup();
     create();
-    await user.type(screen.getByLabelText(/^Title/), 'Toyota Axio');
+    expect(screen.queryByLabelText(/^Title/)).toBeNull();
     await user.type(screen.getByLabelText(/^Brand/), 'Toyota');
     await user.click(screen.getByRole('button', { name: /publish/i }));
     expect(await screen.findByText('Model is required.')).toBeInTheDocument();
@@ -91,7 +91,7 @@ describe('Listing form: required fields and server answers (listing audit)', () 
     mount();
     await user.click(screen.getByRole('button', { name: /save|update|submit/i }));
     expect(await screen.findByRole('alert')).toHaveTextContent('A vehicle with this VIN is already listed.');
-    expect(screen.getByLabelText(/^Title/)).toHaveValue('Toyota Harrier');
+    expect(screen.getByLabelText(/^Model/)).toHaveValue('Harrier');
   });
   it('a server fault (5xx) is explained in plain words and the entries are kept', async () => {
     const user = userEvent.setup();
@@ -99,6 +99,6 @@ describe('Listing form: required fields and server answers (listing audit)', () 
     mount();
     await user.click(screen.getByRole('button', { name: /save|update|submit/i }));
     expect(await screen.findByRole('alert')).toHaveTextContent(/server problem/i);
-    expect(screen.getByLabelText(/^Title/)).toHaveValue('Toyota Harrier');
+    expect(screen.getByLabelText(/^Model/)).toHaveValue('Harrier');
   });
 });
