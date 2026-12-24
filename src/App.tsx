@@ -199,7 +199,7 @@ function AppInner() {
   const openDealerSection = useCallback((section: string, mode?: string, push = false) => {
     const params = new URLSearchParams({ nav: 'dealer-dashboard' });
     if (section && section !== 'overview') params.set('section', section);
-    if (mode === 'new' && section === 'inventory') params.set('mode', 'new');
+    if ((mode === 'new' || mode === 'feature') && section === 'inventory') params.set('mode', mode);
     if (push) {
       navigate(`/?${params.toString()}`);
       setActiveNavState('dealer-dashboard');
@@ -683,6 +683,7 @@ function AppInner() {
               onSearchChange={(q) => setSearchQuery(q)}
               onOpenCompareModal={() => setShowCompareModal(true)}
               onNavigate={(nav) => setActiveNav(nav)}
+              onRequestFeaturing={user?.role === 'dealer' ? () => openDealerSection('inventory', 'feature', true) : !user && !authLoading ? () => navigate(buildAuthPath('login', { next: '/?nav=dealer-dashboard&section=inventory&mode=feature', intent: 'dealer' })) : undefined}
               onOpenAuth={handleOpenAuth}
               user={user}
               isHomePage

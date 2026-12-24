@@ -298,12 +298,21 @@ describe('VehicleMarketplace - real inventory grid (redesigned layout)', () => {
     await renderMarketplace({ ...baseProps, vehicles: [] });
     const hero = within(screen.getByTestId('premium-hero'));
     await waitFor(() => expect(hero.getByTestId('hero-empty-state')).toBeTruthy());
-    expect(hero.getByText('NO FEATURED VEHICLE AT THE MOMENT')).toBeTruthy();
-    expect(hero.getByText("We're updating our featured listings.")).toBeTruthy();
+    expect(hero.getByTestId('hero-empty-state').textContent).toContain('Your next spotlight starts here.');
+    expect(hero.getByText("Dealers can request to feature a vehicle on the KAYARD.KE homepage.")).toBeTruthy();
     expect(hero.getByRole('button', { name: 'Browse Vehicles' })).toBeTruthy();
-    expect(hero.getByRole('button', { name: 'Sell Your Vehicle' })).toBeTruthy();
+    expect(within(hero.getByTestId('hero-empty-state')).getByRole('button', { name: 'Sell Your Vehicle' })).toBeTruthy();
     expect(hero.queryByTestId('hero-caption')).toBeNull();
     expect(hero.queryByRole('img')).toBeNull();
+  });
+
+  it('opens the provided dealer request destination only when the real feeds are empty', async () => {
+    vehicleApiMocks.getCars.mockResolvedValue({ success: true, data: [], pagination: { page: 1, limit: 24, total: 0, pages: 1 } });
+    vehicleApiMocks.campaignIds.mockResolvedValue([]);
+    const onRequestFeaturing = vi.fn();
+    await renderMarketplace({ ...baseProps, vehicles: [], onRequestFeaturing });
+    fireEvent.click(await screen.findByRole('button', { name: 'Request featuring' }));
+    expect(onRequestFeaturing).toHaveBeenCalledTimes(1);
   });
 
   it('does not misreport a failed featured-feed request as a genuine empty state', async () => {
@@ -316,7 +325,7 @@ describe('VehicleMarketplace - real inventory grid (redesigned layout)', () => {
     const hero = within(screen.getByTestId('premium-hero'));
     await waitFor(() => expect(hero.getByTestId('hero-error-state')).toBeTruthy());
     expect(hero.getByText('FEATURED VEHICLES TEMPORARILY UNAVAILABLE')).toBeTruthy();
-    expect(hero.queryByText('NO FEATURED VEHICLE AT THE MOMENT')).toBeNull();
+    expect(hero.queryByTestId('hero-empty-state')).toBeNull();
     expect(hero.getByRole('button', { name: 'Browse Vehicles' })).toBeTruthy();
   });
 
@@ -373,16 +382,16 @@ describe('VehicleMarketplace - real inventory grid (redesigned layout)', () => {
     await waitFor(() => expect(price.value).toBe('3,250,000'));
   });
 
-  it('replaces a broken featured photograph and listing rail with the no-featured board', async () => {
+  it('replaces a broken featured photograph and caption with a truthful error state', async () => {
     await renderMarketplace({ ...baseProps });
     const pair = within(screen.getByTestId('premium-hero'));
     const name = `${INITIAL_VEHICLES[0].make} ${INITIAL_VEHICLES[0].model}`;
     fireEvent.error(pair.getByRole('img', { name: new RegExp(name) }));
-    await waitFor(() => expect(pair.getByTestId('hero-empty-state')).toBeTruthy());
+    await waitFor(() => expect(pair.getByTestId('hero-error-state')).toBeTruthy());
     expect(pair.queryByTestId('hero-vehicle')).toBeNull();
     expect(pair.queryByTestId('hero-caption')).toBeNull();
     expect(pair.queryByRole('img', { name: new RegExp(name) })).toBeNull();
-    expect(pair.getByText('NO FEATURED VEHICLE AT THE MOMENT')).toBeTruthy();
+    expect(pair.getByText('FEATURED VEHICLES TEMPORARILY UNAVAILABLE')).toBeTruthy();
   });
 
   describe('mobile hero composition (canonical hero collection, one vehicle per slide)', () => {

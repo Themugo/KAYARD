@@ -47,7 +47,7 @@ describe('PremiumHero (presentation only)', () => {
     expect(frame.getAttribute('style')).toBeNull();
     expect(frame.getAttribute('data-vehicle-kind')).toBe('photograph');
   });
-  it('preserves the full photograph and never resizes the window from source metadata or canvas support', () => {
+  it('keeps source image untouched and never resizes the window from source metadata or canvas support', () => {
     const original = HTMLCanvasElement.prototype.getContext;
     const getContext = vi.fn(() => null);
     HTMLCanvasElement.prototype.getContext = getContext as never;
@@ -58,7 +58,7 @@ describe('PremiumHero (presentation only)', () => {
       Object.defineProperty(image, 'naturalHeight', { configurable: true, value: 900 });
       fireEvent.load(image);
       const shell = image.closest('.kk-hero__photo-shell') as HTMLElement;
-      // Source shape is recorded for diagnostics only; no canvas is ever used and the window gets no inline sizing.
+      // Source shape is recorded for image fitting only; no canvas is ever used and the window gets no inline sizing.
       expect(image.dataset.sourceShape).toBe('landscape');
       expect(getContext).not.toHaveBeenCalled();
       expect(shell.getAttribute('style') || '').toBe('');
@@ -66,6 +66,22 @@ describe('PremiumHero (presentation only)', () => {
     } finally {
       HTMLCanvasElement.prototype.getContext = original;
     }
+  });
+  it('preserves a wide phone photo when the stage aspect would otherwise crop too much', () => {
+    render(<PremiumHero {...props()} />);
+    const canvas = screen.getByTestId('vehicle-presentation-canvas');
+    const img = screen.getByTestId('hero-vehicle').querySelector('img')!;
+    Object.defineProperty(img, 'naturalWidth', { configurable: true, value: 8160 });
+    Object.defineProperty(img, 'naturalHeight', { configurable: true, value: 3768 });
+    Object.defineProperty(canvas, 'clientWidth', { configurable: true, value: 362 });
+    Object.defineProperty(canvas, 'clientHeight', { configurable: true, value: 252 });
+    fireEvent.load(img);
+    expect(canvas.dataset.imageFit).toBe('contain');
+    Object.defineProperty(canvas, 'clientWidth', { configurable: true, value: 864 });
+    Object.defineProperty(canvas, 'clientHeight', { configurable: true, value: 456 });
+    fireEvent.load(img);
+    expect(canvas.dataset.imageFit).toBe('cover');
+    expect(screen.getByTestId('hero-image-frame').getAttribute('style')).toBeNull();
   });
   it('keeps long vehicle titles and dealer details inside the information rail content region', () => {
     render(<PremiumHero {...props({ vehicle: { ...vehicle, title: '2026 Mercedes-Benz GLE 450 4MATIC AMG Line Premium Executive Edition', detail: 'Premium Motors and Commercial Vehicle Specialists, Nairobi Kenya' } })} />);
@@ -110,9 +126,8 @@ describe('PremiumHero (presentation only)', () => {
   });
   it('shows the designed empty state without a fake vehicle or photo frame', () => {
     render(<PremiumHero {...props({ vehicle: undefined, presentationState: 'empty', slideCount: 0 })} />);
-    expect(screen.getByTestId('hero-empty-state').textContent).toContain('NO FEATURED VEHICLE AT THE MOMENT');
-    expect(screen.getByText("We're updating our featured listings.")).toBeTruthy();
-    expect(screen.getByText('Browse our latest vehicles, auctions or add your vehicle today.')).toBeTruthy();
+    expect(screen.getByTestId('hero-empty-state').textContent).toContain('Your next spotlight starts here.');
+    expect(screen.getByText("Dealers can request to feature a vehicle on the KAYARD.KE homepage.")).toBeTruthy();
     expect(document.querySelector('[data-testid="premium-hero"] img')).toBeNull();
     const emptyState = screen.getByTestId('hero-empty-state');
     expect(within(emptyState).getByRole('button', { name: 'Browse Vehicles' })).toBeTruthy();
@@ -120,7 +135,7 @@ describe('PremiumHero (presentation only)', () => {
   });
   it('does not show a broken image or listing information when the selected photograph fails', () => {
     render(<PremiumHero {...props({ vehicle: { ...vehicle, broken: true } })} />);
-    expect(screen.getByTestId('hero-empty-state')).toBeTruthy();
+    expect(screen.getByTestId('hero-error-state')).toBeTruthy();
     expect(screen.queryByTestId('hero-vehicle')).toBeNull();
     expect(screen.queryByTestId('hero-caption')).toBeNull();
     expect(document.querySelector('[data-testid="premium-hero"] img')).toBeNull();
@@ -132,7 +147,7 @@ describe('PremiumHero (presentation only)', () => {
     render(<PremiumHero {...props({ vehicle: { ...vehicle, illustrative: true, eyebrow: 'ILLUSTRATIVE · NOT A LISTING', ariaLabel: 'Browse vehicles. Prado is illustrative artwork, not a listing' } })} />);
     expect(screen.getByTestId('hero-vehicle').getAttribute('data-illustrative')).toBe('true'); expect(screen.getByText('ILLUSTRATIVE · NOT A LISTING')).toBeTruthy();
   });
-  it('renders integrated marketplace shortcuts and suppresses duplicate hero CTAs (compact trust list kept)', () => {
+  it('renders integrated marketplace shortcuts and preserves configured desktop CTAs (compact mobile trust list kept)', () => {
     const handlers = [vi.fn(), vi.fn(), vi.fn(), vi.fn()];
     const shortcuts = [
       { label: 'Find a Car', ariaLabel: 'Find a Car', icon: 'search', onClick: handlers[0] },
@@ -146,8 +161,8 @@ describe('PremiumHero (presentation only)', () => {
       fireEvent.click(within(nav).getByRole('button', { name: label }));
     }
     handlers.forEach((handler) => expect(handler).toHaveBeenCalledTimes(1));
-    expect(screen.queryByRole('button', { name: 'Explore Vehicles' })).toBeNull();
-    expect(screen.queryByRole('button', { name: 'Sell Your Vehicle' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Explore Vehicles' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Sell Your Vehicle' })).toBeTruthy();
     // The reference keeps a compact, icon-led trust list (existing supported claims only) beside the heading.
     const trust = screen.getByRole('list', { name: 'Why buyers choose KAYARD.KE' });
     expect(within(trust).getAllByRole('listitem').length).toBeGreaterThanOrEqual(3);
@@ -179,7 +194,7 @@ describe('PremiumHero (presentation only)', () => {
       fireEvent.click(cta); expect(onVehicleSelect).toHaveBeenCalledTimes(1);
       expect(screen.getByTestId('hero-vehicle').getAttribute('aria-label')).toBe('View 2021 Toyota Prado');
     });
-    it('shows an accurate n / N counter over the photo and collapses 44px dots when many vehicles would overflow a phone', () => {
+    it('shows an accurate n / N counter over the photo and keeps every slide control available when many vehicles would overflow a phone', () => {
       const { container, rerender } = render(<PremiumHero {...showcase({ slideCount: 3 })} />);
       expect(container.querySelector('.kk-hero__count')!.textContent).toBe('1 / 3');
       expect(container.querySelector('.kk-hero__dots')!.getAttribute('data-many')).toBeNull();
@@ -213,7 +228,7 @@ describe('hero two-segment composition', () => {
     fireEvent.click(findButton);
     expect(onFind).toHaveBeenCalledTimes(1);
   });
-  it('renders no curve veil or blurred environment; the photo is separate from the details rail directly beneath it', () => {
+  it('renders one source image and a separate interactive caption layer', () => {
     render(<PremiumHero {...props({ shortcuts: shortcuts as never })} />);
     expect(document.querySelector('[data-testid="hero-veil"]')).toBeNull();
     expect(document.querySelector('[data-testid="hero-env"]')).toBeNull();
@@ -226,10 +241,10 @@ describe('hero two-segment composition', () => {
   it('keeps loading distinct from a genuine empty feed and from a request failure', () => {
     const { rerender } = render(<PremiumHero {...props({ shortcuts: shortcuts as never, vehicle: undefined, presentationState: 'loading' })} />);
     expect(screen.getByTestId('hero-loading-state').textContent).toContain('Loading featured vehicles');
-    expect(screen.queryByText('NO FEATURED VEHICLE AT THE MOMENT')).toBeNull();
+    expect(screen.queryByTestId('hero-empty-state')).toBeNull();
     rerender(<PremiumHero {...props({ shortcuts: shortcuts as never, vehicle: undefined, presentationState: 'error' })} />);
     expect(screen.getByTestId('hero-error-state').textContent).toContain('FEATURED VEHICLES TEMPORARILY UNAVAILABLE');
-    expect(screen.queryByText('NO FEATURED VEHICLE AT THE MOMENT')).toBeNull();
+    expect(screen.queryByTestId('hero-empty-state')).toBeNull();
   });
   it('uses the existing Find and Sell shortcut destinations for empty-state actions', () => {
     const onBrowse = vi.fn(); const onSell = vi.fn();
@@ -239,14 +254,25 @@ describe('hero two-segment composition', () => {
     ];
     render(<PremiumHero {...props({ shortcuts: items, vehicle: undefined, presentationState: 'empty' })} />);
     fireEvent.click(screen.getByRole('button', { name: 'Browse Vehicles' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Sell Your Vehicle' }));
+    fireEvent.click(within(screen.getByTestId('hero-empty-state')).getByRole('button', { name: 'Sell Your Vehicle' }));
     expect(onBrowse).toHaveBeenCalledTimes(1);
     expect(onSell).toHaveBeenCalledTimes(1);
+  });
+  it('offers featuring only on a genuine empty result and calls the existing request destination', () => {
+    const onRequestFeaturing = vi.fn();
+    const { rerender } = render(<PremiumHero {...props({ shortcuts: shortcuts as never, vehicle: undefined, slideCount: 0, presentationState: 'empty', onRequestFeaturing })} />);
+    expect(document.querySelector('.kk-hero__promo-art')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Request featuring' }));
+    expect(onRequestFeaturing).toHaveBeenCalledTimes(1);
+    expect(screen.queryByTestId('hero-vehicle')).toBeNull();
+    rerender(<PremiumHero {...props({ shortcuts: shortcuts as never, vehicle: undefined, presentationState: 'error', onRequestFeaturing })} />);
+    expect(screen.queryByRole('button', { name: 'Request featuring' })).toBeNull();
+    expect(document.querySelector('.kk-hero__promo-art')).toBeNull();
   });
   it('does not render a fake image for a broken photograph', () => {
     render(<PremiumHero {...props({ shortcuts: shortcuts as never, vehicle: { ...vehicle, broken: true } as never })} />);
     expect(screen.queryByTestId('hero-env')).toBeNull();
     expect(screen.queryByTestId('hero-vehicle')).toBeNull();
-    expect(screen.getByTestId('hero-empty-state')).toBeTruthy();
+    expect(screen.getByTestId('hero-error-state')).toBeTruthy();
   });
 });

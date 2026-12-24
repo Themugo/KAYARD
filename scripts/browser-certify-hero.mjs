@@ -64,6 +64,7 @@ const measure = (page) => page.evaluate(() => {
     hero: r(hero), frame: r(frame), img: r(img), panel: r(panel), controls: r(controls), ctl, shortcuts: r(sc), links,
     h1: r(q('h1')), copy: r(q('.kk-hero__copy')),
     nat: img ? { w: img.naturalWidth, h: img.naturalHeight, complete: img.complete } : null,
+    expectedFit: img ? (img.closest('.kk-hero__image-canvas')?.dataset.imageFit || 'cover') : null,
     fit: cs?.objectFit, transform: cs?.transform, mask: cs?.maskImage || cs?.webkitMaskImage, filter: cs?.filter,
     title: panel?.querySelector('.kk-hero__panel-title')?.textContent?.trim() || panel?.textContent?.trim(),
     panelText: panel?.textContent?.replace(/\s+/g, ' ').trim(), src: img?.currentSrc || img?.src,
@@ -79,7 +80,7 @@ async function layout(page, tag, fixture, w) {
   const m = await measure(page);
   log(`${tag}: no horizontal overflow`, !m.docOverflow);
   log(`${tag}: photo fits inside its frame`, within(m.img, m.frame, 1.5), JSON.stringify({ img: m.img, frame: m.frame }));
-  log(`${tag}: object-fit contain, no transform, no mask, no filter`, m.fit === 'contain' && (m.transform === 'none') && (!m.mask || m.mask === 'none') && (!m.filter || m.filter === 'none'), `${m.fit}|${m.transform}|${m.mask}|${m.filter}`);
+  log(`${tag}: adaptive proportional fit, no transform, mask or filter on the original photo`, m.fit === m.expectedFit && (m.transform === 'none') && (!m.mask || m.mask === 'none') && (!m.filter || m.filter === 'none'), `${m.fit}|${m.transform}|${m.mask}|${m.filter}`);
   if (m.nat?.w && m.img) {
     const natAR = m.nat.w / m.nat.h; // box aspect may differ (contain letterboxes); check rendered content is not stretched
     const boxAR = m.img.w / m.img.h;
@@ -87,11 +88,11 @@ async function layout(page, tag, fixture, w) {
     log(`${tag}: photo loaded (natural ${m.nat.w}x${m.nat.h})`, m.nat.complete && m.nat.w > 0, `natAR=${natAR.toFixed(2)} boxAR=${boxAR.toFixed(2)}`);
   } else log(`${tag}: photo loaded`, false, JSON.stringify(m.nat));
   log(`${tag}: frame fully inside viewport width`, m.frame && m.frame.x >= -0.5 && m.frame.r <= m.vw + 0.5, JSON.stringify(m.frame));
-  log(`${tag}: frame height is controlled (<= 45% of a 900px screen or <=370px)`, m.frame && m.frame.h <= 370 && m.frame.h >= 150, m.frame?.h);
-  log(`${tag}: details rail sits directly below photo, inside viewport`, m.panel && m.panel.x >= 0 && m.panel.r <= m.vw + 0.5 && m.panel.y >= m.frame.b - 1, JSON.stringify({ panel: m.panel, frame: m.frame }));
+  log(`${tag}: frame height respects original desktop and phone/tablet budgets`, m.frame && m.frame.h >= 150 && (w >= 900 ? m.frame.h === 456 && m.hero.h === 456 : m.frame.h <= (w < 600 ? 288 : 290) + 1), m.frame?.h);
+  log(`${tag}: details overlay stays inside the photo stage`, within(m.panel, m.frame, 1.5), JSON.stringify({ panel: m.panel, frame: m.frame }));
   log(`${tag}: panel text is from the selected record`, /Land Cruiser|Forester|Demio|Hilux|Note|GLE|Fit|520d/.test(m.panelText || '') && /FEATURED/i.test(m.panelText || ''), m.panelText);
   const controlsFit = m.ctl.length >= 2 && m.ctl.every((b) => b.w >= 43.5 && b.h >= 43.5) && m.ctl.filter((b) => !/Previous featured|Next featured/.test(b.n || '')).every((b) => !overlap(b, m.panel) && !overlap(b, m.shortcuts));
-  log(`${tag}: 44px controls; arrows sit over photo and pagination stays below details`, controlsFit && m.ctl.filter((b) => /Previous featured|Next featured/.test(b.n || '')).every((b) => overlap(b, m.frame) && !overlap(b, m.panel)), JSON.stringify(m.ctl.map((b) => [b.n, Math.round(b.w), Math.round(b.h)])));
+  log(`${tag}: 44px controls; arrows and pagination stay clear of the caption`, controlsFit && m.ctl.filter((b) => /Previous featured|Next featured/.test(b.n || '')).every((b) => overlap(b, m.frame) && !overlap(b, m.panel)), JSON.stringify(m.ctl.map((b) => [b.n, Math.round(b.w), Math.round(b.h)])));
   log(`${tag}: 4 shortcuts, >=44px, inside viewport, no overlap`, m.links.length === 4 && m.links.every((b) => b.h >= 43.5 && b.w >= 43.5 && b.x >= 0 && b.r <= m.vw + 0.5) && m.links.every((a, i) => m.links.every((b, j) => i >= j || !overlap(a, b))), JSON.stringify(m.links.map((b) => [b.t, Math.round(b.w), Math.round(b.h)])));
   log(`${tag}: no broken-image icon`, !m.brokenIcon);
   log(`${tag}: headline visible and not clipped`, m.h1 && m.h1.x >= 0 && m.h1.r <= m.vw + 0.5 && m.h1.h > 20, JSON.stringify(m.h1));
@@ -99,7 +100,7 @@ async function layout(page, tag, fixture, w) {
 }
 
 async function run() {
-  const browser = await chromium.launch();
+  const browser = await chromium.launch(process.env.KAYARD_BROWSER_EXECUTABLE ? { executablePath: process.env.KAYARD_BROWSER_EXECUTABLE, args: ['--no-sandbox', '--disable-dev-shm-usage'] } : {});
   const cars = FIXTURES.map((_, i) => mkCar(i));
   // 1. every viewport x every fixture as the first (and only) featured vehicle
   for (const w of (process.env.SKIP_MATRIX ? [] : MATRIX_WIDTHS)) {
@@ -138,7 +139,10 @@ async function run() {
   for (const w of [320, 360, 390, 430, 768, 1024]) {
     const many = Array.from({ length: 24 }, (_, i) => mkCar(i % FIXTURES.length, { id: `m${i}`, _id: `m${i}` }));
     const page = await newPage(browser, w, heightFor(w), many); const m = await measure(page);
-    log(`many(24) @${w}: controls inside viewport width, all >=44px`, m.ctl.length >= 2 && m.ctl.every((b) => b.x >= -0.5 && b.r <= m.vw + 0.5 && b.w >= 43.5 && b.h >= 43.5) && m.controls.r <= m.vw + 0.5, JSON.stringify({ n: m.ctl.length, ctrl: m.controls }));
+    log(`many(24) @${w}: controls inside viewport width, all >=44px`, m.ctl.length >= 2 && m.ctl.every((b) => b.w >= 43.5 && b.h >= 43.5 && (/Show featured vehicle/.test(b.n || '') || (b.x >= -0.5 && b.r <= m.vw + 0.5))) && m.controls.r <= m.vw + 0.5, JSON.stringify({ n: m.ctl.length, ctrl: m.controls }));
+    const dot = page.getByRole('button', { name: 'Show featured vehicle 24 of 24' });
+    await dot.click();
+    log(`many(24) @${w}: last paginated slide remains reachable`, (await dot.getAttribute('aria-current')) === 'true');
     const nb = page.locator('[data-testid="premium-hero"]').getByRole('button', { name: /next featured vehicle/i });
     await nb.click({ timeout: 5000 }); await page.waitForTimeout(300);
     log(`many(24) @${w}: Next is clickable and the hero did not scroll internally`, await page.evaluate(() => document.querySelector('[data-testid="premium-hero"]').scrollTop === 0));
@@ -160,27 +164,32 @@ async function run() {
   {
     const page = await newPage(browser, 390, 844, [mkCar(0, { images: [{ url: '/fixtures/hero/does-not-exist.svg' }] }), mkCar(1)]);
     await page.waitForTimeout(800); const m = await measure(page);
-    const emptyState = page.getByTestId('hero-empty-state');
-    log('image error: no broken icon, no stale listing rail, truthful no-photo board shown', !m.brokenIcon && !m.panel && (await emptyState.count()) === 1 && /NO FEATURED VEHICLE AT THE MOMENT/.test(await emptyState.innerText()), JSON.stringify({ broken: m.brokenIcon, panel: !!m.panel }));
+    const errorState = page.getByTestId('hero-error-state');
+    log('image error: no broken icon, no stale listing info, truthful error state', !m.brokenIcon && !m.panel && (await errorState.count()) === 1 && /FEATURED VEHICLES TEMPORARILY UNAVAILABLE/.test(await errorState.innerText()), JSON.stringify({ broken: m.brokenIcon, panel: !!m.panel }));
     await page.screenshot({ path: path.join(OUT, 'hero-390-image-error.png') }); await page.context().close();
   }
   {
     const page = await newPage(browser, 390, 844, []);
     const m = await measure(page);
     const emptyState = page.getByTestId('hero-empty-state');
-    log('genuine empty feed: exact information board and actions appear without a vehicle image', !m.docOverflow && !!m.hero && (await emptyState.count()) === 1 && (await page.getByRole('button', { name: 'Browse Vehicles' }).count()) === 1 && (await page.getByRole('button', { name: 'Sell Your Vehicle' }).count()) === 1 && (await page.locator('[data-testid="premium-hero"] img').count()) === 0, JSON.stringify({ title: await emptyState.innerText().catch(() => '') }));
-    await page.screenshot({ path: path.join(OUT, 'hero-390-no-inventory.png') }); await page.context().close();
+    log('genuine empty feed: dealer promotion opens a protected sign-in journey without a fake listing', !m.docOverflow && !!m.hero && (await emptyState.count()) === 1 && (await emptyState.getByRole('button', { name: 'Request featuring' }).count()) === 1 && (await page.locator('[data-testid="premium-hero"] img').count()) === 0, JSON.stringify({ title: await emptyState.innerText().catch(() => '') }));
+    await page.screenshot({ path: path.join(OUT, 'hero-390-no-inventory.png') });
+    await emptyState.getByRole('button', { name: 'Request featuring' }).click();
+    await page.waitForURL(/\/login\?/);
+    const next = new URL(page.url()).searchParams.get('next');
+    log('guest featuring action returns to the existing protected inventory request form', next === '/?nav=dealer-dashboard&section=inventory&mode=feature');
+    await page.context().close();
   }
   {
     const page = await newPage(browser, 390, 844, [], { failFeatured: true });
     const errorState = page.getByTestId('hero-error-state');
-    log('featured feed failure: distinct error board, never a false no-featured claim', (await errorState.count()) === 1 && /FEATURED VEHICLES TEMPORARILY UNAVAILABLE/.test(await errorState.innerText()) && (await page.getByText('NO FEATURED VEHICLE AT THE MOMENT').count()) === 0);
+    log('featured feed failure: distinct error board, never a false no-featured claim', (await errorState.count()) === 1 && /FEATURED VEHICLES TEMPORARILY UNAVAILABLE/.test(await errorState.innerText()) && (await page.getByTestId('hero-empty-state').count()) === 0);
     await page.screenshot({ path: path.join(OUT, 'hero-390-feed-error.png') }); await page.context().close();
   }
   {
     const page = await newPage(browser, 390, 844, [], { pendingFeatured: true });
     const loadingState = page.getByTestId('hero-loading-state');
-    log('featured feed loading: deliberate loading board, no false no-featured claim', (await loadingState.count()) === 1 && /Loading featured vehicles/.test(await loadingState.innerText()) && (await page.getByText('NO FEATURED VEHICLE AT THE MOMENT').count()) === 0);
+    log('featured feed loading: deliberate loading board, no false no-featured claim', (await loadingState.count()) === 1 && /Loading featured vehicles/.test(await loadingState.innerText()) && (await page.getByTestId('hero-empty-state').count()) === 0);
     await page.screenshot({ path: path.join(OUT, 'hero-390-feed-loading.png') }); await page.context().close();
   }
   // Approved reference viewport captures for both supported presentation states.
@@ -212,8 +221,8 @@ async function run() {
   for (const [w, h, n] of [[667, 375, 'landscape-phone'], [844, 390, 'landscape-phone-large'], [1024, 600, 'short-desktop'], [390, 600, 'short-phone'], [360, 560, 'short-small-phone']]) {
     const page = await newPage(browser, w, h, cars); const tag = `${n} ${w}x${h}`;
     const m = await measure(page);
-    log(`${tag}: no horizontal overflow and details rail remains below the photo`, !m.docOverflow && m.frame && m.frame.r <= w + 0.5 && m.panel.y >= m.frame.b - 1 && m.panel.r <= w + 0.5, JSON.stringify({ frame: m.frame, panel: m.panel }));
-    log(`${tag}: photo inside frame, contain`, within(m.img, m.frame, 1.5) && m.fit === 'contain');
+    log(`${tag}: no horizontal overflow and details overlay stays in the photo`, !m.docOverflow && m.frame && m.frame.r <= w + 0.5 && within(m.panel, m.frame, 1.5), JSON.stringify({ frame: m.frame, panel: m.panel }));
+    log(`${tag}: photo inside frame, adaptive fit`, within(m.img, m.frame, 1.5) && m.fit === m.expectedFit);
     await page.screenshot({ path: path.join(OUT, `hero-${w}x${h}-${n}.png`) }); await page.context().close();
   }
   // 6. tablet sweep

@@ -62,6 +62,7 @@ interface VehicleMarketplaceProps {
   onSearchChange: (q: string) => void;
   onOpenCompareModal: () => void;
   onNavigate?: (navId: string) => void;
+  onRequestFeaturing?: () => void;
   onOpenAuth?: () => void;
   /** The currently signed-in user, if any - used only to gate the
    * admin home-page customization panel (user?.role === 'admin').
@@ -114,6 +115,7 @@ export const VehicleMarketplace: React.FC<VehicleMarketplaceProps> = ({
   onSearchChange,
   onOpenCompareModal,
   onNavigate = (_navId: string) => {},
+  onRequestFeaturing,
   onOpenAuth,
   user,
   isHomePage = false,
@@ -1040,7 +1042,7 @@ const heroAutoplayAllowed = !prefersReducedMotion && heroRotationSwitchOn && (he
     : heroSourcesPending
       ? 'loading'
       : heroLeftVehicle
-        ? 'empty'
+        ? 'error'
         : heroSourcesFailed ? 'error' : 'empty';
 
   const isShowcaseHeroVehicle = (vehicle?: Vehicle) => Boolean((vehicle as (Vehicle & { isShowcaseHeroVehicle?: boolean }) | undefined)?.isShowcaseHeroVehicle);
@@ -1058,8 +1060,8 @@ const heroAutoplayAllowed = !prefersReducedMotion && heroRotationSwitchOn && (he
   };
   const heroVehicleDetailText = (vehicle: Vehicle) => {
     if (isShowcaseHeroVehicle(vehicle)) return 'KAYARD.KE showroom artwork. Browse real vehicles below.';
-    // Controlled public content: dealer/seller name only (the full description stays on the listing page). Never invent a value.
-    return vehicle.isAuction ? heroAuctionMeta(vehicle) : heroCardContent[vehicle.id]?.detail || (vehicle as { businessName?: string }).businessName || vehicle.sellerName || '';
+    // Controlled public content: real seller name and location only; preserve an explicit admin caption.
+    return vehicle.isAuction ? heroAuctionMeta(vehicle) : heroCardContent[vehicle.id]?.detail || [(vehicle as { businessName?: string }).businessName || vehicle.sellerName, vehicle.location].filter(Boolean).join(' · ');
   };
 
   // Desktop lane geometry. Each vehicle owns a lane on its own side of the
@@ -1234,6 +1236,7 @@ const heroAutoplayAllowed = !prefersReducedMotion && heroRotationSwitchOn && (he
           headline={heroHeadlineNode}
           titleTag={typeof window !== 'undefined' && /[?&]vehicleId=/.test(window.location.search) ? 'p' : 'h1'}
           presentationState={heroPresentationState}
+          onRequestFeaturing={onRequestFeaturing}
           supportCopy={heroSupportCopy}
           primaryLabel={heroPrimaryLabelSafe}
           primaryAria={`${heroPrimaryLabel} — browse KAYARD.KE inventory`}

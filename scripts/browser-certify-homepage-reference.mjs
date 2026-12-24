@@ -69,6 +69,7 @@ const geometry = (page) => page.evaluate(() => {
     hero: R(hero), frame: R(frame), img: R(img), panel: R(panel), tiles, ctl,
     h1: q('.kk-hero h1') ? { fs: parseFloat(getComputedStyle(q('.kk-hero h1')).fontSize), ...R(q('.kk-hero h1')) } : null,
     nat: img ? { w: img.naturalWidth, h: img.naturalHeight } : null,
+    expectedFit: img?.closest('.kk-hero__image-canvas')?.dataset.imageFit || 'cover',
     fit: cs?.objectFit, transform: cs?.transform, mask: cs?.maskImage || 'none', filter: cs?.filter,
     cards: cards.length, cols, cardW: cards[0]?.w, cardH: cards[0]?.h, cardsOverflow: kids, clipped,
     chips: [...document.querySelectorAll('.kayard-home-category-strip button')].map((b) => R(b).h),
@@ -86,11 +87,11 @@ async function viewportChecks(browser) {
     const page = await newPage(browser, w, h); const g = await geometry(page);
     log(`[${tag}] no horizontal overflow`, !g.docOverflow);
     log(`[${tag}] hero, frame, panel, tiles all rendered`, g.hero && g.frame && g.panel && g.tiles.length === 4, JSON.stringify({ hero: g.hero?.h, frame: g.frame?.h, tiles: g.tiles.length }));
-    log(`[${tag}] photo is contain-fit with no transform/mask/filter and inside its frame`, g.fit === 'contain' && (g.transform === 'none' || g.transform === 'matrix(1, 0, 0, 1, 0, 0)') && g.mask === 'none' && g.filter === 'none' && g.img.x >= g.frame.x - 1 && g.img.r <= g.frame.r + 1 && g.img.y >= g.frame.y - 1 && g.img.b <= g.frame.b + 1, `${g.fit} ${g.transform} ${g.mask} ${g.filter}`);
+    log(`[${tag}] photo uses proportional adaptive fit with no transform/mask/filter and inside its frame`, g.fit === g.expectedFit && (g.transform === 'none' || g.transform === 'matrix(1, 0, 0, 1, 0, 0)') && g.mask === 'none' && g.filter === 'none' && g.img.x >= g.frame.x - 1 && g.img.r <= g.frame.r + 1 && g.img.y >= g.frame.y - 1 && g.img.b <= g.frame.b + 1, `${g.fit} ${g.transform} ${g.mask} ${g.filter}`);
     log(`[${tag}] no broken hero image`, !g.brokenImg);
     log(`[${tag}] four tiles equal width, inside viewport`, g.tiles.every((t) => Math.abs(t.w - g.tiles[0].w) < 1.5 && t.x >= -0.5 && t.r <= w + 0.5), g.tiles.map((t) => Math.round(t.w)).join(','));
     log(`[${tag}] tiles do not overlap the frame or panel`, !g.tiles.some((t) => overlap(t, g.frame) || overlap(t, g.panel)));
-    log(`[${tag}] panel does not overlap the frame`, !overlap(g.panel, g.frame));
+    log(`[${tag}] panel overlay is completely inside the frame`, g.panel && g.frame && g.panel.x >= g.frame.x - 1 && g.panel.r <= g.frame.r + 1 && g.panel.y >= g.frame.y - 1 && g.panel.b <= g.frame.b + 1);
     log(`[${tag}] carousel controls >=44px`, g.ctl.every((c) => c.w >= 43.5 && c.h >= 43.5), g.ctl.map((c) => `${Math.round(c.w)}x${Math.round(c.h)}`).join(' '));
     log(`[${tag}] controls inside viewport`, g.ctl.every((c) => c.x >= -0.5 && c.r <= w + 0.5));
     log(`[${tag}] key text not clipped`, g.clipped.length === 0, g.clipped.join(','));
@@ -117,7 +118,7 @@ async function imageScenarios(browser) {
       const page = await newPage(browser, w, h, { cars }); const g = await geometry(page);
       const ar = (g.img.w / g.img.h); const nat = g.nat.w / g.nat.h;
       const innerFits = g.img.w <= g.frame.w + 1 && g.img.h <= g.frame.h + 1;
-      log(`[photo ${fx} @${w}] contained, unaltered, in frame`, g.fit === 'contain' && innerFits && g.nat.w > 0 && !g.docOverflow, `nat ${g.nat.w}x${g.nat.h} (ar ${nat.toFixed(2)}), box ${Math.round(g.img.w)}x${Math.round(g.img.h)}`);
+      log(`[photo ${fx} @${w}] proportional adaptive fit within frame`, g.fit === g.expectedFit && innerFits && g.nat.w > 0 && !g.docOverflow, `nat ${g.nat.w}x${g.nat.h} (ar ${nat.toFixed(2)}), box ${Math.round(g.img.w)}x${Math.round(g.img.h)}`);
       await page.context().close(); void i; void ar;
     }
   }
@@ -227,7 +228,7 @@ async function journeys(browser, authed, w, h) {
   await page.context().close();
 }
 
-const browser = await chromium.launch();
+const browser = await chromium.launch(process.env.KAYARD_BROWSER_EXECUTABLE ? { executablePath: process.env.KAYARD_BROWSER_EXECUTABLE, args: ['--no-sandbox', '--disable-dev-shm-usage'] } : {});
 try {
   await viewportChecks(browser);
   await imageScenarios(browser);
