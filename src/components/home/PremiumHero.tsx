@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useRef, useCallback, useEffect } from 'react';
 import { ArrowRight, ChevronLeft, ChevronRight, Car, CarFront, Pause, Play, ShieldCheck, Handshake, Lock, Star } from 'lucide-react';
 import './premium-hero.css';
 import './premium-hero-showcase.css';
@@ -98,11 +98,11 @@ export default function PremiumHero(p: PremiumHeroProps) {
   const requestedState = p.presentationState ?? (requestedVehicle ? (requestedVehicle.broken ? 'error' : 'featured') : 'empty');
   const state: PremiumHeroPresentationState = requestedState === 'featured' && (!requestedVehicle || requestedVehicle.broken) ? 'error' : requestedState;
   const v = state === 'featured' ? requestedVehicle : undefined;
-  const canvasRef = React.useRef<HTMLDivElement>(null);
+  const canvasRef = useRef<HTMLDivElement>(null);
   // Fitting changes the photo inside the viewport, never the viewport dimensions.
   // A large aspect-ratio mismatch would crop too much of the vehicle. Extend the
   // same photograph behind a contained foreground instead, including on resize.
-  const updatePhotoFit = React.useCallback((image: HTMLImageElement) => {
+  const updatePhotoFit = useCallback((image: HTMLImageElement) => {
     const canvas = image.closest<HTMLDivElement>('.kk-hero__image-canvas');
     if (!canvas || !image.naturalWidth || !image.naturalHeight) return;
     const ratio = image.naturalWidth / image.naturalHeight;
@@ -114,7 +114,7 @@ export default function PremiumHero(p: PremiumHeroProps) {
     canvas.dataset.imageFit = shape !== 'landscape' || mismatch > 1.28 ? 'contain' : 'cover';
   }, []);
   const onVehicleImageLoad = (event: React.SyntheticEvent<HTMLImageElement>) => updatePhotoFit(event.currentTarget);
-  React.useEffect(() => {
+  useEffect(() => {
     const canvas = canvasRef.current;
     if (!v || !canvas) return;
     const syncFit = () => { const image = canvas.querySelector('img'); if (image) updatePhotoFit(image); };
@@ -126,8 +126,8 @@ export default function PremiumHero(p: PremiumHeroProps) {
   }, [v?.key, v?.imageSrc, v?.mobileSrc, updatePhotoFit]);
   // The responsive photo frame owns its dimensions. Source-image metadata must never resize the hero.
   const multi = p.slideCount > 1;
-  const dotsRef = React.useRef<HTMLDivElement>(null);
-  React.useEffect(() => {
+  const dotsRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
     const dots = dotsRef.current;
     const current = dots?.querySelector<HTMLElement>('[aria-current="true"]');
     if (!dots || !current) return;

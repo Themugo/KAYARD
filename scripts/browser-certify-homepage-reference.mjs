@@ -13,7 +13,7 @@ const VIEWPORTS = [[320, 720], [360, 800], [390, 844], [430, 932], [768, 1024], 
 const SHOTS = new Set(['390x844', '1440x900', '768x1024']);
 const FIXTURES = ['wide-landscape-busy', 'portrait-plain', 'square-plain', 'landscape-busy-pickup', 'small-subject', 'large-subject', 'hatchback-4x3', 'sedan-21x9'];
 const MAKES = [['Toyota', 'Land Cruiser V8', 'SUV'], ['Subaru', 'Forester', 'SUV'], ['Mazda', 'Demio', 'Hatchback'], ['Toyota', 'Hilux Double Cab', 'Pickup'], ['Nissan', 'Note', 'Hatchback'], ['Mercedes-Benz', 'GLE 350', 'SUV'], ['Honda', 'Fit', 'Hatchback'], ['BMW', '520d', 'Sedan']];
-const mkCar = (i) => ({ id: `h${i}`, _id: `h${i}`, brand: MAKES[i][0], make: MAKES[i][0], model: MAKES[i][1], year: 2018 + i, title: `${2018 + i} ${MAKES[i][0]} ${MAKES[i][1]}`, description: `Clean ${MAKES[i][1]}, inspected in Nairobi.`, price: 3200000 + i * 250000, mileage: 40000 + i * 3000, fuel: i === 4 ? 'Electric' : 'Petrol', transmission: 'Automatic', bodyType: MAKES[i][2], location: 'Nairobi', status: 'available', approved: true, featured: i < 4, images: [{ url: `/fixtures/hero/${FIXTURES[i]}.svg` }, { url: `/fixtures/hero/${FIXTURES[(i + 1) % 8]}.svg` }], dealer: { _id: 'd1', role: i % 2 ? 'dealer' : 'individual_seller' } });
+const mkCar = (i) => ({ id: `h${i}`, _id: `h${i}`, brand: MAKES[i][0], make: MAKES[i][0], model: MAKES[i][1], year: 2018 + i, title: `${2018 + i} ${MAKES[i][0]} ${MAKES[i][1]}`, description: `Clean ${MAKES[i][1]}, inspected in Nairobi.`, price: 3200000 + i * 250000, mileage: 40000 + i * 3000, fuel: i === 4 ? 'Electric' : 'Petrol', transmission: 'Automatic', bodyType: MAKES[i][2], location: 'Nairobi', status: 'available', approved: true, featured: i < 4, images: [{ url: `https://fixtures.kayard.test/fixtures/hero/${FIXTURES[i]}.svg` }, { url: `https://fixtures.kayard.test/fixtures/hero/${FIXTURES[(i + 1) % 8]}.svg` }], dealer: { _id: 'd1', role: i % 2 ? 'dealer' : 'individual_seller' } });
 const CARS = MAKES.map((_, i) => mkCar(i));
 
 let failures = 0; let total = 0; const failList = [];
@@ -114,7 +114,7 @@ async function viewportChecks(browser) {
 async function imageScenarios(browser) {
   for (const [i, fx] of FIXTURES.entries()) {
     for (const [w, h] of [[390, 844], [1440, 900]]) {
-      const cars = [{ ...mkCar(0), featured: true, images: [{ url: `/fixtures/hero/${fx}.svg` }] }];
+      const cars = [{ ...mkCar(0), featured: true, images: [{ url: `https://fixtures.kayard.test/fixtures/hero/${fx}.svg` }] }];
       const page = await newPage(browser, w, h, { cars }); const g = await geometry(page);
       const ar = (g.img.w / g.img.h); const nat = g.nat.w / g.nat.h;
       const innerFits = g.img.w <= g.frame.w + 1 && g.img.h <= g.frame.h + 1;

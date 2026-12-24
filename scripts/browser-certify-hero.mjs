@@ -15,7 +15,7 @@ const MATRIX_WIDTHS = process.argv.find((a) => a.startsWith('--widths='))?.slice
 const heightFor = (w) => (w < 600 ? 844 : w < 1000 ? 1024 : 900);
 const FIXTURES = ['wide-landscape-busy', 'portrait-plain', 'square-plain', 'landscape-busy-pickup', 'small-subject', 'large-subject', 'hatchback-4x3', 'sedan-21x9'];
 const MAKES = [['Toyota', 'Land Cruiser V8', 'SUV'], ['Subaru', 'Forester', 'SUV'], ['Mazda', 'Demio', 'Hatchback'], ['Toyota', 'Hilux Double Cab', 'Pickup'], ['Nissan', 'Note', 'Hatchback'], ['Mercedes-Benz', 'GLE 350', 'SUV'], ['Honda', 'Fit', 'Hatchback'], ['BMW', '520d', 'Sedan']];
-const mkCar = (i, over = {}) => ({ id: `h${i}`, _id: `h${i}`, brand: MAKES[i][0], make: MAKES[i][0], model: MAKES[i][1], year: 2018 + i, title: `${2018 + i} ${MAKES[i][0]} ${MAKES[i][1]}`, description: `Clean ${MAKES[i][1]} with full service history and one careful owner, inspected in Nairobi.`, price: 3200000 + i * 250000, mileage: 40000 + i * 3000, fuel: 'Petrol', transmission: 'Automatic', bodyType: MAKES[i][2], location: 'Nairobi', status: 'available', approved: true, featured: true, images: [{ url: `/fixtures/hero/${FIXTURES[i]}.svg` }], ...over });
+const mkCar = (i, over = {}) => ({ id: `h${i}`, _id: `h${i}`, brand: MAKES[i][0], make: MAKES[i][0], model: MAKES[i][1], year: 2018 + i, title: `${2018 + i} ${MAKES[i][0]} ${MAKES[i][1]}`, description: `Clean ${MAKES[i][1]} with full service history and one careful owner, inspected in Nairobi.`, price: 3200000 + i * 250000, mileage: 40000 + i * 3000, fuel: 'Petrol', transmission: 'Automatic', bodyType: MAKES[i][2], location: 'Nairobi', status: 'available', approved: true, featured: true, images: [{ url: `https://fixtures.kayard.test/fixtures/hero/${FIXTURES[i]}.svg` }], ...over });
 
 let failures = 0; let total = 0; const failList = [];
 const log = (name, ok, detail) => { total++; if (!ok) { failures++; failList.push(name); } console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${detail ? '  :: ' + String(detail).slice(0, 260) : ''}`); };
@@ -25,6 +25,13 @@ async function newPage(browser, w, h, cars, opts = {}) {
   const page = await ctx.newPage(); page.__errors = []; page.__api = [];
   page.on('pageerror', (e) => page.__errors.push(String(e).slice(0, 200)));
   await page.route('**/fixtures/hero/*.svg', (r) => { const f = path.join(FIX, path.basename(new URL(r.request().url()).pathname)); return fs.existsSync(f) ? r.fulfill({ status: 200, contentType: 'image/svg+xml', body: fs.readFileSync(f) }) : r.fulfill({ status: 404, body: '' }); });
+  // Production accepts only HTTPS listing image URLs. These local fixtures
+  // are fulfilled by Playwright so no external image request is made.
+  await page.route('https://fixtures.kayard.test/hero/*', (r) => {
+    const f = path.join('public/hero', path.basename(new URL(r.request().url()).pathname));
+    const type = f.endsWith('.webp') ? 'image/webp' : f.endsWith('.png') ? 'image/png' : 'image/jpeg';
+    return fs.existsSync(f) ? r.fulfill({ status: 200, contentType: type, body: fs.readFileSync(f) }) : r.fulfill({ status: 404, body: '' });
+  });
   await page.route('**/api/**', async (route) => {
     const p = new URL(route.request().url()).pathname; page.__api.push(p);
     const json = (status, body) => route.fulfill({ status, contentType: 'application/json', body: JSON.stringify(body) });
@@ -162,7 +169,7 @@ async function run() {
   }
   // 4. image states
   {
-    const page = await newPage(browser, 390, 844, [mkCar(0, { images: [{ url: '/fixtures/hero/does-not-exist.svg' }] }), mkCar(1)]);
+    const page = await newPage(browser, 390, 844, [mkCar(0, { images: [{ url: 'https://fixtures.kayard.test/fixtures/hero/does-not-exist.svg' }] }), mkCar(1)]);
     await page.waitForTimeout(800); const m = await measure(page);
     const errorState = page.getByTestId('hero-error-state');
     log('image error: no broken icon, no stale listing info, truthful error state', !m.brokenIcon && !m.panel && (await errorState.count()) === 1 && /FEATURED VEHICLES TEMPORARILY UNAVAILABLE/.test(await errorState.innerText()), JSON.stringify({ broken: m.brokenIcon, panel: !!m.panel }));
@@ -211,7 +218,7 @@ async function run() {
   // 4b. real raster assets shipped in the repo (not inventory photographs): proves object-fit behaviour on real PNG/WebP/JPEG files
   for (const [asset, i] of [['/hero/kayard-nairobi-kicc.jpg', 0], ['/hero/kayard-land-cruiser-cutout.png', 1], ['/hero/kayard-mercedes-gle-mobile.webp', 5]]) {
     for (const w of [390, 768, 1440]) {
-      const page = await newPage(browser, w, heightFor(w), [mkCar(i, { images: [{ url: asset }] }), mkCar(2)]);
+      const page = await newPage(browser, w, heightFor(w), [mkCar(i, { images: [{ url: 'https://fixtures.kayard.test' + asset }] }), mkCar(2)]);
       const tag = `raster ${path.basename(asset)} @${w}`; const m = await layout(page, tag, '', w);
       log(`${tag}: rendered from the supplied file`, (m.src || '').endsWith(asset), m.src);
       await page.screenshot({ path: path.join(OUT, `hero-${w}-raster-${path.basename(asset).replace(/\.[a-z]+$/, '')}.png`) }); await page.context().close();
