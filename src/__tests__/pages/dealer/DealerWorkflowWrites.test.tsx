@@ -300,15 +300,17 @@ describe('Dealer photo management and listing removal (Phase 14.6, mocked)', () 
     expect(veh.updateCar.mock.calls[0][1]).toMatchObject({ bodyType: 'SUV', features: ['Sunroof', 'Leather seats'] });
   });
 
-  it('rejects wrong type / oversize / over-limit files client-side without calling the API', async () => {
+  it('rejects wrong type, accepts large photos for automatic preparation, and keeps request limits', async () => {
     await open('section=inventory&mode=edit&id=c1');
     fireEvent.change(screen.getByLabelText('Add photos'), { target: { files: [new File(['x'], 'a.gif', { type: 'image/gif' })] } });
-    expect((await screen.findByRole('alert')).textContent).toMatch(/only JPG, PNG or WEBP/);
+    expect((await screen.findByRole('alert')).textContent).toMatch(/JPG, PNG, WebP/);
+    expect(veh.addCarImages).not.toHaveBeenCalled();
+    veh.addCarImages.mockResolvedValue({ success: true, data: { images: [...imgs, { url: 'big', public_id: 'p3' }] } });
     const big = new File(['x'], 'big.jpg', { type: 'image/jpeg' });
     Object.defineProperty(big, 'size', { value: 10 * 1024 * 1024 + 1 });
     fireEvent.change(screen.getByLabelText('Add photos'), { target: { files: [big] } });
-    expect((await screen.findByRole('alert')).textContent).toMatch(/10 MB/);
-    expect(veh.addCarImages).not.toHaveBeenCalled();
+    await waitFor(() => expect(veh.addCarImages).toHaveBeenCalledWith('c1', [big]));
+    expect(await screen.findByText('1 photo added.')).toBeInTheDocument();
   });
 
   it('removes a photo only after confirmation; the last photo cannot be removed', async () => {

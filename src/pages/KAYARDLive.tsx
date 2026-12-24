@@ -1,3 +1,4 @@
+import { formatListingPrice } from '../utils/listingPrice';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, BookOpen, Loader2, Newspaper, RefreshCw, Sparkles } from 'lucide-react';
@@ -81,7 +82,7 @@ export const KAYARDLive: React.FC<KAYARDLiveProps> = ({ onNavigate, onOpenVehicl
         {article.published_at && <p className="text-xs text-slate-500">{new Date(article.published_at).toLocaleDateString()}</p>}
         {article.excerpt && <p className="text-base text-slate-600">{article.excerpt}</p>}
       </header>
-      {article.featured_image && <img src={article.featured_image} alt={article.title} loading="lazy" decoding="async" className="max-h-[420px] w-full rounded-xl object-contain bg-slate-50"/>}
+      {article.featured_image && <img src={article.featured_image} alt={article.title} loading="lazy" decoding="async" className="max-h-[420px] w-full rounded-xl object-cover bg-slate-50"/>}
       {articleLoading ? <div className="flex items-center gap-2 text-sm text-slate-500"><Loader2 className="animate-spin" size={16}/> Loading article…</div> : articleError ? <div role="alert" className="rounded-lg border border-teal-300 bg-teal-50 p-4 text-sm">This article could not be loaded. <button className="ml-2 font-bold underline" onClick={() => openArticle(article)}>Try again</button></div> : <div className="prose prose-slate max-w-none whitespace-pre-wrap">{article.body || article.excerpt || 'This article has no published body yet.'}</div>}
     </article>
   );
@@ -92,7 +93,7 @@ export const KAYARDLive: React.FC<KAYARDLiveProps> = ({ onNavigate, onOpenVehicl
       {loading ? <div className="flex justify-center py-16"><Loader2 className="h-6 w-6 animate-spin text-[#94A3B8]"/></div> : <>
         <section>
           <div className="mb-4 flex items-center gap-2"><Sparkles className="h-4 w-4 text-[#176B87]"/><h2 className="text-base font-bold text-[#176B87]">New Arrivals</h2></div>
-          {errors.cars ? <RetryNotice onRetry={() => setRetryKey(k => k+1)} label="New arrivals could not be loaded."/> : newArrivals.length === 0 ? <p className="text-xs text-[#94A3B8]">No new listings yet.</p> : <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">{newArrivals.map(v => <button type="button" key={v.id} onClick={() => onOpenVehicleDetails ? onOpenVehicleDetails(v) : onNavigate('marketplace')} className="overflow-hidden rounded-xl border border-[#D7E7E4] bg-white text-left hover:shadow-md"><div className="h-20 bg-[#EEF7F5]">{v.images?.[0] && <img src={v.images[0]} alt={v.title} loading="lazy" decoding="async" className="h-full w-full object-contain"/>}</div><div className="p-2"><p className="truncate text-[11px] font-semibold text-[#176B87]">{v.year} {v.make} {v.model}</p><p className="text-[10px] text-[#64748B]">Ksh {(v.price/1000000).toFixed(2)}M</p><span className="mt-1 inline-flex items-center gap-1 text-[10px] font-bold text-[#176B87]">View vehicle <ArrowRight size={11}/></span></div></button>)}</div>}
+          {errors.cars ? <RetryNotice onRetry={() => setRetryKey(k => k+1)} label="New arrivals could not be loaded."/> : newArrivals.length === 0 ? <p className="text-xs text-[#94A3B8]">No new listings yet.</p> : <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">{newArrivals.map(v => <button type="button" key={v.id} onClick={() => onOpenVehicleDetails ? onOpenVehicleDetails(v) : onNavigate('marketplace')} className="overflow-hidden rounded-xl border border-[#D7E7E4] bg-white text-left hover:shadow-md"><div className="h-20 bg-[#EEF7F5]">{v.images?.[0] && <img src={v.images[0]} alt={v.title} loading="lazy" decoding="async" className="h-full w-full object-cover"/>}</div><div className="p-2"><p className="truncate text-[11px] font-semibold text-[#176B87]">{v.year} {v.make} {v.model}</p><p className="text-[10px] text-[#64748B]">{formatListingPrice(v.price)}</p><span className="mt-1 inline-flex items-center gap-1 text-[10px] font-bold text-[#176B87]">View vehicle <ArrowRight size={11}/></span></div></button>)}</div>}
         </section>
         <ContentSection title="News" icon={<Newspaper size={16}/>} items={news} error={errors.news} onOpen={openArticle} onRetry={() => setRetryKey(k=>k+1)}/>
         <ContentSection title="Buying Guides" icon={<BookOpen size={16}/>} items={guides} error={errors.guides} onOpen={openArticle} onRetry={() => setRetryKey(k=>k+1)}/>

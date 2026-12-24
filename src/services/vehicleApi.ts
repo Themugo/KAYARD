@@ -1,4 +1,5 @@
 import { request, HttpRequestError } from '../api/httpRequest';
+import { prepareListingPhotos } from '../utils/listingPhotos';
 /**
  * Real backend vehicle/car API client. KAYARD Fusion Phase 4/5.
  *
@@ -628,7 +629,7 @@ export async function createCar(payload: CreateCarPayload, options: { idempotenc
   });
   // Real backend field name, confirmed directly: routes/carRoutes.js's
   // own upload.array("images", 10).
-  (images || []).forEach((file) => formData.append('images', file));
+  (await prepareVehiclePhotos(images || [])).forEach((file) => formData.append('images', file));
 
   try {
     clearCarsCache();
@@ -687,6 +688,11 @@ export const LISTING_IMAGE_MAX_BYTES = 10 * 1024 * 1024;
 export const LISTING_IMAGE_MAX_PER_REQUEST = 10;
 export const LISTING_IMAGE_MAX_PER_LISTING = 20;
 
+async function prepareVehiclePhotos(files: readonly File[]): Promise<File[]> {
+  try { return await prepareListingPhotos(files, LISTING_IMAGE_MAX_BYTES); }
+  catch (err) { throw new VehicleApiError(err instanceof Error ? err.message : 'Could not prepare vehicle photos.', 'unknown'); }
+}
+
 export interface ListingImage { url: string; thumb?: string; public_id?: string }
 export interface ListingImagesResponse { success: boolean; message?: string; data?: { images?: ListingImage[]; coverImage?: number } }
 
@@ -697,7 +703,7 @@ function toVehicleError(err: unknown): VehicleApiError {
 
 export async function addCarImages(id: string, files: File[], onProgress?: (percent: number) => void): Promise<ListingImagesResponse> {
   const formData = new FormData();
-  files.forEach((file) => formData.append('images', file));
+  (await prepareVehiclePhotos(files)).forEach((file) => formData.append('images', file));
   try {
     clearCarsCache();
     return await request<ListingImagesResponse>(`/api/cars/${encodeURIComponent(id)}/images`, {

@@ -192,11 +192,11 @@ describe('Manage photos', () => {
     expect((await screen.findByRole('alert')).textContent).toMatch(/must keep at least one photo/i);
     expect(api.deleteCarImage).not.toHaveBeenCalled();
   });
-  it('rejects unsupported files and oversized files without calling the server', async () => {
+  it('rejects unsupported file types without calling the server', async () => {
     const section = await open();
     const input = section.querySelector('input[type="file"]') as HTMLInputElement;
     fireEvent.change(input, { target: { files: [new File(['x'], 'doc.pdf', { type: 'application/pdf' })] } });
-    expect((await screen.findByRole('alert')).textContent).toMatch(/JPG, PNG or WebP up to 10 MB/i);
+    expect((await screen.findByRole('alert')).textContent).toMatch(/JPG, PNG, WebP/i);
     expect(api.addCarImages).not.toHaveBeenCalled();
   });
   it('uploads valid photos, reports progress through the API callback and confirms success', async () => {

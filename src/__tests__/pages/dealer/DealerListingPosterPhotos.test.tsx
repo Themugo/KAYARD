@@ -23,20 +23,20 @@ describe('photo helpers', () => {
     expect(makePoster([a, b, c], 2).map((f) => f.name)).toEqual(['c.jpg', 'a.jpg', 'b.jpg']);
     expect(makePoster([a, b, c], 0)).toEqual([a, b, c]);
   });
-  it('accepts original phone photos above 5 MB including the exact 10 MB ceiling', () => {
+  it('accepts original phone photos above 5 MB including and above the transport 10 MB limit', () => {
     const a = img('phone.jpg', 'image/jpeg', 6 * 1024 * 1024);
     const b = img('full.png', 'image/png', 10 * 1024 * 1024);
     const c = img('over.webp', 'image/webp', 10 * 1024 * 1024 + 1);
     const result = acceptPhotos([], [a, b, c], 10);
-    expect(result.next).toEqual([a, b]);
-    expect(result.message).toMatch(/over.webp.*larger than 10 MB/);
+    expect(result.next).toEqual([a, b, c]);
+    expect(result.message).toBeNull();
   });
-  it('acceptPhotos skips duplicates, wrong types, oversize files and anything over the limit, and says why', () => {
+  it('acceptPhotos skips duplicates, wrong types and anything over the count limit, and says why', () => {
     const cur = [img('a.jpg')];
     const r = acceptPhotos(cur, [img('a.jpg'), img('doc.pdf', 'application/pdf'), img('big.jpg', 'image/jpeg', 10 * 1024 * 1024 + 1), img('ok.png', 'image/png')], 2);
-    expect(r.next.map((f) => f.name)).toEqual(['a.jpg', 'ok.png']);
-    expect(r.message).toMatch(/doc\.pdf.*only JPG, PNG or WEBP/);
-    expect(r.message).toMatch(/big\.jpg.*larger than 10 MB/);
+    expect(r.next.map((f) => f.name)).toEqual(['a.jpg', 'big.jpg']);
+    expect(r.message).toMatch(/doc\.pdf.*JPG, PNG, WebP/);
+    expect(r.message).toMatch(/ok\.png.*limit of 2 photos/);
     const full = acceptPhotos([img('a.jpg'), img('b.jpg')], [img('c.jpg')], 2);
     expect(full.message).toMatch(/limit of 2 photos/);
   });

@@ -113,7 +113,7 @@
    The thumbnail strip is for the vehicle details page only. */
 @media (max-width: 767.98px) {
   .kayard-homepage [data-testid="inventory-grid"][data-view-mode="grid"] .kayard-vehicle-card .kayard-vc-media { aspect-ratio: 3 / 2; background: #EEF2F3; }
-  .kayard-homepage [data-testid="inventory-grid"][data-view-mode="grid"] .kayard-vehicle-card .kayard-vc-media img { object-fit: contain !important; object-position: center !important; }
+  .kayard-homepage [data-testid="inventory-grid"][data-view-mode="grid"] .kayard-vehicle-card .kayard-vc-media img { object-fit: cover !important; object-position: center !important; }
   .kayard-homepage [data-testid="inventory-grid"][data-view-mode="grid"] .kayard-vehicle-card [data-testid="card-thumbnails"] { display: none !important; }
   .kayard-homepage [data-testid="inventory-grid"][data-view-mode="grid"] .kayard-vehicle-card .kayard-vc-media > div.absolute.inset-x-0.top-0 { padding: 5px; }
   .kayard-homepage [data-testid="inventory-grid"][data-view-mode="grid"] .kayard-vehicle-card .kayard-vc-media button[aria-pressed] { width: 24px !important; height: 24px !important; background: rgba(255,255,255,.82) !important; box-shadow: none !important; }
