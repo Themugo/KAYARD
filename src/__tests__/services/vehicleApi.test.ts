@@ -221,6 +221,28 @@ describe('vehicleApi.createCar / updateCar - real request shape (Phase 14.4)', (
     expect(opts.body.getAll('images')).toHaveLength(1);
   });
 
+  it('normalizes oversized photos before multipart create and edit uploads, preserving the exact price and order', async () => {
+    const big = new File([new Uint8Array(10 * 1024 * 1024 + 1)], 'phone.png', { type: 'image/png' });
+    const small = new File(['x'], 'side.jpg', { type: 'image/jpeg' });
+    const close = vi.fn();
+    vi.stubGlobal('createImageBitmap', vi.fn(async () => ({ width: 4000, height: 3000, close })));
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue({ drawImage: vi.fn(), fillRect: vi.fn() } as any);
+    vi.spyOn(HTMLCanvasElement.prototype, 'toBlob').mockImplementation(cb => cb(new Blob(['compressed'], { type: 'image/jpeg' })));
+    try {
+      requestMock.mockResolvedValue({ success: true });
+      await createCar({ title: 'Prado', brand: 'Toyota', price: 1250000, images: [big, small] }, { idempotencyKey: 'vehicle-exact' });
+      await addCarImages('c1', [big, small]);
+      for (const [, options] of requestMock.mock.calls) {
+        const body = options!.body as FormData;
+        const files = body.getAll('images') as File[];
+        expect(files.map(f => f.name)).toEqual(['phone.jpg', 'side.jpg']);
+        expect(files[0].size).toBeLessThan(10 * 1024 * 1024);
+      }
+      expect((requestMock.mock.calls[0][1]!.body as FormData).get('price')).toBe('1250000');
+      expect(close).toHaveBeenCalledTimes(1);
+    } finally { vi.restoreAllMocks(); vi.unstubAllGlobals(); }
+  });
+
   it('createCar surfaces a server rejection as VehicleApiError with the status', async () => {
     requestMock.mockRejectedValueOnce(new HttpRequestError('Dealer verification required', 403));
     await expect(createCar({ title: 'x', brand: 'y' })).rejects.toMatchObject({ status: 403, message: 'Dealer verification required' });

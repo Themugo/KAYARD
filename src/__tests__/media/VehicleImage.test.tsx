@@ -29,19 +29,19 @@ describe('VehicleImage', () => {
     expect(img.getAttribute('loading')).toBe('eager');
     expect(img.getAttribute('fetchpriority')).toBe('high');
   });
-  it('uses cover for ordinary landscape photos and contain for portrait or panoramic ones', () => {
+  it('uses cover for ordinary landscape photos', () => {
     render(<VehicleImage src="/a.jpg" alt="a" sizes="45vw" />);
     const img = screen.getByTestId('vehicle-image');
     load(img, 1400, 933);
     expect(img.getAttribute('data-fit')).toBe('cover');
     expect(img.className).toContain('object-cover');
   });
-  it('shows the whole photo (contain) for a portrait image', () => {
+  it('fills the frame for a portrait phone photo', () => {
     render(<VehicleImage src="/p.jpg" alt="p" sizes="45vw" />);
     const img = screen.getByTestId('vehicle-image');
     load(img, 900, 1200);
-    expect(img.getAttribute('data-fit')).toBe('contain');
-    expect(img.className).toContain('object-contain');
+    expect(img.getAttribute('data-fit')).toBe('cover');
+    expect(img.className).toContain('object-cover');
   });
   it('shows a clean fallback (no broken image, no retry) when the photo fails, and reports it', () => {
     const onStatus = vi.fn();

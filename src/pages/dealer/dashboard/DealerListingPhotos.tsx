@@ -2,9 +2,10 @@ import React, { useRef, useState } from 'react';
 import { Loader2, Trash2, Upload, AlertCircle, Star } from 'lucide-react';
 import {
   addCarImages, deleteCarImage, setCoverImage, VehicleApiError,
-  LISTING_IMAGE_TYPES, LISTING_IMAGE_MAX_BYTES, LISTING_IMAGE_MAX_PER_REQUEST, LISTING_IMAGE_MAX_PER_LISTING,
+  LISTING_IMAGE_MAX_PER_REQUEST, LISTING_IMAGE_MAX_PER_LISTING,
 } from '../../../services/vehicleApi';
 import type { ListingImage } from '../../../services/vehicleApi';
+import { LISTING_PHOTO_ACCEPT, LISTING_PHOTO_FORMATS, isListingPhotoCandidate } from '../../../utils/listingPhotos';
 
 /**
  * Existing-listing photo management. Uses only the existing owner-enforced routes
@@ -16,10 +17,8 @@ export function validatePhotoFiles(files: File[], existingCount: number): string
   if (files.length === 0) return 'Choose at least one photo to upload.';
   if (files.length > LISTING_IMAGE_MAX_PER_REQUEST) return `Upload at most ${LISTING_IMAGE_MAX_PER_REQUEST} photos at a time.`;
   if (existingCount + files.length > LISTING_IMAGE_MAX_PER_LISTING) return `A listing can have at most ${LISTING_IMAGE_MAX_PER_LISTING} photos (it has ${existingCount}).`;
-  const wrongType = files.find((f) => !LISTING_IMAGE_TYPES.includes(f.type));
-  if (wrongType) return `${wrongType.name}: only JPG, PNG or WEBP photos are accepted.`;
-  const tooBig = files.find((f) => f.size > LISTING_IMAGE_MAX_BYTES);
-  if (tooBig) return `${tooBig.name}: each photo must be ${LISTING_IMAGE_MAX_BYTES / (1024 * 1024)} MB or smaller.`;
+  const wrongType = files.find((f) => !isListingPhotoCandidate(f));
+  if (wrongType) return `${wrongType.name}: use ${LISTING_PHOTO_FORMATS} photos.`;
   return null;
 }
 
@@ -161,17 +160,17 @@ const DealerListingPhotos: React.FC<DealerListingPhotosProps> = ({ carId, initia
           className={`inline-flex min-h-11 items-center gap-2 rounded-lg bg-[#176B87] px-4 text-sm font-bold text-white focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-[#0A3340] ${working || atLimit ? 'pointer-events-none opacity-50' : 'cursor-pointer hover:bg-[#12576D]'}`}
         >
           {busy === 'upload' ? <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" /> : <Upload className="w-4 h-4" aria-hidden="true" />}
-          {busy === 'upload' ? 'Uploading…' : 'Add photos'}
+          {busy === 'upload' ? 'Preparing / uploading…' : 'Add photos'}
         </label>
         <input
-          id="listing-add-photos" ref={inputRef} type="file" multiple accept={LISTING_IMAGE_TYPES.join(',')} disabled={working || atLimit}
+          id="listing-add-photos" ref={inputRef} type="file" multiple accept={LISTING_PHOTO_ACCEPT} disabled={working || atLimit}
           onChange={(e) => { const files = Array.from(e.target.files || []); e.target.value = ''; setError(null); setNotice(null); setRetry(null); if (files.length) void upload(files); }}
           className="sr-only"
           aria-describedby="listing-add-photos-hint"
         />
         <span className="text-xs text-[#475569]" aria-live="polite">{atLimit ? `This listing has the maximum of ${LISTING_IMAGE_MAX_PER_LISTING} photos. Remove one to add another.` : `${LISTING_IMAGE_MAX_PER_LISTING - images.length} more can be added. Photos upload as soon as you choose them.`}</span>
       </div>
-      <p id="listing-add-photos-hint" className="mt-1 text-xs text-[#475569]">JPG, PNG or WEBP, up to {LISTING_IMAGE_MAX_BYTES / (1024 * 1024)} MB each, {LISTING_IMAGE_MAX_PER_REQUEST} at a time. Existing photos are kept when you save the details.</p>
+      <p id="listing-add-photos-hint" className="mt-1 text-xs text-[#475569]">{LISTING_PHOTO_FORMATS}. Large photos resize automatically. {LISTING_IMAGE_MAX_PER_REQUEST} at a time. Existing photos are kept when you save the details.</p>
 
       {error && (
         <div role="alert" className="mt-3 flex items-start gap-2 p-3 rounded-lg bg-[#FEF3F2] border border-[#FDA29B] text-sm text-[#7A271A]">

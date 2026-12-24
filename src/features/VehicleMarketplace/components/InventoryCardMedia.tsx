@@ -25,8 +25,8 @@ const MAX_THUMBS = 4;
 
 /**
  * Photo stage for an inventory card. The desktop look is unchanged (cover-filled
- * stage). On phones the whole photo is fitted (never cropped), a photo counter and
- * an expand control sit on the photo, and a thumbnail strip with a "+N More" tile
+ * stage). On phones photos also fill the entire frame, without distortion;
+ * an expand control opens the gallery, and a thumbnail strip with a "+N More" tile
  * sits beneath it. Presentation only: it shows the listing's own photos.
  */
 const InventoryCardMedia: React.FC<Props> = ({ title, images = [], thumbs, className, onOpen, top, bottom, priority = false, showThumbnails = true, showCounter = true }) => {

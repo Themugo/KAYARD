@@ -19,6 +19,7 @@ import { getVisibleHeroSlides, HeroSlide } from '../../../services/heroApi';
 import { adminAPI } from '../../../api/api';
 import { getCars, peekCars, getCarById, getCurrentFeaturedCampaignCarIds, mapBackendCarToVehicle, VehicleApiError, type GetCarsParams } from '../../../services/vehicleApi';
 import { classifyInventoryFailure, type InventoryFailure } from '../utils/inventoryAvailability';
+import { formatListingPrice } from '../../../utils/listingPrice';
 import { readCatalogueUrl, writeCatalogueUrl } from '../utils/catalogueUrlState';
 import { getAvailableGridColumns, getEffectiveGridColumns, PHONE_LAYOUT_MAX_VIEWPORT, validateInventoryFilterRanges } from '../utils/inventoryPresentation';
 import { getSearchFacets, type SearchFacetsResponse } from '../../../services/searchApi';
@@ -659,7 +660,7 @@ export const VehicleMarketplace: React.FC<VehicleMarketplaceProps> = ({
     if (selectedTransmission !== 'All') list.push({ id: 'trans', label: `Trans: ${selectedTransmission}`, onClear: () => { setCurrentPage(1); setSelectedTransmission('All'); } });
     if (selectedSellerType !== 'All') list.push({ id: 'seller', label: `Seller: ${selectedSellerType}`, onClear: () => { setCurrentPage(1); setSelectedSellerType('All'); } });
     if (selectedCondition !== 'All') list.push({ id: 'cond', label: `Condition: ${selectedCondition}`, onClear: () => { setCurrentPage(1); setSelectedCondition('All'); } });
-    if (maxPrice < 20000000) list.push({ id: 'price', label: `Under Ksh ${(maxPrice / 1000000).toFixed(1)}M`, onClear: () => { setCurrentPage(1); setMaxPrice(20000000); } });
+    if (maxPrice < 20000000) list.push({ id: 'price', label: `Under ${formatListingPrice(maxPrice)}`, onClear: () => { setCurrentPage(1); setMaxPrice(20000000); } });
     if (minYear > 0) list.push({ id: 'minyear', label: `From ${minYear}`, onClear: () => { setCurrentPage(1); setMinYear(0); } });
     if (maxYear < 2026) list.push({ id: 'maxyear', label: `Up to ${maxYear}`, onClear: () => { setCurrentPage(1); setMaxYear(2026); } });
     if (selectedColor !== 'All') list.push({ id: 'color', label: `Colour: ${selectedColor}`, onClear: () => { setCurrentPage(1); setSelectedColor('All'); } });
@@ -685,13 +686,7 @@ export const VehicleMarketplace: React.FC<VehicleMarketplaceProps> = ({
   }, [recentlyViewedIds, serverVehicles]);
 
   // Price formatting helper
-  const formatPriceM = (val: number) => {
-    if (val >= 1000000) {
-      const m = val / 1000000;
-      return `Ksh ${m % 1 === 0 ? m : m.toFixed(1)}M`;
-    }
-    return `Ksh ${(val / 1000).toFixed(0)}K`;
-  };
+  const formatPriceM = formatListingPrice;
 
   // Real featured-vehicle feed for the hero. This uses the same authoritative
   // /api/cars contract as inventory, with featured=true, rather than hardcoded

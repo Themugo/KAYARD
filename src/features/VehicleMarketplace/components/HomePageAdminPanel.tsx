@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { formatListingPrice } from '../../../utils/listingPrice';
 import { HERO_NUMERIC_LIMITS, isSafeHeroImageUrl, sanitizeHeroPresentation } from '../utils/heroPresentationSafety';
 import { X, Settings, RotateCcw, Eye, EyeOff, ShieldAlert, History, LayoutGrid, List, PanelLeftOpen, CarFront } from 'lucide-react';
 import { HomePageConfig, ACCENT_THEME_OPTIONS, sanitizePriceSteps, sanitizeYearFrom } from '../hooks/useHomePageConfig';
@@ -53,8 +54,7 @@ const REQUIREMENT_OPTIONS: { value: SellerEscrowRequirement; label: string }[] =
  * in this panel is decorative or non-functional.
  */
 function formatAdminPrice(value: number) {
-  if (value >= 1000000) return `Ksh ${(value / 1000000).toFixed(value % 1000000 === 0 ? 0 : 1)}M`;
-  return `Ksh ${Math.round(value / 1000)}K`;
+  return formatListingPrice(value);
 }
 
 export const HomePageAdminPanel: React.FC<HomePageAdminPanelProps> = ({

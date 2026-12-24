@@ -552,7 +552,7 @@ export const VehicleDetailPage: FC = () => {
                         ? 'scale(2)'
                         : 'scale(1)',
                   }}
-                  className={`w-full h-full object-contain bg-[#EEF7F5] p-2 ${prefersReducedMotion ? '' : 'transition-transform duration-200 ease-out'} ${
+                  className={`w-full h-full object-cover object-center bg-[#EEF7F5] ${prefersReducedMotion ? '' : 'transition-transform duration-200 ease-out'} ${
                     isImageLoading ? 'opacity-0' : `opacity-100 ${prefersReducedMotion ? '' : 'transition-opacity duration-300'}`
                   }`}
                 />
@@ -654,7 +654,7 @@ export const VehicleDetailPage: FC = () => {
                       : 'border-transparent opacity-70 hover:opacity-100'
                   }`}
                 >
-                  <img src={img} alt={`Thumb ${idx + 1}`} width={112} height={80} loading="lazy" decoding="async" className="w-full h-full object-contain bg-[#EEF7F5] p-1" />
+                  <img src={img} alt={`Thumb ${idx + 1}`} width={112} height={80} loading="lazy" decoding="async" className="w-full h-full object-cover object-center bg-[#EEF7F5]" />
                   <span className="absolute bottom-1 right-1 text-[9px] font-bold bg-navy-600/90 text-white px-1.5 py-0.2 rounded">
                     #{idx + 1}
                   </span>
@@ -1281,7 +1281,7 @@ export const VehicleDetailPage: FC = () => {
                     : 'border-transparent opacity-50 hover:opacity-100'
                 }`}
               >
-                <img src={img} alt={`Modal thumb ${idx + 1}`} width={80} height={56} loading="lazy" decoding="async" className="w-full h-full object-contain bg-[#EEF7F5] p-1" />
+                <img src={img} alt={`Modal thumb ${idx + 1}`} width={80} height={56} loading="lazy" decoding="async" className="w-full h-full object-cover object-center bg-[#EEF7F5]" />
               </button>
             ))}
           </div>

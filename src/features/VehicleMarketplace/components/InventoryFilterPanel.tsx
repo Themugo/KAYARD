@@ -1,3 +1,4 @@
+import { compactListingPrice } from '../../../utils/listingPrice';
 import React, { useEffect, useId, useRef, useState } from 'react';
 import { X } from 'lucide-react';
 
@@ -137,7 +138,7 @@ export function NumberField({ id, label, value, emptyValue, placeholder, max, on
 }
 
 const chip = (on: boolean) => `shrink-0 rounded-full border px-3 py-1.5 text-[12px] font-bold transition-colors ${on ? 'border-[#176B87] bg-[#176B87] text-white shadow-sm' : 'border-[#CBDAD7] bg-white text-[#12576D] hover:border-[#176B87]'}`;
-const short = (v: number) => (v >= 1_000_000 ? `${Number((v / 1_000_000).toFixed(2))}M` : v >= 1000 ? `${Math.round(v / 1000)}K` : String(v));
+const short = compactListingPrice;
 
 export default function InventoryFilterPanel({ idPrefix, values: v, limits, options: o, onChange, onReset, variant }: Props) {
   const id = (n: string) => `${idPrefix}-${n}`;

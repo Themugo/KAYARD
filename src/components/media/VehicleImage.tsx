@@ -10,7 +10,7 @@ export interface VehicleImageProps {
   sizes: string;
   /** Above-the-fold photo: eager + high priority. Everything else is lazy. */
   priority?: boolean;
-  /** 'auto' (default) = cover for ordinary landscape photos, contain for portrait/panoramic; or force one. */
+  /** Default cover fills every listing frame. Explicit contain/auto are available for uncropped viewing. */
   fit?: VehicleImageFit | 'auto';
   /** Extra classes for the <img>. Never use them to add opacity, blur or filters. */
   className?: string;
@@ -26,7 +26,7 @@ export interface VehicleImageProps {
  * Full opacity, no filters or blur, neutral stage, srcset sized to the rendered width, lazy/priority loading, and a clean
  * fallback (no broken-image icon, no retry loop) when a photo is missing or fails. The parent supplies the stage box.
  */
-export const VehicleImage: React.FC<VehicleImageProps> = ({ src, alt, sizes, priority = false, fit = 'auto', className = '', onStatusChange, width, height }) => {
+export const VehicleImage: React.FC<VehicleImageProps> = ({ src, alt, sizes, priority = false, fit = 'cover', className = '', onStatusChange, width, height }) => {
   const [status, setStatus] = useState<'loading' | 'loaded' | 'failed'>('loading');
   const [autoFit, setAutoFit] = useState<VehicleImageFit>('cover');
 
