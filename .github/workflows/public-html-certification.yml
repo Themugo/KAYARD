@@ -6,6 +6,9 @@ on:
       - 'api/**'
       - 'vercel.json'
       - 'scripts/test-public-html.mjs'
+      - 'scripts/test-seo-recovery.mjs'
+      - 'backend/services/seoRecovery.js'
+      - 'backend/infrastructure/queues/workerManager.js'
       - '.github/workflows/public-html-certification.yml'
 permissions:
   contents: read
@@ -17,7 +20,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22.22.2'
-      - run: node --test scripts/test-public-html.mjs
+      - run: node --test scripts/test-public-html.mjs scripts/test-seo-recovery.mjs
+      - run: node --check backend/infrastructure/queues/workerManager.js
       - run: node --check api/public-vehicle.mjs
       - run: node --check backend/workers/seoWorker.js
       - run: node --check backend/utils/publicListingCache.js

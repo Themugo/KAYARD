@@ -12,6 +12,9 @@ import createImageWorker from "../../workers/imageWorker.js";
 import createSEOWorker from "../../workers/seoWorker.js";
 import { logInfo, logError, logWarn } from "../../utils/logger.js";
 
+import { startSEORecovery } from "../../services/seoRecovery.js";
+import { invalidatePublicListingCaches } from "../../utils/publicListingCache.js";
+let seoRecovery;
 const workers = {};
 const workerFailures = {};
 
@@ -52,6 +55,9 @@ const startWorker = (name, factory) => {
 // Start workers independently. One optional worker must never prevent the
 // remaining queue workers from starting or hide which worker actually failed.
 export const startAllWorkers = () => {
+  if (!seoRecovery && process.env.SEO_RECOVERY_WORKER !== "off") {
+    seoRecovery = startSEORecovery({ reconcile: () => invalidatePublicListingCaches({ strict: true, enqueueSEO: false }), onError: error => logWarn("SEO periodic reconciliation failed", { error: error.message }) });
+  }
   const results = Object.entries(workerFactories).map(([name, factory]) => startWorker(name, factory));
   const started = results.filter((result) => result.status === "running").map((result) => result.name);
   const failed = results.filter((result) => result.status === "failed").map((result) => result.name);
@@ -70,6 +76,8 @@ export const startAllWorkers = () => {
 };
 
 export const stopAllWorkers = async () => {
+  seoRecovery?.stop();
+  seoRecovery = undefined;
   try {
     await Promise.all(Object.values(workers).map((worker) => worker.close()));
     for (const name of Object.keys(workers)) delete workers[name];
