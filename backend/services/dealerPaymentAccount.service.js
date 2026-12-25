@@ -5,7 +5,7 @@ const SHORTCODE_RE = /^[0-9]{5,8}$/;
 
 const publicView = (row) => row && ({
   id: row.id, kind: row.kind, shortcode: row.shortcode, tillNumber: row.tillNumber || null,
-  accountLabel: row.accountLabel || null, status: row.status, verifiedAt: row.verifiedAt || null,
+  accountLabel: row.accountLabel || row.account_label || null, collectionMode: row.collectionMode || row.collection_mode || "automated", status: row.status, verifiedAt: row.verifiedAt || null,
 });
 
 /** A dealer registers their own paybill/till + Daraja credentials. Always lands as 'pending' until an admin verifies it. */
@@ -16,10 +16,13 @@ export async function saveDealerPaymentAccount({ user, body }) {
   const shortcode = String(body.shortcode || "").trim();
   const tillNumber = kind === "till" ? String(body.tillNumber || "").trim() : null;
   if (!SHORTCODE_RE.test(shortcode) || (kind === "till" && !SHORTCODE_RE.test(tillNumber))) throw Object.assign(new Error("Shortcode/till must be 5-8 digits"), { status: 422 });
+  const collectionMode = body.collectionMode === "manual" ? "manual" : "automated";
+  const accountLabel = String(body.accountLabel || "").trim().slice(0, 80) || null;
+  if (collectionMode === "manual" && !accountLabel) throw Object.assign(new Error("Enter the registered receiving account name"), { status: 422 });
   const { consumerKey, consumerSecret, passkey } = body;
-  if (![consumerKey, consumerSecret, passkey].every((v) => typeof v === "string" && v.trim().length >= 8)) throw Object.assign(new Error("Daraja consumer key, consumer secret and passkey are required"), { status: 422 });
-  const credentials_enc = encryptJson({ consumerKey: consumerKey.trim(), consumerSecret: consumerSecret.trim(), passkey: passkey.trim() });
-  const fields = { kind, shortcode, till_number: tillNumber, account_label: String(body.accountLabel || "").slice(0, 80) || null, credentials_enc, status: "pending", verified_by: null, verified_at: null };
+  if (collectionMode === "automated" && ![consumerKey, consumerSecret, passkey].every((v) => typeof v === "string" && v.trim().length >= 8)) throw Object.assign(new Error("Daraja consumer key, consumer secret and passkey are required"), { status: 422 });
+  const credentials_enc = collectionMode === "manual" ? null : encryptJson({ consumerKey: consumerKey.trim(), consumerSecret: consumerSecret.trim(), passkey: passkey.trim() });
+  const fields = { kind, shortcode, till_number: tillNumber, account_label: accountLabel, collection_mode: collectionMode, credentials_enc, status: "pending", verified_by: null, verified_at: null };
   const existing = await findOne("dealer_payment_accounts", { user_id: user.id });
   const row = existing ? await update("dealer_payment_accounts", existing.id, fields) : await create("dealer_payment_accounts", { user_id: user.id, ...fields });
   return publicView(row);
@@ -40,7 +43,7 @@ export async function reviewDealerPaymentAccount({ accountId, adminId, decision 
 export async function resolveDealerCollection(dealerUserId) {
   if (!dealerUserId) return null;
   const row = await findOne("dealer_payment_accounts", { user_id: dealerUserId, status: "verified" });
-  if (!row) return null;
+  if (!row || (row.collectionMode || row.collection_mode) === "manual") return null;
   try {
     const c = decryptJson(row.credentialsEnc);
     return {

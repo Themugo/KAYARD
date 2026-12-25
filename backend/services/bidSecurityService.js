@@ -1,5 +1,6 @@
+import { registrationWindowOpen } from "./auctionWindow.js";
 import { stkPush } from "./mpesaService.js";
-import { resolveDealerCollection } from "./dealerPaymentAccount.service.js";
+import { resolveAutomatedCommitmentRoute } from "./auctionCollectionRouting.service.js";
 import { evaluatePrivateSellerAuctionEligibility } from "./privateSellerAuctionEligibility.service.js";
 import { sendNotification } from "./notification.service.js";
 import { emitCommunication, COMMUNICATION_EVENTS } from "./communicationEvents.service.js";
@@ -11,17 +12,19 @@ import { createSecurityPayment, findSecurityPaymentByCheckout, updateSecurityPay
 const holdTypeForTransaction = (transaction) => transaction?.metadata?.auctionSecurityHoldType || "commitment";
 
 export async function initiateBidSecurity({ auctionId, userId, phone, amount, registrationId, holdId = null, holdType = "commitment" }) {
+  const auction = await findById("cars", auctionId);
+  const setup = await findOne("auction_setups", { car_id: auctionId });
+  if (!auction || !setup || setup.publication_status !== "published") return { success: false, message: "Auction is not published" };
+  const setupConfig = setup.config || {};
+  if (setupConfig.commitment?.collectionMode === "manual") return { success: false, message: "Use the dealer’s manual payment instructions; no STK is initiated." };
+  if (holdType !== "high_value_deposit" && !registrationWindowOpen(auction, setup)) return { success: false, message: "Auction registration commitment window has closed" };
   if (holdId) {
     const existingHold = await findById("auction_security_holds", holdId);
     if (existingHold?.checkoutRequestId && ["pending", "held"].includes(existingHold.status)) {
       return { success: true, mode: "mpesa", checkoutID: existingHold.checkoutRequestId, checkoutRequestID: existingHold.checkoutRequestId, holdId, holdType, resumed: true };
     }
   }
-  const auction = await findById("cars", auctionId);
-  const setup = await findOne("auction_setups", { car_id: auctionId });
-  if (!auction || !setup || setup.publication_status !== "published") return { success: false, message: "Auction is not published" };
-  const setupConfig = setup.config || {};
-  if (holdType !== "high_value_deposit" && setupConfig.startsAt && Date.parse(setupConfig.startsAt) <= Date.now()) return { success: false, message: "Auction registration commitment window has closed" };
+
 
   // No silent default: the amount is the registration/policy amount or the payment is refused.
   const securityAmount = Number(amount || auction.bidSecurityAmount);
@@ -32,18 +35,10 @@ export async function initiateBidSecurity({ auctionId, userId, phone, amount, re
   // Safe default if the seller type cannot be verified: treat as private (KAYARD-held).
   let privateSeller = true;
   try { privateSeller = (await evaluatePrivateSellerAuctionEligibility(auction)).scope !== "not_private_seller"; } catch (_) { privateSeller = true; }
-  const recipient = privateSeller ? "platform" : (setupConfig.commitment?.recipient || "organizer");
-  const destination = privateSeller ? null : (setupConfig.commitment?.recipientAccount || null);
-  // Dealer-direct collection is deployment-gated. Keep it disabled until the owner confirms
-  // the wallet/custody migration, callback/ledger semantics and sandbox reconciliation.
-  // This prevents routing funds to a dealer while production may lack the custody schema/RPCs.
-  const dealerDirectEnabled = process.env.AUCTION_DEALER_DIRECT_COLLECTION_ENABLED === "true";
-  const dealerCollection = dealerDirectEnabled && !privateSeller && recipient === "organizer"
-    ? await resolveDealerCollection(setup.organizerId).catch(() => null)
-    : null;
-  const custody = dealerCollection ? "dealer" : "kayard";
+  const { recipient, destination, dealerCollection, custody } = await resolveAutomatedCommitmentRoute(setup, privateSeller);
   // Every car gets its own M-Pesa account reference (Daraja allows 12 chars) so each payment is traceable to one auction.
-  const accountReference = `AUC-${String(auction.id).replace(/-/g, "").slice(0, 8).toUpperCase()}`;
+  const accountReference = auction.paymentReference || auction.payment_reference;
+  if (!accountReference) return { success: false, message: "Vehicle payment reference is not available" };
 
   let checkoutID;
   const mode = "mpesa";
@@ -98,7 +93,7 @@ export async function handleBidSecurityCallback({ checkoutRequestID, resultCode,
   if (!ref) return { success: false, message: "Transaction not found" };
   const transaction = ref.row;
 
-  if (providerAmount !== null && providerAmount !== undefined && Number(providerAmount) !== Number(transaction.amount)) {
+  if (transaction.status !== "success" && providerAmount !== null && providerAmount !== undefined && Number(providerAmount) !== Number(transaction.amount)) {
     await updateSecurityPayment(ref, { status: "failed", metadata: { ...(transaction.metadata || {}), amountMismatch: { expected: Number(transaction.amount), received: Number(providerAmount) } } });
     const mismatchedHoldId = transaction.metadata?.auctionSecurityHoldId || null;
     if (mismatchedHoldId) {
@@ -161,7 +156,7 @@ export async function handleBidSecurityCallback({ checkoutRequestID, resultCode,
           userId: transaction.user,
           eventType: COMMUNICATION_EVENTS.AUCTION_COMMITMENT_CONFIRMED,
           title: "Auction commitment confirmed",
-          message: `Your commitment of KES ${Number(transaction.amount).toLocaleString("en-KE")} for ${car?.title || "this vehicle"} is confirmed${transaction.mpesaReceipt || mpesaReceipt ? ` (M-Pesa ${mpesaReceipt || transaction.mpesaReceipt})` : ""}. Your bidder ID is ${bidderNumber(transaction.user, aId)}.${startsAt ? ` The auction starts ${startsAt} (EAT).` : ""} Join the auction room here: ${link}`,
+          message: `Your commitment of KES ${Number(transaction.amount).toLocaleString("en-KE")} for ${car?.title || "this vehicle"} is confirmed${transaction.mpesaReceipt || mpesaReceipt ? ` (M-Pesa ${mpesaReceipt || transaction.mpesaReceipt})` : ""}. If your registration is active, your bidder ID is ${bidderNumber(transaction.user, aId)}. Check your bidder-pass status before attempting to bid.${startsAt ? ` The auction starts ${startsAt} (EAT).` : ""} Join the auction room here: ${link}`,
           channels: ["in_app", "email"],
           metadata: { carId: String(aId), eventId: `commitment-${checkoutRequestID}`, link },
         });

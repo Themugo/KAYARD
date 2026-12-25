@@ -53,3 +53,8 @@ describe('applySeo / applyDealerJsonLd', () => {
     expect(document.getElementById('dealer-jsonld')).toBeNull();
   });
 });
+
+it('indexes the real automotive service directory but not unknown or private navigation', () => {
+  expect(seoForRoute('/', '?nav=inspection-marketplace')).toMatchObject({ canonical: `${SITE_ORIGIN}/?nav=inspection-marketplace`, noindex: false });
+  expect(seoForRoute('/', '?nav=unknown-private-view').noindex).toBe(true);
+});

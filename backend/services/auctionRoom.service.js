@@ -1,5 +1,7 @@
+import { publicAuctionListing, registrationWindowOpen } from "./auctionWindow.js";
 import { findById, findOne } from "../db/index.js";
 import { evaluatePrivateSellerAuctionEligibility } from "./privateSellerAuctionEligibility.service.js";
+import { resolveAutomatedCommitmentRoute } from "./auctionCollectionRouting.service.js";
 
 /**
  * Canonical public room-state contract.
@@ -13,7 +15,7 @@ export async function getAuctionRoomState(auctionId) {
     findOne("auction_setups", { car_id: auctionId }),
   ]);
 
-  if (!car || !setup || setup.publication_status !== "published") {
+  if (!publicAuctionListing(car) || !setup || setup.publication_status !== "published") {
     return null;
   }
 
@@ -26,19 +28,23 @@ export async function getAuctionRoomState(auctionId) {
 
   const config = setup.config || {};
   const now = Date.now();
-  const startsAtMs = config.startsAt ? Date.parse(config.startsAt) : NaN;
-  const endsAtMs = config.endsAt ? Date.parse(config.endsAt) : NaN;
-  const registrationDeadlineMs = config.registrationDeadline ? Date.parse(config.registrationDeadline) : NaN;
+  const startsAtMs = Date.parse(config.startsAt);
   const liveByStatus = String(car.auctionStatus || car.auction_status || "").toLowerCase() === "live";
-  const startedBySchedule = Number.isFinite(startsAtMs) && startsAtMs <= now;
-  const biddingOpen = liveByStatus && (!Number.isFinite(endsAtMs) || endsAtMs > now);
-  const registrationOpen = !biddingOpen && !startedBySchedule && (!Number.isFinite(registrationDeadlineMs) || registrationDeadlineMs >= now);
+  const endsAt = liveByStatus ? (car.auctionEnd || car.auction_end || config.endsAt) : (config.endsAt || car.auctionEnd || car.auction_end);
+  const endsAtMs = Date.parse(endsAt);
+  const biddingOpen = liveByStatus && car.status === "available" && Number.isFinite(startsAtMs)
+    && startsAtMs <= now && Number.isFinite(endsAtMs) && endsAtMs > now;
+  const registrationOpen = registrationWindowOpen(car, setup, now);
 
   // What the commitment is, never where to send money (the STK prompt does that): amount, who collects it, and whether it is refundable.
   const c = config.commitment || {};
+  const manual = c.collectionMode === "manual";
+  // Do not advertise the configured recipient if the actual automated route falls back to platform custody.
+  // Only expose the collector category, not the account or credentials.
+  const route = c.required && !manual ? await resolveAutomatedCommitmentRoute(setup, gate.scope !== "not_private_seller") : null;
   const commitment = c.required ? {
-    required: true, type: c.type || "fixed", amount: Number(c.amount) || 0, percent: Number(c.percent) || 0,
-    refundable: c.refundable !== false, collectedBy: c.recipient === "platform" ? "platform" : "dealer",
+    required: true, collectionMode: manual ? "manual" : "automated", collectedBy: manual ? "dealer" : route.custody === "dealer" ? "dealer" : "platform", type: c.type || "fixed", amount: c.type === "percent" ? Math.round(Number(config.startingBid || 0) * Number(c.percent || 0) / 100) : Number(c.amount) || 0, percent: Number(c.percent) || 0,
+    refundable: c.refundable !== false,
   } : { required: false };
 
   return {
@@ -50,11 +56,13 @@ export async function getAuctionRoomState(auctionId) {
     auctionStatus: car.auctionStatus || car.auction_status || "scheduled",
     biddingOpen,
     registrationOpen,
-    biddingRoomClosed: biddingOpen,
+    biddingRoomClosed: !registrationOpen,
     viewerOnlyBeforeRegistration: biddingOpen,
     startsAt: config.startsAt || null,
     endsAt: liveByStatus ? (car.auctionEnd || car.auction_end || config.endsAt || null) : (config.endsAt || car.auctionEnd || car.auction_end || null),
     registrationDeadline: config.registrationDeadline || null,
     bidIncrement: Number(config.bidIncrement) || 0,
+    biddingMode: config.biddingMode === "commitment_only" ? "commitment_only" : "per_bid_confirmation",
+    settlementMode: config.settlement?.mode || "direct",
   };
 }

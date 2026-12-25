@@ -43,6 +43,8 @@ router.post("/:id/outcome/payment", protect, validateObjectId, asyncHandler(asyn
   if (String(outcome.winnerUserId) !== String(req.user.id)) return res.status(403).json({ success: false, message: "Only the auction winner may initiate winner payment" });
   if (outcome.settlementMode !== "direct") return res.status(409).json({ success: false, code: "AUCTION_ESCROW_SELECTED", message: "This auction uses escrow settlement. Use the configured custody funding flow." });
   if (outcome.status !== "payment_due") return res.status(409).json({ success: false, message: "Auction is not awaiting direct winner payment" });
+  const auctionSetup = await findOne("auction_setups", { car_id: req.params.id, publication_status: "published" });
+  if (auctionSetup?.config?.biddingMode === "commitment_only") return res.status(409).json({ success: false, code: "DEALER_DIRECT_PAYMENT", message: "Use the winning dealership’s configured balance payment instructions. KAYARD does not collect the dealer balance." });
   const winner = await findById("users", req.user.id);
   const verifiedPhone = String(winner?.phone || "").trim();
   if (!verifiedPhone || winner?.phoneVerified !== true) {
@@ -90,7 +92,7 @@ router.post("/:id/outcome/default", protect, requireDealerVerification, validate
 }));
 
 router.get("/platform/policy", protect, adminOnly, asyncHandler(async (req, res) => {
-  res.json({ success: true, policy: await getAuctionPlatformPolicy() });
+  res.json({ success: true, policy: await getAuctionPlatformPolicy(), commitmentOnlyCertified: process.env.AUCTION_COMMITMENT_ONLY_CERTIFIED === "true" });
 }));
 
 // Changing the platform-wide auction policy was open to any staff role; it now needs manage_platform (admin, superadmin). Access control only; the policy service is unchanged.

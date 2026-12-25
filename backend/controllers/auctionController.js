@@ -1,3 +1,4 @@
+import { publicAuctionListing } from "../services/auctionWindow.js";
 import Car from "../models/Car.js";
 import Bid from "../models/Bid.js";
 import { findAll } from "../db/index.js";
@@ -138,14 +139,13 @@ export const listAuctions = async (req, res) => {
         return Number.isFinite(start) && start > now;
       })
       .sort((a, b) => Date.parse(a.config.startsAt) - Date.parse(b.config.startsAt));
-    const pageRows = scheduled.slice(skip, skip + limit);
-    const ids = pageRows.map((setup) => setup.car_id).filter(Boolean);
-    const cars = ids.length ? await Car.find({ deletedAt: { $exists: false }, status: { $ne: "rejected" }, id: { $in: ids } }).lean() : [];
+    const ids = scheduled.map((setup) => setup.car_id).filter(Boolean);
+    const cars = ids.length ? await Car.find({ deletedAt: { $exists: false }, status: "available", id: { $in: ids } }).lean() : [];
     const byId = new Map(cars.map((car) => [String(car.id), car]));
     let gatedCars;
     try { gatedCars = await gateOpenAuctions(cars); } catch (err) { return sendGateError(res, err); }
     const gatedIds = new Set(gatedCars.map((c) => String(c.id)));
-    const auctions = pageRows.map((setup) => {
+    const auctions = scheduled.map((setup) => {
       if (!gatedIds.has(String(setup.car_id))) return null;
       const car = byId.get(String(setup.car_id));
       if (!car) return null;
@@ -156,12 +156,13 @@ export const listAuctions = async (req, res) => {
         auctionStartTime: config.startsAt,
         auctionEnd: config.endsAt,
         startingBid: config.startingBid,
+        currentBid: config.startingBid,
         bidIncrement: config.bidIncrement,
         reservePrice: config.reservePrice,
         reserveMode: config.reserveMode,
       });
     }).filter(Boolean);
-    return res.json({ success: true, auctions, pagination: { page, limit, total: scheduled.length, pages: Math.ceil(scheduled.length / limit) } });
+    return res.json({ success: true, auctions: auctions.slice(skip, skip + limit), pagination: { page, limit, total: auctions.length, pages: Math.ceil(auctions.length / limit) } });
   }
 
   const filter = buildAuctionFilter(req.query);
@@ -189,7 +190,7 @@ export const listAuctions = async (req, res) => {
 
 export const getAuction = async (req, res) => {
   const car = await Car.findById(req.params.id).populate("dealer", "name businessName avatar dealerApprovedAt dealerRating").lean();
-  if (!car || car.deletedAt || car.status === "rejected") {
+  if (!publicAuctionListing(car)) {
     return res.status(404).json({ success: false, message: "Auction not found" });
   }
 
@@ -248,6 +249,7 @@ export const getAuction = async (req, res) => {
       auctionEnd: endsAt,
       bidIncrement: config.bidIncrement ?? car.bidIncrement,
       startingBid: config.startingBid ?? car.startingBid,
+      currentBid: scheduled ? config.startingBid : car.currentBid,
       reservePrice: config.reservePrice ?? car.reservePrice,
       reserveMode: config.reserveMode ?? car.reserveMode,
       auctionStatus: scheduled ? "draft" : car.auctionStatus,
@@ -266,7 +268,7 @@ export const getAuction = async (req, res) => {
 
 export const getPublicAuctionBids = async (req, res) => {
   const car = await Car.findById(req.params.id).populate("dealer", "name businessName avatar dealerApprovedAt dealerRating").lean();
-  if (!car || car.deletedAt || car.status === "rejected") {
+  if (!publicAuctionListing(car)) {
     return res.status(404).json({ success: false, message: "Auction not found" });
   }
   try {

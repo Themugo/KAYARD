@@ -17,7 +17,7 @@ router.get("/cars/:id/auction/setup", ...dealerGuard, asyncHandler(async (req, r
   const result = await getAuctionSetup(req.params.id, req.user.id);
   if (result.forbidden) return res.status(403).json({ success: false, message: "Not authorized for this vehicle" });
   if (!result.car) return res.status(404).json({ success: false, message: "Vehicle not found" });
-  res.json({ success: true, car: result.car, setup: result.setup });
+  res.json({ success: true, car: result.car, setup: result.setup, capabilities: result.capabilities });
 }));
 
 router.put("/cars/:id/auction/setup", ...dealerGuard, asyncHandler(async (req, res) => {

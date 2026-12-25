@@ -84,6 +84,12 @@ describe("dealer collection account", () => {
     expect(v.status).toBe("pending");
     expect(JSON.stringify(v)).not.toMatch(/ck-12345678|credentials/i);
   });
+  it("manual mode accepts no Daraja credentials and still requires verification", async () => {
+    const v=await saveDealerPaymentAccount({user:{id:"d",role:"dealer"},body:{kind:"paybill",shortcode:"123456",accountLabel:"Test Dealer",collectionMode:"manual"}});
+    expect(v).toMatchObject({collectionMode:"manual",status:"pending",accountLabel:"Test Dealer"});
+    dbRows.accounts={id:"a",kind:"paybill",shortcode:"123456",collection_mode:"manual",status:"verified"};
+    expect(await resolveDealerCollection("d")).toBeNull();
+  });
   it("unverified accounts are never used; verified ones yield till overrides", async () => {
     expect(await resolveDealerCollection("d")).toBeNull();
     const enc = encryptJson({ consumerKey: "k", consumerSecret: "s", passkey: "p" });

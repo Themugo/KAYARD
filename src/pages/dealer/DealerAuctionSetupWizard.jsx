@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Check, ChevronLeft, ChevronRight, Clock3, Gavel, LockKeyhole, RefreshCw, ShieldCheck } from 'lucide-react';
 import { auctionSetupAPI } from '../../api/api';
 import { getInventory } from '../../services/dealerPlatformApi';
@@ -12,20 +12,19 @@ const steps = [
   { id: 'preview', label: 'Preview & Publish' },
 ];
 
-const pad = (n) => String(n).padStart(2, '0');
+// datetime-local has no timezone. Kenya auctions use EAT regardless of the device's time zone.
 const toLocalInput = (iso) => {
   if (!iso) return '';
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return '';
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  const ms = Date.parse(iso);
+  return Number.isFinite(ms) ? new Date(ms + 3 * 3600000).toISOString().slice(0, 16) : '';
 };
-const toIso = (local) => local ? new Date(local).toISOString() : null;
+const toIso = (local) => local ? new Date(local + '+03:00').toISOString() : null;
 
 const emptyConfig = () => ({
   currency: 'KES', startingBid: '', bidIncrement: '', reservePrice: '', reserveMode: 'none',
   antiSnipe: true, antiSnipeWindowSeconds: 120, antiSnipeExtensionSeconds: 120, maxExtensions: 3,
   registrationDeadline: '', startsAt: '', endsAt: '', timezone: 'Africa/Nairobi',
-  commitment: { required: false, type: 'fixed', amount: '', percent: '', refundable: true, recipient: 'organizer', recipientAccount: '' },
+  commitment: { required: true, type: 'fixed', amount: '', percent: '', refundable: true, recipient: 'organizer', recipientAccount: '' },
   bidderRequirements: { phoneVerified: true, emailVerified: true, identityVerified: false, organizationVerified: false },
   paymentDeadlineHours: 24,
   winnerFulfilment: { collectionLocation: '', collectionInstructions: '', transferDocuments: ['logbook'], transferOwner: 'organizer' },
@@ -53,6 +52,8 @@ export default function DealerAuctionSetupWizard() {
   const [saving, setSaving] = useState(false);
   const [step, setStep] = useState(0);
   const [car, setCar] = useState(null);
+  const selectionVersion = useRef(0);
+  const [setupLoading, setSetupLoading] = useState(false);
   const [capabilities, setCapabilities] = useState({ settlementModes: ['direct'], escrowOptional: false, paymentDeadlineHours: { min: 1, max: 168 } });
 
   const loadCars = useCallback(async () => {
@@ -61,7 +62,7 @@ export default function DealerAuctionSetupWizard() {
       // The dealership workspace inventory: the same list for the owner and for a staff member working in the dealership.
       const res = await getInventory({ limit: 100 });
       const all = res.items || res.cars || res.data || [];
-      setCars(all.filter((item) => item.auctionStatus !== 'live' && item.auctionStatus !== 'ended'));
+      setCars(all.filter((item) => ['available', 'active'].includes(item.status) && !['live', 'ended'].includes(item.auctionStatus)));
     } catch (err) {
       toast(err?.response?.data?.message || 'Failed to load vehicles', 'error');
     } finally { setLoading(false); }
@@ -70,26 +71,33 @@ export default function DealerAuctionSetupWizard() {
   useEffect(() => { loadCars(); }, [loadCars]);
 
   const selectCar = async (id) => {
+    const version = ++selectionVersion.current;
     setSelectedCarId(id);
+    setConfig(emptyConfig());
+    setSetupStatus('draft');
+    setSetupLoading(Boolean(id));
     const selected = cars.find((item) => item._id === id || item.id === id) || null;
     setCar(selected);
     setReadiness(null);
+    if (!id) return;
     try {
       const res = await auctionSetupAPI.get(id);
+      if (version !== selectionVersion.current) return;
       if (res.capabilities) setCapabilities(res.capabilities);
+      if (res.car) setCar(res.car);
       if (res.setup?.config) {
         const base = emptyConfig();
         const incoming = res.setup.config;
-        setConfig({ ...base, ...incoming, settlement: { ...base.settlement, ...(incoming.settlement || {}), escrow: { ...base.settlement.escrow, ...(incoming.settlement?.escrow || {}) } }, commitment: { ...base.commitment, ...(incoming.commitment || {}) }, winnerFulfilment: { ...base.winnerFulfilment, ...(incoming.winnerFulfilment || {}) }, defaultRules: { ...base.defaultRules, ...(incoming.defaultRules || {}) }, cancellationRules: { ...base.cancellationRules, ...(incoming.cancellationRules || {}) }, publicPreview: { ...base.publicPreview, ...(incoming.publicPreview || {}) } });
+        setConfig({ ...base, ...incoming, startsAt: toLocalInput(incoming.startsAt), endsAt: toLocalInput(incoming.endsAt), registrationDeadline: toLocalInput(incoming.registrationDeadline), reservePrice: incoming.reservePrice ?? '', settlement: { ...base.settlement, ...(incoming.settlement || {}), escrow: { ...base.settlement.escrow, ...(incoming.settlement?.escrow || {}) } }, commitment: { ...base.commitment, ...(incoming.commitment || {}) }, winnerFulfilment: { ...base.winnerFulfilment, ...(incoming.winnerFulfilment || {}) }, defaultRules: { ...base.defaultRules, ...(incoming.defaultRules || {}) }, cancellationRules: { ...base.cancellationRules, ...(incoming.cancellationRules || {}) }, publicPreview: { ...base.publicPreview, ...(incoming.publicPreview || {}) } });
         setSetupStatus(res.setup.publication_status || 'draft');
         setReadiness(res.setup.readiness_snapshot || null);
       } else {
-        setConfig(emptyConfig());
+        setConfig({ ...emptyConfig(), ...(res.capabilities?.commitmentOnlyEnabled ? { biddingMode: 'commitment_only' } : {}) });
         setSetupStatus('draft');
       }
     } catch (err) {
-      if (err?.response?.status !== 404) toast(err?.response?.data?.message || 'Failed to load auction setup', 'error');
-    }
+      if (version === selectionVersion.current) { setSelectedCarId(''); toast(err?.response?.data?.message || 'Failed to load auction setup', 'error'); }
+    } finally { if (version === selectionVersion.current) setSetupLoading(false); }
   };
 
   const update = (path, value) => {
@@ -104,7 +112,7 @@ export default function DealerAuctionSetupWizard() {
   };
 
   const save = async (publish = false) => {
-    if (!selectedCarId) { toast('Select a vehicle first', 'error'); return; }
+    if (setupLoading || !selectedCarId) { toast('Select a vehicle first', 'error'); return; }
     setSaving(true);
     try {
       const payload = { config: { ...config, startingBid: Number(config.startingBid), bidIncrement: Number(config.bidIncrement), reservePrice: config.reservePrice === '' ? null : Number(config.reservePrice), paymentDeadlineHours: Number(config.paymentDeadlineHours), registrationDeadline: toIso(config.registrationDeadline), startsAt: toIso(config.startsAt), endsAt: toIso(config.endsAt), commitment: { ...config.commitment, amount: Number(config.commitment.amount || 0), percent: Number(config.commitment.percent || 0) } } };
@@ -135,10 +143,11 @@ export default function DealerAuctionSetupWizard() {
   return <div className="dealer-auction-setup-experience">
     <div className="dao-setup-shell">
       <AuctionPremiumHeader kicker="KAYARD.KE AUCTION STUDIO" title="Build an auction people want to enter." description="Shape the economics, timing, bidder requirements, fulfilment rules and settlement policy without leaving the canonical auction setup flow." />
+      {car?.paymentReference && <p style={{fontSize:13,margin:"8px 0"}}>Vehicle payment reference: <strong>{car.paymentReference}</strong></p>}
       <AuctionPremiumStats items={[{ label: 'Stage', value: `${step + 1} / ${steps.length}` }, { label: 'Vehicle', value: selectedTitle }, { label: 'Settlement', value: config.settlement.mode === 'escrow' ? 'Escrow' : 'Direct' }, { label: 'Status', value: setupStatus }]} />
       <div className="dao-setup-card dao-setup-vehicle" style={{ marginBottom: 18 }}>
         <Field label="Vehicle to auction">
-          <select value={selectedCarId} onChange={(e) => selectCar(e.target.value)} style={inputStyle} disabled={loading || setupStatus === 'published'}>
+          <select value={selectedCarId} onChange={(e) => selectCar(e.target.value)} style={inputStyle} disabled={loading || saving}>
             <option value="">{loading ? 'Loading vehicles…' : 'Select a ready vehicle'}</option>
             {cars.map((item) => <option key={item._id || item.id} value={item._id || item.id}>{item.title || `${item.brand || ''} ${item.model || ''}`} · {item.registrationNumber || item.registration_number || item.vin || 'Vehicle'}</option>)}
           </select>
@@ -146,7 +155,7 @@ export default function DealerAuctionSetupWizard() {
         {selectedCarId && <div style={{ marginTop: 12, display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}><span style={{ padding: '5px 9px', borderRadius: 999, background: setupStatus === 'published' ? '#DCFCE7' : '#eef7f5', color: setupStatus === 'published' ? '#166534' : '#0a3340', fontSize: 11, fontWeight: 900 }}>{setupStatus.toUpperCase()}</span><span style={{ color: '#64748B', fontSize: 12, fontWeight: 700 }}>{selectedTitle}</span></div>}
       </div>
 
-      {selectedCarId && <>
+      {selectedCarId && !setupLoading && <>
         <div className="dao-setup-card" style={{ marginBottom: 18, padding: 12 }}>
           <div className="dao-setup-stepper">{steps.map((item, i) => <button key={item.id} onClick={() => setStep(i)} disabled={setupStatus === 'published'} className={`dao-setup-step ${i === step ? 'is-active' : ''}`}>{i + 1}. {item.label}</button>)}</div>
         </div>
@@ -161,16 +170,21 @@ export default function DealerAuctionSetupWizard() {
           </div>
           <div style={{ marginTop: 22, padding: 15, borderRadius: 12, background: '#f6faf9', border: '1px solid #d7e7e4' }}>
             <label style={{ display: 'flex', gap: 10, alignItems: 'center', fontWeight: 900, fontSize: 13 }}><input type="checkbox" checked={config.commitment.required} onChange={(e) => update('commitment.required', e.target.checked)} disabled={setupStatus === 'published'} /> Require bidder commitment/deposit</label>
-            {config.commitment.required && <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(190px,1fr))', gap: 14, marginTop: 14 }}><Field label="Commitment type"><select value={config.commitment.type} onChange={(e) => update('commitment.type', e.target.value)} style={inputStyle} disabled={setupStatus === 'published'}><option value="fixed">Fixed amount</option><option value="percent">Percentage</option></select></Field>{config.commitment.type === 'fixed' ? <Field label="Amount (KES)"><input type="number" min="1" value={config.commitment.amount} onChange={(e) => update('commitment.amount', e.target.value)} style={inputStyle} disabled={setupStatus === 'published'} /></Field> : <Field label="Percentage"><input type="number" min="0.1" max="100" value={config.commitment.percent} onChange={(e) => update('commitment.percent', e.target.value)} style={inputStyle} disabled={setupStatus === 'published'} /></Field>}<Field label="Recipient"><select value={config.commitment.recipient} onChange={(e) => update('commitment.recipient', e.target.value)} style={inputStyle} disabled={setupStatus === 'published'}><option value="organizer">Organizer</option><option value="platform">KAYARD.KE (only if configured)</option> </select></Field><p style={{ gridColumn: '1 / -1', margin: 0, fontSize: 13, color: 'var(--text-muted)' }}>Commitments are paid to your verified collection account (Dealer hub, Banking, Auction commitment account). If it is not verified yet, KAYARD.KE collects and holds the commitment safely.</p></div>}
+            {capabilities.commitmentOnlyEnabled && <Field label="Bidding mode"><select style={inputStyle} disabled={setupStatus === 'published'} value={config.biddingMode || 'per_bid_confirmation'} onChange={(e) => update('biddingMode', e.target.value)}><option value="commitment_only">Live bids using confirmed commitment</option><option value="per_bid_confirmation">Legacy per-bid confirmation</option></select></Field>}
+            {config.commitment.required && <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(190px,1fr))', gap: 14, marginTop: 14 }}><Field label="Commitment type"><select value={config.commitment.type} onChange={(e) => update('commitment.type', e.target.value)} style={inputStyle} disabled={setupStatus === 'published'}><option value="fixed">Fixed amount</option><option value="percent">Percentage</option></select></Field>{config.commitment.type === 'fixed' ? <Field label="Amount (KES)"><input type="number" min="1" value={config.commitment.amount} onChange={(e) => update('commitment.amount', e.target.value)} style={inputStyle} disabled={setupStatus === 'published'} /></Field> : <Field label="Percentage"><input type="number" min="0.1" max="100" value={config.commitment.percent} onChange={(e) => update('commitment.percent', e.target.value)} style={inputStyle} disabled={setupStatus === 'published'} /></Field>}{config.biddingMode==='commitment_only' && <Field label="Deposit collection"><select value={config.commitment.collectionMode||'automated'} onChange={e=>update('commitment.collectionMode',e.target.value)} style={inputStyle} disabled={setupStatus==='published'}><option value="automated">Automated payment (if certified)</option><option value="manual">Manual — dealer verifies Paybill/Till receipt</option></select></Field>}<Field label="Recipient"><select value={config.commitment.recipient} onChange={(e) => update('commitment.recipient', e.target.value)} style={inputStyle} disabled={setupStatus === 'published'}><option value="organizer">Organizer</option><option value="platform">KAYARD.KE (only if configured)</option> </select></Field><p style={{ gridColumn: '1 / -1', margin: 0, fontSize: 13, color: 'var(--text-muted)' }}>{config.commitment.collectionMode==='manual' ? 'Manual collection requires a verified receiving account in Banking, organizer recipient and direct settlement. The Paybill account number is the vehicle payment reference. No Daraja callback is needed.' : 'Commitment collection follows the certified platform payment configuration. Check the receiving account in the payment prompt.'} Refunds and winner credits follow published terms and platform policy.</p></div>}
           </div>
         </div>}
 
         {step === 1 && <div style={cardStyle}>
           <h2 style={{ marginTop: 0 }}>Schedule, server time & bidding rules</h2>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(230px,1fr))', gap: 16 }}>
-            <Field label="Registration deadline"><input type="datetime-local" value={config.registrationDeadline} onChange={(e) => update('registrationDeadline', e.target.value)} style={inputStyle} disabled={setupStatus === 'published'} /></Field>
-            <Field label="Auction starts"><input type="datetime-local" value={config.startsAt} onChange={(e) => update('startsAt', e.target.value)} style={inputStyle} disabled={setupStatus === 'published'} /></Field>
-            <Field label="Auction ends"><input type="datetime-local" value={config.endsAt} onChange={(e) => update('endsAt', e.target.value)} style={inputStyle} disabled={setupStatus === 'published'} /></Field>
+            <Field label="Registration deadline (EAT)"><input type="datetime-local" value={config.registrationDeadline} onChange={(e) => update('registrationDeadline', e.target.value)} style={inputStyle} disabled={setupStatus === 'published'} /></Field>
+            <Field label="Auction starts (EAT)"><input type="datetime-local" value={config.startsAt} onChange={(e) => update('startsAt', e.target.value)} style={inputStyle} disabled={setupStatus === 'published'} /></Field>
+            <Field label="Auction ends (EAT)" hint="Minimum live bidding duration: 15 minutes."><input type="datetime-local" value={config.endsAt} min={config.startsAt ? toLocalInput(new Date(Date.parse(toIso(config.startsAt)) + 15 * 60000).toISOString()) : undefined} onChange={(e) => update('endsAt', e.target.value)} style={inputStyle} disabled={setupStatus === 'published'} /></Field>
+            <div style={{ gridColumn: '1 / -1', display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}>
+              <span style={{ fontSize: 12, color: '#64748b', fontWeight: 700 }}>Set live duration:</span>
+              {[15, 30, 60, 120, 1440].map(minutes => <button key={minutes} type="button" disabled={!config.startsAt || setupStatus === 'published'} onClick={() => update('endsAt', toLocalInput(new Date(Date.parse(toIso(config.startsAt)) + minutes * 60000).toISOString()))} style={{ padding: '7px 12px', borderRadius: 8, border: '1px solid #d7e7e4', background: '#fff', color: '#0a3340', cursor: 'pointer', fontWeight: 700 }}>{minutes < 60 ? `${minutes} min` : `${minutes / 60} hr`}</button>)}
+            </div>
             <Field label="Timezone"><input value="Africa/Nairobi" readOnly style={{ ...inputStyle, background: '#f6faf9' }} /></Field>
           </div>
           <div style={{ marginTop: 20, padding: 15, border: '1px solid #d7e7e4', borderRadius: 12 }}><label style={{ display: 'flex', gap: 10, alignItems: 'center', fontWeight: 900, fontSize: 13 }}><input type="checkbox" checked={config.antiSnipe} onChange={(e) => update('antiSnipe', e.target.checked)} disabled={setupStatus === 'published'} /> Anti-snipe extension enabled</label>{config.antiSnipe && <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(190px,1fr))', gap: 14, marginTop: 14 }}><Field label="Trigger window (seconds)"><input type="number" min="10" value={config.antiSnipeWindowSeconds} onChange={(e) => update('antiSnipeWindowSeconds', Number(e.target.value))} style={inputStyle} disabled={setupStatus === 'published'} /></Field><Field label="Extension (seconds)"><input type="number" min="10" value={config.antiSnipeExtensionSeconds} onChange={(e) => update('antiSnipeExtensionSeconds', Number(e.target.value))} style={inputStyle} disabled={setupStatus === 'published'} /></Field><Field label="Maximum extensions"><input type="number" min="0" max="10" value={config.maxExtensions} onChange={(e) => update('maxExtensions', Number(e.target.value))} style={inputStyle} disabled={setupStatus === 'published'} /></Field></div>}</div>

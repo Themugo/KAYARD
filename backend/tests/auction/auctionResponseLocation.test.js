@@ -53,6 +53,7 @@ describe("getAuction response — nested car.location", () => {
     const populateMock = jest.fn().mockReturnValue({
       lean: jest.fn().mockResolvedValue({
         id: "car-1",
+        status: "available",
         auctionStatus: "live",
         auctionStartTime: new Date().toISOString(),
         auctionEnd: new Date(Date.now() + 60_000).toISOString(),

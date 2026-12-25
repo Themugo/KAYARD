@@ -40,6 +40,7 @@ export async function initiateHighValueDeposit({ auctionId, userId, req }) {
   const auction = await findById('cars', auctionId);
   const setup = await findOne('auction_setups', { car_id: auctionId, publication_status: 'published' });
   if (!auction || !setup) throw Object.assign(new Error('Auction is not published'), { status: 404 });
+  if (setup.config?.commitment?.collectionMode === 'manual') throw Object.assign(new Error('Use manual payment instructions and submit your receipt'), { status: 409 });
   const policy = await getAuctionFinancialPolicy();
   const registration = await findOne('auction_registrations', { auction_id: auctionId, bidder_id: userId });
   if (!registration || registration.status !== 'active' || registration.eligibility_status !== 'eligible'

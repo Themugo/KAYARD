@@ -3,6 +3,7 @@ import { getSupabase } from "../utils/supabase.js";
 import { findById } from "../db/index.js";
 import Car from "../models/Car.js";
 import { getDealerListingPolicy } from "./dealerListingPolicy.service.js";
+import { logError } from "../infrastructure/logging/index.js";
 import { emitCommunication, COMMUNICATION_EVENTS } from "./communicationEvents.service.js";
 
 const normalizePlan = (plan) => ({
@@ -54,15 +55,20 @@ export async function getDealerSubscription(dealerId) {
   return { ...latest, effective_status: effectiveStatus };
 }
 
-export async function getDealerEntitlement(dealerId) {
+export async function getDealerEntitlement(dealerId, policySnapshot = null) {
+  const policy = policySnapshot || await getDealerListingPolicy();
   const [subscription, user] = await Promise.all([
-    getDealerSubscription(dealerId),
+    getDealerSubscription(dealerId).catch((error) => {
+      if (policy.subscriptionRequired) throw error;
+      // In free mode a commercial subsystem outage must not prevent an approved dealer from listing.
+      logError("Dealer subscription lookup unavailable in free mode", { code: "DEALER_SUBSCRIPTION_LOOKUP_FAILED" });
+      return { effective_status: "unavailable" };
+    }),
     findById("users", dealerId, "id role listingsLocked"),
   ]);
   if (!user || user.role !== "dealer") throw Object.assign(new Error("Dealer not found"), { statusCode: 404 });
 
   const usable = Boolean(subscription && ["active", "cancelled"].includes(subscription.effective_status));
-  const sb = getSupabase();
   // Listing capacity is a commercial entitlement over live inventory, not a
   // historical count. Deleted and sold vehicles must not permanently consume
   // a dealer's plan capacity. Keep this query in the entitlement service so
@@ -72,10 +78,10 @@ export async function getDealerEntitlement(dealerId) {
     deletedAt: { $exists: false },
     status: { $in: ["available", "pending"] },
   });
-  const policy = await getDealerListingPolicy();
-  const listingMax = usable ? Number(subscription.listing_max || 0) : 0;
+  const listingMax = policy.subscriptionRequired && usable ? Number(subscription.listing_max || 0) : 0;
   return {
-    subscription,
+    subscription: subscription?.effective_status === "unavailable" ? null : subscription,
+    subscriptionLookupAvailable: subscription?.effective_status !== "unavailable",
     planId: usable ? subscription.plan_id : null,
     planName: usable ? subscription.plan_name : null,
     status: usable ? subscription.effective_status : "none",
@@ -84,16 +90,25 @@ export async function getDealerEntitlement(dealerId) {
     listingMax,
     listingsUsed: used,
     listingsRemaining: listingMax === 0 ? null : Math.max(0, listingMax - used),
-    unlimitedListings: usable && listingMax === 0,
+    unlimitedListings: !policy.subscriptionRequired || (usable && listingMax === 0),
     features: usable && Array.isArray(subscription.features) ? subscription.features : [],
     locked: Boolean(user.listingsLocked),
     subscriptionRequired: policy.subscriptionRequired,
+    checkoutEnabled: policy.subscriptionRequired && (process.env.NODE_ENV !== "production" || policy.paidActivationReady === true),
   };
 }
 
 export async function initiateDealerUpgrade({ dealerId, planId, phone, initiatePayment }) {
+  const policy = await getDealerListingPolicy();
+  if (!policy.subscriptionRequired || (process.env.NODE_ENV === "production" && !policy.paidActivationReady)) {
+    throw Object.assign(new Error("Dealer package checkout is not enabled."), { code: "DEALER_CHECKOUT_DISABLED", status: 409 });
+  }
   const user = await findById("users", dealerId, "id role");
   if (!user || user.role !== "dealer") throw Object.assign(new Error("Dealer not found"), { statusCode: 404 });
+  // Prevent a pending, rejected or suspended dealership from initiating a real package charge.
+  const approval = await getSupabase().rpc("gov__dealer_may_publish", { p_user: dealerId });
+  if (approval.error) throw Object.assign(new Error("Dealer approval could not be confirmed."), { status: 503, code: "DEALER_APPROVAL_UNAVAILABLE" });
+  if (approval.data !== true) throw Object.assign(new Error("Business approval is required before purchasing a package."), { status: 403, code: "DEALER_APPROVAL_REQUIRED" });
   const plans = await getDealerPlans();
   const plan = plans.find((p) => p.id === planId);
   if (!plan) throw new Error("Invalid plan");
@@ -175,7 +190,8 @@ export async function reactivateDealerSubscription(dealerId) {
  * the database entitlement remains the source of truth for plan state.
  */
 export async function assertDealerCanCreateListing(dealerId) {
-  const [entitlement, policy] = await Promise.all([getDealerEntitlement(dealerId), getDealerListingPolicy()]);
+  const policy = await getDealerListingPolicy();
+  const entitlement = await getDealerEntitlement(dealerId, policy);
   if (entitlement.locked) {
     const error = new Error("Dealer listings are currently locked. Contact platform support.");
     error.code = "LISTINGS_LOCKED";

@@ -13,6 +13,13 @@ const logError = (...a) => { try { loggerModule.logError?.(...a); } catch { /* l
 export const DEALER_LISTING_POLICY_KEY = "dealer_listing_policy";
 export const DEFAULT_LISTING_POLICY = Object.freeze({ subscriptionRequired: false });
 
+// Release evidence is metadata on the existing canonical policy row, never a second commercial switch.
+const paidReleaseReady = (v) => v?.approved === true &&
+  typeof v.certificateReference === "string" && v.certificateReference.trim().length > 0 &&
+  typeof v.transitionPolicyReference === "string" && v.transitionPolicyReference.trim().length > 0 &&
+  typeof v.approvedBy === "string" && v.approvedBy.trim().length > 0 &&
+  typeof v.approvedAt === "string" && Number.isFinite(Date.parse(v.approvedAt));
+
 let testOverride = null;
 export function __setDealerListingPolicyForTests(policy) {
   if (process.env.NODE_ENV !== "test") throw new Error("test seam is only available in NODE_ENV=test");
@@ -25,17 +32,19 @@ export async function getDealerListingPolicy() {
   try {
     const { data, error } = await getSupabase().from("system_settings").select("value").eq("key", DEALER_LISTING_POLICY_KEY).maybeSingle();
     if (error) throw error;
-    if (!data) return { ...DEFAULT_LISTING_POLICY, source: "default", updatedAt: null, updatedBy: null };
+    if (!data) return { ...DEFAULT_LISTING_POLICY, source: "default", paidActivationReady: false, updatedAt: null, updatedBy: null };
     const v = data.value && typeof data.value === "object" ? data.value : {};
     return {
       subscriptionRequired: v.subscriptionRequired === true,
       source: "database",
+      paidActivationReady: paidReleaseReady(v.paidRelease),
+      paidRelease: v.paidRelease && typeof v.paidRelease === "object" ? v.paidRelease : undefined,
       updatedAt: typeof v.updatedAt === "string" ? v.updatedAt : null,
       updatedBy: typeof v.updatedBy === "string" ? v.updatedBy : null,
     };
   } catch (err) {
     logError("Dealer listing policy read failed; defaulting to free listing", { error: err?.message || String(err), code: "DEALER_LISTING_POLICY_READ_FAILED" });
-    return { ...DEFAULT_LISTING_POLICY, source: "unavailable", updatedAt: null, updatedBy: null };
+    return { ...DEFAULT_LISTING_POLICY, source: "unavailable", paidActivationReady: false, updatedAt: null, updatedBy: null };
   }
 }
 
@@ -44,8 +53,14 @@ export async function updateDealerListingPolicy({ subscriptionRequired, actorId 
     throw Object.assign(new Error("subscriptionRequired must be true or false"), { code: "DEALER_LISTING_POLICY_INVALID", status: 400 });
   }
   const before = await getDealerListingPolicy();
+  if (before.source === "unavailable") {
+    throw Object.assign(new Error("The saved listing policy could not be confirmed. Retry before changing it."), { code: "DEALER_LISTING_POLICY_UNAVAILABLE", status: 503 });
+  }
+  if (process.env.NODE_ENV === "production" && subscriptionRequired && !before.subscriptionRequired && !before.paidActivationReady) {
+    throw Object.assign(new Error("Paid dealer mode requires independently certified payments and an owner-approved dealer transition policy."), { code: "DEALER_PAID_MODE_NOT_CERTIFIED", status: 409 });
+  }
   const stamp = new Date().toISOString();
-  const value = { schemaVersion: 1, subscriptionRequired, updatedAt: stamp, updatedBy: actorId ? String(actorId) : null };
+  const value = { schemaVersion: 1, ...(before.paidRelease ? { paidRelease: before.paidRelease } : {}), subscriptionRequired, updatedAt: stamp, updatedBy: actorId ? String(actorId) : null };
   const { error } = await getSupabase().from("system_settings").upsert(
     { key: DEALER_LISTING_POLICY_KEY, value, description: "Admin-configured dealer listing policy (is a subscription required to list)", updated_at: stamp },
     { onConflict: "key" },

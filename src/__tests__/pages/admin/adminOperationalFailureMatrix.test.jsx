@@ -9,7 +9,7 @@ import { MemoryRouter } from 'react-router-dom';
 const m = vi.hoisted(() => ({
   adminAPI: { users: vi.fn(), cars: vi.fn(), toggleBan: vi.fn(), approveDealer: vi.fn(), deleteCar: vi.fn(), moderateCar: vi.fn(), updateSellerSettings: vi.fn(), inspectorApplications: vi.fn(), reviewInspector: vi.fn(), getEscrowConfig: vi.fn(), updateEscrowConfig: vi.fn(), addEscrowAccount: vi.fn(), deleteEscrowAccount: vi.fn() },
   carsAPI: { list: vi.fn() },
-  auctionAdminAPI: {},
+  auctionAdminAPI: { getPlatformPolicy: vi.fn().mockResolvedValue({policy:{allowCommitmentOnlyDealerAuctions:false},commitmentOnlyCertified:false}) },
   bulkAdminAPI: {},
   escrowAPI: { operationsDashboard: vi.fn(), all: vi.fn(), operationsCase: vi.fn() },
   adminPaymentsAPI: { list: vi.fn() },

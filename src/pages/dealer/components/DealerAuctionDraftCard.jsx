@@ -6,6 +6,10 @@ import DealerAuctionStatusPill from './DealerAuctionStatusPill';
 import DealerAuctionCarIdentity from './DealerAuctionCarIdentity';
 
 const DURATIONS = [
+  { label: '15 minutes', value: 0.25 },
+  { label: '30 minutes', value: 0.5 },
+  { label: '1 hour', value: 1 },
+  { label: '2 hours', value: 2 },
   { label: '24 hours', value: 24 },
   { label: '48 hours', value: 48 },
   { label: '72 hours', value: 72 },
@@ -115,8 +119,8 @@ export default function DealerAuctionDraftCard({ car, expanded, isLoading, onTog
                 <option value="custom" style={{ background: '#0a3340' }}>Custom hours</option>
               </select>
             </DealerAuctionField>
-            <DealerAuctionField label="Custom hours" hint="Auctions must run at least 24 hours.">
-              <input type="number" min={24} max={720} value={durationHours}
+            <DealerAuctionField label="Custom hours" hint="Minimum 0.25 hours (15 minutes).">
+              <input type="number" min={0.25} step="any" max={720} value={durationHours}
                 onChange={(e) => onChange('_durationHours', e.target.value)} style={currencyInputStyle} />
             </DealerAuctionField>
           </div>
@@ -129,7 +133,7 @@ export default function DealerAuctionDraftCard({ car, expanded, isLoading, onTog
             <div style={styles.timelineRule} />
             <div>
               <div style={styles.timelineLabel}>Countdown Length</div>
-              <div style={styles.timelineValue}>{durationHours} hours</div>
+              <div style={styles.timelineValue}>{durationHours < 1 ? `${Math.round(durationHours * 60)} minutes` : `${durationHours} hours`}</div>
             </div>
             <div style={styles.timelineRule} />
             <div>

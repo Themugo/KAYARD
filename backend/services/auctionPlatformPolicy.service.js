@@ -9,6 +9,7 @@ export const DEFAULT_AUCTION_PLATFORM_POLICY = {
   minPaymentDeadlineHours: 1,
   maxPaymentDeadlineHours: 168,
   bidConfirmationFeeKes: 1,
+  allowCommitmentOnlyDealerAuctions: false,
   highValueBidThresholdKes: 5000000,
   highValueDepositKes: 50000,
   commitmentCreditTowardWinningPayment: true,
@@ -28,6 +29,11 @@ export async function getAuctionPlatformPolicy() {
 export function enforceAuctionPlatformPolicy(config, policy) {
   const errors = [];
   const settlementMode = config?.settlement?.mode || "direct";
+  if (config?.biddingMode === "commitment_only") {
+    if (policy.allowCommitmentOnlyDealerAuctions !== true || process.env.AUCTION_COMMITMENT_ONLY_CERTIFIED !== "true") errors.push("Commitment-only auctions are not yet enabled and certified.");
+    if (config.commitment?.required !== true) errors.push("Commitment-only auctions require a deposit.");
+    if (policy.nonWinnerCommitmentRefundRequired !== false && config.commitment?.refundable === false) errors.push("Platform policy requires non-winner commitment refunds.");
+  }
   if (!policy.allowedSettlementModes.includes(settlementMode)) {
     errors.push(`Settlement mode '${settlementMode}' is not enabled by KAYARD.KE for this platform.`);
   }
@@ -60,6 +66,7 @@ export async function getDealerAuctionCapabilities() {
   const policy = await getAuctionPlatformPolicy();
   return {
     settlementModes: policy.allowedSettlementModes,
+    commitmentOnlyEnabled: policy.allowCommitmentOnlyDealerAuctions === true && process.env.AUCTION_COMMITMENT_ONLY_CERTIFIED === "true",
     escrowOptional: policy.allowedSettlementModes.includes("escrow") && policy.allowedSettlementModes.includes("direct"),
     allowDealerReaward: Boolean(policy.allowDealerReaward),
     allowDealerCustomDefaultRules: Boolean(policy.allowDealerCustomDefaultRules),
@@ -82,7 +89,7 @@ export async function setAuctionPlatformPolicy({ config, actorId }) {
   if (Number(normalized.minPaymentDeadlineHours) <= 0 || Number(normalized.maxPaymentDeadlineHours) < Number(normalized.minPaymentDeadlineHours) || Number(normalized.maxPaymentDeadlineHours) > 168) {
     throw Object.assign(new Error("Invalid platform payment deadline bounds"), { status: 400 });
   }
-  for (const key of ["commitmentCreditTowardWinningPayment", "nonWinnerCommitmentRefundRequired"]) {
+  for (const key of ["commitmentCreditTowardWinningPayment", "nonWinnerCommitmentRefundRequired", "allowCommitmentOnlyDealerAuctions"]) {
     if (typeof normalized[key] !== "boolean") {
       throw Object.assign(new Error(`Invalid auction platform policy: ${key} must be boolean`), { status: 400 });
     }

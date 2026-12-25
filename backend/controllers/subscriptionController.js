@@ -38,12 +38,15 @@ export const upgradeSubscription = async (req, res) => {
   if (!planId) return badRequest(res, "planId is required");
   if (!/^2547\d{8}$/.test(phone)) return badRequest(res, "Phone must be a valid Kenyan number in 2547XXXXXXXX format");
 
-  const result = await initiateDealerUpgrade({
-    dealerId: req.user.id,
-    planId,
-    phone,
-    initiatePayment,
-  });
+  let result;
+  try {
+    result = await initiateDealerUpgrade({ dealerId: req.user.id, planId, phone, initiatePayment });
+  } catch (err) {
+    if (["DEALER_CHECKOUT_DISABLED", "DEALER_APPROVAL_REQUIRED", "DEALER_APPROVAL_UNAVAILABLE"].includes(err?.code)) {
+      return res.status(err.status).json({ success: false, code: err.code, message: err.message });
+    }
+    throw err;
+  }
 
   res.status(202).json({
     success: true,
@@ -77,7 +80,7 @@ export const checkUsageLimits = async (req, res) => {
       listingMax: entitlement.listingMax,
       listingsUsed: entitlement.listingsUsed,
       listingsRemaining: entitlement.listingsRemaining,
-      canCreateListing: !entitlement.locked && entitlement.status !== "none" && (entitlement.listingMax === 0 || entitlement.listingsUsed < entitlement.listingMax),
+      canCreateListing: !entitlement.locked && (entitlement.subscriptionRequired === false || (entitlement.status !== "none" && (entitlement.listingMax === 0 || entitlement.listingsUsed < entitlement.listingMax))),
     },
     entitlement,
   });

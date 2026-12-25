@@ -7,7 +7,7 @@ import { syncServerClock } from '../../utils/serverClock';
 interface Room {
   serverTime?: string; auctionStatus?: string; biddingOpen?: boolean; registrationOpen?: boolean;
   startsAt?: string | null; endsAt?: string | null; registrationDeadline?: string | null; bidIncrement?: number;
-  commitment?: { required: boolean; amount?: number; percent?: number; type?: string; refundable?: boolean; collectedBy?: 'dealer' | 'platform' };
+  commitment?: { required: boolean; amount?: number; percent?: number; type?: string; refundable?: boolean; collectionMode?: 'manual' | 'automated'; collectedBy?: 'dealer' | 'platform' };
 }
 
 const kes = (n: number) => `KES ${Number(n || 0).toLocaleString('en-KE')}`;
@@ -32,8 +32,10 @@ export default function AuctionDetailsPanel({ vehicleId, onOpenRoom }: { vehicle
   if (failed || !room) return null;
   const ended = !live && String(room.auctionStatus || '').toLowerCase() === 'ended';
   const c = room.commitment;
+  const collector = c?.collectedBy === 'platform' ? 'to KAYARD.KE' : c?.collectedBy === 'dealer' ? 'straight to the dealer' : 'using the verified payment instructions';
+  const payment = c?.collectionMode === 'manual' ? 'paid using the dealer’s verified instructions' : `paid by M-Pesa ${collector}`;
   const commitText = !c?.required ? 'No bid commitment is required.'
-    : `${c.type === 'percent' ? `${c.percent}% of the opening price` : kes(c.amount || 0)} commitment, paid by M-Pesa ${c.collectedBy === 'platform' ? 'to KAYARD.KE' : 'straight to the dealer'}${c.refundable === false ? ' (non-refundable)' : ', refunded if you do not win'}.`;
+    : `${c.type === 'percent' ? `${c.percent}% of the opening price` : kes(c.amount || 0)} commitment, ${payment}${c.refundable === false ? ' (non-refundable)' : ', refunded if you do not win'}.`;
 
   return (
     <section aria-label="Auction details" className="rounded-2xl border border-[#cfe3e8] bg-[#f6fbfc] p-4 space-y-3">
@@ -51,10 +53,10 @@ export default function AuctionDetailsPanel({ vehicleId, onOpenRoom }: { vehicle
       </dl>
       <p className="text-xs text-[#334155] flex gap-2"><ShieldCheck className="w-4 h-4 shrink-0 text-[#176B87]" /> {commitText}</p>
       <ol className="text-[11px] text-[#64748B] space-y-1">
-        <li className="flex gap-2"><Mail className="w-3 h-3 mt-0.5 shrink-0" /> Pay the commitment, get an email confirmation and your bidder ID.</li>
+        <li className="flex gap-2"><Mail className="w-3 h-3 mt-0.5 shrink-0" /> {c?.required ? 'Pay the commitment and receive your bidder ID once payment is verified.' : 'Complete bidder registration to receive your bidder ID.'}</li>
         <li className="flex gap-2"><Gavel className="w-3 h-3 mt-0.5 shrink-0" /> Join the room on auction day and bid live; every bid alerts you.</li>
-        <li className="flex gap-2"><Trophy className="w-3 h-3 mt-0.5 shrink-0" /> Highest bidder is notified and gets a certificate; the balance is settled with the dealer.</li>
-        <li className="flex gap-2"><Undo2 className="w-3 h-3 mt-0.5 shrink-0" /> Not the winner? Request your commitment back and the dealer refunds you.</li>
+        <li className="flex gap-2"><Trophy className="w-3 h-3 mt-0.5 shrink-0" /> If the reserve is met, the eligible winner receives a certificate and verified balance-payment instructions.</li>
+        {c?.required && <li className="flex gap-2"><Undo2 className="w-3 h-3 mt-0.5 shrink-0" /> {c?.refundable === false ? 'Non-refundable commitment: see the published auction terms.' : c?.collectedBy === 'dealer' ? 'Not the winner? Request your commitment back from the dealer.' : 'Not the winner? Follow the published refund instructions for your payment.'}</li>}
       </ol>
       {onOpenRoom && <button type="button" onClick={onOpenRoom} className="w-full rounded-xl bg-[#176B87] px-4 py-2 text-sm font-black text-white">{live ? 'Enter the live room' : ended ? 'View the result' : room.registrationOpen ? 'Register to bid' : 'Open the auction room'}</button>}
     </section>

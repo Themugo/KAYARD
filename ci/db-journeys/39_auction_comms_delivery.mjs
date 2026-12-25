@@ -132,7 +132,7 @@ check('INSIDER: a removed staff member is no longer an insider', !(await isDeale
 const room = await BYST.raw(`/api/auctions/${car}/room`);
 const rr2 = room.j?.room || {};
 check('ROOM: the public room payload carries the server time (clients correct their countdown by it)', room.status === 200 && Math.abs(Date.parse(rr2.serverTime) - Date.now()) < 60000, room.status + ' ' + rr2.serverTime);
-check('ROOM: it tells a visitor the commitment amount, that the dealer collects it and that it is refundable', rr2.commitment?.required === true && rr2.commitment.amount === 50000 && rr2.commitment.collectedBy === 'dealer' && rr2.commitment.refundable === true, rr2.commitment);
+check('ROOM: it tells a visitor the commitment amount, that the actual automated route is platform-held when dealer-direct collection is disabled, and that it is refundable', rr2.commitment?.required === true && rr2.commitment.amount === 50000 && rr2.commitment.collectedBy === 'platform' && rr2.commitment.collectionMode === 'automated' && rr2.commitment.refundable === true, rr2.commitment);
 check('ROOM: it never exposes the dealer account / paybill / till', !JSON.stringify(room.j).includes('SECRET-TILL-123'));
 
 // ---- 5. delivery failures never break the business action

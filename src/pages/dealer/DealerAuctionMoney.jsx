@@ -63,7 +63,38 @@ function RefundRow({ row, onDone }) {
   );
 }
 
+function PaymentReview({row,onDone}) {
+  const [receipt,setReceipt]=useState(''),[amount,setAmount]=useState(''),[checked,setChecked]=useState(false),[reason,setReason]=useState(''),[busy,setBusy]=useState(false);
+  const {toast}=useToast();
+  async function review(decision){
+    setBusy(true);
+    try {
+      const r=await request(`/api/dealer/auction-payment-reviews/${row.kind}/${encodeURIComponent(row.id)}`,{method:'POST',body:{decision,receipt,amount:Number(amount),statementChecked:checked,reason}});
+      toast(r.status==='refund_pending'?'Receipt confirmed; refund is due (admission closed).':'Payment review recorded.','success');onDone();
+    }catch(e){toast(e?.response?.data?.message||e?.message||'Review failed','error');}
+    finally{setBusy(false);}
+  }
+  return <div style={card}>
+    <strong>{row.vehicle||'Auction vehicle'}</strong> · {row.type==='balance'?'Winner balance':row.type==='high_value_deposit'?'High-value security':'Commitment'}
+    <div style={{fontSize:13,margin:'8px 0'}}>Bidder {row.bidder} · {formatKES(row.amount)} · Vehicle reference <b>{row.proof?.collection?.paymentReference}</b></div>
+    <p>Claimed receipt: <b>{row.proof?.receipt}</b> · Paying number: <b>{row.proof?.phone}</b></p>
+    <p>Receiving account: {row.proof?.collection?.accountLabel} · {row.proof?.collection?.kind==='paybill'?row.proof?.collection?.shortcode:row.proof?.collection?.tillNumber}</p>
+    <p style={{fontSize:13}}>Check the actual incoming statement for this account. Match the receipt, paying phone, amount and (for Paybill) vehicle account number. Do not accept screenshots alone.</p>
+    <div style={{display:'grid',gap:8}}>
+      <label>Statement receipt code<input style={{display:'block',width:'100%',padding:8}} value={receipt} onChange={e=>setReceipt(e.target.value)} /></label>
+      <label>Statement amount (KES)<input style={{display:'block',width:'100%',padding:8}} type="number" min="1" value={amount} onChange={e=>setAmount(e.target.value)}/></label>
+      <label><input type="checkbox" checked={checked} onChange={e=>setChecked(e.target.checked)}/> I verified this payment in my actual receiving account statement.</label>
+      <button type="button" className="btn btn-primary" disabled={busy||!checked||receipt.trim().toUpperCase()!==row.proof?.receipt||Number(amount)!==row.amount} onClick={()=>review('confirm')}>Confirm received payment</button>
+      <label>Reason if receipt cannot be verified<input style={{display:'block',width:'100%',padding:8}} value={reason} onChange={e=>setReason(e.target.value)}/></label>
+      <button type="button" className="btn btn-outline" disabled={busy||reason.trim().length<4} onClick={()=>review('reject')}>Reject receipt</button>
+    </div>
+  </div>;
+}
 export default function DealerAuctionMoney() {
+  const [reviews,setReviews]=useState(null);
+  const [reviewError,setReviewError]=useState('');
+  const loadReviews=useCallback(async()=>{try{const r=await request('/api/dealer/auction-payment-reviews');setReviews(r.reviews||[]);setReviewError('');}catch(e){setReviewError(e?.response?.data?.message||e?.message||'Unable to load payment reviews');}},[]);
+  useEffect(()=>{void loadReviews();},[loadReviews]);
   const [refunds, setRefunds] = useState(null);
   const [fees, setFees] = useState(null);
   const [error, setError] = useState('');
@@ -84,6 +115,13 @@ export default function DealerAuctionMoney() {
       <p style={{ color: '#64748b', marginTop: 0 }}>Commitment fees are paid straight to your verified paybill or till. When an auction closes, bidders who did not win ask you for their refund here, and KAYARD.KE charges a success fee only on sales that complete.</p>
       {error && <div role="alert" style={{ ...card, borderColor: '#f3b4b4' }}>{error} <button type="button" onClick={load}>Retry</button></div>}
 
+      <h2>Manual payment verification</h2>
+      <p>Review receipts for commitment deposits, high-value security and winner balances.</p>
+      <button type="button" onClick={loadReviews}>Refresh payment reviews</button>
+      {reviewError&&!error&&<p role="alert">{reviewError}</p>}
+      {!reviews&&!reviewError&&<p>Loading payment reviews…</p>}
+      {reviews?.length===0&&<p>No receipts awaiting review.</p>}
+      {reviews?.map(row=><PaymentReview key={row.kind+row.id} row={row} onDone={()=>{void loadReviews();void load();}}/>)}
       <h2>Refunds to send {refunds && <small style={{ color: '#64748b' }}>· owed {formatKES(refunds.totals?.owed || 0)} · requested {formatKES(refunds.totals?.requested || 0)}</small>}</h2>
       {!refunds && !error && <p>Loading…</p>}
       {refunds && refunds.refunds.length === 0 && <div style={card}>No refunds to send. Bidders who lose an auction you ran will appear here.</div>}

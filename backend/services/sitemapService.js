@@ -1,4 +1,5 @@
 import { findAll } from "../db/index.js";
+import { publicAuctionListing } from "./auctionWindow.js";
 import { evaluateEligibilityBatch } from "./privateSellerAuctionEligibility.service.js";
 
 const BASE_URL = "https://kayard.co.ke";
@@ -50,16 +51,23 @@ export const generateDealerSitemap = async () => {
 
 export const generateAuctionSitemap = async () => {
   try {
-    const auctions = await findAll("cars", {
-      filters: { deletedAt: { $exists: false }, auctionStatus: { $in: ["live", "ended"] } },
-      select: "id,updatedAt,auctionStatus",
+    const [auctions, setups] = await Promise.all([
+      findAll("cars", {
+        filters: { deletedAt: { $exists: false }, auctionStatus: { $in: ["draft", "live", "ended"] } },
+        select: "id,updatedAt,auctionStatus,status,deletedAt", limit: 5000,
+      }),
+      findAll("auction_setups", { filters: { publication_status: "published" }, limit: 5000 }),
+    ]);
+    const byCar = new Map(setups.map(s => [String(s.car_id), s]));
+    const candidates = auctions.filter(a => {
+      const setup = byCar.get(String(a.id));
+      if (!setup || !publicAuctionListing(a)) return false;
+      return a.auctionStatus !== "draft" || Date.parse(setup.config?.startsAt) > Date.now();
     });
-
-    // Stage 5F.10: never advertise a live auction that fails the PostgreSQL private-seller gate (fail-closed: on error, list only ended auctions).
-    const liveRows = auctions.filter((a) => a.auctionStatus === "live");
+    const open = candidates.filter(a => a.auctionStatus !== "ended");
     let verdicts = new Map();
-    if (liveRows.length) { try { verdicts = await evaluateEligibilityBatch(liveRows.map((a) => a.id)); } catch { verdicts = new Map(); } }
-    const visible = auctions.filter((a) => a.auctionStatus !== "live" || verdicts.get(String(a.id))?.eligible === true);
+    if (open.length) { try { verdicts = await evaluateEligibilityBatch(open.map(a => a.id)); } catch { verdicts = new Map(); } }
+    const visible = candidates.filter(a => a.auctionStatus === "ended" || verdicts.get(String(a.id))?.eligible === true);
 
     const urls = visible.map((auction) => ({
       loc: `${BASE_URL}/auction/${auction.id}`,
@@ -79,6 +87,7 @@ export const generateAuctionSitemap = async () => {
 
 export const generateSitemapIndex = async () => {
   const sitemaps = [
+    { loc: `${BASE_URL}/sitemap-pages.xml`, lastmod: new Date().toISOString().split("T")[0] },
     { loc: `${BASE_URL}/sitemap-cars.xml`, lastmod: new Date().toISOString().split("T")[0] },
     { loc: `${BASE_URL}/sitemap-dealers.xml`, lastmod: new Date().toISOString().split("T")[0] },
     { loc: `${BASE_URL}/sitemap-auctions.xml`, lastmod: new Date().toISOString().split("T")[0] },

@@ -130,6 +130,21 @@ async function detectDuplicateReceipt(receipt) {
   return null;
 }
 
+// Bid replay identity is only valid after authentication and route parameter extraction.
+// Never let an unauthenticated spectator reserve a key shared by unrelated bidders.
+export function buildBidIdempotencyKey(req, now = Date.now()) {
+  const userId = req.user?.id;
+  const carId = req.params?.id;
+  if (!userId || !carId) return null;
+  const amount = Number(req.body?.amount || 0);
+  const supplied = req.headers?.["x-idempotency-key"];
+  const nonce = typeof supplied === "string" && supplied.length
+    ? ["client", supplied]
+    : ["window", Math.floor(now / 5000) * 5000];
+  const digest = crypto.createHash("sha256").update(JSON.stringify([userId, carId, amount, nonce])).digest("hex");
+  return `bid_v2_${digest}`;
+}
+
 /**
  * Idempotency check middleware
  * Checks if an idempotency key exists and returns cached response if found
@@ -146,6 +161,13 @@ export const idempotencyCheck = async (req, res, next) => {
   // ── Auto-generate key for Safaricom callbacks ──────────────
   let idempotencyKey = req.headers["x-idempotency-key"];
   let operationType = extractOperationType(req.path);
+
+  // The server mount runs before protect() and before Express resolves :id.
+  // Defer bid replay handling to the authenticated route, even for a caller-supplied key.
+  if (operationType === "bid") {
+    idempotencyKey = buildBidIdempotencyKey(req);
+    if (!idempotencyKey) return next();
+  }
 
   // For callback routes, generate a deterministic key from checkoutRequestId or bankRef
   if (!idempotencyKey) {
@@ -195,14 +217,6 @@ export const idempotencyCheck = async (req, res, next) => {
       const escrowId = req.params?.id || "";
       const userId = req.user?.id || "";
       if (escrowId && userId) idempotencyKey = `escrow_request_release_${escrowId}_${userId}`;
-    } else if (operationType === "bid") {
-      const userId = req.user?.id || "";
-      const carId = req.params?.id || "";
-      const amount = req.body?.amount || 0;
-      // time-windowed key: same user + car + amount within 5s window gets the same key
-      const windowMs = 5000;
-      const windowStart = Math.floor(Date.now() / windowMs) * windowMs;
-      idempotencyKey = `bid_${userId}_${carId}_${amount}_${windowStart}`;
     } else if (operationType === "payment") {
       // STAGE 6 ESCROW/PURCHASE/FULFILMENT CONVERGENCE FIX: POST
       // /payments/initiate (the generic M-Pesa STK-push initiation
@@ -274,7 +288,13 @@ export const idempotencyCheck = async (req, res, next) => {
           ip: req.ip,
           errorMessage: "Concurrent processing detected",
         });
-        // Return success to Safaricom so they don't retry
+        // A live bidder must never receive a provider ACK for an unconfirmed bid.
+        if (operationType === "bid") {
+          return res.status(409).set("Retry-After", "1").json({
+            success: false, code: "BID_IN_PROGRESS", message: "Your prior bid is still processing. Retry shortly.",
+          });
+        }
+        // Preserve acknowledgement for provider callbacks.
         return res.status(200).json({ ResultCode: 0, ResultDesc: "Processing" });
       }
       req.lockHolder = lock.id;

@@ -1307,6 +1307,10 @@ router.post(
       return res.status(400).json({ success: false, message: "Auction is not live" });
     }
 
+    const published = await findOne("auction_setups", { car_id: req.params.id, publication_status: "published" });
+    if (published?.config?.commitment?.collectionMode === "manual" && Date.parse(car.auctionEnd) > Date.now()) {
+      return res.status(409).json({success:false,message:"The scheduled bidding period has not ended."});
+    }
     // Canonical close: winner determination, loser handling, audit
     // trail, and realtime notification all happen in one place.
     const result = await closeAuction(req.params.id, { req, actor: req.user, reason: "dealer_end" });
@@ -1418,12 +1422,15 @@ router.post(
       return res.status(400).json({ success: false, message: "Phone must be a valid Kenyan number in 2547XXXXXXXX format" });
     }
 
-    const result = await initiateDealerUpgrade({
-      dealerId: req.user.id,
-      planId: String(planId),
-      phone: String(phone),
-      initiatePayment,
-    });
+    let result;
+    try {
+      result = await initiateDealerUpgrade({ dealerId: req.user.id, planId: String(planId), phone: String(phone), initiatePayment });
+    } catch (err) {
+      if (["DEALER_CHECKOUT_DISABLED", "DEALER_APPROVAL_REQUIRED", "DEALER_APPROVAL_UNAVAILABLE"].includes(err?.code)) {
+        return res.status(err.status).json({ success: false, code: err.code, message: err.message });
+      }
+      throw err;
+    }
 
     res.status(202).json({
       success: true,

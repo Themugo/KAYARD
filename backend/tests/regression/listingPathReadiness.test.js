@@ -9,7 +9,7 @@ const migrations = path.resolve(here, "../../../supabase/migrations");
 
 const fakeClient = ({ missingColumns = [], missingFunctions = [] } = {}) => ({
   from: (table) => ({ select: (column) => ({ limit: async () => (missingColumns.includes(`${table}.${column}`) ? { error: { code: "42703", message: `column ${table}.${column} does not exist` } } : { error: null }) }) }),
-  rpc: async (fn) => (missingFunctions.includes(fn) ? { error: { code: "PGRST202", message: "Could not find the function" } } : { error: { code: "22023", message: "rejected dummy argument" } }),
+  rpc: async (fn, args) => (missingFunctions.includes(fn) ? { error: { code: "PGRST202", message: "Could not find the function" } } : fn === "gov__dealer_may_publish" ? { data: false, error: null } : (args.p_dealer_id === null && args.p_idempotency_key === "" && Object.hasOwn(args, "p_request_hash") ? { error: { code: "P0001", message: "Dealer listing identity is incomplete" } } : { error: { code: "PGRST202", message: "Could not find the function" } })),
 });
 
 describe("listing path readiness", () => {
@@ -43,6 +43,12 @@ describe("listing path readiness", () => {
   test("a missing function is reported, a rejected dummy argument is not", async () => {
     const r = await checkListingPathReadiness(fakeClient({ missingFunctions: ["gov__dealer_may_publish"] }));
     expect(r.missing.map((m) => m.id)).toEqual(["function gov__dealer_may_publish"]);
+  });
+
+  test.each([{ code: "42501", message: "permission denied" }, { code: "57014", message: "timeout" }, { code: "P0001", message: "unexpected failure" }])("unexpected RPC response is not ready (%p)", async (error) => {
+    const client = fakeClient();
+    client.rpc = async () => ({ error });
+    expect((await checkListingPathReadiness(client)).ready).toBe(false);
   });
 
   test("an unreachable database is unknown, never reported as ready", async () => {

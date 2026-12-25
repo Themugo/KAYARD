@@ -35,6 +35,9 @@ jobs:
       - name: Test
         run: npm test
 
+      - name: Test backup and recovery contracts
+        run: node --test scripts/recovery/recovery.test.mjs
+
       - name: Validate Phase 6 release contract
         run: npm run validate:node-runtime-release-gate
 

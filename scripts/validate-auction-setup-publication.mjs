@@ -16,7 +16,9 @@ const base = normalizeAuctionSetup({
 assert.equal(validateConfig(base).length, 0, 'valid setup must pass config validation');
 assert.ok(validateConfig({ ...base, bidIncrement: 0 }).includes('Bid increment must be greater than zero'));
 assert.ok(validateConfig({ ...base, reservePrice: 90000 }).includes('Reserve price must be >= starting bid'));
-assert.ok(validateConfig({ ...base, endsAt: '2026-10-10T20:00:00.000Z' }).includes('Auction duration must be at least 24 hours'));
+assert.ok(validateConfig({ ...base, endsAt: '2026-10-10T10:14:59.000Z' }).includes('Auction duration must be at least 15 minutes'));
+assert.deepEqual(validateConfig({ ...base, endsAt: '2026-10-10T10:15:00.000Z' }), []);
+assert.ok(validateConfig({ ...base, endsAt: '2026-10-10T10:15:00.000Z' }, { ownerRole: 'user' }).includes('Auction duration must be at least 24 hours'));
 
 const readyCar = {
   vin: 'VIN123', registration_number: 'KDA123A', logbook_verified: true, ntsa_verified: true,

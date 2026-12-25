@@ -69,7 +69,7 @@ export default function DealerAuctionOperations() {
             const busyKey = (a) => busy === `${row.id}:${a}`;
             const canCollect = ['payment_received'].includes(row.status) && row.collection_status !== 'collected';
             const canRelease = row.settlement_mode === 'escrow' && row.escrow_id && row.collection_status === 'collected';
-            const canTransfer = row.collection_status === 'collected' && row.payment_status === 'paid';
+            const canTransfer = row.status === 'payment_received' && row.collection_status === 'collected' && row.payment_status === 'paid' && row.transfer_status !== 'completed';
             const canReaward = row.status === 'reaward_pending';
             return <div key={row.id} className="dao-case auction-touch-card">
               <div className="dao-case-main">

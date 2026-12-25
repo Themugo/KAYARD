@@ -70,7 +70,8 @@ export const closeAuction = async (carId, { req = null, actor = null, reason = "
 
     emitAuctionEnd(String(carId), {
       carId: String(carId),
-      winner,
+      winner: winner ? { bidderTag: winner.bidderTag || "Bidder", amount: Number(winner.amount) } : null,
+      phase: "ended",
       highestBid: Number(result?.final_bid || 0),
       reason,
     });

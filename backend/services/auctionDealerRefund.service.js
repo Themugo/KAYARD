@@ -22,8 +22,9 @@ const rpc = async (name, args) => {
 };
 
 /** Bidder: ask the dealer for the refund of this auction's commitment. Idempotent (a second press changes nothing and does not re-notify). */
-export async function requestDealerRefund({ auctionId, userId }) {
-  const holds = await findAll("auction_security_holds", { filters: { auction_id: auctionId, bidder_id: userId, hold_type: "commitment" }, limit: 10 });
+export async function requestDealerRefund({ auctionId, userId, holdType = "commitment" }) {
+  if (!["commitment","high_value_deposit"].includes(holdType)) throw Object.assign(new Error("Invalid deposit type"),{status:422});
+  const holds = await findAll("auction_security_holds", { filters: { auction_id: auctionId, bidder_id: userId, hold_type: holdType }, limit: 10 });
   const hold = (holds || []).find((h) => h.status === "refund_pending") || (holds || []).find((h) => h.status === "refunded");
   if (!hold) throw Object.assign(new Error("There is no refundable commitment for you on this auction yet"), { status: 404 });
   const result = await rpc("kayard_auction_request_refund_atomic", { p_hold_id: hold.id, p_user_id: userId });
@@ -52,7 +53,7 @@ export async function requestDealerRefund({ auctionId, userId }) {
 export async function listDealerRefunds(dealerId) {
   const sb = getSupabase();
   const { data, error } = await sb.from("auction_security_holds")
-    .select("id,auction_id,bidder_id,amount,status,refund_requested_at,refund_method,external_refund_reference,refund_marked_at,payment_transaction_id,created_at,cars!inner(title,dealer_id)")
+    .select("id,auction_id,bidder_id,hold_type,amount,status,refund_requested_at,refund_method,external_refund_reference,refund_marked_at,payment_transaction_id,created_at,cars!inner(title,dealer_id)")
     .eq("cars.dealer_id", dealerId).eq("custody", "dealer").in("status", ["refund_pending", "refunded"]).order("created_at", { ascending: false }).limit(300);
   if (error) throw error;
   const rows = data || [];
@@ -63,7 +64,7 @@ export async function listDealerRefunds(dealerId) {
     for (const p of pays || []) phones.set(String(p.id), p.phone || null);
   }
   const refunds = rows.map((r) => ({
-    holdId: r.id, auctionId: r.auction_id, vehicle: r.cars?.title || "Vehicle", bidder: bidderNumber(r.bidder_id, r.auction_id),
+    holdId: r.id, holdType: r.hold_type, auctionId: r.auction_id, vehicle: r.cars?.title || "Vehicle", bidder: bidderNumber(r.bidder_id, r.auction_id),
     amount: Number(r.amount), status: r.status === "refunded" ? "refunded" : r.refund_requested_at ? "requested" : "owed",
     requestedAt: r.refund_requested_at || null, payBackTo: r.refund_requested_at && r.status !== "refunded" ? (phones.get(String(r.payment_transaction_id)) || null) : null,
     method: r.refund_method || null, reference: r.external_refund_reference || null, refundedAt: r.refund_marked_at || null,

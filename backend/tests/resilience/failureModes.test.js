@@ -97,10 +97,10 @@ describe("successful STK flow", () => {
   test("bid security with reachable M-Pesa → pending deposit with real checkout id", async () => {
     axiosMock.get.mockResolvedValue({ data: { access_token: "tok" } });
     axiosMock.post.mockResolvedValue({ data: { CheckoutRequestID: "ws_real_1", ResponseCode: "0" } });
-    dbMock.findById.mockResolvedValue({ id: "auc-1", bidSecurityAmount: 5000, carId: "car-1", auctionStatus: "live" });
+    dbMock.findById.mockResolvedValue({ id: "auc-1", bidSecurityAmount: 5000, carId: "car-1", auctionStatus: "draft", status: "available", paymentReference: "KY0000000123" });
     // bidSecurityService requires a published auction_setups row for the auction.
     dbMock.findOne.mockImplementation(async (table) =>
-      table === "auction_setups" ? { car_id: "auc-1", publication_status: "published", config: { commitment: { recipientAccount: "174379" } } } : null);
+      table === "auction_setups" ? { car_id: "auc-1", publication_status: "published", config: { startsAt: new Date(Date.now()+3600000).toISOString(), commitment: { recipientAccount: "174379" } } } : null);
     dbMock.create.mockImplementation(async (_t, data) => ({ id: "tx-1", ...data }));
 
     const result = await initiateBidSecurity({ auctionId: "auc-1", userId: "u1", phone: "0712345678", amount: 5000 });
@@ -186,10 +186,10 @@ describe("bid security failure modes", () => {
   test("STK failure in production → failure result, NO transaction created", async () => {
     process.env.NODE_ENV = "production";
     axiosMock.get.mockRejectedValue(new Error("Request failed with status code 500"));
-    dbMock.findById.mockResolvedValue({ id: "auc-1", bidSecurityAmount: 5000, carId: "car-1", auctionStatus: "live" });
+    dbMock.findById.mockResolvedValue({ id: "auc-1", bidSecurityAmount: 5000, carId: "car-1", auctionStatus: "draft", status: "available", paymentReference: "KY0000000123" });
     // Published setup with a payment recipient, so the test reaches the STK failure path.
     dbMock.findOne.mockImplementation(async (table) =>
-      table === "auction_setups" ? { car_id: "auc-1", publication_status: "published", config: { commitment: { recipientAccount: "174379" } } } : null);
+      table === "auction_setups" ? { car_id: "auc-1", publication_status: "published", config: { startsAt: new Date(Date.now()+3600000).toISOString(), commitment: { recipientAccount: "174379" } } } : null);
 
     const result = await initiateBidSecurity({ auctionId: "auc-1", userId: "u1", phone: "0712345678", amount: 5000 });
     expect(result.success).toBe(false);
@@ -199,10 +199,10 @@ describe("bid security failure modes", () => {
   test("STK failure in development → fails closed and creates no transaction", async () => {
     process.env.NODE_ENV = "development";
     axiosMock.get.mockRejectedValue(new Error("down"));
-    dbMock.findById.mockResolvedValue({ id: "auc-1", bidSecurityAmount: 5000, carId: "car-1", auctionStatus: "live" });
+    dbMock.findById.mockResolvedValue({ id: "auc-1", bidSecurityAmount: 5000, carId: "car-1", auctionStatus: "draft", status: "available", paymentReference: "KY0000000123" });
     // bidSecurityService requires a published auction_setups row for the auction.
     dbMock.findOne.mockImplementation(async (table) =>
-      table === "auction_setups" ? { car_id: "auc-1", publication_status: "published", config: { commitment: { recipientAccount: "174379" } } } : null);
+      table === "auction_setups" ? { car_id: "auc-1", publication_status: "published", config: { startsAt: new Date(Date.now()+3600000).toISOString(), commitment: { recipientAccount: "174379" } } } : null);
     dbMock.create.mockImplementation(async (_t, data) => ({ id: "tx-1", ...data }));
 
     const result = await initiateBidSecurity({ auctionId: "auc-1", userId: "u1", phone: "0712345678", amount: 5000 });

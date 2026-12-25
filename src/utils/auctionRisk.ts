@@ -227,17 +227,17 @@ export function detectConfigurationRisks(ctx: RiskCheckContext): RiskItem[] {
     const end = new Date(session.endsAt);
     const durationHours = (end.getTime() - start.getTime()) / (1000 * 60 * 60);
 
-    if (durationHours < 1) {
+    if (durationHours < 0.25) {
       risks.push(createRisk({
         code: 'CFG-004',
         title: 'Auction Duration Too Short',
-        description: 'This auction is scheduled for less than 1 hour.',
+        description: 'This auction is scheduled for less than 15 minutes.',
         category: 'auction_configuration',
         severity: 'medium',
         recommendation: {
-          problem: 'Auction duration is less than 1 hour.',
+          problem: 'Auction duration is less than 15 minutes.',
           whyItMatters: 'Short auctions may not attract sufficient bidding activity.',
-          solution: 'Extend the auction to at least 24-48 hours for optimal participation.',
+          solution: 'Set a minimum 15-minute live bidding window and allow sufficient advance registration time.',
           responsibleParty: 'organizer',
           estimatedTime: '2 minutes',
         },
