@@ -21,6 +21,14 @@
       "destination": "/api/public-vehicle.mjs?id=:id"
     },
     {
+      "source": "/showroom/:id",
+      "destination": "/api/public-vehicle.mjs?kind=dealer&id=:id"
+    },
+    {
+      "source": "/auction/:id",
+      "destination": "/api/public-vehicle.mjs?kind=auction&id=:id"
+    },
+    {
       "source": "/api/:path*",
       "destination": "https://api.kayard.co.ke/api/:path*"
     },
