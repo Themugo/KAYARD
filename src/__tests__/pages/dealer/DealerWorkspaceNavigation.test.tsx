@@ -43,6 +43,16 @@ describe('Dealer workspace navigation (Phase 14.2)', () => {
     expect(names('Business')).toEqual(['Team & Permissions', 'Reports & Analytics', 'Settings']);
   });
 
+  it('keeps an explicitly approved dealer verified if command-centre metrics fail', async () => {
+    const api = await import('../../../services/dealerPlatformApi');
+    (api as any).getCommandCentre.mockRejectedValueOnce(Object.assign(new Error('temporarily unavailable'), { status: 503 }));
+    renderIt();
+    expect(await screen.findByTestId('dealer-verified-chip')).toBeTruthy();
+    expect(await screen.findByTestId('command-centre-unavailable')).toBeTruthy();
+    expect(screen.queryByText(/could not confirm your dealer approval/i)).toBeNull();
+    expect(within(await nav()).getByRole('button', { name: 'Auctions' })).toBeTruthy();
+  });
+
   it('limits a pending dealer to the dashboard, private inventory and profile settings until administrator approval', async () => {
     const api = await import('../../../services/dealerPlatformApi');
     const { getCommandCentre, getDealerDashboard, getLeads } = api as any;
