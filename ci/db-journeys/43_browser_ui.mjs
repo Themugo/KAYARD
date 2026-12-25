@@ -143,6 +143,24 @@ for (const [name, user, route] of sweep) {
   check(`${name}: keyboard Tab reaches several controls and focus is visible on them`, seen.size >= 4 && outlined >= Math.floor(seen.size * 0.6), { reached: seen.size, outlined });
   await ctx.close();
 }
+// Dealer workspace responsive certification on the same disposable authenticated stack.
+{
+  const ctx = await sessionCtx(A); const page = await ctx.newPage();
+  page.on('pageerror', e => consoleErrors.push(String(e).slice(0, 200)));
+  for (const width of [320, 390, 768, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const section of ['overview','inventory','leads','customers','auctions','escrow','finance','banking','settings']) {
+      await go(page, BASE + '/?nav=dealer-dashboard&section=' + section);
+      const surface = page.locator('[data-dealer-section="' + section + '"]');
+      await surface.waitFor({ state: 'visible', timeout: 15000 }).catch(() => {});
+      check('workspace ' + section + ' @' + width + ': correct section rendered', await surface.isVisible());
+      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+      check('workspace ' + section + ' @' + width + ': no page overflow', overflow <= 1, overflow);
+      await page.screenshot({ path: path.join(SHOTS, 'workspace-' + section + '-' + width + '.png') });
+    }
+  }
+  await ctx.close();
+}
 check('no uncaught page errors during the dealer session', consoleErrors.length === 0, consoleErrors);
 await browser.close(); stop();
 finish('43_browser_ui');
