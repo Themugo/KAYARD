@@ -34,6 +34,8 @@ for f in $(ls "$ROOT"/supabase/migrations/*.sql | sort); do
   N=$((N+1)); if ! $P -d "$DB" -f "$f" >"$OUT/mig.tmp" 2>&1; then FAILED_MIG=$((FAILED_MIG+1)); echo "FAILED $(basename "$f")" >>"$OUT/migrations.txt"; echo "MIGRATION FAILED: $(basename "$f")" | tee -a "$OUT/summary.txt"; head -3 "$OUT/mig.tmp" | tee -a "$OUT/summary.txt"; else echo "OK     $(basename "$f")" >>"$OUT/migrations.txt"; fi
 done
 echo "migrations applied: $((N-FAILED_MIG))/$N" | tee -a "$OUT/summary.txt"
+if [ "$FAILED_MIG" -ne 0 ]; then echo "overall=FAIL (migration gate)" | tee -a "$OUT/summary.txt"; exit 1; fi
+$P -d "$DB" -f "$HERE/security_contract.sql" >"$OUT/security-contract.log" 2>&1 || { echo "overall=FAIL (database security contract)" | tee -a "$OUT/summary.txt"; exit 1; }
 SR_JWT="$(JWT_SECRET="$API_JWT_SECRET" node -e "
 const c=require('crypto'),b=o=>Buffer.from(JSON.stringify(o)).toString('base64url');
 const h=b({alg:'HS256',typ:'JWT'}),p=b({role:'service_role',iss:'ci',exp:Math.floor(Date.now()/1000)+86400});
