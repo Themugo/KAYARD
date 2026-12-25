@@ -20,7 +20,7 @@ import DealerCollectionAccountPanel from './DealerCollectionAccountPanel';
 import AuctionInsightsPanel from './AuctionInsightsPanel';
 import DealerAccountStatus from './DealerAccountStatus';
 import DealerTeamPanel from './DealerTeamPanel';
-import LeadConversation from './LeadConversation';
+import LeadsCentre, { parseLeadPage } from './LeadsCentre';
 import VehicleRequestsPanel from './VehicleRequestsPanel';
 import { resolveDealerApprovalStatus } from './dealerApprovalResolution';
 import CommandCentrePanel, { type CommandCentreData } from './CommandCentrePanel';
@@ -267,7 +267,7 @@ const DEALER_NAV_GROUPS: NavGroup[] = [
     { id: 'marketing', label: 'Marketing', icon: Megaphone, title: 'Marketing', description: 'Campaigns promoting your vehicles.' },
   ] },
   { id: 'buyers', label: 'Customer relationships', items: [
-    { id: 'leads', label: 'Leads', icon: MessageSquare, title: 'Leads', description: 'Buyer enquiries on your vehicles. Switch between a list and your sales pipeline.' },
+    { id: 'leads', label: 'Leads', icon: MessageSquare, title: 'Leads Centre', description: 'Manage enquiries, follow-ups and sales opportunities.' },
     { id: 'customers', label: 'Customers', icon: Users, title: 'Customers', description: 'Buyers who have dealt with your dealership.' },
     { id: 'reputation', label: 'Reputation', icon: Star, title: 'Reputation', description: 'Ratings and reviews from buyers.' },
   ] },
@@ -381,7 +381,6 @@ export default function DealerDashboard({ user, onOpenAuth, onNavigate }) {
   const [periodLoading, setPeriodLoading] = useState(false);
   const notif = useNotificationsSafe();
   const unreadCount = Number(notif?.unreadCount) || 0;
-  const [openLeadChat, setOpenLeadChat] = useState<string | null>(null);
   const rootRef = useRef<HTMLDivElement | null>(null);
   const menuButtonRef = useRef<HTMLButtonElement | null>(null);
   const asideRef = useRef<HTMLElement | null>(null);
@@ -677,48 +676,25 @@ export default function DealerDashboard({ user, onOpenAuth, onNavigate }) {
     }
   }, [activeSection, user, dealerAccessBlocked, listingsLoaded, listingsRetry]);
 
-  // Fixed: both Leads and Pipeline previously showed entirely
-  // hardcoded, invented leads (fake emails, a fake "lead score" with
-  // no real scoring system, fake staff assignments with no real team-
-  // assignment system) - Pipeline had no content at all behind its
-  // own real nav entry. Both now share this one real fetch, against
-  // the real leads table (found already fully defined in the schema
-  // but never actually queried).
-  const [leads, setLeads] = useState([]);
-  const [leadsLoading, setLeadsLoading] = useState(false);
-  const [leadsError, setLeadsError] = useState(null);
-  const [leadsLoaded, setLeadsLoaded] = useState(false);
-  const [leadUpdating, setLeadUpdating] = useState(null);
-  const [leadActionError, setLeadActionError] = useState<string | null>(null);
-
-  const loadLeads = () => {
-    setLeadsLoading(true);
-    setLeadsError(null);
-    Promise.resolve(dealerApi.getLeads({ limit: 100 }))
-      .then((body) => { setLeads(body?.data?.items ?? []); setLeadsLoaded(true); })
-      .catch((err) => setLeadsError(sectionLoadMessage(err, 'leads')))
-      .finally(() => setLeadsLoading(false));
-  };
-
-  useEffect(() => {
-    if ((activeSection === 'leads' || (activeSection === 'overview' && !!commandCentre?.leads)) && user && dealerApprovalGranted && !dealerAccessRestricted && !leadsLoaded) {
-      loadLeads();
-    }
-  }, [activeSection, user, leadsLoaded, commandCentre, dealerApprovalGranted, dealerAccessRestricted]);
-
-  const advanceLeadStage = async (leadId, nextStage) => {
-    setLeadUpdating(leadId);
-    setLeadActionError(null);
-    try {
-      const body = await dealerApi.updateLead(leadId, { stage: nextStage });
-      if (!body?.data) throw new Error('Lead update returned no record');
-      setLeads((prev) => prev.map((l) => l.id === leadId ? body.data : l));
-    } catch {
-      setLeadActionError('Could not update this lead. Please try again.');
-    } finally {
-      setLeadUpdating(null);
-    }
-  };
+  // Overview uses a small authoritative page; the Leads Centre has independent server-paged filters.
+  const leadSessionKey = [user?.id || user?._id || '', user?.role, user?.status, user?.accessState, dealerApprovalStatus,
+    (() => { try { return window.localStorage.getItem('kayard_dealer_org') || ''; } catch { return ''; } })()].join(':');
+  const [leadOverview, setLeadOverview] = useState<{key:string;items:any[];state:'loading'|'ready'|'error'}>({key:'',items:[],state:'loading'});
+  const [leadOverviewRetry, setLeadOverviewRetry] = useState(0);
+  const loadLeads = () => setLeadOverviewRetry(v=>v+1);
+  const leads = leadOverview.key===leadSessionKey ? leadOverview.items : [];
+  const leadsLoaded = leadOverview.key===leadSessionKey && leadOverview.state==='ready';
+  const leadsError = leadOverview.key===leadSessionKey && leadOverview.state==='error';
+  useEffect(()=>{
+    if(activeSection!=='overview'||!user||!dealerApprovalGranted||dealerAccessRestricted||!commandCentre?.leads)return;
+    let active=true;
+    setLeadOverview({key:leadSessionKey,items:[],state:'loading'});
+    dealerApi.getLeads({limit:10,sort:'activity'}).then(body=>{
+      const data=parseLeadPage(body);
+      if(active)setLeadOverview({key:leadSessionKey,items:data.items,state:'ready'});
+    }).catch(()=>{if(active)setLeadOverview({key:leadSessionKey,items:[],state:'error'});});
+    return()=>{active=false;};
+  },[activeSection,leadSessionKey,leadOverviewRetry,!!commandCentre?.leads,dealerApprovalGranted,dealerAccessRestricted]);
 
   // Fixed: Customers previously had no real backend equivalent at all.
   // Real customers are honestly derived from this
@@ -836,7 +812,6 @@ export default function DealerDashboard({ user, onOpenAuth, onNavigate }) {
   // Approval/restriction transitions invalidate every cached operational projection. A later re-approval must fetch fresh
   // leads, customers, team, marketing and analytics rather than reviving data from an earlier session state.
   useEffect(() => {
-    setLeads([]); setLeadsLoaded(false); setLeadsError(null);
     setCustomers([]); setCustomersLoaded(false); setCustomersError(null);
     setTeam([]); setTeamLoaded(false); setTeamError(null);
     setReputation(null); setReputationLoaded(false); setReputationError(null);
@@ -1617,159 +1592,8 @@ export default function DealerDashboard({ user, onOpenAuth, onNavigate }) {
             </div>
           )}
 
-          {activeSection === 'leads' && (
-            <div role="tablist" aria-label="Leads view" className="mb-4 inline-flex rounded-xl border border-[#D7E7E4] bg-white p-1" data-testid="lead-view-switch">
-              {([['list', 'List'], ['pipeline', 'Pipeline']] as const).map(([id, label]) => (
-                <button key={id} type="button" role="tab" aria-selected={leadView === id} onClick={() => setLeadView(id)} data-testid={`lead-view-${id}`}
-                  className={`min-h-10 rounded-lg px-4 text-sm font-semibold ${leadView === id ? 'bg-[#176B87] text-white' : 'text-[#0A3340] hover:bg-[#F6FAF9]'}`}>{label}</button>
-              ))}
-            </div>
-          )}
-
-          {activeSection === 'leads' && leadView === 'list' && (
-            <div className="dcc-operation-panel bg-white rounded-xl border border-[#D7E7E4] p-4 sm:p-6">
-              <div className="flex items-center justify-between mb-6">
-                <div><h3 className="text-xl font-bold text-[#0A3340]">Lead Management (CRM)</h3><p className="mt-1 text-sm text-[#475569]">Track buyer enquiries and continue conversations.</p></div>
-              </div>
-              {/* Fixed: this whole table previously showed 5
-                  entirely invented leads - fake emails, a fake "lead
-                  score" and fake staff assignments with no real
-                  scoring or team-assignment system anywhere in this
-                  project. Removed those 2 fake columns rather than
-                  fake a version of either; the rest (name, email,
-                  phone, vehicle, real source, real stage, real
-                  timestamp) are all genuinely real now. The dead
-                  "Filter"/"Export" buttons (no onClick handler on
-                  either) were removed rather than left non-functional. */}
-              {leadsLoading || (!leadsLoaded && !leadsError) ? (
-                <div className="flex items-center justify-center py-12">
-                  <Loader2 className="w-6 h-6 text-[#176B87] animate-spin" />
-                </div>
-              ) : leadsError ? (
-                <div className="text-center py-12">
-                  <p className="text-sm text-[#64748B] mb-3">{leadsError}</p>
-                  <button onClick={loadLeads} className="text-xs font-bold text-[#176B87]">Try Again</button>
-                </div>
-              ) : leads.length === 0 ? (
-                <p className="text-sm text-[#64748B] text-center py-12">No leads yet.</p>
-              ) : (
-                <div className="overflow-x-auto" role="region" aria-label="Leads table" tabIndex={0}>
-                  <table className="dcc-responsive-table dcc-leads-table w-full">
-                    <thead>
-                      <tr className="border-b border-[#D7E7E4]">
-                        <th className="text-left py-3 px-4 text-sm font-semibold text-[#64748B]">Lead</th>
-                        <th className="text-left py-3 px-4 text-sm font-semibold text-[#64748B]">Vehicle</th>
-                        <th className="text-left py-3 px-4 text-sm font-semibold text-[#64748B]">Source</th>
-                        <th className="text-left py-3 px-4 text-sm font-semibold text-[#64748B]">Stage</th>
-                        <th className="text-left py-3 px-4 text-sm font-semibold text-[#64748B]">Last Activity</th>
-                        <th className="text-left py-3 px-4 text-sm font-semibold text-[#64748B]"><span className="sr-only">Reply</span></th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {leads.map((lead) => (
-                        <React.Fragment key={lead.id}>
-                        <tr className="border-b border-[#D7E7E4] hover:bg-[#F6FAF9]">
-                          <td data-label="Buyer" className="py-3 px-4">
-                            <p className="font-medium text-[#0A3340]">{lead.buyer?.name || 'Unknown'}</p>
-                            <p className="text-xs text-[#64748B]">{lead.buyer?.email}</p>
-                          </td>
-                          <td data-label="Vehicle" className="py-3 px-4 text-[#12576D]">{lead.vehicle?.title || 'Vehicle'}</td>
-                          <td data-label="Source" className="py-3 px-4 text-[#12576D]">{lead.source || '—'}</td>
-                          <td data-label="Stage" className="py-3 px-4">
-                            <span className={`px-3 py-1 text-xs font-medium rounded-full ${
-                              lead.stage === 'new' ? 'bg-[#DDF4F0] text-[#12576D]' :
-                              lead.stage === 'contacted' ? 'bg-[#DDF4F0] text-[#12576D]' :
-                              lead.stage === 'negotiating' ? 'bg-[#DDF4F0] text-[#12576D]' :
-                              lead.stage === 'sold' ? 'bg-emerald-100 text-emerald-700' :
-                              'bg-[#EEF7F5] text-[#475569]'
-                            }`}>
-                              {(lead.stage || 'new').replace(/_/g, ' ').replace(/([A-Z])/g, ' $1').trim()}
-                            </span>
-                          </td>
-                          <td data-label="Last activity" className="py-3 px-4 text-[#64748B]">{lead.last_activity_at ? new Date(lead.last_activity_at).toLocaleDateString() : 'Never'}</td>
-                          <td data-label="Reply" className="py-3 px-4">
-                            {lead.source === 'chat' ? (
-                              <button type="button" aria-expanded={openLeadChat === lead.id} onClick={() => setOpenLeadChat(openLeadChat === lead.id ? null : lead.id)} className="min-h-11 whitespace-nowrap rounded-lg border border-[#176B87] px-3 text-sm font-semibold text-[#176B87] hover:bg-[#EEF7F5] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#176B87]">{openLeadChat === lead.id ? 'Close' : 'Reply'}<span className="sr-only"> to {lead.buyer?.name || 'buyer'}</span></button>
-                            ) : <span className="text-xs text-[#64748B]">No chat</span>}
-                          </td>
-                        </tr>
-                        {openLeadChat === lead.id && (
-                          <tr className="dcc-conversation-row border-b border-[#D7E7E4] bg-white"><td colSpan={6} className="p-3"><LeadConversation leadId={lead.id} buyerId={lead.buyer?.id || (typeof lead.buyer === 'string' ? lead.buyer : undefined)} buyerName={lead.buyer?.name} onReplied={loadLeads} /></td></tr>
-                        )}
-                        </React.Fragment>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              )}
-            </div>
-          )}
-
-          {activeSection === 'leads' && leadView === 'pipeline' && (
-            <div className="dcc-operation-panel bg-white rounded-xl border border-[#D7E7E4] p-4 sm:p-6">
-              <h3 className="text-xl font-bold text-[#0A3340] mb-6">Sales Pipeline</h3>
-              {leadActionError && <p role="alert" className="mb-4 p-3 rounded-lg bg-[#FEF3F2] border border-[#FDA29B] text-sm text-[#7A271A]">{leadActionError}</p>}
-              {/* Fixed: this section had a real nav entry (Pipeline)
-                  but zero content behind it at all - clicking it
-                  showed nothing. Real, working kanban-style view now,
-                  sharing the same real leads data as the table above.
-                  Advancing a lead's stage genuinely persists (the
-                  real backend's own updateLead previously just echoed
-                  back whatever was sent without writing to the
-                  database at all - fixed as part of this same pass). */}
-              {leadsLoading || (!leadsLoaded && !leadsError) ? (
-                <div className="flex items-center justify-center py-12">
-                  <Loader2 className="w-6 h-6 text-[#176B87] animate-spin" />
-                </div>
-              ) : leadsError ? (
-                <div className="text-center py-12">
-                  <p className="text-sm text-[#64748B] mb-3">{leadsError}</p>
-                  <button onClick={loadLeads} className="text-xs font-bold text-[#176B87]">Try Again</button>
-                </div>
-              ) : (
-                <>
-                {(() => {
-                  const shown = ['new', 'contacted', 'negotiating', 'sold'];
-                  const other = leads.filter((l) => !shown.includes(l.stage || 'new')).length;
-                  return other > 0 ? <p className="mb-3 text-xs text-[#475569]">{other} {other === 1 ? 'lead is' : 'leads are'} in other stages (test drive, escrow started or lost) and appear in the Leads table.</p> : null;
-                })()}
-                <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-                  {['new', 'contacted', 'negotiating', 'sold'].map((stage, stageIdx) => {
-                    const nextStage = ['new', 'contacted', 'negotiating', 'sold'][stageIdx + 1];
-                    const stageLeads = leads.filter((l) => (l.stage || 'new') === stage);
-                    return (
-                      <div key={stage} className="bg-[#F6FAF9] rounded-xl p-3">
-                        <div className="flex items-center justify-between gap-2 mb-3">
-                          <h4 className="text-sm font-bold text-[#0A3340] capitalize">{stage}</h4>
-                          <span className="min-w-6 px-2 py-0.5 rounded-full bg-white border border-[#D7E7E4] text-xs font-bold text-[#176B87] text-center" aria-label={`${stageLeads.length} ${stageLeads.length === 1 ? 'lead' : 'leads'}`}>{stageLeads.length}</span>
-                        </div>
-                        <div className="space-y-2">
-                          {stageLeads.length === 0 ? (
-                            <p className="text-xs text-[#64748B]">Empty</p>
-                          ) : stageLeads.map((lead) => (
-                            <div key={lead.id} className="bg-white rounded-lg p-3 border border-[#D7E7E4] shadow-xs">
-                              <p className="text-sm font-bold text-[#0A3340] break-words">{lead.buyer?.name || 'Unknown'}</p>
-                              <p className="text-xs text-[#475569] mb-2 break-words">{lead.vehicle?.title || 'Vehicle'}</p>
-                              {nextStage && (
-                                <button
-                                  onClick={() => advanceLeadStage(lead.id, nextStage)}
-                                  disabled={leadUpdating === lead.id}
-                                  aria-label={`Move ${lead.buyer?.name || 'lead'} to ${nextStage}`}
-                                  className="text-xs font-bold text-[#176B87] disabled:opacity-50 py-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0A3340]"
-                                >
-                                  {leadUpdating === lead.id ? 'Moving…' : `Move to ${nextStage} →`}
-                                </button>
-                              )}
-                            </div>
-                          ))}
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-                </>
-              )}
-            </div>
+          {activeSection === 'leads' && dealerApprovalGranted && !dealerAccessRestricted && (
+            <LeadsCentre key={leadSessionKey} sessionKey={leadSessionKey} view={leadView} onView={setLeadView} />
           )}
 
           {activeSection === 'escrow' && (
