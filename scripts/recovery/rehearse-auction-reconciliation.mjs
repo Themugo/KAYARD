@@ -5,6 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
+import { cloneRecoveredDatabase } from './clone-recovery-db.mjs';
 
 const args = process.argv.slice(2);
 if (args.length !== 2 || args[0] !== '--container' || !/^supabase_db_KAYARD-RESTORE-TEST-\d{8}$/.test(args[1])) {
@@ -70,8 +71,9 @@ try {
   console.log('Isolated recovery container confirmed.');
   const before=contract('postgres');
   if(before.length<100) throw Error('Unexpectedly incomplete restored public schema.');
-  // Never terminate other connections or delete a database. This creates a NEW named clone only.
-  psql('template1','-q','-c','CREATE DATABASE '+ident(clone)+' TEMPLATE postgres;');
+  // Known local Supabase extension workers are quiesced only during the copy.
+  // Other sessions are an explicit stop condition, and no database is deleted.
+  cloneRecoveredDatabase(psql,clone,isolate,console.log);
   console.log('Created separate local rehearsal database:',clone);
   const tables=before.filter(t=>!['ledger_accounts','communication_event_controls'].includes(t.name));
   const original=fingerprint(clone,tables);

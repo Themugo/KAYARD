@@ -67,3 +67,58 @@ test('COPY expected counts and quoted SQL identifiers are generated independentl
   assert.match(checks.preflight,/,'vehicle''s',42/);
   assert.match(checks.verify,/Foreign-key verification failed/);
 });
+
+// Recovery clone coordination: tested on a disposable mocked PostgreSQL connection.
+import { cloneRecoveredDatabase } from './clone-recovery-db.mjs';
+
+const cloneName='kayard_auction_rehearsal_20261225123000';
+function harness({sessions=[2,0],failCopy=false,remaining=[0,0],failRestore=false}={}) {
+  let flag='t', probes=0, copy=false, termination=false, checks=0;
+  const sql=[];
+  const psql=(db,...args)=>{
+    assert.equal(db,'template1');
+    const cmd=args.at(-1); sql.push(cmd);
+    if(cmd.startsWith('SELECT datallowconn')) return flag;
+    if(cmd.startsWith('SELECT count(*)')) return (++probes<3?sessions:remaining).join('|');
+    if(cmd==='ALTER DATABASE postgres WITH ALLOW_CONNECTIONS false;') { flag='f'; return ''; }
+    if(cmd==='ALTER DATABASE postgres WITH ALLOW_CONNECTIONS true;') {
+      if(failRestore) throw Error('restore simulated failure');
+      flag='t'; return '';
+    }
+    if(cmd.startsWith('SELECT pg_terminate_backend')) {
+      assert.equal(flag,'f'); assert.match(cmd,/usename = 'supabase_admin'/);
+      assert.match(cmd,/client_addr IS NULL AND backend_type <> 'client backend'/);
+      assert.match(cmd,/pg_cron scheduler/); assert.match(cmd,/pg_net/);
+      termination=true; return 't\nt';
+    }
+    if(cmd.startsWith('CREATE DATABASE')) {
+      assert.equal(flag,'f'); assert.match(cmd,/TEMPLATE postgres ALLOW_CONNECTIONS true/);
+      if(failCopy) throw Error('copy simulated failure');
+      copy=true; return '';
+    }
+    throw Error('Unexpected SQL');
+  };
+  return { run:()=>cloneRecoveredDatabase(psql,cloneName,()=>checks++), state:()=>({flag,copy,termination,checks,sql}) };
+}
+test('recognized idle extension workers are quiesced and source access restored',()=>{
+  const h=harness(); h.run(); assert.equal(h.state().flag,'t');
+  assert(h.state().copy); assert(h.state().termination); assert.equal(h.state().checks,3);
+});
+test('unexpected sessions are a stop condition before any changes',()=>{
+  const h=harness({sessions:[2,1]}); assert.throws(h.run,/Unexpected or active/);
+  assert.equal(h.state().flag,'t'); assert.equal(h.state().termination,false); assert.equal(h.state().copy,false);
+});
+test('source access restored after clone creation failure',()=>{
+  const h=harness({failCopy:true}); assert.throws(h.run,/copy simulated failure/);
+  assert.equal(h.state().flag,'t');
+});
+test('remaining background worker causes safe stop and reconnect',()=>{
+  const h=harness({remaining:[1,0]}); assert.throws(h.run,/not quiescent/);
+  assert.equal(h.state().flag,'t'); assert.equal(h.state().copy,false);
+});
+test('restore failure is explicit and includes recovery instructions',()=>{
+  const h=harness({failRestore:true}); assert.throws(h.run,/Could not restore local source connection flag/);
+});
+test('rejects non-rehearsal database name',()=>{
+  assert.throws(()=>cloneRecoveredDatabase(()=>assert.fail(),'postgres',()=>assert.fail()),/Invalid local/);
+});
