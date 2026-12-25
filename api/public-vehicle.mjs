@@ -1,6 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { renderVehicleHtml } from '../server/publicVehicleHtml.mjs';
+import { resolvePublicResource } from '../server/publicApiContract.mjs';
 export default async function handler(req,res) {
   const id = typeof req.query.id === 'string' ? req.query.id : '';
   const kind = req.query.kind || 'vehicle';
@@ -14,9 +15,7 @@ export default async function handler(req,res) {
       const response = await fetch(new URL(paths[kind]+encodeURIComponent(id),origin), {signal:AbortSignal.timeout(8000), headers:{accept:'application/json'}, redirect:'error'});
       if (response.ok) {
         const body = await response.json();
-        if (body.success && kind === 'vehicle' && ['available','sold'].includes(body.data?.status)) car=body.data;
-        if (body.success && kind === 'dealer' && body.data?.publiclyVisible === true && body.data?.verified === true) car=body.data;
-        if (body.success && kind === 'auction' && body.auction?.car) car={...body.auction.car,publicAuctionStatus:body.auction.status};
+        car = resolvePublicResource(kind,id,body);
         status=car?200:503;
       } else status=response.status===404?404:503;
     } catch { status=503; }

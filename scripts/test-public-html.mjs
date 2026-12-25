@@ -25,3 +25,21 @@ test('missing page has noindex and no entity schema',()=>{
 });
 
 test('temporary outage does not permanently exclude a public URL',()=>{ const html=renderVehicleHtml(shell,id,null,503); assert.ok(!html.includes('noindex')); assert.ok(!html.includes('public-vehicle-schema')); });
+
+import {resolvePublicResource} from '../server/publicApiContract.mjs';
+test('anonymous vehicle response must match requested identity and visibility',()=>{
+ const row={id,status:'available'};
+ assert.equal(resolvePublicResource('vehicle',id,{success:true,data:row}),row);
+ assert.equal(resolvePublicResource('vehicle',id,{success:true,data:{...row,id:'other'}}),null);
+ assert.equal(resolvePublicResource('vehicle',id,{success:true,data:{...row,status:'draft'}}),null);
+ assert.equal(resolvePublicResource('vehicle',id,{success:false,data:row}),null);
+});
+test('dealer and auction use actual controller envelopes',()=>{
+ const dealer={id,publiclyVisible:true,verified:true};
+ assert.equal(resolvePublicResource('dealer',id,{success:true,data:dealer}),dealer);
+ assert.equal(resolvePublicResource('dealer',id,{success:true,data:{...dealer,verified:false}}),null);
+ const auction={carId:id,status:'ended',car:{_id:id,brand:'Toyota'}};
+ assert.equal(resolvePublicResource('auction',id,{success:true,auction}).publicAuctionStatus,'ended');
+ assert.equal(resolvePublicResource('auction',id,{success:true,auction:{...auction,carId:'other'}}),null);
+ assert.equal(resolvePublicResource('auction',id,{success:true,auction:{...auction,car:null}}),null);
+});
