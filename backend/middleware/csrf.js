@@ -28,7 +28,7 @@ const CSRF_EXEMPT_PATHS = [
 
 const isCsrfExemptPath = (path = "") =>
   CSRF_EXEMPT_PATHS.some(
-    (prefix) => path === prefix || path.startsWith(prefix)
+    (prefix) => prefix.endsWith('/') ? path.startsWith(prefix) : path === prefix || path === `${prefix}/`
   );
 
 // csrfProtection is mounted with app.use("/api", ...), where Express strips the mount point from req.path
@@ -42,7 +42,7 @@ const fullRequestPath = (req) =>
 
 // Validate CSRF token using the stateless double-submit-cookie contract.
 // Browser state-changing requests must present the same unpredictable token in
-// both the XSRF cookie and request header/body. JWT requests remain exempt.
+// both the XSRF cookie and request header/body. Bearer credentials alone do not grant an exemption.
 export const csrfProtection = (req, res, next) => {
   const sensitiveMethods = ["POST", "PUT", "PATCH", "DELETE"];
 

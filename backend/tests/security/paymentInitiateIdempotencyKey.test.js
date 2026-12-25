@@ -82,3 +82,14 @@ describe("idempotencyCheck — deterministic key for POST /payments/initiate", (
     expect(carA.idempotencyKey).not.toBe(carB.idempotencyKey);
   });
 });
+
+test("client keys are isolated by authenticated account and mounted route", async () => {
+ const keys=[];
+ for (const [id,path] of [["buyer1","/initiate"],["buyer2","/initiate"],["buyer1","/other"]]) {
+   const {req,res}=mockReqRes({method:"POST",baseUrl:"/api/payments",path,user:{id},headers:{"x-idempotency-key":"shared"}});
+   await idempotencyCheck(req,res,jest.fn());
+   keys.push(req.idempotencyKey);
+ }
+ expect(keys.every(k=>/^client_v2_/.test(k))).toBe(true);
+ expect(new Set(keys).size).toBe(3);
+});

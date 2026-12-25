@@ -33,7 +33,7 @@ export default function DealerCollectionAccountPanel({ onCancel }: { onCancel?: 
   };
   const cls = 'mt-1 block min-h-11 w-full rounded-lg border border-[#B9D3CF] px-3 text-sm';
   return (
-    <section aria-label="Auction commitment account" className="mt-6 space-y-3">
+    <section aria-label="Auction commitment account" className="mt-6 min-w-0 space-y-4 rounded-2xl border border-[#D7E7E4] bg-white p-4 sm:p-5">
       <h3 className="text-base font-semibold text-[#0A3340]">Auction commitment account</h3>
       <p className="text-sm text-[#64748B]">Use your verified Paybill or Till for auction deposits. Manual collection needs no Daraja credentials; you confirm actual receipts in Auction money. Automated collection remains available when certified. Verification is required before use.</p>
       {!loaded && <p role="status" className="text-sm">Loading collection account…</p>}

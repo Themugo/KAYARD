@@ -9,9 +9,9 @@ export default function AuctionInsightsPanel({ auctionId }: { auctionId: string 
   if (error) return <p role="status" className="text-sm text-[#64748B]">{error}</p>;
   if (!data) return <p aria-busy="true" className="text-sm text-[#64748B]">Loading insights…</p>;
   const t = data.totals; const max = Math.max(1, ...data.daily.map((d: any) => d.visits));
-  const stat = (label: string, v: number) => <div className="rounded-lg bg-white p-3"><div className="text-[11px] uppercase text-[#64748B]">{label}</div><div className="text-lg font-bold text-[#0A3340]">{Number(v).toLocaleString('en-KE')}</div></div>;
+  const stat = (label: string, v: number) => <div className="min-w-0 rounded-xl border border-[#D7E7E4] bg-white p-3"><div className="text-[11px] uppercase text-[#64748B]">{label}</div><div className="break-words text-xl tabular-nums font-bold text-[#0A3340]">{Number(v).toLocaleString('en-KE')}</div></div>;
   return (
-    <div data-testid="auction-insights" className="space-y-4 rounded-xl bg-[#F6FAF9] p-4">
+    <div data-testid="auction-insights" className="space-y-5 rounded-2xl border border-[#D7E7E4] bg-[#F6FAF9] p-3 sm:p-5">
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
         {stat('Watching now', t.liveWatchers)}{stat('Peak watchers', t.peakWatchers)}{stat('Views', t.visits)}{stat('Unique visitors', t.uniqueVisitors)}
         {stat('Followers', t.follows)}{stat('Likes', t.likes)}{stat('Comments', t.comments)}

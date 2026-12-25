@@ -1,4 +1,3 @@
-
 {
   "framework": "vite",
   "buildCommand": "npm run build",
@@ -15,22 +14,35 @@
     },
     {
       "source": "/sitemap-:name(cars|dealers|auctions).xml",
-      "destination": "https://api.kayard.co.ke/sitemap-:name.xml"
+      "destination": "https://api.kayard.co.ke/sitemap-:name.xml",
+      "has": [
+        {
+          "type": "host",
+          "value": "www.kayard.co.ke"
+        }
+      ]
     },
     {
       "source": "/cars/:id",
-      "has": [
-        {
-          "type": "header",
-          "key": "user-agent",
-          "value": "(?i).*(facebookexternalhit|whatsapp|twitterbot|linkedinbot|slackbot|telegrambot|discordbot).*"
-        }
-      ],
-      "destination": "https://api.kayard.co.ke/og/cars/:id"
+      "destination": "/api/public-vehicle.mjs?id=:id"
+    },
+    {
+      "source": "/showroom/:id",
+      "destination": "/api/public-vehicle.mjs?kind=dealer&id=:id"
+    },
+    {
+      "source": "/auction/:id",
+      "destination": "/api/public-vehicle.mjs?kind=auction&id=:id"
     },
     {
       "source": "/api/:path*",
-      "destination": "https://api.kayard.co.ke/api/:path*"
+      "destination": "https://api.kayard.co.ke/api/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "www.kayard.co.ke"
+        }
+      ]
     },
     {
       "source": "/((?!api/|assets/|uploads/).*)",
@@ -38,10 +50,35 @@
     },
     {
       "source": "/uploads/:path*",
-      "destination": "https://api.kayard.co.ke/uploads/:path*"
+      "destination": "https://api.kayard.co.ke/uploads/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "www.kayard.co.ke"
+        }
+      ]
     }
   ],
   "headers": [
+    {
+      "source": "/(.*)",
+      "missing": [
+        {
+          "type": "host",
+          "value": "www.kayard.co.ke"
+        }
+      ],
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        },
+        {
+          "key": "Content-Security-Policy",
+          "value": "connect-src 'self'; form-action 'self'; frame-ancestors 'none'"
+        }
+      ]
+    },
     {
       "source": "/(.*)",
       "headers": [
@@ -130,5 +167,10 @@
         }
       ]
     }
-  ]
+  ],
+  "functions": {
+    "api/public-vehicle.mjs": {
+      "includeFiles": "dist/index.html"
+    }
+  }
 }

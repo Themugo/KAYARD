@@ -52,7 +52,7 @@ export function dealerWorkspaceAccess(permissions) {
         effectiveRole: "dealer",
         name: dealer.name,
         email: dealer.email,
-        status: dealer.status || "approved",
+        status: dealer.status || "pending",
         accessState: String(dealer.accessState || dealer.access_state || "active").toLowerCase(),
         isBanned: dealer.isBanned === true,
         deactivatedAt: dealer.deactivatedAt || null,

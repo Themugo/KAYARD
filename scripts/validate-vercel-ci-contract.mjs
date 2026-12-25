@@ -7,7 +7,7 @@ const failures = [];
 const pass = (name) => console.log(`PASS ${name}`);
 const fail = (name) => failures.push(name);
 
-if (pkg.engines?.node === '>=22.22.2') pass('Package Node engine matches repository/Vercel 22.x baseline'); else fail('Package Node engine range');
+if (pkg.engines?.node === '>=22.22.2 <23') pass('Package Node engine matches repository/Vercel 22.x baseline'); else fail('Package Node engine range');
 if (workflow.includes('npm install -g vercel@60.1.3')) pass('Vercel CLI pinned to 60.1.3'); else fail('Vercel CLI pin');
 if (workflow.includes('vercel --version')) pass('Vercel CLI version verification'); else fail('Vercel CLI version verification');
 if (workflow.includes('VERCEL_TOKEN') && workflow.includes('VERCEL_ORG_ID') && workflow.includes('VERCEL_PROJECT_ID')) pass('Vercel credentials and target IDs required'); else fail('Vercel credential/project targeting contract');

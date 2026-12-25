@@ -27,7 +27,7 @@ if (isProduction && !redisUrl && process.env.DISABLE_REDIS !== "true") {
 }
 
 const retryStrategy = (times) => {
-  if (times > 3) {
+  if (times > 3 && !isProduction) {
     logError("Redis connection failed after 3 retries");
     return null;
   }
@@ -268,7 +268,8 @@ export const getQueue = (queueName) => {
 const workers = {};
 
 export const getWorker = (queueName, processor, concurrency = 5) => {
-  if (workers[queueName]) {
+  if (!workerConnection) throw new Error("Queue workers disabled: Redis unavailable");
+  if (workers[queueName] && !workers[queueName].closing && !workers[queueName].closed) {
     return workers[queueName];
   }
 

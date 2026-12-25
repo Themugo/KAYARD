@@ -320,6 +320,7 @@ export async function updateDealerProfile(req, res) {
       return res.status(404).json({ success: false, message: "Dealer not found" });
     }
 
+    await invalidatePublicListingCaches().catch(() => {});
     await logAuditEvent({
       action: "dealer_profile_updated", actor: req.user.id, actorRole: req.user.role, actorName: req.user.name, actorEmail: req.user.email,
       target: dealerId, targetModel: "User", details: { fields: [...Object.keys(userUpdates).filter((f) => f !== "phoneVerified"), ...Object.keys(updates).filter((f) => f === "logoUrl" || f === "bannerUrl")] },

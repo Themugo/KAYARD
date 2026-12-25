@@ -67,7 +67,15 @@ export function fitForImage(naturalWidth: number, naturalHeight: number): Vehicl
 
 /** Photos from the API as records (full / card / thumb), keeping order and dropping anything that is not an https URL. */
 export function toImageRecords(urls: readonly string[] | undefined, cards?: readonly (string | undefined)[], thumbs?: readonly (string | undefined)[]): VehicleImageRecord[] {
-  return (urls || []).map((url, i) => ({ url, card: cards?.[i], thumb: thumbs?.[i] })).filter((r) => typeof r.url === 'string' && /^https:\/\//i.test(r.url));
+  const seen = new Set<string>();
+  return (urls || []).map((url, i) => ({ url, card: cards?.[i], thumb: thumbs?.[i] })).filter((r) => {
+    if (typeof r.url !== 'string' || !/^https:\/\//i.test(r.url)) return false;
+    const parsed = parseUpload(r.url);
+    const key = parsed ? parsed.prefix + parsed.asset : r.url;
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
 }
 
 /**

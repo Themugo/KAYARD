@@ -26,7 +26,7 @@ const PUBLIC_NAVS = new Set(Object.keys(NAV_DESCRIPTIONS));
 export function seoForRoute(pathname: string, search: string): SeoState {
   const path = pathname.length > 1 ? pathname.replace(/\/+$/, '') : pathname || '/';
   const params = new URLSearchParams(search || '');
-  const vehicleId = params.get('vehicleId');
+  const vehicleId = params.get('vehicleId') || params.get('v');
   if (PRIVATE_PATH.test(path)) return { description: DEFAULT_DESCRIPTION, canonical: `${SITE_ORIGIN}/`, noindex: true };
   if (path === '/') {
     const nav = params.get('nav') || 'marketplace';

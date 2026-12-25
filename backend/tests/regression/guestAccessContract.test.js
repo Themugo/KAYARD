@@ -41,7 +41,7 @@ describe("guests can browse public content without an account", () => {
   test("the storefront (home, marketplace, vehicle and auction pages) is not wrapped in RequireAuth", () => {
     const app = read("src/App.tsx");
     expect(app).toContain("path.startsWith('/auction/')) return <AuctionLivePage");
-    expect(app).toMatch(/vehiclePathMatch = path\.match\(\/\^\\\/cars/);
+    expect(app).toContain("if (/^\\/cars\\/[^/]+\\/?$/.test(path)) return <AppInner />;");
     const guardedLines = app.split("\n").filter((l) => /RequireAuth/.test(l) && /path ===|startsWith/.test(l));
     for (const l of guardedLines) expect(l).not.toMatch(/path === '\/'\)|marketplace|\/auction\/'\)|\/cars/);
     // the in-app workspaces that DO need an account are the explicit list; marketplace and auctions are not in it

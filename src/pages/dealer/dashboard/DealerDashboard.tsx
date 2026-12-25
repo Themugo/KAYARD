@@ -97,7 +97,7 @@ const StatCard = ({ title, value, caption, change, icon: Icon, onOpen, openLabel
       </div>
     </div>
   );
-  const base = 'h-full rounded-xl border border-[#D7E7E4] bg-white p-4 transition-shadow hover:shadow-md sm:p-5';
+  const base = 'h-full min-w-0 rounded-2xl border border-[#D7E7E4] bg-white p-4 transition-shadow hover:shadow-md sm:p-5';
   // Only a card with a real destination becomes a button; the rest stay plain information cards.
   return onOpen ? (
     <button type="button" onClick={onOpen} className={`${base} w-full text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#176B87]`}>{body}</button>
@@ -995,20 +995,20 @@ export default function DealerDashboard({ user, onOpenAuth, onNavigate }) {
         <p className="min-w-0 flex-1 truncate text-center text-sm font-bold text-[#0A3340]" aria-hidden="true">{currentItem.label}</p>
       </div>
       {mobileNavOpen && <button type="button" aria-label="Close dealer menu overlay" tabIndex={-1} onClick={() => setMobileNavOpen(false)} className="fixed inset-0 z-[1090] bg-[#071F2A]/55 lg:hidden" />}
-      <aside ref={asideRef} id="dealer-workspace-sidebar" aria-label="Dealer workspace menu" data-testid="dealer-sidebar" className={`${mobileNavOpen ? "flex" : "hidden"} lg:flex fixed inset-y-0 left-0 z-[1100] w-[88%] max-w-sm flex-col overflow-y-auto overscroll-contain shadow-2xl lg:sticky lg:top-0 lg:z-auto lg:h-dvh lg:max-w-none lg:shadow-none ${compact ? 'lg:w-[4.75rem] lg:min-w-[4.75rem]' : 'lg:w-72 lg:min-w-72 xl:w-[300px] xl:min-w-[300px]'} bg-gradient-to-b from-[#062F3A] via-[#06323D] to-[#08434C] text-white`}>
+      <aside ref={asideRef} id="dealer-workspace-sidebar" aria-label="Dealer workspace menu" data-testid="dealer-sidebar" className={`${mobileNavOpen ? "flex" : "hidden"} lg:flex fixed inset-y-0 left-0 z-[1100] w-[88%] max-w-sm flex-col overflow-y-auto overscroll-contain shadow-2xl lg:sticky lg:top-0 lg:z-auto lg:h-dvh lg:max-w-none lg:shadow-none ${compact ? 'lg:w-[4.75rem] lg:min-w-[4.75rem]' : 'lg:w-[248px] lg:min-w-[248px]'} bg-gradient-to-b from-[#062F3A] via-[#06323D] to-[#08434C] text-white`}>
         {/* One continuous panel: brand, identity, groups and account footer scroll together; nothing is pinned or overlaps. */}
-        <div className={`shrink-0 border-b border-white/10 ${compact ? 'p-2' : 'px-5 pb-3 pt-4'}`}>
+        <div className={`shrink-0 border-b border-white/10 ${compact ? 'p-2' : 'px-4 pb-3 pt-3'}`}>
           <div className={`flex items-center ${compact ? 'flex-col gap-2' : 'justify-between gap-2'}`}>
             <div className={`min-w-0 ${compact ? '' : 'flex-1'}`}>
               {/* The brand mark is the white-wordmark variant, readable on the navy panel regardless of the site's light-theme logo setting. */}
-              <img src="/branding/kayard-ke-logo-dark.png" alt="KAYARD.KE" className={`${compact ? 'h-8 w-8 object-cover object-right' : 'h-12 w-auto max-w-[210px]'} object-contain`} />
+              <img src="/branding/kayard-ke-logo-dark.png" alt="KAYARD.KE" className={`${compact ? 'h-8 w-8 object-cover object-right' : 'h-10 w-auto max-w-[175px]'} object-contain`} />
               <p className={`mt-0.5 text-[12px] font-medium text-white/85 ${compact ? 'hidden' : ''}`}>Kenya's Trusted Vehicle Marketplace</p>
             </div>
             <button type="button" data-testid="dealer-sidebar-toggle" onClick={toggleSidebar} aria-pressed={sidebarCollapsed} aria-label={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'} title={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'} className="hidden lg:inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-white/20 text-white/80 hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#12D6CB]">{sidebarCollapsed ? <ChevronRight className="h-4 w-4" aria-hidden="true" /> : <ChevronLeft className="h-4 w-4" aria-hidden="true" />}</button>
           </div>
         </div>
 
-        <div className={`shrink-0 border-b border-white/10 ${compact ? 'hidden' : 'px-5 py-3'}`} data-testid="dealer-sidebar-identity">
+        <div className={`shrink-0 border-b border-white/10 ${compact ? 'hidden' : 'px-4 py-3'}`} data-testid="dealer-sidebar-identity">
           <div className="flex items-center gap-3">
             <span aria-hidden="true" className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-white text-lg font-black text-[#062F3A]">{String(user?.businessName || user?.name || 'D').trim().charAt(0).toUpperCase()}</span>
             <div className="min-w-0 flex-1 leading-tight">
@@ -1019,7 +1019,7 @@ export default function DealerDashboard({ user, onOpenAuth, onNavigate }) {
           </div>
         </div>
 
-        <div className={`shrink-0 ${compact ? 'px-2 pt-3' : 'px-5 pt-4'}`}><button type="button" aria-label="Add a vehicle" title="Add a vehicle" data-testid="dealer-sidebar-add-vehicle" onClick={() => { setMobileNavOpen(false); setActiveSection('inventory'); openListingForm({ mode: 'create' }); }} className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#12D6CB] px-4 text-[15px] font-extrabold text-[#04282F] shadow-sm hover:bg-[#2BE3D8] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"><Plus className="h-5 w-5" aria-hidden="true" />{compact ? <span className="sr-only">Add a vehicle</span> : 'Add a vehicle'}</button></div>
+        <div className={`shrink-0 ${compact ? 'px-2 pt-3' : 'px-4 pt-3'}`}><button type="button" aria-label="Add a vehicle" title="Add a vehicle" data-testid="dealer-sidebar-add-vehicle" onClick={() => { setMobileNavOpen(false); setActiveSection('inventory'); openListingForm({ mode: 'create' }); }} className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#12D6CB] px-4 text-[15px] font-extrabold text-[#04282F] shadow-sm hover:bg-[#2BE3D8] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"><Plus className="h-5 w-5" aria-hidden="true" />{compact ? <span className="sr-only">Add a vehicle</span> : 'Add a vehicle'}</button></div>
 
         <nav aria-label="Dealer workspace" className={`relative shrink-0 ${compact ? 'p-2' : 'px-4 py-3'}`}>
           {visibleDealerNavGroups.map((group, index) => (

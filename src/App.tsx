@@ -25,12 +25,6 @@ import ForcePasswordChange from './pages/ForcePasswordChange';
 import NotificationsPage from './pages/NotificationsPage';
 import DealerOnboarding from './pages/dealer/DealerOnboarding';
 import DealerTeamInvite from './pages/dealer/DealerTeamInvite';
-import DealerAuctionSetupWizard from './pages/dealer/DealerAuctionSetupWizard';
-import PersonalAuctionSetup from './pages/account/PersonalAuctionSetup';
-import DealerAuctionMoney from './pages/dealer/DealerAuctionMoney';
-import DealerBalanceMethods from './pages/dealer/DealerBalanceMethods';
-import DealerAuctionOperations from './pages/dealer/DealerAuctionOperations';
-import DealerAuctionOperationCase from './pages/dealer/DealerAuctionOperationCase';
 import Profile from './pages/Profile';
 import { AuctionMobileDock, AuctionSurfaceReveal } from './components/auction/AuctionInteractionLayer';
 import MobileBottomNav from './components/MobileBottomNav';
@@ -69,6 +63,12 @@ import { useBranding, DEFAULT_LOGO_URL, DEFAULT_LOGO_DARK_URL } from './context/
 // Heavy authenticated/admin surfaces are loaded on demand. This keeps the
 // public marketplace shell small while preserving existing navigation and
 // component contracts.
+const DealerAuctionSetupWizard = React.lazy(() => import('./pages/dealer/DealerAuctionSetupWizard'));
+const PersonalAuctionSetup = React.lazy(() => import('./pages/account/PersonalAuctionSetup'));
+const DealerAuctionMoney = React.lazy(() => import('./pages/dealer/DealerAuctionMoney'));
+const DealerBalanceMethods = React.lazy(() => import('./pages/dealer/DealerBalanceMethods'));
+const DealerAuctionOperations = React.lazy(() => import('./pages/dealer/DealerAuctionOperations'));
+const DealerAuctionOperationCase = React.lazy(() => import('./pages/dealer/DealerAuctionOperationCase'));
 const AuctionsView = React.lazy(() => import('./features/AuctionsView'));
 const EscrowView = React.lazy(() => import('./features/EscrowView'));
 const EscrowOperationsDesk = React.lazy(() => import('./features/escrow/EscrowOperationsDesk'));
@@ -346,7 +346,7 @@ function AppInner() {
   // Vehicles as currently shown in the catalogue (filtered + sorted + page): previous/next in details follows this.
   const [catalogueResults, setCatalogueResults] = useState<Vehicle[]>([]);
   const [invalidVehicleId, setInvalidVehicleId] = useState<string | null>(null);
-  const resolvedVehicleIds = React.useRef(new Set<string>());
+
   const [showCompareModal, setShowCompareModal] = useState<boolean>(false);
   const [showAlertsModal, setShowAlertsModal] = useState<boolean>(false);
   const [selectedChatVehicle, setSelectedChatVehicle] = useState<Vehicle | null>(null);
@@ -381,7 +381,7 @@ function AppInner() {
     setQuickViewVehicle(null);
     setInvalidVehicleId(null);
     void getCarById(vehicleOrId).then((car) => {
-      resolvedVehicleIds.current.add(vehicleOrId);
+      if (getVehicleIdFromUrl() !== vehicleOrId) return;
       if (car) {
         setQuickViewVehicle(mapBackendCarToVehicle(car));
         setInvalidVehicleId(null);
@@ -389,7 +389,7 @@ function AppInner() {
         setInvalidVehicleId(vehicleOrId);
       }
     }).catch(() => {
-      resolvedVehicleIds.current.add(vehicleOrId);
+      if (getVehicleIdFromUrl() !== vehicleOrId) return;
       setInvalidVehicleId(vehicleOrId);
     });
   }, [vehicles]);
@@ -424,11 +424,8 @@ function AppInner() {
       // not only the first inventory page currently held in memory.
       setQuickViewVehicle(null);
       setInvalidVehicleId(null);
-      if (resolvedVehicleIds.current.has(urlVehicleId)) return;
-
-      resolvedVehicleIds.current.add(urlVehicleId);
       void getCarById(urlVehicleId).then((car) => {
-        if (cancelled) return;
+        if (cancelled || getVehicleIdFromUrl() !== urlVehicleId) return;
         if (car) {
           setQuickViewVehicle(mapBackendCarToVehicle(car));
           setInvalidVehicleId(null);
@@ -436,7 +433,7 @@ function AppInner() {
           setInvalidVehicleId(urlVehicleId);
         }
       }).catch(() => {
-        if (!cancelled) setInvalidVehicleId(urlVehicleId);
+        if (!cancelled && getVehicleIdFromUrl() === urlVehicleId) setInvalidVehicleId(urlVehicleId);
       });
     };
 
@@ -446,7 +443,7 @@ function AppInner() {
       cancelled = true;
       window.removeEventListener('popstate', handleUrlSync);
     };
-  }, [vehicles]);
+  }, [vehicles, location.pathname, location.search]);
 
   // Saved vehicles are server-authoritative for authenticated users.
   const {
@@ -823,7 +820,7 @@ function AppInner() {
           )}
 
           {activeNav === 'dealer-dashboard' && (
-            <DealerDashboard user={user} onOpenAuth={handleOpenAuth} onNavigate={(nav) => setActiveNav(nav)} />
+            <DealerDashboard user={authUser} onOpenAuth={handleOpenAuth} onNavigate={(nav) => setActiveNav(nav)} />
           )}
 
 
@@ -955,15 +952,8 @@ function AuthRouteSurface() {
   if (path === '/forgot-password') return <ForgotPasswordPage />;
   if (path === '/reset-password') return <ResetPasswordPage />;
 
-  // Canonical vehicle deep-link boundary. Marketplace cards, shared links,
-  // dealer previews and auction completion historically used /cars/:id,
-  // while the current marketplace detail state is URL-query based. Resolve
-  // the legacy/public path into the existing single detail mechanism instead
-  // of letting it fall through to the homepage without opening the vehicle.
-  const vehiclePathMatch = path.match(/^\/cars\/([^/]+)\/?$/);
-  if (vehiclePathMatch) {
-    return <Navigate replace to={`/?nav=marketplace&vehicleId=${encodeURIComponent(vehiclePathMatch[1])}`} />;
-  }
+  // Keep the public vehicle path in the address bar and reuse the marketplace detail surface.
+  if (/^\/cars\/[^/]+\/?$/.test(path)) return <AppInner />;
 
   // STAGE 3 MARKETPLACE/VEHICLE/AUCTION CONVERGENCE FIX: AuctionLivePage is
   // rendered directly from this path switch, not from a <Route>, so React
@@ -1045,7 +1035,9 @@ export function App() {
       <SocketProvider>
         <NotificationProvider>
           <CompareProvider>
-            <AuthRouteSurface />
+            <Suspense fallback={<div role="status" aria-live="polite" className="min-h-[240px] flex items-center justify-center">Loading KAYARD workspace…</div>}>
+              <AuthRouteSurface />
+            </Suspense>
           </CompareProvider>
         </NotificationProvider>
       </SocketProvider>

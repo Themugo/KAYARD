@@ -224,7 +224,7 @@ describe("G7 session and owner consistency (static pins)", () => {
   test("login, refresh and (protect) share the owner exemption for suspended/deactivated state", () => {
     expect(auth).toMatch(/user\.isBanned && !isOwnerUser\(user\)/);
     expect(auth).toMatch(/user\.deactivatedAt && !isOwnerUser\(user\)/);
-    expect(auth).toMatch(/\(user\.isBanned \|\| user\.deactivatedAt\) && !isOwnerUser\(user\)/);
+    expect(auth).toMatch(/\(user\.isBanned \|\| user\.deactivatedAt \|\| \["banned", "deactivated"\]\.includes\(accountStatus\) \|\| accessState !== "active"\) && !isOwnerUser\(user\)/);
   });
   test("password reset bumps tokenVersion, revokes refresh tokens and drops the auth cache", () => {
     const reset = auth.slice(auth.indexOf("tokenVersion: (existingAuth.tokenVersion || 0) + 1"));

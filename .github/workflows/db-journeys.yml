@@ -14,7 +14,7 @@ concurrency:
 jobs:
   journeys:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 60
     services:
       postgres:
         image: postgres:16
@@ -48,8 +48,17 @@ jobs:
           # Resolve the Linux static build by pattern so a change in the release's file naming (x64 vs x86-64) cannot 404 the job.
           gh release download "${POSTGREST_VERSION}" --repo PostgREST/postgrest --pattern 'postgrest-*linux-static-x*64*.tar.xz' --output postgrest.tar.xz --clobber
           tar -xJf postgrest.tar.xz && sudo mv postgrest /usr/local/bin/postgrest && postgrest --version
+      - name: Install frontend dependencies
+        run: npm ci
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Validate journey runner syntax
+        run: bash -n ci/db-journeys/run.sh
       - name: Run journeys
-        run: ci/db-journeys/run.sh
+        env:
+          KAYARD_CI_BROWSER: '1'
+          KAYARD_CI_FULL_CERTIFICATION: '1'
+        run: bash ci/db-journeys/run.sh
       - name: Upload logs
         if: always()
         uses: actions/upload-artifact@v4
@@ -58,4 +67,8 @@ jobs:
           path: |
             ci/db-journeys/out/*.log
             ci/db-journeys/out/summary.txt
+            ci/db-journeys/out/migrations.txt
+            ci/db-journeys/out/cleanup.txt
+            ci/db-journeys/out/stack.txt
           retention-days: 7
+          if-no-files-found: error

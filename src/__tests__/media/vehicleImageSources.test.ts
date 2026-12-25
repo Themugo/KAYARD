@@ -61,3 +61,12 @@ describe('image records', () => {
     expect(r[1].thumb).toBe('t3');
   });
 });
+
+ describe('duplicate photo records', () => {
+  it('counts transformed renditions of the same asset once and preserves aligned metadata', () => {
+    const other = 'https://cdn.example.com/other.jpg';
+    const records = toImageRecords([FULL, CARD, PLAIN, other, other], ['first','second','third','fourth','fifth']);
+    expect(records.map(r => r.url)).toEqual([FULL, other]);
+    expect(records.map(r => r.card)).toEqual(['first','fourth']);
+  });
+});

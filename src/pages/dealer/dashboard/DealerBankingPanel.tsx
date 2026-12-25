@@ -106,9 +106,9 @@ export default function DealerBankingPanel({ onCancel }: { onCancel?: () => void
   );
 
   return (
-    <form onSubmit={save} className="space-y-6" noValidate>
+    <form onSubmit={save} className="space-y-6 min-w-0" noValidate>
       <p className="text-sm text-[#64748B]">Where KAYARD.KE sends your payouts. All fields are optional and you can change them at any time.</p>
-      <div className="rounded-xl border border-[#B9D3CF] bg-[#F4FAF9] p-4 text-sm text-[#0A3340]" data-testid="banking-summary" aria-live="polite">
+      <div className="rounded-2xl border border-[#B9D3CF] bg-[#F4FAF9] p-4 sm:p-5 text-sm text-[#0A3340]" data-testid="banking-summary" aria-live="polite">
         <p className="text-xs font-bold uppercase tracking-wide text-[#176B87] mb-1">Saved payout details</p>
         {summary?.configured ? (
           <ul className="space-y-0.5">

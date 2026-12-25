@@ -6,6 +6,7 @@
 import { getSupabase } from "../utils/supabase.js";
 
 const PUBLIC_STATUSES = new Set(["available", "sold"]);
+export const isPublicListing = (car) => Boolean(car && !car.deleted_at && !car.deletedAt && PUBLIC_STATUSES.has(car.status));
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /** Same guard for routes whose id parameter is not called `id` (Phase 13I: /api/valuation/:vehicleId, /api/ai/decision/vehicles/:vehicleId). */
@@ -15,7 +16,7 @@ export const requirePublicListingParam = (name = "id") => async (req, res, next)
     if (!UUID_RE.test(String(id || ""))) return res.status(404).json({ success: false, message: "Car not found" });
     const { data, error } = await getSupabase().from("cars").select("id,status,deleted_at").eq("id", id).maybeSingle();
     if (error) return next(error);
-    if (!data || data.deleted_at || !PUBLIC_STATUSES.has(data.status)) {
+    if (!isPublicListing(data)) {
       return res.status(404).json({ success: false, message: "Car not found" });
     }
     return next();
