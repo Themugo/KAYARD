@@ -1,0 +1,33 @@
+name: Public HTML certification
+on:
+  pull_request:
+    paths:
+      - 'server/**'
+      - 'api/**'
+      - 'vercel.json'
+      - 'scripts/test-public-html.mjs'
+      - 'scripts/test-seo-recovery.mjs'
+      - 'backend/services/seoRecovery.js'
+      - 'backend/infrastructure/queues/workerManager.js'
+      - '.github/workflows/public-html-certification.yml'
+permissions:
+  contents: read
+jobs:
+  renderer:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.22.2'
+      - run: node --test scripts/test-public-html.mjs scripts/test-seo-recovery.mjs
+      - run: node --check backend/infrastructure/queues/workerManager.js
+      - run: node --check api/public-vehicle.mjs
+      - run: node --check backend/workers/seoWorker.js
+      - run: node --check backend/utils/publicListingCache.js
+      - run: node --check backend/utils/cache.js
+      - run: node --check backend/config/queue.js
+      - run: node --check backend/infrastructure/queues/index.js
+      - run: node --check backend/server.js
+
+      - run: node --test scripts/test-preview-isolation.mjs

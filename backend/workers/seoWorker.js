@@ -4,6 +4,7 @@
 // Processes SEO generation jobs from the queue
 // ─────────────────────────────────────────────────────────────
 
+import { invalidatePublicListingCaches } from "../utils/publicListingCache.js";
 import { getWorker } from "../config/queue.js";
 import {
   generateVehicleSitemap,
@@ -38,17 +39,24 @@ const processSEOGeneration = async (job) => {
       case "sitemap_index":
         result = await generateSitemapIndex();
         break;
+      case "public_listing_reconcile":
+        await invalidatePublicListingCaches({ strict: true, enqueueSEO: false });
+        result = { reconciled: true };
+        break;
       case "vehicle_metadata":
         // Generate metadata for specific vehicle
-        result = { message: "Vehicle metadata generated", carId };
+        await invalidatePublicListingCaches({ strict: true, enqueueSEO: false });
+        result = { reconciled: true, carId };
         break;
       case "dealer_metadata":
         // Generate metadata for specific dealer
-        result = { message: "Dealer metadata generated", dealerId };
+        await invalidatePublicListingCaches({ strict: true, enqueueSEO: false });
+        result = { reconciled: true, dealerId };
         break;
       case "auction_metadata":
         // Generate metadata for specific auction
-        result = { message: "Auction metadata generated", auctionId };
+        await invalidatePublicListingCaches({ strict: true, enqueueSEO: false });
+        result = { reconciled: true, auctionId };
         break;
       default:
         throw new Error(`Unknown SEO generation type: ${type}`);
@@ -62,7 +70,7 @@ const processSEOGeneration = async (job) => {
     logError("Failed to process SEO generation", err, { type, processingTime });
 
     // Send to dead letter queue if max retries exceeded
-    if (job.attemptsMade >= job.opts.attempts) {
+    if (job.attemptsMade + 1 >= (job.opts.attempts || 1)) {
       await sendToDeadLetterQueue(job, err);
     }
 

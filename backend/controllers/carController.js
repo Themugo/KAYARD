@@ -1,3 +1,4 @@
+import { isPublicListing } from "../middleware/publicListingVisibility.js";
 import Car from "../models/Car.js";
 import { bodyTypeInCondition } from "../utils/bodyTypeAliases.js";
 import User from "../models/User.js";
@@ -1625,8 +1626,7 @@ export const getCar = async (req, res) => {
     const isOwner = req.user && String(car.dealer?.id ?? car.dealer?._id ?? car.dealer) === String(req.user.id);
     const isAdmin = req.user && STAFF_ROLES.includes(req.user.role);
     // Phase C.1: a soft-deleted listing is treated like a non-public status: owner and staff may still open it.
-    const softDeleted = Boolean(car.deletedAt ?? car.deleted_at);
-    if ((softDeleted || (car.status !== "available" && car.status !== "sold")) && !isOwner && !isAdmin) {
+    if (!isPublicListing(car) && !isOwner && !isAdmin) {
       return res.status(404).json({ success: false, message: "Car not found" });
     }
     // Stage 5F.10: public viewers never see a live auction that fails the PostgreSQL private-seller gate.

@@ -9,13 +9,19 @@ DB="${KAYARD_CI_DB:-kayard_ci}"; OUT="${KAYARD_CI_OUT:-$ROOT/ci/db-journeys/out}
 PGRST_PORT="${PGRST_PORT:-54340}"; PROXY_PORT="${PROXY_PORT:-54341}"; REDIS_PORT="${REDIS_PORT:-6391}"; API_PORT="${API_PORT:-5065}"; STUB_PORT="${CLOUDINARY_STUB_PORT:-9443}"
 POSTGREST_BIN="${POSTGREST_BIN:-postgrest}"
 case "$PGHOST" in 127.0.0.1|localhost|::1) ;; *) echo "REFUSING: PGHOST=$PGHOST is not loopback"; exit 2;; esac
-[[ "$DB" =~ ^kayard_(t|ci|test|recon|journey) ]] || { echo "REFUSING: database name $DB is not a disposable name"; exit 2; }
+[[ "$DB" =~ ^kayard_(t|ci|test|recon|journey)[a-z0-9_]*$ ]] || { echo "REFUSING: database name $DB is not a disposable name"; exit 2; }
 env | grep -Eq '^(SUPABASE_URL|SUPABASE_SERVICE_ROLE_KEY)=.*supabase\.co' && { echo "REFUSING: a hosted Supabase URL/key is set in the environment"; exit 2; }
 mkdir -p "$OUT"; : > "$OUT/summary.txt"; PIDS=()
+if [ "${KAYARD_CI_FULL_CERTIFICATION:-0}" = 1 ]; then
+  if [ -n "${ONLY_JOURNEYS:-}${KAYARD_CI_SKIP_MIGRATIONS:-}" ] || [ "${KAYARD_CI_BROWSER:-0}" != 1 ]; then
+    echo "overall=FAIL (full certification requires every migration and browser journey)" | tee -a "$OUT/summary.txt"
+    exit 2
+  fi
+fi
 cleanup() {
   for p in "${PIDS[@]:-}"; do kill "$p" 2>/dev/null; done; sleep 1
   { echo "cleanup $(date -u +%FT%TZ)"; for p in "${PIDS[@]:-}"; do kill -0 "$p" 2>/dev/null && echo "pid $p STILL RUNNING" || echo "pid $p stopped"; done
-    if [ "${KAYARD_CI_KEEP_DB:-0}" != 1 ] && [[ "$DB" =~ ^kayard_(ci|test|journey) ]]; then
+    if [ "${KAYARD_CI_KEEP_DB:-0}" != 1 ] && [[ "$DB" =~ ^kayard_(ci|test|journey)[a-z0-9_]*$ ]]; then
       $P -d postgres -c "select pg_terminate_backend(pid) from pg_stat_activity where datname='$DB'" >/dev/null 2>&1; $P -d postgres -c "drop database if exists $DB" >/dev/null 2>&1 && echo "database $DB dropped" || echo "database $DB drop FAILED"
     else echo "database $DB kept (KAYARD_CI_KEEP_DB=1 or non-ephemeral name)"; fi
     for port in $PGRST_PORT $PROXY_PORT $REDIS_PORT $API_PORT $STUB_PORT; do (exec 3<>/dev/tcp/127.0.0.1/$port) 2>/dev/null && echo "port $port STILL LISTENING" || echo "port $port closed"; done
@@ -29,11 +35,13 @@ $P -d postgres -c "drop database if exists $DB" -c "create database $DB" || exit
 $P -d "$DB" -f "$HERE/bootstrap.sql" || { echo "bootstrap failed"; exit 2; }
 $P -d "$DB" -c "alter role authenticator password '$APW'"
 FAILED_MIG=0; N=0; : > "$OUT/migrations.txt"
-for f in $(ls "$ROOT"/supabase/migrations/*.sql | sort); do
+for f in "$ROOT"/supabase/migrations/*.sql; do
   case " ${KAYARD_CI_SKIP_MIGRATIONS:-} " in *" $(basename "$f") "*) echo "SKIPPED $(basename "$f")" >>"$OUT/migrations.txt"; continue;; esac
-  N=$((N+1)); if ! $P -d "$DB" -f "$f" >"$OUT/mig.tmp" 2>&1; then FAILED_MIG=$((FAILED_MIG+1)); echo "FAILED $(basename "$f")" >>"$OUT/migrations.txt"; echo "MIGRATION FAILED: $(basename "$f")" | tee -a "$OUT/summary.txt"; head -3 "$OUT/mig.tmp" | tee -a "$OUT/summary.txt"; else echo "OK     $(basename "$f")" >>"$OUT/migrations.txt"; fi
+  N=$((N+1)); if ! $P -d "$DB" -f "$f" >"$OUT/mig.tmp" 2>&1; then FAILED_MIG=$((FAILED_MIG+1)); echo "FAILED $(basename "$f")" >>"$OUT/migrations.txt"; echo "MIGRATION FAILED: $(basename "$f")" | tee -a "$OUT/summary.txt"; cp "$OUT/mig.tmp" "$OUT/migration-$(basename "$f").log"; tail -20 "$OUT/mig.tmp" | tee -a "$OUT/summary.txt"; else echo "OK     $(basename "$f")" >>"$OUT/migrations.txt"; fi
 done
 echo "migrations applied: $((N-FAILED_MIG))/$N" | tee -a "$OUT/summary.txt"
+if [ "$N" -eq 0 ] || [ "$FAILED_MIG" -ne 0 ]; then echo "overall=FAIL (migration gate)" | tee -a "$OUT/summary.txt"; exit 1; fi
+$P -d "$DB" -f "$HERE/security_contract.sql" >"$OUT/security-contract.log" 2>&1 || { echo "overall=FAIL (database security contract)" | tee -a "$OUT/summary.txt"; exit 1; }
 SR_JWT="$(JWT_SECRET="$API_JWT_SECRET" node -e "
 const c=require('crypto'),b=o=>Buffer.from(JSON.stringify(o)).toString('base64url');
 const h=b({alg:'HS256',typ:'JWT'}),p=b({role:'service_role',iss:'ci',exp:Math.floor(Date.now()/1000)+86400});

@@ -131,3 +131,12 @@ describe("S2-AUTH-07 refresh refuses suspended / deactivated accounts", () => {
     expect(res.body.code).toBe("AUTH_FORBIDDEN");
   });
 });
+
+test.each([{accessState:"suspended"},{accessState:"banned"},{access_state:"deactivated"},{status:"BANNED"},{status:"deactivated"},{status:"deleted"}])("restricted account %j cannot rotate or receive fresh tokens", async restriction => {
+ const d=await login(U);
+ db.users.set(U.id,{...U,...restriction});
+ const res=await refresh(d.refresh);
+ expect(res.code).toBe(403);
+ expect(RefreshToken.rotate).not.toHaveBeenCalled();
+ expect(res.cookies.token).toBeUndefined();
+});

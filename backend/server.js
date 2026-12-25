@@ -182,7 +182,7 @@ import { startScheduler as startMarketTrendScheduler } from "./services/marketTr
 import { startScheduler as startMarketplaceHealthScheduler } from "./services/marketplaceHealthScheduler.js";
 import { startSliScheduler } from "./services/sliScheduler.js";
 import { startAllReconciliationCrons } from "./services/reconciliationCron.js";
-import { startAllWorkers } from "./infrastructure/queues/workerManager.js";
+import { startAllWorkers, stopAllWorkers } from "./infrastructure/queues/workerManager.js";
 import { initializeQueues } from "./infrastructure/queues/index.js";
 import { initPostHog } from "./utils/posthog.js";
 import { initCache } from "./utils/cache.js";
@@ -1070,7 +1070,7 @@ const startBackgroundServices = async (io) => {
     })(),
   ]);
 
-  if (process.env.REDIS_URL || process.env.REDIS_HOST) {
+  if (process.env.DISABLE_REDIS !== "true" && (process.env.REDIS_URL || process.env.REDIS_HOST)) {
     try {
       await initializeQueues();
       console.log("✅ Queue infrastructure initialized");
@@ -1239,8 +1239,7 @@ const shutdown = async (signal) => {
       }
 
       // Close queue workers
-      const { closeWorkers } = await import("./config/queue.js");
-      await closeWorkers();
+      await stopAllWorkers();
       logInfo("Queue workers closed");
 
       // Close dead letter queues

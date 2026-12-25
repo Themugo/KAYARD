@@ -168,6 +168,7 @@ export async function approveDealer({ user, actorId, reason }, deps) {
     if (typeof d.releaseHeldListings === "function") {
       try { releasedListings = Number(await d.releaseHeldListings(id)) || 0; } catch (e) { releaseError = e?.message || "release failed"; }
     }
+    await (await import("../utils/publicListingCache.js")).invalidatePublicListingCaches().catch(() => {});
     return { changed: true, alreadyApproved: false, warnings: assessed.warnings, result: data, reason: why, releasedListings, releaseError };
   });
 }
@@ -184,6 +185,7 @@ export async function applyDealerAction({ userId, action, actorId, reason }, dep
     if (mapped) throw mapped;
     throw error;
   }
+  await (await import("../utils/publicListingCache.js")).invalidatePublicListingCaches().catch(() => {});
   return { changed: true, result: data, reason: why };
 }
 

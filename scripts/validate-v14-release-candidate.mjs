@@ -11,7 +11,7 @@ function fail(label, detail) { failures.push(`${label}${detail ? `: ${detail}` :
 function read(rel) { return fs.readFileSync(path.join(root, rel), 'utf8'); }
 
 const pkg = JSON.parse(read('package.json'));
-const requiredNode = '>=22.22.2';
+const requiredNode = '>=22.22.2 <23';
 if (pkg.engines?.node === requiredNode) pass(`package Node engine ${requiredNode}`);
 else fail('package Node engine', `expected ${requiredNode}, found ${pkg.engines?.node ?? 'missing'}`);
 

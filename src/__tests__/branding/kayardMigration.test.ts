@@ -21,7 +21,7 @@ describe('KAYARD.KE brand migration (user-visible surfaces)', () => {
     expect(read('backend/services/email.service.js')).toMatch(/KAYARD.KE/);
   });
   it('active SEO, referral and API documentation surfaces use canonical KAYARD domains', () => {
-    expect(read('src/pages/admin/cms/components/SEOManager.jsx')).toContain('https://kayard.co.ke');
+    expect(read('src/pages/admin/cms/components/SEOManager.jsx')).toContain('https://www.kayard.co.ke');
     expect(read('src/pages/admin/cms/components/SEOManager.jsx')).not.toContain('kayad.co.ke');
     expect(read('src/components/features/common/ReferralStats.tsx')).toContain('https://kayard.co.ke/ref/');
     expect(read('src/components/features/common/ReferralStats.tsx')).not.toContain('kayad.co.ke');
