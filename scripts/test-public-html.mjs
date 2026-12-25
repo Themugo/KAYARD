@@ -23,3 +23,5 @@ test('dealer and auction retain their canonical paths',()=>{
 test('missing page has noindex and no entity schema',()=>{
  const html=renderVehicleHtml(shell,id,null,404);assert.ok(html.includes('noindex,nofollow'));assert.ok(!html.includes('public-vehicle-schema'));
 });
+
+test('temporary outage does not permanently exclude a public URL',()=>{ const html=renderVehicleHtml(shell,id,null,503); assert.ok(!html.includes('noindex')); assert.ok(!html.includes('public-vehicle-schema')); });

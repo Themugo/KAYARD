@@ -10,11 +10,12 @@ describe("social preview", () => {
   test("available car: 200, escaped, https image only, canonical on kayard.co.ke", async () => {
     row = car; const r = await run(car.id);
     expect(r.status).toBe(200); expect(r.body).toContain("https://cdn.example/a.jpg"); expect(r.body).not.toContain("http://insecure");
-    expect(r.body).not.toContain("<script>"); expect(r.body).toContain("&lt;script&gt;"); expect(r.body).toContain(`https://kayard.co.ke/cars/${car.id}`);
+    expect(r.body).not.toContain("<script>"); expect(r.body).toContain("&lt;script&gt;"); expect(r.body).toContain(`https://www.kayard.co.ke/cars/${car.id}`);
     expect(r.headers["X-Robots-Tag"]).toBe("noindex");
   });
-  test("sold / hidden / deleted listing returns the generic card, no details", async () => {
-    for (const patch of [{ status: "sold" }, { status: "hidden" }, { deletedAt: "2026-01-01" }]) { row = { ...car, ...patch }; const r = await run(car.id); expect(r.status).toBe(200); expect(r.body).not.toContain("Toyota"); expect(r.body).not.toContain("5,200,000"); }
+  test("sold listing is labelled sold and omits price", async () => { row = {...car,status:"sold"}; const r=await run(car.id); expect(r.status).toBe(200); expect(r.body).toContain("Sold"); expect(r.body).not.toContain("5,200,000"); });
+  test("hidden / deleted listing returns 404 and no details", async () => {
+    for (const patch of [{ status: "hidden" }, { deletedAt: "2026-01-01" }]) { row = { ...car, ...patch }; const r = await run(car.id); expect(r.status).toBe(404); expect(r.body).not.toContain("Toyota"); expect(r.body).not.toContain("5,200,000"); }
   });
   test("unknown id 404, malformed id 404 without hitting the database", async () => { row = null; expect((await run(car.id)).status).toBe(404); expect((await run("not-a-uuid")).status).toBe(404); });
   test("database error is a retryable 503 and never a cacheable 404", async () => { boom = true; const r = await run(car.id); boom = false; expect(r.status).toBe(503); expect(r.headers["Cache-Control"]).toBe("no-store"); });

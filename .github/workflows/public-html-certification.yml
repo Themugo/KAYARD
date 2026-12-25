@@ -25,3 +25,4 @@ jobs:
       - run: node --check api/public-vehicle.mjs
       - run: node --check backend/workers/seoWorker.js
       - run: node --check backend/utils/publicListingCache.js
+      - run: node --check backend/utils/cache.js

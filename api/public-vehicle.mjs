@@ -23,13 +23,15 @@ export default async function handler(req,res) {
   }
   res.setHeader('Cache-Control','no-store');
   res.setHeader('Content-Type','text/html; charset=utf-8');
-  if(status!==200 || process.env.VERCEL_ENV !== 'production') res.setHeader('X-Robots-Tag','noindex, nofollow');
+  if(status===404 || process.env.VERCEL_ENV !== 'production') res.setHeader('X-Robots-Tag','noindex, nofollow');
+  if(status===503) res.setHeader('Retry-After','60');
   try {
     const template=await readFile(join(process.cwd(),'dist','index.html'),'utf8');
     if (!template.includes('<div id="root"></div>')) throw new Error('Missing application root');
     return res.status(status).send(renderVehicleHtml(template,id,car,status,Object.hasOwn(paths,kind)?kind:'vehicle'));
   } catch {
-    res.setHeader('X-Robots-Tag','noindex, nofollow');
+    res.setHeader('Retry-After','60');
+    if(process.env.VERCEL_ENV !== 'production') res.setHeader('X-Robots-Tag','noindex, nofollow');
     return res.status(503).send('Marketplace temporarily unavailable');
   }
 }
