@@ -1236,7 +1236,7 @@ export default function DealerDashboard({ user, onOpenAuth, onNavigate }) {
               <DealerOverview
                 data={commandCentre as any} loading={loading || periodLoading} days={period}
                 verification={user?.role === 'dealer' ? (dealerApprovalStatus === 'approved' && !dealerAccessRestricted ? 'approved' : dealerApprovalStatus === 'pending' ? 'review' : 'unknown') : 'unknown'}
-                onOpen={(section) => setActiveSection(section)} onRequestFeature={openFeaturingRequest} onAdd={() => openListingForm({ mode: 'create' })} onEdit={(id) => openListingForm({ mode: 'edit', id })}
+                onOpen={(section) => setActiveSection(section)} canUseApprovedActions={dealerApprovalGranted && !dealerAccessBlocked} onInventoryFilter={(status, performance = 'all') => { setInvQuery(''); setInvStatus(status); setInvPerformance(performance); setInventoryPage(1); setSelectedIds([]); setActiveSection('inventory'); }} onRequestFeature={openFeaturingRequest} onAdd={() => openListingForm({ mode: 'create' })} onEdit={(id) => openListingForm({ mode: 'edit', id })}
                 listings={myListings as any} listingsState={listingsError ? 'error' : listingsLoaded ? 'ready' : 'loading'} onRetryListings={() => setListingsRetry((n) => n + 1)}
                 leads={leads as any} leadsState={leadsError ? 'error' : leadsLoaded ? 'ready' : 'loading'} onRetryLeads={loadLeads}
                 onTab={() => { /* the tab choice is local to the table */ }}
@@ -1274,15 +1274,15 @@ export default function DealerDashboard({ user, onOpenAuth, onNavigate }) {
                   )}
                   {dataReady && totalLeads != null && totalLeads > 0 && (
                     <dl className="mt-4 grid grid-cols-1 gap-3 rounded-xl bg-[#F6FAF9] p-3.5 min-[460px]:grid-cols-2" data-testid="pipeline-outcomes">
-                      <div><dt className="text-xs text-[#64748B]">Sold from enquiries</dt><dd className="text-xl font-bold text-[#0A3340]">{sold ?? 0} <span className="text-sm font-medium text-[#475569]">of {totalLeads}{conversion != null ? ` · ${conversion}%` : ''}</span></dd></div>
-                      <div><dt className="text-xs text-[#64748B]">Closed without a sale</dt><dd className="text-xl font-bold text-[#0A3340]">{num((leadsOv as any)?.lost) ?? 0}</dd></div>
+                      <div><dt className="text-xs text-[#64748B]">Sold from enquiries</dt><dd className="text-xl font-bold text-[#0A3340]">{sold ?? '—'} <span className="text-sm font-medium text-[#475569]">of {totalLeads}{conversion != null ? ` · ${conversion}%` : ''}</span></dd></div>
+                      <div><dt className="text-xs text-[#64748B]">Closed without a sale</dt><dd className="text-xl font-bold text-[#0A3340]">{num((leadsOv as any)?.lost) ?? '—'}</dd></div>
                     </dl>
                   )}
                 </section>
 
                 {/* Recent activity */}
                 <section aria-labelledby="dealer-activity-title" className="rounded-xl border border-[#D7E7E4] bg-white p-4 sm:p-5">
-                  <h3 id="dealer-activity-title" className="mb-2 font-bold text-[#0A3340]">Recent activity</h3>
+                  <h3 id="dealer-activity-title" className="mb-2 font-bold text-[#0A3340]">Activity timeline</h3>
                   {loading ? (
                     <div className="space-y-3" role="status" aria-label="Loading recent activity">{[0, 1, 2].map((i) => <div key={i} className="h-9 animate-pulse rounded-md bg-[#E1EDEB]" />)}</div>
                   ) : activity.length ? (

@@ -9,7 +9,7 @@ import './dealerCommandCentre.css';
 type Props = {
   data: OverviewData | null; loading: boolean; days: number;
   verification: 'approved' | 'review' | 'unknown';
-  onOpen: (section: string) => void; onRequestFeature?: () => void; onAdd: () => void; onEdit: (id: string) => void;
+  onOpen: (section: string) => void; onInventoryFilter: (status: string, performance?: string) => void; canUseApprovedActions: boolean; onRequestFeature?: () => void; onAdd: () => void; onEdit: (id: string) => void;
   listings: BackendCar[]; listingsState: LoadState; onRetryListings: () => void;
   leads: Array<Record<string, any>>; leadsState: LoadState; onRetryLeads: () => void; onTab: (t: TabId) => void;
   /** Hero photo (an existing site asset). */
@@ -43,7 +43,7 @@ const SEV_DOT: Record<string, string> = { critical: 'text-[#D92D20]', warning: '
 
 const DealerOverview: React.FC<Props> = (p) => {
   const d = p.data; const known = !!d;
-  const canLeads = !known || !!d?.leads; const canAuctions = !known || !!d?.auctions; const canFinance = !known || !!d?.period?.payouts;
+  const canLeads = p.canUseApprovedActions && !!d?.leads; const canAuctions = !known || !!d?.auctions; const canFinance = !known || !!d?.period?.payouts;
   const inv = inventorySegments(d?.listings);
   const sales = d?.period?.sales; const days = p.days;
   const stageKeys = ['new', 'contacted', 'negotiating', 'inspectionBooked', 'reserved'];
@@ -73,15 +73,15 @@ const DealerOverview: React.FC<Props> = (p) => {
         <h3 className="text-[15px] font-bold leading-tight">Quick actions</h3>
         <div className="mt-3 dcc-quick grid grid-cols-2 gap-2 lg:grid-cols-4">
           <button type="button" onClick={p.onAdd} data-testid="qa-add" className="dcc-btn dcc-btn-primary justify-start whitespace-normal text-left"><Plus className="h-4 w-4 shrink-0" aria-hidden="true" />List a new vehicle</button>
-          {p.onRequestFeature && <button type="button" onClick={p.onRequestFeature} data-testid="qa-feature" className="dcc-btn dcc-btn-ghost-dark justify-start whitespace-normal text-left"><Sparkles className="h-4 w-4 shrink-0" aria-hidden="true" />Request featuring</button>}
-          <button type="button" onClick={() => p.onOpen('team')} data-testid="qa-staff" className="dcc-btn dcc-btn-ghost-dark justify-start whitespace-normal text-left"><UserPlus className="h-4 w-4 shrink-0" aria-hidden="true" />Add staff</button>
+          {p.canUseApprovedActions && p.onRequestFeature && <button type="button" onClick={p.onRequestFeature} data-testid="qa-feature" className="dcc-btn dcc-btn-ghost-dark justify-start whitespace-normal text-left"><Sparkles className="h-4 w-4 shrink-0" aria-hidden="true" />Request featuring</button>}
+          {p.canUseApprovedActions && d?.team && <button type="button" onClick={() => p.onOpen('team')} data-testid="qa-staff" className="dcc-btn dcc-btn-ghost-dark justify-start whitespace-normal text-left"><UserPlus className="h-4 w-4 shrink-0" aria-hidden="true" />Add staff</button>}
           {canLeads && <button type="button" onClick={() => p.onOpen('leads')} data-testid="qa-leads" className="dcc-btn dcc-btn-ghost-dark justify-start whitespace-normal text-left"><MessageSquare className="h-4 w-4 shrink-0" aria-hidden="true" />Reply to enquiries</button>}
         </div>
       </section>
 
       {/* KPI ROW */}
       <section aria-label="Key figures" className="dcc-kpi-grid grid grid-cols-2 gap-3 xl:grid-cols-4" data-testid="kpi-row">
-        <Kpi id="inventory" icon={Car} label="Total Inventory" loading={p.loading} value={d?.listings ? d.listings.total : '—'} trend={invTrend} onOpen={() => p.onOpen('inventory')} openLabel="Open inventory" />
+        <Kpi id="inventory" icon={Car} label="Total Inventory" loading={p.loading} value={d?.listings ? d.listings.total : '—'} trend={invTrend} onOpen={() => p.onInventoryFilter('all')} openLabel="Open inventory" />
         {canLeads && <Kpi id="leads" icon={MessageSquare} label="Active Leads" loading={p.loading} value={activeStages ?? '—'} trend={delta(d?.period?.leads?.received, d?.period?.leads?.previousReceived)} onOpen={() => p.onOpen('leads')} openLabel="Open leads" />}
         {(!known || !!sales) && <Kpi id="sales" icon={BarChart3} label={`Completed sales (${days} days)`} loading={p.loading} value={sales ? sales.count : '—'} trend={delta(sales?.count, sales?.previousCount)} />}
         {canFinance && <Kpi id="payouts" icon={Wallet} label={`Payouts (${days} days)`} loading={p.loading} value={d?.period?.payouts ? fmtKes(d.period.payouts.amount) : '—'} trend={delta(d?.period?.payouts?.amount, d?.period?.payouts?.previousAmount, { money: true })} onOpen={() => p.onOpen('banking')} openLabel="Open payouts" />}
@@ -98,7 +98,7 @@ const DealerOverview: React.FC<Props> = (p) => {
               <div className="mt-3 flex flex-wrap items-center gap-5">
                 <DonutChart total={inv.total} segments={inv.segments} />
                 <ul className="min-w-[150px] flex-1 space-y-2.5 text-sm" aria-label={`Inventory by status: ${summary(d.listings)}`}>
-                  {inv.segments.map((s) => <li key={s.key} className="flex items-center justify-between gap-3"><span className="inline-flex items-center gap-2"><span aria-hidden="true" className="h-2.5 w-2.5 rounded-full" style={{ background: s.color }} />{s.label}</span><span className="tabular-nums"><strong>{s.count}</strong> <span className="text-[var(--dcc-muted)]">({s.percent}%)</span></span></li>)}
+                  {inv.segments.map((s) => <li key={s.key} className="flex items-center justify-between gap-3"><button type="button" onClick={() => p.onInventoryFilter(s.key === 'paused' ? 'hidden' : s.key)} className="dcc-focus inline-flex min-h-10 items-center gap-2 text-left hover:underline"><span aria-hidden="true" className="h-2.5 w-2.5 rounded-full" style={{ background: s.color }} />{s.label}</button><span className="tabular-nums"><strong>{s.count}</strong> <span className="text-[var(--dcc-muted)]">({s.percent}%)</span></span></li>)}
                 </ul>
               </div>
             )}
