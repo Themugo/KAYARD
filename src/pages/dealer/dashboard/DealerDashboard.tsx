@@ -823,6 +823,15 @@ export default function DealerDashboard({ user, onOpenAuth, onNavigate }) {
   const [campaignsLoaded, setCampaignsLoaded] = useState(false);
   const [newCampaignName, setNewCampaignName] = useState('');
   const [creatingCampaign, setCreatingCampaign] = useState(false);
+  const [campaignCreateError, setCampaignCreateError] = useState<string | null>(null);
+  const [campaignQuery, setCampaignQuery] = useState('');
+  const [campaignStatus, setCampaignStatus] = useState('all');
+  const [campaignPage, setCampaignPage] = useState(1);
+  const campaignRequest = useRef(0);
+  const campaignCreating = useRef(false);
+  const filteredCampaigns = campaigns.filter(c => (campaignStatus === 'all' || c.status === campaignStatus) && String(c.name ?? '').toLowerCase().includes(campaignQuery.trim().toLowerCase()));
+  const campaignPages = Math.max(1, Math.ceil(filteredCampaigns.length / 20));
+  const currentCampaignPage = Math.min(campaignPage, campaignPages);
 
   // Approval/restriction transitions invalidate every cached operational projection. A later re-approval must fetch fresh
   // leads, customers, team, marketing and analytics rather than reviving data from an earlier session state.
@@ -831,17 +840,18 @@ export default function DealerDashboard({ user, onOpenAuth, onNavigate }) {
     setCustomers([]); setCustomersLoaded(false); setCustomersError(null);
     setTeam([]); setTeamLoaded(false); setTeamError(null);
     setReputation(null); setReputationLoaded(false); setReputationError(null);
-    setCampaigns([]); setCampaignsLoaded(false); setCampaignsError(null);
+    campaignRequest.current += 1; setCampaigns([]); setCampaignsLoaded(false); setCampaignsError(null); setCampaignsLoading(false); setCampaignCreateError(null);
     setOperations({}); setOperationsState({});
   }, [user?.status, user?.accessState]);
 
   const loadCampaigns = () => {
+    const request = ++campaignRequest.current;
     setCampaignsLoading(true);
     setCampaignsError(null);
-    dealerApi.getMarketingCampaigns()
-      .then((body) => { setCampaigns(body?.data?.items ?? []); setCampaignsLoaded(true); })
-      .catch((err) => setCampaignsError(sectionLoadMessage(err, 'campaigns')))
-      .finally(() => setCampaignsLoading(false));
+    return dealerApi.getMarketingCampaigns()
+      .then((body) => { if (request === campaignRequest.current) { if (!Array.isArray(body?.data?.items)) throw new Error('Invalid campaign response'); setCampaigns(body.data.items); setCampaignsLoaded(true); } })
+      .catch((err) => { if (request === campaignRequest.current) setCampaignsError(sectionLoadMessage(err, 'campaigns')); })
+      .finally(() => { if (request === campaignRequest.current) setCampaignsLoading(false); });
   };
 
   useEffect(() => {
@@ -851,16 +861,18 @@ export default function DealerDashboard({ user, onOpenAuth, onNavigate }) {
   }, [activeSection, user, dealerApprovalGranted, dealerAccessRestricted, campaignsLoaded]);
 
   const handleCreateCampaign = async () => {
-    if (creatingCampaign || !newCampaignName.trim()) return;
+    if (campaignCreating.current || !dealerApprovalGranted || dealerAccessRestricted || newCampaignName.trim().length < 2 || newCampaignName.trim().length > 160) return;
+    campaignCreating.current = true;
+    setCampaignCreateError(null);
     setCreatingCampaign(true);
     try {
       await dealerApi.createCampaign({ name: newCampaignName.trim(), campaignType: 'promotion', budget: 0 });
       setNewCampaignName('');
-      setCampaignsLoaded(false);
-      loadCampaigns();
+      await loadCampaigns();
     } catch {
-      setCampaignsError('Could not create this campaign. Please try again.');
+      setCampaignCreateError('Could not create this campaign. Please try again.');
     } finally {
+      campaignCreating.current = false;
       setCreatingCampaign(false);
     }
   };
@@ -1795,7 +1807,7 @@ export default function DealerDashboard({ user, onOpenAuth, onNavigate }) {
                   {customers.map((c) => (
                     <div key={c.id} className="dcc-operation-row flex flex-wrap items-center justify-between gap-3 p-4 bg-[#F6FAF9] rounded-xl">
                       <div className="min-w-0 flex-1 break-words">
-                        <p className="font-medium text-[#0A3340]">{c.name}</p>
+                        <p className="break-words font-medium text-[#0A3340]">{c.name}</p>
                         <p className="text-xs text-[#64748B]">{c.email}{Array.isArray(c.vehicles) ? ` • ${c.vehicles.length} vehicle${c.vehicles.length === 1 ? '' : 's'}` : ''}</p>
                       </div>
                       <p className="text-sm font-bold text-[#0A3340]">{c.totalSpent == null || !Number.isFinite(Number(c.totalSpent)) ? 'Spend unavailable' : `Ksh ${Number(c.totalSpent).toLocaleString('en-KE')}`}</p>
@@ -1808,30 +1820,36 @@ export default function DealerDashboard({ user, onOpenAuth, onNavigate }) {
 
           {activeSection === 'marketing' && (
             <div className="dcc-operation-panel bg-white rounded-xl border border-[#D7E7E4] p-4 sm:p-6">
-              <h3 className="text-xl font-bold text-[#0A3340]">Campaign workspace</h3><p className="mt-1 mb-4 text-sm text-[#475569]">Create and review your dealership promotion campaigns. Campaign creation does not confirm advertising delivery or payment.</p>
+              <h3 className="text-xl font-bold text-[#0A3340]">Marketing Centre</h3><p className="mt-1 mb-4 text-sm text-[#475569]">Create and review your dealership promotion campaigns. Campaign creation does not confirm advertising delivery or payment.</p>
               {/* Fixed: this section had a real nav entry but zero
                   content behind it at all. Real campaigns below, with
                   a real create form - performance metrics
                   (impressions/clicks/ROI) are intentionally not shown
                   since no real ad-tracking infrastructure exists to
                   back them honestly. */}
+              <div className="mb-4 grid grid-cols-2 gap-2 sm:grid-cols-3" aria-label="Loaded campaign records">{[['Campaign records', campaigns.length], ['Active status', campaigns.filter(c => c.status === 'active').length], ['Drafts', campaigns.filter(c => c.status === 'draft').length]].map(([label,count]) => <div key={label} className="rounded-xl border border-[#D7E7E4] p-3"><p className="text-xs text-[#475569]">{label}</p><p className="text-xl font-bold tabular-nums">{campaignsLoaded && !campaignsError && !campaignsLoading ? count : '—'}</p></div>)}</div>
+              <p className="mb-4 text-xs text-[#475569]">Counts reflect retrieved records (up to 100), not advertising delivery.</p>
+              <div className="mb-4 rounded-xl border border-[#D7E7E4] p-3"><h4 className="font-semibold">Campaign performance</h4><p className="text-sm text-[#475569]">Advertising impressions, clicks, conversions and return on advertising spend are not available.</p></div>
               <div className="mb-6 flex flex-col gap-2 sm:flex-row">
                 <input
                   value={newCampaignName}
                   onChange={(e) => setNewCampaignName(e.target.value)}
                   placeholder="New campaign name"
+                  maxLength={160}
                   aria-label="New campaign name"
                   onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); void handleCreateCampaign(); } }}
                   className="min-h-11 min-w-0 flex-1 border border-[#D7E7E4] rounded-xl px-3 py-2 text-base sm:text-sm"
                 />
                 <button
                   onClick={handleCreateCampaign}
-                  disabled={creatingCampaign || !newCampaignName.trim()}
+                  disabled={creatingCampaign || newCampaignName.trim().length < 2 || newCampaignName.trim().length > 160}
                   className="min-h-11 whitespace-nowrap px-4 py-2 bg-[#176B87] text-white rounded-xl font-medium hover:bg-[#12576D] disabled:opacity-50"
                 >
                   {creatingCampaign ? 'Creating…' : 'Create Campaign'}
                 </button>
               </div>
+              {campaignCreateError && <p role="alert" className="mb-3 text-sm text-[#B42318]">{campaignCreateError}</p>}
+              <div className="mb-3 flex flex-wrap gap-2"><input type="search" aria-label="Search campaigns" placeholder="Search campaigns" value={campaignQuery} onChange={e => { setCampaignQuery(e.target.value); setCampaignPage(1); }} className="min-h-11 min-w-0 flex-1 rounded-lg border px-3"/><select aria-label="Campaign status" value={campaignStatus} onChange={e => { setCampaignStatus(e.target.value); setCampaignPage(1); }} className="min-h-11 rounded-lg border px-3">{['all','draft','scheduled','active','paused','completed','archived'].map(v => <option key={v} value={v}>{v === 'all' ? 'All statuses' : v}</option>)}</select></div>
               {campaignsLoading ? (
                 <div className="flex items-center justify-center py-12">
                   <Loader2 className="w-6 h-6 text-[#176B87] animate-spin" />
@@ -1845,11 +1863,12 @@ export default function DealerDashboard({ user, onOpenAuth, onNavigate }) {
                 <p className="text-sm text-[#64748B] text-center py-8">No campaigns yet. Enter a campaign name above to create your first promotion record.</p>
               ) : (
                 <div className="space-y-2" aria-label="Marketing campaigns">
-                  {campaigns.map((c) => (
+                  {filteredCampaigns.length === 0 && <p role="status" className="p-4 text-sm">No matching campaign records.</p>}
+                  {filteredCampaigns.slice((currentCampaignPage - 1) * 20, currentCampaignPage * 20).map((c) => (
                     <div key={c.id} className="dcc-operation-row flex flex-wrap items-center justify-between gap-3 p-4 bg-[#F6FAF9] rounded-xl">
                       <div>
                         <p className="font-medium text-[#0A3340]">{c.name}</p>
-                        <p className="text-xs text-[#64748B] capitalize">{c.campaign_type || 'Campaign'} • {c.budget == null || !Number.isFinite(Number(c.budget)) ? 'Budget unavailable' : `Budget Ksh ${Number(c.budget).toLocaleString('en-KE')}`}</p>
+                        <p className="text-xs text-[#64748B] capitalize">{c.campaign_type || 'Campaign'} • {c.budget == null || !Number.isFinite(Number(c.budget)) ? 'Budget unavailable' : `Recorded budget KES ${Number(c.budget).toLocaleString('en-KE')}`}</p>
                       </div>
                       <span className={`px-3 py-1 text-xs font-medium rounded-full ${
                         c.status === 'active' ? 'bg-emerald-100 text-emerald-700' :
@@ -1860,6 +1879,7 @@ export default function DealerDashboard({ user, onOpenAuth, onNavigate }) {
                       </span>
                     </div>
                   ))}
+                  <nav aria-label="Campaign pagination" className="flex flex-wrap items-center justify-between gap-2"><span className="text-xs">{filteredCampaigns.length} matching records · Page {currentCampaignPage} of {campaignPages}</span><div className="flex gap-2"><button type="button" disabled={currentCampaignPage === 1} onClick={() => setCampaignPage(currentCampaignPage - 1)} className="min-h-10 rounded border px-3 disabled:opacity-50">Previous</button><button type="button" disabled={currentCampaignPage === campaignPages} onClick={() => setCampaignPage(currentCampaignPage + 1)} className="min-h-10 rounded border px-3 disabled:opacity-50">Next</button></div></nav>
                 </div>
               )}
             </div>
