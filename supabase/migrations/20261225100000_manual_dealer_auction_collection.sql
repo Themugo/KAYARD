@@ -2,7 +2,18 @@
 BEGIN;
 -- A global immutable vehicle payment identifier, independent of dealership-local listing numbers.
 CREATE SEQUENCE IF NOT EXISTS public.kayard_vehicle_payment_reference_seq AS bigint MINVALUE 1 MAXVALUE 9999999999 NO CYCLE;
-ALTER TABLE public.cars ADD COLUMN IF NOT EXISTS payment_reference text;
+-- Only the SECURITY DEFINER reference trigger may advance the sequence; clients cannot reset or reserve identifiers.
+REVOKE ALL ON SEQUENCE public.kayard_vehicle_payment_reference_seq FROM PUBLIC, anon, authenticated, service_role;
+-- Backfill through ADD COLUMN with a volatile default, without firing unrelated
+-- listing UPDATE triggers (timestamps, sold-listing guards and audit events).
+ALTER TABLE public.cars ADD COLUMN IF NOT EXISTS payment_reference text
+  DEFAULT ('KY' || lpad(nextval('public.kayard_vehicle_payment_reference_seq')::text,10,'0'));
+ALTER TABLE public.cars ALTER COLUMN payment_reference DROP DEFAULT;
+DO $$ BEGIN
+  IF EXISTS (SELECT 1 FROM public.cars WHERE payment_reference IS NULL) THEN
+    RAISE EXCEPTION 'Partially migrated vehicle references require explicit reconciliation';
+  END IF;
+END $$;
 CREATE OR REPLACE FUNCTION public.kayard_assign_vehicle_payment_reference() RETURNS trigger
 LANGUAGE plpgsql SECURITY DEFINER SET search_path=public,pg_temp AS $$
 BEGIN
@@ -17,7 +28,6 @@ REVOKE ALL ON FUNCTION public.kayard_assign_vehicle_payment_reference() FROM PUB
 DROP TRIGGER IF EXISTS trg_vehicle_payment_reference ON public.cars;
 CREATE TRIGGER trg_vehicle_payment_reference BEFORE INSERT OR UPDATE OF payment_reference ON public.cars
 FOR EACH ROW EXECUTE FUNCTION public.kayard_assign_vehicle_payment_reference();
-UPDATE public.cars SET payment_reference=NULL WHERE payment_reference IS NULL;
 ALTER TABLE public.cars ALTER COLUMN payment_reference SET NOT NULL;
 CREATE UNIQUE INDEX IF NOT EXISTS uq_cars_global_payment_reference ON public.cars(payment_reference);
 ALTER TABLE public.dealer_payment_accounts ADD COLUMN IF NOT EXISTS collection_mode text NOT NULL DEFAULT 'automated' CHECK (collection_mode IN ('automated','manual'));
