@@ -3,12 +3,12 @@ import { describe, it, expect, vi, afterEach } from 'vitest';
 import { render, screen, cleanup, fireEvent, within } from '@testing-library/react';
 import DealerOverview from '../../../pages/dealer/dashboard/overview/DealerOverview';
 
-const base: any = { loading: false, days: 30, verification: 'approved', onOpen: vi.fn(), onAdd: vi.fn(), onEdit: vi.fn(), listings: [], listingsState: 'ready', onRetryListings: vi.fn(), leads: [], leadsState: 'ready', onRetryLeads: vi.fn(), onTab: vi.fn() };
+const base: any = { loading: false, days: 30, verification: 'approved', onOpen: vi.fn(), onInventoryFilter: vi.fn(), canUseApprovedActions: true, onAdd: vi.fn(), onEdit: vi.fn(), listings: [], listingsState: 'ready', onRetryListings: vi.fn(), leads: [], leadsState: 'ready', onRetryLeads: vi.fn(), onTab: vi.fn() };
 const data: any = {
   access: { owner: true, inventory: true, leads: true, revenue: true, team: true, auctions: true, finance: true },
   listings: { total: 10, active: 6, pendingApproval: 2, sold: 2, draft: 0, hidden: 0, reserved: 0 },
   leads: { totalLeads: 5, newEnquiries: 2 }, pipeline: { new: 2, contacted: 1, negotiating: 0, inspectionBooked: 0, reserved: 0 },
-  auctions: { live: [], active: 0 }, financial: { pendingPayout: { amount: 0 } },
+  team: { changes: [], activity: [] }, auctions: { live: [], active: 0 }, financial: { pendingPayout: { amount: 0 } },
   period: { days: 30, sales: { count: 2, revenue: 3000000, previousCount: 1, previousRevenue: 1000000, trend: [{ start: '2026-10-25', end: '2026-11-01', sold: 1, revenue: 1000000 }], recent: [] }, payouts: { amount: 2500000, previousAmount: 0, count: 1 }, inventory: { added: 3 } },
   attention: [{ id: 'new-enquiries', label: 'New enquiries', count: 2, severity: 'warning', target: { section: 'leads' } }],
   health: { published: 6, inventoryQuality: { percent: 83, of: 6 }, listingPerformance: { percent: 50, of: 6 }, leadResponse: { percent: null, unavailableReason: 'Lead response times are not recorded yet.' } },
@@ -16,9 +16,19 @@ const data: any = {
 afterEach(cleanup);
 
 describe('DealerOverview', () => {
+  it('opens the published inventory filter', () => {
+    const onInventoryFilter = vi.fn();
+    render(<DealerOverview {...base} data={data} onInventoryFilter={onInventoryFilter} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Published' }));
+    expect(onInventoryFilter).toHaveBeenCalledWith('published');
+  });
+  it('hides approved-only actions during onboarding', () => {
+    render(<DealerOverview {...base} data={data} canUseApprovedActions={false} onRequestFeature={vi.fn()} />);
+    for (const id of ['qa-feature','qa-staff','qa-leads']) expect(screen.queryByTestId(id)).toBeNull();
+  });
   it('renders the hero, KPIs, donut legend, trend, attention and health from real data only', () => {
     render(<DealerOverview {...base} data={data} />);
-    expect(screen.getByText('Your dealership, at a glance')).toBeTruthy();
+    expect(screen.getByText('Dealership overview')).toBeTruthy();
     expect(screen.getByTestId('kpi-inventory-value').textContent).toBe('10');
     expect(screen.getByTestId('kpi-leads-value').textContent).toBe('3');
     expect(screen.getByTestId('kpi-sales-value').textContent).toBe('2');
@@ -33,7 +43,7 @@ describe('DealerOverview', () => {
     render(<DealerOverview {...base} data={agent} />);
     expect(screen.queryByTestId('kpi-leads')).toBeNull();
     expect(screen.queryByTestId('kpi-payouts')).toBeNull();
-    expect(screen.queryByRole('button', { name: 'View Leads' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Reply to enquiries' })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Payouts' })).toBeNull();
   });
   it('shows empty states, not zeros dressed up as charts', () => {
