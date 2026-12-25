@@ -738,12 +738,14 @@ export const refreshToken = async (req, res) => {
     if (!user || !userAuth) return R.errorCode(res, "Invalid credentials", 403, "AUTH_SESSION_EXPIRED");
     // Same account-state gate as protect(): a suspended or deactivated account must
     // not be issued fresh tokens (owner exempt, as in protect()).
-    if (user.deletedAt && !isOwnerUser(user)) return R.errorCode(res, "Invalid credentials", 403, "AUTH_SESSION_EXPIRED"); // Phase 14.9
-    if (user.status === "suspended" && !isOwnerUser(user)) {
+    const accountStatus = String(user.status || "").toLowerCase();
+    const accessState = String(user.accessState || user.access_state || "active").toLowerCase();
+    if ((user.deletedAt || accountStatus === "deleted") && !isOwnerUser(user)) return R.errorCode(res, "Invalid credentials", 403, "AUTH_SESSION_EXPIRED"); // Phase 14.9
+    if ((accountStatus === "suspended" || accessState === "suspended") && !isOwnerUser(user)) {
       return R.errorCode(res, "Your account is suspended. Contact support to restore access.", 403, "ACCOUNT_SUSPENDED");
     }
-    if ((user.isBanned || user.deactivatedAt) && !isOwnerUser(user)) {
-      return R.errorCode(res, user.isBanned ? "Account suspended" : "Account deactivated", 403, "AUTH_FORBIDDEN");
+    if ((user.isBanned || user.deactivatedAt || ["banned", "deactivated"].includes(accountStatus) || accessState !== "active") && !isOwnerUser(user)) {
+      return R.errorCode(res, "Account restricted", 403, "AUTH_FORBIDDEN");
     }
     if (isUnverifiedOwner(user)) return res.status(403).json(OWNER_IDENTITY_UNVERIFIED_RESPONSE); // STAGE 5A (Gate A)
     // Same verification gate as login() and protect(): a refresh must not mint a session for an unverified account.
