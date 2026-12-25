@@ -340,6 +340,60 @@ function NotificationsSection({ onCancel }: { onCancel?: () => void } = {}) {
   );
 }
 
+// Paid commercial mode only. The canonical server entitlement controls whether this component is mounted.
+// Merely viewing packages never starts payment, and a successful request is not proof of an activated plan.
+function PaidPlanSelector({ currentPlan, onRefresh }: { currentPlan?: string; onRefresh: () => void }) {
+  const [plans, setPlans] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const [selected, setSelected] = useState('');
+  const [phone, setPhone] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [submitted, setSubmitted] = useState(false);
+  const attempt = useRef<string | null>(null);
+  useEffect(() => {
+    let live = true;
+    dealerAPI.getSubscriptionPlans().then((r: any) => {
+      if (live) { setPlans(Array.isArray(r?.plans) ? r.plans : []); setLoading(false); }
+    }).catch(() => { if (live) { setError('Packages could not be loaded. Refresh plan details to try again.'); setLoading(false); } });
+    return () => { live = false; };
+  }, []);
+  const plan = plans.find(p => p.id === selected);
+  const choose = (value: string) => { setSelected(value); attempt.current = null; setSubmitted(false); setError(''); };
+  const submit = async () => {
+    if (busy || submitted || !plan || plan.contactSales || !/^2547\d{8}$/.test(phone.trim())) return;
+    setBusy(true); setError('');
+    try {
+      attempt.current ||= crypto.randomUUID();
+      await dealerAPI.upgradeSubscription({ planId: selected, phone: phone.trim() }, attempt.current);
+      setSubmitted(true);
+    } catch (e: any) { setError(e?.response?.data?.message || 'Checkout could not be confirmed. Retry the same request or refresh plan details.'); }
+    finally { setBusy(false); }
+  };
+  return <div className="space-y-3 p-4 rounded-xl border border-[#D7E7E4]">
+    <h3 className="font-bold text-[#0A3340]">Choose or upgrade your package</h3>
+    {loading ? <p role="status">Loading configured packages…</p> : (
+      <>
+        {plans.length === 0 && !error && <p role="status">No packages are currently available.</p>}
+        {plans.map(p => <label key={p.id} className="block border border-[#D7E7E4] rounded-lg p-3">
+          <input type="radio" name="dealer-package" value={p.id} checked={selected === p.id} onChange={() => choose(p.id)} disabled={busy || submitted || p.id === currentPlan || p.contactSales} />{' '}
+          <strong>{p.name}</strong> — {p.contactSales ? 'Contact sales' : `KES ${Number(p.price).toLocaleString('en-KE')} / ${p.durationDays} days`}
+          <p className="text-sm">{Number(p.listingMax) === 0 ? 'Unlimited listings' : `${p.listingMax} listings`}{p.id === currentPlan ? ' · Current plan' : ''}</p>
+          {Array.isArray(p.features) && p.features.length > 0 && <ul className="text-sm list-disc ml-6">{p.features.map((feature: string) => <li key={feature}>{feature}</li>)}</ul>}
+        </label>)}
+        {plan && !submitted && <div>
+          <label htmlFor="package-phone" className="block text-sm font-medium">M-Pesa phone number (2547XXXXXXXX)</label>
+          <input id="package-phone" type="tel" className={inputCls} value={phone} disabled={busy} onChange={e => { setPhone(e.target.value); attempt.current = null; }} />
+          <button type="button" className="mt-2 px-4 py-2 rounded-xl bg-[#176B87] text-white disabled:opacity-60" disabled={busy || !/^2547\d{8}$/.test(phone.trim())} onClick={submit}>{busy ? 'Submitting…' : `Pay KES ${Number(plan.price).toLocaleString('en-KE')}`}</button>
+        </div>}
+        {submitted && <p role="status">Payment request submitted. Your package will activate only after payment is verified.</p>}
+      </>
+    )}
+    {error && <p role="alert">{error}</p>}
+    <button type="button" className="text-sm font-bold text-[#176B87]" disabled={busy} onClick={onRefresh}>Refresh plan details</button>
+  </div>;
+}
+
 function PlanSection() {
   const [ent, setEnt] = useState<any>(null);
   const [state, setState] = useState<'loading' | 'ready' | 'error'>('loading');
@@ -381,10 +435,12 @@ function PlanSection() {
       ) : (
         <div role="alert" className="p-4 rounded-xl bg-[#FEF3F2] border border-[#FDA29B]">
           <p className="font-semibold text-[#7A271A]">No active listing plan</p>
-          <p className="text-sm text-[#7A271A]">You cannot publish vehicles until a plan is active. Contact KAYARD.KE support to have a plan activated.</p>
+          <p className="text-sm text-[#7A271A]">You cannot publish vehicles until a plan is active. {ent.checkoutEnabled === true ? "Choose a package below." : "Contact KAYARD.KE support to have a plan activated."}</p>
         </div>
       )}
-      <p className="text-xs text-[#475569]">Plans are managed by KAYARD.KE. This page is read-only.</p>
+      {ent.subscriptionRequired === true && ent.checkoutEnabled === true
+        ? <PaidPlanSelector currentPlan={ent.planId} onRefresh={() => setRetry(n => n + 1)} />
+        : <p className="text-xs text-[#475569]">Plans are managed by KAYARD.KE. This page is read-only.</p>}
     </div>
   );
 }

@@ -2,8 +2,8 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
-const m = vi.hoisted(() => ({ prefs: vi.fn(), updatePrefs: vi.fn(), sub: vi.fn(), profile: vi.fn(), verif: vi.fn() }));
-vi.mock('../../../api/api', () => ({ communicationsAPI: { preferences: m.prefs, updatePreferences: m.updatePrefs }, dealerAPI: { getSubscription: m.sub } }));
+const m = vi.hoisted(() => ({ prefs: vi.fn(), updatePrefs: vi.fn(), sub: vi.fn(), plans: vi.fn(), upgrade: vi.fn(), profile: vi.fn(), verif: vi.fn() }));
+vi.mock('../../../api/api', () => ({ communicationsAPI: { preferences: m.prefs, updatePreferences: m.updatePrefs }, dealerAPI: { getSubscription: m.sub, getSubscriptionPlans: m.plans, upgradeSubscription: m.upgrade } }));
 vi.mock('../../../services/dealerPlatformApi', () => ({ getDealerProfile: m.profile, updateDealerProfile: vi.fn(), getVerificationStatus: m.verif }));
 import DealerSettingsPanel from '../../../pages/dealer/dashboard/DealerSettingsPanel';
 
@@ -59,6 +59,30 @@ describe('Dealer settings centre', () => {
     render(<DealerSettingsPanel userId="d1" />);
     await userEvent.click(screen.getByRole('tab', { name: 'Plan & limits' }));
     expect(await screen.findByText('No active listing plan')).toBeInTheDocument();
+  });
+  it('free mode never fetches plans or renders checkout even with no subscription', async () => {
+    m.sub.mockResolvedValue({ entitlement: { status: 'none', subscriptionRequired: false, checkoutEnabled: false } });
+    render(<DealerSettingsPanel userId="d1" />);
+    await userEvent.click(screen.getByRole('tab', { name: 'Plan & limits' }));
+    expect(await screen.findByText('Listing is free')).toBeInTheDocument();
+    expect(m.plans).not.toHaveBeenCalled();
+    expect(screen.queryByText(/Choose or upgrade/)).toBeNull();
+  });
+  it('paid mode displays configured packages and only starts checkout after explicit selection and confirmation', async () => {
+    m.sub.mockResolvedValue({ entitlement: { status: 'none', subscriptionRequired: true, checkoutEnabled: true } });
+    m.plans.mockResolvedValue({ plans: [{ id: 'starter', name: 'Starter', price: 2500, durationDays: 30, listingMax: 12, features: ['Showroom'] }] });
+    m.upgrade.mockResolvedValue({ success: true });
+    render(<DealerSettingsPanel userId="d1" />);
+    await userEvent.click(screen.getByRole('tab', { name: 'Plan & limits' }));
+    const radio=await screen.findByRole('radio',{name:/Starter/});
+    expect(screen.getByText(/KES 2,500 \/ 30 days/)).toBeInTheDocument();
+    expect(m.upgrade).not.toHaveBeenCalled();
+    await userEvent.click(radio);
+    await userEvent.type(screen.getByLabelText(/M-Pesa phone number/), '254711000000');
+    await userEvent.click(screen.getByRole('button',{name:'Pay KES 2,500'}));
+    await waitFor(()=>expect(m.upgrade).toHaveBeenCalledWith({planId:'starter',phone:'254711000000'},expect.any(String)));
+    expect(await screen.findByText(/only after payment is verified/)).toBeInTheDocument();
+    expect(screen.queryByRole('button',{name:'Pay KES 2,500'})).toBeNull();
   });
   it('does not repeat Team or Banking as tabs, and forwards an old deep link to the real section', async () => {
     const open = vi.fn();

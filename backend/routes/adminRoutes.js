@@ -1438,7 +1438,7 @@ router.put(
       await auditAfterCommit({ action: "Dealer listing policy updated", ...actor, details: { outcome: "success", before, after } });
       res.json({ success: true, message: after.subscriptionRequired ? "A subscription is now required to list." : "Listing is now free for approved dealers.", ...after, source: "database" });
     } catch (err) {
-      if (err?.status === 400) return res.status(400).json({ success: false, code: err.code, message: err.message });
+      if (err?.status === 400 || ["DEALER_PAID_MODE_NOT_CERTIFIED", "DEALER_LISTING_POLICY_UNAVAILABLE"].includes(err?.code)) return res.status(err.status).json({ success: false, code: err.code, message: err.message });
       throw err;
     }
   }),

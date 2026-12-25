@@ -20,7 +20,7 @@ export const REQUIRED_COLUMNS = [
 ];
 export const REQUIRED_FUNCTIONS = [
   ["gov__dealer_may_publish", { p_user: "00000000-0000-0000-0000-000000000000" }, "20261213100000_gov_slice3_private_draft_inventory.sql"],
-  ["kayard_create_dealer_listing_atomic", null, "20261122120000_listing_creation_idempotency.sql"],
+  ["kayard_create_dealer_listing_atomic", { p_dealer_id: null, p_listing: {}, p_idempotency_key: "", p_request_hash: null }, "20261122120000_listing_creation_idempotency.sql"],
 ];
 
 async function defaultClient() { const { getSupabase } = await import("../utils/supabase.js"); return getSupabase(); }
@@ -39,10 +39,11 @@ export async function checkListingPathReadiness(client) {
   }
   for (const [fn, args, migration] of REQUIRED_FUNCTIONS) {
     try {
-      // Missing-function errors (PGRST202/42883) mean absent. Any other answer, including a rejection of our dummy argument, means it exists.
-      const { error } = await sb.rpc(fn, args || {});
+      // Only the known pre-write validation rejection proves that the create RPC is callable. Other errors are not readiness.
+      const { error } = await sb.rpc(fn, args);
       if (error && isMissing(error) && /could not find the function|42883|PGRST202|function .* does not exist/i.test(`${error.code} ${error.message}`)) checks.push({ id: `function ${fn}`, ok: false, reason: "missing", migration });
-      else checks.push({ id: `function ${fn}`, ok: true });
+      else if ((!error && fn === "gov__dealer_may_publish") || (fn === "kayard_create_dealer_listing_atomic" && error?.code === "P0001" && error.message === "Dealer listing identity is incomplete")) checks.push({ id: `function ${fn}`, ok: true });
+      else checks.push({ id: `function ${fn}`, ok: null, reason: "unknown", detail: error ? String(error.message || "").slice(0, 120) : "Unexpected successful response from create guard" });
     } catch (e) { checks.push({ id: `function ${fn}`, ok: null, reason: "unknown", detail: String(e?.message || e).slice(0, 120) }); }
   }
   const missing = checks.filter((c) => c.ok === false);
