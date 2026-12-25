@@ -17,13 +17,12 @@ const envExample = exists('backend/.env.example') ? read('backend/.env.example')
 
 const version = process.versions.node.split('.').map(Number);
 const required = [22,22,2];
-const versionOk = version[0] > required[0] ||
-  (version[0] === required[0] && (version[1] > required[1] ||
+const versionOk = (version[0] === required[0] && (version[1] > required[1] ||
   (version[1] === required[1] && version[2] >= required[2])));
-versionOk ? pass('Node runtime >= 22.22.2', process.version) :
-  fail('Node runtime >= 22.22.2', `Running ${process.version}; certification must run on Node 22.22.2+`);
+versionOk ? pass('Node runtime >= 22.22.2 <23', process.version) :
+  fail('Node runtime >= 22.22.2 <23', `Running ${process.version}; certification must run on Node >=22.22.2 <23`);
 
-pkg.engines?.node === '>=22.22.2' ? pass('Root Node engine pinned') : fail('Root Node engine pinned', 'package.json engines.node must be >=22.22.2');
+pkg.engines?.node === '>=22.22.2 <23' ? pass('Root Node engine pinned') : fail('Root Node engine pinned', 'package.json engines.node must be >=22.22.2 <23');
 backendPkg.engines?.node === '>=22.22.2' ? pass('Backend Node engine pinned') : fail('Backend Node engine pinned', 'backend/package.json engines.node must be >=22.22.2');
 nvm === '22.22.2' ? pass('.nvmrc pins Node 22.22.2') : fail('.nvmrc pins Node 22.22.2', `Found ${nvm}`);
 

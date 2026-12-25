@@ -16,9 +16,9 @@ const check = (name, ok, detail = "") => {
 
 const version = process.versions.node.split(".").map(Number);
 const min = [22, 22, 2];
-const versionOk = version[0] > min[0] || (version[0] === min[0] && (version[1] > min[1] || (version[1] === min[1] && version[2] >= min[2])));
-check("Node runtime meets production contract", versionOk, `running ${process.versions.node}, required >=22.22.2`);
-check("package engine preserves production contract", pkg.engines?.node === ">=22.22.2", `configured ${pkg.engines?.node || "missing"}`);
+const versionOk = (version[0] === min[0] && (version[1] > min[1] || (version[1] === min[1] && version[2] >= min[2])));
+check("Node runtime meets production contract", versionOk, `running ${process.versions.node}, required >=22.22.2 <23`);
+check("package engine preserves production contract", pkg.engines?.node === ">=22.22.2 <23", `configured ${pkg.engines?.node || "missing"}`);
 check("live API harness exists", fs.existsSync(path.join(root, "scripts/certify-v14-live-api.mjs")));
 const liveHarness = fs.readFileSync(path.join(root, "scripts/certify-v14-live-api.mjs"), "utf8");
 check("live API harness is read-only after authentication", !liveHarness.includes('method: "PUT"') && !liveHarness.includes('method: "PATCH"') && !liveHarness.includes('method: "DELETE"') && (liveHarness.match(/method: "POST"/g) || []).length === 1 && liveHarness.includes("/api/v1/auth/login"));
