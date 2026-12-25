@@ -823,7 +823,9 @@ function AppInner() {
           )}
 
           {activeNav === 'dealer-dashboard' && (
-            <DealerDashboard user={user} onOpenAuth={handleOpenAuth} onNavigate={(nav) => setActiveNav(nav)} />
+            /* Preserve the canonical session approval/access projection; the public-facing
+               UserProfile adapter intentionally omits those fields. */
+            <DealerDashboard user={authUser} onOpenAuth={handleOpenAuth} onNavigate={(nav) => setActiveNav(nav)} />
           )}
 
 
