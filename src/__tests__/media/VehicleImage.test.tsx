@@ -1,6 +1,6 @@
 import React from 'react';
 import { describe, it, expect, vi } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen, fireEvent, act } from '@testing-library/react';
 import VehicleImage from '../../components/media/VehicleImage';
 import LazyImage from '../../components/LazyImage';
 
@@ -66,18 +66,26 @@ describe('VehicleImage', () => {
 });
 
 describe('LazyImage never substitutes an unrelated photo', () => {
-  it('shows an honest "Photo not available" panel after the real photo fails', () => {
-    class IO { observe() {} unobserve() {} disconnect() {} constructor(cb: any) { setTimeout(() => cb([{ isIntersecting: true, target: document.body }], this), 0); } }
-    (globalThis as any).IntersectionObserver = IO;
-    const { container } = render(<LazyImage src="https://cdn.example.com/real.jpg" alt="Hilux" />);
-    return new Promise<void>((resolve) => setTimeout(() => {
-      const img = container.querySelector('img');
-      expect(img).toBeTruthy();
-      fireEvent.error(img!);
-      expect(container.querySelector('img')).toBeNull();
-      expect(screen.getByTestId('lazy-image-unavailable')).toBeTruthy();
-      expect(container.innerHTML).not.toMatch(/unsplash|placehold|pexels/);
-      resolve();
-    }, 30));
+  it('shows an honest "Photo not available" panel after the real photo fails', async () => {
+    let notify: (() => void) | undefined;
+    class IO {
+      observe(target: Element) { notify = () => this.cb([{ isIntersecting: true, target }] as IntersectionObserverEntry[], this as unknown as IntersectionObserver); }
+      unobserve() {}
+      disconnect() {}
+      constructor(private cb: IntersectionObserverCallback) {}
+    }
+    vi.stubGlobal('IntersectionObserver', IO);
+    try {
+      const { container, unmount } = render(<LazyImage src="https://cdn.example.com/real.jpg" alt="Hilux" />);
+      try {
+        expect(notify).toBeDefined();
+        await act(async () => { notify?.(); });
+        const img = await screen.findByAltText('Hilux');
+        fireEvent.error(img);
+        expect(container.querySelector('img')).toBeNull();
+        expect(screen.getByTestId('lazy-image-unavailable')).toBeTruthy();
+        expect(container.innerHTML).not.toMatch(/unsplash|placehold|pexels/);
+      } finally { unmount(); }
+    } finally { vi.unstubAllGlobals(); }
   });
 });

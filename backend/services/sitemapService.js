@@ -2,7 +2,7 @@ import { findAll } from "../db/index.js";
 import { publicAuctionListing } from "./auctionWindow.js";
 import { evaluateEligibilityBatch } from "./privateSellerAuctionEligibility.service.js";
 
-const BASE_URL = "https://kayard.co.ke";
+const BASE_URL = "https://www.kayard.co.ke";
 
 export const generateVehicleSitemap = async () => {
   try {
@@ -22,7 +22,7 @@ export const generateVehicleSitemap = async () => {
     return generateXMLSitemap(urls);
   } catch (err) {
     console.error("Error generating vehicle sitemap:", err);
-    return generateXMLSitemap([]);
+    throw err;
   }
 };
 
@@ -45,7 +45,7 @@ export const generateDealerSitemap = async () => {
     return generateXMLSitemap(urls);
   } catch (err) {
     console.error("Error generating dealer sitemap:", err);
-    return generateXMLSitemap([]);
+    throw err;
   }
 };
 
@@ -66,7 +66,7 @@ export const generateAuctionSitemap = async () => {
     });
     const open = candidates.filter(a => a.auctionStatus !== "ended");
     let verdicts = new Map();
-    if (open.length) { try { verdicts = await evaluateEligibilityBatch(open.map(a => a.id)); } catch { verdicts = new Map(); } }
+    if (open.length) { verdicts = await evaluateEligibilityBatch(open.map(a => a.id)); }
     const visible = candidates.filter(a => a.auctionStatus === "ended" || verdicts.get(String(a.id))?.eligible === true);
 
     const urls = visible.map((auction) => ({
@@ -81,7 +81,7 @@ export const generateAuctionSitemap = async () => {
     return generateXMLSitemap(urls);
   } catch (err) {
     console.error("Error generating auction sitemap:", err);
-    return generateXMLSitemap([]);
+    throw err;
   }
 };
 

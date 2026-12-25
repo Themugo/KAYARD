@@ -32,7 +32,8 @@ export function getIdFromPathPrefix(pathname: string, prefix: string): string | 
   if (!pathname || !pathname.startsWith(prefix)) return null;
   const rest = pathname.slice(prefix.length);
   const segment = rest.split('/')[0];
-  return segment ? decodeURIComponent(segment) : null;
+  if (!segment) return null;
+  try { return decodeURIComponent(segment); } catch { return null; }
 }
 
 export const VEHICLE_PARAM = 'vehicleId';
