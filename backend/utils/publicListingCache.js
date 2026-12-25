@@ -20,6 +20,14 @@ export const PUBLIC_LISTING_CACHE_PATTERNS = Object.freeze([
   "cache:GET:/api/valuation/matrix*",
 ]);
 
-export const invalidatePublicListingCaches = async ({ strict = false } = {}) => {
+export const invalidatePublicListingCaches = async ({ strict = false, enqueueSEO = true } = {}) => {
   for (const pattern of PUBLIC_LISTING_CACHE_PATTERNS) await cacheDelPattern(pattern, { strict });
+  if (enqueueSEO) {
+    try {
+      const { addSEOGenerationJob } = await import("../queues/seoQueue.js");
+      await addSEOGenerationJob({ type: "public_listing_reconcile" });
+    } catch (error) {
+      console.error("SEO reconciliation enqueue failed", error.message);
+    }
+  }
 };
