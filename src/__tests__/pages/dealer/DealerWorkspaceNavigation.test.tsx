@@ -233,6 +233,16 @@ describe('Dealer workspace navigation (Phase 14.2)', () => {
     expect(new URLSearchParams(window.location.search).get('section')).toBe('team');
   });
 
+  it('retains approved navigation when dashboard and command centre are temporarily unavailable', async () => {
+    const api = await import('../../../services/dealerPlatformApi');
+    vi.mocked(api.getDealerDashboard).mockRejectedValueOnce(Object.assign(new Error('temporary outage'), { status: 503 }));
+    vi.mocked(api.getCommandCentre).mockRejectedValueOnce(Object.assign(new Error('temporary outage'), { status: 503 }));
+    renderIt();
+    const n = await nav();
+    expect(within(n).getByRole('button', { name: 'Team & Permissions' })).toBeTruthy();
+    expect(within(n).getByRole('button', { name: 'Auctions' })).toBeTruthy();
+  });
+
   it('shows a sign-in prompt, not the workspace, when signed out', async () => {
     render(<DealerDashboard user={null} onOpenAuth={vi.fn()} onNavigate={vi.fn()} />);
     expect(await screen.findByText('Sign in to manage your dealership.')).toBeTruthy();

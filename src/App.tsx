@@ -820,7 +820,7 @@ function AppInner() {
           )}
 
           {activeNav === 'dealer-dashboard' && (
-            <DealerDashboard user={user} onOpenAuth={handleOpenAuth} onNavigate={(nav) => setActiveNav(nav)} />
+            <DealerDashboard user={authUser} onOpenAuth={handleOpenAuth} onNavigate={(nav) => setActiveNav(nav)} />
           )}
 
 
