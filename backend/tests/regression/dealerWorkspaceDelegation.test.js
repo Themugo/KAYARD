@@ -102,3 +102,13 @@ describe("my-workspace entry data", () => {
     expect((await call({ id: DEALER, role: "dealer" })).data.membership).toBeNull();
   });
 });
+
+test("missing dealership status never becomes an approved delegated session", async () => {
+  teams.push({id:"t1",dealer:DEALER,member:M,status:"active",role:"sales_agent",permissions:{canListCars:true}});
+  delete users[DEALER].status;
+  try {
+    const r=await run(["canListCars"],{...member});
+    expect(r.nexted).toBe(true);
+    expect(r.req.user.status).toBe("pending");
+  } finally { users[DEALER].status="approved"; }
+});
