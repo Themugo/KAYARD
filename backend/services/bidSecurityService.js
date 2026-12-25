@@ -1,6 +1,6 @@
 import { registrationWindowOpen } from "./auctionWindow.js";
 import { stkPush } from "./mpesaService.js";
-import { resolveDealerCollection } from "./dealerPaymentAccount.service.js";
+import { resolveAutomatedCommitmentRoute } from "./auctionCollectionRouting.service.js";
 import { evaluatePrivateSellerAuctionEligibility } from "./privateSellerAuctionEligibility.service.js";
 import { sendNotification } from "./notification.service.js";
 import { emitCommunication, COMMUNICATION_EVENTS } from "./communicationEvents.service.js";
@@ -35,16 +35,7 @@ export async function initiateBidSecurity({ auctionId, userId, phone, amount, re
   // Safe default if the seller type cannot be verified: treat as private (KAYARD-held).
   let privateSeller = true;
   try { privateSeller = (await evaluatePrivateSellerAuctionEligibility(auction)).scope !== "not_private_seller"; } catch (_) { privateSeller = true; }
-  const recipient = privateSeller ? "platform" : (setupConfig.commitment?.recipient || "organizer");
-  const destination = privateSeller ? null : (setupConfig.commitment?.recipientAccount || null);
-  // Dealer-direct collection is deployment-gated. Keep it disabled until the owner confirms
-  // the wallet/custody migration, callback/ledger semantics and sandbox reconciliation.
-  // This prevents routing funds to a dealer while production may lack the custody schema/RPCs.
-  const dealerDirectEnabled = process.env.AUCTION_DEALER_DIRECT_COLLECTION_ENABLED === "true";
-  const dealerCollection = dealerDirectEnabled && !privateSeller && recipient === "organizer"
-    ? await resolveDealerCollection(setup.organizerId).catch(() => null)
-    : null;
-  const custody = dealerCollection ? "dealer" : "kayard";
+  const { recipient, destination, dealerCollection, custody } = await resolveAutomatedCommitmentRoute(setup, privateSeller);
   // Every car gets its own M-Pesa account reference (Daraja allows 12 chars) so each payment is traceable to one auction.
   const accountReference = auction.paymentReference || auction.payment_reference;
   if (!accountReference) return { success: false, message: "Vehicle payment reference is not available" };

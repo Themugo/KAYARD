@@ -35,7 +35,7 @@ check('dealer publishes verified manual destination',pub.status===200,pub);
 if(pub.status!==200)throw Error('publish failure');
 const anon=new Client();
 const room=await anon.raw(`/api/auctions/${c}/room`);
-check('public visitor sees countdown without payment details',room.status===200&&room.j?.room?.registrationOpen===true&&!JSON.stringify(room.j).includes('123456'),room);
+check('public visitor sees countdown without payment details',room.status===200&&room.j?.room?.registrationOpen===true&&room.j?.room?.commitment?.collectedBy==='dealer'&&room.j?.room?.commitment?.collectionMode==='manual'&&!JSON.stringify(room.j).includes('123456'),room);
 for(const [v,code] of [[buyer,'A'+suffix],[second,'B'+suffix]]){
  const r=await v.raw(`/api/auctions/${c}/registration`,{method:'POST',body:{termsVersion:config.termsVersion,acceptTerms:true}});
  check('bidder registration is pending commitment',r.status===201&&r.j.registration.status==='pending_commitment',r);

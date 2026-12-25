@@ -22,9 +22,10 @@ jest.unstable_mockModule("../../services/privateSellerAuctionEligibility.service
 const dealerCollection = jest.fn(async () => null);
 jest.unstable_mockModule("../../services/dealerPaymentAccount.service.js", () => ({ resolveDealerCollection: dealerCollection }));
 const { initiateBidSecurity } = await import("../../services/bidSecurityService.js");
+const { resolveAutomatedCommitmentRoute } = await import("../../services/auctionCollectionRouting.service.js");
 const { bidderNumber } = await import("../../utils/bidderIdentity.js");
 
-beforeEach(() => { stk.mockClear(); delete process.env.AUCTION_DEALER_DIRECT_COLLECTION_ENABLED; });
+beforeEach(() => { stk.mockClear(); dealerCollection.mockReset().mockResolvedValue(null); delete process.env.AUCTION_DEALER_DIRECT_COLLECTION_ENABLED; });
 
 describe("bid commitment routing", () => {
   it("private seller: platform recipient, seller account ignored, per-car reference", async () => {
@@ -77,6 +78,16 @@ describe("dealer-direct collection", () => {
     const r = await initiateBidSecurity({ auctionId: CAR, userId: "u1", phone: "0712345678", amount: 5000, holdId: null });
     expect(r.custody).toBe("dealer");
     expect(stk).toHaveBeenCalledWith("0712345678", 5000, { ...overrides, accountReference: "KY0000000123", transactionDesc: "Bid commitment" });
+  });
+  it("exposes the same effective custody to the public room as the STK route", async () => {
+    const setup = { organizer_id: "d1", config: { commitment: { recipient: "organizer" } } };
+    expect((await resolveAutomatedCommitmentRoute(setup, false)).custody).toBe("kayard");
+    process.env.AUCTION_DEALER_DIRECT_COLLECTION_ENABLED = "true";
+    dealerCollection.mockResolvedValueOnce({ overrides, kind: "till", shortcode: "174379" });
+    expect((await resolveAutomatedCommitmentRoute(setup, false)).custody).toBe("dealer");
+    expect((await resolveAutomatedCommitmentRoute(setup, true)).custody).toBe("kayard");
+    dealerCollection.mockResolvedValueOnce(null);
+    expect((await resolveAutomatedCommitmentRoute(setup, false)).custody).toBe("kayard");
   });
   it("private seller never reaches the dealer account lookup", async () => {
     gate.mockResolvedValue({ eligible: true, scope: "private_seller_proposal" });
