@@ -6,7 +6,10 @@ export default async function handler(req,res) {
   let status = 404, car = null;
   if (/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(id)) {
     try {
-      const response = await fetch('https://api.kayard.co.ke/api/v1/cars/'+encodeURIComponent(id), {signal:AbortSignal.timeout(8000), headers:{accept:'application/json'}, redirect:'error'});
+      const configured = process.env.KAYARD_PUBLIC_API_ORIGIN || (process.env.VERCEL_ENV === 'production' ? 'https://api.kayard.co.ke' : '');
+      const origin = new URL(configured);
+      if (origin.protocol !== 'https:' || origin.username || origin.password || origin.pathname !== '/' || origin.search || origin.hash) throw new Error('Invalid public API origin');
+      const response = await fetch(new URL('/api/v1/cars/'+encodeURIComponent(id),origin), {signal:AbortSignal.timeout(8000), headers:{accept:'application/json'}, redirect:'error'});
       if (response.ok) {
         const body = await response.json();
         if (body.success && body.data && ['available','sold'].includes(body.data.status)) { car=body.data; status=200; }

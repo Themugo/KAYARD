@@ -20,13 +20,14 @@ export const getVehicleSitemap = async (req, res) => {
     const sitemap = await generateVehicleSitemap();
 
     res.set("Content-Type", "application/xml");
-    res.set("Cache-Control", "public, max-age=3600"); // Cache for 1 hour
+    res.set("Cache-Control", "public, max-age=0, must-revalidate"); // Cache for 1 hour
     res.send(sitemap);
 
     logInfo("Vehicle sitemap generated");
   } catch (err) {
     logError("Error generating vehicle sitemap", err);
-    res.status(500).send("Error generating sitemap");
+    res.set("Cache-Control", "no-store");
+    res.status(503).send("Error generating sitemap");
   }
 };
 
@@ -38,13 +39,14 @@ export const getDealerSitemap = async (req, res) => {
     const sitemap = await generateDealerSitemap();
 
     res.set("Content-Type", "application/xml");
-    res.set("Cache-Control", "public, max-age=3600"); // Cache for 1 hour
+    res.set("Cache-Control", "public, max-age=0, must-revalidate"); // Cache for 1 hour
     res.send(sitemap);
 
     logInfo("Dealer sitemap generated");
   } catch (err) {
     logError("Error generating dealer sitemap", err);
-    res.status(500).send("Error generating sitemap");
+    res.set("Cache-Control", "no-store");
+    res.status(503).send("Error generating sitemap");
   }
 };
 
@@ -56,13 +58,14 @@ export const getAuctionSitemap = async (req, res) => {
     const sitemap = await generateAuctionSitemap();
 
     res.set("Content-Type", "application/xml");
-    res.set("Cache-Control", "public, max-age=1800"); // Cache for 30 minutes (auctions change frequently)
+    res.set("Cache-Control", "public, max-age=0, must-revalidate"); // Cache for 30 minutes (auctions change frequently)
     res.send(sitemap);
 
     logInfo("Auction sitemap generated");
   } catch (err) {
     logError("Error generating auction sitemap", err);
-    res.status(500).send("Error generating sitemap");
+    res.set("Cache-Control", "no-store");
+    res.status(503).send("Error generating sitemap");
   }
 };
 
@@ -74,12 +77,13 @@ export const getSitemapIndex = async (req, res) => {
     const sitemapIndex = await generateSitemapIndex();
 
     res.set("Content-Type", "application/xml");
-    res.set("Cache-Control", "public, max-age=600"); // Cache for 10 minutes
+    res.set("Cache-Control", "public, max-age=0, must-revalidate"); // Cache for 10 minutes
     res.send(sitemapIndex);
 
     logInfo("Sitemap index generated");
   } catch (err) {
     logError("Error generating sitemap index", err);
-    res.status(500).send("Error generating sitemap");
+    res.set("Cache-Control", "no-store");
+    res.status(503).send("Error generating sitemap");
   }
 };
