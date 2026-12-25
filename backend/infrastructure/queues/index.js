@@ -24,6 +24,7 @@ export const seoQueue = getQueue("seo");
 
 export const initializeQueues = async () => {
   try {
+    if (!seoQueue) throw new Error("Queue infrastructure disabled: Redis unavailable");
     await Promise.all([
       notificationQueue.waitUntilReady(),
       emailQueue.waitUntilReady(),
@@ -57,6 +58,7 @@ export const getQueueStatus = async () => {
   const status = {};
 
   for (const { name, queue } of queues) {
+    if (!queue) { status[name] = { status: "disabled" }; continue; }
     try {
       const [waiting, active, completed, failed, delayed] = await Promise.all([
         queue.getWaitingCount(),

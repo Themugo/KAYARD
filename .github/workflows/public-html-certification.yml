@@ -26,3 +26,6 @@ jobs:
       - run: node --check backend/workers/seoWorker.js
       - run: node --check backend/utils/publicListingCache.js
       - run: node --check backend/utils/cache.js
+      - run: node --check backend/config/queue.js
+      - run: node --check backend/infrastructure/queues/index.js
+      - run: node --check backend/server.js

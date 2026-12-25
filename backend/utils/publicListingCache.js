@@ -22,7 +22,7 @@ export const PUBLIC_LISTING_CACHE_PATTERNS = Object.freeze([
 
 export const invalidatePublicListingCaches = async ({ strict = false, enqueueSEO = true } = {}) => {
   for (const pattern of PUBLIC_LISTING_CACHE_PATTERNS) await cacheDelPattern(pattern, { strict });
-  if (enqueueSEO) {
+  if (enqueueSEO && process.env.NODE_ENV !== "test" && process.env.DISABLE_REDIS !== "true" && (process.env.REDIS_URL || process.env.REDIS_HOST)) {
     try {
       const { addSEOGenerationJob } = await import("../queues/seoQueue.js");
       await addSEOGenerationJob({ type: "public_listing_reconcile" });
