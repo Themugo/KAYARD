@@ -4,7 +4,9 @@
 // Generates OpenGraph tags, Twitter cards, canonical URLs, and structured data
 // ─────────────────────────────────────────────────────────────
 
-const BASE_URL = import.meta.env.VITE_PUBLIC_URL || 'https://kayard.co.ke';
+import { SITE_ORIGIN } from './seoMeta';
+
+const BASE_URL = SITE_ORIGIN;
 
 // =============================
 // 🚗 VEHICLE METADATA GENERATOR
@@ -140,7 +142,6 @@ export const generateVehicleMetadata = (car: Car): Metadata => {
       image: imageUrl,
       brand: { "@type": "Brand", name: car.brand },
       model: car.model,
-      vehicleIdentificationNumber: car.vin,
       vehicleTransmission: car.transmission,
       fuelType: car.fuel,
       vehicleEngine: car.engine ? { "@type": "EngineSpecification", name: car.engine } : undefined,
@@ -149,7 +150,7 @@ export const generateVehicleMetadata = (car: Car): Metadata => {
       color: car.color,
       vehicleConfiguration: car.drivetrain,
       productionDate: car.year ? `${car.year}` : undefined,
-      condition: car.condition === "new" ? "https://schema.org/NewCondition" : car.condition === "used" ? "https://schema.org/UsedCondition" : undefined,
+      itemCondition: car.condition === "new" ? "https://schema.org/NewCondition" : car.condition === "used" ? "https://schema.org/UsedCondition" : undefined,
       offers: {
         "@type": "Offer",
         price: car.price || car.currentBid,
@@ -159,8 +160,6 @@ export const generateVehicleMetadata = (car: Car): Metadata => {
         seller: car.dealer ? {
           "@type": car.dealer.role === "dealer" ? "AutoDealer" : "Person",
           name: car.dealer.businessName || car.dealer.name || "Seller",
-          telephone: car.dealer.phone,
-          email: car.dealer.email,
         } : undefined,
       },
     },
@@ -176,10 +175,10 @@ export const generateDealerMetadata = (dealer: Dealer): Metadata => {
   const title = `${dealer.businessName || dealer.name} - Car Dealer in ${dealer.location?.city || 'Kenya'} | KAYARD.KE`;
   const description = dealer.description
     ? `${dealer.description.substring(0, 160)}...`
-    : `View ${dealer.businessName || dealer.name}'s car listings on KAYARD.KE. ${dealer.listingsCount || 0} vehicles available. ${dealer.location?.city || 'Kenya'}. Contact: ${dealer.phone || dealer.email}.`;
+    : `View ${dealer.businessName || dealer.name}'s car listings on KAYARD.KE. ${dealer.listingsCount || 0} vehicles available. ${dealer.location?.city || 'Kenya'}.`;
 
   const imageUrl = dealer.logo || dealer.avatar || `${BASE_URL}/opengraph.jpg`;
-  const url = `${BASE_URL}/dealer/${dealer._id}`;
+  const url = `${BASE_URL}/showroom/${dealer._id}`;
 
   return {
     title,
@@ -210,8 +209,6 @@ export const generateDealerMetadata = (dealer: Dealer): Metadata => {
       name: dealer.businessName || dealer.name,
       description,
       image: imageUrl,
-      telephone: dealer.phone,
-      email: dealer.email,
       address: dealer.location ? {
         "@type": "PostalAddress",
         addressLocality: dealer.location.city,
@@ -256,7 +253,7 @@ export const generateAuctionMetadata = (auction: Auction): Metadata => {
     : `Live auction for ${car?.year || ''} ${car?.brand || ''} ${car?.model || ''}. Current bid: KES ${bidAmount.toLocaleString()}. Ends ${auction.endTime ? new Date(auction.endTime).toLocaleString() : 'soon'}. Bid now on KAYARD.KE.`;
 
   const imageUrl = typeof car?.images?.[0] === 'string' ? car.images[0] : car?.images?.[0]?.url || `${BASE_URL}/opengraph.jpg`;
-  const url = `${BASE_URL}/auctions/${auction._id}`;
+  const url = `${BASE_URL}/auction/${auction._id}`;
 
   return {
     title,
