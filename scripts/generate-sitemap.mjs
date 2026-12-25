@@ -2,7 +2,7 @@
 import { writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
-const origin = 'https://kayard.co.ke';
+const origin = 'https://www.kayard.co.ke';
 const output = (name, content) => writeFileSync(fileURLToPath(new URL(`../public/${name}`, import.meta.url)), content);
 const xml = '<?xml version="1.0" encoding="UTF-8"?>\n';
 const pages = ['/', '/?nav=discovery', '/?nav=dealers', '/?nav=inspections', '/?nav=inspection-marketplace', '/?nav=support', '/terms', '/privacy'];

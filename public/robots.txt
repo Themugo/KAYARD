@@ -19,4 +19,4 @@ Disallow: /inspector/*
 Disallow: /support/admin/*
 Disallow: /uploads/*
 
-Sitemap: https://kayard.co.ke/sitemap.xml
+Sitemap: https://www.kayard.co.ke/sitemap.xml
