@@ -36,6 +36,10 @@ jobs:
           node-version: '22.22.2'
           cache: 'npm'
           cache-dependency-path: backend/package-lock.json
+      - name: Initialize certification evidence
+        run: |
+          mkdir -p ci/db-journeys/out
+          printf '%s\n' 'Certification setup started; inspect workflow steps for setup failures.' > ci/db-journeys/out/setup.log
       - name: Install backend dependencies
         working-directory: backend
         run: npm ci
@@ -51,11 +55,15 @@ jobs:
       - name: Install frontend dependencies
         run: npm ci
       - name: Install pinned browser test dependency
-        run: npm install --no-save --package-lock=false playwright@1.66.1
-      - name: Install Chromium
         run: |
-          node -e "require('playwright')"
-          npx --no-install playwright install --with-deps chromium
+          browser_dir="$RUNNER_TEMP/kayard-browser"
+          mkdir -p "$browser_dir"
+          printf '%s\n' '{"private":true,"dependencies":{"playwright":"1.66.1"}}' > "$browser_dir/package.json"
+          npm --prefix "$browser_dir" install --ignore-scripts --no-audit --no-fund
+          echo "NODE_PATH=$browser_dir/node_modules" >> "$GITHUB_ENV"
+          NODE_PATH="$browser_dir/node_modules" node -e "require('playwright')"
+      - name: Install Chromium
+        run: node "$RUNNER_TEMP/kayard-browser/node_modules/playwright/cli.js" install --with-deps chromium
       - name: Validate journey runner syntax
         run: bash -n ci/db-journeys/run.sh
       - name: Run journeys
