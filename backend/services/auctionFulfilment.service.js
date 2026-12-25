@@ -63,6 +63,7 @@ export async function markAuctionEscrowFunded({ outcomeId, escrowId, fundingRefe
 export async function markCollection({ outcomeId, actorId, status = "collected", collectionReference = null, notes = null, req = null }) {
   const { outcome, car, setup } = await getContext(outcomeId);
   requireOrganizer(setup, actorId);
+  if (outcome.status === "completed") throw error("Completed fulfilment cannot be changed");
   const allowed = ["scheduled", "collected", "failed"];
   if (!allowed.includes(status)) throw error(`Invalid collection status '${status}'`, 400);
   if (["payment_due", "defaulted", "no_sale", "cancelled", "disputed"].includes(outcome.status)) throw error("Collection is not available in the current outcome state");
@@ -104,6 +105,10 @@ export async function markTransfer({ outcomeId, actorId, status = "completed", t
   const isOrganizer = setup && String(setup.organizer_id) === String(actorId);
   const isWinner = String(outcome.winner_user_id) === String(actorId);
   if (!isOrganizer && !isWinner) throw error("Not authorized for this ownership transfer", 403);
+  if (outcome.status === "completed") {
+    if (status === "completed" && outcome.transfer_status === "completed") return outcome;
+    throw error("Completed fulfilment cannot be changed");
+  }
   const allowed = ["initiated", "completed", "failed"];
   if (!allowed.includes(status)) throw error(`Invalid transfer status '${status}'`, 400);
   if (outcome.collection_status !== "collected") throw error("Vehicle collection must be completed before ownership transfer");

@@ -252,7 +252,7 @@ export const placeBid = async (req, res) => {
     // 🪪 Auction-specific registration is the canonical gate for every bid.
     // This prevents direct API callers from bypassing registration, eligibility,
     // terms acceptance, and any configured bidder commitment.
-    await assertBidderAuthorized({ auctionId: carId, userId });
+    const registration = await assertBidderAuthorized({ auctionId: carId, userId });
 
     // 🛡 High-value bid verification — server policy + canonical auction security hold.
     const financialPolicy = await getAuctionFinancialPolicy();
@@ -270,10 +270,11 @@ export const placeBid = async (req, res) => {
     }
 
     const highest = await Bid.getHighestBid(carId);
-    const currentBid = Math.max(highest?.amount || 0, car.currentBid || 0) || car.price || 0;
+    const auctionSetup = await findOne("auction_setups", { car_id: carId, publication_status: "published" });
+    const commitmentOnly = auctionSetup?.config?.biddingMode === "commitment_only";
+    const currentBid = Math.max(highest?.amount || 0, car.currentBid || 0) || (commitmentOnly ? Number(auctionSetup.config.startingBid) : car.price) || 0;
 
     // 📏 Enforce minimum bid increment (canonical tiers — utils/bidRules.js)
-    const auctionSetup = await findOne("auction_setups", { car_id: carId, publication_status: "published" });
     const configuredIncrement = Number(auctionSetup?.config?.bidIncrement || 0);
     const minIncrement = getMinIncrement(currentBid, configuredIncrement);
     if (amount < currentBid + minIncrement) {
@@ -282,6 +283,34 @@ export const placeBid = async (req, res) => {
         message: `Minimum bid increment is KES ${minIncrement.toLocaleString("en-KE")}. Current bid: KES ${currentBid.toLocaleString("en-KE")}`,
         minBid: currentBid + minIncrement,
       });
+    }
+
+    if (commitmentOnly) {
+      // Only the published, certified dealer mode can submit a market bid without a new payment.
+      // The canonical PostgreSQL operation independently verifies the paid hold and admission window under lock.
+      if (financialPolicy.allowCommitmentOnlyDealerAuctions !== true || process.env.AUCTION_COMMITMENT_ONLY_CERTIFIED !== "true") {
+        return res.status(503).json({ success: false, code: "COMMITMENT_ONLY_UNAVAILABLE", message: "Commitment-only bidding is temporarily unavailable." });
+      }
+      if (!registration?.commitment_required || registration.commitment_status !== "satisfied") {
+        return res.status(403).json({ success: false, code: "BIDDER_COMMITMENT_REQUIRED", message: "A verified bidder commitment is required." });
+      }
+      if (maxBid != null) return res.status(422).json({ success: false, message: "Commitment-only rooms use manual live bidding." });
+      const result = await atomicPlaceBid({ carId, userId, amount: Number(amount), maxBid: null,
+        phone: bidder.phone, bidderTag: generatePseudonym(userId, carId), status: "paid", checkoutRequestId: null });
+      // "paid" is the legacy market-confirmed bid state, not a new payment or vehicle settlement.
+      try {
+        const tag = generatePseudonym(userId, carId);
+        await emitBidUpdate(String(carId), { amount: Number(result.current_bid), bidderTag: tag, time: new Date().toISOString(), auto: false });
+        emitListingUpdate(String(carId), { currentBid: Number(result.current_bid), bidsCount: Number(result.bids_count) });
+        if (result.auction_end && Date.parse(result.auction_end) !== Date.parse(car.auctionEnd)) await emitAuctionExtended(String(carId), result.auction_end);
+        await createLeadFromBid(userId, carId);
+        const { notifyAuctionBid, notifyOutbidLeader } = await import("../services/auctionEngagement.service.js");
+        await Promise.allSettled([
+          notifyAuctionBid({ auctionId: String(carId), amount: Number(result.current_bid), bidderTag: tag, carTitle: car.title, organizerId: car.dealer, excludeUserIds: [userId] }),
+          notifyOutbidLeader({ carId: String(carId), newBidId: String(result.bid_id), newUserId: String(userId), newAmount: Number(result.current_bid), carTitle: car.title }),
+        ]);
+      } catch (eventError) { logWarn("Confirmed live bid event delivery failed", { carId, error: eventError.message }); }
+      return res.json({ success: true, marketConfirmed: true, message: "Bid confirmed against your existing commitment", bid: { id: result.bid_id, amount: Number(result.current_bid), status: "paid" } });
     }
 
     // =============================

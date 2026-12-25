@@ -54,7 +54,7 @@ redis-server --port "$REDIS_PORT" --save "" --appendonly no --bind 127.0.0.1 >"$
 export CLOUDINARY_STUB_LOG="$OUT/cloudinary-stub.log" CLOUDINARY_STUB_FAIL_FILE="$OUT/cloudinary-stub.fail" CLOUDINARY_STUB_PORT="$STUB_PORT"
 node "$HERE/cloudinary_stub.cjs" >"$OUT/cloudinary-stub.out" 2>&1 & PIDS+=($!)
 for i in $(seq 1 30); do curl -s -m 2 "http://127.0.0.1:$PROXY_PORT/" >/dev/null && break; sleep 1; done
-( cd "$ROOT/backend" && exec env NODE_ENV=development PORT=$API_PORT JWT_SECRET="$JWT_SECRET" SUPABASE_URL="http://127.0.0.1:$PROXY_PORT" SUPABASE_SERVICE_ROLE_KEY="$SR_JWT" \
+( cd "$ROOT/backend" && exec env NODE_ENV=development AUCTION_COMMITMENT_ONLY_CERTIFIED=true PORT=$API_PORT JWT_SECRET="$JWT_SECRET" SUPABASE_URL="http://127.0.0.1:$PROXY_PORT" SUPABASE_SERVICE_ROLE_KEY="$SR_JWT" \
   REDIS_URL="redis://127.0.0.1:$REDIS_PORT" CLOUDINARY_CLOUD_NAME=disposable-local-placeholder CLOUDINARY_API_KEY=placeholder CLOUDINARY_API_SECRET=placeholder \
   CLOUDINARY_URL="cloudinary://placeholder:placeholder@disposable-local-placeholder?upload_prefix=http://127.0.0.1:$STUB_PORT" \
   AUTH_RATE_LIMIT_MAX=100000 RATE_LIMIT_MAX=1000000 ADMIN_RATE_LIMIT_MAX=1000000 VERIFICATION_RATE_LIMIT_MAX=100000 REGISTRATION_RATE_LIMIT_MAX=100000 REGISTRATION_IP_RATE_LIMIT_MAX=100000 RECOVERY_RATE_LIMIT_MAX=100000 \
@@ -99,9 +99,12 @@ if [ -z "${ONLY_JOURNEYS:-}" ] || case " $ONLY_JOURNEYS " in *" 47_r15_migration
 if [ -n "${KAYARD_CI_BROWSER:-}" ] && { [ -z "${ONLY_JOURNEYS:-}" ] || case " $ONLY_JOURNEYS " in *" 43_browser_ui "*) true;; *) false;; esac; }; then JOURNEY_TIMEOUT=600 KAYARD_CI_OUT="$OUT" run_j 43_browser_ui "$HERE" 43_browser_ui.mjs; fi # real-browser journey: opt-in (needs Chromium + Vite); set KAYARD_CI_BROWSER=1
 # model-layer journey: talks to the disposable PostgREST directly (loopback key generated above)
 [ -n "${ONLY_JOURNEYS:-}" ] || SUPABASE_URL="http://127.0.0.1:$PROXY_PORT" SUPABASE_SERVICE_ROLE_KEY="$SR_JWT" run_j 06_aggregate_shim "$HERE" 06_aggregate_shim.mjs
+# Strict free-dealer acceptance: real mail-stub verification and owner approval, no direct dealer status overrides.
+if [ -z "${ONLY_JOURNEYS:-}" ] || case " $ONLY_JOURNEYS " in *" 58_first_dealer_free_commercial "*) true;; *) false;; esac; then KAYARD_CI_OUT="$OUT" JOURNEY_TIMEOUT=600 run_j 58_first_dealer_free_commercial "$HERE" 58_first_dealer_free_commercial.mjs; fi
 # Registration + e-mail verification + password recovery lifecycle (own line so it does not collide with the shared journey list above).
 { [ -z "${ONLY_JOURNEYS:-}" ] || case " $ONLY_JOURNEYS " in *" 20_registration_email_lifecycle "*) true;; *) false;; esac; } && run_j 20_registration_email_lifecycle "$HERE" 20_registration_email_lifecycle.mjs
-if [ -z "${ONLY_JOURNEYS:-}" ] || case " $ONLY_JOURNEYS " in *" 61_dealer_large_photo_upload "*) true;; *) false;; esac; then KAYARD_CI_OUT="$OUT" JOURNEY_TIMEOUT=600 run_j 61_dealer_large_photo_upload "$HERE" 61_dealer_large_photo_upload.mjs; fi
+# Manual dealer auction: real HTTP through commitment, bid, outcome, balance and refund. The certification flag above is for this disposable stack only.
+if [ -z "${ONLY_JOURNEYS:-}" ] || case " $ONLY_JOURNEYS " in *" 75_manual_auction_http "*) true;; *) false;; esac; then KAYARD_CI_OUT="$OUT" run_j 75_manual_auction_http "$HERE" 75_manual_auction_http.mjs; fi
 # MUST run last: it drops the objects that are absent on the hosted project (a hosted-shaped schema) and then drives the whole owner lifecycle.
 [ -n "${ONLY_JOURNEYS:-}" ] || run_j 08_personal_listing_hosted_schema "$HERE" 08_personal_listing_hosted_schema.mjs
 echo "overall=$([ $RC = 0 ] && [ $FAILED_MIG = 0 ] && echo PASS || echo FAIL)" | tee -a "$OUT/summary.txt"

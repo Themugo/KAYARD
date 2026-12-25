@@ -128,9 +128,13 @@ class OwnershipService {
       updated_at: new Date(),
     });
 
-    // Update owner profile
-    await db.update('owner_profiles', { user_id: userId }, {
-      total_vehicles_owned: db.raw('total_vehicles_owned + 1'),
+    // Reconcile the derived count using the supported database adapter. The
+    // legacy db.raw call does not exist and caused auction transfer to fail
+    // after creating a garage record. The profile is keyed by its real id.
+    const profile = await this.getOrCreateOwnerProfile(userId);
+    const total = await db.count('owner_vehicles', { owner_id: userId, ownership_type: 'current', status: 'active' });
+    await db.update('owner_profiles', profile.id, {
+      total_vehicles_owned: total,
       updated_at: new Date(),
     });
 

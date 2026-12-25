@@ -18,7 +18,7 @@ const req = { headers: {}, ip: "127.0.0.1" };
 
 beforeEach(() => {
   state.writes = []; state.events = []; state.actions = [];
-  state.car = { id: "auction-1", auctionStatus: "draft", dealer: "organizer-1" };
+  state.car = { id: "auction-1", auctionStatus: "draft", status: "available", dealer: "organizer-1" };
   state.setup = { publication_status: "published", config: { startsAt: future, termsVersion: "v1", bidderRequirements: { phoneVerified: true, emailVerified: true } } };
   state.user = { id: "bidder-1", phone: "254700000000", phoneVerified: true, email: "member@example.test", emailVerified: true };
   state.registration = { id: "reg-1", auction_id: "auction-1", bidder_id: "bidder-1", status: "pending_eligibility", eligibility_status: "pending", commitment_required: false };

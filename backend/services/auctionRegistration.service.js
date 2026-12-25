@@ -1,3 +1,4 @@
+import { assertRegistrationWindow, registrationWindowOpen } from "./auctionWindow.js";
 import { bidderNumber } from "../utils/bidderIdentity.js";
 import { assertNotDealershipInsider } from "./auctionConflictOfInterest.service.js";
 import crypto from "crypto";
@@ -22,7 +23,7 @@ async function getContext(auctionId, userId) {
   return { car, setup, user };
 }
 
-function evaluateEligibility(user, config) {
+export function evaluateEligibility(user, config) {
   const req = config.bidderRequirements || {};
   const checks = [
     { id: "phone_verified", required: req.phoneVerified !== false, ok: Boolean(user?.phone && user?.phoneVerified) },
@@ -45,7 +46,7 @@ function evaluateEligibility(user, config) {
 }
 
 function commitmentRequired(config) { return Boolean(config.commitment?.required); }
-function commitmentAmount(config) {
+export function commitmentAmount(config) {
   if (!commitmentRequired(config)) return 0;
   if (config.commitment.type === "percent") return Math.round(Number(config.startingBid || 0) * Number(config.commitment.percent || 0) / 100);
   return Number(config.commitment.amount || 0);
@@ -63,11 +64,7 @@ export async function registerForAuction({ auctionId, userId, body, req }) {
   if (!car || !setup) throw Object.assign(new Error("Auction is not configured"), { status: 404 });
   if (setup.publication_status !== "published") throw Object.assign(new Error("Auction registration is not open"), { status: 409 });
   const config = normalizeAuctionSetup(setup.config || {});
-  const now = Date.now();
-  const auctionStatus = String(car.auctionStatus || car.auction_status || "").toLowerCase();
-  if (auctionStatus === "live") throw Object.assign(new Error("Bidding room is closed to new bidders. You may watch the live auction only."), { status: 409, code: "AUCTION_BIDDING_ROOM_CLOSED" });
-  if (config.registrationDeadline && Date.parse(config.registrationDeadline) < now) throw Object.assign(new Error("Auction registration has closed"), { status: 409, code: "AUCTION_REGISTRATION_CLOSED" });
-  if (!config.startsAt || Date.parse(config.startsAt) <= now) throw Object.assign(new Error("Bidding room is closed to new bidders. Registration must be completed before the auction starts."), { status: 409, code: "AUCTION_BIDDING_ROOM_CLOSED" });
+  assertRegistrationWindow(car, setup);
   if (String(car.dealer || car.dealer_id) === String(userId)) throw Object.assign(new Error("Auction organizer cannot register as a bidder"), { status: 403 });
   await assertNotDealershipInsider({ dealerId: car.dealer || car.dealer_id, userId });
   const existing = await findOne("auction_registrations", { auction_id: auctionId, bidder_id: userId });
@@ -81,6 +78,7 @@ export async function registerForAuction({ auctionId, userId, body, req }) {
     eligibility_snapshot: { ...eligibility, capturedAt: new Date().toISOString() },
     terms_version: termsVersion, terms_accepted_at: new Date().toISOString(),
     commitment_required: commitmentRequired(config), commitment_amount: commitmentAmount(config), commitment_status: commitmentRequired(config) ? "pending" : "not_required",
+    ...(state === ACTIVE ? { activated_at: new Date().toISOString() } : {}),
     bidder_number: bidderNumber(userId, auctionId), registration_source: body.source || "web", idempotency_key: body.idempotencyKey || null,
   });
   await create("auction_registration_events", { registration_id: registration.id, event_type: "registered", actor_id: userId, metadata: { state, eligibility } });
@@ -100,11 +98,7 @@ export async function refreshBidderEligibility({ auctionId, userId, req }) {
     throw Object.assign(new Error("Auction is not published"), { status: 404, code: "AUCTION_NOT_PUBLISHED" });
   }
   const config = normalizeAuctionSetup(setup.config || {});
-  if (String(car.auctionStatus || car.auction_status || "").toLowerCase() === "live"
-    || !config.startsAt || Date.parse(config.startsAt) <= Date.now()
-    || (config.registrationDeadline && Date.parse(config.registrationDeadline) < Date.now())) {
-    throw Object.assign(new Error("The registration window has closed. You can watch this auction, but cannot activate a new bidder pass."), { status: 409, code: "AUCTION_REGISTRATION_CLOSED" });
-  }
+  assertRegistrationWindow(car, setup);
   const registration = await findOne("auction_registrations", { auction_id: auctionId, bidder_id: userId });
   if (!registration) throw Object.assign(new Error("Register for this auction first"), { status: 404, code: "BIDDER_REGISTRATION_REQUIRED" });
   if (registration.status !== "pending_eligibility") {
@@ -139,12 +133,15 @@ export async function refreshBidderEligibility({ auctionId, userId, req }) {
 }
 
 export async function initiateRegistrationCommitment({ auctionId, userId, req }) {
-  const { setup, user } = await getContext(auctionId, userId);
+  const { car, setup, user } = await getContext(auctionId, userId);
   const registration = await findOne("auction_registrations", { auction_id: auctionId, bidder_id: userId });
   if (!registration) throw Object.assign(new Error("Register for the auction first"), { status: 400 });
   if (registration.status === "active") return { registration, alreadyActive: true };
   if (registration.status !== "pending_commitment") throw Object.assign(new Error("Registration is not awaiting commitment"), { status: 409 });
+  assertRegistrationWindow(car, setup);
   const config = normalizeAuctionSetup(setup?.config || {});
+  if (!evaluateEligibility(user, config).eligible) throw Object.assign(new Error("Complete current account verification before paying commitment"), { status: 403 });
+  if (config.commitment?.collectionMode === "manual") throw Object.assign(new Error("Use manual payment instructions and submit your receipt"), { status: 409, code: "MANUAL_COLLECTION_REQUIRED" });
   const amount = commitmentAmount(config);
   if (!amount || amount <= 0) throw Object.assign(new Error("A fixed commitment amount is required for payment initiation"), { status: 422 });
   const platformPolicy = await getAuctionPlatformPolicy();
@@ -157,9 +154,13 @@ export async function initiateRegistrationCommitment({ auctionId, userId, req })
       nonWinnerCommitmentRefundRequired: platformPolicy.nonWinnerCommitmentRefundRequired !== false,
     },
   });
+  if (registration.commitment_status !== "satisfied") await update("auction_registrations", registration.id, { commitment_status: "payment_pending" });
   const result = await initiateBidSecurity({ auctionId, userId, phone: user.phone, amount, registrationId: registration.id, holdId: hold.id, holdType: "commitment" });
-  if (!result.success) throw Object.assign(new Error(result.message || "Unable to initiate commitment"), { status: 502 });
-  await update("auction_registrations", registration.id, { commitment_status: "payment_pending" });
+  if (!result.success) {
+    const latest = await findById("auction_registrations", registration.id);
+    if (latest?.commitment_status === "payment_pending") await update("auction_registrations", registration.id, { commitment_status: "failed" });
+    throw Object.assign(new Error(result.message || "Unable to initiate commitment"), { status: 502 });
+  }
   await create("auction_registration_events", { registration_id: registration.id, event_type: "commitment_initiated", actor_id: userId, metadata: { amount, checkoutID: result.checkoutID } });
   return { ...result, registration: await findById("auction_registrations", registration.id) };
 }
@@ -171,7 +172,12 @@ export async function finalizeCommitmentRegistration({ checkoutRequestID, succes
   if (!registrationId) return null;
   const registration = await findById("auction_registrations", registrationId);
   if (!registration) return null;
-  if (!success) { await update("auction_registrations", registration.id, { commitment_status: "failed", status: "pending_commitment" }); return registration; }
+  // Replayed callbacks cannot revoke an already-confirmed pass or overwrite an administrative restriction.
+  if (registration.commitment_status === "satisfied" && registration.status === ACTIVE && registration.activated_at) return registration;
+  if (!success) {
+    if (registration.commitment_status === "satisfied" || ["suspended", "withdrawn", "disqualified", "expired"].includes(registration.status)) return registration;
+    return update("auction_registrations", registration.id, { commitment_status: "failed", status: "pending_commitment" });
+  }
   // A payment cannot reverse an independent administrative or user withdrawal
   // state. Record the paid commitment but preserve the registration restriction.
   if (["suspended", "withdrawn", "disqualified", "expired"].includes(registration.status)) {
@@ -184,15 +190,18 @@ export async function finalizeCommitmentRegistration({ checkoutRequestID, succes
   // A provider callback proves that money was received; it does not grant
   // bidder eligibility. Re-read the member and current auction requirements
   // before activating the bidder pass.
-  const { setup, user } = await getContext(registration.auction_id, registration.bidder_id);
-  if (!setup || setup.publication_status !== "published") {
-    return update("auction_registrations", registration.id, {
-      commitment_status: "satisfied",
-      commitment_transaction_id: tx.id,
-      commitment_receipt: receipt || null,
-      status: "pending_eligibility",
-      eligibility_status: "pending",
+  const { car, setup, user } = await getContext(registration.auction_id, registration.bidder_id);
+  // A late provider receipt is still money received, not a valid late entry.
+  // Preserve settlement evidence; the existing hold reconciliation/refund workflow owns disposition.
+  if (!registrationWindowOpen(car, setup)) {
+    const expired = await update("auction_registrations", registration.id, {
+      commitment_status: "satisfied", commitment_transaction_id: tx.id,
+      commitment_receipt: receipt || null, status: "expired",
     });
+    await create("auction_registration_events", { registration_id: registration.id,
+      event_type: "commitment_confirmed_after_registration_closed", actor_id: registration.bidder_id,
+      metadata: { transactionId: tx.id, receipt } });
+    return expired;
   }
   const eligibility = evaluateEligibility(user, normalizeAuctionSetup(setup.config || {}));
   if (!eligibility.eligible) {

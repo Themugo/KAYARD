@@ -3,6 +3,7 @@ import { findById, findOne } from "../db/index.js";
 import { isSupabaseConnected } from "./supabase.js";
 import { startAuction } from "../services/auctionLifecycle.service.js";
 import { closeAuction } from "../services/auctionClose.service.js";
+import { scheduledAuctionWindow } from "../services/auctionSetup.contract.js";
 
 // =============================
 // ⏱ AUCTION TIMER ENGINE (OPTIMIZED)
@@ -38,15 +39,16 @@ export const startAuctionTimer = (io) => {
         try {
           const setup = await findOne("auction_setups", { car_id: car._id, publication_status: "published" });
           if (!setup) continue;
-          const dealer = car.dealer ? await findById("users", car.dealer, "commissionBalance,listingsLocked") : null;
+          const dealer = car.dealer ? await findById("users", car.dealer, "role,commissionBalance,listingsLocked") : null;
           if (dealer?.listingsLocked && Number(dealer.commissionBalance || 0) > 0) {
             console.warn(`⚠️ Scheduled auction blocked by dealer listing lock: ${car._id}`);
             continue;
           }
           const config = setup.config || {};
-          const endAt = config.endsAt ? new Date(config.endsAt) : new Date(car.auctionEnd);
-          const durationMs = endAt.getTime() - now.getTime();
-          if (!Number.isFinite(durationMs) || durationMs < 24 * 60 * 60 * 1000) continue;
+          const window = scheduledAuctionWindow(config, dealer?.role ?? null, Date.now());
+          if (!window) continue;
+          const endAt = new Date(window.end);
+          const durationMs = window.durationMs;
           const result = await startAuction({
             carId: car._id,
             durationMs,
@@ -60,6 +62,16 @@ export const startAuctionTimer = (io) => {
         } catch (error) {
           console.warn(`⚠️ Scheduled auction start skipped for ${car._id}: ${error.message}`);
         }
+      }
+
+      // A manual auction that never opened (outage or moderation) must still
+      // produce a no-sale outcome and reconcile dealer-held security.
+      const missed = await Car.find({ auctionStatus: "draft", auctionEnd: { $lte: now } }).select("_id");
+      for (const car of missed) {
+        try {
+          const setup = await findOne("auction_setups", { car_id: car._id, publication_status: "published" });
+          if (setup?.config?.commitment?.collectionMode === "manual") await closeAuction(car._id, { reason: "missed_schedule" });
+        } catch (error) { console.warn("Missed scheduled auction reconciliation failed", car._id, error.message); }
       }
 
       // =============================

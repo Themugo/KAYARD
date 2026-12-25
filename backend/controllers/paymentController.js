@@ -46,6 +46,16 @@ export const initiatePayment = async (req, res) => {
     // Settlement mode is selected by the published auction/dealer configuration.
     // KAYARD does not silently convert direct settlement into escrow.
     const normalizedType = type === "buy" || type === "direct" ? "purchase" : type;
+    if (carId && ["bid", "auction_win", "purchase"].includes(normalizedType)) {
+      const setup = await findOne("auction_setups", { car_id: carId, publication_status: "published" });
+      if (normalizedType === "purchase" && setup?.config?.commitment?.collectionMode === "manual") {
+        const car = await findById("cars",carId);
+        if (["draft","live"].includes(car?.auctionStatus || car?.auction_status)) return res.status(409).json({success:false,code:"USE_AUCTION_ROOM",message:"This vehicle is committed to a scheduled auction."});
+      }
+      if (normalizedType !== "purchase" && setup?.config?.biddingMode === "commitment_only") {
+        return res.status(409).json({ success: false, code: "USE_AUCTION_ROOM", message: "Use the published auction room and its dealer balance instructions. No separate bid or winner STK payment is accepted for this mode." });
+      }
+    }
 
     // Vehicle escrow is funded into the administrator-configured custody
     // bank account. M-Pesa STK is not a vehicle escrow rail because the

@@ -56,7 +56,7 @@ describe("auction endpoints never expose soft-deleted vehicles", () => {
     findAll.mockResolvedValue([{ car_id: "c1", config: { startsAt: new Date(Date.now() + 86400000).toISOString() } }]);
     carFind.mockReturnValue({ lean: async () => [] });
     await listAuctions({ query: { status: "draft" } }, res());
-    expect(carFind.mock.calls[0][0]).toMatchObject({ deletedAt: { $exists: false }, status: { $ne: "rejected" }, id: { $in: ["c1"] } });
+    expect(carFind.mock.calls[0][0]).toMatchObject({ deletedAt: { $exists: false }, status: "available", id: { $in: ["c1"] } });
   });
 
   test("published upcoming setup is openable before the car lifecycle row is mirrored", async () => {

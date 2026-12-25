@@ -3,17 +3,31 @@ import { render, screen, waitFor, fireEvent } from '@testing-library/react';
 import AdminAuctionAudiencePanel from '../../pages/admin/AdminAuctionAudiencePanel';
 import WinnerHandoverPanel from '../../components/auction/WinnerHandoverPanel';
 import { AuctionComments } from '../../components/auction/AuctionEngagement';
-import { auctionEngagementAPI, walletAPI } from '../../api/api';
+import { auctionEngagementAPI, walletAPI, auctionAdminAPI } from '../../api/api';
 
 vi.mock('../../context/SocketContext', () => ({ useSocket: () => ({ on: () => () => {} }) }));
 vi.mock('../../api/api', () => ({
   auctionEngagementAPI: { reported: vi.fn(), removeComment: vi.fn(), handover: vi.fn(), comments: vi.fn(), report: vi.fn() },
+  auctionAdminAPI: { getPlatformPolicy: vi.fn(), updatePlatformPolicy: vi.fn() },
   walletAPI: { adminAccounts: vi.fn(), reviewAccount: vi.fn() },
 }));
 const e = auctionEngagementAPI as any; const w = walletAPI as any;
-beforeEach(() => vi.clearAllMocks());
+beforeEach(() => { vi.clearAllMocks(); (auctionAdminAPI.getPlatformPolicy as any).mockResolvedValue({policy:{allowCommitmentOnlyDealerAuctions:false},commitmentOnlyCertified:false}); });
 
 describe('admin audience panel', () => {
+  it('keeps manual auction activation gated by runtime certification and explicit administrator confirmation', async () => {
+    w.adminAccounts.mockResolvedValue({accounts:[]}); e.reported.mockResolvedValue({comments:[]});
+    const policy={allowCommitmentOnlyDealerAuctions:false,successFeePercent:0,nonWinnerCommitmentRefundRequired:true};
+    (auctionAdminAPI.getPlatformPolicy as any).mockResolvedValueOnce({policy,commitmentOnlyCertified:true}).mockResolvedValueOnce({policy,commitmentOnlyCertified:true}).mockResolvedValueOnce({policy:{...policy,allowCommitmentOnlyDealerAuctions:true},commitmentOnlyCertified:true});
+    (auctionAdminAPI.updatePlatformPolicy as any).mockResolvedValue({});
+    render(<AdminAuctionAudiencePanel/>);
+    const button=await screen.findByRole('button',{name:'Enable commitment-only auctions'});
+    expect(button).toBeDisabled();
+    fireEvent.click(screen.getByRole('checkbox'));
+    fireEvent.click(button);
+    await waitFor(()=>expect(auctionAdminAPI.updatePlatformPolicy).toHaveBeenCalledWith({...policy,allowCommitmentOnlyDealerAuctions:true}));
+    expect(await screen.findByText(/Enabled: approved dealers/)).toBeInTheDocument();
+  });
   it('verifies a pending dealer account and hides a reported comment', async () => {
     w.adminAccounts.mockResolvedValue({ accounts: [{ id: 'a1', kind: 'till', shortcode: '174379', tillNumber: '522522', ownerName: 'Kenya Motors', ownerEmail: 'k@m.ke' }] });
     e.reported.mockResolvedValue({ comments: [{ id: 'c1', auctionId: 'x1', author: 'K-AAAA1111', body: 'pay me directly', reports: 2, reasons: ['scam'] }] });

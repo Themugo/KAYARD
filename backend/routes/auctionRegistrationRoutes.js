@@ -20,14 +20,14 @@ router.get("/:id/room", validateObjectId, asyncHandler(async (req, res) => {
 // published, and serializes explicit allow-lists. It never returns the raw `cars` row or the raw `auction_setups` row (reserve price, dealer phone,
 // chassis number, highest bidder, seller/organizer ids, payout destination, fulfilment details, readiness snapshot ...).
 const REGISTRATION_PUBLIC_CAR_STATUSES = new Set(["available", "sold"]);
-const REGISTRATION_CAR_FIELDS = ["id", "title", "brand", "model", "year", "price", "mileage", "coverImage", "images", "auctionStatus", "auctionStartTime", "auctionEnd", "startingBid", "currentBid", "bidsCount", "allowBid", "status"];
+const REGISTRATION_CAR_FIELDS = ["id", "paymentReference", "title", "brand", "model", "year", "price", "mileage", "coverImage", "images", "auctionStatus", "auctionStartTime", "auctionEnd", "startingBid", "currentBid", "bidsCount", "allowBid", "status"];
 const pickFields = (src, fields) => Object.fromEntries(fields.filter((k) => src[k] !== undefined).map((k) => [k, src[k]]));
 const registrationSetupView = (setup) => {
   const c = setup.config || {};
   return {
     car_id: setup.car_id,
     publication_status: setup.publication_status,
-    config: { termsVersion: c.termsVersion, bidIncrement: c.bidIncrement, settlement: { mode: c.settlement?.mode }, commitment: { recipient: c.commitment?.recipient, refundable: c.commitment?.refundable } },
+    config: { biddingMode: c.biddingMode, termsVersion: c.termsVersion, bidIncrement: c.bidIncrement, settlement: { mode: c.settlement?.mode }, commitment: { collectionMode: c.commitment?.collectionMode, recipient: c.commitment?.recipient, refundable: c.commitment?.refundable } },
   };
 };
 

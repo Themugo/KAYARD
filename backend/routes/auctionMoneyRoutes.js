@@ -7,6 +7,7 @@ import { validateObjectId } from "../middleware/validate.js";
 import { requestDealerRefund, listDealerRefunds, markDealerRefunded } from "../services/auctionDealerRefund.service.js";
 import { listDealerFees } from "../services/auctionSuccessFee.service.js";
 import { dealerOrgAccess } from "../middleware/dealerOrgAccess.js";
+import { manualSecurityInstructions, submitManualSecurity, listManualReviews, reviewManualPayment, submitManualBalance } from "../services/auctionManualCollection.service.js";
 import { listForDealer, saveMethod, listForAuctionWinner } from "../services/dealerBalancePaymentMethods.service.js";
 
 /** Mounted at /api/auctions */
@@ -16,13 +17,30 @@ auctionRefundRoutes.get("/:id/balance-payment-methods", protect, validateObjectI
   res.set("Cache-Control", "no-store");
   res.json({ success: true, ...(await listForAuctionWinner({ auctionId: req.params.id, userId: req.user.id })) });
 }));
+auctionRefundRoutes.get("/:id/manual-deposit", protect, validateObjectId, asyncHandler(async (req,res)=>{
+  res.set("Cache-Control","no-store");
+  res.json({success:true,...await manualSecurityInstructions({auctionId:req.params.id,userId:req.user.id,holdType:req.query.type||"commitment"})});
+}));
+auctionRefundRoutes.post("/:id/manual-deposit", protect, validateObjectId, asyncHandler(async (req,res)=>{
+  res.json({success:true,...await submitManualSecurity({auctionId:req.params.id,userId:req.user.id,holdType:req.body?.type||"commitment",body:req.body})});
+}));
+auctionRefundRoutes.post("/:id/manual-balance", protect, validateObjectId, asyncHandler(async (req,res)=>{
+  res.json({success:true,...await submitManualBalance({auctionId:req.params.id,userId:req.user.id,body:req.body})});
+}));
 auctionRefundRoutes.post("/:id/refund-request", protect, validateObjectId, asyncHandler(async (req, res) => {
-  res.json({ success: true, refund: await requestDealerRefund({ auctionId: req.params.id, userId: req.user.id }) });
+  res.json({ success: true, refund: await requestDealerRefund({ auctionId: req.params.id, userId: req.user.id, holdType: req.body?.type || "commitment" }) });
 }));
 
 /** Mounted at /api/dealer, BEFORE dealerRoutes (which ends in a catch-all 404). Owner-only: refunds and fees are the dealership owner's. */
 export const dealerAuctionMoneyRoutes = express.Router();
 const guard = [protect, allowRoles("dealer"), requireDealerVerification];
+dealerAuctionMoneyRoutes.get("/auction-payment-reviews", ...guard, asyncHandler(async (req,res)=>{
+  res.set("Cache-Control","no-store");
+  res.json({success:true,reviews:await listManualReviews(req.user.id)});
+}));
+dealerAuctionMoneyRoutes.post("/auction-payment-reviews/:kind/:id", ...guard, validateObjectId, asyncHandler(async (req,res)=>{
+  res.json({success:true,...await reviewManualPayment({id:req.params.id,kind:req.params.kind,dealerId:req.user.id,body:req.body})});
+}));
 dealerAuctionMoneyRoutes.get("/auction-refunds", ...guard, asyncHandler(async (req, res) => {
   res.json({ success: true, ...(await listDealerRefunds(req.user.id)) });
 }));

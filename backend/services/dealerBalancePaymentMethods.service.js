@@ -1,6 +1,7 @@
 // The dealer's own receiving methods for the BALANCE a buyer pays the dealer directly (Paybill, Till, Bank, Cash).
 // Not KAYARD M-Pesa: nothing here initiates, verifies or settles a payment, and the amount is never taken from these records.
 import { findAll, findOne, create, update } from "../db/index.js";
+import { getSupabase } from "../utils/supabase.js";
 import { logAuditEvent } from "./auditService.js";
 
 export const METHOD_TYPES = Object.freeze(["paybill", "till", "bank", "cash"]);
@@ -75,5 +76,17 @@ export const listForAuctionWinner = async ({ auctionId, userId }) => {
   const winner = outcome?.winnerUserId || outcome?.winner_user_id;
   if (!outcome || !winner || String(winner) !== String(userId) || !["payment_due", "payment_received"].includes(outcome.status)) throw err("No balance payment is due for you on this auction", 403, "NOT_BALANCE_PAYER");
   const organizer = outcome.organizerId || outcome.organizer_id;
-  return { dealerNotice: "These are the dealership's own payment details. Paying here is NOT a KAYARD M-Pesa payment; keep your proof of payment and tell the dealer.", methods: await listForBuyer(organizer) };
+  const setup = await findOne("auction_setups",{car_id:auctionId,publication_status:"published"});
+  if (setup?.config?.commitment?.collectionMode === "manual") {
+    const {data:dest,error}=await getSupabase().rpc("kayard_manual_collection_current",{p_car_id:auctionId});
+    if(error) throw err("Dealer payment details could not be confirmed",503);
+    const reconciled=(outcome.securityReconciliationStatus||outcome.security_reconciliation_status)==="reconciled";
+    const due=Number(outcome.paymentDueAmount??outcome.payment_due_amount);
+    const manualProof=outcome.manualBalanceProof||outcome.manual_balance_proof;
+    const methods=dest&&outcome.status==="payment_due"&&reconciled&&due>0&&(!manualProof||manualProof.status==="reject")?[{type:dest.kind,details:dest.kind==="paybill"?{businessNumber:dest.shortcode,accountReference:dest.paymentReference,accountName:dest.accountLabel}:{tillNumber:dest.tillNumber,accountName:dest.accountLabel}}]:[];
+    return {dealerNotice:"Pay the verified dealership directly, not KAYARD. Submit the receipt for dealer confirmation. Never pay twice while verification is pending.",methods,manual:true,amount:due,proofStatus:manualProof?.status||null,receipt:manualProof?.receipt||null,canSubmit:methods.length>0&&Date.parse(outcome.paymentDueAt||outcome.payment_due_at)>Date.now()};
+  }
+  const car=await findOne("cars",{id:auctionId});
+  const methods=(await listForBuyer(organizer)).map(m=>m.type==="paybill"&&car?.paymentReference?{...m,details:{...m.details,accountReference:car.paymentReference}}:m);
+  return { dealerNotice: "These are the dealership's own payment details. Paying here is NOT a KAYARD M-Pesa payment; keep your proof of payment and tell the dealer.", methods };
 };

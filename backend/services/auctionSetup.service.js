@@ -3,6 +3,8 @@ import { logActionFromReq } from '../utils/securityLogger.js';
 import { normalizeAuctionSetup, validateConfig, vehicleReadiness } from './auctionSetup.contract.js';
 import { getAuctionPlatformPolicy, enforceAuctionPlatformPolicy, getDealerAuctionCapabilities } from './auctionPlatformPolicy.service.js';
 import { assertPrivateSellerAuctionEligible } from './privateSellerAuctionEligibility.service.js';
+import { getDealerPaymentAccount } from "./dealerPaymentAccount.service.js";
+import { listForBuyer } from './dealerBalancePaymentMethods.service.js';
 import { assertOwnerMayAuction } from './personalAuctionGrant.service.js';
 
 // Phase 14.9: an auction configuration may only be created or changed while the vehicle is a live, unsold, unreserved listing with no
@@ -42,7 +44,8 @@ export async function saveAuctionSetup({ carId, userId, body, req }) {
   if (existing?.publication_status === "published") throw Object.assign(new Error("Published auction setup is immutable; submit a controlled amendment"), { status: 409 });
 
   const config = normalizeAuctionSetup(body.config || body);
-  const validationErrors = [...validateConfig(config), ...enforceAuctionPlatformPolicy(config, await getAuctionPlatformPolicy())];
+  const owner = await findById("users", userId);
+  const validationErrors = [...validateConfig(config, { ownerRole: owner?.role ?? null }), ...enforceAuctionPlatformPolicy(config, await getAuctionPlatformPolicy())];
   const readiness = vehicleReadiness(car, config);
   const status = validationErrors.length === 0 && readiness.publishable ? "ready" : "draft";
   const payload = {
@@ -70,7 +73,19 @@ export async function publishAuctionSetup({ carId, userId, req }) {
   if (setup.publication_status === "published") return { setup, alreadyPublished: true }; // idempotent repeat
   assertAuctionSetupAllowed(car);
   const config = normalizeAuctionSetup(setup.config || {});
-  const validationErrors = [...validateConfig(config), ...enforceAuctionPlatformPolicy(config, await getAuctionPlatformPolicy())];
+  const owner = await findById("users", userId);
+  const validationErrors = [...validateConfig(config, { ownerRole: owner?.role ?? null }), ...enforceAuctionPlatformPolicy(config, await getAuctionPlatformPolicy())];
+  if (car.status !== "available") validationErrors.push("Publish the vehicle listing before publishing its auction.");
+  if (!(Date.parse(config.startsAt) > Date.now())) validationErrors.push("Auction start must be in the future.");
+  if (config.registrationDeadline && !(Date.parse(config.registrationDeadline) > Date.now())) validationErrors.push("Registration deadline must be in the future.");
+  if (config.biddingMode === "commitment_only") {
+    if (owner?.role !== "dealer") validationErrors.push("Commitment-only bidding is available to dealerships only.");
+    if (config.commitment?.collectionMode !== "manual" && config.settlement?.mode === "direct" && !(await listForBuyer(userId)).length) validationErrors.push("Configure an enabled dealer balance payment method in Banking first.");
+  }
+  if (config.commitment?.collectionMode === "manual") {
+    const account = await getDealerPaymentAccount(userId);
+    if (account?.collectionMode !== "manual" || account.status !== "verified") validationErrors.push("Configure a manual collection account in Banking and obtain KAYARD verification first.");
+  }
   const readiness = vehicleReadiness(car, config);
   if (validationErrors.length || !readiness.publishable) {
     const error = new Error("Auction is not publishable");
@@ -90,7 +105,7 @@ export async function publishAuctionSetup({ carId, userId, req }) {
   // Mirror the immutable published schedule onto the canonical car lifecycle
   // row so the server can start the auction automatically at the configured
   // time without creating a second scheduler/data source.
-  await update("cars", carId, {
+  if (config.commitment?.collectionMode !== "manual") await update("cars", carId, {
     auctionStartTime: config.startsAt,
     auctionEnd: config.endsAt,
     auctionStatus: "draft",

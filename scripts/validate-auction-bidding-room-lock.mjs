@@ -4,7 +4,7 @@ import path from 'node:path';
 const root = process.cwd();
 const read = (p) => fs.readFileSync(path.join(root, p), 'utf8');
 const checks = [
-  ['registration service hard-closes live auction', read('backend/services/auctionRegistration.service.js').includes('AUCTION_BIDDING_ROOM_CLOSED')],
+  ['registration service hard-closes live auction', read('backend/services/auctionRegistration.service.js').includes('assertRegistrationWindow(car, setup)') && read('backend/services/auctionWindow.js').includes('AUCTION_REGISTRATION_CLOSED') && read('backend/services/auctionWindow.js').includes('now < Math.min(start, deadline)')],
   ['public room-state endpoint exists', read('backend/routes/auctionRegistrationRoutes.js').includes('/room')],
   ['room service distinguishes bidding-open and registration-open', (() => { const s=read('backend/services/auctionRoom.service.js'); return s.includes('biddingOpen') && s.includes('registrationOpen'); })()],
   ['database trigger blocks late registrations', read('supabase/migrations/20261002210000_auction_bidding_room_lock.sql').includes('trg_prevent_late_auction_registration')],

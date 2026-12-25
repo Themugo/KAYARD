@@ -201,6 +201,7 @@ export const dealerAPI = {
   upgrade:      (body: any) => api.post('/dealer/upgrade', body).then(unwrap),
   getSubscription: () => api.get('/subscriptions/my-subscription').then(unwrap),
   getSubscriptionPlans: () => api.get('/subscriptions/plans').then(unwrap),
+  upgradeSubscription: (body: { planId: string; phone: string }, attempt: string) => api.post('/subscriptions/upgrade', body, { headers: { 'x-idempotency-key': attempt } }).then(unwrap),
   getUsageLimits: () => api.get('/subscriptions/usage-limits').then(unwrap),
   cancelSubscription: () => api.post('/subscriptions/cancel').then(unwrap),
   reactivateSubscription: () => api.post('/subscriptions/reactivate').then(unwrap),
@@ -485,6 +486,8 @@ export const transactionsAPI = {
 
 // ── AUCTION ADMIN ─────────────────────────────────────
 export const auctionAdminAPI = {
+  getPlatformPolicy: () => api.get('/auctions/platform/policy').then(unwrap),
+  updatePlatformPolicy: (body: any) => api.put('/auctions/platform/policy', body).then(unwrap),
   start:     (carId: string, body: any)  => api.post(`/auction-admin/${carId}/start`, body).then(unwrap),
   end:       (carId: string)        => api.post(`/auction-admin/${carId}/end`).then(unwrap),
   extend:    (carId: string, body: any)  => api.post(`/auction-admin/${carId}/extend`, body).then(unwrap),
