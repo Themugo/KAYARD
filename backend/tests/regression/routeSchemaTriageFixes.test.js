@@ -3,7 +3,7 @@
 import { describe, it, expect, jest } from "@jest/globals";
 import { mapKeyOut } from "../../utils/fieldMap.js";
 import errorHandler from "../../middleware/errorHandler.js";
-import { idempotencyCheck } from "../../middleware/idempotency.js";
+import { idempotencyCheck, buildBidIdempotencyKey } from "../../middleware/idempotency.js";
 
 const runHandler = (err) => {
   const res = { headersSent: false, writableEnded: false, statusCode: 200, body: null,
@@ -42,6 +42,21 @@ describe("error classification", () => {
 });
 
 describe("FIN-3 idempotency middleware", () => {
+  it.each([{}, { "x-idempotency-key": "same-client-key" }])("defers bid idempotency before authentication and route params (%p)", async (headers) => {
+    const next = jest.fn();
+    await idempotencyCheck({ method: "POST", headers, path: "/car-id/bid", params: {}, body: { amount: 101000 } }, {}, next);
+    expect(next).toHaveBeenCalledTimes(1);
+  });
+  it.each([{}, { "x-idempotency-key": "same-client-key" }])("scopes bid keys by authenticated user, auction and amount (%p)", (headers) => {
+    const req = { user: { id: "buyer-a" }, params: { id: "car-a" }, headers, body: { amount: 101000 } };
+    const key = buildBidIdempotencyKey(req, 10000);
+    expect(key).toMatch(/^bid_v2_[a-f0-9]{64}$/);
+    expect(buildBidIdempotencyKey(req, 10001)).toBe(key);
+    expect(buildBidIdempotencyKey({ ...req, user: { id: "buyer-b" } }, 10001)).not.toBe(key);
+    expect(buildBidIdempotencyKey({ ...req, params: { id: "car-b" } }, 10001)).not.toBe(key);
+    expect(buildBidIdempotencyKey({ ...req, body: { amount: 102000 } }, 10001)).not.toBe(key);
+    expect(buildBidIdempotencyKey({ ...req, user: undefined }, 10001)).toBeNull();
+  });
   it("passes safe methods straight through (no lock, no audit row)", async () => {
     const next = jest.fn();
     await idempotencyCheck({ method: "GET", headers: {}, path: "/escrow", params: {}, body: {} }, {}, next);
