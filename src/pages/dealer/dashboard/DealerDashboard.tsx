@@ -527,6 +527,12 @@ export default function DealerDashboard({ user, onOpenAuth, onNavigate }) {
     else sorted.sort((a, b) => time(b) - time(a));
     return sorted;
   }, [myListings, invQuery, invStatus, invSort, invPerformance]);
+  const [inventoryPage, setInventoryPage] = useState(1);
+  const [inventoryPageSize, setInventoryPageSize] = useState(25);
+  const inventoryPageCount = Math.max(1, Math.ceil(visibleListings.length / inventoryPageSize));
+  const currentInventoryPage = Math.min(inventoryPage, inventoryPageCount);
+  const pageListings = visibleListings.slice((currentInventoryPage - 1) * inventoryPageSize, currentInventoryPage * inventoryPageSize);
+  useEffect(() => { setInventoryPage(1); }, [invQuery, invStatus, invSort, invPerformance, inventoryPageSize]);
   const activeListings = (myListings as any[]).filter((l) => l.status !== 'sold');
   const soldListings = (myListings as any[]).filter((l) => l.status === 'sold');
   const [soldTargetId, setSoldTargetId] = useState<string | null>(null);
@@ -535,6 +541,9 @@ export default function DealerDashboard({ user, onOpenAuth, onNavigate }) {
   const [soldBusy, setSoldBusy] = useState(false);
   const [soldError, setSoldError] = useState<string | null>(null);
   const [showSold, setShowSold] = useState(false);
+  const [soldPreviewPage, setSoldPreviewPage] = useState(1);
+  const soldPreviewPages = Math.max(1, Math.ceil(soldListings.length / 25));
+  const soldPreviewCurrent = Math.min(soldPreviewPage, soldPreviewPages);
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [deleteError, setDeleteError] = useState<string | null>(null);
   // Bulk selection (the server re-checks every record and the caller's permission; this is only the control surface).
@@ -548,9 +557,9 @@ export default function DealerDashboard({ user, onOpenAuth, onNavigate }) {
   };
   // A selection never silently reaches vehicles the filter has hidden: drop ids that are no longer visible.
   useEffect(() => {
-    const visible = new Set((visibleListings as any[]).map((c) => String(c.id || c._id)));
+    const visible = new Set((pageListings as any[]).map((c) => String(c.id || c._id)));
     setSelectedIds((prev) => (prev.every((id) => visible.has(id)) ? prev : prev.filter((id) => visible.has(id))));
-  }, [visibleListings]);
+  }, [visibleListings, currentInventoryPage, inventoryPageSize]);
   const runBulk = async (kind: 'delete' | 'pause' | 'publish') => {
     if (bulkBusy || selectedIds.length === 0) return;
     setBulkBusy(true); setBulkReport(null);
@@ -1419,7 +1428,7 @@ export default function DealerDashboard({ user, onOpenAuth, onNavigate }) {
                         <option value="price_asc">Price: low to high</option>
                         <option value="views">Most viewed</option>
                       </select>
-                      <p className="col-span-2 text-xs text-[#475569] sm:ml-auto" data-testid="inventory-count">Showing {visibleListings.length} of {invStatus === 'sold' ? soldListings.length : activeListings.length} {invStatus === 'sold' ? 'sold' : 'active'}</p>
+                      <p className="col-span-2 text-xs text-[#475569] sm:ml-auto" data-testid="inventory-count">Showing {visibleListings.length ? (currentInventoryPage - 1) * inventoryPageSize + 1 : 0}–{Math.min(currentInventoryPage * inventoryPageSize, visibleListings.length)} of {visibleListings.length} matching · {invStatus === 'sold' ? soldListings.length : activeListings.length} {invStatus === 'sold' ? 'sold' : 'active'}</p>
                     </div>
                   )}
                   {bulkReport && (
@@ -1429,12 +1438,12 @@ export default function DealerDashboard({ user, onOpenAuth, onNavigate }) {
                       <button type="button" onClick={() => setBulkReport(null)} className="mt-2 text-xs font-bold underline">Dismiss</button>
                     </div>
                   )}
-                  {visibleListings.some(isBulkEligible) && (
+                  {pageListings.some(isBulkEligible) && (
                     <div className="mb-3 flex flex-wrap items-center gap-2 rounded-xl border border-[#D7E7E4] bg-[#F7FBFA] px-3 py-2" data-testid="bulk-toolbar">
                       <label className="inline-flex min-h-10 items-center gap-2 text-sm font-semibold text-[#0A3340]">
                         <input type="checkbox" data-testid="bulk-select-all" aria-label="Select all eligible vehicles on this page"
-                          checked={visibleListings.filter(isBulkEligible).length > 0 && visibleListings.filter(isBulkEligible).every((c) => selectedIds.includes(String(c.id || c._id)))}
-                          onChange={(e) => setSelectedIds(e.target.checked ? visibleListings.filter(isBulkEligible).map((c) => String(c.id || c._id)) : [])} className="h-4 w-4" />
+                          checked={pageListings.filter(isBulkEligible).length > 0 && pageListings.filter(isBulkEligible).every((c) => selectedIds.includes(String(c.id || c._id)))}
+                          onChange={(e) => setSelectedIds(e.target.checked ? pageListings.filter(isBulkEligible).map((c) => String(c.id || c._id)) : [])} className="h-4 w-4" />
                         Select all
                       </label>
                       <span className="text-xs text-[#475569]" aria-live="polite" data-testid="bulk-count">{selectedIds.length} selected</span>
@@ -1465,7 +1474,7 @@ export default function DealerDashboard({ user, onOpenAuth, onNavigate }) {
                       </div>
                     ) : visibleListings.length === 0 ? (
                       <p className="text-sm text-[#64748B] text-center py-8" data-testid="inventory-no-match">{activeListings.length === 0 && invStatus !== 'sold' ? 'No active vehicles. Add a vehicle or open the Sold list below.' : 'No vehicles match your search or filter.'}</p>
-                    ) : visibleListings.map((car, rowIdx) => {
+                    ) : pageListings.map((car, rowIdx) => {
                       const image = car.images?.[0]?.thumb || car.images?.[0]?.url;
                       const carId = String(car.id || car._id);
                       const label = vehicleDisplayName(car);
@@ -1490,15 +1499,15 @@ export default function DealerDashboard({ user, onOpenAuth, onNavigate }) {
                         car.city || car.location_city || '',
                       ].filter(Boolean).join(' · ');
                       return (
-                        <div key={car.id} data-testid="inventory-row" className="rounded-2xl border border-[#D7E7E4] bg-white p-3 shadow-[0_2px_10px_rgba(11,29,58,0.04)] transition hover:border-[#176B87]/40 hover:shadow-[0_8px_22px_rgba(11,29,58,0.08)] sm:p-4">
+                        <div key={car.id} data-testid="inventory-row" className="dcc-stock-row rounded-xl border border-[#D7E7E4] bg-white p-2 sm:p-3">
                           <div className="dcc-inventory-layout">
                             {isBulkEligible(car) && <input type="checkbox" data-testid="bulk-row-select" aria-label={`Select ${label}`} checked={selectedIds.includes(carId)} onChange={(e) => setSelectedIds((prev) => (e.target.checked ? [...prev, carId] : prev.filter((x) => x !== carId)))} className="h-4 w-4 shrink-0 self-start sm:self-center" />}
                             <span className="hidden sm:inline min-w-9 text-center text-sm font-bold text-[#475569] shrink-0" aria-label={car.listingNumber != null ? `Listing number ${car.listingNumber}` : 'Listing number not assigned'} data-testid="inventory-row-number">{car.listingNumber != null ? `#${car.listingNumber}` : '—'}</span>
                             <ListingThumb src={image} fallback={car.images?.[0]?.url} alt={label} count={photoCount} priority={rowIdx < 3} className="dcc-inventory-photo" />
                             <div className="dcc-inventory-info min-w-0">
                               <p className="break-words text-[15px] font-bold text-[#0A3340]"><span className="sm:hidden mr-1.5 rounded-md bg-[#EEF7F5] px-1.5 py-0.5 text-xs font-bold text-[#475569]" data-testid="inventory-row-number-mobile">{car.listingNumber != null ? `#${car.listingNumber}` : '—'}</span>{label}</p>
-                              <p className="text-sm font-semibold text-[#176B87]">{car.price == null ? 'Price unavailable' : `Ksh ${Number(car.price).toLocaleString('en-KE')}`} • {car.views == null ? 'Views unavailable' : `${Number(car.views).toLocaleString('en-KE')} views`}</p>
-                              <p className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-xs text-[#475569]" data-testid="inventory-engagement"><span>{recordedViews(car) === null ? 'View data unavailable' : recordedViews(car) === 0 ? 'No recorded views' : 'Viewed'}</span><span>{car.leads == null ? 'Enquiries unavailable' : Number(car.leads).toLocaleString('en-KE') + ' enquiries'}</span></p>
+                              <p className="text-sm font-semibold text-[#176B87]">{car.price == null ? 'Price unavailable' : `Ksh ${Number(car.price).toLocaleString('en-KE')}`} • {recordedViews(car) === null ? 'Views unavailable' : `${recordedViews(car)?.toLocaleString('en-KE')} ${recordedViews(car) === 1 ? 'view' : 'views'}`}</p>
+                              <p className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-xs text-[#475569]" data-testid="inventory-engagement"><span>{car.leads == null || car.leads === '' || !Number.isFinite(Number(car.leads)) || Number(car.leads) < 0 ? 'Enquiries unavailable' : Number(car.leads).toLocaleString('en-KE') + (Number(car.leads) === 1 ? ' enquiry' : ' enquiries')}</span></p>
                               {car.paymentReference && <p className="text-xs text-[#475569]">Payment reference: {car.paymentReference}</p>}
                               {detailLine && <p className="text-xs text-[#475569]" data-testid="inventory-details">{detailLine}</p>}
                               {updated && <p className="text-xs text-[#475569]">Updated {updated}</p>}
@@ -1555,6 +1564,13 @@ export default function DealerDashboard({ user, onOpenAuth, onNavigate }) {
                       );
                     })}
                   </div>
+                  {visibleListings.length > 0 && <nav aria-label="Inventory pagination" className="mt-4 flex flex-wrap items-center gap-3 text-sm text-[#0A3340]">
+                    <span>Showing {(currentInventoryPage - 1) * inventoryPageSize + 1}–{Math.min(currentInventoryPage * inventoryPageSize, visibleListings.length)} of {visibleListings.length}</span>
+                    <label className="ml-auto">Rows <select aria-label="Vehicles per page" value={inventoryPageSize} onChange={e => setInventoryPageSize(Number(e.target.value))} className="rounded-lg border p-2"><option>25</option><option>50</option><option>100</option></select></label>
+                    <button type="button" disabled={currentInventoryPage === 1} onClick={() => setInventoryPage(currentInventoryPage - 1)} className="min-h-11 rounded-lg border px-3 disabled:opacity-40">Previous</button>
+                    <span>Page {currentInventoryPage} of {inventoryPageCount}</span>
+                    <button type="button" disabled={currentInventoryPage === inventoryPageCount} onClick={() => setInventoryPage(currentInventoryPage + 1)} className="min-h-11 rounded-lg border px-3 disabled:opacity-40">Next</button>
+                  </nav>}
                   {soldListings.length > 0 && invStatus !== 'sold' && (
                     <div className="mt-6 border-t border-[#D7E7E4] pt-4" data-testid="sold-section">
                       <button type="button" onClick={() => setShowSold((v) => !v)} aria-expanded={showSold} className="w-full min-h-10 flex items-center justify-between text-left text-sm font-bold text-[#0A3340] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0A3340] rounded-lg">
@@ -1563,7 +1579,7 @@ export default function DealerDashboard({ user, onOpenAuth, onNavigate }) {
                       </button>
                       {showSold && (
                         <ul className="mt-3 space-y-2" aria-label="Sold vehicles">
-                          {soldListings.map((car) => {
+                          {soldListings.slice((soldPreviewCurrent - 1) * 25, soldPreviewCurrent * 25).map((car) => {
                             const img = car.images?.[0]?.thumb || car.images?.[0]?.url;
                             const name = vehicleDisplayName(car);
                             return (
@@ -1576,6 +1592,7 @@ export default function DealerDashboard({ user, onOpenAuth, onNavigate }) {
                           })}
                         </ul>
                       )}
+                      {showSold && soldPreviewPages > 1 && <nav aria-label="Sold vehicles pagination" className="mt-3 flex flex-wrap items-center gap-3 text-sm"><button type="button" disabled={soldPreviewCurrent === 1} onClick={() => setSoldPreviewPage(soldPreviewCurrent - 1)} className="min-h-11 rounded-lg border px-3 disabled:opacity-40">Previous</button><span>Page {soldPreviewCurrent} of {soldPreviewPages}</span><button type="button" disabled={soldPreviewCurrent === soldPreviewPages} onClick={() => setSoldPreviewPage(soldPreviewCurrent + 1)} className="min-h-11 rounded-lg border px-3 disabled:opacity-40">Next</button></nav>}
                     </div>
                   )}
                 </>
