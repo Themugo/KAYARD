@@ -53,11 +53,13 @@ export const ListingThumb: React.FC<{
   count?: number;
   className?: string;
   priority?: boolean;
-}> = ({ src, fallback, alt, count = 0, className = '', priority = false }) => {
+}> = (props) => <ListingThumbContent key={JSON.stringify([props.src, props.fallback])} {...props} />;
+
+const ListingThumbContent: React.FC<React.ComponentProps<typeof ListingThumb>> = ({ src, fallback, alt, count = 0, className = '', priority = false }) => {
   const [loaded, setLoaded] = useState(false);
   const [failed, setFailed] = useState(false);
   const [useFallback, setUseFallback] = useState(false);
-  const current = useFallback ? fallback : src;
+  const current = useFallback ? fallback : (src || fallback);
   const showImage = Boolean(current) && !failed;
   return (
     <div className={`relative flex shrink-0 items-center justify-center overflow-hidden rounded-xl bg-gradient-to-b from-[#F3F8F7] to-[#E1EDEB] ${className}`}>
@@ -68,12 +70,12 @@ export const ListingThumb: React.FC<{
           loading={priority ? 'eager' : 'lazy'}
           decoding="async"
           onLoad={() => setLoaded(true)}
-          onError={() => { if (!useFallback && fallback && fallback !== src) { setUseFallback(true); } else { setFailed(true); } }}
+          onError={() => { if (!useFallback && fallback && fallback !== current) { setUseFallback(true); } else { setFailed(true); } }}
           ref={(el) => { if (el?.complete && el.naturalWidth > 0 && !loaded) setLoaded(true); }}
           className={`h-full w-full object-cover transition-opacity duration-300 ${loaded ? 'opacity-100' : 'opacity-0'}`}
         />
       ) : (
-        <Car className="h-7 w-7 text-[#64748B]/70" aria-hidden="true" />
+        <span role="img" aria-label={`Photo not available for ${alt}`}><Car className="h-7 w-7 text-[#64748B]/70" aria-hidden="true" /></span>
       )}
       {showImage && count > 0 && (
         <span className="absolute bottom-1.5 right-1.5 rounded-md bg-[#071F2A]/75 px-1.5 py-0.5 text-[10px] font-bold text-white">
