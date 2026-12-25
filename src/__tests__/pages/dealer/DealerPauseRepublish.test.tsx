@@ -37,7 +37,7 @@ describe('Dealer inventory: pause, republish and status labels', () => {
     const rows = screen.getAllByTestId('inventory-row');
     const active = rows.find((r) => within(r).queryByText('Mazda CX-5'))!;
     const paused = rows.find((r) => within(r).queryByText('Toyota Fielder'))!;
-    expect(within(active).getByText('Active')).toBeTruthy();
+    expect(within(active).getByText('Published')).toBeTruthy();
     expect(within(active).getByTestId('listing-pause')).toBeTruthy();
     expect(within(active).queryByTestId('listing-publish')).toBeNull();
     expect(within(paused).getByText('Paused')).toBeTruthy();
@@ -67,8 +67,8 @@ describe('Dealer inventory: pause, republish and status labels', () => {
     await open();
     expect(within(screen.getByTestId('tile-paused')).getByText('1')).toBeTruthy();
     const options = within(screen.getByLabelText('Filter by status')).getAllByRole('option').map((o) => o.textContent);
-    expect(options).toEqual(['All statuses', 'Active', 'Paused', 'On hold', 'Draft', 'Reserved', 'Sold']);
-    expect(screen.queryByText('Published')).toBeNull();
+    expect(options).toEqual(['All statuses', 'Published', 'Paused', 'On hold', 'Draft', 'Reserved', 'Sold']);
+    expect(within(screen.getAllByTestId('inventory-row')[0]).getByText('Published')).toBeTruthy();
     fireEvent.change(screen.getByLabelText('Filter by status'), { target: { value: 'hidden' } });
     const rows = screen.getAllByTestId('inventory-row');
     expect(rows).toHaveLength(1);

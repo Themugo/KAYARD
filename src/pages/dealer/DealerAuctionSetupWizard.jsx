@@ -45,6 +45,7 @@ export default function DealerAuctionSetupWizard() {
   const { toast } = useToast();
   const [cars, setCars] = useState([]);
   const [selectedCarId, setSelectedCarId] = useState('');
+  const [vehicleQuery, setVehicleQuery] = useState('');
   const [config, setConfig] = useState(emptyConfig());
   const [readiness, setReadiness] = useState(null);
   const [setupStatus, setSetupStatus] = useState('draft');
@@ -112,6 +113,7 @@ export default function DealerAuctionSetupWizard() {
   };
 
   const save = async (publish = false) => {
+    if (saving) return false;
     if (setupLoading || !selectedCarId) { toast('Select a vehicle first', 'error'); return; }
     setSaving(true);
     try {
@@ -121,7 +123,7 @@ export default function DealerAuctionSetupWizard() {
       setSetupStatus(saved.setup?.publication_status || 'draft');
       if (saved.validationErrors?.length) {
         toast(`Saved as draft: ${saved.validationErrors[0]}`, 'info');
-        if (publish) return;
+        if (publish) return false;
       } else toast('Auction setup saved', 'success');
       if (publish) {
         const published = await auctionSetupAPI.publish(selectedCarId);
@@ -129,10 +131,12 @@ export default function DealerAuctionSetupWizard() {
         setReadiness(published.readiness);
         toast('Auction published. Protected setup fields are now locked.', 'success');
       }
+      return true;
     } catch (err) {
       const blockers = err?.response?.data?.readiness?.blockers || [];
       setReadiness(err?.response?.data?.readiness || null);
-      toast(blockers[0] || err?.response?.data?.message || 'Unable to publish auction', 'error');
+      toast(blockers[0] || err?.response?.data?.message || 'Unable to save auction setup', 'error');
+      return false;
     } finally { setSaving(false); }
   };
 
@@ -142,14 +146,15 @@ export default function DealerAuctionSetupWizard() {
 
   return <div className="dealer-auction-setup-experience">
     <div className="dao-setup-shell">
-      <AuctionPremiumHeader kicker="KAYARD.KE AUCTION STUDIO" title="Build an auction people want to enter." description="Shape the economics, timing, bidder requirements, fulfilment rules and settlement policy without leaving the canonical auction setup flow." />
+      <AuctionPremiumHeader kicker="KAYARD.KE AUCTION STUDIO" title="Auction setup" description="Shape the economics, timing, bidder requirements, fulfilment rules and settlement policy without leaving the canonical auction setup flow." />
       {car?.paymentReference && <p style={{fontSize:13,margin:"8px 0"}}>Vehicle payment reference: <strong>{car.paymentReference}</strong></p>}
       <AuctionPremiumStats items={[{ label: 'Stage', value: `${step + 1} / ${steps.length}` }, { label: 'Vehicle', value: selectedTitle }, { label: 'Settlement', value: config.settlement.mode === 'escrow' ? 'Escrow' : 'Direct' }, { label: 'Status', value: setupStatus }]} />
       <div className="dao-setup-card dao-setup-vehicle" style={{ marginBottom: 18 }}>
+        <Field label="Search eligible vehicles"><input type="search" value={vehicleQuery} onChange={e => setVehicleQuery(e.target.value)} placeholder="Make, model, stock number or registration" style={inputStyle} disabled={saving} /></Field>
         <Field label="Vehicle to auction">
           <select value={selectedCarId} onChange={(e) => selectCar(e.target.value)} style={inputStyle} disabled={loading || saving}>
             <option value="">{loading ? 'Loading vehicles…' : 'Select a ready vehicle'}</option>
-            {cars.map((item) => <option key={item._id || item.id} value={item._id || item.id}>{item.title || `${item.brand || ''} ${item.model || ''}`} · {item.registrationNumber || item.registration_number || item.vin || 'Vehicle'}</option>)}
+            {cars.filter(item => String(item._id || item.id) === String(selectedCarId) || [item.title,item.brand,item.model,item.listingNumber,item.registrationNumber,item.registration_number,item.vin].join(' ').toLowerCase().includes(vehicleQuery.trim().toLowerCase())).map((item) => <option key={item._id || item.id} value={item._id || item.id}>{item.title || `${item.brand || ''} ${item.model || ''}`} · {item.registrationNumber || item.registration_number || item.vin || 'Vehicle'}</option>)}
           </select>
         </Field>
         {selectedCarId && <div style={{ marginTop: 12, display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}><span style={{ padding: '5px 9px', borderRadius: 999, background: setupStatus === 'published' ? '#DCFCE7' : '#eef7f5', color: setupStatus === 'published' ? '#166534' : '#0a3340', fontSize: 11, fontWeight: 900 }}>{setupStatus.toUpperCase()}</span><span style={{ color: '#64748B', fontSize: 12, fontWeight: 700 }}>{selectedTitle}</span></div>}
@@ -157,7 +162,7 @@ export default function DealerAuctionSetupWizard() {
 
       {selectedCarId && !setupLoading && <>
         <div className="dao-setup-card" style={{ marginBottom: 18, padding: 12 }}>
-          <div className="dao-setup-stepper">{steps.map((item, i) => <button key={item.id} onClick={() => setStep(i)} disabled={setupStatus === 'published'} className={`dao-setup-step ${i === step ? 'is-active' : ''}`}>{i + 1}. {item.label}</button>)}</div>
+          <div className="dao-setup-stepper">{steps.map((item, i) => <button key={item.id} onClick={() => setStep(i)} aria-current={i === step ? 'step' : undefined} disabled={saving || setupStatus === 'published'} className={`dao-setup-step ${i === step ? 'is-active' : ''}`}>{i + 1}. {item.label}</button>)}</div>
         </div>
 
         {step === 0 && <div style={cardStyle}>
@@ -221,7 +226,7 @@ export default function DealerAuctionSetupWizard() {
 
         <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, marginTop: 18 }}>
           <button onClick={() => setStep((s) => Math.max(0, s - 1))} disabled={step === 0} style={{ padding: '11px 16px', border: '1px solid #d7e7e4', borderRadius: 9, background: '#fff', fontWeight: 900, color: '#12576d' }}><ChevronLeft size={16} /> Back</button>
-          <div style={{ display: 'flex', gap: 10 }}><button onClick={() => save(false)} disabled={saving || setupStatus === 'published'} style={{ padding: '11px 17px', border: '1px solid #d7e7e4', borderRadius: 9, background: '#fff', fontWeight: 900 }}>{saving ? 'Saving…' : 'Save draft'}</button>{step < steps.length - 1 ? <button onClick={() => { save(false); setStep((s) => Math.min(steps.length - 1, s + 1)); }} disabled={!canNext || saving || setupStatus === 'published'} style={{ padding: '11px 18px', border: 0, borderRadius: 9, background: '#0a3340', color: '#fff', fontWeight: 900 }}>Next <ChevronRight size={16} /></button> : <button onClick={() => save(true)} disabled={saving || setupStatus === 'published' || !selectedCarId} style={{ padding: '11px 18px', border: 0, borderRadius: 9, background: publishable ? '#15803D' : '#0a3340', color: '#fff', fontWeight: 900, display: 'inline-flex', gap: 8, alignItems: 'center' }}><Gavel size={16} /> {saving ? 'Publishing…' : setupStatus === 'published' ? 'Published' : 'Save & Publish'}</button>}</div>
+          <div style={{ display: 'flex', gap: 10 }}><button onClick={() => save(false)} disabled={saving || setupStatus === 'published'} style={{ padding: '11px 17px', border: '1px solid #d7e7e4', borderRadius: 9, background: '#fff', fontWeight: 900 }}>{saving ? 'Saving…' : 'Save draft'}</button>{step < steps.length - 1 ? <button onClick={async () => { if (await save(false)) setStep((s) => Math.min(steps.length - 1, s + 1)); }} disabled={!canNext || saving || setupStatus === 'published'} style={{ padding: '11px 18px', border: 0, borderRadius: 9, background: '#0a3340', color: '#fff', fontWeight: 900 }}>Next <ChevronRight size={16} /></button> : <button onClick={() => save(true)} disabled={saving || setupStatus === 'published' || !selectedCarId} style={{ padding: '11px 18px', border: 0, borderRadius: 9, background: publishable ? '#15803D' : '#0a3340', color: '#fff', fontWeight: 900, display: 'inline-flex', gap: 8, alignItems: 'center' }}><Gavel size={16} /> {saving ? 'Publishing…' : setupStatus === 'published' ? 'Published' : 'Save & Publish'}</button>}</div>
         </div>
       </>}
     </div>

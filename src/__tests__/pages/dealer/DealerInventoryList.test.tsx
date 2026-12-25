@@ -2,7 +2,9 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, cleanup, within, fireEvent, waitFor } from '@testing-library/react';
 
 vi.mock('../../../context/AuthContext', () => ({ useAuth: () => ({ signOut: vi.fn() }) }));
+const bulkInventoryStatus = vi.hoisted(() => vi.fn());
 vi.mock('../../../services/dealerPlatformApi', () => ({
+  bulkInventoryStatus,
   getDealerDashboard: vi.fn().mockResolvedValue({ success: true, data: { overview: {} } }),
   getLeads: vi.fn().mockResolvedValue({ success: true, data: { items: [] } }),
   getCustomers: vi.fn().mockResolvedValue({ success: true, data: { items: [] } }),
@@ -25,11 +27,12 @@ vi.mock('../../../services/vehicleApi', () => ({ getMyListings: vi.fn().mockReso
 vi.mock('../../../features/escrow/ParticipantEscrowDesk', () => ({ ParticipantEscrowDesk: () => <div /> }));
 
 import DealerDashboard from '../../../pages/dealer/dashboard/DealerDashboard';
+import { getMyListings } from '../../../services/vehicleApi';
 
 const renderIt = () => render(<DealerDashboard user={{ id: 'd1', name: 'Amani', role: 'dealer', dealerApprovalStatus: 'approved', accessState: 'active' }} onOpenAuth={vi.fn()} onNavigate={vi.fn()} />);
 
 describe('Dealer inventory list', () => {
-  beforeEach(() => { window.history.replaceState({}, '', '/?nav=dealer-dashboard&section=inventory'); });
+  beforeEach(() => { window.history.replaceState({}, '', '/?nav=dealer-dashboard&section=inventory'); bulkInventoryStatus.mockReset(); });
   afterEach(() => cleanup());
 
   it('numbers rows, shows thumbnail photo count and the seller-entered details only', async () => {
@@ -40,7 +43,7 @@ describe('Dealer inventory list', () => {
     const details = screen.getAllByTestId('inventory-details').map((n) => n.textContent);
     expect(details.some((d) => d === '2016 · 165,000 km · Nairobi')).toBe(true);
     expect(details.some((d) => d === '2018')).toBe(true);
-    expect(screen.getByTestId('inventory-count').textContent).toContain('Showing 2 of 2');
+    expect(screen.getByTestId('inventory-count').textContent).toContain('Showing 1–2 of 2 matching · 2 non-sold');
   });
 
   it('searches, filters by status and sorts; listing numbers never change with the view', async () => {
@@ -73,12 +76,43 @@ describe('Dealer inventory list', () => {
     await waitFor(() => expect(markCarSold).toHaveBeenCalledWith('a', { buyerName: 'Wanjiru', salePrice: 3400000 }));
     await waitFor(() => expect(screen.queryByText('Toyota Land Cruiser', { selector: 'p.font-medium' })).toBeNull());
     expect(screen.getAllByTestId('inventory-row-number').map((n) => n.textContent)).toEqual(['#2']);
-    expect(screen.getByTestId('inventory-count').textContent).toContain('Showing 1 of 1 active');
+    expect(screen.getByTestId('inventory-count').textContent).toContain('Showing 1–1 of 1 matching · 1 non-sold');
     // collapsed Sold section holds it
     const sold = screen.getByTestId('sold-section');
     expect(within(sold).getByRole('button', { name: /Sold vehicles \(1\)/ }).getAttribute('aria-expanded')).toBe('false');
     fireEvent.click(within(sold).getByRole('button', { name: /Sold vehicles/ }));
     expect(within(sold).getByText('Toyota Land Cruiser')).toBeTruthy();
+  });
+
+  it.each([300, 1000])('paginates %i listings and restricts selection to the current page', async (size) => {
+    vi.mocked(getMyListings).mockResolvedValueOnce(Array.from({ length: size }, (_, i) => ({
+      id: `stock-${i+1}`, title: `Capacity vehicle ${i+1}`, brand: 'Toyota', model: 'Prado', year: 2020, price: 1000000,
+      status: 'available', listingNumber: i+1, views: 0, images: [], createdAt: new Date(1700000000000+i*1000).toISOString(),
+      ...(i === size - 1 ? { isAuction: true } : {}),
+    })) as any);
+    renderIt();
+    expect(await screen.findByText(`#${size}`, { selector: "[data-testid=inventory-row-number]" })).toBeTruthy();
+    expect(screen.getAllByTestId('inventory-row')).toHaveLength(25);
+    expect(screen.getByTestId('inventory-count')).toHaveTextContent(`Showing 1–25 of ${size} matching`);
+    fireEvent.click(screen.getByTestId('bulk-select-all'));
+    expect(screen.getByTestId('bulk-count')).toHaveTextContent('24 selected');
+    const pagination = within(screen.getByRole('navigation', { name: 'Inventory pagination' }));
+    fireEvent.click(pagination.getByRole('button', { name: 'Next' }));
+    await waitFor(() => expect(screen.getByTestId('bulk-count')).toHaveTextContent('0 selected'));
+    expect(screen.getByTestId('inventory-count')).toHaveTextContent(`Showing 26–50 of ${size} matching`);
+    fireEvent.click(screen.getByTestId('bulk-select-all'));
+    expect(screen.getByTestId('bulk-count')).toHaveTextContent('25 selected');
+    const expectedIds = Array.from({ length: 25 }, (_, i) => `stock-${size - 25 - i}`);
+    bulkInventoryStatus.mockResolvedValueOnce({ updatedIds: expectedIds, skipped: [] });
+    fireEvent.click(screen.getByTestId('bulk-pause'));
+    await waitFor(() => expect(bulkInventoryStatus).toHaveBeenCalledWith(expectedIds, 'hidden'));
+    expect(await screen.findByTestId('bulk-report')).toHaveTextContent('25 listings paused');
+    expect(bulkInventoryStatus).toHaveBeenCalledTimes(1);
+    fireEvent.change(screen.getByLabelText('Vehicles per page'), { target: { value: '100' } });
+    await waitFor(() => expect(screen.getAllByTestId('inventory-row')).toHaveLength(100));
+    fireEvent.change(screen.getByLabelText('Search your inventory'), { target: { value: '#1' } });
+    await waitFor(() => expect(screen.getByTestId('bulk-count')).toHaveTextContent('0 selected'));
+    expect(screen.getAllByTestId('inventory-row').length).toBeLessThanOrEqual(100);
   });
 
   it('a failed Mark sold is reported and nothing leaves the list', async () => {

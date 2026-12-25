@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AlertTriangle, CheckCircle2, Clock3, Gavel, RefreshCw, Truck, Wallet } from 'lucide-react';
 import { auctionOperationsAPI } from '../../api/api';
@@ -23,22 +23,36 @@ export default function DealerAuctionOperations() {
   const { toast } = useToast();
   const [rows, setRows] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(null);
+  const request = useRef(0);
+  const mutation = useRef(false);
   const [busy, setBusy] = useState(null);
   const [filter, setFilter] = useState('all');
 
   const load = useCallback(async () => {
-    setLoading(true);
-    try { const res = await auctionOperationsAPI.list(); const list = res?.data ?? res; setRows(Array.isArray(list) ? list : []); }
-    catch (err) { toast(err?.response?.data?.message || 'Failed to load auction operations', 'error'); }
-    finally { setLoading(false); }
+    const version = ++request.current;
+    setLoading(true); setLoadError(null);
+    try {
+      const res = await auctionOperationsAPI.list();
+      const list = res?.data ?? res;
+      if (res?.success === false || !Array.isArray(list) || list.some(row => !row || typeof row.id !== 'string' || !row.id || typeof row.status !== 'string' || !row.status)) throw new Error('Invalid auction operations response');
+      if (version === request.current) setRows(list);
+    } catch (err) {
+      if (version !== request.current) return;
+      const message = err?.response?.data?.message || 'Unable to verify auction cases. Refresh to try again.';
+      setRows([]); setLoadError(message); toast(message, 'error');
+    } finally { if (version === request.current) setLoading(false); }
   }, [toast]);
 
-  useEffect(() => { load(); }, [load]);
+  useEffect(() => { load(); return () => { request.current += 1; }; }, [load]);
 
   const visible = useMemo(() => filter === 'all' ? rows : rows.filter((r) => r.status === filter), [rows, filter]);
 
   const act = async (id, action, body = {}) => {
-    setBusy(`${id}:${action}`);
+    if (mutation.current || loading || loadError) return;
+    if (action === 'release' && !window.confirm('Confirm escrow release for this auction outcome? Verify collection and settlement before continuing.')) return;
+    if (action === 'reaward' && !window.confirm('Confirm re-award to the next eligible bidder?')) return;
+    mutation.current = true; setBusy(`${id}:${action}`);
     try {
       if (action === 'collection') await auctionOperationsAPI.collection(id, body);
       if (action === 'transfer') await auctionOperationsAPI.transfer(id, body);
@@ -47,14 +61,14 @@ export default function DealerAuctionOperations() {
       toast('Auction operation updated', 'success');
       await load();
     } catch (err) { toast(err?.response?.data?.message || 'Operation failed', 'error'); }
-    finally { setBusy(null); }
+    finally { mutation.current = false; setBusy(null); }
   };
 
   return (
     <div className="dealer-auction-premium" style={{ minHeight: '100vh' }}>
       <div className="dao-shell">
-        <AuctionPremiumHeader kicker="DEALER OPERATIONS · AUCTION FULFILMENT" title="Auction fulfilment" description="Move winners from payment through collection, transfer and completion while keeping exceptions visible and controlled." action={<button onClick={load} className="dao-btn secondary"><RefreshCw size={14} /> Refresh</button>} />
-        <AuctionPremiumStats items={[{ label: 'Cases', value: rows.length }, { label: 'Payment due', value: rows.filter((r) => r.status === 'payment_due').length }, { label: 'In fulfilment', value: rows.filter((r) => ['payment_received','escrow_pending_funding'].includes(r.status)).length }, { label: 'Completed', value: rows.filter((r) => r.status === 'completed').length }]} />
+        <AuctionPremiumHeader kicker="DEALER OPERATIONS · AUCTION FULFILMENT" title="Auction fulfilment" description="Move winners from payment through collection, transfer and completion while keeping exceptions visible and controlled." action={<button onClick={load} disabled={loading || !!busy} className="dao-btn secondary"><RefreshCw size={14} /> Refresh</button>} />
+        <AuctionPremiumStats items={[{ label: 'Cases', value: loading || loadError ? '—' : rows.length }, { label: 'Payment due', value: loading || loadError ? '—' : rows.filter((r) => r.status === 'payment_due').length }, { label: 'In fulfilment', value: loading || loadError ? '—' : rows.filter((r) => ['payment_received','escrow_pending_funding'].includes(r.status)).length }, { label: 'Completed', value: loading || loadError ? '—' : rows.filter((r) => r.status === 'completed').length }]} />
         <section className="dao-hero dao-filter-panel">
           <div className="dao-toolbar">
             {['all', 'payment_due', 'escrow_pending_funding', 'payment_received', 'reaward_pending', 'disputed', 'completed'].map((key) => (
@@ -64,7 +78,7 @@ export default function DealerAuctionOperations() {
         </section>
 
         <div style={{ marginTop: 22 }}>
-          {loading ? <div style={empty}>Loading auction operations…</div> : visible.length === 0 ? <div style={empty}>No fulfilment cases match this filter.</div> : <div style={{ display: 'grid', gap: 14 }}>{visible.map((row) => {
+          {loading ? <div style={empty}>Loading auction operations…</div> : loadError ? <div role="alert" style={empty}>{loadError} <button type="button" onClick={load} className="dao-btn secondary">Try again</button></div> : visible.length === 0 ? <div style={empty}>No fulfilment cases match this filter.</div> : <div style={{ display: 'grid', gap: 14 }}>{visible.map((row) => {
             const [label, Icon] = statusMeta[row.status] || [row.status, Gavel];
             const busyKey = (a) => busy === `${row.id}:${a}`;
             const canCollect = ['payment_received'].includes(row.status) && row.collection_status !== 'collected';

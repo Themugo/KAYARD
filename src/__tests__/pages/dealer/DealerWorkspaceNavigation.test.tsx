@@ -37,9 +37,9 @@ describe('Dealer workspace navigation (Phase 14.2)', () => {
     expect(groups).toEqual(['dealer-nav-overview', 'dealer-nav-sell', 'dealer-nav-buyers', 'dealer-nav-money', 'dealer-nav-business']);
     const names = (id: string) => within(within(n).getByRole('group', { name: id })).getAllByRole('button').map((b) => b.querySelector('span.font-medium')?.textContent).filter(Boolean);
     expect(names('Overview')).toEqual(['Dashboard']);
-    expect(names('Sell')).toEqual(['Inventory', 'Auctions', 'Marketing']);
-    expect(names('Buyers')).toEqual(['Leads', 'Customers', 'Reputation']);
-    expect(names('Money & services')).toEqual(['Escrow', 'Payouts', 'Finance', 'Inspections']);
+    expect(names('Sales & inventory')).toEqual(['Inventory', 'Auctions', 'Marketing']);
+    expect(names('Customer relationships')).toEqual(['Leads', 'Customers', 'Reputation']);
+    expect(names('Financial operations')).toEqual(['Escrow', 'Payouts', 'Finance', 'Inspections']);
     expect(names('Business')).toEqual(['Team & Permissions', 'Reports & Analytics', 'Settings']);
   });
 

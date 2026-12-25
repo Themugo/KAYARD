@@ -36,7 +36,7 @@ describe('overviewModel honesty rules', () => {
     expect(rows.find((r) => r.id === 'lead-response')?.display).toBe('—');
     expect(rows.find((r) => r.id === 'inventory-quality')?.percent).toBeNull();
     expect(rows.find((r) => r.id === 'account-compliance')?.display).toBe('—');
-    expect(healthRows(undefined, 'approved').find((r) => r.id === 'account-compliance')?.percent).toBe(100);
+    expect(healthRows(undefined, 'approved').find((r) => r.id === 'account-compliance')?.display).toBe('Approved');
     expect(healthRows(undefined, 'review').find((r) => r.id === 'account-compliance')?.display).toBe('In review');
     const real = healthRows({ published: 4, inventoryQuality: { percent: 75, of: 4 }, listingPerformance: { percent: 50, of: 4 }, leadResponse: { percent: null, unavailableReason: 'x' } } as any, 'approved');
     expect(real.find((r) => r.id === 'inventory-quality')?.display).toBe('75%');
