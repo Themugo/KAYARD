@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 
-const BASE = import.meta.env.VITE_PUBLIC_URL || 'https://kayard.co.ke';
+import { SITE_ORIGIN as BASE } from '../../../utils/seoMeta';
 
 function inject(json: any): () => void {
   const el = document.createElement('script');
@@ -16,20 +16,21 @@ interface VehicleStructuredDataProps {
 
 export function VehicleStructuredData({ car }: VehicleStructuredDataProps) {
   useEffect(() => {
-    if (!car?._id) return;
-    const price = car.currentBid || car.price || 0;
+    const id = car?.id || car?._id;
+    if (!id) return;
+    const price = Number(car.price);
+    const available = ['available', 'active', 'published'].includes(String(car.status).toLowerCase());
     const img = car.images?.[0]?.url || car.images?.[0] || '';
     return inject({
       '@context': 'https://schema.org',
       '@type': 'Vehicle',
-      '@id': `${BASE}/cars/${car._id}`,
-      url: `${BASE}/cars/${car._id}`,
+      '@id': `${BASE}/cars/${encodeURIComponent(id)}`,
+      url: `${BASE}/cars/${encodeURIComponent(id)}`,
       name: car.title,
       description: car.description || `${car.year} ${car.brand} ${car.model} for sale in ${car.location?.city || 'Kenya'}`,
-      image: img,
+      image: typeof img === 'string' && img ? img : undefined,
       brand: { '@type': 'Brand', name: car.brand },
       model: car.model,
-      vehicleIdentificationNumber: car.vin,
       vehicleTransmission: car.transmission,
       fuelType: car.fuel,
       vehicleEngine: car.engine ? { '@type': 'EngineSpecification', name: car.engine } : undefined,
@@ -39,19 +40,17 @@ export function VehicleStructuredData({ car }: VehicleStructuredDataProps) {
       vehicleConfiguration: car.drivetrain,
       productionDate: car.year ? `${car.year}` : undefined,
       condition: car.condition === 'new' ? 'https://schema.org/NewCondition' : car.condition === 'used' ? 'https://schema.org/UsedCondition' : undefined,
-      offers: {
+      offers: Number.isFinite(price) && price > 0 && (available || car.status === 'sold') ? {
         '@type': 'Offer',
         price: price,
         priceCurrency: 'KES',
         availability: car.status === 'sold' ? 'https://schema.org/SoldOut' : 'https://schema.org/InStock',
-        url: `${BASE}/cars/${car._id}`,
+        url: `${BASE}/cars/${encodeURIComponent(id)}`,
         seller: car.dealer ? {
           '@type': car.dealer.role === 'dealer' ? 'AutoDealer' : 'Person',
           name: car.dealer.businessName || car.dealer.name || 'Seller',
-          telephone: car.dealer.phone,
-          email: car.dealer.email,
         } : undefined,
-      },
+      } : undefined,
       ...(car.auctionStatus === 'live' ? {
         additionalProperty: {
           '@type': 'PropertyValue',
@@ -71,14 +70,6 @@ export function WebSiteStructuredData() {
     url: BASE,
     name: 'KAYARD.KE',
     description: "Kenya's Premium Car Marketplace",
-    potentialAction: {
-      '@type': 'SearchAction',
-      target: {
-        '@type': 'EntryPoint',
-        urlTemplate: `${BASE}/showroom?brand={search_term_string}`,
-      },
-      'query-input': 'required name=search_term_string',
-    },
   }), []);
   return null;
 }
@@ -93,10 +84,10 @@ export function ItemListStructuredData({ items }: ItemListStructuredDataProps) {
     return inject({
       '@context': 'https://schema.org',
       '@type': 'ItemList',
-      itemListElement: items.slice(0, 20).map((item, i) => ({
+      itemListElement: items.filter(item => item.id || item._id).slice(0, 20).map((item, i) => ({
         '@type': 'ListItem',
         position: i + 1,
-        url: `${BASE}/cars/${item._id}`,
+        url: `${BASE}/cars/${encodeURIComponent(item.id || item._id)}`,
         name: item.title || `${item.brand} ${item.model}`,
       })),
     });
