@@ -44,6 +44,7 @@ export const VEHICLE_PARAM = 'vehicleId';
  */
 export function getVehicleIdFromUrl(): string | null {
   if (typeof window === 'undefined') return null;
+  if (/^\/cars\/[^/]+\/?$/.test(window.location.pathname)) return getIdFromPathPrefix(window.location.pathname, '/cars/');
   const params = new URLSearchParams(window.location.search);
   const vehicleId = params.get(VEHICLE_PARAM) || params.get('v');
   if (vehicleId) return vehicleId.trim();
@@ -78,10 +79,12 @@ let vehicleEntryPushedByApp = false;
 export function setVehicleDetailUrl(vehicleId: string | null, pushState: boolean = true): void {
   if (typeof window === 'undefined') return;
   const url = new URL(window.location.href);
-  const hadVehicle = url.searchParams.has(VEHICLE_PARAM) || url.searchParams.has('v');
+  const onVehiclePath = /^\/cars\/[^/]+\/?$/.test(url.pathname);
+  const hadVehicle = onVehiclePath || url.searchParams.has(VEHICLE_PARAM) || url.searchParams.has('v');
 
   if (vehicleId) {
-    url.searchParams.set(VEHICLE_PARAM, vehicleId);
+    if (onVehiclePath) url.pathname = `/cars/${encodeURIComponent(vehicleId)}`;
+    else url.searchParams.set(VEHICLE_PARAM, vehicleId);
   } else {
     // Closing: if the app opened the details by pushing an entry, step back to the exact
     // catalogue entry (same filters, same scroll) instead of stacking another entry.
@@ -91,6 +94,7 @@ export function setVehicleDetailUrl(vehicleId: string | null, pushState: boolean
       return;
     }
     vehicleEntryPushedByApp = false;
+    if (onVehiclePath) url.pathname = '/';
     url.searchParams.delete(VEHICLE_PARAM);
     url.searchParams.delete('v');
     if (url.hash.startsWith('#vehicle')) {

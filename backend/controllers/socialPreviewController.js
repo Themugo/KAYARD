@@ -4,7 +4,7 @@
 // Public data only: title/price/first image of an AVAILABLE, non-deleted listing. Anything else gets the generic site card.
 import { findById } from "../db/index.js";
 
-const ORIGIN = "https://kayard.co.ke";
+const ORIGIN = "https://www.kayard.co.ke";
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const kes = (n) => (Number.isFinite(Number(n)) && Number(n) > 0 ? `KES ${Math.round(Number(n)).toLocaleString("en-KE")}` : "");
@@ -31,7 +31,7 @@ export async function getVehicleSocialPreview(req, res) {
     return res.status(503).send(renderPreview(generic));
   }
   if (!car) return res.status(404).send(renderPreview(generic));
-  if (car.status !== "available" || car.deletedAt) return res.status(200).send(renderPreview(generic));
+  if (car.status !== "available" || car.deletedAt) return res.status(404).send(renderPreview(generic));
   const name = [car.year, car.brand, car.model].filter(Boolean).join(" ") || car.title || "Vehicle";
   const first = Array.isArray(car.images) ? car.images.map((i) => (typeof i === "string" ? i : i?.url)).find((u) => typeof u === "string" && /^https:\/\//i.test(u)) : null;
   const facts = [kes(car.price), car.mileage ? `${Number(car.mileage).toLocaleString("en-KE")} km` : "", car.transmission, car.city].filter(Boolean).join(" · ");

@@ -346,7 +346,7 @@ function AppInner() {
   // Vehicles as currently shown in the catalogue (filtered + sorted + page): previous/next in details follows this.
   const [catalogueResults, setCatalogueResults] = useState<Vehicle[]>([]);
   const [invalidVehicleId, setInvalidVehicleId] = useState<string | null>(null);
-  const resolvedVehicleIds = React.useRef(new Set<string>());
+
   const [showCompareModal, setShowCompareModal] = useState<boolean>(false);
   const [showAlertsModal, setShowAlertsModal] = useState<boolean>(false);
   const [selectedChatVehicle, setSelectedChatVehicle] = useState<Vehicle | null>(null);
@@ -381,7 +381,7 @@ function AppInner() {
     setQuickViewVehicle(null);
     setInvalidVehicleId(null);
     void getCarById(vehicleOrId).then((car) => {
-      resolvedVehicleIds.current.add(vehicleOrId);
+      if (getVehicleIdFromUrl() !== vehicleOrId) return;
       if (car) {
         setQuickViewVehicle(mapBackendCarToVehicle(car));
         setInvalidVehicleId(null);
@@ -389,7 +389,7 @@ function AppInner() {
         setInvalidVehicleId(vehicleOrId);
       }
     }).catch(() => {
-      resolvedVehicleIds.current.add(vehicleOrId);
+      if (getVehicleIdFromUrl() !== vehicleOrId) return;
       setInvalidVehicleId(vehicleOrId);
     });
   }, [vehicles]);
@@ -424,11 +424,8 @@ function AppInner() {
       // not only the first inventory page currently held in memory.
       setQuickViewVehicle(null);
       setInvalidVehicleId(null);
-      if (resolvedVehicleIds.current.has(urlVehicleId)) return;
-
-      resolvedVehicleIds.current.add(urlVehicleId);
       void getCarById(urlVehicleId).then((car) => {
-        if (cancelled) return;
+        if (cancelled || getVehicleIdFromUrl() !== urlVehicleId) return;
         if (car) {
           setQuickViewVehicle(mapBackendCarToVehicle(car));
           setInvalidVehicleId(null);
@@ -436,7 +433,7 @@ function AppInner() {
           setInvalidVehicleId(urlVehicleId);
         }
       }).catch(() => {
-        if (!cancelled) setInvalidVehicleId(urlVehicleId);
+        if (!cancelled && getVehicleIdFromUrl() === urlVehicleId) setInvalidVehicleId(urlVehicleId);
       });
     };
 
@@ -446,7 +443,7 @@ function AppInner() {
       cancelled = true;
       window.removeEventListener('popstate', handleUrlSync);
     };
-  }, [vehicles]);
+  }, [vehicles, location.pathname, location.search]);
 
   // Saved vehicles are server-authoritative for authenticated users.
   const {
@@ -955,15 +952,8 @@ function AuthRouteSurface() {
   if (path === '/forgot-password') return <ForgotPasswordPage />;
   if (path === '/reset-password') return <ResetPasswordPage />;
 
-  // Canonical vehicle deep-link boundary. Marketplace cards, shared links,
-  // dealer previews and auction completion historically used /cars/:id,
-  // while the current marketplace detail state is URL-query based. Resolve
-  // the legacy/public path into the existing single detail mechanism instead
-  // of letting it fall through to the homepage without opening the vehicle.
-  const vehiclePathMatch = path.match(/^\/cars\/([^/]+)\/?$/);
-  if (vehiclePathMatch) {
-    return <Navigate replace to={`/?nav=marketplace&vehicleId=${encodeURIComponent(vehiclePathMatch[1])}`} />;
-  }
+  // Keep the public vehicle path in the address bar and reuse the marketplace detail surface.
+  if (/^\/cars\/[^/]+\/?$/.test(path)) return <AppInner />;
 
   // STAGE 3 MARKETPLACE/VEHICLE/AUCTION CONVERGENCE FIX: AuctionLivePage is
   // rendered directly from this path switch, not from a <Route>, so React
