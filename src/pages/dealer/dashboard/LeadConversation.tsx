@@ -63,12 +63,12 @@ export default function LeadConversation({ leadId, buyerId, buyerName, onReplied
         </ul>
       )}
       {error && <p role="alert" className="mt-2 rounded-lg border border-[#FDA29B] bg-[#FEF3F2] p-2 text-sm text-[#7A271A]">{error}</p>}
-      <form onSubmit={send} className="mt-3 flex items-end gap-2">
+      <form onSubmit={send} className="mt-3 flex flex-col items-stretch gap-2 sm:flex-row sm:items-end">
         <label className="min-w-0 flex-1 text-sm font-semibold text-[#0A3340]">
           <span className="sr-only">Your reply</span>
           <textarea value={text} onChange={(e) => setText(e.target.value)} rows={2} maxLength={2000} placeholder="Write your reply to the buyer" className="w-full rounded-lg border border-[#D7E7E4] bg-white p-2 text-sm font-normal outline-none focus-visible:border-[#176B87]" />
         </label>
-        <button type="submit" disabled={sending || !text.trim()} className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#176B87] px-4 text-sm font-bold text-white disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0A3340]">{sending ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <Send className="h-4 w-4" aria-hidden="true" />}Send reply</button>
+        <button type="submit" disabled={sending || !text.trim()} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#176B87] px-4 text-sm font-bold text-white disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0A3340]">{sending ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <Send className="h-4 w-4" aria-hidden="true" />}Send reply</button>
       </form>
     </div>
   );
