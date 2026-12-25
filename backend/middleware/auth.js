@@ -160,7 +160,7 @@ export const protect = async (req, res, next) => {
     // CORE PLATFORM (Stage E, E3/SE-17): the status workflow (kayard_identity_set_status) and the dealer suspension workflow set
     // users.status = 'suspended'. Until now only is_banned was enforced here, so a suspended account could sign in again and keep
     // using every protected route. A suspended account may only read its own session (to be told why) and sign out.
-    if (user.status === "suspended" && !isOwnerUser(user) && !isSuspendedAccountAllowedPath(req)) {
+    if (accountStatus === "suspended" && !isOwnerUser(user) && !isSuspendedAccountAllowedPath(req)) {
       return res.status(403).json({ success: false, code: "ACCOUNT_SUSPENDED", message: "Your account is suspended. Contact support to restore access." });
     }
     // Governance access_state is the canonical restriction projection. Check it fresh on every protected request so
@@ -208,7 +208,7 @@ export const protect = async (req, res, next) => {
       effectiveRole: isOwner ? "webhoist" : user.role,
       name: profileName,
       email: user.email,
-      status: user.status || "approved",
+      status: user.status || "pending",
       accessState: String(user.accessState || user.access_state || "active").toLowerCase(),
       emailVerified: user.emailVerified === true, // STAGE 5: strict boolean; never inferred
       grantedPermissions: user.grantedPermissions || [],

@@ -22,3 +22,10 @@ describe('csrfProtection exemption under app.use("/api")', () => {
     expect(run({ method: 'POST', baseUrl: '/api', path: '/evil/payments/callback' })).toBeDefined();
   });
 });
+
+test.each(['/payments/callback-extra','/v1/payments/callback/other','/payments/b2c/timeout-extra','/bids/mpesa/callbackExtra'])('callback lookalike %s does not bypass CSRF', path => {
+ expect(run({method:'POST',baseUrl:'/api',path})).toBeDefined();
+});
+test('exact callback with trailing slash remains exempt',()=>{
+ expect(run({method:'POST',baseUrl:'/api',path:'/payments/callback/'})).toBeUndefined();
+});
