@@ -26,9 +26,9 @@ const Trend: React.FC<{ d: Delta | null; testId?: string }> = ({ d, testId }) =>
 const Kpi: React.FC<{ id: string; icon: React.ElementType; label: string; value: React.ReactNode; trend: Delta | null; loading: boolean; onOpen?: () => void; openLabel?: string }> = ({ id, icon: Icon, label, value, trend, loading, onOpen, openLabel }) => {
   const body = (
     <>
-      <span aria-hidden="true" className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#E4F7F4] text-[var(--dcc-teal-2)]"><Icon className="h-6 w-6" /></span>
+      <span aria-hidden="true" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#E4F7F4] text-[var(--dcc-teal-2)]"><Icon className="h-6 w-6" /></span>
       <span className="min-w-0 flex-1 text-left"><span className="block text-[13px] font-medium text-[var(--dcc-muted)]">{label}</span>
-        {loading ? <span role="status" aria-label={`Loading ${label}`} className="mt-1 block h-7 w-20 animate-pulse rounded bg-[#EEF3F6]" /> : <span className="block break-words text-2xl font-extrabold leading-tight text-[var(--dcc-ink)]" data-testid={`kpi-${id}-value`}>{value}</span>}</span>
+        {loading ? <span role="status" aria-label={`Loading ${label}`} className="mt-1 block h-7 w-20 animate-pulse rounded bg-[#EEF3F6]" /> : <span className="block break-words text-2xl tabular-nums font-extrabold leading-tight text-[var(--dcc-ink)]" data-testid={`kpi-${id}-value`}>{value}</span>}</span>
       {!loading && <Trend d={trend} testId={`kpi-${id}-trend`} />}
     </>
   );

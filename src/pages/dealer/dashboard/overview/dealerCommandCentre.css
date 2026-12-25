@@ -111,3 +111,22 @@
   .dcc-leads-table td[data-label="Buyer"] { grid-column: 1 / -1; }
   .dcc-leads-table td[data-label="Reply"] { justify-self: start; }
 }
+
+/* Business Studio: shared visual refinement, scoped to the dealer workspace. */
+.dcc-shell .dcc-nav-item { gap: 10px; font-size: 14px; padding-inline: 10px; }
+.dcc-shell .dcc-nav-item[aria-current="page"] { background: #15545d; box-shadow: inset 3px 0 0 #16c9c1; }
+.dcc-shell .dcc-nav-item:focus-visible { outline-color: #16c9c1; }
+.dcc-shell .dcc-card, .dcc-shell .dcc-operation-panel { --dcc-radius: 16px; }
+.dcc-shell .dcc-kpi { font-variant-numeric: tabular-nums; }
+.dcc-shell .dcc-inventory-photo { border-radius: 12px; overflow: hidden; }
+.dcc-shell .dcc-inventory-info { line-height: 1.5; }
+.dcc-shell .dcc-operation-row { border: 1px solid #dfe8ec; background: #fff; }
+.dcc-shell .dcc-responsive-table tbody tr + tr { border-top: 1px solid #dfe8ec; }
+.dcc-shell .dcc-responsive-table th { font-size: 12px; letter-spacing: .02em; }
+.dcc-shell .dcc-workspace-content button { max-width: 100%; }
+@media (max-width: 419px) {
+  .dcc-shell .dcc-kpi-grid { grid-template-columns: minmax(0,1fr); }
+  .dcc-shell .dcc-quick { grid-template-columns: minmax(0,1fr); }
+  .dcc-shell .dcc-operation-row > div { max-width: 100%; }
+  .dcc-shell .dcc-inventory-actions { grid-template-columns: minmax(0,1fr); }
+}
