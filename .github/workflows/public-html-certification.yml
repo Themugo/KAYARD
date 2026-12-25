@@ -1,15 +1,8 @@
 name: Public HTML certification
 on:
   pull_request:
-    paths:
-      - 'server/**'
-      - 'api/**'
-      - 'vercel.json'
-      - 'scripts/test-public-html.mjs'
-      - 'scripts/test-seo-recovery.mjs'
-      - 'backend/services/seoRecovery.js'
-      - 'backend/infrastructure/queues/workerManager.js'
-      - '.github/workflows/public-html-certification.yml'
+    branches: [main]
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:

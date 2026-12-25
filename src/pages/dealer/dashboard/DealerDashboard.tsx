@@ -1308,7 +1308,7 @@ export default function DealerDashboard({ user, onOpenAuth, onNavigate }) {
             <div className="dcc-operation-panel bg-white rounded-xl border border-[#D7E7E4] p-3 sm:p-6">
               {listingForm ? null : (
                 <div className="flex flex-wrap items-center justify-between gap-3 mb-4 sm:mb-6">
-                  <h3 className="text-lg font-bold text-[#0A3340] sm:text-xl">Inventory Management</h3>
+                  <div><h3 className="text-lg font-bold text-[#0A3340] sm:text-xl">Inventory Management</h3><p className="mt-1 text-sm text-[#475569]">Manage your listings, availability and vehicle presentation.</p></div>
                   <button type="button" onClick={() => openListingForm({ mode: 'create' })} className="whitespace-nowrap px-4 py-2.5 bg-[#176B87] text-white font-medium rounded-xl hover:bg-[#12576D] flex items-center gap-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0A3340]">
                     <Plus className="w-4 h-4" aria-hidden="true" /> Add vehicle
                   </button>
@@ -1363,7 +1363,7 @@ export default function DealerDashboard({ user, onOpenAuth, onNavigate }) {
                 </div>
               ) : (
                 <>
-                  <div className="mb-5 grid grid-cols-3 gap-2 sm:gap-3 lg:grid-cols-6">
+                  <div className="dcc-summary-grid mb-5 grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3 xl:grid-cols-6">
                     <div className="p-3 bg-emerald-50 rounded-xl text-center">
                       <p className="text-2xl font-bold text-emerald-700">{myListings.filter((l) => l.status === 'available' || l.status === 'active').length}</p>
                       <p className="text-xs text-emerald-800">Active</p>
@@ -1583,7 +1583,7 @@ export default function DealerDashboard({ user, onOpenAuth, onNavigate }) {
           {activeSection === 'leads' && leadView === 'list' && (
             <div className="dcc-operation-panel bg-white rounded-xl border border-[#D7E7E4] p-4 sm:p-6">
               <div className="flex items-center justify-between mb-6">
-                <h3 className="text-xl font-bold text-[#0A3340]">Lead Management (CRM)</h3>
+                <div><h3 className="text-xl font-bold text-[#0A3340]">Lead Management (CRM)</h3><p className="mt-1 text-sm text-[#475569]">Track buyer enquiries and continue conversations.</p></div>
               </div>
               {/* Fixed: this whole table previously showed 5
                   entirely invented leads - fake emails, a fake "lead
@@ -1738,7 +1738,7 @@ export default function DealerDashboard({ user, onOpenAuth, onNavigate }) {
 
           {activeSection === 'customers' && (
             <div className="dcc-operation-panel bg-white rounded-xl border border-[#D7E7E4] p-4 sm:p-6">
-              <h3 className="text-xl font-bold text-[#0A3340] mb-6">Customers</h3>
+              <div className="mb-6"><h3 className="text-xl font-bold text-[#0A3340]">Customers</h3><p className="mt-1 text-sm text-[#475569]">Buyer relationships from completed transactions.</p></div>
               {/* Fixed: this section had a real nav entry but zero
                   content behind it at all. Real customers below,
                   honestly derived from this dealer's own real,

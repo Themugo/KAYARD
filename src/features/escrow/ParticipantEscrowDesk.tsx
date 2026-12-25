@@ -54,7 +54,7 @@ const SummaryCard: React.FC<{ label: string; value: string; hint?: string }> = (
 );
 
 const SummarySkeleton: React.FC = () => (
-  <div className="grid grid-cols-2 gap-3 md:grid-cols-4" aria-hidden="true" data-testid="escrow-summary-skeleton">
+  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-4" aria-hidden="true" data-testid="escrow-summary-skeleton">
     {[0, 1, 2, 3].map((i) => <div key={i} className="h-20 rounded-xl border border-[#D7E7E4] bg-[#EEF7F5] motion-safe:animate-pulse" />)}
   </div>
 );
@@ -269,7 +269,7 @@ const DealDetail: React.FC<DetailProps> = ({ deal, funding, copied, notice, onLo
   const other = role === 'buyer' ? deal.seller : deal.buyer;
 
   return (
-    <article className="space-y-4 rounded-xl border border-[#D7E7E4] bg-white p-5" aria-labelledby="deal-title">
+    <article className="min-w-0 space-y-5 rounded-2xl border border-[#D7E7E4] bg-white p-3 sm:p-5" aria-labelledby="deal-title">
       <header>
         <h3 id="deal-title" className="text-base font-semibold text-[#0A3340]">{deal.car?.title || 'Vehicle'}</h3>
         <p className="text-sm text-[#64748B]">{formatKes(deal.amount)} · {STATUS_LABEL[deal.status]}</p>
@@ -318,7 +318,7 @@ const DealDetail: React.FC<DetailProps> = ({ deal, funding, copied, notice, onLo
                   <p>Account number: <span className="font-mono">{funding.data.account.accountNumber}</span></p>
                 </>
               ) : <p>No payment account is available for this deal yet. Contact KAYARD.KE support.</p>}
-              <p className="flex items-center gap-2">Reference: <span className="font-mono">{funding.data.reference}</span>
+              <p className="flex flex-wrap items-center gap-2 break-all">Reference: <span className="font-mono">{funding.data.reference}</span>
                 <button type="button" onClick={() => onCopy(funding.data!.reference)} className="inline-flex items-center gap-1 rounded border border-[#BDE5DE] px-2 py-0.5 text-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-[#5AAFA4]"><Copy className="h-3 w-3" aria-hidden="true" />{copied ? 'Copied' : 'Copy'}</button></p>
               <p className="text-xs text-[#64748B]">Your deal shows as funded only after KAYARD.KE verifies the transfer.</p>
             </div>
@@ -330,7 +330,7 @@ const DealDetail: React.FC<DetailProps> = ({ deal, funding, copied, notice, onLo
         <div className="flex flex-wrap gap-2" role="group" aria-label="Actions available to you">
           {actions.map((a) => (
             <button key={a} type="button" onClick={() => onAction(a)}
-              className={`rounded-lg px-4 py-2 text-sm font-medium focus:outline-none focus-visible:ring-2 focus-visible:ring-[#5AAFA4] ${a === 'open_dispute' ? 'border border-red-300 text-red-700 hover:bg-red-50' : 'bg-[#0A3340] text-white hover:bg-[#12576D]'}`}>
+              className={`min-h-11 rounded-lg px-4 py-2 text-sm font-medium focus:outline-none focus-visible:ring-2 focus-visible:ring-[#5AAFA4] ${a === 'open_dispute' ? 'border border-red-300 text-red-700 hover:bg-red-50' : 'bg-[#0A3340] text-white hover:bg-[#12576D]'}`}>
               {ACTION_LABEL[a]}
             </button>
           ))}
