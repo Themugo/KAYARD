@@ -55,7 +55,7 @@ function LeadDetails({lead,assignees,busy,onClose,onEdit,onReply}: {lead:Lead;as
   const [historyRev,setHistoryRev]=useState(0);
   const [reply,setReply]=useState(false);
   useEffect(()=>{let active=true;setActivities(null);setHistoryError(false);
-    api.getLeadActivities(lead.id).then(b=>{if(!Array.isArray(b?.data?.items)||b.success!==true) throw new Error('Invalid history');if(active)setActivities(b.data.items);}).catch(()=>{if(active)setHistoryError(true);});
+    Promise.resolve().then(()=>api.getLeadActivities(lead.id)).then(b=>{if(!Array.isArray(b?.data?.items)||b.success!==true) throw new Error('Invalid history');if(active)setActivities(b.data.items);}).catch(()=>{if(active)setHistoryError(true);});
     return()=>{active=false};
   },[lead.id,lead.lead_revision,historyRev]);
   useEffect(()=>{setAssignee(lead.assigned_membership_id||'');setNext('');setReason('');},[lead.lead_revision,lead.assigned_membership_id]);
@@ -115,7 +115,7 @@ export default function LeadsCentre({view,onView,sessionKey}:{view:'list'|'pipel
   useEffect(()=>{
     const token=++request.current;
     setLoading(true);setError('');
-    api.getLeads({...Object.fromEntries(Object.entries(filters).filter(([,v])=>v!=='')),page,limit:25}).then(body=>{
+    Promise.resolve().then(()=>api.getLeads({...Object.fromEntries(Object.entries(filters).filter(([,v])=>v!=='')),page,limit:25})).then(body=>{
       const next=parseLeadPage(body);
       if(!live.current||token!==request.current)return;
       if(next.pagination.page!==page)throw new Error('Invalid page');

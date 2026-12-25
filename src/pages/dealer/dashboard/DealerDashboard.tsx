@@ -136,7 +136,7 @@ const QuickAction = ({ icon: Icon, label, onClick }: { icon: React.ElementType; 
 /** What the status means for buyers and what the dealer can do next (only statuses the platform really stores). */
 export const dealerStatusHint = (status?: string | null): string => {
   switch (status) {
-    case 'available': case 'active': return 'Visible to buyers.';
+    case 'available': case 'active': case 'published': return 'Visible to buyers.';
     case 'pending': return 'On hold until your dealership account is approved, then it goes live automatically. KAYARD.KE does not review listings one by one.';
     case 'hidden': case 'paused': return 'Buyers cannot see this. Republish it when you are ready; if you did not pause it, contact KAYARD.KE support.';
     case 'draft': return 'Not published yet. Only you can see this private draft. Finish the details, then publish it yourself once your business is approved.';
@@ -149,7 +149,7 @@ export const dealerStatusHint = (status?: string | null): string => {
 /** One status vocabulary for the dealer workspace (stored value -> label shown). */
 export const dealerStatusLabel = (status?: string | null): string => {
   switch (status) {
-    case 'available': case 'active': return 'Active';
+    case 'available': case 'active': case 'published': return 'Published';
     case 'hidden': case 'paused': return 'Paused';
     case 'draft': return 'Draft';
     case 'pending': return 'On hold';
@@ -689,7 +689,7 @@ export default function DealerDashboard({ user, onOpenAuth, onNavigate }) {
     if(activeSection!=='overview'||!user||!dealerApprovalGranted||dealerAccessRestricted||!commandCentre?.leads)return;
     let active=true;
     setLeadOverview({key:leadSessionKey,items:[],state:'loading'});
-    dealerApi.getLeads({limit:10,sort:'activity'}).then(body=>{
+    Promise.resolve().then(()=>dealerApi.getLeads({limit:10,sort:'activity'})).then(body=>{
       const data=parseLeadPage(body);
       if(active)setLeadOverview({key:leadSessionKey,items:data.items,state:'ready'});
     }).catch(()=>{if(active)setLeadOverview({key:leadSessionKey,items:[],state:'error'});});
@@ -1367,8 +1367,8 @@ export default function DealerDashboard({ user, onOpenAuth, onNavigate }) {
                 <>
                   <div className="dcc-summary-grid mb-5 grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3 xl:grid-cols-6">
                     <div className="p-3 bg-emerald-50 rounded-xl text-center">
-                      <p className="text-2xl font-bold text-emerald-700">{myListings.filter((l) => l.status === 'available' || l.status === 'active').length}</p>
-                      <p className="text-xs text-emerald-800">Active</p>
+                      <p className="text-2xl font-bold text-emerald-700">{myListings.filter((l) => ['available', 'active', 'published'].includes(l.status)).length}</p>
+                      <p className="text-xs text-emerald-800">Published</p>
                     </div>
                     <div className="p-3 bg-teal-50 rounded-xl text-center">
                       <p className="text-2xl font-bold text-teal-700">{myListings.filter((l) => l.status === 'pending').length}</p>
@@ -1419,7 +1419,7 @@ export default function DealerDashboard({ user, onOpenAuth, onNavigate }) {
                         <option value="price_asc">Price: low to high</option>
                         <option value="views">Most viewed</option>
                       </select>
-                      <p className="col-span-2 text-xs text-[#475569] sm:ml-auto" data-testid="inventory-count">Showing {visibleListings.length ? (currentInventoryPage - 1) * inventoryPageSize + 1 : 0}–{Math.min(currentInventoryPage * inventoryPageSize, visibleListings.length)} of {visibleListings.length} matching · {invStatus === 'sold' ? soldListings.length : activeListings.length} {invStatus === 'sold' ? 'sold' : 'active'}</p>
+                      <p className="col-span-2 text-xs text-[#475569] sm:ml-auto" data-testid="inventory-count">Showing {visibleListings.length ? (currentInventoryPage - 1) * inventoryPageSize + 1 : 0}–{Math.min(currentInventoryPage * inventoryPageSize, visibleListings.length)} of {visibleListings.length} matching · {invStatus === 'sold' ? soldListings.length : activeListings.length} {invStatus === 'sold' ? 'sold' : 'non-sold'}</p>
                     </div>
                   )}
                   {bulkReport && (

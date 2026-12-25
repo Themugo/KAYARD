@@ -5,7 +5,11 @@ vi.mock('../../../context/AuthContext', () => ({ useAuth: () => ({ signOut: vi.f
 vi.mock('../../../services/dealerPlatformApi', () => ({
   getDealerDashboard: vi.fn().mockResolvedValue({ success: true, data: { overview: { totalListings: 4, totalViews: 1200, leads: { total: 6, new: 3 }, revenue: { total: 0 } } } }),
   getCommandCentre: vi.fn().mockResolvedValue({ success: true, data: { listings: { total: 4, active: 3, pendingApproval: 0, draft: 1, sold: 0, hidden: 0, reserved: 0 }, leads: { totalLeads: 6, newEnquiries: 3, unansweredLeads: 0, offersAwaitingDecision: 0 }, financial: { releasedRevenue: { amount: 0, count: 0 } } } }),
-  getLeads: vi.fn().mockResolvedValue({ success: true, data: { items: [{ id: 'l1', buyer: { name: 'Wanjiru K', email: 'wk@example.test' }, vehicle: { title: 'Toyota Prado' }, stage: 'new', status: 'new' }] } }),
+  getLeads: vi.fn().mockImplementation(async ({ page = 1, limit = 25 } = {}) => ({ success: true, data: {
+    items: [{ id: 'l1', buyer: { name: 'Wanjiru K', email: 'wk@example.test' }, vehicle: { title: 'Toyota Prado' }, stage: 'new', lead_revision: 0 }],
+    pagination: { page, limit, total: 1, pages: 1 }, sources: [], assignees: [],
+    stats: { total: 1, open: 1, completed: 0, new: 1, contacted: 0, negotiating: 0, test_drive: 0, inspectionBooked: 0, reserved: 0, escrow_started: 0, sold: 0, lost: 0 },
+  } })),
   getCustomers: vi.fn().mockResolvedValue({ success: true, data: { items: [{ id: 'u9', name: 'Wanjiru K', email: 'w@example.test' }] } }),
   getAuctionInventory: vi.fn().mockResolvedValue({ data: { items: [] } }),
   getInspectionOrders: vi.fn().mockResolvedValue({ data: { items: [] } }),
@@ -37,9 +41,9 @@ describe('Dealer workspace navigation (Phase 14.2)', () => {
     expect(groups).toEqual(['dealer-nav-overview', 'dealer-nav-sell', 'dealer-nav-buyers', 'dealer-nav-money', 'dealer-nav-business']);
     const names = (id: string) => within(within(n).getByRole('group', { name: id })).getAllByRole('button').map((b) => b.querySelector('span.font-medium')?.textContent).filter(Boolean);
     expect(names('Overview')).toEqual(['Dashboard']);
-    expect(names('Sell')).toEqual(['Inventory', 'Auctions', 'Marketing']);
-    expect(names('Buyers')).toEqual(['Leads', 'Customers', 'Reputation']);
-    expect(names('Money & services')).toEqual(['Escrow', 'Payouts', 'Finance', 'Inspections']);
+    expect(names('Sales & inventory')).toEqual(['Inventory', 'Auctions', 'Marketing']);
+    expect(names('Customer relationships')).toEqual(['Leads', 'Customers', 'Reputation']);
+    expect(names('Financial operations')).toEqual(['Escrow', 'Payouts', 'Finance', 'Inspections']);
     expect(names('Business')).toEqual(['Team & Permissions', 'Reports & Analytics', 'Settings']);
   });
 
@@ -218,7 +222,7 @@ describe('Dealer workspace navigation (Phase 14.2)', () => {
     expect(screen.queryByText(/This Month/)).toBeNull();
     expect(screen.queryByRole('button', { name: /Total Views/ })).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: /Active Leads/ }));
-    expect(await screen.findByRole('heading', { level: 2, name: 'Leads' })).toBeTruthy();
+    expect(await screen.findByRole('heading', { level: 2, name: 'Leads Centre' })).toBeTruthy();
     fireEvent.click(within(await nav()).getByRole('button', { name: 'Dashboard' }));
     fireEvent.click(await screen.findByRole('button', { name: /Total Inventory/ }));
     expect(await screen.findByRole('heading', { level: 2, name: 'Inventory' })).toBeTruthy();
