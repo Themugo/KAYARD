@@ -14,7 +14,13 @@
     },
     {
       "source": "/sitemap-:name(cars|dealers|auctions).xml",
-      "destination": "https://api.kayard.co.ke/sitemap-:name.xml"
+      "destination": "https://api.kayard.co.ke/sitemap-:name.xml",
+      "has": [
+        {
+          "type": "host",
+          "value": "www.kayard.co.ke"
+        }
+      ]
     },
     {
       "source": "/cars/:id",
@@ -30,7 +36,13 @@
     },
     {
       "source": "/api/:path*",
-      "destination": "https://api.kayard.co.ke/api/:path*"
+      "destination": "https://api.kayard.co.ke/api/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "www.kayard.co.ke"
+        }
+      ]
     },
     {
       "source": "/((?!api/|assets/|uploads/).*)",
@@ -38,10 +50,35 @@
     },
     {
       "source": "/uploads/:path*",
-      "destination": "https://api.kayard.co.ke/uploads/:path*"
+      "destination": "https://api.kayard.co.ke/uploads/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "www.kayard.co.ke"
+        }
+      ]
     }
   ],
   "headers": [
+    {
+      "source": "/(.*)",
+      "missing": [
+        {
+          "type": "host",
+          "value": "www.kayard.co.ke"
+        }
+      ],
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        },
+        {
+          "key": "Content-Security-Policy",
+          "value": "connect-src 'self'; form-action 'self'; frame-ancestors 'none'"
+        }
+      ]
+    },
     {
       "source": "/(.*)",
       "headers": [

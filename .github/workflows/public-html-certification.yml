@@ -29,3 +29,5 @@ jobs:
       - run: node --check backend/config/queue.js
       - run: node --check backend/infrastructure/queues/index.js
       - run: node --check backend/server.js
+
+      - run: node --test scripts/test-preview-isolation.mjs
