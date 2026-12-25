@@ -541,6 +541,9 @@ export default function DealerDashboard({ user, onOpenAuth, onNavigate }) {
   const [soldBusy, setSoldBusy] = useState(false);
   const [soldError, setSoldError] = useState<string | null>(null);
   const [showSold, setShowSold] = useState(false);
+  const [soldPreviewPage, setSoldPreviewPage] = useState(1);
+  const soldPreviewPages = Math.max(1, Math.ceil(soldListings.length / 25));
+  const soldPreviewCurrent = Math.min(soldPreviewPage, soldPreviewPages);
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [deleteError, setDeleteError] = useState<string | null>(null);
   // Bulk selection (the server re-checks every record and the caller's permission; this is only the control surface).
@@ -1425,7 +1428,7 @@ export default function DealerDashboard({ user, onOpenAuth, onNavigate }) {
                         <option value="price_asc">Price: low to high</option>
                         <option value="views">Most viewed</option>
                       </select>
-                      <p className="col-span-2 text-xs text-[#475569] sm:ml-auto" data-testid="inventory-count">Showing {visibleListings.length} of {invStatus === 'sold' ? soldListings.length : activeListings.length} {invStatus === 'sold' ? 'sold' : 'active'}</p>
+                      <p className="col-span-2 text-xs text-[#475569] sm:ml-auto" data-testid="inventory-count">Showing {visibleListings.length ? (currentInventoryPage - 1) * inventoryPageSize + 1 : 0}–{Math.min(currentInventoryPage * inventoryPageSize, visibleListings.length)} of {visibleListings.length} matching · {invStatus === 'sold' ? soldListings.length : activeListings.length} {invStatus === 'sold' ? 'sold' : 'active'}</p>
                     </div>
                   )}
                   {bulkReport && (
@@ -1503,8 +1506,8 @@ export default function DealerDashboard({ user, onOpenAuth, onNavigate }) {
                             <ListingThumb src={image} fallback={car.images?.[0]?.url} alt={label} count={photoCount} priority={rowIdx < 3} className="dcc-inventory-photo" />
                             <div className="dcc-inventory-info min-w-0">
                               <p className="break-words text-[15px] font-bold text-[#0A3340]"><span className="sm:hidden mr-1.5 rounded-md bg-[#EEF7F5] px-1.5 py-0.5 text-xs font-bold text-[#475569]" data-testid="inventory-row-number-mobile">{car.listingNumber != null ? `#${car.listingNumber}` : '—'}</span>{label}</p>
-                              <p className="text-sm font-semibold text-[#176B87]">{car.price == null ? 'Price unavailable' : `Ksh ${Number(car.price).toLocaleString('en-KE')}`} • {car.views == null ? 'Views unavailable' : `${Number(car.views).toLocaleString('en-KE')} ${Number(car.views) === 1 ? 'view' : 'views'}`}</p>
-                              <p className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-xs text-[#475569]" data-testid="inventory-engagement"><span>{recordedViews(car) === null ? 'View data unavailable' : recordedViews(car) === 0 ? 'No recorded views' : 'Viewed'}</span><span>{car.leads == null ? 'Enquiries unavailable' : Number(car.leads).toLocaleString('en-KE') + ' enquiries'}</span></p>
+                              <p className="text-sm font-semibold text-[#176B87]">{car.price == null ? 'Price unavailable' : `Ksh ${Number(car.price).toLocaleString('en-KE')}`} • {recordedViews(car) === null ? 'Views unavailable' : `${recordedViews(car)?.toLocaleString('en-KE')} ${recordedViews(car) === 1 ? 'view' : 'views'}`}</p>
+                              <p className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-xs text-[#475569]" data-testid="inventory-engagement"><span>{car.leads == null || car.leads === '' || !Number.isFinite(Number(car.leads)) || Number(car.leads) < 0 ? 'Enquiries unavailable' : Number(car.leads).toLocaleString('en-KE') + (Number(car.leads) === 1 ? ' enquiry' : ' enquiries')}</span></p>
                               {car.paymentReference && <p className="text-xs text-[#475569]">Payment reference: {car.paymentReference}</p>}
                               {detailLine && <p className="text-xs text-[#475569]" data-testid="inventory-details">{detailLine}</p>}
                               {updated && <p className="text-xs text-[#475569]">Updated {updated}</p>}
@@ -1576,7 +1579,7 @@ export default function DealerDashboard({ user, onOpenAuth, onNavigate }) {
                       </button>
                       {showSold && (
                         <ul className="mt-3 space-y-2" aria-label="Sold vehicles">
-                          {soldListings.map((car) => {
+                          {soldListings.slice((soldPreviewCurrent - 1) * 25, soldPreviewCurrent * 25).map((car) => {
                             const img = car.images?.[0]?.thumb || car.images?.[0]?.url;
                             const name = vehicleDisplayName(car);
                             return (
@@ -1589,6 +1592,7 @@ export default function DealerDashboard({ user, onOpenAuth, onNavigate }) {
                           })}
                         </ul>
                       )}
+                      {showSold && soldPreviewPages > 1 && <nav aria-label="Sold vehicles pagination" className="mt-3 flex flex-wrap items-center gap-3 text-sm"><button type="button" disabled={soldPreviewCurrent === 1} onClick={() => setSoldPreviewPage(soldPreviewCurrent - 1)} className="min-h-11 rounded-lg border px-3 disabled:opacity-40">Previous</button><span>Page {soldPreviewCurrent} of {soldPreviewPages}</span><button type="button" disabled={soldPreviewCurrent === soldPreviewPages} onClick={() => setSoldPreviewPage(soldPreviewCurrent + 1)} className="min-h-11 rounded-lg border px-3 disabled:opacity-40">Next</button></nav>}
                     </div>
                   )}
                 </>
