@@ -53,12 +53,12 @@ export default function DealerAuctionOperations() {
   return (
     <div className="dealer-auction-premium" style={{ minHeight: '100vh' }}>
       <div className="dao-shell">
-        <AuctionPremiumHeader kicker="DEALER OPERATIONS · AUCTION FULFILMENT" title="A premium command centre for every auction outcome." description="Move winners from payment through collection, transfer and completion while keeping exceptions visible and controlled." action={<button onClick={load} className="dao-btn secondary"><RefreshCw size={14} /> Refresh</button>} />
+        <AuctionPremiumHeader kicker="DEALER OPERATIONS · AUCTION FULFILMENT" title="Auction fulfilment" description="Move winners from payment through collection, transfer and completion while keeping exceptions visible and controlled." action={<button onClick={load} className="dao-btn secondary"><RefreshCw size={14} /> Refresh</button>} />
         <AuctionPremiumStats items={[{ label: 'Cases', value: rows.length }, { label: 'Payment due', value: rows.filter((r) => r.status === 'payment_due').length }, { label: 'In fulfilment', value: rows.filter((r) => ['payment_received','escrow_pending_funding'].includes(r.status)).length }, { label: 'Completed', value: rows.filter((r) => r.status === 'completed').length }]} />
         <section className="dao-hero dao-filter-panel">
           <div className="dao-toolbar">
             {['all', 'payment_due', 'escrow_pending_funding', 'payment_received', 'reaward_pending', 'disputed', 'completed'].map((key) => (
-              <button key={key} onClick={() => setFilter(key)} className={`dao-filter ${filter === key ? 'active' : ''}`}>{key === 'all' ? 'All' : (statusMeta[key]?.[0] || key)}</button>
+              <button key={key} onClick={() => setFilter(key)} aria-pressed={filter === key} className={`dao-filter ${filter === key ? 'active' : ''}`}>{key === 'all' ? 'All' : (statusMeta[key]?.[0] || key)}</button>
             ))}
           </div>
         </section>
