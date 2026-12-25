@@ -49,7 +49,7 @@ const redactForPersistence = (value, depth = 0) => {
 
 const CRITICAL_LOCK_OPERATIONS = new Set([
   "payment", "payment_callback", "b2c_callback", "b2c_timeout", "bid", "auction_end",
-  "escrow", "escrow_release", "escrow_refund", "escrow_refund_complete",
+  "escrow", "escrow_payout", "escrow_release", "escrow_refund", "escrow_refund_complete",
   "escrow_confirm_vehicle", "escrow_confirm_delivery", "escrow_request_release",
   "escrow_dispute", "verification_approve", "verification_reject",
   "verification_suspend", "verification_reinstate",
@@ -77,6 +77,7 @@ export const extractOperationType = (path) => {
   // two different actions sharing one label would collide on one key, so
   // whichever committed first would make the DB short-circuit the other as
   // "already done" and silently skip it.
+  if (path.includes("/escrow") && path.endsWith("/payout")) return "escrow_payout";
   if (path.includes("/escrow") && path.includes("/request-release")) return "escrow_request_release";
   if (path.includes("/escrow") && path.includes("/refund") && path.includes("/complete")) return "escrow_refund_complete";
   if (path.includes("/escrow") && path.includes("/refund")) return "escrow_refund";
@@ -191,6 +192,9 @@ export const idempotencyCheck = async (req, res, next) => {
       if (conversationId) {
         idempotencyKey = `b2c_timeout_${conversationId}`;
       }
+    } else if (operationType === "escrow_payout") {
+      const escrowId = req.params?.id;
+      if (escrowId) idempotencyKey = `escrow_payout_${escrowId}`;
     } else if (operationType === "escrow_release") {
       // Admin-triggered, financially authoritative — one key per escrow.
       // A real retry of the same release (network timeout, double-click)
@@ -294,8 +298,11 @@ export const idempotencyCheck = async (req, res, next) => {
             success: false, code: "BID_IN_PROGRESS", message: "Your prior bid is still processing. Retry shortly.",
           });
         }
-        // Preserve acknowledgement for provider callbacks.
-        return res.status(200).json({ ResultCode: 0, ResultDesc: "Processing" });
+        // Provider acknowledgements are not valid responses to authenticated financial commands.
+        if (["payment_callback", "b2c_callback", "b2c_timeout"].includes(operationType)) {
+          return res.status(200).json({ ResultCode: 0, ResultDesc: "Processing" });
+        }
+        return res.status(409).set("Retry-After", "1").json({ success: false, code: "OPERATION_IN_PROGRESS", message: "The operation is still processing. Retry shortly." });
       }
       req.lockHolder = lock.id;
       req.lockResource = lockResource;
