@@ -161,7 +161,16 @@ export const idempotencyCheck = async (req, res, next) => {
 
   // ── Auto-generate key for Safaricom callbacks ──────────────
   let idempotencyKey = req.headers["x-idempotency-key"];
-  let operationType = extractOperationType(req.path);
+  let operationType = extractOperationType(req.originalUrl?.split("?")[0] || (req.baseUrl || "") + req.path);
+  const providerCallback = ["payment_callback", "b2c_callback", "b2c_timeout"].includes(operationType);
+  // Provider identities are authoritative; arbitrary caller keys cannot replace them.
+  if (providerCallback) idempotencyKey = undefined;
+  else if (idempotencyKey && operationType !== "bid") {
+    if (!req.user?.id) return next();
+    idempotencyKey = "client_v2_" + crypto.createHash("sha256").update(JSON.stringify([
+      req.user.id, operationType, req.method, (req.originalUrl || (req.baseUrl || "") + req.path).split("?")[0], String(idempotencyKey)
+    ])).digest("hex");
+  }
 
   // The server mount runs before protect() and before Express resolves :id.
   // Defer bid replay handling to the authenticated route, even for a caller-supplied key.
