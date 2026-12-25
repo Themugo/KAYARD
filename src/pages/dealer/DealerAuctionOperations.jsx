@@ -38,6 +38,9 @@ export default function DealerAuctionOperations() {
   const visible = useMemo(() => filter === 'all' ? rows : rows.filter((r) => r.status === filter), [rows, filter]);
 
   const act = async (id, action, body = {}) => {
+    if (busy) return;
+    if (action === 'release' && !window.confirm('Confirm escrow release for this auction outcome? Verify collection and settlement before continuing.')) return;
+    if (action === 'reaward' && !window.confirm('Confirm re-award to the next eligible bidder?')) return;
     setBusy(`${id}:${action}`);
     try {
       if (action === 'collection') await auctionOperationsAPI.collection(id, body);
