@@ -1,3 +1,4 @@
+import { invalidatePublicListingCaches } from "../utils/publicListingCache.js";
 // Canonical auction close — the single code path that ends an auction.
 // Used by the auto-close sweep (utils/auctionTimer.js), the admin
 // endpoint (controllers/bidController.js endAuction), and dealer/admin
@@ -21,6 +22,7 @@ export const closeAuction = async (carId, { req = null, actor = null, reason = "
     // marks winner + losers, and transitions the car to ended/sold atomically.
     // Concurrent callers therefore cannot leave a half-settled auction.
     const result = await atomicCloseAuction(carId, winnerBidId);
+    await invalidatePublicListingCaches().catch(() => {});
 
     if (result?.already_closed) {
       try {

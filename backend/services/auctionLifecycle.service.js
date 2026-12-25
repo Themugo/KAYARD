@@ -1,3 +1,4 @@
+import { invalidatePublicListingCaches } from "../utils/publicListingCache.js";
 // Canonical auction lifecycle service.
 // All auction state transitions (start, extend, close) converge here so
 // admin and dealer controls cannot drift into separate implementations.
@@ -18,6 +19,7 @@ export const startAuction = async ({ carId, durationMs, scheduledEndAt = null, s
     ? await atomicStartScheduledAuction({ carId, scheduledEndAt, startingBid, reservePrice, reserveMode })
     : await atomicStartAuction({ carId, durationMs, startingBid, reservePrice, reserveMode });
 
+  await invalidatePublicListingCaches().catch(() => {});
   await logActionFromReq(req, "auction_start", {
     target: carId,
     targetModel: "Car",
@@ -33,6 +35,7 @@ export const startAuction = async ({ carId, durationMs, scheduledEndAt = null, s
 
 export const extendAuction = async ({ carId, extraMs, req, reason = "auction_extend" }) => {
   const result = await atomicExtendAuction({ carId, extraMs });
+  await invalidatePublicListingCaches().catch(() => {});
   await logActionFromReq(req, reason, {
     target: carId,
     targetModel: "Car",
