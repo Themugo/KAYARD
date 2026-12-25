@@ -515,8 +515,8 @@ export default function DealerDashboard({ user, onOpenAuth, onNavigate }) {
   const [invSort, setInvSort] = useState<'newest' | 'price_desc' | 'price_asc' | 'views'>('newest');
   const visibleListings = React.useMemo(() => {
     const q = invQuery.trim().toLowerCase();
-    const matchStatus = (st: unknown) => invStatus === 'sold' ? st === 'sold' : st !== 'sold' && (invStatus === 'all' || (invStatus === 'published' ? st === 'available' || st === 'active' : st === invStatus));
-    const list = (myListings as any[]).filter((l) => matchStatus(l.status) && (invPerformance === 'all' || (invPerformance === 'viewed' ? (recordedViews(l) ?? 0) > 0 : invPerformance === 'unviewed' ? recordedViews(l) === 0 : recordedViews(l) === null)) && (!q || `${l.title || ''} ${l.brand || ''} ${l.model || ''} ${l.year || ''} ${l.city || l.location_city || ''}`.toLowerCase().includes(q)));
+    const matchStatus = (st: unknown) => invStatus === 'sold' ? st === 'sold' : st !== 'sold' && (invStatus === 'all' || (invStatus === 'published' ? st === 'available' || st === 'active' || st === 'published' : invStatus === 'hidden' ? st === 'hidden' || st === 'paused' : st === invStatus));
+    const list = (myListings as any[]).filter((l) => matchStatus(l.status) && (invPerformance === 'all' || (invPerformance === 'viewed' ? (recordedViews(l) ?? 0) > 0 : invPerformance === 'unviewed' ? recordedViews(l) === 0 : recordedViews(l) === null)) && (!q || `${l.title || ''} ${l.brand || ''} ${l.model || ''} ${l.year || ''} ${l.city || l.location_city || ''} ${l.listingNumber ?? ''} #${l.listingNumber ?? ''}`.toLowerCase().includes(q)));
     const time = (l: any) => Date.parse(String(l.createdAt || l.created_at || l.updatedAt || l.updated_at || '')) || 0;
     const price = (l: any) => (l.price == null ? 0 : Number(l.price) || 0);
     const views = (l: any) => recordedViews(l) ?? -1;
@@ -562,6 +562,8 @@ export default function DealerDashboard({ user, onOpenAuth, onNavigate }) {
   }, [visibleListings, currentInventoryPage, inventoryPageSize]);
   const runBulk = async (kind: 'delete' | 'pause' | 'publish') => {
     if (bulkBusy || selectedIds.length === 0) return;
+    const eligiblePageIds = new Set(pageListings.filter(isBulkEligible).map(c => String(c.id || c._id)));
+    if (selectedIds.some(id => !eligiblePageIds.has(id))) { setSelectedIds(prev => prev.filter(id => eligiblePageIds.has(id))); setBulkConfirm(false); setBulkReport({ tone: 'warn', text: 'Selection changed. Review the current page before trying again.', failed: [] }); return; }
     setBulkBusy(true); setBulkReport(null);
     const titleOf = (id: string) => { const c: any = (myListings as any[]).find((x) => String(x.id || x._id) === id); return c ? vehicleDisplayName(c) : id; };
     try {
@@ -847,7 +849,7 @@ export default function DealerDashboard({ user, onOpenAuth, onNavigate }) {
   }, [activeSection, user, dealerApprovalGranted, dealerAccessRestricted, campaignsLoaded]);
 
   const handleCreateCampaign = async () => {
-    if (!newCampaignName.trim()) return;
+    if (creatingCampaign || !newCampaignName.trim()) return;
     setCreatingCampaign(true);
     try {
       await dealerApi.createCampaign({ name: newCampaignName.trim(), campaignType: 'promotion', budget: 0 });
@@ -1790,7 +1792,7 @@ export default function DealerDashboard({ user, onOpenAuth, onNavigate }) {
                 <div className="space-y-3">
                   {customers.map((c) => (
                     <div key={c.id} className="dcc-operation-row flex flex-wrap items-center justify-between gap-3 p-4 bg-[#F6FAF9] rounded-xl">
-                      <div>
+                      <div className="min-w-0 flex-1 break-words">
                         <p className="font-medium text-[#0A3340]">{c.name}</p>
                         <p className="text-xs text-[#64748B]">{c.email}{Array.isArray(c.vehicles) ? ` • ${c.vehicles.length} vehicle${c.vehicles.length === 1 ? '' : 's'}` : ''}</p>
                       </div>
@@ -1804,7 +1806,7 @@ export default function DealerDashboard({ user, onOpenAuth, onNavigate }) {
 
           {activeSection === 'marketing' && (
             <div className="dcc-operation-panel bg-white rounded-xl border border-[#D7E7E4] p-4 sm:p-6">
-              <h3 className="text-xl font-bold text-[#0A3340] mb-6">Marketing</h3>
+              <h3 className="text-xl font-bold text-[#0A3340]">Campaign workspace</h3><p className="mt-1 mb-4 text-sm text-[#475569]">Create and review your dealership promotion campaigns. Campaign creation does not confirm advertising delivery or payment.</p>
               {/* Fixed: this section had a real nav entry but zero
                   content behind it at all. Real campaigns below, with
                   a real create form - performance metrics
@@ -1838,9 +1840,9 @@ export default function DealerDashboard({ user, onOpenAuth, onNavigate }) {
                   <button onClick={loadCampaigns} className="text-xs font-bold text-[#176B87]">Try Again</button>
                 </div>
               ) : campaigns.length === 0 ? (
-                <p className="text-sm text-[#64748B] text-center py-8">No campaigns yet.</p>
+                <p className="text-sm text-[#64748B] text-center py-8">No campaigns yet. Enter a campaign name above to create your first promotion record.</p>
               ) : (
-                <div className="space-y-3">
+                <div className="space-y-2" aria-label="Marketing campaigns">
                   {campaigns.map((c) => (
                     <div key={c.id} className="dcc-operation-row flex flex-wrap items-center justify-between gap-3 p-4 bg-[#F6FAF9] rounded-xl">
                       <div>
@@ -1889,8 +1891,8 @@ export default function DealerDashboard({ user, onOpenAuth, onNavigate }) {
                   {(operations.auctions?.items || []).length === 0 ? <p className="py-10 text-center text-sm text-[#64748B]">No auctions found for this dealership.</p> : (operations.auctions.items || []).map((auction) => (
                     <div key={auction.id} className="space-y-2">
                     <div className="dcc-operation-row flex flex-wrap items-center justify-between gap-3 p-4 bg-[#F6FAF9] rounded-xl">
-                      <div><p className="font-medium text-[#0A3340]">{auction.title}</p><p className="text-xs text-[#64748B]">{auction.bidsCount} bids • {auction.views} views</p></div>
-                      <div className="text-right"><p className="font-bold text-[#0A3340]">Ksh {Number(auction.currentBid || auction.startingBid || 0).toLocaleString()}</p><span className="text-xs capitalize text-[#64748B]">{auction.status}</span><button type="button" aria-expanded={insightsFor === String(auction.id)} onClick={() => setInsightsFor((cur) => (cur === String(auction.id) ? null : String(auction.id)))} className="mt-1 block min-h-11 rounded-lg border border-[#D7E7E4] bg-white px-3 text-xs font-semibold text-[#12576D]">{insightsFor === String(auction.id) ? 'Hide insights' : 'Audience insights'}</button></div>
+                      <div><p className="font-medium text-[#0A3340]">{auction.title}</p><p className="text-xs text-[#64748B]">{auction.bidsCount == null ? 'Bid count unavailable' : `${auction.bidsCount} ${Number(auction.bidsCount) === 1 ? 'bid' : 'bids'}`} • {auction.views == null ? 'Views unavailable' : `${auction.views} ${Number(auction.views) === 1 ? 'view' : 'views'}`}</p></div>
+                      <div className="text-right"><p className="font-bold text-[#0A3340]">{auction.currentBid != null ? `Current bid: KES ${Number(auction.currentBid).toLocaleString('en-KE')}` : auction.startingBid != null ? `Starting bid: KES ${Number(auction.startingBid).toLocaleString('en-KE')}` : 'Bid amount unavailable'}</p><span className="text-xs capitalize text-[#64748B]">{auction.status}</span><button type="button" aria-expanded={insightsFor === String(auction.id)} onClick={() => setInsightsFor((cur) => (cur === String(auction.id) ? null : String(auction.id)))} className="mt-1 block min-h-11 rounded-lg border border-[#D7E7E4] bg-white px-3 text-xs font-semibold text-[#12576D]">{insightsFor === String(auction.id) ? 'Hide insights' : 'Audience insights'}</button></div>
                     </div>
                     {insightsFor === String(auction.id) && <AuctionInsightsPanel auctionId={String(auction.id)} />}
                     </div>
