@@ -25,12 +25,6 @@ import ForcePasswordChange from './pages/ForcePasswordChange';
 import NotificationsPage from './pages/NotificationsPage';
 import DealerOnboarding from './pages/dealer/DealerOnboarding';
 import DealerTeamInvite from './pages/dealer/DealerTeamInvite';
-import DealerAuctionSetupWizard from './pages/dealer/DealerAuctionSetupWizard';
-import PersonalAuctionSetup from './pages/account/PersonalAuctionSetup';
-import DealerAuctionMoney from './pages/dealer/DealerAuctionMoney';
-import DealerBalanceMethods from './pages/dealer/DealerBalanceMethods';
-import DealerAuctionOperations from './pages/dealer/DealerAuctionOperations';
-import DealerAuctionOperationCase from './pages/dealer/DealerAuctionOperationCase';
 import Profile from './pages/Profile';
 import { AuctionMobileDock, AuctionSurfaceReveal } from './components/auction/AuctionInteractionLayer';
 import MobileBottomNav from './components/MobileBottomNav';
@@ -69,6 +63,12 @@ import { useBranding, DEFAULT_LOGO_URL, DEFAULT_LOGO_DARK_URL } from './context/
 // Heavy authenticated/admin surfaces are loaded on demand. This keeps the
 // public marketplace shell small while preserving existing navigation and
 // component contracts.
+const DealerAuctionSetupWizard = React.lazy(() => import('./pages/dealer/DealerAuctionSetupWizard'));
+const PersonalAuctionSetup = React.lazy(() => import('./pages/account/PersonalAuctionSetup'));
+const DealerAuctionMoney = React.lazy(() => import('./pages/dealer/DealerAuctionMoney'));
+const DealerBalanceMethods = React.lazy(() => import('./pages/dealer/DealerBalanceMethods'));
+const DealerAuctionOperations = React.lazy(() => import('./pages/dealer/DealerAuctionOperations'));
+const DealerAuctionOperationCase = React.lazy(() => import('./pages/dealer/DealerAuctionOperationCase'));
 const AuctionsView = React.lazy(() => import('./features/AuctionsView'));
 const EscrowView = React.lazy(() => import('./features/EscrowView'));
 const EscrowOperationsDesk = React.lazy(() => import('./features/escrow/EscrowOperationsDesk'));
@@ -1035,7 +1035,9 @@ export function App() {
       <SocketProvider>
         <NotificationProvider>
           <CompareProvider>
-            <AuthRouteSurface />
+            <Suspense fallback={<div role="status" aria-live="polite" className="min-h-[240px] flex items-center justify-center">Loading KAYARD workspace…</div>}>
+              <AuthRouteSurface />
+            </Suspense>
           </CompareProvider>
         </NotificationProvider>
       </SocketProvider>
