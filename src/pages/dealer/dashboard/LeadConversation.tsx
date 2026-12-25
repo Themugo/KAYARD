@@ -17,11 +17,12 @@ export default function LeadConversation({ leadId, buyerId, buyerName, onReplied
   const [text, setText] = useState('');
   const [sending, setSending] = useState(false);
   const keyRef = useRef<string>(uuid()); // one key per attempt: a retry of the same text cannot double-send
+  const sendingRef = useRef(false);
   const endRef = useRef<HTMLDivElement | null>(null);
 
   const load = useCallback(async () => {
     setLoading(true); setError(null);
-    try { const body = await dealerApi.getLeadMessages(leadId); setMessages(Array.isArray(body?.messages) ? body.messages : []); }
+    try { const body = await dealerApi.getLeadMessages(leadId); if (!Array.isArray(body?.messages)) throw new Error('Invalid conversation response'); setMessages(body.messages); }
     catch (e: any) { setError(e?.response?.status === 409 ? 'This enquiry did not start as a chat, so there is no conversation to reply in. Use a note or contact the buyer directly.' : e?.response?.status === 403 ? 'You do not have permission to talk to buyers. Ask the dealership owner for access.' : 'Could not load the conversation. Please try again.'); }
     finally { setLoading(false); }
   }, [leadId]);
@@ -31,7 +32,8 @@ export default function LeadConversation({ leadId, buyerId, buyerName, onReplied
   const send = async (e: React.FormEvent) => {
     e.preventDefault();
     const content = text.trim();
-    if (!content || sending) return;
+    if (!content || sendingRef.current) return;
+    sendingRef.current = true;
     setSending(true); setError(null);
     try {
       await dealerApi.sendLeadMessage(leadId, content, keyRef.current);
@@ -39,7 +41,7 @@ export default function LeadConversation({ leadId, buyerId, buyerName, onReplied
       await load(); onReplied?.();
     } catch (err: any) {
       setError(err?.response?.status === 423 ? 'This conversation is blocked.' : 'Your reply was not sent. Check your connection and try again; it will not be sent twice.');
-    } finally { setSending(false); }
+    } finally { sendingRef.current = false; setSending(false); }
   };
 
   return (

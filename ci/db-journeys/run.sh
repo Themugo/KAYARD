@@ -113,6 +113,11 @@ if [ -z "${ONLY_JOURNEYS:-}" ] || case " $ONLY_JOURNEYS " in *" 58_first_dealer_
 { [ -z "${ONLY_JOURNEYS:-}" ] || case " $ONLY_JOURNEYS " in *" 20_registration_email_lifecycle "*) true;; *) false;; esac; } && run_j 20_registration_email_lifecycle "$HERE" 20_registration_email_lifecycle.mjs
 # Manual dealer auction: real HTTP through commitment, bid, outcome, balance and refund. The certification flag above is for this disposable stack only.
 if [ -z "${ONLY_JOURNEYS:-}" ] || case " $ONLY_JOURNEYS " in *" 75_manual_auction_http "*) true;; *) false;; esac; then KAYARD_CI_OUT="$OUT" run_j 75_manual_auction_http "$HERE" 75_manual_auction_http.mjs; fi
+# Phase 3A: SQL journey uses fixture dealers created by earlier HTTP journeys. A failure is a hard release blocker.
+if [ -z "${ONLY_JOURNEYS:-}" ] || case " $ONLY_JOURNEYS " in *" 76_dealer_leads_centre "*) true;; *) false;; esac; then
+  $P -d "$DB" -f "$HERE/76_dealer_leads_centre.sql" >"$OUT/76_dealer_leads_centre.log" 2>&1
+  rc=$?; echo "76_dealer_leads_centre exit=$rc" | tee -a "$OUT/summary.txt"; [ "$rc" = 0 ] || RC=1
+fi
 # MUST run last: it drops the objects that are absent on the hosted project (a hosted-shaped schema) and then drives the whole owner lifecycle.
 [ -n "${ONLY_JOURNEYS:-}" ] || run_j 08_personal_listing_hosted_schema "$HERE" 08_personal_listing_hosted_schema.mjs
 echo "overall=$([ $RC = 0 ] && [ $FAILED_MIG = 0 ] && echo PASS || echo FAIL)" | tee -a "$OUT/summary.txt"
