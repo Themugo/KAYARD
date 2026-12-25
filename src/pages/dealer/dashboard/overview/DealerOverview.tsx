@@ -46,7 +46,8 @@ const DealerOverview: React.FC<Props> = (p) => {
   const canLeads = !known || !!d?.leads; const canAuctions = !known || !!d?.auctions; const canFinance = !known || !!d?.period?.payouts;
   const inv = inventorySegments(d?.listings);
   const sales = d?.period?.sales; const days = p.days;
-  const activeStages = d?.pipeline ? ['new', 'contacted', 'negotiating', 'inspectionBooked', 'reserved'].reduce((s, k) => s + (isNum((d.pipeline as any)[k]) ? (d.pipeline as any)[k] : 0), 0) : null;
+  const stageKeys = ['new', 'contacted', 'negotiating', 'inspectionBooked', 'reserved'];
+  const activeStages = d?.pipeline && stageKeys.every(k => isNum(d.pipeline?.[k])) ? stageKeys.reduce((s, k) => s + d.pipeline![k], 0) : null;
   const added = d?.period?.inventory?.added; const total = d?.listings?.total;
   const invTrend: Delta | null = isNum(added) && isNum(total)
     ? (added > 0 ? { direction: 'up', text: `+${added}${total - added > 0 ? ` (${Math.round((added / (total - added)) * 100)}%)` : ''}`, label: `${added} ${added === 1 ? 'vehicle' : 'vehicles'} added in the last ${days} days` } : { direction: 'flat', text: '0', label: `No vehicles added in the last ${days} days` }) : null;
@@ -62,8 +63,8 @@ const DealerOverview: React.FC<Props> = (p) => {
         <div aria-hidden="true" className="dcc-hero-slash" />
         <div aria-hidden="true" className="dcc-hero-photo" style={{ backgroundImage: `url('${p.heroImage || '/hero/kayard-land-cruiser-cutout.png'}')`, backgroundSize: 'contain', backgroundPosition: 'right 3% center' }} />
         <div className="dcc-hero-copy">
-          <h2 className="text-xl font-extrabold leading-tight sm:text-2xl">Your dealership, at a glance</h2>
-          <p className="mt-1 text-sm text-white/85">Manage vehicles, buyers and your team.</p>
+          <h2 className="text-xl font-extrabold leading-tight sm:text-2xl">Dealership overview</h2>
+          <p className="mt-1 text-sm text-white/85">Inventory, customer activity and completed transactions.</p>
         </div>
       </section>
 
@@ -81,17 +82,17 @@ const DealerOverview: React.FC<Props> = (p) => {
       {/* KPI ROW */}
       <section aria-label="Key figures" className="dcc-kpi-grid grid grid-cols-2 gap-3 xl:grid-cols-4" data-testid="kpi-row">
         <Kpi id="inventory" icon={Car} label="Total Inventory" loading={p.loading} value={d?.listings ? d.listings.total : '—'} trend={invTrend} onOpen={() => p.onOpen('inventory')} openLabel="Open inventory" />
-        {canLeads && <Kpi id="leads" icon={MessageSquare} label="Active Leads" loading={p.loading} value={activeStages ?? (d?.leads ? d.leads.totalLeads : '—')} trend={delta(d?.period?.leads?.received, d?.period?.leads?.previousReceived)} onOpen={() => p.onOpen('leads')} openLabel="Open leads" />}
-        {(!known || !!sales) && <Kpi id="sales" icon={BarChart3} label={`Sales (${days} days)`} loading={p.loading} value={sales ? sales.count : '—'} trend={delta(sales?.count, sales?.previousCount)} />}
+        {canLeads && <Kpi id="leads" icon={MessageSquare} label="Active Leads" loading={p.loading} value={activeStages ?? '—'} trend={delta(d?.period?.leads?.received, d?.period?.leads?.previousReceived)} onOpen={() => p.onOpen('leads')} openLabel="Open leads" />}
+        {(!known || !!sales) && <Kpi id="sales" icon={BarChart3} label={`Completed sales (${days} days)`} loading={p.loading} value={sales ? sales.count : '—'} trend={delta(sales?.count, sales?.previousCount)} />}
         {canFinance && <Kpi id="payouts" icon={Wallet} label={`Payouts (${days} days)`} loading={p.loading} value={d?.period?.payouts ? fmtKes(d.period.payouts.amount) : '—'} trend={delta(d?.period?.payouts?.amount, d?.period?.payouts?.previousAmount, { money: true })} onOpen={() => p.onOpen('banking')} openLabel="Open payouts" />}
       </section>
 
       {/* ANALYTICS ROW */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 xl:grid-cols-[minmax(0,30fr)_minmax(0,40fr)_minmax(0,30fr)]">
         <section aria-labelledby="dcc-inv-title" className="dcc-card p-5" data-testid="inventory-overview">
-          <h3 id="dcc-inv-title" className="text-[17px] font-bold leading-tight">Inventory Overview</h3><p className="text-xs text-[var(--dcc-muted)]">By status</p>
+          <div className="flex flex-wrap items-center justify-between gap-2"><h3 id="dcc-inv-title" className="text-[17px] font-bold leading-tight">Inventory overview</h3>{d?.listings && <button type="button" onClick={() => p.onOpen('inventory')} className="dcc-focus min-h-10 text-sm font-semibold text-[var(--dcc-teal-2)]">View inventory <span aria-hidden="true">›</span></button>}</div><p className="text-xs text-[var(--dcc-muted)]">By status</p>
           {p.loading ? <div role="status" aria-label="Loading inventory overview" className="mt-4 h-36 animate-pulse rounded-xl bg-[#EEF3F6]" />
-            : !d?.listings ? <p className="mt-6 text-sm text-[var(--dcc-muted)]">Inventory figures are not available for your role.</p>
+            : !d?.listings ? <p className="mt-6 text-sm text-[var(--dcc-muted)]">Inventory figures are unavailable.</p>
             : inv.total === 0 ? <div className="mt-6 text-center text-sm text-[var(--dcc-muted)]" data-testid="inventory-empty"><p className="font-semibold text-[var(--dcc-ink)]">No vehicles yet</p><p className="mt-1">Add a vehicle to see your inventory mix.</p></div>
             : (
               <div className="mt-3 flex flex-wrap items-center gap-5">
@@ -106,7 +107,7 @@ const DealerOverview: React.FC<Props> = (p) => {
         <section aria-labelledby="dcc-sales-title" className="dcc-card p-5" data-testid="sales-trend">
           <h3 id="dcc-sales-title" className="text-[17px] font-bold leading-tight">Sales Trend</h3><p className="text-xs text-[var(--dcc-muted)]">Vehicles sold and revenue · last {days} days</p>
           {p.loading ? <div role="status" aria-label="Loading sales trend" className="mt-4 h-40 animate-pulse rounded-xl bg-[#EEF3F6]" />
-            : !sales ? <p className="mt-6 text-sm text-[var(--dcc-muted)]" data-testid="sales-unavailable">Sales figures are not available for your role.</p>
+            : !sales ? <p className="mt-6 text-sm text-[var(--dcc-muted)]" data-testid="sales-unavailable">Sales figures are unavailable.</p>
             : sales.count === 0 ? <div className="mt-6 text-center text-sm text-[var(--dcc-muted)]" data-testid="sales-empty"><p className="font-semibold text-[var(--dcc-ink)]">No completed sales in this period</p><p className="mt-1">A sale is counted when the buyer's payment has been released to you.</p></div>
             : <div className="mt-2"><SalesTrendChart trend={sales.trend} /></div>}
         </section>
@@ -130,7 +131,7 @@ const DealerOverview: React.FC<Props> = (p) => {
           auctions={d?.auctions} sales={sales} leadCounts={d?.leadCounts} onTab={p.onTab} onEdit={p.onEdit} onOpen={p.onOpen} />
         <section aria-labelledby="dcc-health-title" className="dcc-card self-start p-5" data-testid="business-health">
           <h3 id="dcc-health-title" className="flex items-center gap-2 text-[17px] font-bold">Business health
-            <span tabIndex={0} role="img" aria-label="How each indicator is calculated: inventory quality is the share of published listings with a price and a photo; listing performance is the share of published listings viewed at least once; lead response is not recorded yet; account compliance reflects dealership verification." title="Inventory quality: published listings with a price and a photo. Listing performance: published listings viewed at least once. Lead response: not recorded yet. Account compliance: dealership verification." className="dcc-focus inline-flex rounded-full text-[var(--dcc-muted)]"><Info className="h-4 w-4" aria-hidden="true" /></span></h3>
+            <span tabIndex={0} role="img" aria-label="How each indicator is calculated: inventory quality is the share of published listings with a price and a photo; listing performance is the share of published listings viewed at least once; lead response is not recorded yet; account verification reflects dealership approval." title="Inventory quality: published listings with a price and a photo. Listing performance: published listings viewed at least once. Lead response: not recorded yet. Account verification: dealership approval." className="dcc-focus inline-flex rounded-full text-[var(--dcc-muted)]"><Info className="h-4 w-4" aria-hidden="true" /></span></h3>
           {p.loading ? <div role="status" aria-label="Loading business health" className="mt-4 space-y-3">{[0, 1, 2, 3].map((i) => <div key={i} className="h-6 animate-pulse rounded bg-[#EEF3F6]" />)}</div> : (
             <ul className="mt-4 space-y-4">{health.map((h) => (
               <li key={h.id} data-testid={`health-${h.id}`}>

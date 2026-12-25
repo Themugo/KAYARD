@@ -148,3 +148,9 @@
  .dcc-shell .dcc-stock-row .dcc-inventory-status { grid-column:2; grid-row:2; }
  .dcc-shell .dcc-stock-row .dcc-inventory-actions { grid-column:1 / -1; grid-row:3; grid-template-columns:repeat(2,minmax(0,1fr)); }
 }
+
+/* Overview is a working dashboard, not a marketing landing page. */
+.dcc .dcc-workspace-banner { min-height: 0; padding: 16px 20px; }
+.dcc .dcc-workspace-banner .dcc-hero-copy { max-width:100%; }
+.dcc .dcc-workspace-banner .dcc-hero-photo, .dcc .dcc-workspace-banner .dcc-hero-slash { display:none; }
+@media (min-width: 640px) { .dcc .dcc-kpi { flex-wrap:wrap; } .dcc .dcc-kpi > [data-testid$='-trend'] { margin-left:auto; max-width:100%; white-space:normal; } }
