@@ -95,9 +95,7 @@ export const cacheDel = async (...keys) => {
 export const cacheDelPattern = async (pattern, { strict = false } = {}) => {
   try {
     // Clear local fallback entries even when Redis has recovered.
-    const regex = new RegExp("^" + pattern.split("*").map(part => part.replace(/[.*+?^${}()|[\]\\]/g, "\\  try {
-    if (client && connected) {
-      // Phase C.1:")).join(".*") + "$");
+    const regex = new RegExp("^" + pattern.split("*").map(part => Array.from(part, ch => /[a-zA-Z0-9:_/-]/.test(ch) ? ch : "\\" + ch).join("")).join(".*") + "$");
     for (const k of memCache.keys()) {
       if (regex.test(k)) { memCache.delete(k); memTTL.delete(k); }
     }
