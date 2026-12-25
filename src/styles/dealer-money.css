@@ -1,0 +1,8 @@
+.dealer-money-desk { color: #0a3340; overflow-wrap: anywhere; }
+.dealer-money-desk .dealer-money-title { font-size: clamp(1.5rem, 3vw, 2rem); font-weight: 800; }
+.dealer-money-desk h2 { margin: 1.5rem 0 .75rem; font-size: 1.2rem; font-weight: 700; }
+.dealer-money-desk input:not([type=checkbox]), .dealer-money-desk select { box-sizing: border-box; max-width: 100%; min-height: 44px; border: 1px solid #b9d3cf; border-radius: 8px; }
+.dealer-money-desk button { min-height: 44px; max-width: 100%; }
+.dealer-money-desk button:disabled { opacity: .55; cursor: not-allowed; }
+.dealer-money-desk :is(button,input,select,a):focus-visible { outline: 2px solid #176b87; outline-offset: 3px; }
+.dealer-money-review label { font-size: .875rem; font-weight: 600; }

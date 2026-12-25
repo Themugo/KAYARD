@@ -261,17 +261,17 @@ const DEALER_NAV_GROUPS: NavGroup[] = [
   { id: 'overview', label: 'Overview', items: [
     { id: 'overview', label: 'Dashboard', icon: LayoutDashboard, title: 'Dealer Command Centre', description: 'Your dealership at a glance: activity, listings and what needs attention.' },
   ] },
-  { id: 'sell', label: 'Sell', items: [
+  { id: 'sell', label: 'Sales & inventory', items: [
     { id: 'inventory', label: 'Inventory', icon: Car, title: 'Inventory', description: 'Vehicles you have listed and their current status. Add vehicles, edit them and request featuring here.' },
     { id: 'auctions', label: 'Auctions', icon: Gavel, title: 'Auctions', description: 'Auctions run by your dealership.' },
     { id: 'marketing', label: 'Marketing', icon: Megaphone, title: 'Marketing', description: 'Campaigns promoting your vehicles.' },
   ] },
-  { id: 'buyers', label: 'Buyers', items: [
+  { id: 'buyers', label: 'Customer relationships', items: [
     { id: 'leads', label: 'Leads', icon: MessageSquare, title: 'Leads', description: 'Buyer enquiries on your vehicles. Switch between a list and your sales pipeline.' },
     { id: 'customers', label: 'Customers', icon: Users, title: 'Customers', description: 'Buyers who have dealt with your dealership.' },
     { id: 'reputation', label: 'Reputation', icon: Star, title: 'Reputation', description: 'Ratings and reviews from buyers.' },
   ] },
-  { id: 'money', label: 'Money & services', items: [
+  { id: 'money', label: 'Financial operations', items: [
     { id: 'escrow', label: 'Escrow', icon: Shield, title: 'Escrow', description: 'Protected transactions on your sales.' },
     { id: 'banking', label: 'Payouts', icon: Landmark, title: 'Payouts & banking', description: 'Where your payouts are sent: bank account and M-Pesa.' },
     { id: 'finance', label: 'Finance', icon: CreditCard, title: 'Finance applications', description: 'Financing applications attached to your vehicles.' },
@@ -510,21 +510,23 @@ export default function DealerDashboard({ user, onOpenAuth, onNavigate }) {
   const [deleteTargetId, setDeleteTargetId] = useState<string | null>(null);
   const [invQuery, setInvQuery] = useState('');
   const [invStatus, setInvStatus] = useState('all');
+  const [invPerformance, setInvPerformance] = useState('all');
+  const recordedViews = (l: any): number | null => l.views == null || l.views === '' || !Number.isFinite(Number(l.views)) || Number(l.views) < 0 ? null : Number(l.views);
   const [invSort, setInvSort] = useState<'newest' | 'price_desc' | 'price_asc' | 'views'>('newest');
   const visibleListings = React.useMemo(() => {
     const q = invQuery.trim().toLowerCase();
     const matchStatus = (st: unknown) => invStatus === 'sold' ? st === 'sold' : st !== 'sold' && (invStatus === 'all' || (invStatus === 'published' ? st === 'available' || st === 'active' : st === invStatus));
-    const list = (myListings as any[]).filter((l) => matchStatus(l.status) && (!q || `${l.title || ''} ${l.brand || ''} ${l.model || ''} ${l.year || ''} ${l.city || l.location_city || ''}`.toLowerCase().includes(q)));
+    const list = (myListings as any[]).filter((l) => matchStatus(l.status) && (invPerformance === 'all' || (invPerformance === 'viewed' ? (recordedViews(l) ?? 0) > 0 : invPerformance === 'unviewed' ? recordedViews(l) === 0 : recordedViews(l) === null)) && (!q || `${l.title || ''} ${l.brand || ''} ${l.model || ''} ${l.year || ''} ${l.city || l.location_city || ''}`.toLowerCase().includes(q)));
     const time = (l: any) => Date.parse(String(l.createdAt || l.created_at || l.updatedAt || l.updated_at || '')) || 0;
     const price = (l: any) => (l.price == null ? 0 : Number(l.price) || 0);
-    const views = (l: any) => Number(l.views) || 0;
+    const views = (l: any) => recordedViews(l) ?? -1;
     const sorted = [...list];
     if (invSort === 'price_desc') sorted.sort((a, b) => price(b) - price(a));
     else if (invSort === 'price_asc') sorted.sort((a, b) => price(a) - price(b));
     else if (invSort === 'views') sorted.sort((a, b) => views(b) - views(a));
     else sorted.sort((a, b) => time(b) - time(a));
     return sorted;
-  }, [myListings, invQuery, invStatus, invSort]);
+  }, [myListings, invQuery, invStatus, invSort, invPerformance]);
   const activeListings = (myListings as any[]).filter((l) => l.status !== 'sold');
   const soldListings = (myListings as any[]).filter((l) => l.status === 'sold');
   const [soldTargetId, setSoldTargetId] = useState<string | null>(null);
@@ -1002,7 +1004,7 @@ export default function DealerDashboard({ user, onOpenAuth, onNavigate }) {
             <div className={`min-w-0 ${compact ? '' : 'flex-1'}`}>
               {/* The brand mark is the white-wordmark variant, readable on the navy panel regardless of the site's light-theme logo setting. */}
               <img src="/branding/kayard-ke-logo-dark.png" alt="KAYARD.KE" className={`${compact ? 'h-8 w-8 object-cover object-right' : 'h-10 w-auto max-w-[175px]'} object-contain`} />
-              <p className={`mt-0.5 text-[12px] font-medium text-white/85 ${compact ? 'hidden' : ''}`}>Kenya's Trusted Vehicle Marketplace</p>
+              <p className={`mt-0.5 text-[12px] font-medium text-white/85 ${compact ? 'hidden' : ''}`}>Dealer Operations Centre</p>
             </div>
             <button type="button" data-testid="dealer-sidebar-toggle" onClick={toggleSidebar} aria-pressed={sidebarCollapsed} aria-label={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'} title={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'} className="hidden lg:inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-white/20 text-white/80 hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#12D6CB]">{sidebarCollapsed ? <ChevronRight className="h-4 w-4" aria-hidden="true" /> : <ChevronLeft className="h-4 w-4" aria-hidden="true" />}</button>
           </div>
@@ -1012,7 +1014,7 @@ export default function DealerDashboard({ user, onOpenAuth, onNavigate }) {
           <div className="flex items-center gap-3">
             <span aria-hidden="true" className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-white text-lg font-black text-[#062F3A]">{String(user?.businessName || user?.name || 'D').trim().charAt(0).toUpperCase()}</span>
             <div className="min-w-0 flex-1 leading-tight">
-              <p className="truncate text-[15px] font-extrabold text-white">{user?.businessName || user?.name || 'Dealer account'}</p>
+              <p className="break-words text-sm font-bold text-white">{user?.businessName || user?.name || 'Dealer account'}</p>
               {user?.businessName && user?.name && <p className="truncate text-[13px] text-white/75">{user.name}</p>}
               <p className="mt-0.5 flex items-center gap-1 text-[11px] font-extrabold uppercase tracking-[.12em] text-[#12D6CB]">Dealer account{user?.role === 'dealer' && dealerApprovalStatus === 'approved' && !dealerAccessRestricted && <BadgeCheck className="h-3.5 w-3.5" aria-label="Verified" />}</p>
             </div>
@@ -1068,7 +1070,7 @@ export default function DealerDashboard({ user, onOpenAuth, onNavigate }) {
         <div className={`mt-auto shrink-0 space-y-2 border-t border-white/10 pb-[max(1rem,env(safe-area-inset-bottom))] ${compact ? 'p-2' : 'px-5 pt-3'}`} data-testid="dealer-sidebar-footer">
           {/* Collapsed by default so the menu keeps its room; the status stays one tap away and Sign out is always reachable by scrolling the one panel. */}
           <details className={`group rounded-xl border border-white/20 bg-white/5 ${compact ? 'hidden' : ''}`} data-testid="dealer-account-status-toggle">
-            <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-2 rounded-xl px-3 text-[15px] font-semibold text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#12D6CB] [&::-webkit-details-marker]:hidden">
+            <summary className="flex min-h-10 cursor-pointer list-none items-center justify-between gap-2 rounded-xl px-3 text-[15px] font-semibold text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#12D6CB] [&::-webkit-details-marker]:hidden">
               <span>Account status</span>
               <span className="ml-auto inline-flex items-center gap-2">{accountState && <span className="rounded-full bg-[#0A9F78] px-2.5 py-0.5 text-xs font-bold text-white">{accountState}</span>}<ChevronDown aria-hidden="true" className="h-4 w-4 text-white/80 transition group-open:rotate-180" /></span>
             </summary>
@@ -1308,7 +1310,7 @@ export default function DealerDashboard({ user, onOpenAuth, onNavigate }) {
             <div className="dcc-operation-panel bg-white rounded-xl border border-[#D7E7E4] p-3 sm:p-6">
               {listingForm ? null : (
                 <div className="flex flex-wrap items-center justify-between gap-3 mb-4 sm:mb-6">
-                  <h3 className="text-lg font-bold text-[#0A3340] sm:text-xl">Inventory Management</h3>
+                  <div><h3 className="text-lg font-bold text-[#0A3340] sm:text-xl">Inventory Centre</h3><p className="mt-1 text-sm text-[#475569]">Manage listings and review recorded customer engagement in one place.</p></div>
                   <button type="button" onClick={() => openListingForm({ mode: 'create' })} className="whitespace-nowrap px-4 py-2.5 bg-[#176B87] text-white font-medium rounded-xl hover:bg-[#12576D] flex items-center gap-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0A3340]">
                     <Plus className="w-4 h-4" aria-hidden="true" /> Add vehicle
                   </button>
@@ -1363,7 +1365,7 @@ export default function DealerDashboard({ user, onOpenAuth, onNavigate }) {
                 </div>
               ) : (
                 <>
-                  <div className="mb-5 grid grid-cols-3 gap-2 sm:gap-3 lg:grid-cols-6">
+                  <div className="dcc-summary-grid mb-5 grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3 xl:grid-cols-6">
                     <div className="p-3 bg-emerald-50 rounded-xl text-center">
                       <p className="text-2xl font-bold text-emerald-700">{myListings.filter((l) => l.status === 'available' || l.status === 'active').length}</p>
                       <p className="text-xs text-emerald-800">Active</p>
@@ -1390,6 +1392,13 @@ export default function DealerDashboard({ user, onOpenAuth, onNavigate }) {
                     </div>
                   </div>
                   {myListings.length > 0 && (
+                    <div className="mb-4 grid grid-cols-2 gap-2 sm:grid-cols-4" aria-label="Published inventory visibility">
+                      {([['all', 'Published', activeListings.filter(l => ['available','active'].includes(l.status)).length], ['viewed', 'Viewed', activeListings.filter(l => ['available','active'].includes(l.status) && (recordedViews(l) ?? 0) > 0).length], ['unviewed', 'No recorded views', activeListings.filter(l => ['available','active'].includes(l.status) && recordedViews(l) === 0).length], ['unknown', 'Views unavailable', activeListings.filter(l => ['available','active'].includes(l.status) && recordedViews(l) === null).length]] as const).map(([id,label,count]) => (
+                        <button key={id} type="button" aria-pressed={invStatus === 'published' && invPerformance === id} onClick={() => { setInvStatus('published'); setInvPerformance(id); }} className="min-w-0 rounded-xl border border-[#D7E7E4] bg-[#F6FAF9] p-3 text-left text-[#0A3340] aria-pressed:border-[#176B87] aria-pressed:bg-[#DDF4F0]"><span className="block text-xl font-bold tabular-nums">{count}</span><span className="text-xs">{label}</span></button>
+                      ))}
+                    </div>
+                  )}
+                  {myListings.length > 0 && (
                     <div className="mb-4 grid grid-cols-2 items-center gap-2 sm:flex sm:flex-wrap" data-testid="inventory-controls">
                       <input type="search" value={invQuery} onChange={(e) => setInvQuery(e.target.value)} placeholder="Search brand, model, year…" aria-label="Search your inventory" className="col-span-2 min-h-11 flex-1 sm:min-w-[180px] px-3 py-2 text-base sm:text-sm border border-[#B9D3CF] rounded-lg" />
                       <select value={invStatus} onChange={(e) => setInvStatus(e.target.value)} aria-label="Filter by status" className="min-h-11 px-3 py-2 text-sm border border-[#B9D3CF] rounded-lg bg-white">
@@ -1400,6 +1409,9 @@ export default function DealerDashboard({ user, onOpenAuth, onNavigate }) {
                         <option value="draft">Draft</option>
                         <option value="reserved">Reserved</option>
                         <option value="sold">Sold</option>
+                      </select>
+                      <select value={invPerformance} onChange={(e) => setInvPerformance(e.target.value)} aria-label="Filter by recorded views" className="min-h-11 min-w-0 px-3 py-2 text-sm border border-[#B9D3CF] rounded-lg bg-white">
+                        <option value="all">All performance</option><option value="viewed">Viewed</option><option value="unviewed">No recorded views</option><option value="unknown">Views unavailable</option>
                       </select>
                       <select value={invSort} onChange={(e) => setInvSort(e.target.value as typeof invSort)} aria-label="Sort inventory" className="min-h-11 px-3 py-2 text-sm border border-[#B9D3CF] rounded-lg bg-white">
                         <option value="newest">Newest first</option>
@@ -1486,6 +1498,7 @@ export default function DealerDashboard({ user, onOpenAuth, onNavigate }) {
                             <div className="dcc-inventory-info min-w-0">
                               <p className="break-words text-[15px] font-bold text-[#0A3340]"><span className="sm:hidden mr-1.5 rounded-md bg-[#EEF7F5] px-1.5 py-0.5 text-xs font-bold text-[#475569]" data-testid="inventory-row-number-mobile">{car.listingNumber != null ? `#${car.listingNumber}` : '—'}</span>{label}</p>
                               <p className="text-sm font-semibold text-[#176B87]">{car.price == null ? 'Price unavailable' : `Ksh ${Number(car.price).toLocaleString('en-KE')}`} • {car.views == null ? 'Views unavailable' : `${Number(car.views).toLocaleString('en-KE')} views`}</p>
+                              <p className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-xs text-[#475569]" data-testid="inventory-engagement"><span>{recordedViews(car) === null ? 'View data unavailable' : recordedViews(car) === 0 ? 'No recorded views' : 'Viewed'}</span><span>{car.leads == null ? 'Enquiries unavailable' : Number(car.leads).toLocaleString('en-KE') + ' enquiries'}</span></p>
                               {car.paymentReference && <p className="text-xs text-[#475569]">Payment reference: {car.paymentReference}</p>}
                               {detailLine && <p className="text-xs text-[#475569]" data-testid="inventory-details">{detailLine}</p>}
                               {updated && <p className="text-xs text-[#475569]">Updated {updated}</p>}
@@ -1583,7 +1596,7 @@ export default function DealerDashboard({ user, onOpenAuth, onNavigate }) {
           {activeSection === 'leads' && leadView === 'list' && (
             <div className="dcc-operation-panel bg-white rounded-xl border border-[#D7E7E4] p-4 sm:p-6">
               <div className="flex items-center justify-between mb-6">
-                <h3 className="text-xl font-bold text-[#0A3340]">Lead Management (CRM)</h3>
+                <div><h3 className="text-xl font-bold text-[#0A3340]">Lead Management (CRM)</h3><p className="mt-1 text-sm text-[#475569]">Track buyer enquiries and continue conversations.</p></div>
               </div>
               {/* Fixed: this whole table previously showed 5
                   entirely invented leads - fake emails, a fake "lead
@@ -1738,7 +1751,7 @@ export default function DealerDashboard({ user, onOpenAuth, onNavigate }) {
 
           {activeSection === 'customers' && (
             <div className="dcc-operation-panel bg-white rounded-xl border border-[#D7E7E4] p-4 sm:p-6">
-              <h3 className="text-xl font-bold text-[#0A3340] mb-6">Customers</h3>
+              <div className="mb-6"><h3 className="text-xl font-bold text-[#0A3340]">Customers</h3><p className="mt-1 text-sm text-[#475569]">Buyer relationships from completed transactions.</p></div>
               {/* Fixed: this section had a real nav entry but zero
                   content behind it at all. Real customers below,
                   honestly derived from this dealer's own real,

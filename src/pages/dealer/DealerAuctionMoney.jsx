@@ -7,6 +7,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { request } from '../../api/httpRequest';
 import { formatKES } from '../../api/api';
+import '../../styles/dealer-money.css';
 import { useToast } from '../../context/ToastContext';
 
 const card = { background: '#fff', border: '1px solid #dbe7ea', borderRadius: 14, padding: 18, marginBottom: 14 };
@@ -80,7 +81,7 @@ function PaymentReview({row,onDone}) {
     <p>Claimed receipt: <b>{row.proof?.receipt}</b> · Paying number: <b>{row.proof?.phone}</b></p>
     <p>Receiving account: {row.proof?.collection?.accountLabel} · {row.proof?.collection?.kind==='paybill'?row.proof?.collection?.shortcode:row.proof?.collection?.tillNumber}</p>
     <p style={{fontSize:13}}>Check the actual incoming statement for this account. Match the receipt, paying phone, amount and (for Paybill) vehicle account number. Do not accept screenshots alone.</p>
-    <div style={{display:'grid',gap:8}}>
+    <div className="dealer-money-review" style={{display:'grid',gap:12}}>
       <label>Statement receipt code<input style={{display:'block',width:'100%',padding:8}} value={receipt} onChange={e=>setReceipt(e.target.value)} /></label>
       <label>Statement amount (KES)<input style={{display:'block',width:'100%',padding:8}} type="number" min="1" value={amount} onChange={e=>setAmount(e.target.value)}/></label>
       <label><input type="checkbox" checked={checked} onChange={e=>setChecked(e.target.checked)}/> I verified this payment in my actual receiving account statement.</label>
@@ -108,9 +109,9 @@ export default function DealerAuctionMoney() {
   useEffect(() => { void load(); }, [load]);
 
   return (
-    <div style={{ maxWidth: 900, margin: '0 auto', padding: '24px 16px' }}>
+    <div className="dealer-money-desk" style={{ maxWidth: 1100, margin: '0 auto', padding: '24px 16px' }}>
       <Link to="/dealer/auction-setup" style={{ fontSize: 13 }}>← Auction setup</Link>
-      <h1 style={{ margin: '8px 0 4px' }}>Auction money</h1>
+      <h1 className="dealer-money-title" style={{ margin: '8px 0 4px' }}>Auction money</h1>
       <p style={{ margin: '0 0 8px' }}><Link to="/dealer/payment-methods">Balance payment methods (Paybill, Till, Bank, Cash)</Link></p>
       <p style={{ color: '#64748b', marginTop: 0 }}>Commitment fees are paid straight to your verified paybill or till. When an auction closes, bidders who did not win ask you for their refund here, and KAYARD.KE charges a success fee only on sales that complete.</p>
       {error && <div role="alert" style={{ ...card, borderColor: '#f3b4b4' }}>{error} <button type="button" onClick={load}>Retry</button></div>}
