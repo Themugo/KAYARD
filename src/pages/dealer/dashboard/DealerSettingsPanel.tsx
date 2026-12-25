@@ -68,7 +68,7 @@ function ProfileSection({ userId, onCancel }: { userId: string; onCancel?: () =>
   };
   const clearMedia = async (kind: 'logoUrl' | 'bannerUrl') => {
     if (mediaBusy) return; setMediaBusy(kind); setMediaError(null);
-    try { await dealerApi.updateDealerProfile(userId, { [kind]: '' }); setMedia((m) => ({ ...m, [kind]: null })); }
+    try { const res: any = await dealerApi.updateDealerProfile(userId, { [kind]: '' }); if (res?.success === false) throw new Error(res.message || 'remove'); setMedia((m) => ({ ...m, [kind]: null })); }
     catch { setMediaError('The image could not be removed. Please try again.'); }
     finally { setMediaBusy(null); }
   };
@@ -149,30 +149,44 @@ function ProfileSection({ userId, onCancel }: { userId: string; onCancel?: () =>
 
   return (
     <div className="space-y-6">
-      <section aria-labelledby="storefront-heading" className="p-4 rounded-xl bg-white border border-[#D7E7E4]">
-        <h3 id="storefront-heading" className="text-base font-bold text-[#0A3340] mb-1">Public storefront</h3>
+      {!loading && !loadError && <section aria-labelledby="storefront-heading" className="p-4 sm:p-6 rounded-2xl bg-white border border-[#D7E7E4]">
+        <h3 id="storefront-heading" className="text-lg font-bold text-[#0A3340] mb-1">Public storefront</h3>
         <p className="text-xs text-[#475569] mb-3">{media.publiclyVisible ? 'Your storefront is live. Buyers see your logo, banner, description, location and published vehicles.' : 'Your storefront goes live once KAYARD.KE approves your dealership. You can prepare it now and preview it here.'}</p>
         {mediaError && <p role="alert" className="mb-3 text-sm text-[#B42318]">{mediaError}</p>}
+        <div className="mb-5 overflow-hidden rounded-xl border border-[#D7E7E4]">
+          <div className="h-36 sm:h-48 bg-gradient-to-br from-[#0A3340] to-[#176B87]">
+            {media.bannerUrl ? <img src={media.bannerUrl} alt="" className="h-full w-full object-cover" /> : <div className="grid h-full place-items-center text-sm text-white">Your showroom cover</div>}
+          </div>
+          <div className="relative px-5 pb-5">
+            <div className="-mt-9 grid h-20 w-20 place-items-center overflow-hidden rounded-xl border-4 border-white bg-[#E8F3F1] text-2xl font-bold text-[#0A3340] shadow-sm">
+              {media.logoUrl ? <img src={media.logoUrl} alt="" className="h-full w-full object-contain" /> : form.businessName.trim().charAt(0).toUpperCase() || 'D'}
+            </div>
+            <p className="mt-3 text-xl font-bold text-[#0A3340] break-words">{form.businessName || 'Your dealership'}</p>
+            <p className="text-sm text-[#475569]">{form.location || 'Location not added'}</p>
+            <p className="mt-2 text-sm text-[#475569] break-words">{form.bio || 'Add a description to introduce your dealership.'}</p>
+            <p className="mt-3 text-xs text-[#64748B]">Local preview — save profile changes to update your public identity.</p>
+          </div>
+        </div>
         <div className="grid gap-4 sm:grid-cols-2">
           {([['logoUrl', 'Business logo'], ['bannerUrl', 'Cover banner']] as const).map(([kind, label]) => (
-            <div key={kind}>
+            <div key={kind} className="rounded-xl border border-[#D7E7E4] p-3">
               <p className="text-sm font-medium text-[#0A3340] mb-1">{label}</p>
-              <div className="mb-2 grid h-24 place-items-center overflow-hidden rounded-lg border border-[#B9D3CF] bg-[#F6FAF9]">
+              <div className="mb-2 grid h-16 place-items-center overflow-hidden rounded-lg border border-[#B9D3CF] bg-[#F6FAF9]">
                 {media[kind] ? <img src={media[kind] as string} alt={`${label} preview`} className="h-full w-full object-contain" /> : <span className="text-xs text-[#64748b]">No image yet</span>}
               </div>
               <div className="flex flex-wrap gap-2">
-                <label className={`inline-flex min-h-10 cursor-pointer items-center rounded-lg border border-[#176B87] px-3 text-sm font-semibold text-[#0A3340] ${mediaBusy ? 'opacity-60 cursor-not-allowed' : ''}`}>
+                <label className={`inline-flex min-h-11 focus-within:ring-2 focus-within:ring-[#176B87] cursor-pointer items-center rounded-lg border border-[#176B87] px-3 text-sm font-semibold text-[#0A3340] ${mediaBusy ? 'opacity-60 cursor-not-allowed' : ''}`}>
                   {mediaBusy === kind ? 'Uploading…' : media[kind] ? 'Change' : 'Upload'}
-                  <input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" disabled={Boolean(mediaBusy)} onChange={(e) => { void uploadMedia(kind, e.target.files?.[0]); e.target.value = ''; }} />
+                  <input aria-label={label} type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" disabled={Boolean(mediaBusy)} onChange={(e) => { void uploadMedia(kind, e.target.files?.[0]); e.target.value = ''; }} />
                 </label>
                 {media[kind] && <button type="button" disabled={Boolean(mediaBusy)} onClick={() => void clearMedia(kind)} className="min-h-10 rounded-lg border border-[#B9D3CF] px-3 text-sm text-[#475569]">Remove</button>}
               </div>
             </div>
           ))}
         </div>
-        <a href={`/showroom/${encodeURIComponent(userId)}`} target="_blank" rel="noreferrer" className="mt-4 inline-flex min-h-10 items-center rounded-lg bg-[#176B87] px-4 text-sm font-semibold text-white">Preview public page</a>
+        {media.publiclyVisible && <a href={`/showroom/${encodeURIComponent(userId)}`} target="_blank" rel="noreferrer" className="mt-4 inline-flex min-h-10 items-center rounded-lg bg-[#176B87] px-4 text-sm font-semibold text-white">Preview public page</a>}
         <p className="mt-2 text-xs text-[#475569]">Business name, location and description are edited below. Verification is decided by KAYARD.KE staff.</p>
-      </section>
+      </section>}
 
       <section aria-labelledby="profile-heading">
         <h3 id="profile-heading" className="text-xl font-bold text-[#0A3340] mb-4">Dealership profile</h3>
@@ -181,7 +195,7 @@ function ProfileSection({ userId, onCancel }: { userId: string; onCancel?: () =>
         ) : loadError ? (
           <div className="py-8 text-center"><p className="text-sm text-[#475569] mb-3" role="alert" data-load-state={loadError.kind}>{loadError.message}</p>{loadError.retryable && <button type="button" onClick={() => setRetry((n) => n + 1)} className="text-xs font-bold text-[#176B87]">Try Again</button>}</div>
         ) : (
-          <form onSubmit={submit} noValidate aria-label="Dealership profile" className="space-y-4 max-w-xl">
+          <form onSubmit={submit} noValidate aria-label="Dealership profile" className="space-y-4 max-w-3xl rounded-2xl border border-[#D7E7E4] bg-white p-4 sm:p-6">
             {saveError && <div role="alert" className="flex items-start gap-2 p-3 rounded-lg bg-[#FEF3F2] border border-[#FDA29B] text-sm text-[#7A271A]"><AlertCircle className="w-4 h-4 mt-0.5 shrink-0" aria-hidden="true" /><span>{saveError}</span></div>}
             {saved && <p role="status" className="flex items-center gap-2 p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-sm text-emerald-900"><CheckCircle2 className="w-4 h-4" aria-hidden="true" /> Profile saved.{phoneNotice ? ' Your new phone number needs to be verified again.' : ''}</p>}
             <p className="text-xs text-[#475569]">Fields marked <span aria-hidden="true" className="text-[#B42318]">*</span><span className="sr-only">with an asterisk</span> are required. Verification status above is read-only.</p>
