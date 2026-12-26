@@ -87,6 +87,12 @@ export interface PremiumHeroProps {
 /** CSS url() for the blurred environment fill. JSON quoting keeps any quote, space or bracket in a stored image URL inert. */
 const cssUrl = (src: string) => `url(${JSON.stringify(src)})`;
 
+const MARKETPLACE_TRUST = [
+  { icon: Car, label: 'Vehicle listings' },
+  { icon: Handshake, label: 'Seller profiles' },
+  { icon: ShieldCheck, label: 'Eligible escrow' },
+];
+
 const TRUST = [
   { icon: ShieldCheck, label: 'Verified Listings' },
   { icon: Handshake, label: 'Trusted Sellers' },
@@ -189,7 +195,7 @@ export default function PremiumHero(p: PremiumHeroProps) {
         </div>
         {showcase && (
           <ul className="kk-hero__trust" aria-label="Why buyers choose KAYARD.KE">
-            {TRUST.map(({ icon: Icon, label }) => <li key={label}><Icon aria-hidden="true" /><span>{label}</span></li>)}
+            {MARKETPLACE_TRUST.map(({ icon: Icon, label }) => <li key={label}><Icon aria-hidden="true" /><span>{label}</span></li>)}
           </ul>
         )}
 

@@ -1,3 +1,5 @@
+import { Sun, Moon } from 'lucide-react';
+import { readThemePreference, resolveTheme, saveThemePreference, watchSystemTheme } from '../theme/themePreference';
 import { KenyaFlag } from './CountryBadge';
 import { useMyDealership } from '../features/DealershipWorkspace/useMyDealership';
 import { hasSessionHint } from '../utils/sessionHint';
@@ -334,7 +336,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   const hasNotifications = notificationUnreadCount > 0 || effectiveUnread > 0;
 
   return (
-    <header ref={headerRef} className={`kayard-header${brandWide ? ' kayard-header--lockup' : ''}`}>
+    <header ref={headerRef} className={`kayard-header${activeNav === 'marketplace' ? ' kayard-header--home' : ''}${brandWide ? ' kayard-header--lockup' : ''}`}>
       {/* The broadcast notice board is rendered by TopNoticeStrip above this navigation. */}
       <div className="kayard-header__bar">
 
@@ -459,6 +461,7 @@ export const Navbar: React.FC<NavbarProps> = ({
         </nav>
 
         {/* UTILITY FIELD — visually separate from primary navigation. */}
+        {activeNav === 'marketplace' && <HomepageThemeToggle />}
         <div className="kayard-utilities">
           {/* Communication hub (existing message utility). Hidden below 640px so the
               Sell Vehicle action and menu button always fit; the drawer lists Messages for signed-in users. */}
@@ -757,3 +760,20 @@ export const Navbar: React.FC<NavbarProps> = ({
 };
 
 export default Navbar;
+
+/** Explicit light/dark selection: the persisted system mode still works if previously chosen. */
+function HomepageThemeToggle() {
+  const [dark, setDark] = useState(() => resolveTheme(readThemePreference()) === 'dark');
+  useEffect(() => {
+    const sync = () => setDark(document.documentElement.getAttribute('data-theme') === 'dark');
+    const observer = new MutationObserver(sync);
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+    sync();
+    const unwatch = watchSystemTheme();
+    return () => { observer.disconnect(); unwatch(); };
+  }, []);
+  return <div className="kayard-home-theme" role="group" aria-label="Site appearance">
+    <button type="button" aria-label="Light mode" aria-pressed={!dark} onClick={() => saveThemePreference('light')}><Sun aria-hidden="true" size={18} /></button>
+    <button type="button" aria-label="Dark mode" aria-pressed={dark} onClick={() => saveThemePreference('dark')}><Moon aria-hidden="true" size={18} /></button>
+  </div>;
+}

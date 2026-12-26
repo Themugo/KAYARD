@@ -1350,29 +1350,17 @@ const heroAutoplayAllowed = !prefersReducedMotion && heroRotationSwitchOn && (he
         )}
 
         {/* 6. MARKET BODY: SIDEBAR + RESULTS GRID */}
-        <div className={`kayard-market-layout grid ${showDesktopSidebar ? 'lg:grid-cols-[252px_minmax(0,1fr)]' : 'lg:grid-cols-1'} gap-6 items-start`}>
+        <div className={`kayard-market-layout grid ${showDesktopSidebar ? 'lg:grid-cols-[280px_minmax(0,1fr)]' : 'lg:grid-cols-1'} gap-6 items-start`}>
           {/* SIDEBAR */}
           {showDesktopSidebar && (
           <aside className="kayard-filter-panel hidden lg:flex lg:flex-col sticky top-20 overflow-hidden rounded-2xl border border-[#CFE3E0] bg-white shadow-[0_14px_40px_rgba(10,51,64,.10)]" aria-label="Vehicle inventory filters">
-            <div className="kayard-filter-panel__header relative z-10 shrink-0 overflow-hidden bg-gradient-to-br from-[#0A3340] via-[#12576D] to-[#176B87] px-4 py-4 text-white">
-              <div aria-hidden="true" className="pointer-events-none absolute -right-8 -top-10 h-28 w-28 rounded-full bg-[#13B8A6]/25 blur-2xl" />
-              <div className="relative flex items-start justify-between gap-3">
-                <div className="flex min-w-0 items-center gap-3">
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/15 ring-1 ring-white/25"><SlidersHorizontal className="h-5 w-5 text-[#7EE8DB]" aria-hidden="true" /></span>
-                  <div className="min-w-0">
-                    <h3 className="text-[15px] font-extrabold leading-tight">Refine inventory</h3>
-                    <p className="mt-0.5 text-[11.5px] leading-snug text-white/75">Narrow the marketplace without leaving the page.</p>
-                  </div>
-                </div>
-              </div>
-              <div className="relative mt-3 flex items-center justify-between">
-                <span data-testid="sidebar-active-count" className={`inline-flex items-center rounded-full px-2.5 py-1 text-[11.5px] font-bold ${activeSidebarFilters > 0 ? 'bg-[#13B8A6] text-[#06303A]' : 'bg-white/15 text-white/85'}`}>{activeSidebarFilters > 0 ? `${activeSidebarFilters} filter${activeSidebarFilters === 1 ? '' : 's'} active` : 'No filters active'}</span>
-                <button onClick={resetFilters} className="rounded-lg px-2 py-1 text-[12.5px] font-bold text-white underline-offset-2 hover:bg-white/10 hover:underline">Reset all</button>
-              </div>
+            <div className="kayard-filter-panel__header">
+              <div className="kayard-filter-heading"><SlidersHorizontal aria-hidden="true" /><h3>Filter vehicles</h3><button type="button" onClick={resetFilters}>Reset all</button></div>
+              <span data-testid="sidebar-active-count" className="kayard-filter-active" aria-live="polite">{activeSidebarFilters > 0 ? `${activeSidebarFilters} filter${activeSidebarFilters === 1 ? '' : 's'} active` : 'No filters active'}</span>
             </div>
-            <div className="kayard-filter-panel__body min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-4 pt-4">
-            <InventoryFilterPanel idPrefix="sidebar" variant="sidebar" values={filterValues} limits={filterLimits} options={filterOptionLists} onChange={applyFilterPatch} onReset={resetFilters} />
-
+            <div className="kayard-filter-panel__body">
+            <InventoryFilterPanel idPrefix="sidebar" variant="sidebar" values={filterValues} limits={filterLimits} options={filterOptionLists} onChange={applyFilterPatch} onReset={resetFilters} location={{ value: selectedCounty, options: locations, onChange: (county) => { setCurrentPage(1); onCountyChange(county); } }} />
+            <button type="button" className="kayard-filter-show" onClick={() => inventoryResultsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })}>{serverLoading ? 'Updating…' : `Show vehicles (${serverTotal.toLocaleString('en-KE')})`}</button>
 
             {sidebarAds.length > 0 && (
               <div className="mt-4 pt-4 border-t border-[#D7E7E4] space-y-3">
@@ -1397,6 +1385,7 @@ const heroAutoplayAllowed = !prefersReducedMotion && heroRotationSwitchOn && (he
 
           {/* RESULTS */}
           <div className="kayard-inventory-column min-w-0">
+          <div ref={inventoryResultsRef} className="kayard-inventory-results kayard-inventory-panel relative min-h-[400px] min-w-0" aria-busy={refreshing || undefined}>
           {!savedOnly && homeConfig.sectionVisibility.searchTrustCard && (
             <div className="kayard-inventory-search-row" data-testid="mobile-search-row">
               <label className="kayard-inventory-search-field">
@@ -1423,7 +1412,7 @@ const heroAutoplayAllowed = !prefersReducedMotion && heroRotationSwitchOn && (he
               </button>
             </div>
           )}
-          <div ref={inventoryResultsRef} className="kayard-inventory-results kayard-inventory-panel relative min-h-[400px] min-w-0" aria-busy={refreshing || undefined}>
+
         {filterRangeError && <div role="alert" aria-live="polite" className="mb-3 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-semibold text-rose-800">{filterRangeError}</div>}
         <div className="kayard-inventory-controls-stack">
         {/* 5. MARKET HEAD */}
@@ -1928,13 +1917,13 @@ const heroAutoplayAllowed = !prefersReducedMotion && heroRotationSwitchOn && (he
       {showMobileFilterDrawer && (
         <div className="kayard-mobile-filter-sheet fixed inset-0 bg-white z-[1100] overflow-y-auto lg:hidden" role="dialog" aria-modal="true" aria-labelledby="kayard-mobile-filter-title">
           <div className="sticky top-0 bg-white border-b border-[#D7E7E4] px-4 py-3 flex items-center justify-between">
-            <div><h3 id="kayard-mobile-filter-title" className="text-sm font-extrabold text-navy-900">Refine inventory</h3><p className="text-[10px] text-[#64748B] mt-0.5">Adjust any filter, then return to the results.</p></div>
+            <div><h3 id="kayard-mobile-filter-title" className="text-sm font-extrabold text-navy-900">Filter vehicles</h3><p className="text-[10px] text-[#64748B] mt-0.5">Adjust any filter, then return to the results.</p></div>
             <button onClick={() => setShowMobileFilterDrawer(false)} className="p-1.5" aria-label="Close filters">
               <X className="w-5 h-5 text-[#64748B]" aria-hidden="true" />
             </button>
           </div>
           <div className="p-4 pb-28">
-            <InventoryFilterPanel idPrefix="mobile" variant="sheet" values={filterValues} limits={filterLimits} options={filterOptionLists} onChange={applyFilterPatch} onReset={resetFilters} />
+            <InventoryFilterPanel idPrefix="mobile" variant="sheet" values={filterValues} limits={filterLimits} options={filterOptionLists} onChange={applyFilterPatch} onReset={resetFilters} location={{ value: selectedCounty, options: locations, onChange: (county) => { setCurrentPage(1); onCountyChange(county); } }} />
           </div>
           <div className="sticky bottom-0 border-t border-[#D7E7E4] bg-white/95 px-4 pb-[max(env(safe-area-inset-bottom),12px)] pt-3 backdrop-blur">
             <button onClick={() => setShowMobileFilterDrawer(false)} className="h-12 w-full rounded-xl bg-[#0A3340] text-sm font-extrabold text-white">

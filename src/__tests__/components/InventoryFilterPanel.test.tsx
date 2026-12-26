@@ -74,6 +74,7 @@ describe('InventoryFilterPanel — one panel, typed entry everywhere', () => {
 
   it('seller type, live auctions and reset work', () => {
     const { onChange, onReset } = setup();
+    fireEvent.click(screen.getByText('More filters'));
     fireEvent.click(screen.getByRole('button', { name: 'Private Seller' }));
     expect(onChange).toHaveBeenCalledWith({ seller: 'Private Seller' });
     fireEvent.click(screen.getByLabelText(/Live auction listings/i));
@@ -90,6 +91,19 @@ describe('InventoryFilterPanel — one panel, typed entry everywhere', () => {
     expect(screen.queryByRole('button', { name: /reset all filters/i })).toBeNull();
     rerender(<InventoryFilterPanel {...props} idPrefix="mobile" variant="sheet" />);
     expect(screen.getByRole('button', { name: /reset all filters/i })).toBeTruthy();
+  });
+
+  it('exposes every secondary filter without a second scrolling panel and routes location changes to the existing handler', () => {
+    const onChange = vi.fn(), onReset = vi.fn(), onLocation = vi.fn();
+    render(<InventoryFilterPanel idPrefix="audit" variant="sidebar" values={base} limits={limits} options={options} onChange={onChange} onReset={onReset} location={{ value: 'All Kenya', options: ['All Kenya', 'Nairobi'], onChange: onLocation }} />);
+    const location = screen.getByText('Location', { exact: true });
+    expect(location.parentElement).not.toHaveAttribute('open');
+    fireEvent.click(location);
+    fireEvent.change(screen.getByLabelText('Location filter'), { target: { value: 'Nairobi' } });
+    expect(onLocation).toHaveBeenCalledWith('Nairobi');
+    for (const group of ['Mileage (km)', 'Fuel type', 'Transmission', 'More filters']) {
+      expect(screen.getByText(group, { selector: 'summary' })).toBeInTheDocument();
+    }
   });
 
   it('an external reset empties the typed text', () => {

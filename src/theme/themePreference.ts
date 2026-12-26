@@ -1,13 +1,13 @@
 // Light / dark / system theme preference. Self-contained (no provider): the choice is persisted in localStorage, applied to <html>
 // (data-theme + the `dark` class), and "system" follows the OS live. index.html applies the same logic BEFORE first paint (no flash).
-// Storage can throw or be empty (private windows, blocked storage): every access is guarded and the app falls back to "system".
+// Storage can throw or be empty (private windows, blocked storage): every access is guarded and the app falls back to "light".
 export type ThemePreference = 'light' | 'dark' | 'system';
 export const THEME_STORAGE_KEY = 'kayard_theme_preference';
 
 export const isThemePreference = (v: unknown): v is ThemePreference => v === 'light' || v === 'dark' || v === 'system';
 
 export function readThemePreference(): ThemePreference {
-  try { const v = window.localStorage.getItem(THEME_STORAGE_KEY); return isThemePreference(v) ? v : 'system'; } catch { return 'system'; }
+  try { const v = window.localStorage.getItem(THEME_STORAGE_KEY); return isThemePreference(v) ? v : 'light'; } catch { return 'light'; }
 }
 export function systemPrefersDark(): boolean {
   try { return typeof window !== 'undefined' && !!window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches; } catch { return false; }

@@ -93,7 +93,7 @@ describe('VehicleMarketplace - real inventory grid (redesigned layout)', () => {
 
   it('uses Kenya-only marketplace scope and accessible inventory controls', async () => {
     await renderMarketplace({ ...baseProps });
-    expect(screen.getByText('All Kenya')).toBeInTheDocument();
+    expect(screen.getByLabelText('Location filter')).toHaveValue('All Kenya');
     expect(screen.queryByText(/East Africa/i)).not.toBeInTheDocument();
     expect(screen.getByLabelText('Sort inventory')).toHaveValue('newest');
     expect(screen.getByRole('button', { name: /^Open inventory filters/ })).toBeInTheDocument();
@@ -575,7 +575,7 @@ describe('VehicleMarketplace - real inventory grid (redesigned layout)', () => {
 
   it('manual entry: a typed make that is not a listed option is sent as a contains-match, never dropped', async () => {
     await renderMarketplace({ ...baseProps });
-    const sidebar = screen.getByText('Refine inventory').closest('aside') as HTMLElement;
+    const sidebar = screen.getByText('Filter vehicles').closest('aside') as HTMLElement;
     const make = sidebar.querySelector('input[aria-label="Make filter"]') as HTMLInputElement;
     fireEvent.change(make, { target: { value: 'Subaru' } });
     fireEvent.keyDown(make, { key: 'Enter' });
@@ -591,7 +591,7 @@ describe('VehicleMarketplace - real inventory grid (redesigned layout)', () => {
     await renderMarketplace({ ...baseProps });
     expect(screen.getByTestId('mobile-search-row')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: /^Open inventory filters/ }));
-    const sheet = await screen.findByRole('dialog', { name: /Refine inventory/i });
+    const sheet = await screen.findByRole('dialog', { name: /Filter vehicles/i });
     expect(sheet.querySelector('input[aria-label="Make filter"]')).toBeTruthy();
     expect(sheet.querySelector('input[aria-label="Colour filter"]')).toBeTruthy();
   });
@@ -603,10 +603,10 @@ describe('VehicleMarketplace - real inventory grid (redesigned layout)', () => {
     const row = screen.getByTestId('mobile-search-row');
     const toolbar = screen.getByRole('heading', { name: /Vehicle Inventory/i }).closest('.kayard-market-toolbar');
     expect(toolbar).toBeTruthy();
-    // Reference layout: search + Filters sit directly above the white inventory panel that holds the toolbar.
+    // Approved layout: search + Filters sit inside the white inventory panel that holds the toolbar.
     expect(row.compareDocumentPosition(toolbar!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(row.parentElement).toHaveClass('kayard-inventory-column');
-    expect(row.nextElementSibling).toHaveClass('kayard-inventory-panel');
+    expect(row.parentElement).toHaveClass('kayard-inventory-panel');
+    expect(row.parentElement?.parentElement).toHaveClass('kayard-inventory-column');
     expect(row.contains(search)).toBe(true);
     fireEvent.change(search, { target: { value: 'Mazda' } });
     expect(onSearchChange).toHaveBeenCalledWith('Mazda');
@@ -773,7 +773,7 @@ describe('VehicleMarketplace - real inventory grid (redesigned layout)', () => {
     await screen.findByTestId('inventory-grid');
 
     fireEvent.click(screen.getByRole('button', { name: /^Open inventory filters/i }));
-    const dialog = screen.getByRole('dialog', { name: /Refine inventory/i });
+    const dialog = screen.getByRole('dialog', { name: /Filter vehicles/i });
     const mobileMake = within(dialog).getByLabelText('Make filter');
     fireEvent.change(mobileMake, { target: { value: 'Mazda' } });
     fireEvent.keyDown(mobileMake, { key: 'Enter' });
@@ -784,10 +784,10 @@ describe('VehicleMarketplace - real inventory grid (redesigned layout)', () => {
     });
 
     fireEvent.click(within(dialog).getByRole('button', { name: /Show .* vehicles/i }));
-    expect(screen.queryByRole('dialog', { name: /Refine inventory/i })).toBeNull();
+    expect(screen.queryByRole('dialog', { name: /Filter vehicles/i })).toBeNull();
 
     fireEvent.click(screen.getByRole('button', { name: /Open inventory filters/i }));
-    const reopened = screen.getByRole('dialog', { name: /Refine inventory/i });
+    const reopened = screen.getByRole('dialog', { name: /Filter vehicles/i });
     expect((within(reopened).getByLabelText('Make filter') as HTMLInputElement).value).toBe('Mazda');
   });
 
@@ -931,7 +931,7 @@ describe('VehicleMarketplace - consolidated Make selector (space audit)', () => 
     });
 
     // The catalog remains edge-to-edge while the required desktop sidebar is visible.
-    const sidebarHeading = screen.getByText('Refine inventory');
+    const sidebarHeading = screen.getByText('Filter vehicles');
     const sidebar = sidebarHeading.closest('aside');
     expect(sidebar).toBeTruthy();
     // One shared panel: Make accepts typed entry AND offers the live inventory's makes as suggestions.
