@@ -362,7 +362,7 @@ export const disputeEscrow = async (req, res) => {
   try {
     if (!isValidId(req.params.id)) return res.status(400).json({ success: false, message: "Invalid escrow ID" });
     const { reason } = req.body || {};
-    if (!reason?.trim()) return res.status(400).json({ success: false, message: "Dispute reason required" });
+    if (typeof reason !== "string" || !reason.trim()) return res.status(400).json({ success: false, message: "Dispute reason required" });
 
     const escrow = await Escrow.findById(req.params.id);
     if (!escrow) return res.status(404).json({ success: false, message: "Escrow not found" });

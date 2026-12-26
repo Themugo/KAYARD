@@ -120,6 +120,10 @@ if [ -z "${ONLY_JOURNEYS:-}" ] || case " $ONLY_JOURNEYS " in *" 76_dealer_leads_
 fi
 # Phase 3A: populated Leads list, pipeline, conversation, narrow screens and sticky-header focus on the real stack. Requires journey 23 fixture.
 if [ "${KAYARD_CI_BROWSER:-0}" = 1 ] && { [ -z "${ONLY_JOURNEYS:-}" ] || case " $ONLY_JOURNEYS " in *" 77_dealer_leads_browser "*) true;; *) false;; esac; }; then JOURNEY_TIMEOUT=360 KAYARD_CI_OUT="$OUT" run_j 77_dealer_leads_browser "$HERE" 77_dealer_leads_browser.mjs; fi
+# Regression for the CI authorization failure: auth before replay coordination.
+if [ -z "${ONLY_JOURNEYS:-}" ] || case " $ONLY_JOURNEYS " in *" 80_authenticated_idempotency_guard "*) true;; *) false;; esac; then KAYARD_CI_OUT="$OUT" run_j 80_authenticated_idempotency_guard "$HERE" 80_authenticated_idempotency_guard.mjs; fi
+# Actual dealer inventory capacity, page-scoped bulk and truthful marketing workflows.
+if [ "${KAYARD_CI_BROWSER:-0}" = 1 ] && { [ -z "${ONLY_JOURNEYS:-}" ] || case " $ONLY_JOURNEYS " in *" 81_inventory_marketing_browser "*) true;; *) false;; esac; }; then JOURNEY_TIMEOUT=600 KAYARD_CI_OUT="$OUT" run_j 81_inventory_marketing_browser "$HERE" 81_inventory_marketing_browser.mjs; fi
 # MUST run last: it drops the objects that are absent on the hosted project (a hosted-shaped schema) and then drives the whole owner lifecycle.
 [ -n "${ONLY_JOURNEYS:-}" ] || run_j 08_personal_listing_hosted_schema "$HERE" 08_personal_listing_hosted_schema.mjs
 echo "overall=$([ $RC = 0 ] && [ $FAILED_MIG = 0 ] && echo PASS || echo FAIL)" | tee -a "$OUT/summary.txt"

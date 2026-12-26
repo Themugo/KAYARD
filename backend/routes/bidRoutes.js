@@ -55,8 +55,8 @@ router.get("/:id/bids", protect, validateObjectId, validateQuery(bidListQuerySch
 router.post(
   "/mpesa/callback",
   mpesaIpWhitelist,
-  idempotencyCheck,
   validateMpesaCallback,
+  idempotencyCheck,
   asyncHandler(confirmBidPayment),
 );
 

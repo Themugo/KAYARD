@@ -108,7 +108,7 @@ const vv = await viewer.raw('/api/dealer-platform/vehicle-requests');
 check('viewer cannot read vehicle requests', vv.status === 403, vv.status);
 
 // 6. publication visibility and post-publication admin moderation (per-listing pre-approval is retired by owner policy)
-const pubList = async () => JSON.stringify((await (await fetch(`${process.env.KAYARD_JOURNEY_BASE || 'http://127.0.0.1:5055'}/api/cars?limit=100`)).json().catch(() => ({}))));
+const pubList = async () => JSON.stringify((await (await fetch(`${process.env.KAYARD_JOURNEY_BASE || 'http://127.0.0.1:5055'}/api/cars?limit=100&dealer=${A.id}`)).json().catch(() => ({}))));
 check('published vehicle is publicly visible', (await pubList()).includes(carA), 'not listed');
 const adm = await makeUser({ tag: 'ladm', dbRole: 'superadmin' }); q(`update users set email='ci-owner@example.test' where id='${adm.id}'`); adm.csrf = null; await adm.raw('/api/v1/auth/login', { method: 'POST', body: { email: 'ci-owner@example.test', password: PW } }); adm.csrf = null; // the platform owner configured for the disposable stack (WEBHOIST_EMAIL)
 const mod = await adm.raw(`/api/admin/cars/${carA}/moderate`, { method: 'POST', body: { action: 'hide', adminNote: 'Photos do not match the description' } });
