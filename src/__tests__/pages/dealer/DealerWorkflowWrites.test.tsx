@@ -396,39 +396,39 @@ describe('Dealer photo management and listing removal (Phase 14.6, mocked)', () 
 
 describe('Dealer leads and pipeline presentation (Phase 14.6, mocked)', () => {
   const items = [
-    { id: 'l1', stage: 'new', buyer: { name: 'Wanjiku' }, vehicle: { title: 'Prado' }, source: 'web', createdAt: '2026-10-20T10:00:00Z' },
-    { id: 'l2', stage: 'test_drive', buyer: { name: 'Kamau' }, vehicle: { title: 'Prado' }, source: 'web', createdAt: '2026-10-20T10:00:00Z' },
+    { id: 'l1', lead_revision: 0, stage: 'new', buyer: { name: 'Wanjiku' }, vehicle: { title: 'Prado' }, source: 'web', createdAt: '2026-10-20T10:00:00Z' },
+    { id: 'l2', lead_revision: 0, stage: 'test_drive', buyer: { name: 'Kamau' }, vehicle: { title: 'Prado' }, source: 'web', createdAt: '2026-10-20T10:00:00Z' },
   ];
   beforeEach(() => {
     api.getDealerDashboard.mockResolvedValue({ success: true, data: { overview: {} } });
-    api.getLeads.mockResolvedValue({ success: true, data: { items } });
+    api.getLeads.mockResolvedValue({ success: true, data: { items: items, stats: { total: 2, open: 2, completed: 0, new: 1, contacted: 0, negotiating: 0, test_drive: 1, inspectionBooked: 0, reserved: 0, escrow_started: 0, sold: 0, lost: 0 }, sources: ['chat','manual','web'], assignees: [], pagination: {page:1,limit:25,total:2,pages:1} } });
     veh.getMyListings.mockResolvedValue([]);
   });
   afterEach(() => { cleanup(); vi.clearAllMocks(); });
 
-  it('pipeline shows readable stage headings with separate counts and notes leads in stages it does not show', async () => {
+  it('pipeline shows all canonical stages and page-scoped counts', async () => {
     await open('section=pipeline');
-    expect(await screen.findByRole('heading', { name: /^new$/i, level: 4 })).toBeTruthy();
-    expect(screen.getByLabelText('1 lead')).toBeTruthy();
-    expect(screen.getAllByLabelText('0 leads').length).toBe(3);
-    expect(screen.getByText(/1 lead is in other stages/)).toBeTruthy();
+    expect(await screen.findByRole('heading', { name: /^new enquiry/i, level: 4 })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: /test drive/i, level: 4 })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: /escrow started/i, level: 4 })).toBeTruthy();
+    expect(screen.getAllByText('1 on page')).toHaveLength(2);
   });
 
   it('Leads and Pipeline are one page with a List / Pipeline switch (no duplicate menu entry)', async () => {
     await open('section=leads');
-    expect(await screen.findByText('test drive')).toBeTruthy();
+    expect(await screen.findByRole('button', {name:/Kamau.*Test drive/i})).toBeTruthy();
     const list = screen.getByTestId('lead-view-list'); const pipe = screen.getByTestId('lead-view-pipeline');
     expect(list.getAttribute('aria-selected')).toBe('true');
     fireEvent.click(pipe);
-    expect(await screen.findByRole('heading', { name: /^new$/i, level: 4 })).toBeTruthy();
-    expect(screen.queryByText('test drive')).toBeNull();
+    expect(await screen.findByRole('heading', { name: /^new enquiry/i, level: 4 })).toBeTruthy();
+    expect(screen.getByRole('heading', {name:/test drive/i,level:4})).toBeTruthy();
     fireEvent.click(screen.getByTestId('lead-view-list'));
-    expect(await screen.findByText('test drive')).toBeTruthy();
+    expect(await screen.findByRole('button', {name:/Kamau.*Test drive/i})).toBeTruthy();
   });
 
   it('leads table humanises stage names (no raw underscores)', async () => {
     await open('section=leads');
-    expect(await screen.findByText('test drive')).toBeTruthy();
+    expect(await screen.findByRole('button', {name:/Kamau.*Test drive/i})).toBeTruthy();
     expect(screen.queryByText('test_drive')).toBeNull();
   });
 

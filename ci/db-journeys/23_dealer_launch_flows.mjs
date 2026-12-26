@@ -67,6 +67,25 @@ const v1 = await viewer.raw(`/api/dealer-platform/leads/${leadId}/messages`, { m
 check('viewer cannot reply', v1.status === 403, v1.status);
 if (basic) { const b1 = await basic.raw(`/api/dealer-platform/leads/${leadId}/messages`, { method: 'POST', body: { content: 'basic reply' }, headers: idem() }); check('Basic Staff Access cannot reply', b1.status === 403, b1.status); }
 
+// Phase 3A: authoritative lead list and revision-protected mutations.
+const salesList = await sales.raw('/api/dealer-platform/leads?limit=50');
+check('sales agent can read scoped lead list', salesList.status === 200 && salesList.j?.data?.items?.some(l => l.id === leadId), salesList.status);
+const viewerList = await viewer.raw('/api/dealer-platform/leads?limit=50');
+check('viewer cannot read enquiries', viewerList.status === 403, viewerList.status);
+const rev = Number(q(`select lead_revision from leads where id='${leadId}'`));
+const edit = (u, body) => u.raw(`/api/dealer-platform/leads/${leadId}`, { method: 'PUT', body });
+const body = { stage: 'negotiating', expectedRevision: rev };
+const foreignEdit = await edit(Bd, body);
+check('another dealership cannot mutate lead', foreignEdit.status === 404, foreignEdit.status);
+const viewerEdit = await edit(viewer, body);
+check('viewer cannot mutate lead', viewerEdit.status === 403, viewerEdit.status);
+const salesEdit = await edit(sales, body);
+check('sales agent can advance lead', salesEdit.status === 200 && q(`select stage from leads where id='${leadId}'`) === 'negotiating', salesEdit.status);
+const stale = await edit(A, body);
+check('stale lead revision rejected', stale.status === 409, stale.status);
+const sale = await edit(A, { stage: 'sold', expectedRevision: Number(q(`select lead_revision from leads where id='${leadId}'`)) });
+check('manual sale is forbidden', sale.status >= 400 && q(`select stage from leads where id='${leadId}'`) === 'negotiating', sale.status);
+
 // 5. vehicle-specific request to admin
 const vr = await A.raw('/api/dealer-platform/vehicle-requests', { method: 'POST', body: { vehicleId: carA, type: 'feature', title: 'Add 360 camera feature tag', details: 'Please add the 360 degree camera feature to this vehicle listing.' } });
 check('dealer submits a vehicle-specific request', vr.status === 201 && !!vr.j?.data?.request?.id, vr);
@@ -89,7 +108,7 @@ const vv = await viewer.raw('/api/dealer-platform/vehicle-requests');
 check('viewer cannot read vehicle requests', vv.status === 403, vv.status);
 
 // 6. publication visibility and post-publication admin moderation (per-listing pre-approval is retired by owner policy)
-const pubList = async () => JSON.stringify((await (await fetch(`${process.env.KAYARD_JOURNEY_BASE || 'http://127.0.0.1:5055'}/api/cars?limit=100`)).json().catch(() => ({}))));
+const pubList = async () => JSON.stringify((await (await fetch(`${process.env.KAYARD_JOURNEY_BASE || 'http://127.0.0.1:5055'}/api/cars?limit=100&dealer=${A.id}`)).json().catch(() => ({}))));
 check('published vehicle is publicly visible', (await pubList()).includes(carA), 'not listed');
 const adm = await makeUser({ tag: 'ladm', dbRole: 'superadmin' }); q(`update users set email='ci-owner@example.test' where id='${adm.id}'`); adm.csrf = null; await adm.raw('/api/v1/auth/login', { method: 'POST', body: { email: 'ci-owner@example.test', password: PW } }); adm.csrf = null; // the platform owner configured for the disposable stack (WEBHOIST_EMAIL)
 const mod = await adm.raw(`/api/admin/cars/${carA}/moderate`, { method: 'POST', body: { action: 'hide', adminNote: 'Photos do not match the description' } });

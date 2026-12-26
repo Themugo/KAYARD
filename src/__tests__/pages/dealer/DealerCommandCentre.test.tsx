@@ -125,7 +125,7 @@ describe('CommandCentrePanel', () => {
 
 describe('DealerDashboard overview with the command centre', () => {
   const mount = () => { window.history.replaceState({}, '', '/?nav=dealer-dashboard'); render(<DealerDashboard user={{ id: 'd1', name: 'Amani Motors', role: 'dealer', dealerApprovalStatus: 'approved', accessState: 'active' }} onOpenAuth={vi.fn()} onNavigate={vi.fn()} />); };
-  beforeEach(() => { api.getDealerDashboard.mockReset(); api.getCommandCentre.mockReset(); });
+  beforeEach(() => { api.getDealerDashboard.mockReset(); api.getCommandCentre.mockReset(); api.getLeads.mockReset(); api.getLeads.mockRejectedValue(new Error('Lead preview unavailable')); });
   afterEach(() => { cleanup(); });
   it('sales agent: the earnings-gated legacy dashboard is refused (403) but the overview works from the command centre — no error banner', async () => {
     api.getDealerDashboard.mockRejectedValue(Object.assign(new Error('Forbidden'), { status: 403 }));

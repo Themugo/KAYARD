@@ -28,7 +28,6 @@ import { mpesaIpWhitelist, validateMpesaCallback } from "./middleware/mpesaSecur
 import { checkSystemStatus } from "./middleware/systemCheck.js";
 import maintenanceControlRoutes from "./routes/maintenanceControlRoutes.js";
 import { csrfProtection, csrfToken } from "./middleware/csrf.js";
-import { idempotencyCheck } from "./middleware/idempotency.js";
 import { protect, adminOnly } from "./middleware/auth.js";
 import responseWrapper from "./middleware/responseWrapper.js";
 import { performanceMonitor, memoryMonitor, cpuMonitor } from "./middleware/performanceMonitor.js";
@@ -844,7 +843,7 @@ app.use("/api/auth/refresh", csrfProtection); // CSRF for cookie-based refresh
 app.use("/api/auth", authLimiter, authRoutes);
 app.use("/api/cars", carRoutes);
 app.use("/api/valuation", valuationRoutes);
-app.use("/api/bids", idempotencyCheck, csrfProtection, bidRoutes); // Idempotency + CSRF for state-changing bid operations
+app.use("/api/bids", csrfProtection, bidRoutes); // Idempotency is route-local, after authentication/provider guards
 // Phase 14.9: auctionSetupRoutes must be mounted BEFORE dealerRoutes - dealerRoutes ends with a catch-all 404 ("Dealer route not found"),
 // which previously shadowed every /api/dealer/cars/:id/auction/{setup,publish,amendments} request. Its handlers carry their own
 // guards (protect + allowRoles("dealer") + requireDealerVerification) and unmatched paths fall through to dealerRoutes unchanged.
@@ -874,7 +873,7 @@ app.use("/api/owner", adminLimiter, ownerRouter); // STAGE 5B: owner-only govern
 
 app.use("/api/payments", externalTimeout, paymentRoutes);
 
-app.use("/api/escrow", idempotencyCheck, csrfProtection, escrowRoutes); // Idempotency + CSRF for escrow operations
+app.use("/api/escrow", csrfProtection, escrowRoutes); // Idempotency is route-local, after authentication
 app.use("/api/chat", chatRoutes);
 app.use("/api/realtime", realtimeRoutes);
 app.use("/api/favorites", csrfProtection, favoriteRoutes);
@@ -898,7 +897,7 @@ app.use("/api/sms-bidding", smsBiddingRoutes);
 app.use("/api/inspector-applications", inspectorApplicationRoutes);
 app.use("/api/contact", contactRoutes);
 app.use("/api/funnel", conversionFunnelRoutes);
-app.use("/api/disputes", idempotencyCheck, csrfProtection, disputeRoutes);
+app.use("/api/disputes", csrfProtection, disputeRoutes);
 app.use("/api/upload", csrfProtection, uploadRoutes);
 app.use("/api/fraud", fraudRoutes);
 app.use("/api/operations", operationsRoutes);

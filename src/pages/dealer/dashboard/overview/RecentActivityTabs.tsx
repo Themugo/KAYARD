@@ -50,7 +50,7 @@ const th = 'px-4 py-2.5 text-left text-xs font-semibold text-[var(--dcc-muted)]'
 const RecentActivityTabs: React.FC<Props> = (p) => {
   const tabs = [
     p.canInventory && { id: 'inventory' as TabId, label: 'Recent Inventory', icon: Car, link: 'View all inventory', section: 'inventory' },
-    p.canLeads && { id: 'leads' as TabId, label: 'Hot Leads', icon: MessageSquare, link: 'View all leads', section: 'leads' },
+    p.canLeads && { id: 'leads' as TabId, label: 'Open leads', icon: MessageSquare, link: 'View all leads', section: 'leads' },
     p.canAuctions && { id: 'auctions' as TabId, label: 'Active Auctions', icon: Gavel, link: 'View all auctions', section: 'auctions' },
     p.canSales && { id: 'sales' as TabId, label: 'Recent Sales', icon: ReceiptText, link: 'View escrow', section: 'escrow' },
   ].filter(Boolean) as Array<{ id: TabId; label: string; icon: React.ElementType; link: string; section: string }>;
@@ -89,8 +89,8 @@ const RecentActivityTabs: React.FC<Props> = (p) => {
               <tbody>{recent.map((car) => {
                 const id = idOf(car); const c: any = car; const img = c.images?.[0];
                 const sub = [c.body_type || c.bodyType, [c.engine, c.fuel].filter(Boolean).join(' ')].filter(Boolean).join(' • ') || [c.fuel, c.transmission].filter(Boolean).join(' • ');
-                const leads = p.leadCounts ? (p.leadCounts[id] ?? 0) : null; const views = isNum(c.views) ? c.views : null;
-                const perf = views === null && leads === null ? '—' : [views !== null ? `${views.toLocaleString('en-KE')} views` : null, leads !== null ? `${leads} ${leads === 1 ? 'lead' : 'leads'}` : null].filter(Boolean).join(' • ');
+                const leads = p.leadCounts ? (p.leadCounts[id] ?? 0) : null; const views = isNum(c.views) && c.views >= 0 ? c.views : null;
+                const perf = views === null && leads === null ? '—' : [views !== null ? `${views.toLocaleString('en-KE')} ${views === 1 ? 'view' : 'views'}` : null, leads !== null ? `${leads} ${leads === 1 ? 'lead' : 'leads'}` : null].filter(Boolean).join(' • ');
                 return (<tr key={id} className="border-b border-[var(--dcc-border)] last:border-0 hover:bg-[#F8FBFC]">
                   <td data-label="Photo" className="px-4 py-2"><ListingThumb src={img?.thumb || img?.url} fallback={img?.url} alt={vehicleDisplayName(car)} className="h-12 w-[72px] rounded-md" /></td>
                   <th data-label="Vehicle" scope="row" className="px-4 py-2 text-left font-normal"><span className="block font-bold text-[var(--dcc-ink)]">{vehicleDisplayName(car)}</span>{sub && <span className="block text-xs text-[var(--dcc-muted)]">{sub}</span>}</th>

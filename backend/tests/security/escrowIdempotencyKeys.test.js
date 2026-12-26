@@ -135,3 +135,53 @@ describe("idempotencyCheck — deterministic keys for escrow actions", () => {
     expect(vehicleReq.idempotencyKey).not.toBe(deliveryReq.idempotencyKey);
   });
 });
+
+describe("escrow dispute replay trust boundary", () => {
+  const request = (overrides={}) => ({
+    method:"POST", originalUrl:"/api/escrow/escrow1/dispute", path:"/escrow1/dispute",
+    params:{id:"escrow1"}, user:{id:"buyer1"}, body:{reason:"Fixture reason"},
+    headers:{}, ip:"127.0.0.1", ...overrides
+  });
+  const res = () => ({on:jest.fn(), status:jest.fn().mockReturnThis(), json:jest.fn(), set:jest.fn().mockReturnThis()});
+  beforeEach(()=>{
+    jest.clearAllMocks();
+    acquireLockMock.mockResolvedValue({acquired:true,id:"lock1"});
+    idempotencyKeyModelMock.getCachedResponse.mockResolvedValue(null);
+  });
+  test.each([{}, {"x-idempotency-key":"shared"}])("anonymous dispute cannot lock, read cache or audit (%p)", async headers=>{
+    // Simulate a lock conflict/replay that would previously return 409/200.
+    acquireLockMock.mockResolvedValue({acquired:false});
+    idempotencyKeyModelMock.getCachedResponse.mockResolvedValue({responseStatus:200,responseData:{success:true}});
+    const req=request({user:undefined,headers}), response=res(), next=jest.fn();
+    await idempotencyCheck(req,response,next);
+    expect(next).toHaveBeenCalledTimes(1);
+    expect(acquireLockMock).not.toHaveBeenCalled();
+    expect(idempotencyKeyModelMock.getCachedResponse).not.toHaveBeenCalled();
+    expect(idempotencyAuditLogMock.create).not.toHaveBeenCalled();
+    expect(response.status).not.toHaveBeenCalled();
+  });
+  test.each([{}, {reason:42}, {reason:[]}, {reason:" "}])("malformed reason reaches validation without a lock (%p)", async body=>{
+    const next=jest.fn();
+    await idempotencyCheck(request({body}),res(),next);
+    expect(next).toHaveBeenCalledTimes(1);
+    expect(acquireLockMock).not.toHaveBeenCalled();
+  });
+  test("missing route ID cannot build a dispute key",async()=>{
+    const next=jest.fn();
+    await idempotencyCheck(request({params:{}}),res(),next);
+    expect(next).toHaveBeenCalledTimes(1);
+    expect(acquireLockMock).not.toHaveBeenCalled();
+  });
+  test("authenticated dispute retries remain scoped by escrow, buyer and reason",async()=>{
+    const reqs=[request(),request(),request({user:{id:"buyer2"}}),request({params:{id:"escrow2"}}),request({body:{reason:"Other reason"}})];
+    for(const req of reqs) await idempotencyCheck(req,res(),jest.fn());
+    expect(reqs[0].idempotencyKey).toBe(reqs[1].idempotencyKey);
+    expect(new Set(reqs.slice(1).map(r=>r.idempotencyKey)).size).toBe(4);
+  });
+  test("verified provider callback can still coordinate without a user identity",async()=>{
+    const req=request({user:undefined,originalUrl:"/api/payments/callback",body:{Body:{stkCallback:{CheckoutRequestID:"fixture-provider"}}}});
+    await idempotencyCheck(req,res(),jest.fn());
+    expect(req.idempotencyKey).toBe("cb_fixture-provider");
+    expect(acquireLockMock).toHaveBeenCalled();
+  });
+});

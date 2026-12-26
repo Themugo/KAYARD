@@ -1,0 +1,7 @@
+# Phase 3A consolidated certification correction
+
+Previous head 2f0e332a9c8d8a860b543c7a515cc2120e2fbe05, base 54af3e6a8c55aae4ec11c6960ab5dbc9783f9251. Inherited correction PR #330 at f689187a82106c46958405c16f9685cd1c9da844 is the user-approved certification-only replacement for #328. Original PR #329 CI frontend job 160337868753 failed 14 tests (2408 passed, one skipped); backend, CodeQL, security, bundle and public HTML succeeded. DB journeys were still running during preparation.
+
+Merged the inherited corrective tree while retaining Phase 3A's leads-specific tests and logic. Fixed synchronous/undefined API promise crash in overview and lead/history requests; malformed response remains unavailable. Navigation tests use the authoritative lead-page contract and current Leads Centre heading. Command Centre tests explicitly exercise a failing lead preview without losing financial data or navigation. The deterministic generated theme diff was identical in both original CI runs.
+
+Local fixture harness: 9 affected suites, 114 passing, including 300–1000 inventory pagination with exact bulk page IDs, CRM tests and no fabricated auction zero for malformed responses. This is not a full exact-head application checkout or an authenticated browser/database certification. Exact-head CI, DB and full browser evidence plus all inherited gates must pass. No merge, production change, forced push, or manual deployment. Only a merge commit is authorised; no squash.
