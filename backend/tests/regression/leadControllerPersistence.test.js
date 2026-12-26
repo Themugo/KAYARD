@@ -27,7 +27,7 @@ jest.unstable_mockModule('../../db/index.js', () => ({ findById }));
 jest.unstable_mockModule('../../utils/logger.js', () => ({ logInfo, logError }));
 jest.unstable_mockModule('../../middleware/auth.js', () => ({ protect: jest.fn(), adminOnly: jest.fn(), dealerOnly: jest.fn() }));
 
-const { createLeadManual, addNote } = await import('../../controllers/leadController.js');
+const { createLeadManual, addNote, archiveLeadHandler, markAsHot, getLead, updateStage, getTimeline } = await import('../../controllers/leadController.js');
 const { createLeadSchema, leadNoteSchema } = await import('../../validation/lead.schema.js');
 
 const response = () => {
@@ -128,5 +128,38 @@ describe('lead controller persistence contract', () => {
     expect(leadNoteSchema.parse({ note: '  Buyer called  ' }).note).toBe('Buyer called');
     expect(() => leadNoteSchema.parse({ note: '   ' })).toThrow();
     expect(createLeadSchema.parse({ buyerId: '11111111-1111-4111-8111-111111111111', source: 'manual', notes: '  Call tomorrow  ' }).notes).toBe('Call tomorrow');
+  });
+});
+
+describe('legacy lead route error status and tenant guard', () => {
+  beforeEach(() => jest.clearAllMocks());
+  const leadId = '00000000-0000-4000-8000-0000000000aa';
+  const req = { params: { leadId }, body: { note: 'fixture note', stage: 'contacted' }, user: { id: 'dealer-1', role: 'dealer' } };
+  test.each([archiveLeadHandler, markAsHot, getLead, updateStage, addNote, getTimeline])('%p preserves a missing lead as HTTP 404 without mutation', async handler => {
+    getLeadById.mockRejectedValueOnce(Object.assign(new Error('Lead not found'), { statusCode: 404 }));
+    const res = response(); await handler(req, res);
+    expect(res.statusCode).toBe(404);
+    expect(res.body).toEqual({ success: false, message: 'Lead not found' });
+    for (const f of [archiveLead, markLeadAsHot, updateLeadStage, setLeadNotes, addLeadActivity]) expect(f).not.toHaveBeenCalled();
+  });
+  test.each([archiveLeadHandler, markAsHot])('%p retains cross-tenant refusal and performs no mutation', async handler => {
+    getLeadById.mockResolvedValueOnce({ id: leadId, dealer: 'other-dealer' });
+    const res = response(); await handler(req, res);
+    expect(res.statusCode).toBe(403);
+    expect(archiveLead).not.toHaveBeenCalled(); expect(markLeadAsHot).not.toHaveBeenCalled();
+  });
+  test.each([archiveLeadHandler, markAsHot])('%p does not hide a database failure', async handler => {
+    getLeadById.mockRejectedValueOnce(new Error('database unavailable'));
+    const res = response(); await handler(req, res);
+    expect(res.statusCode).toBe(500); expect(res.body.message).not.toContain('database unavailable');
+  });
+  test('legacy leadId validator accepts real UUIDs and rejects malformed identifiers', async () => {
+    const { validateObjectId } = await import('../../middleware/validate.js');
+    const valid = { params: { leadId } }, next = jest.fn(), res = response();
+    validateObjectId(valid, res, next);
+    expect(valid.params.id).toBe(leadId); expect(next).toHaveBeenCalledTimes(1);
+    const invalid = { params: { leadId: 'not-a-uuid' } }, invalidResponse = response(), rejectedNext = jest.fn();
+    validateObjectId(invalid, invalidResponse, rejectedNext);
+    expect(invalidResponse.statusCode).toBe(400); expect(rejectedNext).not.toHaveBeenCalled();
   });
 });

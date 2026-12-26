@@ -58,16 +58,16 @@ router.get("/:leadId", protect, validateObjectId, asyncHandler(getLead));
 router.post("/", protect, dealerOnly, validate(createLeadSchema), asyncHandler(createLeadManual));
 
 // Update lead stage
-router.put("/:leadId/stage", protect, asyncHandler(updateStage));
+router.put("/:leadId/stage", protect, validateObjectId, asyncHandler(updateStage));
 
 // Archive lead
-router.put("/:leadId/archive", protect, asyncHandler(archiveLeadHandler));
+router.put("/:leadId/archive", protect, validateObjectId, asyncHandler(archiveLeadHandler));
 
 // Mark as hot
-router.put("/:leadId/hot", protect, asyncHandler(markAsHot));
+router.put("/:leadId/hot", protect, validateObjectId, asyncHandler(markAsHot));
 
 // Add note
-router.post("/:leadId/notes", protect, validate(leadNoteSchema), asyncHandler(addNote));
+router.post("/:leadId/notes", protect, validateObjectId, validate(leadNoteSchema), asyncHandler(addNote));
 
 // Get lead timeline
 router.get("/:leadId/timeline", protect, validateObjectId, asyncHandler(getTimeline));

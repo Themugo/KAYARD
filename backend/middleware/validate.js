@@ -203,7 +203,7 @@ export const validateParams = (schema) => (req, res, next) => {
   next();
 };
 
-const OBJECT_ID_KEYS = ["id", "chatId", "messageId", "carId", "bidId", "userId", "reviewId", "dealerId", "escrowId", "fraudId", "auditId", "jobId", "failureId", "reportId", "agentId", "ticketId", "carId", "alertId", "inspectorId", "dealerId", "reportId", "issueIndex"];
+const OBJECT_ID_KEYS = ["id", "chatId", "messageId", "carId", "leadId", "bidId", "userId", "reviewId", "dealerId", "escrowId", "fraudId", "auditId", "jobId", "failureId", "reportId", "agentId", "ticketId", "carId", "alertId", "inspectorId", "dealerId", "reportId", "issueIndex"];
 
 // Supabase/Postgres primary keys are UUIDs (36 chars, e.g.
 // 550e8400-e29b-41d4-a716-446655440000), not MongoDB's 24-hex-char

@@ -124,6 +124,8 @@ if [ "${KAYARD_CI_BROWSER:-0}" = 1 ] && { [ -z "${ONLY_JOURNEYS:-}" ] || case " 
 if [ -z "${ONLY_JOURNEYS:-}" ] || case " $ONLY_JOURNEYS " in *" 80_authenticated_idempotency_guard "*) true;; *) false;; esac; then KAYARD_CI_OUT="$OUT" run_j 80_authenticated_idempotency_guard "$HERE" 80_authenticated_idempotency_guard.mjs; fi
 # Actual dealer inventory capacity, page-scoped bulk and truthful marketing workflows.
 if [ "${KAYARD_CI_BROWSER:-0}" = 1 ] && { [ -z "${ONLY_JOURNEYS:-}" ] || case " $ONLY_JOURNEYS " in *" 81_inventory_marketing_browser "*) true;; *) false;; esac; }; then JOURNEY_TIMEOUT=600 KAYARD_CI_OUT="$OUT" run_j 81_inventory_marketing_browser "$HERE" 81_inventory_marketing_browser.mjs; fi
+if [ -z "${ONLY_JOURNEYS:-}" ] || case " $ONLY_JOURNEYS " in *" 82_legacy_lead_status "*) true;; *) false;; esac; then KAYARD_CI_OUT="$OUT" run_j 82_legacy_lead_status "$HERE" 82_legacy_lead_status.mjs; fi
+if [ -z "${ONLY_JOURNEYS:-}" ] || case " $ONLY_JOURNEYS " in *" 83_staff_custody_validation "*) true;; *) false;; esac; then KAYARD_CI_OUT="$OUT" run_j 83_staff_custody_validation "$HERE" 83_staff_custody_validation.mjs; fi
 # MUST run last: it drops the objects that are absent on the hosted project (a hosted-shaped schema) and then drives the whole owner lifecycle.
 [ -n "${ONLY_JOURNEYS:-}" ] || run_j 08_personal_listing_hosted_schema "$HERE" 08_personal_listing_hosted_schema.mjs
 echo "overall=$([ $RC = 0 ] && [ $FAILED_MIG = 0 ] && echo PASS || echo FAIL)" | tee -a "$OUT/summary.txt"

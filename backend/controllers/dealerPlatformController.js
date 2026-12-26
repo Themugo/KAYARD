@@ -1425,8 +1425,8 @@ export async function putStaffCodeSettings(req, res) {
   const dealerId = req.dealerId || req.user.id;
   try { const code = await setStaffCode(dealerId, req.body?.staffCode); return res.json({ success: true, data: { staffCode: code, locked: false } }); }
   catch (err) {
-    const status = { STAFF_CODE_INVALID: 400, STAFF_CODE_LOCKED: 409, STAFF_CODE_TAKEN: 409 }[err.code] || 500;
-    const msg = { STAFF_CODE_INVALID: "Use 2 to 8 letters or digits.", STAFF_CODE_LOCKED: "Staff numbers have already been issued, so the code can no longer change.", STAFF_CODE_TAKEN: "Another dealership already uses that code." }[err.code] || "Could not set the staff code.";
+    const status = { STAFF_CODE_INVALID: 400, STAFF_CODE_LOCKED: 409, STAFF_CODE_TAKEN: 409, DEALER_NOT_FOUND: 404 }[err.code] || 500;
+    const msg = { STAFF_CODE_INVALID: "Use 2 to 8 letters or digits.", STAFF_CODE_LOCKED: "Staff numbers have already been issued, so the code can no longer change.", STAFF_CODE_TAKEN: "Another dealership already uses that code.", DEALER_NOT_FOUND: "Dealership not found." }[err.code] || "Could not set the staff code.";
     return res.status(status).json({ success: false, code: err.code || "STAFF_CODE_FAILED", message: msg });
   }
 }

@@ -320,7 +320,12 @@ describe("staff code, history and graceful fallback", () => {
     const mgr = asMember("uM", "m@x.test", { isOwner: false, role: "manager", permissions: { canManageTeam: true } });
     expect((await call(ctrl.putStaffCodeSettings, { ...mgr, body: { staffCode: "ABC" } })).statusCode).toBe(403);
     expect((await call(ctrl.putStaffCodeSettings, { ...OWNER, body: { staffCode: "a b" } })).body.code).toBe("STAFF_CODE_INVALID");
-    expect((await call(ctrl.putStaffCodeSettings, { ...OWNER, body: { staffCode: "abc" } })).body.data.staffCode).toBe("ABC");
+    for (const body of [{}, { staffCode: null }, { staffCode: 123 }, { staffCode: ["ab"] }]) {
+      const invalid = await call(ctrl.putStaffCodeSettings, { ...OWNER, body });
+      expect(invalid.statusCode).toBe(400);
+      expect(invalid.body.code).toBe("STAFF_CODE_INVALID");
+    }
+    expect((await call(ctrl.putStaffCodeSettings, { ...OWNER, body: { staffCode: " abc " } })).body.data.staffCode).toBe("ABC");
     await joinJane();
     expect((await call(ctrl.putStaffCodeSettings, { ...OWNER, body: { staffCode: "NEW" } })).body.code).toBe("STAFF_CODE_LOCKED");
   });
