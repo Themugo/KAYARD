@@ -5,7 +5,8 @@ export const getDealerDashboard = () => api.get('/dealer-platform/dashboard').th
 export const getCommandCentre = (days) => api.get('/dealer-platform/command-centre', days ? { params: { days } } : undefined).then(r => r.data);
 export const getLeads = (params = {}) => api.get('/dealer-platform/leads', { params }).then(r => r.data);
 export const updateLead = (leadId, body) => api.put(`/dealer-platform/leads/${leadId}`, body).then(r => r.data);
-export const getCustomers = () => api.get('/dealer-platform/customers').then(r => r.data);
+export const getCustomers = (params = {}) => api.get('/dealer-platform/customers', { params }).then(r => r.data);
+export const getCustomerTimeline = (customerId, params = {}) => api.get('/dealer-platform/customers/' + encodeURIComponent(customerId) + '/timeline', { params }).then(r => r.data);
 export const getMarketingCampaigns = () => api.get('/dealer-platform/marketing').then(r => r.data);
 export const createCampaign = (body) => api.post('/dealer-platform/marketing', body).then(r => r.data);
 export const getAuctionInventory = () => api.get('/dealer-platform/auctions').then(r => r.data);

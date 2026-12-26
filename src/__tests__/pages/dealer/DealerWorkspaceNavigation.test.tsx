@@ -10,7 +10,7 @@ vi.mock('../../../services/dealerPlatformApi', () => ({
     pagination: { page, limit, total: 1, pages: 1 }, sources: [], assignees: [],
     stats: { total: 1, open: 1, completed: 0, new: 1, contacted: 0, negotiating: 0, test_drive: 0, inspectionBooked: 0, reserved: 0, escrow_started: 0, sold: 0, lost: 0 },
   } })),
-  getCustomers: vi.fn().mockResolvedValue({ success: true, data: { items: [{ id: 'u9', name: 'Wanjiru K', email: 'w@example.test' }] } }),
+  getCustomers: vi.fn().mockResolvedValue({ success: true, data: { items: [{ id: 'u9', name: 'Wanjiru K', email: 'w@example.test', purchases:1,totalSpent:3000000 }], stats:{total:1,repeat:0,newThisMonth:1,completedPurchases:1,unknownFirstPurchaseDates:0,lifetimeValue:3000000},coverage:{releasedEscrows:1,marketplacePurchases:0,completedAuctions:0},pagination:{page:1,limit:20,total:1,pages:1} } }),
   getAuctionInventory: vi.fn().mockResolvedValue({ data: { items: [] } }),
   getInspectionOrders: vi.fn().mockResolvedValue({ data: { items: [] } }),
   getFinanceApplications: vi.fn().mockResolvedValue({ data: { items: [] } }),
@@ -135,7 +135,7 @@ describe('Dealer workspace navigation (Phase 14.2)', () => {
     const n = await nav();
     fireEvent.click(within(n).getByRole('button', { name: /^Inventory/ }));
     fireEvent.click(within(n).getByRole('button', { name: /^Customers/ }));
-    expect(await screen.findByRole('heading', { level: 2, name: 'Customers' })).toBeTruthy();
+    expect(await screen.findByRole('heading', { level: 2, name: 'Customers Centre' })).toBeTruthy();
     act(() => { window.history.replaceState({}, '', '/?nav=dealer-dashboard&section=inventory'); window.dispatchEvent(new PopStateEvent('popstate')); });
     expect(await screen.findByRole('heading', { level: 2, name: 'Inventory' })).toBeTruthy();
     act(() => { window.history.replaceState({}, '', '/?nav=dealer-dashboard'); window.dispatchEvent(new PopStateEvent('popstate')); });
