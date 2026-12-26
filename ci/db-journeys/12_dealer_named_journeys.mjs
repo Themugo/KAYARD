@@ -113,9 +113,9 @@ await run(17, 'Receive buyer enquiry', 'buyer -> dealer', async () => {
 });
 await run(18, 'Respond to enquiry', 'dealer owner', async () => {
   const n = await A.raw(`/api/dealer-platform/leads/${leadId}/notes`, { method: 'POST', body: { content: 'Called the buyer', note: 'Called the buyer' } });
-  const u = await A.raw(`/api/dealer-platform/leads/${leadId}`, { method: 'PUT', body: { status: 'contacted' } });
+  const u = await A.raw(`/api/dealer-platform/leads/${leadId}`, { method: 'PUT', body: { stage: 'contacted', expectedRevision: Number(q(`select lead_revision from leads where id='${leadId}'`)) } });
   const act = q(`select actor::text||'|'||actor_type from lead_activities where lead='${leadId}' and type='note' limit 1`);
-  return [[200, 201].includes(n.status) && u.status === 200 && act === `${A.id}|dealer`, `note ${n.status}; stage update ${u.status}; stored activity actor|type = ${act}`];
+  return [[200, 201].includes(n.status) && u.status === 200 && q(`select stage from leads where id='${leadId}'`) === 'contacted' && act === `${A.id}|dealer`, `note ${n.status}; stage update ${u.status}; stored activity actor|type = ${act}`];
 });
 skip(19, 'Convert an enquiry into an eligible transaction', 'buyer + dealer', 'PASS-BY-REFERENCE', 'Accepted offer -> settlement -> payment is exercised end to end by journey 05_offer_payment (simulated provider callback). Not repeated here.');
 await run(20, 'Customer appears after a released deal', 'dealer owner', async () => {

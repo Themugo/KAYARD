@@ -3,7 +3,7 @@ import { render, screen, cleanup, fireEvent, waitFor, act, within } from '@testi
 
 // Response bodies below mirror backend/controllers/dealerPlatformController.js (`res.json({ success, data })`).
 const api = vi.hoisted(() => ({
-  getDealerDashboard: vi.fn(), getLeads: vi.fn(), getCustomers: vi.fn(), getAuctionInventory: vi.fn(),
+  getDealerDashboard: vi.fn(), getLeads: vi.fn(), getLeadActivities: vi.fn().mockResolvedValue({success:true,data:{items:[]}}), getCustomers: vi.fn(), getAuctionInventory: vi.fn(),
   getInspectionOrders: vi.fn(), getFinanceApplications: vi.fn(), getTeamMembers: vi.fn(), getReputation: vi.fn(),
   getMarketingCampaigns: vi.fn(), getDealerAnalytics: vi.fn(), updateLead: vi.fn(), createCampaign: vi.fn(),
   getDealerProfile: vi.fn(), updateDealerProfile: vi.fn(), getVerificationStatus: vi.fn(),
@@ -82,28 +82,31 @@ describe('Dealer section response contracts (Phase 14.3)', () => {
   });
 
   it('Leads: empty list is an empty state; rejected request is an error with working retry', async () => {
-    api.getLeads.mockResolvedValueOnce({ success: true, data: { items: [] } });
+    api.getLeads.mockResolvedValueOnce({ success: true, data: { items: [], stats: { total: 2, open: 2, completed: 0, new: 1, contacted: 0, negotiating: 0, test_drive: 1, inspectionBooked: 0, reserved: 0, escrow_started: 0, sold: 0, lost: 0 }, sources: ['chat','manual','web'], assignees: [], pagination: {page:1,limit:25,total:0,pages:0} } });
     await open('leads');
     expect(await screen.findByText(/No leads/i)).toBeTruthy();
     cleanup();
-    api.getLeads.mockRejectedValueOnce(new Error('x')).mockResolvedValueOnce({ success: true, data: { items: [{ id: 'l1', buyer: { name: 'Wanjiru K' }, vehicle: { title: 'Prado' }, stage: 'new' }] } });
+    api.getLeads.mockRejectedValueOnce(new Error('x')).mockResolvedValueOnce({ success: true, data: { items: [{ id: 'l1', lead_revision: 0, buyer: { name: 'Wanjiru K' }, vehicle: { title: 'Prado' }, stage: 'new' }], stats: { total: 2, open: 2, completed: 0, new: 1, contacted: 0, negotiating: 0, test_drive: 1, inspectionBooked: 0, reserved: 0, escrow_started: 0, sold: 0, lost: 0 }, sources: ['chat','manual','web'], assignees: [], pagination: {page:1,limit:25,total:1,pages:1} } });
     await open('leads');
     expect(await screen.findByText('Could not load your leads. Please try again.')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Try Again' }));
     expect(await screen.findByText('Wanjiru K')).toBeTruthy();
   });
 
-  it('Lead stage update replaces the record from the response body and surfaces a failure', async () => {
-    api.getLeads.mockResolvedValue({ success: true, data: { items: [{ id: 'l1', buyer: { name: 'Wanjiru K' }, vehicle: { title: 'Prado' }, stage: 'new' }] } });
-    api.updateLead.mockResolvedValueOnce({ success: true, data: { id: 'l1', buyer: { name: 'Wanjiru K' }, vehicle: { title: 'Prado' }, stage: 'contacted' } });
+  it('Lead stage update carries the expected revision and refreshes the authoritative record', async () => {
+    const initial = { success: true, data: { items: [{ id: 'l1', lead_revision: 0, buyer: { name: 'Wanjiru K' }, vehicle: { title: 'Prado' }, stage: 'new' }], stats: { total: 2, open: 2, completed: 0, new: 1, contacted: 0, negotiating: 0, test_drive: 1, inspectionBooked: 0, reserved: 0, escrow_started: 0, sold: 0, lost: 0 }, sources: ['chat','manual','web'], assignees: [], pagination: {page:1,limit:25,total:1,pages:1} } };
+    api.getLeads.mockResolvedValue(initial);
+    api.updateLead.mockImplementationOnce(async () => {
+      const changed = { ...initial.data.items[0], lead_revision: 1, stage: 'contacted' };
+      api.getLeads.mockResolvedValue({ ...initial, data: { ...initial.data, items: [changed] } });
+      return { success: true, data: changed };
+    });
     await open('pipeline');
-    await screen.findByText('Wanjiru K');
-    const advance = screen.getAllByRole('button').find((b) => /contacted|advance|move/i.test(b.textContent || ''));
-    expect(advance).toBeTruthy();
-    fireEvent.click(advance!);
-    await vi.waitFor(() => expect(api.updateLead).toHaveBeenCalledWith('l1', { stage: 'contacted' }));
-    api.updateLead.mockRejectedValueOnce(new Error('denied'));
-    cleanup();
+    fireEvent.click(await screen.findByRole('button', {name:/Wanjiru K/}));
+    fireEvent.change(await screen.findByLabelText('Update stage'), {target:{value:'contacted'}});
+    fireEvent.click(screen.getByRole('button', {name:'Save stage'}));
+    await vi.waitFor(() => expect(api.updateLead).toHaveBeenCalledWith('l1', { stage: 'contacted', expectedRevision: 0 }));
+    await waitFor(() => expect(screen.getByTestId('lead-details')).toHaveTextContent('Contacted'));
   });
 
   it('Auctions, Inspections and Finance read { data: { items } } from the body', async () => {

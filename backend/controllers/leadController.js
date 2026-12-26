@@ -192,6 +192,9 @@ export const updateStage = async (req, res) => {
       });
     }
 
+    if (["reserved", "escrow_started", "sold", "lost"].includes(stage) || ["reserved", "escrow_started", "sold", "lost"].includes(lead.stage)) {
+      return res.status(409).json({ success: false, message: "Use the authorised transaction workflow or Leads Centre closure action." });
+    }
     const updatedLead = await updateLeadStage(leadId, stage, req.user.id);
 
     res.json({
