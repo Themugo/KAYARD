@@ -20,6 +20,7 @@ const ID = {
   inspector: "a0000000-0000-4000-8000-000000000006",
   carOwn: "c0000000-0000-4000-8000-000000000001",
   carForeign: "c0000000-0000-4000-8000-000000000002",
+  leadOwn: "d0000000-0000-4000-8000-000000000001",
   missing: "f0000000-0000-4000-8000-000000000009",
 };
 const USERS = {
@@ -248,10 +249,10 @@ describe("POST /api/leads — repeated submission and persistence failure", () =
 });
 
 describe("POST /api/leads/:leadId/notes — addNote no longer calls .save() on a plain row", () => {
-  const seed = () => { leads.push({ id: "lead-x", dealer: ID.dealer, buyer: ID.buyer, notes: null }); };
+  const seed = () => { leads.push({ id: ID.leadOwn, dealer: ID.dealer, buyer: ID.buyer, notes: null }); };
   test("owning dealer → 200, note persisted and activity recorded", async () => {
     seed();
-    const r = await post("/api/leads/lead-x/notes", { note: " follow up Monday " }, ID.dealer);
+    const r = await post(`/api/leads/${ID.leadOwn}/notes`, { note: " follow up Monday " }, ID.dealer);
     expect(r.status).toBe(200);
     expect(r.body.lead.notes).toBe("follow up Monday");
     expect(leads[0].notes).toBe("follow up Monday");
@@ -259,14 +260,14 @@ describe("POST /api/leads/:leadId/notes — addNote no longer calls .save() on a
   });
   test("non-owner dealer → 403, nothing written", async () => {
     seed();
-    const r = await post("/api/leads/lead-x/notes", { note: "hijack" }, ID.dealer2);
+    const r = await post(`/api/leads/${ID.leadOwn}/notes`, { note: "hijack" }, ID.dealer2);
     expect(r.status).toBe(403);
     expect(update).not.toHaveBeenCalled();
     expect(leads[0].notes).toBeNull();
   });
   test("empty note → 400, nothing written", async () => {
     seed();
-    const r = await post("/api/leads/lead-x/notes", { note: "  " }, ID.dealer);
+    const r = await post(`/api/leads/${ID.leadOwn}/notes`, { note: "  " }, ID.dealer);
     expect(r.status).toBe(400);
     expect(update).not.toHaveBeenCalled();
   });

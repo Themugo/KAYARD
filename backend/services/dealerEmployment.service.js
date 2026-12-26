@@ -99,10 +99,16 @@ export async function allocateStaffNumber(teamId) {
 }
 
 export async function setStaffCode(dealerId, code) {
-  const { data, error } = await getSupabase().rpc("kayard_set_staff_code", { p_dealer: dealerId, p_code: code });
+  // Undefined is omitted from PostgREST's JSON body, causing RPC signature
+  // resolution to fail. Validate the actual contract before invoking SQL.
+  const normalized = typeof code === "string" ? code.trim().toUpperCase() : "";
+  if (!/^[A-Z0-9]{2,8}$/.test(normalized)) {
+    throw Object.assign(new Error("STAFF_CODE_INVALID"), { code: "STAFF_CODE_INVALID" });
+  }
+  const { data, error } = await getSupabase().rpc("kayard_set_staff_code", { p_dealer: dealerId, p_code: normalized });
   if (error) {
     const m = String(error.message || "");
-    const known = ["STAFF_CODE_INVALID", "STAFF_CODE_LOCKED", "STAFF_CODE_TAKEN"].find((c) => m.includes(c));
+    const known = ["STAFF_CODE_INVALID", "STAFF_CODE_LOCKED", "STAFF_CODE_TAKEN", "DEALER_NOT_FOUND"].find((c) => m.includes(c));
     const e = new Error(known || "STAFF_CODE_FAILED"); e.code = known || "STAFF_CODE_FAILED"; throw e;
   }
   return data;

@@ -94,6 +94,7 @@ export const getLead = async (req, res) => {
       lead,
     });
   } catch (err) {
+    if (err?.statusCode === 404) return res.status(404).json({ success: false, message: "Lead not found" });
     logError("Failed to get lead", err);
     res.status(500).json({
       success: false,
@@ -192,6 +193,9 @@ export const updateStage = async (req, res) => {
       });
     }
 
+    if (["reserved", "escrow_started", "sold", "lost"].includes(stage) || ["reserved", "escrow_started", "sold", "lost"].includes(lead.stage)) {
+      return res.status(409).json({ success: false, message: "Use the authorised transaction workflow or Leads Centre closure action." });
+    }
     const updatedLead = await updateLeadStage(leadId, stage, req.user.id);
 
     res.json({
@@ -199,6 +203,7 @@ export const updateStage = async (req, res) => {
       lead: updatedLead,
     });
   } catch (err) {
+    if (err?.statusCode === 404) return res.status(404).json({ success: false, message: "Lead not found" });
     logError("Failed to update lead stage", err);
     res.status(500).json({
       success: false,
@@ -232,6 +237,7 @@ export const archiveLeadHandler = async (req, res) => {
       lead: archivedLead,
     });
   } catch (err) {
+    if (err?.statusCode === 404) return res.status(404).json({ success: false, message: "Lead not found" });
     logError("Failed to archive lead", err);
     res.status(500).json({
       success: false,
@@ -265,6 +271,7 @@ export const markAsHot = async (req, res) => {
       lead: updatedLead,
     });
   } catch (err) {
+    if (err?.statusCode === 404) return res.status(404).json({ success: false, message: "Lead not found" });
     logError("Failed to mark lead as hot", err);
     res.status(500).json({
       success: false,
@@ -312,6 +319,7 @@ export const addNote = async (req, res) => {
       lead: afterActivity || updatedLead,
     });
   } catch (err) {
+    if (err?.statusCode === 404) return res.status(404).json({ success: false, message: "Lead not found" });
     logError("Failed to add note", err);
     res.status(500).json({
       success: false,
@@ -345,6 +353,7 @@ export const getTimeline = async (req, res) => {
       timeline,
     });
   } catch (err) {
+    if (err?.statusCode === 404) return res.status(404).json({ success: false, message: "Lead not found" });
     logError("Failed to get timeline", err);
     res.status(500).json({
       success: false,

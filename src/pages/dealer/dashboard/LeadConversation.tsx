@@ -17,11 +17,12 @@ export default function LeadConversation({ leadId, buyerId, buyerName, onReplied
   const [text, setText] = useState('');
   const [sending, setSending] = useState(false);
   const keyRef = useRef<string>(uuid()); // one key per attempt: a retry of the same text cannot double-send
+  const sendingRef = useRef(false);
   const endRef = useRef<HTMLDivElement | null>(null);
 
   const load = useCallback(async () => {
     setLoading(true); setError(null);
-    try { const body = await dealerApi.getLeadMessages(leadId); setMessages(Array.isArray(body?.messages) ? body.messages : []); }
+    try { const body = await dealerApi.getLeadMessages(leadId); if (!Array.isArray(body?.messages)) throw new Error('Invalid conversation response'); setMessages(body.messages); }
     catch (e: any) { setError(e?.response?.status === 409 ? 'This enquiry did not start as a chat, so there is no conversation to reply in. Use a note or contact the buyer directly.' : e?.response?.status === 403 ? 'You do not have permission to talk to buyers. Ask the dealership owner for access.' : 'Could not load the conversation. Please try again.'); }
     finally { setLoading(false); }
   }, [leadId]);
@@ -31,7 +32,8 @@ export default function LeadConversation({ leadId, buyerId, buyerName, onReplied
   const send = async (e: React.FormEvent) => {
     e.preventDefault();
     const content = text.trim();
-    if (!content || sending) return;
+    if (!content || sendingRef.current) return;
+    sendingRef.current = true;
     setSending(true); setError(null);
     try {
       await dealerApi.sendLeadMessage(leadId, content, keyRef.current);
@@ -39,7 +41,7 @@ export default function LeadConversation({ leadId, buyerId, buyerName, onReplied
       await load(); onReplied?.();
     } catch (err: any) {
       setError(err?.response?.status === 423 ? 'This conversation is blocked.' : 'Your reply was not sent. Check your connection and try again; it will not be sent twice.');
-    } finally { setSending(false); }
+    } finally { sendingRef.current = false; setSending(false); }
   };
 
   return (
@@ -61,12 +63,12 @@ export default function LeadConversation({ leadId, buyerId, buyerName, onReplied
         </ul>
       )}
       {error && <p role="alert" className="mt-2 rounded-lg border border-[#FDA29B] bg-[#FEF3F2] p-2 text-sm text-[#7A271A]">{error}</p>}
-      <form onSubmit={send} className="mt-3 flex items-end gap-2">
+      <form onSubmit={send} className="mt-3 flex flex-col items-stretch gap-2 sm:flex-row sm:items-end">
         <label className="min-w-0 flex-1 text-sm font-semibold text-[#0A3340]">
           <span className="sr-only">Your reply</span>
           <textarea value={text} onChange={(e) => setText(e.target.value)} rows={2} maxLength={2000} placeholder="Write your reply to the buyer" className="w-full rounded-lg border border-[#D7E7E4] bg-white p-2 text-sm font-normal outline-none focus-visible:border-[#176B87]" />
         </label>
-        <button type="submit" disabled={sending || !text.trim()} className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#176B87] px-4 text-sm font-bold text-white disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0A3340]">{sending ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <Send className="h-4 w-4" aria-hidden="true" />}Send reply</button>
+        <button type="submit" disabled={sending || !text.trim()} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#176B87] px-4 text-sm font-bold text-white disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0A3340]">{sending ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <Send className="h-4 w-4" aria-hidden="true" />}Send reply</button>
       </form>
     </div>
   );

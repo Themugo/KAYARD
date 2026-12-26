@@ -97,6 +97,11 @@ router.post(
   asyncHandler(async (req, res) => {
     const carId = req.params.carId;
 
+    // Missing vehicles are a normal 404, not a settlement failure. Keep the
+    // actual state transition and all settlement decisions in the canonical engine.
+    const car = await Car.findById(carId).lean();
+    if (!car) return res.status(404).json({ success: false, message: "Car not found" });
+
     // Canonical close: atomic live→ended transition, winner
     // determination, loser handling, audit trail, realtime notify.
     const result = await closeAuction(carId, { req, actor: req.user, reason: "admin_force_end" });

@@ -21,7 +21,8 @@ import { listingStatusBreakdown, buildTopPerformers, buildRecentActivity } from 
 import { createCar, updateCar, deleteCar } from "./carController.js";
 import { logError, logInfo } from "../utils/logger.js";
 import { getDealerEntitlement } from "../services/dealerSubscription.service.js";
-import { getDealerLeads, getLeadById, updateLeadStage as serviceUpdateLeadStage, addLeadActivity as serviceAddLeadActivity } from "../services/leadService.js";
+import { loadLeadPage, editDealerLead } from "../services/dealerLeadsCentre.service.js";
+import { getDealerLeads, getLeadById, addLeadActivity as serviceAddLeadActivity } from "../services/leadService.js";
 import { create, findAll, findOne, update } from "../db/index.js";
 import { normalizeEmail, emailsMatch, maskEmail } from "../utils/emailIdentity.js";
 import * as dbApi from "../db/index.js"; // updateMany: compare-and-set for single-use invitation acceptance
@@ -444,53 +445,17 @@ export async function bulkDeleteListings(req, res) {
 // ever called it. Rebuilt around the real, already-fully-defined
 // `leads` table (found never actually queried by this controller at
 // all despite existing in the schema).
-/** Adds the buyer's name/e-mail and the vehicle title to leads (the table stores only ids). Best effort: on any failure the raw leads are returned. */
-async function withLeadPeople(leads) {
-  const list = Array.isArray(leads) ? leads : [];
-  if (!list.length) return list;
-  try {
-    const { getSupabase } = await import("../utils/supabase.js");
-    const sb = getSupabase();
-    const ids = (k) => [...new Set(list.map((l) => l[k]).filter((v) => typeof v === "string" && v))];
-    const [users, cars] = await Promise.all([
-      sb.from("users").select("id,name,email").in("id", ids("buyer")),
-      sb.from("cars").select("id,title,brand,model,year").in("id", ids("vehicle")),
-    ]);
-    const u = new Map((users.data || []).map((r) => [r.id, r]));
-    const c = new Map((cars.data || []).map((r) => [r.id, r]));
-    return list.map((l) => ({
-      ...l,
-      buyer: typeof l.buyer === "string" && u.has(l.buyer) ? { id: l.buyer, name: u.get(l.buyer).name, email: u.get(l.buyer).email } : l.buyer,
-      vehicle: typeof l.vehicle === "string" && c.has(l.vehicle) ? { id: l.vehicle, title: c.get(l.vehicle).title || [c.get(l.vehicle).year, c.get(l.vehicle).brand, c.get(l.vehicle).model].filter(Boolean).join(" ") } : l.vehicle,
-    }));
-  } catch { return list; }
-}
-
 export async function getLeads(req, res) {
   try {
-    const { stage, page = 1, limit = 20 } = req.query;
-    const dealerId = req.user.id;
-    const all = await getDealerLeads(dealerId, stage ? { stage } : {});
-    const pageNum = Math.max(1, Number(page) || 1);
-    const limitNum = Math.min(100, Math.max(1, Number(limit) || 20));
-    const items = await withLeadPeople(all.slice((pageNum - 1) * limitNum, pageNum * limitNum));
-    const stats = { total: all.length, new: 0, contacted: 0, negotiating: 0, inspectionBooked: 0, reserved: 0, sold: 0, lost: 0 };
-    for (const lead of all) if (Object.prototype.hasOwnProperty.call(stats, lead.stage)) stats[lead.stage]++;
-    return res.json({ success: true, data: { items, pagination: { page: pageNum, limit: limitNum, total: all.length, pages: Math.ceil(all.length / limitNum) }, stats } });
-  } catch (err) { logError("Error fetching leads:", err); return res.status(500).json({ success: false, message: "Failed to load leads" }); }
+    const data = await loadLeadPage(req.user.id, req.query);
+    return res.json({ success: true, data });
+  } catch (err) { logError("Error fetching leads:", err); return res.status(err.statusCode || 500).json({ success: false, message: err.statusCode ? err.message : "Failed to load leads" }); }
 }
 
 export async function updateLead(req, res) {
   try {
-    const lead = await getLeadById(req.params.leadId);
-    if (!lead) return res.status(404).json({ success: false, message: "Lead not found" });
-    if (String(lead.dealer) !== String(req.user.id)) return res.status(403).json({ success: false, message: "Not authorized to update this lead" });
-    let updated = lead;
-    if (req.body?.stage !== undefined) updated = await serviceUpdateLeadStage(lead.id, req.body.stage, req.user.id);
-    const updates = {};
-    for (const field of ["isHot", "archived", "estimatedValue"]) if (req.body?.[field] !== undefined) updates[field] = req.body[field];
-    if (Object.keys(updates).length) updated = await update("leads", lead.id, { ...updates, lastActivityAt: new Date().toISOString() });
-    return res.json({ success: true, data: (await withLeadPeople([updated]))[0] });
+    const updated = await editDealerLead(req.user.id, req.params.leadId, req.actingMember?.id || req.user.id, req.body);
+    return res.json({ success: true, data: updated });
   } catch (err) { logError("Error updating lead:", err); return res.status(err.statusCode || 500).json({ success: false, message: err.statusCode ? err.message : "Failed to update lead" }); }
 }
 
@@ -500,7 +465,7 @@ export async function addLeadNote(req, res) {
   if (String(lead.dealer) !== String(req.user.id)) return res.status(403).json({ success: false, message: "Not authorized to access this lead" });
   const text = String(req.body?.note || req.body?.description || "").trim();
   if (text.length < 1 || text.length > 4000) return res.status(400).json({ success: false, message: "Note must be between 1 and 4000 characters" });
-  const updated = await serviceAddLeadActivity(lead.id, "note", req.user.id, { description: text, metadata: {} });
+  const updated = await serviceAddLeadActivity(lead.id, "note", req.actingMember?.id || req.user.id, { description: text, metadata: {} });
   return res.status(201).json({ success: true, data: updated });
 }
 
@@ -592,7 +557,7 @@ export async function createTask(req, res) {
   if (title.length < 2 || title.length > 200) return res.status(400).json({ success: false, message: "Task title must be between 2 and 200 characters" });
   const dueAt = req.body?.dueAt ? new Date(req.body.dueAt) : null;
   if (dueAt && Number.isNaN(dueAt.getTime())) return res.status(400).json({ success: false, message: "Invalid due date" });
-  const updated = await serviceAddLeadActivity(lead.id, "task", req.user.id, { description: title, metadata: { dueAt: dueAt?.toISOString() || null, priority: ["low","normal","high"].includes(req.body?.priority) ? req.body.priority : "normal", status: "open" } });
+  const updated = await serviceAddLeadActivity(lead.id, "task", req.actingMember?.id || req.user.id, { description: title, metadata: { dueAt: dueAt?.toISOString() || null, priority: ["low","normal","high"].includes(req.body?.priority) ? req.body.priority : "normal", status: "open" } });
   return res.status(201).json({ success: true, data: updated });
 }
 
@@ -1460,8 +1425,8 @@ export async function putStaffCodeSettings(req, res) {
   const dealerId = req.dealerId || req.user.id;
   try { const code = await setStaffCode(dealerId, req.body?.staffCode); return res.json({ success: true, data: { staffCode: code, locked: false } }); }
   catch (err) {
-    const status = { STAFF_CODE_INVALID: 400, STAFF_CODE_LOCKED: 409, STAFF_CODE_TAKEN: 409 }[err.code] || 500;
-    const msg = { STAFF_CODE_INVALID: "Use 2 to 8 letters or digits.", STAFF_CODE_LOCKED: "Staff numbers have already been issued, so the code can no longer change.", STAFF_CODE_TAKEN: "Another dealership already uses that code." }[err.code] || "Could not set the staff code.";
+    const status = { STAFF_CODE_INVALID: 400, STAFF_CODE_LOCKED: 409, STAFF_CODE_TAKEN: 409, DEALER_NOT_FOUND: 404 }[err.code] || 500;
+    const msg = { STAFF_CODE_INVALID: "Use 2 to 8 letters or digits.", STAFF_CODE_LOCKED: "Staff numbers have already been issued, so the code can no longer change.", STAFF_CODE_TAKEN: "Another dealership already uses that code.", DEALER_NOT_FOUND: "Dealership not found." }[err.code] || "Could not set the staff code.";
     return res.status(status).json({ success: false, code: err.code || "STAFF_CODE_FAILED", message: msg });
   }
 }

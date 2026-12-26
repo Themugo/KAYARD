@@ -54,31 +54,71 @@ export async function getEscrowAccountById(id) {
   return findById("escrow_accounts", id);
 }
 
+const accountError = (status, message) => Object.assign(new Error(message), { status });
+
 export async function saveEscrowAccount(data, id = null) {
-  const payload = {
-    accountName: String(data.accountName || "").trim(),
-    accountType: "bank",
-    bankName: String(data.bankName || "").trim(),
-    accountNumber: String(data.accountNumber || "").trim(),
-    branch: String(data.branch || "").trim() || null,
-    currency: String(data.currency || "KES").toUpperCase(),
-    isActive: data.isActive !== false,
-    isPrimary: data.isPrimary === true,
-    notes: String(data.notes || "").trim() || null,
-  };
-  if (!payload.accountName || !payload.bankName || !payload.accountNumber) {
-    throw new Error("Escrow bank account name, bank name and account number are required");
+  if (!data || typeof data !== "object" || Array.isArray(data)) {
+    throw accountError(400, "Escrow account details must be an object");
   }
-  if (id) return update("escrow_accounts", id, payload);
-  return create("escrow_accounts", payload);
+  const payload = {};
+  for (const field of ["accountName", "bankName", "accountNumber"]) {
+    if (!id || Object.hasOwn(data, field)) {
+      if (typeof data[field] !== "string" || !data[field].trim()) {
+        throw accountError(400, "Escrow bank account name, bank name and account number are required");
+      }
+      payload[field] = data[field].trim();
+    }
+  }
+  for (const field of ["branch", "notes"]) {
+    if (Object.hasOwn(data, field)) {
+      if (data[field] != null && typeof data[field] !== "string") throw accountError(400, field + " must be text");
+      payload[field] = data[field]?.trim() || null;
+    }
+  }
+  if (Object.hasOwn(data, "currency")) {
+    if (typeof data.currency !== "string" || data.currency.trim().toUpperCase() !== "KES") {
+      throw accountError(400, "Escrow custody accounts must use KES");
+    }
+    payload.currency = "KES";
+  }
+  if (Object.hasOwn(data, "accountType") && data.accountType !== "bank") {
+    throw accountError(400, "Only bank escrow accounts are supported");
+  }
+  for (const field of ["isActive", "isPrimary"]) {
+    if (Object.hasOwn(data, field)) {
+      if (typeof data[field] !== "boolean") throw accountError(400, field + " must be boolean");
+      payload[field] = data[field];
+    }
+  }
+  // PATCH only supplied fields; never reset the active/primary flags by omission.
+  if (id && !Object.keys(payload).length) throw accountError(400, "Provide at least one escrow account field");
+  if (id && !(await findById("escrow_accounts", id))) throw accountError(404, "Escrow account not found");
+  try {
+    return id
+      ? await update("escrow_accounts", id, payload)
+      : await create("escrow_accounts", { accountType: "bank", currency: "KES", isActive: true, isPrimary: false, ...payload });
+  } catch (err) {
+    if (id && err?.code === "PGRST116") throw accountError(404, "Escrow account not found");
+    if (err?.code === "23505" && String(err.message).includes("idx_escrow_accounts_primary_active")) {
+      throw accountError(409, "An active primary escrow account already exists");
+    }
+    throw err;
+  }
 }
 
 export async function removeEscrowAccount(id) {
   const account = await findById("escrow_accounts", id);
-  if (!account) throw new Error("Escrow account not found");
+  if (!account) throw accountError(404, "Escrow account not found");
   const inUse = await findOne("escrows", { custodianAccount: id });
-  if (inUse) throw new Error("This escrow account is referenced by an escrow and cannot be deleted; deactivate it instead");
-  await remove("escrow_accounts", id);
+  if (inUse) throw accountError(409, "This escrow account is referenced by an escrow and cannot be deleted; deactivate it instead");
+  try {
+    await remove("escrow_accounts", id);
+  } catch (err) {
+    if (err?.code === "23503" && String(err.message).includes("escrows_custodian_account_fkey")) {
+      throw accountError(409, "This escrow account is referenced by an escrow and cannot be deleted; deactivate it instead");
+    }
+    throw err;
+  }
   return true;
 }
 
