@@ -120,6 +120,10 @@ if [ -z "${ONLY_JOURNEYS:-}" ] || case " $ONLY_JOURNEYS " in *" 76_dealer_leads_
 fi
 # Phase 3A: populated Leads list, pipeline, conversation, narrow screens and sticky-header focus on the real stack. Requires journey 23 fixture.
 if [ "${KAYARD_CI_BROWSER:-0}" = 1 ] && { [ -z "${ONLY_JOURNEYS:-}" ] || case " $ONLY_JOURNEYS " in *" 77_dealer_leads_browser "*) true;; *) false;; esac; }; then JOURNEY_TIMEOUT=360 KAYARD_CI_OUT="$OUT" run_j 77_dealer_leads_browser "$HERE" 77_dealer_leads_browser.mjs; fi
+# Phase 3B: reconciled customer sources, server pagination and real tenant/permission checks. Requires journeys 23 and 75.
+if [ -z "${ONLY_JOURNEYS:-}" ] || case " $ONLY_JOURNEYS " in *" 78_dealer_customers_centre "*) true;; *) false;; esac; then KAYARD_CI_OUT="$OUT" run_j 78_dealer_customers_centre "$HERE" 78_dealer_customers_centre.mjs; fi
+# Phase 3B: browser verification uses the authoritative directory fixtures from journey 78.
+if [ "${KAYARD_CI_BROWSER:-0}" = 1 ] && { [ -z "${ONLY_JOURNEYS:-}" ] || case " $ONLY_JOURNEYS " in *" 79_dealer_customers_browser "*) true;; *) false;; esac; }; then JOURNEY_TIMEOUT=360 KAYARD_CI_OUT="$OUT" run_j 79_dealer_customers_browser "$HERE" 79_dealer_customers_browser.mjs; fi
 # MUST run last: it drops the objects that are absent on the hosted project (a hosted-shaped schema) and then drives the whole owner lifecycle.
 [ -n "${ONLY_JOURNEYS:-}" ] || run_j 08_personal_listing_hosted_schema "$HERE" 08_personal_listing_hosted_schema.mjs
 echo "overall=$([ $RC = 0 ] && [ $FAILED_MIG = 0 ] && echo PASS || echo FAIL)" | tee -a "$OUT/summary.txt"

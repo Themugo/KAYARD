@@ -21,6 +21,7 @@ import AuctionInsightsPanel from './AuctionInsightsPanel';
 import DealerAccountStatus from './DealerAccountStatus';
 import DealerTeamPanel from './DealerTeamPanel';
 import LeadsCentre, { parseLeadPage } from './LeadsCentre';
+import CustomersCentre from './CustomersCentre';
 import VehicleRequestsPanel from './VehicleRequestsPanel';
 import { resolveDealerApprovalStatus } from './dealerApprovalResolution';
 import CommandCentrePanel, { type CommandCentreData } from './CommandCentrePanel';
@@ -268,7 +269,7 @@ const DEALER_NAV_GROUPS: NavGroup[] = [
   ] },
   { id: 'buyers', label: 'Customer relationships', items: [
     { id: 'leads', label: 'Leads', icon: MessageSquare, title: 'Leads Centre', description: 'Manage enquiries, follow-ups and sales opportunities.' },
-    { id: 'customers', label: 'Customers', icon: Users, title: 'Customers', description: 'Buyers who have dealt with your dealership.' },
+    { id: 'customers', label: 'Customers', icon: Users, title: 'Customers Centre', description: 'Manage established buyer relationships.' },
     { id: 'reputation', label: 'Reputation', icon: Star, title: 'Reputation', description: 'Ratings and reviews from buyers.' },
   ] },
   { id: 'money', label: 'Financial operations', items: [
@@ -696,26 +697,6 @@ export default function DealerDashboard({ user, onOpenAuth, onNavigate }) {
     return()=>{active=false;};
   },[activeSection,leadSessionKey,leadOverviewRetry,!!commandCentre?.leads,dealerApprovalGranted,dealerAccessRestricted]);
 
-  // Fixed: Customers previously had no real backend equivalent at all.
-  // Real customers are honestly derived from this
-  // dealer's own real, released escrow deals.
-  const [customers, setCustomers] = useState([]);
-  const [customersLoading, setCustomersLoading] = useState(false);
-  const [customersError, setCustomersError] = useState(null);
-  const [customersLoaded, setCustomersLoaded] = useState(false);
-  const [customersRetry, setCustomersRetry] = useState(0);
-
-  useEffect(() => {
-    if (activeSection === 'customers' && user && dealerApprovalGranted && !dealerAccessRestricted && !customersLoaded) {
-      setCustomersLoading(true);
-      setCustomersError(null);
-      dealerApi.getCustomers()
-        .then((body) => { setCustomers(body?.data?.items ?? []); setCustomersLoaded(true); })
-        .catch((err) => setCustomersError(sectionLoadMessage(err, 'customers')))
-        .finally(() => setCustomersLoading(false));
-    }
-  }, [activeSection, user, customersLoaded, customersRetry, dealerApprovalGranted, dealerAccessRestricted]);
-
   // Fixed: Marketing previously showed 4 fully invented campaigns with
   // fabricated impressions/clicks/ROI numbers, and its own real
   // "create campaign" action never actually saved anything at all -
@@ -756,7 +737,7 @@ export default function DealerDashboard({ user, onOpenAuth, onNavigate }) {
 
   // Phase 12 fix (R4/R5): Team and Reputation both had real, safe,
   // dealer-scoped backend endpoints with zero dashboard entry point.
-  // Loaded the same way as customers/leads above - lazily, once per
+  // Loaded lazily, like the other operational projections - lazily, once per
   // section visit, re-fetchable via the loaded-flag being reset.
   const [team, setTeam] = useState([]);
   const [teamLoading, setTeamLoading] = useState(false);
@@ -810,9 +791,8 @@ export default function DealerDashboard({ user, onOpenAuth, onNavigate }) {
   const currentCampaignPage = Math.min(campaignPage, campaignPages);
 
   // Approval/restriction transitions invalidate every cached operational projection. A later re-approval must fetch fresh
-  // leads, customers, team, marketing and analytics rather than reviving data from an earlier session state.
+  // leads, team, marketing and analytics rather than reviving data from an earlier session state.
   useEffect(() => {
-    setCustomers([]); setCustomersLoaded(false); setCustomersError(null);
     setTeam([]); setTeamLoaded(false); setTeamError(null);
     setReputation(null); setReputationLoaded(false); setReputationError(null);
     campaignRequest.current += 1; setCampaigns([]); setCampaignsLoaded(false); setCampaignsError(null); setCampaignsLoading(false); setCampaignCreateError(null);
@@ -1606,40 +1586,8 @@ export default function DealerDashboard({ user, onOpenAuth, onNavigate }) {
             </div>
           )}
 
-          {activeSection === 'customers' && (
-            <div className="dcc-operation-panel bg-white rounded-xl border border-[#D7E7E4] p-4 sm:p-6">
-              <div className="mb-6"><h3 className="text-xl font-bold text-[#0A3340]">Customers</h3><p className="mt-1 text-sm text-[#475569]">Buyer relationships from completed transactions.</p></div>
-              {/* Fixed: this section had a real nav entry but zero
-                  content behind it at all. Real customers below,
-                  honestly derived from this dealer's own real,
-                  released escrow deals (there is no separate real
-                  "customer" entity anywhere in this project's
-                  schema). */}
-              {customersLoading || (!customersLoaded && !customersError) ? (
-                <div className="flex items-center justify-center py-12">
-                  <Loader2 className="w-6 h-6 text-[#176B87] animate-spin" />
-                </div>
-              ) : customersError ? (
-                <div className="text-center py-12">
-                  <p className="text-sm text-[#64748B] mb-3">{customersError}</p>
-                  <button onClick={() => setCustomersRetry((attempt) => attempt + 1)} className="text-xs font-bold text-[#176B87]">Try Again</button>
-                </div>
-              ) : customers.length === 0 ? (
-                <p className="text-sm text-[#64748B] text-center py-12">No customers yet - customers appear here once a real deal completes.</p>
-              ) : (
-                <div className="space-y-3">
-                  {customers.map((c) => (
-                    <div key={c.id} className="dcc-operation-row flex flex-wrap items-center justify-between gap-3 p-4 bg-[#F6FAF9] rounded-xl">
-                      <div className="min-w-0 flex-1 break-words">
-                        <p className="break-words font-medium text-[#0A3340]">{c.name}</p>
-                        <p className="text-xs text-[#64748B]">{c.email}{Array.isArray(c.vehicles) ? ` • ${c.vehicles.length} vehicle${c.vehicles.length === 1 ? '' : 's'}` : ''}</p>
-                      </div>
-                      <p className="text-sm font-bold text-[#0A3340]">{c.totalSpent == null || !Number.isFinite(Number(c.totalSpent)) ? 'Spend unavailable' : `Ksh ${Number(c.totalSpent).toLocaleString('en-KE')}`}</p>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
+          {activeSection === 'customers' && dealerApprovalGranted && !dealerAccessRestricted && (
+            <CustomersCentre key={leadSessionKey} sessionKey={leadSessionKey}/>
           )}
 
           {activeSection === 'marketing' && (
