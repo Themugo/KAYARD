@@ -20,12 +20,12 @@ export const DonutChart: React.FC<{ total: number; segments: DonutSegment[]; siz
 
 /** Bars = vehicles sold (left axis), line = revenue in KES (right axis). */
 export const SalesTrendChart: React.FC<{ trend: TrendBucket[] }> = ({ trend }) => {
-  const W = 420; const H = 190; const L = 28; const R = 46; const T = 10; const B = 34;
+  const W = 670; const H = 152; const L = 28; const R = 46; const T = 10; const B = 30;
   const iw = W - L - R; const ih = H - T - B; const n = Math.max(trend.length, 1);
   const sold = niceTicks(Math.max(...trend.map((t) => t.sold), 0), 4); const rev = niceTicks(Math.max(...trend.map((t) => t.revenue), 0), 4);
   const x = (i: number) => L + (iw / n) * (i + 0.5);
   const ys = (v: number) => T + ih - (v / sold.max) * ih; const yr = (v: number) => T + ih - (v / rev.max) * ih;
-  const bw = Math.min(30, (iw / n) * 0.55);
+  const bw = Math.min(34, (iw / n) * 0.55);
   const points = trend.map((t, i) => `${x(i)},${yr(t.revenue)}`).join(' ');
   const summary = trend.map((t) => `${shortDate(t.end)}: ${t.sold} sold, ${fmtKes(t.revenue)}`).join('; ');
   return (

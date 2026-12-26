@@ -169,3 +169,151 @@
 :root[data-theme="dark"][data-dark-ready="true"] .dcc-attention-warning {background:#432c16;color:#ffdb9d;border-color:#876334;}
 :root[data-theme="dark"][data-dark-ready="true"] .dcc-shell .dcc-responsive-table tbody tr + tr {border-color:var(--dcc-border);}
 :root[data-theme="dark"][data-dark-ready="true"] .dcc-btn-primary {color:#04282f;}
+
+/* Dealer command centre redesign — visual layout only, with existing data and routes. */
+.dcc-redesign { --dcc-bg: #edf5f6; --dcc-radius: 12px; --dcc-shadow: 0 1px 3px rgba(6,47,58,.055); }
+.dcc-redesign .dcc-workspace-content { max-width: 1800px; }
+.dcc-redesign .dcc-sidebar { background: #063a43; scrollbar-width: thin; scrollbar-color: #367078 transparent; }
+.dcc-redesign .dcc-sidebar > div:first-child { padding-block: 12px; }
+.dcc-redesign .dcc-sidebar .dcc-nav-item { min-height: 34px; border-radius: 7px; gap: 10px; font-size: 13px; }
+.dcc-redesign .dcc-sidebar .dcc-nav-item svg { width: 17px; height: 17px; }
+.dcc-redesign .dcc-sidebar .dcc-nav-item[aria-current="page"] { background: #176568; box-shadow: inset 3px 0 0 #12d6cb; }
+.dcc-redesign .dcc-sidebar [data-testid^="nav-group-"] { min-height: 28px; font-size: 10px; letter-spacing: .10em; padding-inline: 8px; }
+.dcc-redesign .dcc-sidebar nav[aria-label="Dealer workspace"] { padding-top: 8px; padding-bottom: 8px; }
+.dcc-redesign .dcc-sidebar [data-testid="dealer-sidebar-add-vehicle"] { min-height: 42px; border-radius: 8px; font-size: 14px; }
+.dcc-redesign .dcc-sidebar [data-testid="dealer-sidebar-footer"] { padding-top: 8px; }
+.dcc-redesign .dcc-sidebar [data-testid="dealer-sidebar-footer"] > button { min-height: 36px; font-size: 13px; }
+.dcc-redesign .dcc-sidebar .dcc-badge { font-size: 10px; min-width: 20px; line-height: 17px; padding-inline: 6px; }
+.dcc-redesign .dcc-welcome { border: 0; box-shadow: none; background: transparent; padding: 8px 0 4px; margin-bottom: 12px; min-height: 102px; }
+.dcc-redesign .dcc-welcome > div { position: relative; z-index: 1; }
+.dcc-redesign .dcc-welcome h2 { font-size: clamp(23px,2.1vw,32px); line-height: 1.1; margin-bottom: 5px; }
+.dcc-redesign .dcc-welcome nav { margin-bottom: 5px; }
+.dcc-redesign .dcc-welcome > div:last-child { align-self: flex-start; margin-top: 5px; }
+.dcc-redesign .dcc-welcome #dealer-period { min-height: 38px; }
+.dcc-overview-layout { display: grid; gap: 12px; }
+.dcc-overview-layout :is(.dcc-analytics-grid,.dcc-health-finance-grid,.dcc-operational-grid,.dcc-secondary-grid) { display: grid; grid-template-columns: minmax(0,1fr); gap: 12px; align-items: start; }
+.dcc-overview-layout :is(.dcc-analytics-grid,.dcc-health-finance-grid) { align-items: stretch; }
+.dcc-overview-layout .dcc-card { --dcc-radius: 10px; }
+.dcc-overview-layout .dcc-kpi { display: grid; grid-template-columns: 42px minmax(0,1fr); gap: 3px 10px; align-items: center; min-height: 80px; padding: 12px; }
+.dcc-overview-layout .dcc-kpi > span:first-child { width: 42px; height: 42px; border-radius: 50%; grid-row: 1 / span 2; }
+.dcc-overview-layout .dcc-kpi > span:first-child svg { width: 22px; height: 22px; }
+.dcc-overview-layout .dcc-kpi [data-testid$="-value"] { font-size: clamp(19px,1.65vw,26px); letter-spacing: -.04em; overflow-wrap: anywhere; }
+.dcc-overview-layout .dcc-kpi .dcc-kpi-label { font-size: 12px; line-height: 1.3; margin-top: 2px; }
+.dcc-overview-layout .dcc-kpi [data-testid$="-trend"] { grid-column: 2; justify-self: start; align-self: center; padding: 0 5px; font-size: 10px; margin: 0; }
+.dcc-overview-layout [data-testid="kpi-leads"] > span:first-child { background: #ddf1fa; color: #176b87; }
+.dcc-overview-layout [data-testid="kpi-sales"] > span:first-child { background: #e3f4e9; color: #17825b; }
+.dcc-overview-layout [data-testid="kpi-payouts"] > span:first-child { background: #fff0da; color: #956322; }
+.dcc-overview-layout .dcc-sales-panel { min-height: 188px; }
+.dcc-overview-layout .dcc-sales-panel svg[data-testid="sales-trend-chart"] { max-height: 145px; width: 100%; }
+.dcc-overview-layout .dcc-sales-panel [data-testid="sales-empty"], .dcc-overview-layout .dcc-sales-panel [data-testid="sales-unavailable"] { margin: 16px 0 0; display: grid; align-content: center; min-height: 104px; border-radius: 8px; background: #f5faf9; border: 1px dashed #d3e6e1; padding: 12px; text-align: center; }
+.dcc-overview-layout .dcc-quick { gap: 8px; }
+.dcc-overview-layout .dcc-quick .dcc-action { min-height: 62px; height: 100%; padding: 10px; gap: 8px; border: 1px solid #cee9e4; background: #e7f7f4; color: #135e59; justify-content: start; white-space: normal; line-height: 1.3; }
+.dcc-overview-layout .dcc-action > svg:first-child { width: 22px; height: 22px; flex-shrink: 0; }
+.dcc-overview-layout .dcc-action > span { flex: 1; min-width: 0; }
+.dcc-overview-layout .dcc-action-arrow { width: 15px; height: 15px; flex-shrink: 0; opacity: .8; }
+.dcc-overview-layout .dcc-action[data-testid="qa-feature"] { background: #f1edf9; color: #675092; border-color: #e5dcf1; }
+.dcc-overview-layout .dcc-action[data-testid="qa-staff"] { background: #eaf6ec; color: #28734a; border-color: #d5e9d9; }
+.dcc-overview-layout .dcc-action[data-testid="qa-leads"] { background: #fff5e5; color: #96621b; border-color: #f4e2c4; }
+.dcc-overview-layout .dcc-action:hover { filter: brightness(.97); box-shadow: 0 2px 6px #0a334013; }
+.dcc-overview-layout .dcc-health-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; }
+.dcc-overview-layout .dcc-health-grid li { display: flex; flex-direction: column; align-items: center; text-align: center; min-width: 0; gap: 5px; }
+.dcc-overview-layout .dcc-health-label { font-size: 12px; line-height: 1.25; }
+.dcc-overview-layout .dcc-health-ring { --ring-bg: #e5efed; display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; background: conic-gradient(#159777 var(--health-progress),var(--ring-bg) 0); position: relative; flex-shrink: 0; }
+.dcc-overview-layout .dcc-health-ring::before { content: ""; position:absolute; inset: 5px; border-radius: 50%; background: #fff; }
+.dcc-overview-layout .dcc-health-number { z-index: 1; font-size: 14px; max-width: 54px; overflow-wrap: anywhere; }
+.dcc-overview-layout .dcc-health-grid [data-testid="health-account-verification"] .dcc-health-number { font-size: 10px; }
+.dcc-overview-layout .dcc-health-grid li p { font-size: 10px; line-height: 1.3; margin: 0; }
+.dcc-overview-layout .dcc-command-panel { display: grid; gap: 12px; min-width: 0; }
+.dcc-overview-layout .dcc-command-panel:empty { display: none; }
+.dcc-overview-layout .dcc-command-panel .dcc-command-section { background: white; border: 1px solid var(--dcc-border); padding: 12px; border-radius: 10px; box-shadow: var(--dcc-shadow); min-width: 0; }
+.dcc-overview-layout .dcc-command-section > div:first-child { margin-bottom: 6px; }
+.dcc-overview-layout .dcc-command-section > div:first-child h3 { font-size: 16px; }
+.dcc-overview-layout .dcc-command-section > div:first-child button { font-size: 12px; min-height: 30px; }
+.dcc-overview-layout .dcc-command-section > div.grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 6px; }
+.dcc-overview-layout .dcc-command-tile { background: #f7fbfa; padding: 8px; border-radius: 7px; min-width: 0; }
+.dcc-overview-layout .dcc-command-tile > p:first-child { font-size: 10px; letter-spacing: 0; text-transform: none; }
+.dcc-overview-layout .dcc-command-tile > p:nth-child(2) { font-size: 15px; margin-top: 3px; }
+.dcc-overview-layout .dcc-command-tile > p:nth-child(3) { font-size: 10px; line-height: 1.25; }
+.dcc-overview-layout .dcc-command-section details { padding: 4px 0 0; margin-top: 6px; }
+.dcc-overview-layout .dcc-command-section > p { margin-top: 6px; }
+.dcc-overview-layout [data-testid="recent-activity"] .dcc-responsive-table :is(td,th) { padding: 7px 5px; font-size: 12px; }
+.dcc-overview-layout [data-testid="recent-activity"] [role="tab"] { font-size: 12px; padding-inline: 8px; min-height: 42px; gap: 4px; }
+.dcc-overview-layout [data-testid="recent-activity"] [role="tab"] svg { width: 14px; height: 14px; }
+.dcc-overview-layout [data-testid="recent-activity"] [role="tabpanel"] { min-width: 0; }
+@media (min-width: 640px) {
+ .dcc-redesign .dcc-workspace-content { padding: 16px 20px; }
+ .dcc-overview-layout .dcc-health-grid { grid-template-columns: repeat(4,minmax(0,1fr)); }
+}
+@media (min-width: 1100px) {
+ .dcc-overview-layout .dcc-analytics-grid { grid-template-columns: minmax(0, 3fr) minmax(0,2fr); }
+ .dcc-overview-layout .dcc-health-finance-grid { grid-template-columns: minmax(0,1fr) minmax(0,1fr); }
+ .dcc-overview-layout .dcc-secondary-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+ .dcc-overview-layout .dcc-operational-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (min-width: 1280px) {
+ .dcc-redesign .dcc-workspace-content { padding-inline: 24px; }
+ .dcc-overview-layout .dcc-kpi-grid { grid-template-columns: repeat(4,minmax(0,1fr)); }
+ .dcc-overview-layout .dcc-command-financial .dcc-command-section > div.grid { grid-template-columns: repeat(3,minmax(0,1fr)); }
+ .dcc-redesign .dcc-welcome::before { content: ""; position: absolute; pointer-events: none; top: 0; bottom: 0; right: 22%; width: 28%; background: url('/hero/kayard-land-cruiser-cutout.png') center right / contain no-repeat; opacity: .16; }
+}
+@media (min-width: 1440px) {
+ .dcc-overview-layout .dcc-operational-grid { grid-template-columns: minmax(0, 7fr) minmax(0,3fr); }
+ .dcc-overview-layout .dcc-command-financial .dcc-command-section > div.grid { grid-template-columns: repeat(4,minmax(0,1fr)); }
+ .dcc-overview-layout .dcc-kpi { grid-template-columns: 42px minmax(0,1fr) auto; }
+ .dcc-overview-layout .dcc-kpi > span:first-child { grid-row: 1; }
+ .dcc-overview-layout .dcc-kpi [data-testid$="-trend"] { grid-column: 3; align-self: center; }
+}
+@media (max-width: 639px) {
+ .dcc-overview-layout .dcc-kpi-grid { grid-template-columns: minmax(0,1fr); }
+ .dcc-overview-layout .dcc-quick { grid-template-columns: minmax(0,1fr); }
+ .dcc-overview-layout [data-testid="recent-activity"] .dcc-responsive-table :is(td,th) { padding: 0; }
+ .dcc-redesign .dcc-welcome { margin-bottom: 10px; padding-inline: 2px; }
+ .dcc-redesign .dcc-welcome > div:last-child { margin-top: 0; }
+}
+:root[data-theme="dark"][data-dark-ready="true"] .dcc-redesign { --dcc-bg: #102e35; }
+:root[data-theme="dark"][data-dark-ready="true"] .dcc-overview-layout .dcc-health-ring { --ring-bg: #39565c; }
+:root[data-theme="dark"][data-dark-ready="true"] .dcc-overview-layout .dcc-health-ring::before,
+:root[data-theme="dark"][data-dark-ready="true"] .dcc-overview-layout .dcc-command-section,
+:root[data-theme="dark"][data-dark-ready="true"] .dcc-overview-layout .dcc-sales-panel :is([data-testid="sales-empty"],[data-testid="sales-unavailable"]) { background: #162f36; border-color: var(--dcc-border); }
+:root[data-theme="dark"][data-dark-ready="true"] .dcc-overview-layout .dcc-command-tile { background: #203d43; border-color: var(--dcc-border); }
+.dcc-overview-layout .dcc-health-verification .dcc-health-number { font-size: 10px; }
+.dcc-overview-layout .dcc-health-verification { background: var(--ring-bg); }
+/* Final density pass: primary figures stay visible; secondary financial detail expands on demand. */
+@media (min-width: 1024px) {
+ .dcc-redesign .dcc-sidebar .dcc-nav-item { min-height: 30px; }
+ .dcc-redesign .dcc-sidebar [data-testid^="nav-group-"] { min-height: 25px; }
+ .dcc-redesign .dcc-sidebar nav[aria-label="Dealer workspace"] > div { margin-top: 5px; padding-top: 4px; }
+ .dcc-redesign .dcc-sidebar [data-testid="dealer-sidebar-footer"] { padding: 6px 12px 8px; }
+ .dcc-redesign .dcc-sidebar [data-testid="dealer-account-status-toggle"] summary { font-size: 12px; padding-inline: 8px; min-height: 32px; }
+ .dcc-redesign .dcc-sidebar [data-testid="dealer-sidebar-footer"] > button { min-height: 32px; }
+ .dcc-redesign .dcc-welcome { min-height: 92px; padding-block: 2px 0; margin-bottom: 10px; }
+ .dcc-redesign .dcc-welcome nav { margin-bottom: 2px; }
+ .dcc-redesign .dcc-welcome h2 { margin-bottom: 3px; }
+}
+.dcc-overview-layout .dcc-sales-panel svg[data-testid="sales-trend-chart"] { max-height: 130px; }
+.dcc-overview-layout .dcc-quick .dcc-action { min-height: 56px; }
+.dcc-overview-layout .dcc-health-ring { width: 58px; height: 58px; }
+.dcc-overview-layout .dcc-command-section details.dcc-additional-finance { margin-top: 6px; padding: 0; }
+.dcc-overview-layout .dcc-command-section details.dcc-additional-finance[open] > div { display: grid; }
+.dcc-overview-layout .dcc-command-section > div:first-child { gap: 4px; }
+@media (min-width: 1440px) {
+ .dcc-overview-layout .dcc-kpi { min-height: 80px; padding-block: 10px; }
+ .dcc-overview-layout .dcc-kpi [data-testid$="-trend"] { grid-column: 2; }
+ .dcc-overview-layout .dcc-kpi { grid-template-columns: 42px minmax(0,1fr); }
+ .dcc-overview-layout .dcc-kpi > span:first-child { grid-row: 1 / span 2; }
+}
+@media (max-width: 1023px) {
+ .dcc-redesign .dcc-global-topbar { height: 48px; padding: 4px 10px; }
+ .dcc-redesign .dcc-global-topbar form { max-width: none; }
+ .dcc-redesign .dcc-global-topbar input { min-height: 36px; }
+}
+@media (max-width: 767px) {
+ .dcc-redesign .dcc-overview-layout .dcc-kpi > span:nth-child(2) > [data-testid$="-value"] { font-size: 23px; line-height: 1.15; }
+ .dcc-redesign .dcc-overview-layout .dcc-kpi > span:nth-child(2) > .dcc-kpi-label { font-size: 13px; }
+}
+.dcc-overview-layout .dcc-command-support [data-testid="auction-live-list"] li { display: grid; grid-template-columns: minmax(0,1fr); gap: 3px; }
+.dcc-overview-layout .dcc-command-support [data-testid="auction-live-list"] li > span:first-child { white-space: normal; overflow-wrap: anywhere; }
+:root[data-theme="dark"][data-dark-ready="true"] :is(.dcc-redesign,.dcc-overview-layout) { --dcc-teal-2: #74ddd0; }
+:root[data-theme="dark"][data-dark-ready="true"] .dcc-redesign .dcc-sidebar { background: #063a43; }
+:root[data-theme="dark"][data-dark-ready="true"] .dcc-redesign [data-testid="dealer-sidebar-add-vehicle"] { color: #04282f; }
+:root[data-theme="dark"][data-dark-ready="true"] .dcc-overview-layout .dcc-kpi > span:first-child { color: #74ddd0; }

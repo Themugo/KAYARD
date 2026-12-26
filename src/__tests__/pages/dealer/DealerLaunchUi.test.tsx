@@ -48,7 +48,8 @@ describe('Dealer launch UI', () => {
     expect(screen.getByTestId('dealer-verified-chip').textContent).toContain('Verified Dealer');
     expect(screen.getByTestId('dealer-sidebar-identity').textContent).toContain('ABC Motors');
     expect(screen.getByTestId('dealer-identity').textContent).toContain('Eric Kamau');
-    expect(screen.getByText('Inventory, customer activity and completed transactions.')).toBeTruthy();
+    expect(screen.getByText(/Welcome back, Eric Kamau/)).toBeTruthy();
+    expect(screen.queryByText('Inventory, customer activity and completed transactions.')).toBeNull();
   });
 
   it('does not show the Verified chip for a dealer who is still pending', async () => {

@@ -954,7 +954,7 @@ export default function DealerDashboard({ user, onOpenAuth, onNavigate }) {
   const compact = sidebarCollapsed && !mobileNavOpen;
 
   return (
-    <div ref={rootRef} className="dcc-shell min-h-screen bg-[var(--dcc-bg)] flex flex-col lg:flex-row lg:items-start">
+    <div ref={rootRef} className="dcc-shell dcc-redesign min-h-screen bg-[var(--dcc-bg)] flex flex-col lg:flex-row lg:items-start">
       {/* Sidebar Navigation */}
       {/* Phone app bar: menu, where you are, notifications. Always reachable while scrolling. */}
       <div className="sticky top-0 z-40 flex items-center gap-2 border-b border-[#D7E7E4] bg-white/95 px-3 py-2 backdrop-blur lg:hidden" data-testid="dealer-mobile-bar">
@@ -962,14 +962,14 @@ export default function DealerDashboard({ user, onOpenAuth, onNavigate }) {
         <p className="min-w-0 flex-1 truncate text-center text-sm font-bold text-[#0A3340]" aria-hidden="true">{currentItem.label}</p>
       </div>
       {mobileNavOpen && <button type="button" aria-label="Close dealer menu overlay" tabIndex={-1} onClick={() => setMobileNavOpen(false)} className="fixed inset-0 z-[1090] bg-[#071F2A]/55 lg:hidden" />}
-      <aside ref={asideRef} id="dealer-workspace-sidebar" aria-label="Dealer workspace menu" data-testid="dealer-sidebar" className={`${mobileNavOpen ? "flex" : "hidden"} lg:flex fixed inset-y-0 left-0 z-[1100] w-[88%] max-w-sm flex-col overflow-y-auto overscroll-contain shadow-2xl lg:sticky lg:top-0 lg:z-auto lg:h-dvh lg:max-w-none lg:shadow-none ${compact ? 'lg:w-[4.75rem] lg:min-w-[4.75rem]' : 'lg:w-[248px] lg:min-w-[248px]'} bg-gradient-to-b from-[#062F3A] via-[#06323D] to-[#08434C] text-white`}>
+      <aside ref={asideRef} id="dealer-workspace-sidebar" aria-label="Dealer workspace menu" data-testid="dealer-sidebar" className={`${mobileNavOpen ? "flex" : "hidden"} lg:flex fixed inset-y-0 left-0 z-[1100] w-[88%] max-w-sm flex-col overflow-y-auto overscroll-contain shadow-2xl lg:sticky lg:top-0 lg:z-auto lg:h-dvh lg:max-w-none lg:shadow-none ${compact ? 'lg:w-[4.75rem] lg:min-w-[4.75rem]' : 'lg:w-[240px] lg:min-w-[240px]'} dcc-sidebar bg-[#063A43] text-white`}>
         {/* One continuous panel: brand, identity, groups and account footer scroll together; nothing is pinned or overlaps. */}
         <div className={`shrink-0 border-b border-white/10 ${compact ? 'p-2' : 'px-4 pb-3 pt-3'}`}>
           <div className={`flex items-center ${compact ? 'flex-col gap-2' : 'justify-between gap-2'}`}>
             <div className={`min-w-0 ${compact ? '' : 'flex-1'}`}>
               {/* The brand mark is the white-wordmark variant, readable on the navy panel regardless of the site's light-theme logo setting. */}
-              <img src="/branding/kayard-ke-logo-dark.png" alt="KAYARD.KE" className={`${compact ? 'h-8 w-8 object-cover object-right' : 'h-10 w-auto max-w-[175px]'} object-contain`} />
-              <p className={`mt-0.5 text-[12px] font-medium text-white/85 ${compact ? 'hidden' : ''}`}>Dealer Operations Centre</p>
+              <img src={compact ? "/branding/kayard-ke-favicon-64.png" : "/branding/kayard-ke-logo-dark.png"} alt="KAYARD.KE" className={`${compact ? 'h-8 w-8' : 'h-10 w-auto max-w-[175px]'} object-contain`} />
+              <p className={`mt-0.5 text-[12px] font-medium text-white/85 ${compact ? 'hidden' : ''}`}>Dealer Command Centre</p>
             </div>
             <button type="button" data-testid="dealer-sidebar-toggle" onClick={toggleSidebar} aria-pressed={sidebarCollapsed} aria-label={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'} title={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'} className="hidden lg:inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-white/20 text-white/80 hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#12D6CB]">{sidebarCollapsed ? <ChevronRight className="h-4 w-4" aria-hidden="true" /> : <ChevronLeft className="h-4 w-4" aria-hidden="true" />}</button>
           </div>
@@ -1050,13 +1050,13 @@ export default function DealerDashboard({ user, onOpenAuth, onNavigate }) {
       {/* Main Content: the page scrolls as one document beside the sticky sidebar. */}
       <div className="min-w-0 flex-1">
         {/* Top bar (desktop): search, help, notifications and who is signed in. Full width, sticky, flush with the top of the workspace. */}
-        <div className="sticky top-0 z-30 hidden h-16 items-center gap-3 border-b border-[var(--dcc-border)] bg-white px-6 lg:flex xl:px-8" data-testid="dealer-topbar">
+        <div className="dcc-global-topbar lg:sticky lg:top-0 z-30 flex h-16 items-center gap-3 border-b border-[var(--dcc-border)] bg-white px-6 xl:px-8" data-testid="dealer-topbar">
           <form role="search" aria-label="Search your vehicles" className="flex min-w-0 max-w-[640px] flex-1 items-center gap-2 rounded-xl border border-[var(--dcc-border)] bg-white px-3 focus-within:border-[var(--dcc-teal-2)]" onSubmit={(e) => { e.preventDefault(); setInvQuery(searchText); setInvStatus('all'); setActiveSection('inventory'); }}>
             <Search className="h-4 w-4 shrink-0 text-[#44566A]" aria-hidden="true" />
             <input ref={searchInputRef} type="search" value={searchText} onChange={(e) => setSearchText(e.target.value)} aria-label="Search your vehicles" aria-keyshortcuts="Control+K" placeholder="Search your vehicles by make, model, year or city" className="min-h-11 w-full min-w-0 bg-transparent text-sm text-[#0A3340] outline-none placeholder:text-[#5B6B7A]" />
             <kbd aria-hidden="true" className="hidden shrink-0 rounded-md border border-[var(--dcc-border)] bg-[#F1F5F8] px-1.5 py-0.5 text-[11px] font-semibold text-[#334155] xl:inline">Ctrl K</kbd>
           </form>
-          <div className="ml-auto flex shrink-0 items-center gap-2">
+          <div className="ml-auto hidden shrink-0 items-center gap-2 lg:flex">
             <button type="button" aria-label={unreadCount > 0 ? `Notifications, ${unreadCount} unread` : 'Notifications'} data-testid="dealer-topbar-bell" onClick={() => { window.location.assign('/notifications'); }} className="dcc-focus relative flex h-11 w-11 items-center justify-center rounded-xl text-[#334155] hover:bg-[#F1F5F8]"><Bell className="h-5 w-5" aria-hidden="true" />{unreadCount > 0 && <span aria-hidden="true" className="absolute right-0.5 top-0.5 min-w-[18px] rounded-full bg-[#E5484D] px-1 text-center text-[11px] font-bold leading-[18px] text-white">{unreadCount > 99 ? '99+' : unreadCount}</span>}</button>
             <button type="button" aria-label="Help and support" title="Help & support" data-testid="dealer-topbar-help" onClick={() => onNavigate?.('support')} className="dcc-focus flex h-11 w-11 items-center justify-center rounded-xl text-[#334155] hover:bg-[#F1F5F8]"><HelpCircle className="h-5 w-5" aria-hidden="true" /></button>
             <details className="relative" data-testid="dealer-identity">
@@ -1096,7 +1096,7 @@ export default function DealerDashboard({ user, onOpenAuth, onNavigate }) {
       )}
 
           {/* Header */}
-          <div className="dcc-page-heading relative mb-4 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
+          <div className={`dcc-page-heading ${activeSection === "overview" ? "dcc-welcome" : ""} relative mb-4 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between sm:gap-4`}>
             <div className="min-w-0 pr-12 sm:pr-0">
               <nav aria-label="Breadcrumb" className="mb-0.5 flex flex-wrap items-center gap-1 text-xs text-[#44566A]">
                 {activeSection === 'overview' ? (
@@ -1125,7 +1125,7 @@ export default function DealerDashboard({ user, onOpenAuth, onNavigate }) {
             <div className="flex flex-wrap items-center gap-2 sm:gap-3">
               {activeSection === 'overview' && (
                 <>
-                  <span className="hidden items-center gap-1.5 whitespace-nowrap text-sm font-medium text-[#334155] md:inline-flex" data-testid="dealer-header-date"><Calendar className="h-4 w-4" aria-hidden="true" />{new Date().toLocaleDateString('en-KE', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })}</span>
+                  <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-sm font-medium text-[#334155]" data-testid="dealer-header-date"><Calendar className="h-4 w-4" aria-hidden="true" />{new Date().toLocaleDateString('en-KE', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })}</span>
                   <span aria-hidden="true" className="hidden h-6 w-px bg-[var(--dcc-border)] md:block" />
                   <label className="sr-only" htmlFor="dealer-period">Reporting period</label>
                   <select id="dealer-period" data-testid="dealer-period" value={period} onChange={(e) => setPeriod(Number(e.target.value) as PeriodDays)} className="dcc-focus min-h-11 rounded-xl border border-[var(--dcc-border)] bg-white px-3 text-sm font-semibold text-[var(--dcc-ink)]">
@@ -1194,11 +1194,12 @@ export default function DealerDashboard({ user, onOpenAuth, onNavigate }) {
                 listings={myListings as any} listingsState={listingsError ? 'error' : listingsLoaded ? 'ready' : 'loading'} onRetryListings={() => setListingsRetry((n) => n + 1)}
                 leads={leads as any} leadsState={leadsError ? 'error' : leadsLoaded ? 'ready' : 'loading'} onRetryLeads={loadLeads}
                 onTab={() => { /* the tab choice is local to the table */ }}
+                financialPanel={<CommandCentrePanel placement="financial" hideAttention hideBusiness data={commandCentre} loading={loading} unavailable={commandCentreFailed} onOpen={(section) => setActiveSection(section)} onRetry={loadDashboard} />}
+                supportPanels={<CommandCentrePanel placement="support" hideAttention hideBusiness data={commandCentre} loading={loading} unavailable={commandCentreFailed} onOpen={(section) => setActiveSection(section)} onRetry={loadDashboard} />}
               />
-              <div className="mt-4" />
-              <CommandCentrePanel hideAttention hideBusiness data={commandCentre} loading={loading} unavailable={commandCentreFailed} onOpen={(section) => setActiveSection(section)} onRetry={loadDashboard} />
+
               {/* Business summary: real figures only. "—" = unavailable, 0 = a genuine zero, skeleton = still loading. */}
-              <div className="dcc-summary-grid mb-5 grid grid-cols-2 gap-3 sm:mb-6 sm:gap-4 xl:grid-cols-4">
+              <div className="dcc-summary-grid mt-4 mb-5 grid grid-cols-2 gap-3 sm:mb-6 sm:gap-4 xl:grid-cols-4">
                 {showViews && (
                 <StatCard title="Total Views" loading={loading} value={ov?.totalViews == null ? '—' : Number(ov.totalViews).toLocaleString('en-KE')} caption="All time, across your listings" icon={Eye} />
                 )}
@@ -1330,7 +1331,7 @@ export default function DealerDashboard({ user, onOpenAuth, onNavigate }) {
                 </div>
               ) : (
                 <>
-                  <div className="dcc-summary-grid mb-5 grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3 xl:grid-cols-6">
+                  <div className="dcc-summary-grid mt-4 mb-5 grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3 xl:grid-cols-6">
                     <div className="p-3 bg-emerald-50 rounded-xl text-center">
                       <p className="text-2xl font-bold text-emerald-700">{myListings.filter((l) => ['available', 'active', 'published'].includes(l.status)).length}</p>
                       <p className="text-xs text-emerald-800">Published</p>

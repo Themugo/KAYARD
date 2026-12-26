@@ -48,18 +48,18 @@ const endsIn = (iso?: string | null) => {
 const SEVERITY: Record<string, string> = { critical: 'border-[#FDA29B] bg-[#FEF3F2] text-[#7A271A]', warning: 'border-[#FEDF89] bg-[#FFFAEB] text-[#7A2E0E]', info: 'border-[#B8DDD8] bg-[#EEF8F6] text-[#0A3340]' };
 const SEVERITY_LABEL: Record<string, string> = { critical: 'Urgent', warning: 'Soon', info: 'New' };
 
-type Props = { data: CommandCentreData | null; loading: boolean; unavailable?: boolean; onOpen: (section: string) => void; onRetry?: () => void; /** The overview renders the attention queue itself, so the panel omits its copy. */ hideAttention?: boolean; /** Hide the "Business overview" tiles when the page already shows those counts (the dashboard overview does). */ hideBusiness?: boolean };
+type Props = { data: CommandCentreData | null; loading: boolean; unavailable?: boolean; onOpen: (section: string) => void; onRetry?: () => void; /** The overview renders the attention queue itself, so the panel omits its copy. */ hideAttention?: boolean; /** Hide the "Business overview" tiles when the page already shows those counts (the dashboard overview does). */ hideBusiness?: boolean; /** Dashboard composition only; default retains the complete panel. */ placement?: "financial" | "support" };
 
 const Tile = ({ label, value, hint, onClick, testId }: { label: string; value: React.ReactNode; hint?: string; onClick?: () => void; testId?: string }) => {
   const inner = (<><p className="text-[11px] font-semibold uppercase tracking-wide text-[#64748B]">{label}</p><p className="mt-1 break-words text-lg font-bold leading-tight text-[#0A3340] sm:text-xl">{value}</p>{hint && <p className="mt-0.5 text-xs text-[#475569]">{hint}</p>}</>);
-  const cls = 'rounded-xl border border-[#D7E7E4] bg-white p-3 text-left sm:p-4';
+  const cls = 'dcc-command-tile rounded-xl border border-[#D7E7E4] bg-white p-3 text-left sm:p-4';
   return onClick
     ? <button type="button" data-testid={testId} onClick={onClick} className={`${cls} w-full hover:shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#176B87]`}>{inner}</button>
     : <div data-testid={testId} className={cls}>{inner}</div>;
 };
 
 const Section = ({ id, title, icon: Icon, action, children }: { id: string; title: string; icon: React.ElementType; action?: { label: string; onClick: () => void }; children: React.ReactNode }) => (
-  <section aria-labelledby={id} className="rounded-xl border border-[#D7E7E4] bg-[#F6FAF9] p-3 sm:p-5">
+  <section aria-labelledby={id} className="dcc-command-section rounded-xl border border-[#D7E7E4] bg-[#F6FAF9] p-3 sm:p-5">
     <div className="mb-3 flex items-center justify-between gap-3">
       <h3 id={id} className="flex items-center gap-2 font-bold text-[#0A3340]"><Icon className="h-4 w-4 text-[#176B87]" aria-hidden="true" />{title}</h3>
       {action && <button type="button" onClick={action.onClick} className="inline-flex min-h-[44px] items-center gap-1 px-2 text-sm font-semibold text-[#176B87] hover:text-[#12576D] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#176B87]">{action.label}<ArrowRight className="h-4 w-4" aria-hidden="true" /></button>}
@@ -68,7 +68,9 @@ const Section = ({ id, title, icon: Icon, action, children }: { id: string; titl
   </section>
 );
 
-export default function CommandCentrePanel({ data, loading, unavailable, onOpen, onRetry, hideAttention, hideBusiness }: Props) {
+export default function CommandCentrePanel({ data, loading, unavailable, onOpen, onRetry, hideAttention, hideBusiness, placement }: Props) {
+  const support = placement === "support";
+  if (support && (loading || !data || (!data.auctions && !data.team))) return null;
   if (loading) {
     return <div className="mb-5 space-y-3" role="status" aria-label="Loading command centre" data-testid="command-centre-loading">{[0, 1, 2].map((i) => <div key={i} className="h-24 animate-pulse rounded-xl bg-[#E1EDEB]" />)}</div>;
   }
@@ -85,10 +87,10 @@ export default function CommandCentrePanel({ data, loading, unavailable, onOpen,
   const missing = new Set(data.unavailable || []);
   const nothing = !listings && !leads && !financial && !auctions && !team;
   return (
-    <div className="mb-5 space-y-4 sm:mb-6" data-testid="command-centre">
-      {missing.size > 0 && <p role="status" className="rounded-lg border border-[#FEDF89] bg-[#FFFAEB] p-3 text-sm text-[#7A2E0E]" data-testid="command-centre-partial">Some figures are not available yet because part of the data service is still being set up ({[...missing].join(', ').replace(/_/g, ' ')}). Those figures are hidden rather than shown as zero.</p>}
-      {data.truncated && data.truncated.length > 0 && <p role="status" className="rounded-lg border border-[#FEDF89] bg-[#FFFAEB] p-3 text-sm text-[#7A2E0E]" data-testid="command-centre-truncated">Very large history: some figures may be incomplete ({data.truncated.join(', ')}). Contact support to reconcile.</p>}
-      {nothing && <p className="rounded-xl border border-[#D7E7E4] bg-[#F6FAF9] p-3 text-sm text-[#475569]">Your role has no dashboard sections. Ask the dealership owner for access.</p>}
+    <div className={placement ? `dcc-command-panel dcc-command-${placement}` : "mb-5 space-y-4 sm:mb-6"} data-testid={support ? "command-centre-support" : "command-centre"}>
+      {!support && missing.size > 0 && <p role="status" className="rounded-lg border border-[#FEDF89] bg-[#FFFAEB] p-3 text-sm text-[#7A2E0E]" data-testid="command-centre-partial">Some figures are not available yet because part of the data service is still being set up ({[...missing].join(', ').replace(/_/g, ' ')}). Those figures are hidden rather than shown as zero.</p>}
+      {!support && data.truncated && data.truncated.length > 0 && <p role="status" className="rounded-lg border border-[#FEDF89] bg-[#FFFAEB] p-3 text-sm text-[#7A2E0E]" data-testid="command-centre-truncated">Very large history: some figures may be incomplete ({data.truncated.join(', ')}). Contact support to reconcile.</p>}
+      {!support && nothing && <p className="rounded-xl border border-[#D7E7E4] bg-[#F6FAF9] p-3 text-sm text-[#475569]">Your role has no dashboard sections. Ask the dealership owner for access.</p>}
 
       {!nothing && !hideAttention && (
         <Section id="cc-attention" title="Needs your attention" icon={AlertCircle}>
@@ -125,16 +127,21 @@ export default function CommandCentrePanel({ data, loading, unavailable, onOpen,
         </Section>
       )}
 
-      {financial && (
+      {!support && financial && (
         <Section id="cc-financial" title="Financial overview" icon={Wallet} action={owner ? { label: 'Banking & payouts', onClick: () => onOpen('banking') } : undefined}>
           <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
             {financial.releasedRevenue && <Tile testId="fin-revenue" label="Released sales revenue" value={ksh(financial.releasedRevenue.amount)} hint={`${financial.releasedRevenue.count} sale${financial.releasedRevenue.count === 1 ? '' : 's'}, after platform fees`} />}
             {financial.escrowHeld && <Tile testId="fin-escrow" label="Pending escrow" value={ksh(financial.escrowHeld.amount)} hint={`${financial.escrowHeld.count} deal${financial.escrowHeld.count === 1 ? '' : 's'} held, not yet revenue`} onClick={() => onOpen('escrow')} />}
             {financial.pendingPayout && <Tile testId="fin-pending-payout" label="Pending payouts" value={ksh(financial.pendingPayout.amount)} hint={`${financial.pendingPayout.count} released sale${financial.pendingPayout.count === 1 ? '' : 's'} not yet paid out`} onClick={() => onOpen('banking')} />}
             {financial.completedPayout && <Tile testId="fin-completed-payout" label="Completed payouts" value={ksh(financial.completedPayout.amount)} hint={`${financial.completedPayout.count} paid`} onClick={() => onOpen('banking')} />}
+          </div>
+          {placement === "financial" ? (financial.refunds || financial.platformFees) && <details className="dcc-additional-finance"><summary className="cursor-pointer text-xs font-semibold text-[#176B87]">Refunds and platform fees</summary><div className="mt-2 grid grid-cols-2 gap-2">
             {financial.refunds && <Tile testId="fin-refunds" label="Refunds" value={ksh(financial.refunds.amount)} hint={financial.refunds.openCount ? `${financial.refunds.openCount} in progress` : `${financial.refunds.count} completed`} onClick={() => onOpen('escrow')} />}
             {financial.platformFees && <Tile testId="fin-fees" label="Platform fees" value={ksh(financial.platformFees.amount)} hint="Deducted from released sales" />}
-          </div>
+          </div></details> : <div className="mt-2 grid grid-cols-2 gap-2">
+            {financial.refunds && <Tile testId="fin-refunds" label="Refunds" value={ksh(financial.refunds.amount)} hint={financial.refunds.openCount ? `${financial.refunds.openCount} in progress` : `${financial.refunds.count} completed`} onClick={() => onOpen('escrow')} />}
+            {financial.platformFees && <Tile testId="fin-fees" label="Platform fees" value={ksh(financial.platformFees.amount)} hint="Deducted from released sales" />}
+          </div>}
           {owner && financial.pendingSettlement && !(missing.has('settlements') || missing.has('auction_outcomes')) && (
             <p className="mt-3 text-xs text-[#475569]" data-testid="fin-pending-settlement">Awaiting buyer payment: {ksh(financial.pendingSettlement.amount)} ({financial.pendingSettlement.offerSettlements.count} accepted offer{financial.pendingSettlement.offerSettlements.count === 1 ? '' : 's'}, {financial.pendingSettlement.auctionOutcomes.count} auction result{financial.pendingSettlement.auctionOutcomes.count === 1 ? '' : 's'}). Not counted as revenue.</p>
           )}
@@ -151,7 +158,7 @@ export default function CommandCentrePanel({ data, loading, unavailable, onOpen,
         </Section>
       )}
 
-      {auctions && (
+      {placement !== "financial" && auctions && (
         <Section id="cc-auctions" title="Auction performance" icon={Gavel} action={{ label: 'Auctions', onClick: () => onOpen('auctions') }}>
           <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
             <Tile label="Active" value={auctions.active} /><Tile label="Upcoming" value={auctions.upcoming} /><Tile label="Valid bids (open auctions)" value={auctions.validBids} /><Tile label="Completed" value={auctions.completed} />
@@ -170,7 +177,7 @@ export default function CommandCentrePanel({ data, loading, unavailable, onOpen,
         </Section>
       )}
 
-      {team && (
+      {placement !== "financial" && team && (
         <Section id="cc-team" title="Team activity" icon={UserCog} action={{ label: 'Manage team', onClick: () => onOpen('team') }}>
           <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
             <Tile testId="team-active" label="Active members" value={team.activeMembers} /><Tile testId="team-invites" label="Invitations waiting" value={team.outstandingInvitations} hint={team.expiredInvitations ? `${team.expiredInvitations} expired` : undefined} />
