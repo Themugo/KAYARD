@@ -19,8 +19,9 @@ describe('ContactSellerSheet (no account needed)', () => {
     api.getCarById.mockResolvedValue(car('0712 345 678'));
     open();
     const call = await screen.findByRole('link', { name: /Call/ });
-    expect(call.getAttribute('href')).toBe('tel:0712 345 678');
+    expect(call.getAttribute('href')).toBe('tel:+254712345678');
     const wa = screen.getByRole('link', { name: /WhatsApp/ });
+    expect(wa.getAttribute('target')).toBe('_blank');
     expect(wa.getAttribute('href')).toContain('https://wa.me/254712345678?text=');
   });
 
@@ -34,6 +35,23 @@ describe('ContactSellerSheet (no account needed)', () => {
     expect(onOpenListing).toHaveBeenCalled();
   });
 
+  it('does not produce callable links for malformed numbers', async () => {
+    api.getCarById.mockResolvedValue(car('invalid 123456789'));
+    open();
+    await screen.findByText(/has not shared a phone number/);
+    expect(screen.queryByRole('link', { name: /Call|WhatsApp/ })).toBeNull();
+  });
+
+  it('only invokes KAYARD account messaging when explicitly selected', async () => {
+    api.getCarById.mockResolvedValue(car('0712345678'));
+    const onMessageSeller = vi.fn();
+    render(<ContactSellerSheet vehicleId="c1" title="x" onClose={vi.fn()} onMessageSeller={onMessageSeller} />);
+    await screen.findByRole('link', { name: /Call/ });
+    expect(onMessageSeller).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: /Message on KAYARD/ }));
+    expect(onMessageSeller).toHaveBeenCalledOnce();
+  });
+
   it('shows an honest message when the listing cannot be loaded', async () => {
     api.getCarById.mockResolvedValue(null);
     open();
@@ -44,6 +62,12 @@ describe('ContactSellerSheet (no account needed)', () => {
     expect(toWhatsAppNumber('0712 345 678')).toBe('254712345678');
     expect(toWhatsAppNumber('+254 712 345 678')).toBe('254712345678');
     expect(toWhatsAppNumber('712345678')).toBe('254712345678');
+    expect(toWhatsAppNumber('0112 345 678')).toBe('254112345678');
+    expect(toWhatsAppNumber('00254 712 345 678')).toBe('254712345678');
+    expect(toWhatsAppNumber('254712345678')).toBe('254712345678');
+    expect(toWhatsAppNumber('+44 7700 900000')).toBe('447700900000');
     expect(toWhatsAppNumber('12')).toBe('');
+    expect(toWhatsAppNumber('254712')).toBe('');
+    expect(toWhatsAppNumber('0712345678 ext 2')).toBe('');
   });
 });

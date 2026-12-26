@@ -44,6 +44,7 @@ import type React from 'react';
 import type { FC } from 'react';
 import { NavigationBar } from '../common/NavigationBar';
 import { Skeleton, VehicleDetailSkeleton } from '../ui/Skeleton';
+import ContactSellerSheet from '../../features/VehicleMarketplace/components/ContactSellerSheet';
 import { PriceAlertModal } from './PriceAlertModal';
 
 export const VehicleDetailPage: FC = () => {
@@ -62,6 +63,8 @@ export const VehicleDetailPage: FC = () => {
 
   const vehicle = selectedVehicle;
 
+  const [contactVehicleId, setContactVehicleId] = useState<string | null>(null);
+  useEffect(() => { setContactVehicleId(null); }, [vehicle?.id]);
   const [activeImgIndex, setActiveImgIndex] = useState(0);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [isZoomed, setIsZoomed] = useState(false);
@@ -288,19 +291,21 @@ export const VehicleDetailPage: FC = () => {
 
   // Public vehicle CTAs must not create a client-only escrow record or imply that
   // payment has started. Route eligible listings to the live programme explainer;
-  // otherwise route buyers to the seller conversation. The backend remains the
+  // otherwise show the public seller contact options. The backend remains the
   // only authority for any real deal, funding, or release.
   const handlePurchaseAction = () => {
     if (isEscrowApplicable(vehicle)) {
       navigateTo('escrow');
       return;
     }
-    openChat(vehicle.id);
+    setContactVehicleId(vehicle.id);
   };
 
   return (
     <div className="py-6 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto space-y-6 bg-[#F6FAF9] pb-28 lg:pb-12 text-navy-600 font-sans">
 
+      {contactVehicleId === vehicle.id && <ContactSellerSheet key={vehicle.id} vehicleId={vehicle.id} title={vehicle.title}
+        onClose={() => setContactVehicleId(null)} onMessageSeller={() => { setContactVehicleId(null); openChat(vehicle.id); }} />}
       {/* Toast Notification Floating Alert */}
       {toastMessage && (
         <div className="fixed top-20 right-4 z-50 bg-navy-600 text-white px-4 py-3 rounded-2xl shadow-2xl border border-[var(--kayard-cyan)]/40 flex items-center gap-2.5 text-xs font-bold animate-in fade-in slide-in-from-top-4 duration-200">
@@ -1092,24 +1097,11 @@ export const VehicleDetailPage: FC = () => {
                 <span>Chat Dealer</span>
               </button>
 
-              {vehicle.sellerPhone ? (
-                <a
-                  href={`tel:${vehicle.sellerPhone}`}
-                  className="py-2.5 px-3 rounded-xl bg-white/10 hover:bg-white/20 text-white font-extrabold text-xs flex items-center justify-center gap-1.5 border border-white/20 transition-all cursor-pointer"
-                >
-                  <Phone className="w-3.5 h-3.5 text-[var(--kayard-cyan)]" />
-                  <span>Call Seller</span>
-                </a>
-              ) : (
-                <button
-                  type="button"
-                  onClick={() => showToast('Seller phone number is not available for this listing.')}
-                  className="py-2.5 px-3 rounded-xl bg-white/10 text-[#BDE5DE] font-extrabold text-xs flex items-center justify-center gap-1.5 border border-white/20 cursor-not-allowed"
-                >
-                  <Phone className="w-3.5 h-3.5 text-[#94A3B8]" />
-                  <span>Phone Unavailable</span>
-                </button>
-              )}
+              <button type="button" onClick={() => setContactVehicleId(vehicle.id)}
+                className="py-2.5 px-3 rounded-xl bg-white/10 hover:bg-white/20 text-white font-extrabold text-xs flex items-center justify-center gap-1.5 border border-white/20 transition-all cursor-pointer">
+                <Phone className="w-3.5 h-3.5 text-[var(--kayard-cyan)]" />
+                <span>Call Seller</span>
+              </button>
             </div>
 
             <button
