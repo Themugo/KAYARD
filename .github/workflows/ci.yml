@@ -41,6 +41,19 @@ jobs:
       - name: Validate Phase 6 release contract
         run: npm run validate:node-runtime-release-gate
 
+      - name: Test production deployment contract
+        run: node --test scripts/test-production-deployment-contract.mjs
+
+      - name: Validate pre-deployment release contracts
+        run: |
+          npm run validate:release
+          npm run validate:deployment-readiness
+          npm run validate:frontend-build-contract
+          node scripts/validate-production-host-contract.mjs
+          npm run validate:production-verifier-contract
+          npm run validate:deployment-runtime-drift
+          npm run validate:vercel-ci
+
       - name: Validate frontend runtime contracts
         run: npm run validate:frontend-runtime-contracts
 
