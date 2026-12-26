@@ -9,6 +9,7 @@ import DealerVerification from "../models/DealerVerification.js";
 import User from "../models/User.js";
 import Referral from "../models/Referral.js";
 import { logInfo, logWarn, logError } from "../utils/logger.js";
+import { isDealerApprovedForOperations } from "../services/dealerApprovalGate.service.js";
 import { getOnboardingPolicy } from "../services/onboardingPolicy.service.js"; // STAGE 5
 
 // Inside a mounted Express router req.path is relative to the mount point
@@ -36,7 +37,7 @@ export const isDealerSelfServiceRequest = (req) => {
     ["GET", /^\/api\/dealer-platform\/(inventory|command-centre)$/],
     ["GET", /^\/api\/cars\/my-listings$/],
   ];
-  return patterns.some(([verb, pattern]) => method === verb && pattern.test(full));
+  return patterns.some(([verb, pattern]) => method === verb && pattern.test(full.replace(/^\/api\/v\d+\//, "/api/")));
 };
 
 // Governance Slice 3 — PRIVATE DRAFT INVENTORY. A dealer who is not (yet) approved may create, edit and delete PRIVATE drafts so the
@@ -172,7 +173,7 @@ export const requireDealerVerification = async (req, res, next) => {
     // The administrator's verification decision and the KAYARD account status are separate persisted projections.
     // Do not grant dealer privileges if one says approved while the other still says pending/restricted. The canonical
     // approval transaction must reconcile both before the business can publish or mutate non-draft inventory.
-    if (verification?.verificationStatus === "approved" && String(req.user.status || "").toLowerCase() !== "approved") {
+    if (verification?.verificationStatus === "approved" && !isDealerApprovedForOperations({ user: req.user, verification, dealer })) {
       return res.status(403).json({
         success: false,
         code: "DEALER_APPROVAL_SYNC_REQUIRED",
@@ -182,7 +183,7 @@ export const requireDealerVerification = async (req, res, next) => {
     }
 
     // Backward compatibility applies only when there is no newer blocking decision and the account projection is approved too.
-    if (dealer.approved === true && String(req.user.status || "").toLowerCase() === "approved" && (!verification || verification.verificationStatus === "approved")) {
+    if (isDealerApprovedForOperations({ user: req.user, verification, dealer })) {
       req.dealer = dealer;
       req.verification = verification || null;
       return next();
@@ -249,10 +250,8 @@ export const requireDealerVerification = async (req, res, next) => {
       });
     }
 
-    // Verification passed
-    req.dealer = dealer;
-    req.verification = verification;
-    next();
+    // An approved verification alone is not sufficient. All persisted approval records must agree.
+    return res.status(403).json({ success: false, code: "DEALER_APPROVAL_SYNC_REQUIRED", message: "Dealership approval records are not synchronized. Please contact support." });
   } catch (err) {
     logError("Dealer verification middleware error", err);
     if (err?.status === 503 && err?.code === "DEALER_DRAFT_ACCESS_UNAVAILABLE") {

@@ -10,14 +10,10 @@ const checks = [
   ['hero accent uses canonical brand token', read('src/styles/kayard-theme-convergence.css').includes('--kayard-theme-hero-end: var(--kayard-brand, #176B87)')],
   ['surface and border tokens reuse established theme', read('src/styles/kayard-theme-convergence.css').includes('--kayard-theme-page: var(--kayard-brand-surface, #F6FAF9)') && read('src/styles/kayard-theme-convergence.css').includes('--kayard-theme-border: var(--kayard-brand-border, #D7E7E4)')],
   ['Support uses shared branded hero', read('src/features/SupportFAQ.tsx').includes('kayard-brand-hero px-5 py-6 sm:px-7 sm:py-7 text-white')],
-  // A later mobile-polish pass added a scoped 'kayard-auto-services-hero'
-  // class (responsive font/button overrides, defined in
-  // kayard-theme-convergence.css) between 'kayard-brand-hero' and
-  // 'rounded-3xl' on the public hero - additive, not a replacement of the
-  // shared branded-hero base classes this check pins. Loosened the literal
-  // to tolerate an inserted class rather than reverting the polish.
-  ['public inspections hero uses shared branded hero', /kayard-brand-hero(?:\s+[\w-]+)*\s+rounded-3xl text-white p-6 sm:p-10/.test(read('src/features/InspectionsView.tsx'))],
-  ['account inspections hero uses shared branded hero', read('src/features/InspectionsView.tsx').includes('kayard-brand-hero kayard-auto-services-hero rounded-3xl text-white')],
+  // The approved compact Car Services redesign intentionally replaced both legacy oversized heroes.
+  // Pin the actual scoped branded public header and the distinct private account tab surface instead.
+  ['public inspections uses compact branded heading and service lane', read('src/features/InspectionsView.tsx').includes('kayard-auto-services-view') && read('src/features/InspectionsView.tsx').includes('id="insp-title"') && read('src/features/InspectionsView.tsx').includes('kayard-service-lane') && read('src/features/InspectionsView.tsx').includes('bg-[#176B87]')],
+  ['account inspections uses separate signed-in account surface', read('src/features/InspectionsView.tsx').includes('kayard-inspection-account-view') && read('src/features/InspectionsView.tsx').includes("viewMode === 'account' && signedIn") && read('src/features/InspectionsView.tsx').includes('aria-label="Your inspection records"')],
   ['public surface scope preserved', read('src/styles/kayard-theme-convergence.css').includes('.kayard-public-shell')],
   ['keyboard focus treatment included', read('src/styles/kayard-theme-convergence.css').includes(':focus-visible')],
   ['reduced-motion preference included', read('src/styles/kayard-theme-convergence.css').includes('prefers-reduced-motion: reduce')],

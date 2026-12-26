@@ -4,7 +4,7 @@ import { render, screen, cleanup, waitFor, within, fireEvent, act } from '@testi
 vi.mock('../../../context/AuthContext', () => ({ useAuth: () => ({ signOut: vi.fn(), retrySession: vi.fn() }) }));
 vi.mock('../../../services/dealerPlatformApi', () => ({
   getDealerDashboard: vi.fn().mockResolvedValue({ success: true, data: { overview: { totalListings: 4, totalViews: 1200, leads: { total: 6, new: 3 }, revenue: { total: 0 } } } }),
-  getCommandCentre: vi.fn().mockResolvedValue({ success: true, data: { listings: { total: 4, active: 3, pendingApproval: 0, draft: 1, sold: 0, hidden: 0, reserved: 0 }, leads: { totalLeads: 6, newEnquiries: 3, unansweredLeads: 0, offersAwaitingDecision: 0 }, financial: { releasedRevenue: { amount: 0, count: 0 } } } }),
+  getCommandCentre: vi.fn().mockResolvedValue({ success: true, data: { approval: "approved", listings: { total: 4, active: 3, pendingApproval: 0, draft: 1, sold: 0, hidden: 0, reserved: 0 }, leads: { totalLeads: 6, newEnquiries: 3, unansweredLeads: 0, offersAwaitingDecision: 0 }, financial: { releasedRevenue: { amount: 0, count: 0 } } } }),
   getLeads: vi.fn().mockImplementation(async ({ page = 1, limit = 25 } = {}) => ({ success: true, data: {
     items: [{ id: 'l1', buyer: { name: 'Wanjiru K', email: 'wk@example.test' }, vehicle: { title: 'Toyota Prado' }, stage: 'new', lead_revision: 0 }],
     pagination: { page, limit, total: 1, pages: 1 }, sources: [], assignees: [],

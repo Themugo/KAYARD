@@ -6,6 +6,7 @@ import { AlertCircle, ArrowRight, CheckCircle2, Gavel, UserCog, Car, Wallet } fr
  * guessed or filled. Definitions of every money figure: reports/DEALER-FINANCIAL-DEFINITIONS.md.
  */
 export type CommandCentreData = {
+  approval?: "approved" | "pending";
   /** Present only in the server pending-review shape (dealer not yet approved). */
   onboarding?: { status?: string; canPublish?: boolean; privateDraftCount?: number } | null;
   access?: { owner?: boolean };

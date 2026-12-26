@@ -21,6 +21,7 @@ import AuctionInsightsPanel from './AuctionInsightsPanel';
 import DealerAccountStatus from './DealerAccountStatus';
 import DealerTeamPanel from './DealerTeamPanel';
 import LeadsCentre, { parseLeadPage } from './LeadsCentre';
+import ReputationCentre from './ReputationCentre';
 import CustomersCentre from './CustomersCentre';
 import VehicleRequestsPanel from './VehicleRequestsPanel';
 import { resolveDealerApprovalStatus } from './dealerApprovalResolution';
@@ -358,10 +359,12 @@ const writeListingFormToUrl = (state: ListingFormState) => {
 // ============================================================
 
 export default function DealerDashboard({ user, onOpenAuth, onNavigate }) {
-  const [commandCentre, setCommandCentre] = useState<CommandCentreData | null>(null);
-  // The session projection can be missing (older session, partial user object). The command-centre response is server-enforced:
-  // the API returns the pending-review shape ONLY for a dealer that is not approved, so a full response is proof of approval.
-  // An approved dealer must never be locked, or shown onboarding wording, because a display projection is absent.
+  const commandCentreIdentity = String(user?.id || user?._id || '');
+  const [commandCentreState, setCommandCentreState] = useState<{identity:string;data:CommandCentreData|null}>({identity:'',data:null});
+  // A late response from a previous session/tenant can never become approval proof or appear in this workspace.
+  const commandCentre = commandCentreState.identity === commandCentreIdentity ? commandCentreState.data : null;
+  const setCommandCentre = (data:CommandCentreData|null) => setCommandCentreState({identity:commandCentreIdentity,data});
+  // Only a positive server-checked approval marker can recover a missing session projection.
   const dealerApprovalStatus = resolveDealerApprovalStatus(user?.dealerApprovalStatus, commandCentre);
   const dealerAccessRestricted = user?.role === 'dealer' && ((user?.accessState || 'active') !== 'active' || ['restricted', 'suspended'].includes(dealerApprovalStatus));
   const dealerApprovalUnavailable = user?.role === 'dealer' && dealerApprovalStatus === 'unavailable';
@@ -757,23 +760,6 @@ export default function DealerDashboard({ user, onOpenAuth, onNavigate }) {
     }
   }, [activeSection, user, teamLoaded, teamRetry, dealerApprovalGranted, dealerAccessRestricted]);
 
-  const [reputation, setReputation] = useState(null);
-  const [reputationLoading, setReputationLoading] = useState(false);
-  const [reputationError, setReputationError] = useState(null);
-  const [reputationLoaded, setReputationLoaded] = useState(false);
-  const [reputationRetry, setReputationRetry] = useState(0);
-
-  useEffect(() => {
-    if (activeSection === 'reputation' && user && dealerApprovalGranted && !dealerAccessRestricted && !reputationLoaded) {
-      setReputationLoading(true);
-      setReputationError(null);
-      dealerApi.getReputation()
-        .then((response) => { setReputation(response.data); setReputationLoaded(true); })
-        .catch((err) => setReputationError(sectionLoadMessage(err, 'reputation')))
-        .finally(() => setReputationLoading(false));
-    }
-  }, [activeSection, user, reputationLoaded, reputationRetry, dealerApprovalGranted, dealerAccessRestricted]);
-
   const [campaigns, setCampaigns] = useState([]);
   const [campaignsLoading, setCampaignsLoading] = useState(false);
   const [campaignsError, setCampaignsError] = useState(null);
@@ -794,10 +780,9 @@ export default function DealerDashboard({ user, onOpenAuth, onNavigate }) {
   // leads, team, marketing and analytics rather than reviving data from an earlier session state.
   useEffect(() => {
     setTeam([]); setTeamLoaded(false); setTeamError(null);
-    setReputation(null); setReputationLoaded(false); setReputationError(null);
     campaignRequest.current += 1; setCampaigns([]); setCampaignsLoaded(false); setCampaignsError(null); setCampaignsLoading(false); setCampaignCreateError(null);
     setOperations({}); setOperationsState({});
-  }, [user?.status, user?.accessState]);
+  }, [commandCentreIdentity, user?.status, user?.accessState, user?.dealerApprovalStatus]);
 
   const loadCampaigns = () => {
     const request = ++campaignRequest.current;
@@ -1731,43 +1716,7 @@ export default function DealerDashboard({ user, onOpenAuth, onNavigate }) {
             </div>
           )}
 
-          {activeSection === 'reputation' && (
-            <div className="dcc-operation-panel bg-white rounded-xl border border-[#D7E7E4] p-4 sm:p-6">
-              <h3 className="text-xl font-bold text-[#0A3340] mb-6">Reputation</h3>
-              {/* Phase 12 fix: getReputation already existed, live and
-                  dealer-scoped, with no dashboard entry point anywhere (see
-                  KAYARD_DEALER_GAP_AND_RISK_REGISTER.md R5). Added as its own
-                  section rather than folding it into Settings/Analytics,
-                  since neither of those has a UI built for it either. */}
-              {reputationLoading ? (
-                <div className="flex items-center justify-center py-12"><Loader2 className="w-6 h-6 text-[#176B87] animate-spin" /></div>
-              ) : reputationError ? (
-                <div className="py-12 text-center"><p className="text-sm text-[#64748B] mb-3">{reputationError}</p><button onClick={() => setReputationRetry((attempt) => attempt + 1)} className="text-xs font-bold text-[#176B87]">Try Again</button></div>
-              ) : (
-                <>
-                  <div className="flex items-center gap-4 mb-6">
-                    <p className="text-3xl font-bold text-[#0A3340]">{reputation?.overall?.rating ?? '—'}</p>
-                    <p className="text-sm text-[#64748B]">{reputation?.overall?.totalReviews == null ? '— reviews' : `${reputation.overall.totalReviews} review${reputation.overall.totalReviews === 1 ? '' : 's'}`}</p>
-                  </div>
-                  {(reputation?.recentReviews || []).length === 0 ? (
-                    <p className="text-sm text-[#64748B] text-center py-8">No reviews yet.</p>
-                  ) : (
-                    <div className="space-y-3">
-                      {reputation.recentReviews.map((review) => (
-                        <div key={review.id} className="p-4 bg-[#F6FAF9] rounded-xl">
-                          <div className="flex items-center justify-between mb-1">
-                            <p className="font-medium text-[#0A3340]">{review.name}</p>
-                            <span className="text-sm font-bold text-[#176B87]">{review.rating}★</span>
-                          </div>
-                          {review.text && <p className="text-sm text-[#64748B]">{review.text}</p>}
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                </>
-              )}
-            </div>
-          )}
+          {activeSection === 'reputation' && dealerApprovalGranted && !dealerAccessRestricted && <ReputationCentre key={String(user?.id || user?._id || '')} />}
 
           {activeSection === 'analytics' && (
             <div className="space-y-6">

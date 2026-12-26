@@ -150,11 +150,12 @@ describe('Dealer section response contracts (Phase 14.3)', () => {
     expect(screen.getAllByText('—').length).toBeGreaterThanOrEqual(2);
   });
 
-  it('Reputation reads { overall, recentReviews } and keeps an absent rating unavailable', async () => {
-    api.getReputation.mockResolvedValue({ success: true, data: { overall: { rating: null, totalReviews: 0 }, recentReviews: [] } });
+  it('Reputation reads the authoritative paginated projection and keeps an absent rating unavailable', async () => {
+    api.getReputation.mockResolvedValue({ success: true, data: { overall: { rating: null, totalReviews: 0, verifiedReviews: 0 }, recentReviews: [], distribution: [5,4,3,2,1].map(stars => ({ stars, count: 0 })), trends: [], pagination: { page: 1, limit: 20, total: 0, pages: 0 }, moderation: { pending: 0, rejected: 0 } } });
     await open('reputation');
-    expect(await screen.findByText('0 reviews')).toBeTruthy();
-    expect(screen.getByText('—')).toBeTruthy();
+    expect(await screen.findByText('No approved reviews match these filters.')).toBeTruthy();
+    expect(screen.getAllByText('—').length).toBeGreaterThan(0);
+    expect(screen.getByText(/0 matching reviews/)).toBeTruthy();
   });
 
   it('Team reads members from the normalised service result; failure shows error', async () => {
