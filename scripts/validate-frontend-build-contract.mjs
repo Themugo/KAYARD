@@ -39,7 +39,7 @@ check(
 
 check(
   'Node engine matches repository minimum',
-  pkg.engines?.node === '>=22.22.2'
+  pkg.engines?.node === '>=22.22.2 <23' && lock.packages?.['']?.engines?.node === pkg.engines.node && read('.nvmrc').trim() === '22.22.2'
 );
 
 check(
@@ -53,7 +53,7 @@ check(
   'frontend environment template exposes canonical API contract',
   env.includes('VITE_API_URL=/api') &&
     env.includes('VITE_SOCKET_URL=https://api.kayard.co.ke') &&
-    env.includes('VITE_PUBLIC_URL=https://kayard.co.ke')
+    env.includes('VITE_PUBLIC_URL=https://www.kayard.co.ke')
 );
 
 check(

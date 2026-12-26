@@ -1,10 +1,12 @@
 import process from 'node:process';
 
 const deploymentUrl = String(process.env.DEPLOYMENT_URL || '').trim().replace(/\/$/, '');
-const publicUrl = String(process.env.PUBLIC_URL || 'https://kayard.co.ke').trim().replace(/\/$/, '');
+const publicUrl = String(process.env.PUBLIC_URL || 'https://www.kayard.co.ke').trim().replace(/\/$/, '');
+const apexUrl = String(process.env.APEX_URL || 'https://kayard.co.ke').trim().replace(/\/$/, '');
 const apiUrl = String(process.env.API_URL || 'https://api.kayard.co.ke').trim().replace(/\/$/, '');
 const timeoutMs = Number(process.env.SMOKE_TIMEOUT_MS || 30000);
 
+const expectedCommit = String(process.env.EXPECTED_COMMIT || process.env.GITHUB_SHA || '').trim();
 const failures = [];
 const warnings = [];
 
@@ -32,7 +34,6 @@ async function fetchWithTimeout(url, options = {}) {
 }
 
 async function checkReleaseIdentity() {
-  const expectedCommit = String(process.env.EXPECTED_COMMIT || process.env.GITHUB_SHA || '').trim();
   if (!expectedCommit) {
     // In CI (or when REQUIRE_RELEASE_IDENTITY=1) a skipped identity check is a failure, never a warning: success must not be reportable without it.
     if (process.env.CI || process.env.GITHUB_ACTIONS || process.env.REQUIRE_RELEASE_IDENTITY === '1') failures.push('Release identity: no expected commit (EXPECTED_COMMIT/GITHUB_SHA) was supplied, so the deployed commit cannot be verified');
@@ -125,6 +126,32 @@ async function checkFrontend(name, baseUrl) {
   }
 }
 
+async function checkApexRedirect() {
+  for (const path of ['/', '/release.json?redirect-check=1']) {
+    try {
+      const response = await fetchWithTimeout(`${apexUrl}${path}`, { redirect: 'manual' });
+      const location = response.headers.get('location');
+      if (![301, 308].includes(response.status) || !location || new URL(location, apexUrl).href !== new URL(path, publicUrl).href) {
+        failures.push(`Apex redirect ${path}: expected permanent redirect to ${publicUrl}${path}, received HTTP ${response.status}`);
+      } else console.log(`PASS Apex redirect ${path}: HTTP ${response.status} to canonical public host`);
+    } catch (error) { failures.push(`Apex redirect ${path}: ${error.message}`); }
+  }
+}
+
+// The production host guard intentionally denies API proxying on generated
+// deployment/preview hosts. A raw deployment URL must prove release identity
+// and isolation, not serve live inventory. Do not follow redirects here.
+async function checkDeploymentIsolation(path) {
+  try {
+    const response = await fetchWithTimeout(`${deploymentUrl}${path}`, { redirect: 'manual', headers: { accept: 'application/json' } });
+    if (![401, 403, 404].includes(response.status)) {
+      failures.push(`Deployment isolation ${path}: expected 401/403/404, received HTTP ${response.status}`);
+      return;
+    }
+    console.log(`PASS Deployment isolation ${path}: HTTP ${response.status}`);
+  } catch (error) { failures.push(`Deployment isolation ${path}: ${error.message}`); }
+}
+
 async function checkAuthCsrf() {
   try {
     const response = await fetchWithTimeout(`${apiUrl}/api/v1/auth/csrf`, {
@@ -183,10 +210,9 @@ async function checkApiRoute(name, baseUrl, path, validator) {
 
 const validateHealthPayload = (payload) => {
   const status = payload?.status;
-  if (!['ok', 'healthy', 'degraded'].includes(status)) {
+  if (!['ok', 'healthy'].includes(status)) {
     return `unexpected service status ${JSON.stringify(status)}`;
   }
-  if (status === 'unhealthy') return 'service reports unhealthy';
   return true;
 };
 
@@ -226,10 +252,15 @@ async function checkApi() {
       return;
     }
     if (status === 'degraded') {
-      warnings.push('API health: service reports degraded status (HTTP 200)');
+      failures.push('API health: service reports degraded status (HTTP 200)');
+      return;
     }
 
     const buildId = payload?.buildId || response.headers.get('x-kayard-build-id') || '';
+    if (expectedCommit && buildId !== expectedCommit) {
+      failures.push(`API runtime identity: expected ${expectedCommit}, deployed ${buildId || 'unknown'}`);
+      return;
+    }
     if (!buildId || buildId === 'unknown') {
       warnings.push('API health: runtime build identity is unknown; deployment drift cannot be conclusively diagnosed from the API');
     } else {
@@ -252,9 +283,11 @@ console.log(`API URL: ${apiUrl}`);
 
 assertUrl('Deployment URL', deploymentUrl);
 assertUrl('Public URL', publicUrl);
+if (process.env.VERIFY_ONLY !== 'release') assertUrl('Apex URL', apexUrl);
 assertUrl('API URL', apiUrl);
 
 if (!deploymentUrl) failures.push('Deployment URL: deployment command returned no URL');
+if (!failures.length && process.env.VERIFY_ONLY !== 'release' && new URL(deploymentUrl).origin === new URL(publicUrl).origin) failures.push('Deployment isolation: provide the generated deployment URL, not the canonical domain');
 
 if (!failures.length) {
   if (process.env.VERIFY_ONLY !== 'release') await checkFrontend('Vercel deployment', deploymentUrl);
@@ -262,14 +295,17 @@ if (!failures.length) {
   await checkPublicDomainMatchesDeployment();
   // VERIFY_ONLY=release runs just the release-identity checks (used by the mock-server tests and for ad-hoc domain parity checks).
   if (process.env.VERIFY_ONLY !== 'release') {
+  await checkApexRedirect();
   await checkFrontend('Public production domain', publicUrl);
   await checkApi();
 
-  // Verify the exact browser-facing rewrite contract, not just the upstream
-  // API origin. A deployment can serve the SPA correctly while /api/* still
-  // falls through, rewrites incorrectly, or returns the wrong content type.
-  await checkApiRoute('Vercel deployment /api/health', deploymentUrl, '/api/health', validateHealthPayload);
-  await checkApiRoute('Vercel deployment /api/cars', deploymentUrl, '/api/cars?limit=1', validateCarsPayload);
+  // Raw deployment host is isolated; only canonical public host is allowed
+  // to reach the production API. Readiness is distinct from liveness.
+  await checkDeploymentIsolation('/api/health');
+  await checkDeploymentIsolation('/api/cars?limit=1');
+  const validateReadiness = payload => payload?.status === 'ready' || 'database is not ready';
+  await checkApiRoute('Direct API readiness', apiUrl, '/health/ready', validateReadiness);
+  await checkApiRoute('Public production readiness', publicUrl, '/api/health/ready', validateReadiness);
   await checkApiRoute('Public production /api/health', publicUrl, '/api/health', validateHealthPayload);
   await checkApiRoute('Public production /api/cars', publicUrl, '/api/cars?limit=1', validateCarsPayload);
 
