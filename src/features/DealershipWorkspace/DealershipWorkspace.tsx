@@ -3,7 +3,8 @@ import { Car, MessageSquare, Users, ArrowLeft, LayoutDashboard, Gavel } from 'lu
 import DealerAuctionSetupWizard from '../../pages/dealer/DealerAuctionSetupWizard';
 import { useMyDealership, resetMyDealershipCache, selectDealership } from './useMyDealership';
 import StaffProfile from './StaffProfile';
-import { getInventory, getLeads, getCustomers, updateLead, getCommandCentre } from '../../services/dealerPlatformApi';
+import CustomersCentre from '../../pages/dealer/dashboard/CustomersCentre';
+import { getInventory, getLeads, updateLead, getCommandCentre } from '../../services/dealerPlatformApi';
 import TeamOverview, { hasOverviewContent } from './TeamOverview';
 import type { CommandCentreData } from '../../pages/dealer/dashboard/CommandCentrePanel';
 
@@ -56,7 +57,6 @@ export default function DealershipWorkspace({ user, onNavigate, onOpenAuth }: Pr
 
   const inv = useList<any>(async () => (await getInventory({ limit: 50 })).items || [], !!membership && active === 'inventory');
   const leads = useList<any>(async () => ((await getLeads({ limit: 50 }))?.data?.items) || [], !!membership && active === 'leads');
-  const customers = useList<any>(async () => { const r = await getCustomers(); return r?.data?.items || r?.data || r?.customers || []; }, !!membership && active === 'customers');
   const [leadError, setLeadError] = useState<string | null>(null);
 
   if (!user) return (<main className="mx-auto max-w-3xl p-6"><p>Sign in to open your dealership workspace.</p><button className="mt-3 rounded-lg bg-[#0A3340] px-4 py-2 text-white" onClick={() => onOpenAuth?.()}>Sign in</button></main>);
@@ -100,7 +100,7 @@ export default function DealershipWorkspace({ user, onNavigate, onOpenAuth }: Pr
           {active === 'overview' && overview.data && <TeamOverview data={overview.data} tabs={tabs.map((t) => t.id).filter((t): t is 'inventory' | 'leads' | 'customers' => t !== 'overview' && t !== 'profile' && t !== 'auctions')} onOpenTab={(t) => setTab(t)} />}
           {active === 'inventory' && <List s={inv} empty="No vehicles listed yet." render={(c) => <div className="flex justify-between gap-3"><span className="font-bold">{c.title || [c.make, c.model, c.year].filter(Boolean).join(' ') || 'Vehicle'}</span><span className="text-[#64748B]">{c.status || ''}{c.price ? ` · KES ${Number(c.price).toLocaleString()}` : ''}</span></div>} />}
           {active === 'leads' && (<>{leadError && <p role="alert" className="mb-2 text-sm text-[#7A271A]">{leadError}</p>}<List s={leads} empty="No enquiries yet." render={(l) => <div className="flex flex-wrap items-center justify-between gap-2"><span className="font-bold">{l.buyerName || l.name || 'Buyer enquiry'}{l.carTitle ? ` — ${l.carTitle}` : ''}</span><label className="text-xs">Stage <select aria-label="Lead stage" className="ml-1 rounded border border-[#D7E7E4] p-1" value={l.stage || 'new'} onChange={(e) => changeStage(l.id || l._id, e.target.value)}>{STAGES.map((s) => <option key={s} value={s}>{s}</option>)}</select></label></div>} /></>)}
-          {active === 'customers' && <List s={customers} empty="No customers yet." render={(c) => <span className="font-bold">{c.name || c.buyerName || 'Customer'}</span>} />}
+          {active === 'customers' && canLeads && <section className="space-y-3"><h2 className="text-lg font-bold text-[#0A3340]">Customers Centre</h2><CustomersCentre sessionKey={[user?.id, membership.dealerId, membership.teamRole, membership.permissions.join(','),user?.status,user?.accessState].join(':')}/></section>}
         </>
       )}
     </main>

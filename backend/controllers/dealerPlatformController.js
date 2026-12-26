@@ -22,6 +22,7 @@ import { createCar, updateCar, deleteCar } from "./carController.js";
 import { logError, logInfo } from "../utils/logger.js";
 import { getDealerEntitlement } from "../services/dealerSubscription.service.js";
 import { loadLeadPage, editDealerLead } from "../services/dealerLeadsCentre.service.js";
+import { loadCustomerPage, loadCustomerTimeline } from "../services/dealerCustomersCentre.service.js";
 import { getDealerLeads, getLeadById, addLeadActivity as serviceAddLeadActivity } from "../services/leadService.js";
 import { create, findAll, findOne, update } from "../db/index.js";
 import { normalizeEmail, emailsMatch, maskEmail } from "../utils/emailIdentity.js";
@@ -1464,75 +1465,23 @@ export async function askDealerCopilot(req, res) {
 // ============================================================
 
 
-// Customer records are derived from real released escrow deals.
-// No lender identity is inferred or advertised by this endpoint.
-// for every dealer. "Customer" is honestly derived from this dealer's
-// own real, released escrow deals (the same real revenue source
-// already used for the dashboard overview), grouped by real buyer -
-// there is no separate real "customer" entity anywhere in this
-// project's schema.
+// Read-only projection of completed, reconciled transactions. The workspace
+// middleware has already resolved req.user.id to the authorised dealership.
 export async function getCustomers(req, res) {
   try {
-    const dealerId = req.user.id;
-    const releasedEscrows = await Escrow.find({ seller: dealerId, status: "released" })
-      .populate("buyer", "name email phone")
-      .populate("car", "title");
-
-    const byBuyer = {};
-    for (const e of releasedEscrows) {
-      const buyerId = e.buyer?.id;
-      if (!buyerId) continue;
-      if (!byBuyer[buyerId]) {
-        byBuyer[buyerId] = {
-          id: buyerId,
-          name: e.buyer?.name || "Buyer",
-          email: e.buyer?.email,
-          phone: e.buyer?.phone,
-          vehicles: [],
-          totalSpent: 0,
-        };
-      }
-      byBuyer[buyerId].vehicles.push({ title: e.car?.title || "Vehicle", amount: e.sellerAmount || e.amount });
-      byBuyer[buyerId].totalSpent += e.sellerAmount || e.amount || 0;
-    }
-
-    const items = Object.values(byBuyer);
-    res.json({
-      success: true,
-      data: {
-        items,
-        stats: {
-          total: items.length,
-          lifetimeValue: items.reduce((sum, c) => sum + c.totalSpent, 0),
-        },
-      },
-    });
+    return res.json({ success: true, data: await loadCustomerPage(req.user.id, req.query) });
   } catch (err) {
     logError("Error fetching customers:", err);
-    res.status(500).json({ success: false, message: "Failed to load customers" });
+    return res.status(err.statusCode || 500).json({ success: false, message: err.statusCode ? err.message : "Failed to load customers" });
   }
 }
 
 export async function getCustomerTimeline(req, res) {
   try {
-    const { customerId } = req.params;
-    const dealerId = req.user.id;
-    const escrows = await Escrow.find({ seller: dealerId, buyer: customerId })
-      .populate("car", "title")
-      .sort({ createdAt: -1 });
-
-    const events = escrows.map((e) => ({
-      type: "purchase",
-      title: `Deal ${e.status}`,
-      description: e.car?.title || "Vehicle",
-      date: e.createdAt,
-      amount: e.amount,
-    }));
-
-    res.json({ success: true, data: { customerId, events } });
+    return res.json({ success: true, data: await loadCustomerTimeline(req.user.id, req.params.customerId, req.query) });
   } catch (err) {
     logError("Error fetching customer timeline:", err);
-    res.status(500).json({ success: false, message: "Failed to load customer history" });
+    return res.status(err.statusCode || 500).json({ success: false, message: err.statusCode ? err.message : "Failed to load customer history" });
   }
 }
 

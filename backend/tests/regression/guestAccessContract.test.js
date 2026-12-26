@@ -74,8 +74,36 @@ describe("account-required actions refuse a guest", () => {
   test("dealer application endpoints require an account", () => {
     for (const p of ["/application", "/paperwork-requirements"]) { const r = find("backend/routes/dealerRoutes.js", p === "/application" ? "post" : "get", p); expect(guarded(r)).toBe(true); }
   });
-  test("bids are state-changing and also sit behind CSRF + idempotency in the server mount", () => {
-    expect(read("backend/server.js")).toMatch(/app\.use\("\/api\/bids", idempotencyCheck, csrfProtection, bidRoutes\)/);
+  test("legacy and versioned bid/escrow routes keep CSRF and defer replay coordination until authentication", () => {
+    expect(read("backend/server.js")).toMatch(/app\.use\("\/api\/bids",\s*csrfProtection,\s*bidRoutes\)/);
+    expect(read("backend/server.js")).toMatch(/app\.use\("\/api\/escrow",\s*csrfProtection,\s*escrowRoutes\)/);
+    expect(read("backend/server.js")).toMatch(/app\.use\("\/api\/disputes",\s*csrfProtection,\s*disputeRoutes\)/);
+    const v1 = read("backend/routes/v1.js");
+    expect(v1).toMatch(/router\.use\("\/bids",\s*csrfProtection,\s*bidRoutes\)/);
+    expect(v1).toMatch(/router\.use\("\/escrow",\s*csrfProtection,\s*escrowRoutes\)/);
+    for (const [file, route, handler] of [
+      ["backend/routes/bidRoutes.js", "/:id/bid", "placeBid"],
+      ["backend/routes/bidRoutes.js", "/:id/end", "endAuction"],
+      ["backend/routes/escrowRoutes.js", "/:id/dispute", "disputeEscrow"],
+      ["backend/routes/escrowRoutes.js", "/:id/release", "releaseEscrow"],
+      ["backend/routes/escrowRoutes.js", "/:id/refund", "refundEscrow"],
+      ["backend/routes/disputeRoutes.js", "/", "createDispute"],
+      ["backend/routes/disputeRoutes.js", "/:id/resolve", "resolveDispute"],
+    ]) {
+      const r = find(file, "post", route);
+      expect(r).toBeTruthy();
+      const chain = r.text.split("asyncHandler")[0];
+      expect(chain).toMatch(/\bprotect\b[\s\S]*\bidempotencyCheck\b/);
+      expect(chain).not.toMatch(/\bidempotencyCheck\b[\s\S]*\bprotect\b/);
+      expect(r.text).toContain(`asyncHandler(${handler})`);
+    }
+  });
+
+  test("bid payment callback passes IP and payload guards before replay coordination", () => {
+    const r = find("backend/routes/bidRoutes.js", "post", "/mpesa/callback");
+    expect(r).toBeTruthy();
+    expect(r.text.split("asyncHandler")[0]).toMatch(/\bmpesaIpWhitelist\b[\s\S]*\bvalidateMpesaCallback\b[\s\S]*\bidempotencyCheck\b/);
+    expect(r.text).toContain("asyncHandler(confirmBidPayment)");
   });
 });
 
