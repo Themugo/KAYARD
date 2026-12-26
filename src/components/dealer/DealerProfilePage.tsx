@@ -1,6 +1,7 @@
 import type { FC } from 'react';
 import { useEffect, useMemo, useState } from 'react';
 import { Building2, MapPin, ShieldCheck, Car, Search, ChevronLeft, MessageSquare } from 'lucide-react';
+import ContactSellerSheet from '../../features/VehicleMarketplace/components/ContactSellerSheet';
 import { api } from '../../api/httpClient';
 import { getDealerProfile } from '../../services/dealerPlatformApi';
 import { applySeo, applyDealerJsonLd, SITE_ORIGIN } from '../../utils/seoMeta';
@@ -22,6 +23,7 @@ const kes = (n?: number) => (typeof n === 'number' ? `KES ${n.toLocaleString('en
 
 export const DealerProfilePage: FC<{ dealerId?: string }> = ({ dealerId }) => {
   const id = dealerId || idFromPath(typeof window !== 'undefined' ? window.location.pathname : '');
+  const [contactVehicle, setContactVehicle] = useState<StoreVehicle | null>(null);
   const [profile, setProfile] = useState<StoreProfile | null>(null);
   const [vehicles, setVehicles] = useState<StoreVehicle[]>([]);
   const [state, setState] = useState<'loading' | 'ready' | 'missing' | 'error'>('loading');
@@ -32,7 +34,7 @@ export const DealerProfilePage: FC<{ dealerId?: string }> = ({ dealerId }) => {
 
   useEffect(() => {
     let live = true;
-    setState('loading'); setInvError(false);
+    setState('loading'); setInvError(false); setContactVehicle(null);
     (async () => {
       try {
         const res: any = await getDealerProfile(id);
@@ -85,6 +87,10 @@ export const DealerProfilePage: FC<{ dealerId?: string }> = ({ dealerId }) => {
   const first = vehicles[0];
   return shell(
     <main>
+      {contactVehicle && <ContactSellerSheet key={contactVehicle.id} vehicleId={contactVehicle.id}
+        title={contactVehicle.title || `${contactVehicle.brand || ''} ${contactVehicle.model || ''}`.trim() || 'Vehicle'}
+        onClose={() => setContactVehicle(null)}
+        onOpenListing={() => window.location.assign(`/cars/${encodeURIComponent(contactVehicle.id)}`)} />}
       <section aria-label="Dealership banner" className="relative h-40 w-full bg-gradient-to-r from-[#0f2a3a] to-[#176B87] sm:h-56">
         {profile.bannerUrl && !bannerBad && <img src={profile.bannerUrl} alt="" onError={() => setBannerBad(true)} className="h-full w-full object-cover" />}
       </section>
@@ -105,7 +111,7 @@ export const DealerProfilePage: FC<{ dealerId?: string }> = ({ dealerId }) => {
             </p>
           </div>
           {first
-            ? <a href={`/cars/${encodeURIComponent(first.id)}`} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#176B87] px-5 text-sm font-semibold text-white"><MessageSquare size={16} aria-hidden="true" />Contact dealer</a>
+            ? <button type="button" onClick={() => setContactVehicle(first)} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#176B87] px-5 text-sm font-semibold text-white"><MessageSquare size={16} aria-hidden="true" />Contact dealer</button>
             : <button type="button" disabled className="min-h-11 cursor-not-allowed rounded-xl bg-[#cbd5e1] px-5 text-sm font-semibold text-[#475569]" title="Enquiries open once a vehicle is listed">Contact dealer</button>}
         </div>
 
