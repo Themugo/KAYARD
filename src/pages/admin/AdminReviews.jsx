@@ -201,7 +201,7 @@ export default function AdminReviews() {
                     {selected && reviewId(selected) === id && (
                       <div style={{ marginTop: 12, paddingTop: 12, borderTop: '1px solid rgba(10,51,64,.08)', fontSize: 11, color: 'var(--admin-muted-content)', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 8 }}>
                         <div>Review ID: {id || 'Unavailable'}</div><div>Reviewer ID: {review.user?.id || review.user?._id || review.reviewerId || '—'}</div>
-                        <div>Dealer ID: {review.dealer?.id || review.dealer?._id || review.dealerId || '—'}</div><div>Reviewer email: {review.user?.email || review.reviewer?.email || '—'}</div>
+                        <div>Dealer ID: {review.dealer?.id || review.dealer?._id || review.dealerId || '—'}</div>{review.moderationContext && <div className="mt-2 space-y-1"><strong>{review.moderationContext.pendingReports} pending reports</strong>{review.moderationContext.recentReports?.map(report => <p key={report.id} className="break-words">{report.status}: {report.reason}</p>)}{review.moderationContext.history?.length > 0 && <details><summary>Review audit history</summary>{review.moderationContext.history.map(event => <p key={event.id}>{event.action} · {event.created_at ? new Date(event.created_at).toLocaleString('en-KE') : 'Date unavailable'}</p>)}</details>}</div>}<div>Reviewer email: {review.user?.email || review.reviewer?.email || '—'}</div>
                         <div>Moderated at: {safeDate(review.moderatedAt)}</div><div>Moderator ID: {review.moderatedBy || '—'}</div>
                       </div>
                     )}

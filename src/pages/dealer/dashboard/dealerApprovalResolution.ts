@@ -1,11 +1,11 @@
-/**
- * Resolve the dealer's approval status for display/gating.
- * The session projection (user.dealerApprovalStatus) is display state and can be missing. The command-centre response is server-enforced:
- * the API returns the pending-review shape ONLY for a dealer that is not approved, so a full response proves approval.
- * An approved dealer is therefore never locked, or shown onboarding wording, merely because the projection is absent.
- */
-export function resolveDealerApprovalStatus(projected: string | null | undefined, commandCentre: { onboarding?: { status?: string } | null } | null | undefined): string {
+/** Never infer approval from an empty or malformed command-centre payload. Explicit
+ * negative session states take precedence; only a positive, server-checked marker
+ * can recover an unavailable session projection. */
+export function resolveDealerApprovalStatus(projected: string | null | undefined, commandCentre: { approval?: string; onboarding?: { status?: string } | null } | null | undefined): string {
   const status = projected || 'unavailable';
-  if (status !== 'unavailable') return status;
-  return commandCentre && commandCentre.onboarding?.status !== 'pending_review' ? 'approved' : 'unavailable';
+  if (status !== 'unavailable' && status !== 'approved') return status;
+  if (status === 'approved' && (commandCentre?.approval === 'pending' || commandCentre?.onboarding?.status === 'pending_review')) return 'pending';
+  if (status === 'approved') return status;
+  if (commandCentre?.onboarding?.status === 'pending_review' || commandCentre?.approval === 'pending') return 'unavailable';
+  return commandCentre?.approval === 'approved' ? 'approved' : 'unavailable';
 }

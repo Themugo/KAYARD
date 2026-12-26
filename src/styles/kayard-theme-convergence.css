@@ -419,3 +419,49 @@
     animation-iteration-count: 1 !important;
   }
 }
+
+/* Homepage custom CSS shares the audited dark surface tokens. */
+:root[data-theme="dark"][data-dark-ready="true"] .kayard-public-shell[data-kayard-surface="marketplace"] {
+  --kayard-theme-page:#10252b; --kayard-theme-card:#162f36; --kayard-theme-border:#34515a;
+  --kayard-theme-ink:#e4f2f2; --kayard-theme-body:#c7dce0; --kayard-theme-muted:#afc2cc;
+  --public-ink:#e4f2f2; --public-brand:#79d7d0; --public-surface:#162f36;
+  --public-surface-soft:#10252b; --public-border:#34515a; --public-muted:#afc2cc;
+  color:var(--public-ink);background:var(--public-surface-soft);
+}
+
+:root[data-theme="dark"][data-dark-ready="true"] .kayard-header {
+  --kn-ink:#e4f2f2; --kn-deep:#10252b; --kn-mid:#134451; --kn-line:#34515a;
+  --kn-soft:#23434a; --navbar-bg:#142e35; --navbar-text:#e4f2f2;
+  --navbar-nav-bg:linear-gradient(135deg,#10252b,#134451); color:#e4f2f2;
+}
+:root[data-theme="dark"][data-dark-ready="true"] .kayard-header :is(.kayard-util,.kayard-hamburger,.kayard-signin,.kayard-menu) {
+  background:#203b42;color:#e4f2f2;border-color:#34515a;
+}
+:root[data-theme="dark"][data-dark-ready="true"] .kayard-header :is(.kayard-menu__desc,.kayard-menu__title,.kayard-brand__tag) {color:#b6cbd0;}
+:root[data-theme="dark"][data-dark-ready="true"] .kayard-header :is(.kayard-menu__item,.kayard-util):hover {background:#31545a;color:#fff;}
+:root[data-theme="dark"][data-dark-ready="true"] .kayard-brand__image {background:#f3f7f7;border-radius:6px;padding:3px;}
+:root[data-theme="dark"][data-dark-ready="true"] .kayard-mobile-bottom-nav {background:#142e35;border-color:#34515a;}
+:root[data-theme="dark"][data-dark-ready="true"] .kayard-mobile-bottom-nav__item {color:#c5dce0;}
+:root[data-theme="dark"][data-dark-ready="true"] .kayard-mobile-bottom-nav__item.is-active {color:#61e2d5;}
+:root[data-theme="dark"][data-dark-ready="true"] .kk-hero--showcase .kk-hero__shortcuts {background:#162f36;color:#e4f2f2;border-color:#34515a;}
+:root[data-theme="dark"][data-dark-ready="true"] .kk-hero--showcase .kk-hero__shortcut {border-color:#34515a;}
+:root[data-theme="dark"][data-dark-ready="true"] .kk-hero--showcase .kk-hero__shortcut:hover {background:#25454a;}
+:root[data-theme="dark"][data-dark-ready="true"] .kk-hero--showcase .kk-hero__shortcut-description {color:#c5dce0;}
+:root[data-theme="dark"][data-dark-ready="true"] .kk-hero--showcase :is(.kk-hero__shortcut-arrow,.kk-hero__shortcut-icon) {color:#61e2d5;}
+:root[data-theme="dark"][data-dark-ready="true"] .kayard-public-shell[data-kayard-surface="marketplace"] :is(.kayard-market-toolbar,.kayard-toolbar-control) {
+  background:#162f36;border-color:#34515a;color:#e4f2f2;
+}
+:root[data-theme="dark"][data-dark-ready="true"] .kayard-public-shell[data-kayard-surface="marketplace"] :is(.text-navy-700,.text-navy-600,.text-navy-500,.kayard-toolbar-viewall,.kayard-toolbar-control select) {color:#79d7d0;}
+:root[data-theme="dark"][data-dark-ready="true"] .kayard-homepage {
+  --kr-ink:#e4f2f2;--kr-teal:#79d7d0;--kr-line:#34515a;--kr-mint:#23434a;--kr-page:#10252b;
+  background:#10252b;color:#e4f2f2;
+}
+:root[data-theme="dark"][data-dark-ready="true"] .kayard-homepage :is(.kayard-inventory-search-field,.kayard-inventory-panel,.kayard-inventory-pagination,.kayard-filter-panel) {
+  background:#162f36;border-color:#34515a;color:#e4f2f2;
+}
+:root[data-theme="dark"][data-dark-ready="true"] .kayard-homepage :is(.kayard-inventory-search-field input,.kayard-toolbar-control > span,.kayard-toolbar-control select) {
+  color:#c5dce0;
+}
+:root[data-theme="dark"][data-dark-ready="true"] .kayard-homepage .kayard-vc-price {color:#79d7d0 !important;}
+:root[data-theme="dark"][data-dark-ready="true"] .kk-hero--showcase .kk-hero__shortcut-label {color:#e4f2f2;}
+:root[data-theme="dark"][data-dark-ready="true"] .kayard-header {background:#142e35;}

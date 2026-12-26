@@ -3,13 +3,14 @@ import { Car, MessageSquare, Users, ArrowLeft, LayoutDashboard, Gavel } from 'lu
 import DealerAuctionSetupWizard from '../../pages/dealer/DealerAuctionSetupWizard';
 import { useMyDealership, resetMyDealershipCache, selectDealership } from './useMyDealership';
 import StaffProfile from './StaffProfile';
+import ReputationCentre from '../../pages/dealer/dashboard/ReputationCentre';
 import CustomersCentre from '../../pages/dealer/dashboard/CustomersCentre';
 import { getInventory, getLeads, updateLead, getCommandCentre } from '../../services/dealerPlatformApi';
 import TeamOverview, { hasOverviewContent } from './TeamOverview';
 import type { CommandCentreData } from '../../pages/dealer/dashboard/CommandCentrePanel';
 
 type Props = { user: any; onNavigate: (nav: string) => void; onOpenAuth?: () => void };
-type Tab = 'profile' | 'overview' | 'inventory' | 'leads' | 'customers' | 'auctions';
+type Tab = 'profile' | 'overview' | 'inventory' | 'leads' | 'customers' | 'auctions' | 'reputation';
 
 const has = (perms: string[], any: string[]) => any.some((p) => perms.includes(p));
 const STAGES = ['new', 'contacted', 'viewing', 'negotiating', 'sold', 'lost'];
@@ -47,7 +48,7 @@ export default function DealershipWorkspace({ user, onNavigate, onOpenAuth }: Pr
     ...(showOverview ? [{ id: 'overview' as Tab, label: 'Overview', icon: LayoutDashboard }] : []),
     ...(canInv ? [{ id: 'inventory' as Tab, label: 'Inventory', icon: Car }] : []),
     ...(canAuctions ? [{ id: 'auctions' as Tab, label: 'Auctions', icon: Gavel }] : []),
-    ...(canLeads ? [{ id: 'leads' as Tab, label: 'Leads', icon: MessageSquare }, { id: 'customers' as Tab, label: 'Customers', icon: Users }] : []),
+    ...(canLeads ? [{ id: 'leads' as Tab, label: 'Leads', icon: MessageSquare }, { id: 'customers' as Tab, label: 'Customers', icon: Users }, { id: 'reputation' as Tab, label: 'Reputation', icon: MessageSquare }] : []),
     // Every ACTIVE member (Basic Staff Access included) has their own staff profile; it is the landing view until they are given working access.
     { id: 'profile' as Tab, label: 'My staff profile', icon: Users },
   ];
@@ -92,12 +93,13 @@ export default function DealershipWorkspace({ user, onNavigate, onOpenAuth }: Pr
       {workTabs.length === 0 && overview.loading ? <p role="status" className="text-sm text-[#475569]">Loading your overview…</p> : (
         <>
           {workTabs.length === 0 && <p role="status" className="mb-3 text-sm text-[#475569]">The dealership has not given you any workspace permissions yet. Ask the owner to update your role.</p>}
-          <div role="tablist" aria-label="Dealership sections" className="mb-4 flex gap-2">
+          <div role="tablist" aria-label="Dealership sections" className="mb-4 flex flex-wrap gap-2">
             {tabs.map((t) => { const I = t.icon; return <button key={t.id} role="tab" aria-selected={active === t.id} onClick={() => setTab(t.id)} className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-black ${active === t.id ? 'bg-[#0A3340] text-white' : 'border border-[#D7E7E4] text-[#12576D]'}`}><I size={14} />{t.label}</button>; })}
           </div>
+          {active === 'reputation' && <ReputationCentre key={String(membership.dealerId)} />}
           {active === 'profile' && <StaffProfile />}
           {active === 'auctions' && <DealerAuctionSetupWizard />}
-          {active === 'overview' && overview.data && <TeamOverview data={overview.data} tabs={tabs.map((t) => t.id).filter((t): t is 'inventory' | 'leads' | 'customers' => t !== 'overview' && t !== 'profile' && t !== 'auctions')} onOpenTab={(t) => setTab(t)} />}
+          {active === 'overview' && overview.data && <TeamOverview data={overview.data} tabs={tabs.map((t) => t.id).filter((t): t is 'inventory' | 'leads' | 'customers' => t === 'inventory' || t === 'leads' || t === 'customers')} onOpenTab={(t) => setTab(t)} />}
           {active === 'inventory' && <List s={inv} empty="No vehicles listed yet." render={(c) => <div className="flex justify-between gap-3"><span className="font-bold">{c.title || [c.make, c.model, c.year].filter(Boolean).join(' ') || 'Vehicle'}</span><span className="text-[#64748B]">{c.status || ''}{c.price ? ` · KES ${Number(c.price).toLocaleString()}` : ''}</span></div>} />}
           {active === 'leads' && (<>{leadError && <p role="alert" className="mb-2 text-sm text-[#7A271A]">{leadError}</p>}<List s={leads} empty="No enquiries yet." render={(l) => <div className="flex flex-wrap items-center justify-between gap-2"><span className="font-bold">{l.buyerName || l.name || 'Buyer enquiry'}{l.carTitle ? ` — ${l.carTitle}` : ''}</span><label className="text-xs">Stage <select aria-label="Lead stage" className="ml-1 rounded border border-[#D7E7E4] p-1" value={l.stage || 'new'} onChange={(e) => changeStage(l.id || l._id, e.target.value)}>{STAGES.map((s) => <option key={s} value={s}>{s}</option>)}</select></label></div>} /></>)}
           {active === 'customers' && canLeads && <section className="space-y-3"><h2 className="text-lg font-bold text-[#0A3340]">Customers Centre</h2><CustomersCentre sessionKey={[user?.id, membership.dealerId, membership.teamRole, membership.permissions.join(','),user?.status,user?.accessState].join(':')}/></section>}
