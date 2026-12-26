@@ -3,7 +3,8 @@ import { render, screen, cleanup, waitFor, within, fireEvent } from '@testing-li
 
 const api = vi.hoisted(() => ({
   getDealerDashboard: vi.fn().mockResolvedValue({ success: true, data: { overview: { totalListings: 1, totalViews: 8, leads: { total: 1, new: 1 }, revenue: { total: 0 } } } }),
-  getLeads: vi.fn().mockResolvedValue({ success: true, data: { items: [{ id: 'l1', source: 'chat', buyer: { id: 'b1', name: 'Wanjiru K', email: 'wk@example.test' }, vehicle: { title: 'Toyota Prado' }, stage: 'new' }, { id: 'l2', source: 'manual', buyer: { id: 'b2', name: 'Otieno' }, vehicle: { title: 'Mazda' }, stage: 'new' }] } }),
+  getLeads: vi.fn().mockResolvedValue({ success: true, data: { items: [{ id: 'l1', lead_revision:0, source: 'chat', buyer: { id: 'b1', name: 'Wanjiru K', email: 'wk@example.test' }, vehicle: { title: 'Toyota Prado' }, stage: 'new' }, { id: 'l2', lead_revision:0, source: 'manual', buyer: { id: 'b2', name: 'Otieno' }, vehicle: { title: 'Mazda' }, stage: 'new' }], stats: { total: 2, open: 2, completed: 0, new: 1, contacted: 0, negotiating: 0, test_drive: 1, inspectionBooked: 0, reserved: 0, escrow_started: 0, sold: 0, lost: 0 }, sources: ['chat','manual','web'], assignees: [], pagination: {page:1,limit:25,total:2,pages:1} } }),
+  getLeadActivities: vi.fn().mockResolvedValue({success:true,data:{items:[]}}),
   getLeadMessages: vi.fn().mockResolvedValue({ success: true, messages: [{ id: 'm1', text: 'Is it available?', sender: { id: 'b1', name: 'Wanjiru K' }, createdAt: '2026-11-23T08:00:00Z' }] }),
   sendLeadMessage: vi.fn().mockResolvedValue({ id: 'm2' }),
   getVehicleRequests: vi.fn().mockResolvedValue({ data: { items: [{ id: 'c1', subject: '[Vehicle request] Feature request: 360 camera', status: 'open', createdAt: '2026-11-23T08:00:00Z' }] } }),
@@ -47,7 +48,7 @@ describe('Dealer launch UI', () => {
     expect(screen.getByTestId('dealer-verified-chip').textContent).toContain('Verified Dealer');
     expect(screen.getByTestId('dealer-sidebar-identity').textContent).toContain('ABC Motors');
     expect(screen.getByTestId('dealer-identity').textContent).toContain('Eric Kamau');
-    expect(screen.getByText('Manage vehicles, buyers and your team.')).toBeTruthy();
+    expect(screen.getByText('Inventory, customer activity and completed transactions.')).toBeTruthy();
   });
 
   it('does not show the Verified chip for a dealer who is still pending', async () => {
@@ -95,10 +96,11 @@ describe('Dealer launch UI', () => {
   it('replies to a chat enquiry from Leads with an idempotency key, and offers no reply for non-chat leads', async () => {
     window.history.replaceState({}, '', '/?nav=dealer-dashboard&section=leads');
     renderIt();
-    const replyButtons = await screen.findAllByRole('button', { name: /^Reply/ });
-    expect(replyButtons).toHaveLength(1);
-    expect(screen.getByText('No chat')).toBeTruthy();
-    fireEvent.click(replyButtons[0]);
+    fireEvent.click(await screen.findByRole('button', { name: /Otieno/ }));
+    expect(screen.getByText('No linked chat conversation.')).toBeTruthy();
+    expect(screen.queryByRole('button', {name:/Reply to enquiry/})).toBeNull();
+    fireEvent.click(screen.getByRole('button', {name:/Wanjiru K/}));
+    fireEvent.click(screen.getByRole('button', {name:/Reply to enquiry/}));
     expect(await screen.findByText('Is it available?')).toBeTruthy();
     fireEvent.change(screen.getByPlaceholderText('Write your reply to the buyer'), { target: { value: 'Yes, viewing tomorrow?' } });
     fireEvent.click(screen.getByRole('button', { name: /Send reply/ }));
@@ -111,7 +113,8 @@ describe('Dealer launch UI', () => {
     api.sendLeadMessage.mockRejectedValueOnce(new Error('net'));
     window.history.replaceState({}, '', '/?nav=dealer-dashboard&section=leads');
     renderIt();
-    fireEvent.click((await screen.findAllByRole('button', { name: /^Reply/ }))[0]);
+    fireEvent.click(await screen.findByRole('button', {name:/Wanjiru K/}));
+    fireEvent.click(screen.getByRole('button', {name:/Reply to enquiry/}));
     const box = await screen.findByPlaceholderText('Write your reply to the buyer');
     fireEvent.change(box, { target: { value: 'Hello there' } });
     fireEvent.click(screen.getByRole('button', { name: /Send reply/ }));

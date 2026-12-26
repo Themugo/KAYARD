@@ -69,12 +69,9 @@ console.log(`# write routes: ${register.length}; probed with all actors: ${probe
 
 // T1 anonymous: every route is either refused (401/403) or on the reviewed public allowlist (validated statically by validate-write-route-policy.mjs)
 const allow = new Set(JSON.parse(fs.readFileSync(`${ROOT}scripts/write-route-public-allowlist.json`, 'utf8')).routes);
-// KNOWN_UNRESOLVED: reported, never hidden. POST /api/bids/:id/bid answers an anonymous caller 200 ("Processing") because idempotencyCheck mounts before protect;
-// fixing it touches auction/bid flow, which is frozen without owner approval (see the Admin Write Authorization Register, defect UD-1).
-const KNOWN_UNRESOLVED = [/^POST \/api\/bids\/[0-9a-f-]+\/bid$/];
-const anonOpenAll = register.filter((x) => x.url && !refused(x.status.anonymous) && x.static_auth !== 'signature/apikey' && !allow.has(`${x.file} ${x.method} ${x.path}`));
-const anonOpen = anonOpenAll.filter((x) => !KNOWN_UNRESOLVED.some((rx) => rx.test(`${x.method} ${x.url}`)));
-for (const x of anonOpenAll) if (!anonOpen.includes(x)) console.log(`  KNOWN-UNRESOLVED(UD-1) ${x.method} ${x.url} anonymous=${x.status.anonymous}`);
+// UD-1 is resolved by route-local authenticated idempotency. No anonymous
+// bid or escrow exception remains; the full matrix must refuse both.
+const anonOpen = register.filter((x) => x.url && !refused(x.status.anonymous) && x.static_auth !== 'signature/apikey' && !allow.has(`${x.file} ${x.method} ${x.path}`));
 check('T1 no write route lets an anonymous caller past the guard unless it is on the reviewed public allowlist or signature-verified', anonOpen.length === 0, anonOpen.slice(0, 12).map((x) => `${x.method} ${x.url} -> ${x.status.anonymous}`));
 
 // T2 no 5xx anywhere for any actor (invalid input must be a 4xx, never a crash)

@@ -154,26 +154,29 @@ export function buildBidIdempotencyKey(req, now = Date.now()) {
 export const idempotencyCheck = async (req, res, next) => {
   const startTime = Date.now();
 
-  // FIN-3: safe methods never need replay protection. This middleware is mounted before protect() on /api/bids and
-  // /api/escrow, so every GET used to fall through with no key, write an audit row whose NOT NULL `key` was null
-  // (23502) and take a distributed lock named "idempotency:undefined" shared by every such request.
+  // FIN-3: safe methods never need replay protection. Do not consume a
+  // distributed lock or write an audit row for a read request.
   if (req.method === "GET" || req.method === "HEAD" || req.method === "OPTIONS") return next();
 
   // ── Auto-generate key for Safaricom callbacks ──────────────
   let idempotencyKey = req.headers["x-idempotency-key"];
   let operationType = extractOperationType(req.originalUrl?.split("?")[0] || (req.baseUrl || "") + req.path);
   const providerCallback = ["payment_callback", "b2c_callback", "b2c_timeout"].includes(operationType);
+  // User commands can only be coordinated after protect() has established
+  // the actor, even when no explicit key is provided. Otherwise concurrent
+  // anonymous requests can create a shared lock/cache key before auth.
+  // Verified provider callbacks are the only identity-less special case.
+  if (!providerCallback && !req.user?.id) return next();
   // Provider identities are authoritative; arbitrary caller keys cannot replace them.
   if (providerCallback) idempotencyKey = undefined;
   else if (idempotencyKey && operationType !== "bid") {
-    if (!req.user?.id) return next();
     idempotencyKey = "client_v2_" + crypto.createHash("sha256").update(JSON.stringify([
       req.user.id, operationType, req.method, (req.originalUrl || (req.baseUrl || "") + req.path).split("?")[0], String(idempotencyKey)
     ])).digest("hex");
   }
 
-  // The server mount runs before protect() and before Express resolves :id.
-  // Defer bid replay handling to the authenticated route, even for a caller-supplied key.
+  // Bid replay handling requires both the authenticated actor and route ID,
+  // even for a caller-supplied key.
   if (operationType === "bid") {
     idempotencyKey = buildBidIdempotencyKey(req);
     if (!idempotencyKey) return next();
@@ -261,7 +264,10 @@ export const idempotencyCheck = async (req, res, next) => {
     } else if (operationType === "escrow_dispute") {
       const escrowId = req.params?.id || "";
       const userId = req.user?.id || "";
-      const reason = req.body?.reason || "";
+      // An unresolved mount parameter or non-string payload is not a valid
+      // dispute identity; allow the authenticated route to validate it.
+      const reason = req.body?.reason;
+      if (!escrowId || !userId || typeof reason !== "string" || !reason.trim()) return next();
       const reasonHash = crypto.createHash("sha256").update(reason).digest("hex").slice(0, 8);
       idempotencyKey = `escrow_dispute_${escrowId}_${userId}_${reasonHash}`;
     }
