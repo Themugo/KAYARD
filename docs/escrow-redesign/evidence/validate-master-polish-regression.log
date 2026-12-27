@@ -1,0 +1,12 @@
+(node:16) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+(Use `node --trace-warnings ...` to show where the warning was created)
+PASS NotificationContext.errorKind keeps an explicit literal-union type (fixes tsc TS2322)
+PASS InspectionsView guards kayard.value the same way it guards provider.value (fixes unhandled rejection)
+PASS Public escrow has one contextual account action and distinct accessible names for personal, visitor, dealer and staff
+PASS SupportFAQ category filter uses role="tablist"/"tab" with aria-selected
+PASS supportFaq tests query the filter by role=tab, not the ambiguous role=button
+PASS Public EscrowView still never references getMyEscrowOverview or escrowId (privacy boundary intact)
+PASS escrowDeepLink test asserts the public page renders no participant deal data
+PASS auctionListSoftDelete timestamp assertions are directionally consistent (both toBeLessThanOrEqual)
+
+Master polish regression guard: 8/8 PASS

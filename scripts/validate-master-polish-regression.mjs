@@ -27,11 +27,14 @@ const checks = [
   ['InspectionsView guards kayard.value the same way it guards provider.value (fixes unhandled rejection)',
     /kayard\.value\?\.orders/.test(inspectionsView) && /provider\.value\?\.bookings/.test(inspectionsView)],
 
-  // F3: the two "open dashboard" CTAs on the public escrow page must not share one accessible name.
-  ['Public escrow page does not render two buttons both named "Open your dashboard"',
+  // F3: preserve the unique dashboard CTA contract in the redesigned role-specific strip.
+  ['Public escrow has one contextual account action and distinct accessible names for personal, visitor, dealer and staff',
     (() => {
-      const matches = publicEscrowExplainer.match(/>Open your dashboard</g) || [];
-      return matches.length === 1 && publicEscrowExplainer.includes('>Go to your account<');
+      const labels = ['My Escrow Deals', 'Sign in to follow your deals', 'Open dealer workspace', 'Open staff workspace'];
+      return labels.every(label => publicEscrowExplainer.includes(`action: '${label}'`))
+        && (publicEscrowExplainer.match(/\{content\.action\}/g) || []).length === 1
+        && !publicEscrowExplainer.includes('>Open your dashboard<')
+        && /if \(account === 'other'\) return null/.test(publicEscrowExplainer);
     })()],
 
   // F4: category filter bar must expose tab semantics.

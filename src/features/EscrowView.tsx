@@ -1,13 +1,21 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import type { UserProfile } from '../types';
-import { getEscrowProgram } from '../services/escrowApi';
-import { PublicEscrowExplainer, HowDealsStart, type ProgramState } from './escrow/PublicEscrowExplainer';
+import { getEscrowProgram, type EscrowProgram } from '../services/escrowApi';
+import { PublicEscrowExplainer, HowDealsStart, type ProgramState, type EscrowAccountKind } from './escrow/PublicEscrowExplainer';
+import { isStaffRole } from './escrow/escrowModel';
 
 interface EscrowViewProps {
   user?: UserProfile | null;
   onOpenAuth?: () => void;
   onNavigate?: (nav: string) => void;
 }
+
+/** An invalid response is not evidence that the programme is either active or paused. */
+const validProgram = (program: EscrowProgram | null | undefined): program is EscrowProgram =>
+  Boolean(program && typeof program.enabled === 'boolean' && program.currency === 'KES'
+    && Array.isArray(program.fundingMethods) && program.fundingMethods.every((method) => typeof method === 'string')
+    && Number.isFinite(program.minimumAmount) && program.minimumAmount >= 0
+    && (program.maximumAmount === null || (Number.isFinite(program.maximumAmount) && program.maximumAmount >= program.minimumAmount)));
 
 /**
  * Canonical public escrow information page.
@@ -17,51 +25,40 @@ interface EscrowViewProps {
  */
 export const EscrowView: React.FC<EscrowViewProps> = ({ user, onOpenAuth, onNavigate }) => {
   const [program, setProgram] = useState<ProgramState>({ status: 'loading' });
+  const [attempt, setAttempt] = useState(0);
 
-  const loadProgram = useCallback(async () => {
+  useEffect(() => {
+    let current = true;
     setProgram({ status: 'loading' });
-    try {
-      setProgram({ status: 'ready', program: await getEscrowProgram() });
-    } catch {
-      setProgram({ status: 'unavailable' });
-    }
-  }, []);
+    void getEscrowProgram().then((value) => {
+      if (current) setProgram(validProgram(value) ? { status: 'ready', program: value } : { status: 'unavailable' });
+    }).catch(() => {
+      if (current) setProgram({ status: 'unavailable' });
+    });
+    return () => { current = false; };
+  }, [attempt]);
 
-  useEffect(() => { void loadProgram(); }, [loadProgram]);
+  const role = String(user?.role || '').toLowerCase();
+  const account: EscrowAccountKind = !user ? 'visitor' : role === 'user' ? 'personal' : role === 'dealer' ? 'dealer' : isStaffRole(role) ? 'staff' : 'other';
 
   const openCorrectDashboard = useCallback(() => {
-    if (!user) {
-      onOpenAuth?.();
-      return;
-    }
-    const role = String(user.role || '').toLowerCase();
-    const destination = ['admin', 'superadmin', 'escrow_officer', 'accounts'].includes(role)
-      ? 'escrow-operations'
-      : role === 'dealer'
-        ? 'dealer-dashboard'
-        : 'dashboard:deals';
-    onNavigate?.(destination);
-  }, [user, onOpenAuth, onNavigate]);
+    // Only the canonical authenticated Personal Account role can open the
+    // participant link from this page. Never route unknown roles into it.
+    if (account === 'personal') onNavigate?.('dashboard:deals');
+    else if (account === 'dealer') onNavigate?.('dealer-dashboard');
+    else if (account === 'staff') onNavigate?.('escrow-operations');
+  }, [account, onNavigate]);
 
   return (
-    <div className="mx-auto max-w-6xl space-y-6 p-4 md:p-6">
-      <header>
-        <h1 className="text-2xl font-semibold text-[#0A3340]">Escrow</h1>
-        <p className="mt-1 text-sm text-[#64748B]">Understand when KAYARD.KE escrow applies, how the transaction is handled, and where to follow your own deal.</p>
-      </header>
-
+    <div className="escrow-public">
       <PublicEscrowExplainer
         program={program}
-        signedIn={Boolean(user)}
-        onRetryProgram={() => void loadProgram()}
-        onOpenAuth={onOpenAuth}
-        onOpenDashboard={openCorrectDashboard}
+        onRetryProgram={() => setAttempt((value) => value + 1)}
         onNavigate={onNavigate}
       />
-
       <HowDealsStart
-        signedIn={Boolean(user)}
-        onOpenDashboard={openCorrectDashboard}
+        account={account}
+        onOpenDashboard={onNavigate ? openCorrectDashboard : undefined}
         onOpenAuth={onOpenAuth}
       />
     </div>
