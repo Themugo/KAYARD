@@ -29,7 +29,7 @@ export interface AuctionListParams {
   search?: string;
 }
 
-async function auctionRequest<T>(path: string, options?: { method?: string; body?: unknown }): Promise<T> {
+async function auctionRequest<T>(path: string, options?: { method?: string; body?: unknown; dedupe?: boolean }): Promise<T> {
   return request<T>(path, options);
 }
 
@@ -56,12 +56,12 @@ export async function fetchActiveAuctions(params: { page?: number; limit?: numbe
 
 export async function fetchAuctionOutcome(id: string) {
   if (!id) throw new HttpRequestError('Auction ID is required.');
-  return auctionRequest<{ success?: boolean; outcome: Record<string, unknown> }>(`/api/auctions/${encodeURIComponent(id)}/outcome`);
+  return auctionRequest<{ success?: boolean; outcome: Record<string, unknown>; winnerPaymentPending?: boolean }>(`/api/auctions/${encodeURIComponent(id)}/outcome`, { dedupe: false });
 }
 
 export async function fetchAuctionCertificate(id: string) {
   if (!id) throw new HttpRequestError('Auction ID is required.');
-  return auctionRequest<{ success?: boolean; certificate: Record<string, any> }>(`/api/auctions/${encodeURIComponent(id)}/certificate`);
+  return auctionRequest<{ success?: boolean; certificate: Record<string, any> }>(`/api/auctions/${encodeURIComponent(id)}/certificate`, { dedupe: false });
 }
 
 export async function initiateAuctionWinnerPayment(id: string, phone: string) {
