@@ -94,7 +94,7 @@ done
   REDIS_URL="redis://127.0.0.1:$REDIS_PORT" CLOUDINARY_CLOUD_NAME=disposable-local-placeholder CLOUDINARY_API_KEY=placeholder CLOUDINARY_API_SECRET=placeholder \
   CLOUDINARY_URL="cloudinary://placeholder:placeholder@disposable-local-placeholder?upload_prefix=http://127.0.0.1:$STUB_PORT" \
   AUTH_RATE_LIMIT_MAX=100000 RATE_LIMIT_MAX=1000000 ADMIN_RATE_LIMIT_MAX=1000000 VERIFICATION_RATE_LIMIT_MAX=100000 REGISTRATION_RATE_LIMIT_MAX=100000 REGISTRATION_IP_RATE_LIMIT_MAX=100000 RECOVERY_RATE_LIMIT_MAX=100000 \
-  PAYMENT_RATE_LIMIT_MAX=1000 INVITATION_RATE_LIMIT_MAX=100000 BREVO_API_KEY=ci-stub-not-a-real-key BREVO_FROM_EMAIL=noreply@example.test FRONTEND_URL="http://127.0.0.1:5173" BREVO_STUB_LOG="$OUT/brevo-stub.log" BREVO_STUB_FAIL_FILE="$OUT/brevo-stub.fail" NODE_OPTIONS="--require $HERE/brevo_stub.cjs" MPESA_ENV=production WEBHOIST_EMAIL="${WEBHOIST_EMAIL:-ci-owner@example.test}" node bootstrap.js >"$OUT/backend.log" 2>&1 ) & PIDS+=($!)
+  PAYMENT_RATE_LIMIT_MAX=1000 CREATE_RATE_LIMIT_MAX=100000 INVITATION_RATE_LIMIT_MAX=100000 BREVO_API_KEY=ci-stub-not-a-real-key BREVO_FROM_EMAIL=noreply@example.test FRONTEND_URL="http://127.0.0.1:5173" BREVO_STUB_LOG="$OUT/brevo-stub.log" BREVO_STUB_FAIL_FILE="$OUT/brevo-stub.fail" NODE_OPTIONS="--require $HERE/brevo_stub.cjs" MPESA_ENV=production WEBHOIST_EMAIL="${WEBHOIST_EMAIL:-ci-owner@example.test}" node bootstrap.js >"$OUT/backend.log" 2>&1 ) & PIDS+=($!)
 UP=0
 for i in $(seq 1 60); do
   children_alive || stack_fail "a dependency or backend exited before readiness"
