@@ -99,6 +99,11 @@ export async function allocateStaffNumber(teamId) {
 }
 
 export async function setStaffCode(dealerId, code) {
+  // An omitted JSON value would omit the required p_code RPC argument entirely.
+  // Reject malformed codes before invoking SQL; SQL remains authoritative for locks and uniqueness.
+  if (typeof code !== "string" || !/^[A-Za-z0-9]{2,8}$/.test(code.trim())) {
+    const e = new Error("STAFF_CODE_INVALID"); e.code = "STAFF_CODE_INVALID"; throw e;
+  }
   const { data, error } = await getSupabase().rpc("kayard_set_staff_code", { p_dealer: dealerId, p_code: code });
   if (error) {
     const m = String(error.message || "");
