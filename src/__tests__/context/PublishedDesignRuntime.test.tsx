@@ -50,6 +50,17 @@ describe('the PUBLISHED design reaches the real public components', () => {
     expect(el.length).toBeGreaterThan(0);
     const strip = el[0].closest('[style*="background"]') as HTMLElement | null;
     expect(strip?.getAttribute('style') || '').toMatch(/rgb\(18, 52, 86\)|#123456/i);
+    expect(strip?.hasAttribute('data-classic-teal')).toBe(false);
+  });
+  test('legacy default notice colour uses the Classic Teal palette without changing published copy', async () => {
+    publicConfig.config.heroPresentation.tickerBackgroundColor = '#0A3340';
+    render(<TopNoticeStrip />);
+    const region = await screen.findByRole('region', { name: 'KAYARD.KE notices' });
+    await waitFor(() => expect(region.getAttribute('data-classic-teal')).toBe('true'));
+    expect(region.style.backgroundColor).toBe('var(--kt-ocean)');
+    expect(await screen.findAllByText(/Spring sale on now/)).not.toHaveLength(0);
+    const toggle = screen.getByRole('button', { name: /Pause KAYARD.KE notices/ });
+    expect(toggle).toBeTruthy();
   });
   test('announcement disabled in the design hides the strip', async () => {
     publicConfig.config.heroPresentation.tickerEnabled = false;
