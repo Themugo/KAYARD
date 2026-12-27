@@ -244,15 +244,17 @@ export const FAQ_DATA: FAQItem[] = [
 ];
 
 interface SupportFAQProps {
+  selectedHelpCategory?: FAQCategory;
   onContactSupport?: () => void;
   onNavigate?: (target: string) => void;
   onOpenAuth?: () => void;
 }
 
-export const SupportFAQ: React.FC<SupportFAQProps> = ({ onContactSupport, onNavigate, onOpenAuth }) => {
+export const SupportFAQ: React.FC<SupportFAQProps> = ({ onContactSupport, onNavigate, onOpenAuth, selectedHelpCategory }) => {
   const [selectedCategory, setSelectedCategory] = useState<FAQCategory>('all');
+  useEffect(() => { if (selectedHelpCategory) setSelectedCategory(selectedHelpCategory); }, [selectedHelpCategory]);
   const [searchQuery, setSearchQuery] = useState('');
-  const [expandedIds, setExpandedIds] = useState<string[]>(['faq-market-1', 'faq-esc-1']);
+  const [expandedIds, setExpandedIds] = useState<string[]>([]);
   // Render the bundled, already-reviewed copy immediately (no blank/loading
   // state on a public help page), then swap in the live backend list if
   // /api/cms/faqs answers with rows - that source is what stays current
@@ -378,7 +380,7 @@ export const SupportFAQ: React.FC<SupportFAQProps> = ({ onContactSupport, onNavi
           <Button variant="outline" size="sm" className="mt-4" onClick={() => { setSearchQuery(''); setSelectedCategory('all'); }}>Reset search</Button>
         </Card>
       ) : (
-        <div className="space-y-2.5">
+        <div className="grid gap-2.5 lg:grid-cols-2 items-start">
           {filteredFaqs.map(faq => {
             const expanded = expandedIds.includes(faq.id);
             return (
