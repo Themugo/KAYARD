@@ -28,14 +28,14 @@ const { bookingService } = await import('../../inspection/services/bookingServic
 // Booking enforces published opening hours and a future date (journey 70): the fixture business is open every day.
 const OPEN_ALL_WEEK = Object.fromEntries(['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'].map((d) => [d, { enabled: true, open: '08:00', close: '18:00' }]));
 const P = 'p1', OTHER = 'p2', B_OK = 'b-ok', B_SUSP = 'b-susp', B_OTHER = 'b-other';
-const base = { packageId: 'pk1', customerName: 'C', customerEmail: 'c@x.co', customerPhone: '1', scheduledDate: '2099-01-01', scheduledTime: '10:00', isMobile: true };
+const base = { packageId: 'pk1', customerName: 'C', customerEmail: 'c@x.co', customerPhone: '1', scheduledDate: '2099-01-01', scheduledTime: '10:00', isMobile: true, county: 'Nairobi', town: 'Nairobi', inspectionAddress: 'Test location', latitude: -1.28, longitude: 36.82 };
 
 beforeEach(() => {
   jest.clearAllMocks(); writes.length = 0;
   for (const k of Object.keys(rows)) delete rows[k];
   Object.assign(rows, {
-    inspection_packages: [{ id: 'pk1', provider_id: P, is_active: true, price: 5000, currency: 'KES', inspection_type: 'pre_purchase' }],
-    inspection_providers: [{ id: P, status: 'active', verification_status: 'verified', lifecycle_stage: 'ACTIVE', business_type: 'inspection_company', offers_mobile: true, has_workshop: true, country: 'KE', business_hours: OPEN_ALL_WEEK }],
+    inspection_packages: [{ id: 'pk1', provider_id: P, is_active: true, price: 5000, currency: 'KES', inspection_type: 'pre_purchase', estimated_duration_minutes: 60 }],
+    inspection_providers: [{ id: P, status: 'active', verification_status: 'verified', lifecycle_stage: 'ACTIVE', business_type: 'inspection_company', offers_mobile: true, has_workshop: true, country: 'KE', latitude: -1.28, longitude: 36.82, service_radius_km: 20, business_hours: OPEN_ALL_WEEK }],
     inspection_branches: [{ id: B_OK, provider_id: P, status: 'active' }, { id: B_SUSP, provider_id: P, status: 'suspended' }, { id: B_OTHER, provider_id: OTHER, status: 'active' }],
     inspection_bookings: [{ id: 'bk', provider_id: P, status: 'confirmed', payment_status: 'fully_paid' }],
     inspection_staff: [], inspection_status_history: [],
@@ -84,4 +84,43 @@ describe('getInspectorBookings honours live membership only', () => {
     rows.inspection_staff = [stf('st1', { branch_id: B_SUSP }), stf('st2', { branch_id: B_OK })]; expect(await ids()).toEqual(['b2']);
   });
   test('no membership -> empty page, not an error', async () => { rows.inspection_staff = []; expect(await ids()).toEqual([]); });
+});
+
+describe('AS-07 customer reference retrieval', () => {
+  beforeEach(() => { rows.inspection_bookings = [{ id: 'bk', booking_reference: 'KAYARD-ABC-123', customer_id: 'cust', provider_id: P, package_id: 'pk1', status: 'booked', payment_status: 'pending' }]; });
+  test('owner retrieves actual booking and no writes occur', async () => {
+    const b = await bookingService.getBookingByReference('KAYARD-ABC-123', 'cust');
+    expect(b.id).toBe('bk'); expect(db.findOne).toHaveBeenCalledWith('inspection_bookings', { booking_reference: 'KAYARD-ABC-123', customer_id: 'cust' }); expect(writes).toEqual([]);
+  });
+  test.each([['KAYARD-ABC-123','other'],['unknown','cust'],['KAYARD-ABC-123',null],['../bad','cust']])('inaccessible reference %s is not disclosed', async (reference, owner) => {
+    await expect(bookingService.getBookingByReference(reference, owner)).rejects.toMatchObject({statusCode:404}); expect(writes).toEqual([]);
+  });
+});
+
+describe('AS-05 non-reserving authoritative preflight', () => {
+  test('valid selection returns a real duration, without writing anything', async () => {
+    const result = await bookingService.validateSelection(P, base);
+    expect(result).toMatchObject({providerId:P,packageId:'pk1',estimatedEndTime:'11:00',reserved:false});
+    expect(writes).toEqual([]);
+  });
+  test('package from another provider is refused', async () => {
+    await expect(bookingService.validateSelection(OTHER,base)).rejects.toMatchObject({statusCode:409});
+    expect(writes).toEqual([]);
+  });
+  test('same county outside the real radius is refused', async () => {
+    await expect(bookingService.validateSelection(P,{...base,latitude:0,longitude:40})).rejects.toMatchObject({statusCode:409,details:{code:'OUTSIDE_SERVICE_RADIUS'}});
+    expect(writes).toEqual([]);
+  });
+});
+describe('AS-06 customer-scoped booking replay', () => {
+  test('identical replay returns original booking and writes no second booking', async () => {
+    const first = await bookingService.createBooking({...base,requestId:'retry'},'cust');
+    const replay = await bookingService.createBooking({...base,requestId:'retry'},'cust');
+    expect(replay.id).toBe(first.id);
+    expect(writes.filter(w=>w[0]==='create'&&w[1]==='inspection_bookings')).toHaveLength(1);
+  });
+  test('same key with different selection fails closed', async () => {
+    await bookingService.createBooking({...base,requestId:'retry'},'cust');
+    await expect(bookingService.createBooking({...base,requestId:'retry',scheduledTime:'11:00'},'cust')).rejects.toMatchObject({statusCode:409,details:{code:'BOOKING_REQUEST_CHANGED'}});
+  });
 });

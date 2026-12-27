@@ -1,0 +1,11 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { vehicleErrors, normalizeRegistration } from '../../src/features/InspectionMarketplace/utils/vehicleSelection.js';
+const valid = {vehicleMake:'Toyota',vehicleModel:'Prado',vehicleYear:2018,vehicleRegistration:' kdc  123z '};
+test('valid manual vehicle',()=>assert.deepEqual(vehicleErrors(valid,2026),{}));
+test('registration normalization',()=>assert.equal(normalizeRegistration(valid.vehicleRegistration),'KDC 123Z'));
+test('required fields',()=>assert.equal(Object.keys(vehicleErrors({},2026)).length,4));
+test('year bounds and types',()=>{for(const year of [0,1885,2028,2018.5,'2018',NaN]) assert.ok(vehicleErrors({...valid,vehicleYear:year},2026).vehicleYear);});
+test('registration formats',()=>{for(const registration of ['KAA 123A','GK 123A','CD 123','K-123','1234']) assert.deepEqual(vehicleErrors({...valid,vehicleRegistration:registration},2026),{});});
+test('malformed registration',()=>{for(const registration of ['','!','<script>','A','A\nB', 'A'.repeat(41)]) assert.ok(vehicleErrors({...valid,vehicleRegistration:registration},2026).vehicleRegistration);});
+test('malformed make and model',()=>{assert.ok(vehicleErrors({...valid,vehicleMake:'\u0000Toyota'},2026).vehicleMake);assert.ok(vehicleErrors({...valid,vehicleModel:' '.repeat(5)},2026).vehicleModel);});

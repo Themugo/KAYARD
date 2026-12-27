@@ -35,7 +35,7 @@ describe('InspectionsView', () => {
     renderView({ user: null, onOpenAuth });
     expect(screen.getByRole('heading', { level: 1 })).toBeTruthy();
     fireEvent.click(screen.getAllByRole('button', { name: /Inspect a car before you buy/ })[0]);
-    expect(onOpenAuth).toHaveBeenCalled();
+    expect(onOpenAuth).toHaveBeenCalledWith('/?nav=inspections&action=request');
     expect(screen.queryByRole('tab', { name: 'My inspections' })).toBeNull();
     expect(screen.queryByRole('tab', { name: 'Reports' })).toBeNull();
     expect(screen.queryByText(/Sign in to see your inspection requests/)).toBeNull();

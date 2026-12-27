@@ -6,7 +6,9 @@ import db from './dbAdapter.js';
 import { AppError } from '../../utils/AppError.js';
 import { logInfo, logError } from '../../utils/logger.js';
 import { v4 as uuidv4 } from 'uuid';
-import { uploadRawBuffer } from '../../config/cloudinary.js';
+import { calculateRecordedScore, validateRecordedFindings } from './reportIntegrity.js';
+import { inspectorStanding } from './workforceService.js';
+import { isEligibleProviderRow } from './providerDiscoveryService.js';
 
 /**
  * Generate report number
@@ -266,29 +268,42 @@ class ReportService {
       throw new AppError('Inspection must be complete before generating report', 400);
     }
 
+    const assigned = booking.assigned_staff_id ? await db.findById('inspection_staff', booking.assigned_staff_id) : null;
+    if (!assigned || assigned.is_active !== true || assigned.affiliation_status !== 'confirmed' || !['inspector', 'technician'].includes(assigned.access_role) || String(assigned.user_id) !== String(inspectorId) || String(assigned.provider_id) !== String(booking.provider_id)) {
+      throw new AppError('Only the active assigned inspector may submit this report', 403);
+    }
+    const provider = await db.findById('inspection_providers', booking.provider_id);
+    if (!isEligibleProviderRow(provider)) throw new AppError('The inspection provider is not currently eligible', 403);
+    if (!(await inspectorStanding(inspectorId))) throw new AppError('A current approved inspector profile is required', 403);
+    if (assigned.branch_id) {
+      const branch = await db.findOne('inspection_branches', { id: assigned.branch_id, provider_id: booking.provider_id });
+      if (!branch || branch.status !== 'active') throw new AppError('The inspector’s branch is not active', 403);
+    }
+    if (await db.findOne('inspection_reports', { booking_id: bookingId })) throw new AppError('A report already exists for this booking', 409);
+    const validation = validateRecordedFindings(reportData, INSPECTION_CATEGORIES);
+    if (validation) throw new AppError(validation, 400);
     // Calculate overall score
     const scores = {
-      engine: reportData.engineScore || 0,
-      transmission: reportData.transmissionScore || 0,
-      suspension: reportData.suspensionScore || 0,
-      brakes: reportData.brakesScore || 0,
-      electrical: reportData.electricalScore || 0,
-      interior: reportData.interiorScore || 0,
-      exterior: reportData.exteriorScore || 0,
-      body: reportData.bodyScore || 0,
-      paint: reportData.paintScore || 0,
-      tyres: reportData.tyresScore || 0,
-      undercarriage: reportData.undercarriageScore || 0,
-      road_test: reportData.roadTestScore || 0,
+      engine: reportData.engineScore,
+      transmission: reportData.transmissionScore,
+      suspension: reportData.suspensionScore,
+      brakes: reportData.brakesScore,
+      electrical: reportData.electricalScore,
+      interior: reportData.interiorScore,
+      exterior: reportData.exteriorScore,
+      body: reportData.bodyScore,
+      paint: reportData.paintScore,
+      tyres: reportData.tyresScore,
+      undercarriage: reportData.undercarriageScore,
+      road_test: reportData.roadTestScore,
     };
 
-    const totalScore = Object.values(scores).reduce((sum, s) => sum + s, 0);
-    const categoriesCount = Object.values(scores).filter(s => s > 0).length;
-    const overallScore = categoriesCount > 0 ? Math.round(totalScore / categoriesCount) : 0;
+    const overallScore = calculateRecordedScore(scores);
 
     // Determine overall condition
     let overallCondition;
-    if (overallScore >= 90) overallCondition = 'excellent';
+    if (overallScore == null) overallCondition = null;
+    else if (overallScore >= 90) overallCondition = 'excellent';
     else if (overallScore >= 75) overallCondition = 'good';
     else if (overallScore >= 60) overallCondition = 'fair';
     else if (overallScore >= 40) overallCondition = 'poor';
@@ -338,8 +353,8 @@ class ReportService {
       obd_scan_performed: reportData.obdScanPerformed || false,
       photos: reportData.photos || [],
       quality_reviewed: false,
-      share_token: uuidv4(),
-      share_expires_at: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000), // 30 days
+      share_token: null,
+      share_expires_at: null,
       created_at: new Date(),
       updated_at: new Date(),
     };
@@ -409,6 +424,7 @@ class ReportService {
   async getReportByShareToken(token) {
     const report = await db.findOne('inspection_reports', {
       share_token: token,
+      is_shared: true,
       share_expires_at: { $gt: new Date() }
     });
 
@@ -442,6 +458,7 @@ class ReportService {
 
     return {
       id: report.id,
+      bookingReference: booking.booking_reference,
       reportNumber: report.report_number,
       overallScore: report.overall_score,
       overallCondition: report.overall_condition,
@@ -490,9 +507,10 @@ class ReportService {
       executiveSummary: report.executive_summary,
       criticalIssues: report.critical_issues,
       recommendations: report.recommendations,
-      findings: report.findings,
+      findings: (report.findings || []).map(f => ({ category: f.category, itemName: f.itemName, status: f.status, severity: f.severity, conditionNotes: f.conditionNotes || f.notes })),
       checklistItems: this.groupChecklistByCategory(checklistItems),
-      photos: report.photos,
+      photos: [], // Private evidence delivery requires an authorized storage integration.
+      evidenceWithheld: Boolean(report.photos?.length || checklistItems.some(item => item.photos?.length)),
       roadTest: {
         performed: report.road_test_performed,
         notes: report.road_test_notes,
@@ -504,16 +522,12 @@ class ReportService {
       },
       quality: {
         reviewed: report.quality_reviewed,
-        reviewerId: report.quality_reviewer_id,
         reviewedAt: report.quality_reviewed_at,
         score: report.quality_score,
       },
-      share: {
-        token: report.share_token,
-        expiresAt: report.share_expires_at,
-      },
+
       createdAt: report.created_at,
-      pdfUrl: report.pdf_url,
+
     };
   }
 
@@ -526,7 +540,7 @@ class ReportService {
     for (const category of Object.keys(INSPECTION_CATEGORIES)) {
       grouped[category] = {
         name: INSPECTION_CATEGORIES[category].name,
-        score: 0,
+        score: null,
         items: INSPECTION_CATEGORIES[category].items.map((itemName, index) => {
           const item = items.find(i => i.category === category && i.item_number === index + 1);
           return {
@@ -534,13 +548,13 @@ class ReportService {
             status: item?.status || 'not_inspected',
             notes: item?.condition_notes,
             severity: item?.severity,
-            photos: item?.photos || [],
+            photos: [],
           };
         }),
       };
 
       // Calculate category score
-      const inspectedItems = grouped[category].items.filter(i => i.status !== 'not_inspected');
+      const inspectedItems = grouped[category].items.filter(i => !['not_inspected', 'not_applicable'].includes(i.status));
       if (inspectedItems.length > 0) {
         const passedItems = inspectedItems.filter(i => i.status === 'pass').length;
         grouped[category].score = Math.round((passedItems / inspectedItems.length) * 100);
@@ -592,18 +606,26 @@ class ReportService {
       `Vehicle: ${report.vehicle?.year || ''} ${report.vehicle?.make || ''} ${report.vehicle?.model || ''}`.trim(),
       `Registration: ${report.vehicle?.registration || 'Not supplied'}`,
       `VIN: ${report.vehicle?.vin || 'Not supplied'}`,
-      `Overall score: ${report.overallScore ?? 0}/100`,
+      `Overall score: ${report.overallScore == null ? 'Not recorded' : `${report.overallScore}/100`}`,
       `Overall condition: ${report.overallCondition || 'Not rated'}`,
       '',
       `Executive summary: ${report.executiveSummary || 'No executive summary supplied.'}`,
       '',
       'Findings:',
-      ...((report.findings || []).slice(0, 80).map((f, i) => `${i + 1}. ${f.itemName || f.item || f.category || 'Finding'} — ${f.status || 'not_inspected'} — ${f.conditionNotes || f.notes || ''}`)),
+      ...((report.findings || []).map((f, i) => `${i + 1}. ${f.itemName || f.item || f.category || 'Finding'} — ${f.status || 'not_inspected'} — ${f.conditionNotes || f.notes || ''}`)),
       '',
       'Recommendations:',
-      ...((report.recommendations || []).slice(0, 40).map((r, i) => `${i + 1}. ${typeof r === 'string' ? r : r.description || r.text || JSON.stringify(r)}`)),
+      ...((report.recommendations || []).map((r, i) => `${i + 1}. ${typeof r === 'string' ? r : r.description || r.text || JSON.stringify(r)}`)),
       '',
-      `Quality review: ${report.qualityReviewed ? 'Approved' : 'Pending QA'}`,
+      `Quality review: ${report.quality?.reviewed ? 'Approved' : 'Pending QA'}`,
+      `Booking: ${report.bookingReference || 'Not recorded'}`,
+      `Provider: ${report.provider?.name || 'Not recorded'}`,
+      `Inspector: ${report.inspector?.name || 'Not recorded'}`,
+      `Inspection date: ${report.inspectionDate || 'Not recorded'}`,
+      `Location: ${[report.inspectionLocation?.town, report.inspectionLocation?.county].filter(Boolean).join(', ')}`,
+      `Submitted: ${report.createdAt || 'Not recorded'}`,
+      'Independent inspection; not a statutory certificate or guarantee.',
+      'Photographic evidence is not included in this document.',
       `Generated: ${new Date().toISOString()}`,
     ];
 
@@ -648,17 +670,7 @@ class ReportService {
     for (let i = 1; i < offsets.length; i++) pdf += `${String(offsets[i]).padStart(10, '0')} 00000 n \n`;
     pdf += `trailer\n<< /Size ${objects.length + 1} /Root ${catalogId} 0 R >>\nstartxref\n${xref}\n%%EOF\n`;
 
-    const uploaded = await uploadRawBuffer(Buffer.from(pdf, 'utf8'), {
-      folder: 'kayard/inspection-reports',
-      publicId: `inspection-${reportId}`,
-      format: 'pdf',
-    });
-    await db.update('inspection_reports', reportId, {
-      pdf_url: uploaded.url,
-      pdf_generated_at: new Date(),
-      updated_at: new Date(),
-    });
-    return { pdfUrl: uploaded.url, reportId, generatedAt: new Date().toISOString() };
+    return Buffer.from(pdf, 'utf8');
   }
 
   /**

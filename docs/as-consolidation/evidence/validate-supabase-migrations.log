@@ -1,0 +1,4 @@
+KAYARD Supabase migration preflight: 279 migration files, 279 unique versions
+
+PASS: migration filenames, versions, required production DDL, and forbidden-content checks passed.
+Next required validation is a real PostgreSQL/Supabase migration reset.

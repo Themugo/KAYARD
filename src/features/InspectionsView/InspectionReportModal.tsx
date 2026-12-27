@@ -5,6 +5,7 @@ import { Modal } from '../../components/ui/Modal';
 import { inspectionApi } from '../InspectionMarketplace/services/api';
 import type { InspectionReport } from '../InspectionMarketplace/types/inspection';
 import { InspectionRecord, kayardReportView } from './inspectionJourney';
+import '../InspectionMarketplace/pages/inspectionJourney.css';
 
 interface InspectionReportModalProps {
   record: InspectionRecord | null;
@@ -35,6 +36,7 @@ const ScoreBlock: React.FC<{ score?: number; condition?: string }> = ({ score, c
 
 export const InspectionReportModal: React.FC<InspectionReportModalProps> = ({ record, onClose }) => {
   const [provider, setProvider] = useState<InspectionReport | null>(null);
+  const requestSeq = React.useRef(0);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -42,27 +44,32 @@ export const InspectionReportModal: React.FC<InspectionReportModalProps> = ({ re
 
   const load = useCallback(async () => {
     if (!providerReportId) return;
+    const seq = ++requestSeq.current;
     setLoading(true);
     setError(null);
     try {
-      setProvider(await inspectionApi.getReport(providerReportId));
+      const result = await inspectionApi.getReport(providerReportId);
+      if (seq === requestSeq.current) setProvider(result);
     } catch {
+      if (seq !== requestSeq.current) return;
       setProvider(null);
       setError('This report could not be loaded. It is only available to the customer who booked the inspection.');
     } finally {
-      setLoading(false);
+      if (seq === requestSeq.current) setLoading(false);
     }
   }, [providerReportId]);
 
   useEffect(() => {
     setProvider(null);
     void load();
+    return () => { requestSeq.current++; };
   }, [load]);
 
   if (!record || !record.report) return null;
 
   return (
     <Modal isOpen onClose={onClose} title={`Inspection report — ${record.vehicleTitle}`} size="xl">
+      <div className="as-inspection-report">
       {record.report.kind === 'kayard' ? (
         <KayardReport record={record} />
       ) : loading ? (
@@ -75,6 +82,8 @@ export const InspectionReportModal: React.FC<InspectionReportModalProps> = ({ re
       ) : provider ? (
         <ProviderReport report={provider} />
       ) : null}
+      <p className="text-xs mt-4">Prepared by an independent provider. KAYARD does not guarantee the findings or workmanship.</p>
+      </div>
       <div className="flex justify-end pt-5 mt-5 border-t border-[#D7E7E4]">
         <Button variant="secondary" onClick={onClose}>Close report</Button>
       </div>
@@ -124,6 +133,26 @@ const KayardReport: React.FC<{ record: InspectionRecord }> = ({ record }) => {
 };
 
 const ProviderReport: React.FC<{ report: InspectionReport }> = ({ report }) => {
+  const [downloading, setDownloading] = useState(false);
+  const [downloadError, setDownloadError] = useState(false);
+  const download = async () => {
+    if (downloading) return;
+    setDownloading(true);
+    setDownloadError(false);
+    try {
+      const blob = await inspectionApi.downloadPDF(report.id);
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'inspection-report.pdf';
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      // Allow the browser to start reading the object before release.
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    } catch { setDownloadError(true); }
+    finally { setDownloading(false); }
+  };
   const scores = Object.entries(report.categoryScores || {}).filter(([, v]) => typeof v === 'number' && Number.isFinite(v as number));
   const critical = Array.isArray(report.criticalIssues) ? report.criticalIssues : [];
   const recommendations = Array.isArray(report.recommendations) ? report.recommendations : [];
@@ -131,7 +160,12 @@ const ProviderReport: React.FC<{ report: InspectionReport }> = ({ report }) => {
     <div className="space-y-5">
       <ScoreBlock score={typeof report.overallScore === 'number' ? Number(report.overallScore) : undefined} condition={report.overallCondition ? humanise(String(report.overallCondition)) : undefined} />
       <dl className="space-y-2 rounded-xl border border-[#D7E7E4] bg-[#F6FAF9] p-4">
+        <Fact label="Booking reference" value={report.bookingReference} />
+        <Fact label="Submitted" value={report.createdAt ? new Date(report.createdAt).toLocaleString("en-KE", {timeZone:"Africa/Nairobi"}) : undefined} />
         <Fact label="Report number" value={<span className="font-mono">{report.reportNumber}</span>} />
+        <Fact label="Vehicle" value={report.vehicle ? `${report.vehicle.year} ${report.vehicle.make} ${report.vehicle.model}` : undefined} />
+        <Fact label="Registration" value={report.vehicle?.registration} />
+        <Fact label="Location" value={report.inspectionLocation ? [report.inspectionLocation.address, report.inspectionLocation.town, report.inspectionLocation.county].filter(Boolean).join(', ') : undefined} />
         <Fact label="Provider" value={report.provider?.name} />
         <Fact label="Inspector" value={report.inspector?.name} />
         <Fact label="Package" value={report.package?.name} />
@@ -169,9 +203,11 @@ const ProviderReport: React.FC<{ report: InspectionReport }> = ({ report }) => {
           <ul className="list-disc pl-5 text-sm text-[#12576D] space-y-1">{recommendations.map((r, i) => <li key={i}>{r}</li>)}</ul>
         </section>
       )}
-      {report.pdfUrl && (
-        <p><a className="text-sm font-bold text-[#12576d] underline underline-offset-2" href={`/api/inspection/reports/${encodeURIComponent(report.id)}/pdf`} target="_blank" rel="noopener noreferrer">Download PDF report</a></p>
-      )}
+      {Array.isArray(report.findings) && report.findings.length > 0 && <section className="space-y-2"><h3 className="font-bold">Recorded findings</h3><ul className="space-y-2">{report.findings.map((finding, i) => <li key={i} className="as-inspection-provider"><strong>{finding.category} — {finding.itemName}</strong><span>{finding.status}</span>{(finding.conditionNotes || finding.notes) && <p>{finding.conditionNotes || finding.notes}</p>}</li>)}</ul></section>}
+      {Object.entries(report.checklistItems || {}).map(([key, category]) => <details key={key} className="as-inspection-provider"><summary className="font-semibold">{category.name}</summary><ul className="space-y-2 mt-2">{category.items.map((item, i) => <li key={i} className="border-b py-2"><strong>{item.name}</strong><p>{humanise(item.status)}</p>{item.notes && <p>{item.notes}</p>}</li>)}</ul></details>)}
+      {report.evidenceWithheld && <p role="status">Photographs are withheld until secure evidence access is available.</p>}
+      <Button variant="secondary" size="sm" disabled={downloading} onClick={() => void download()}>{downloading ? 'Preparing report…' : 'Download PDF report'}</Button>
+      {downloadError && <p role="alert" className="text-sm text-rose-700">The report could not be downloaded. Please try again.</p>}
     </div>
   );
 };

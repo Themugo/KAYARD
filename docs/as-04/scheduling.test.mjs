@@ -1,0 +1,10 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {kenyaDate,monthDates,shiftMonth,isFutureSlot} from '../../src/features/InspectionMarketplace/utils/scheduling.js';
+test('Kenya midnight independent of browser timezone',()=>assert.equal(kenyaDate(new Date('2026-12-31T21:00:00Z')),'2027-01-01'));
+test('leap month',()=>assert.equal(monthDates('2028-02').length,29));
+test('ordinary February',()=>assert.equal(monthDates('2027-02').length,28));
+test('year rollover',()=>assert.equal(shiftMonth('2026-12',1),'2027-01'));
+test('reverse rollover',()=>assert.equal(shiftMonth('2027-01',-1),'2026-12'));
+test('past and exact slots rejected',()=>assert.equal(isFutureSlot('2027-01-01','09:00',new Date('2027-01-01T06:00:00Z')),false));
+test('future slot accepted',()=>assert.equal(isFutureSlot('2027-01-01','09:30',new Date('2027-01-01T06:00:00Z')),true));
