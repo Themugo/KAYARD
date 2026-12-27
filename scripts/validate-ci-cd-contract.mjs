@@ -12,8 +12,8 @@ const backendPkg = JSON.parse(read('backend/package.json'));
 const lock = JSON.parse(read('package-lock.json'));
 const backendLock = JSON.parse(read('backend/package-lock.json'));
 
-assert(pkg.engines?.node === '>=22.22.2', 'Root package must require Node >=22.22.2');
-assert(lock.packages?.['']?.engines?.node === '>=22.22.2', 'Root package-lock engine must match Node >=22.22.2');
+assert(pkg.engines?.node === '>=22.22.2 <23', 'Root package must require Node >=22.22.2 <23');
+assert(lock.packages?.['']?.engines?.node === pkg.engines?.node, 'Root package-lock engine must match the root package');
 assert(backendPkg.engines?.node === '>=22.22.2', 'Backend package must require Node >=22.22.2');
 assert(backendLock.packages?.['']?.engines?.node === '>=22.22.2', 'Backend package-lock engine must match Node >=22.22.2');
 
@@ -47,7 +47,7 @@ if (failures.length) {
 }
 
 console.log('PHASE 25 CI/CD CONTRACT VALIDATION: PASS');
-console.log('Node baseline: 22.22.2');
+console.log('Node baseline: 22.22.2; root engine >=22.22.2 <23');
 console.log('Production builds: fail closed without required Supabase frontend secrets');
 console.log('Dependency installation: npm ci lockfile enforced');
 console.log('Backend container: Node 22 + non-root runtime');

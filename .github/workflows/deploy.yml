@@ -140,14 +140,20 @@ jobs:
           RENDER_DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
           COMMIT: ${{ github.sha }}
         run: curl --fail --silent --show-error -X POST "${RENDER_DEPLOY_HOOK_URL}&ref=${COMMIT}"
-      - name: Wait for backend health (fails the pipeline, so Vercel is never deployed)
+      - name: Wait for exact backend commit and readiness (blocks frontend deployment)
+        env:
+          EXPECTED_COMMIT: ${{ github.sha }}
         run: |
           for i in $(seq 1 40); do
-            code=$(curl -s -o /dev/null -w '%{http_code}' https://api.kayard.co.ke/health/live || true)
-            if [ "$code" = "200" ]; then echo "backend live"; exit 0; fi
-            echo "attempt $i: HTTP $code"; sleep 15
+            if curl --max-time 10 -fsS https://api.kayard.co.ke/health |
+                jq -e --arg sha "$EXPECTED_COMMIT" '(.status == "ok" or .status == "healthy") and .buildId == $sha' >/dev/null &&
+              curl --max-time 10 -fsS https://api.kayard.co.ke/health/ready |
+                jq -e '.status == "ready"' >/dev/null; then
+              echo "Expected backend commit is healthy and ready"; exit 0
+            fi
+            echo "attempt $i: waiting for expected backend commit and readiness"; sleep 15
           done
-          echo "::error::Backend did not become healthy; frontend deployment is blocked."; exit 1
+          echo "::error::Expected backend commit did not become healthy and ready; frontend deployment is blocked."; exit 1
 
   backend-acceptance:
     name: Backend API acceptance
@@ -232,5 +238,6 @@ jobs:
           VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
           DEPLOYMENT_URL: ${{ steps.deploy.outputs.deployment_url }}
           EXPECTED_COMMIT: ${{ github.sha }}
-          PUBLIC_URL: https://kayard.co.ke
+          PUBLIC_URL: https://www.kayard.co.ke
+          APEX_URL: https://kayard.co.ke
           API_URL: https://api.kayard.co.ke

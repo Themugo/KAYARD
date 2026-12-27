@@ -125,14 +125,14 @@ describe("S3A-G1-01 every audit writer shape persists into the real audit_logs c
 describe("S3A-G1-01 governance: a committed mutation is not reported as failed because of audit columns", () => {
   test("createPolicy returns 200 and writes the domain row and one audit row", async () => {
     const res = mkRes();
-    await governance.createPolicy({ user: { id: U, role: "admin", effectiveRole: "admin" }, body: { title: "Retention" } }, res);
+    await governance.createPolicy({ user: { id: U, role: "admin", effectiveRole: "admin" }, body: { name: "Retention", description: "Retention requirements" } }, res);
     expect(res.code).toBe(200);
     expect(inserted.filter((r) => r.table === "governance_policies")).toHaveLength(1);
     expect(auditRows()).toHaveLength(1);
   });
   test("strict contract kept: a genuine audit outage still surfaces (not silently swallowed)", async () => {
     failAudit = true;
-    await expect(governance.createPolicy({ user: { id: U, role: "admin", effectiveRole: "admin" }, body: { title: "R2" } }, mkRes())).rejects.toBeTruthy();
+    await expect(governance.createPolicy({ user: { id: U, role: "admin", effectiveRole: "admin" }, body: { name: "R2", description: "Retention requirements" } }, mkRes())).rejects.toBeTruthy();
   });
 });
 

@@ -1,11 +1,12 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, fireEvent } from '@testing-library/react';
 
 const getDealerProfile = vi.fn();
 const apiGet = vi.fn();
 vi.mock('../../services/dealerPlatformApi', () => ({ getDealerProfile: (...a: unknown[]) => getDealerProfile(...a) }));
 vi.mock('../../api/httpClient', () => ({ api: { get: (...a: unknown[]) => apiGet(...a) } }));
 
+import * as vehicleApi from '../../services/vehicleApi';
 import { DealerProfilePage } from '../../components/dealer/DealerProfilePage';
 
 const profile = { success: true, data: { id: 'd1', businessName: 'Amani Motors', bio: 'Family-run showroom.', location: 'Westlands, Nairobi', logoUrl: 'https://res.cloudinary.com/demo/logo.png', bannerUrl: null, verified: true, memberSince: '2024-03-01T00:00:00Z', stats: { activeListings: 1, averageRating: null, totalReviews: 0 } } };
@@ -23,7 +24,12 @@ describe('public dealer storefront', () => {
     const link = screen.getByRole('link', { name: /2019 Toyota Prado/ });
     expect(link.getAttribute('href')).toBe('/cars/c1');
     expect(apiGet).toHaveBeenCalledWith('/cars', { params: { dealer: 'd1', limit: 48 } });
-    expect(screen.getByRole('link', { name: /Contact dealer/ }).getAttribute('href')).toBe('/cars/c1');
+    const spy = vi.spyOn(vehicleApi, 'getCarById').mockResolvedValue({ id: 'c1', dealer: { name: 'Amani Motors', phone: '0712345678' } } as any);
+    try {
+      fireEvent.click(screen.getByRole('button', { name: /Contact dealer/ }));
+      expect((await screen.findByRole('link', { name: /Call 0712345678/ })).getAttribute('href')).toBe('tel:+254712345678');
+      expect(spy).toHaveBeenCalledWith('c1');
+    } finally { spy.mockRestore(); }
   });
   it('does not show the verified badge for an unverified preview', async () => {
     getDealerProfile.mockResolvedValue({ ...profile, data: { ...profile.data, verified: false } });
