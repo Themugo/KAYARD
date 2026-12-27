@@ -4,7 +4,7 @@
 // server-side validation authority; the admin form mirrors the limits only for convenience.
 import { z } from "zod";
 
-export const KINDS = Object.freeze(["about", "how_it_works", "footer"]);
+export const KINDS = Object.freeze(["about", "how_it_works", "footer", "partners"]);
 
 export const ICON_KEYS = Object.freeze(["car", "search", "message", "plus", "landmark", "gavel", "shield", "clipboard", "user", "store", "wrench", "lock", "eye", "lifebuoy"]);
 
@@ -101,7 +101,26 @@ export const footerSchema = z.object({
   f.legal.forEach((l, li) => note(l.target, ["legal", li, "target"]));
 });
 
-const SCHEMAS = { about: aboutSchema, how_it_works: howItWorksSchema, footer: footerSchema };
+const partnerWebsite = z.string().trim().max(300).refine(v => {
+  if (!v) return true;
+  try {
+    const u = new URL(v);
+    return u.protocol === "https:" && !u.username && !u.password && !u.port &&
+      /^[a-z0-9-]+(?:\.[a-z0-9-]+)+$/i.test(u.hostname) && /[a-z]{2,}$/i.test(u.hostname) &&
+      !/\.(local|localhost|internal|test|invalid)$/i.test(u.hostname);
+  } catch { return false; }
+}, "Enter a public HTTPS website or leave blank");
+const partner = z.object({
+  id: z.string().uuid(), name: optionalText(100),
+  logoUrl: z.string().regex(/^(?:|\/api\/public-content\/partners\/logo\/[a-f0-9]{64}\.(?:png|jpg|webp))$/),
+  websiteUrl: partnerWebsite, order: z.number().int().min(0).max(999), published: z.boolean(),
+  createdAt: z.string().datetime(), updatedAt: z.string().datetime(),
+}).strict().refine(p => !p.published || (!!p.name && !!p.logoUrl), "Published partners require a name and uploaded logo");
+export const partnersSchema = z.object({
+  enabled: z.boolean(), heading: text(1, 80), showDesktop: z.boolean(), showMobile: z.boolean(),
+  partners: z.array(partner).max(24).refine(a => new Set(a.map(p => p.id)).size === a.length, "Partner identifiers must be unique"),
+}).strict();
+const SCHEMAS = { about: aboutSchema, how_it_works: howItWorksSchema, footer: footerSchema, partners: partnersSchema };
 
 /** Validate content for a kind. Never throws. Returns { ok: true, value } or { ok: false, errors: [{path, message}] }. */
 export function validatePublicContent(kind, input) {

@@ -42,7 +42,7 @@ import {
   ArrowRight,
 } from 'lucide-react';
 import { UserProfile } from '../types';
-import { useBranding, onBrandLogoError, DEFAULT_LOGO_URL } from '../context/BrandingContext';
+import { useBranding, onBrandLogoError, DEFAULT_LOGO_URL, DEFAULT_LOGO_DARK_URL } from '../context/BrandingContext';
 import { usePrefersReducedMotion } from '../hooks/useMediaQuery';
 import { applyNavigationConfig, visibleChildren, type NavPrimary } from './navigation/navConfig';
 import '../styles/kayard-navigation.css';
@@ -107,6 +107,14 @@ export const Navbar: React.FC<NavbarProps> = ({
   authLoading = false,
 }) => {
   const { branding, navigation } = useBranding();
+  const [darkBrand, setDarkBrand] = useState(() => typeof document !== 'undefined' && document.documentElement.getAttribute('data-theme') === 'dark');
+  useEffect(() => {
+    const sync = () => setDarkBrand(document.documentElement.getAttribute('data-theme') === 'dark');
+    const observer = new MutationObserver(sync);
+    observer.observe(document.documentElement, {attributes:true,attributeFilter:['data-theme']});
+    sync();
+    return () => observer.disconnect();
+  }, []);
   // Admin-controlled presentation state over the code-owned destinations;
   // falls back to the canonical navigation for any missing/invalid config.
   const navItems = useMemo(() => applyNavigationConfig(navigation), [navigation]);
@@ -351,7 +359,8 @@ export const Navbar: React.FC<NavbarProps> = ({
         >
           {(() => {
             const lockupAlt = `${branding.logoText || 'KAYARD.KE'}${branding.brandTagline ? ` – ${branding.brandTagline}` : ''}`;
-            const src = branding.logoType === 'image' && branding.logoUrl ? branding.logoUrl : DEFAULT_LOGO_URL;
+            const configured = branding.logoType === 'image' && branding.logoUrl ? branding.logoUrl : DEFAULT_LOGO_URL;
+            const src = darkBrand && configured === DEFAULT_LOGO_URL ? DEFAULT_LOGO_DARK_URL : configured;
             return (
               <img
                 src={src}

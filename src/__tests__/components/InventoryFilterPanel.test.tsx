@@ -96,9 +96,9 @@ describe('InventoryFilterPanel — one panel, typed entry everywhere', () => {
   it('exposes every secondary filter without a second scrolling panel and routes location changes to the existing handler', () => {
     const onChange = vi.fn(), onReset = vi.fn(), onLocation = vi.fn();
     render(<InventoryFilterPanel idPrefix="audit" variant="sidebar" values={base} limits={limits} options={options} onChange={onChange} onReset={onReset} location={{ value: 'All Kenya', options: ['All Kenya', 'Nairobi'], onChange: onLocation }} />);
-    const location = screen.getByText('Location', { exact: true });
-    expect(location.parentElement).not.toHaveAttribute('open');
-    fireEvent.click(location);
+    const location = screen.getByLabelText('Location filter');
+    expect(location.closest('details')).toBeNull();
+    expect(location).toBeVisible();
     fireEvent.change(screen.getByLabelText('Location filter'), { target: { value: 'Nairobi' } });
     expect(onLocation).toHaveBeenCalledWith('Nairobi');
     for (const group of ['Mileage (km)', 'Fuel type', 'Transmission', 'More filters']) {

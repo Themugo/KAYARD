@@ -6,6 +6,8 @@ import { auditAfterCommit } from "../utils/auditAfterCommit.js";
 import { cacheGet, cacheSet, cacheDel } from "../utils/cache.js";
 import { KINDS, validatePublicContent } from "../schemas/publicContent.schema.js";
 
+import { validatePartnerLogos } from "./partnerLogo.service.js";
+
 const db = () => getSupabase();
 const fail = (status, code, message, extra = {}) => Object.assign(new Error(message), { status, code, ...extra });
 const cacheKey = (kind) => `public-content:${kind}`;
@@ -34,6 +36,11 @@ const statusOf = (r) => ({
 /** PUBLIC. Published copy only; null when nothing is published (the client then uses its built-in default). Never returns draft or actor ids. */
 export async function getPublished(kind) {
   assertKind(kind);
+  // Partner publicity is checked against the current published snapshot, never stale cached drafts.
+  if (kind === "partners") {
+    const content = (await row(kind))?.published ?? null;
+    return content ? {...content, partners: content.enabled ? content.partners.filter(p=>p.published).map(({id,name,logoUrl,websiteUrl,order,published})=>({id,name,logoUrl,websiteUrl,order,published})) : []} : null;
+  }
   const hit = await cacheGet(cacheKey(kind));
   if (hit) return hit.content === undefined ? null : hit.content;
   const r = await row(kind);
@@ -59,6 +66,15 @@ export async function saveDraft(kind, content, expectedRevision, actor) {
   if (!Number.isInteger(expectedRevision) || expectedRevision < 0) throw fail(400, "REVISION_REQUIRED", "expectedRevision is required.");
   const next = expectedRevision + 1;
   const now = new Date().toISOString();
+  if (kind === "partners") {
+    await validatePartnerLogos(v.value);
+    const previous = (await row(kind))?.draft?.partners || [];
+    v.value.partners = v.value.partners.map(p => {
+      const old = previous.find(o=>o.id===p.id);
+      const same = old && ["name","logoUrl","websiteUrl","order","published"].every(k=>old[k]===p[k]);
+      return {...p, createdAt: old?.createdAt || now, updatedAt: same ? old.updatedAt : now};
+    });
+  }
   const rows = check(await db().from("public_content_documents")
     .update({ draft: v.value, draft_revision: next, updated_at: now, updated_by: actor?.id ?? null })
     .eq("kind", kind).eq("draft_revision", expectedRevision).select("*"), "save the draft");
@@ -68,12 +84,14 @@ export async function saveDraft(kind, content, expectedRevision, actor) {
   return { ...statusOf(rows[0]), draft: rows[0].draft, published: rows[0].published ?? null };
 }
 
-export async function publish(kind, actor) {
+export async function publish(kind, actor, expectedRevision) {
   assertKind(kind);
   const r = await row(kind);
   if (!r || r.draft == null) throw fail(409, "NO_DRAFT", "Save a draft before publishing.");
+  if (kind === "partners" && expectedRevision !== r.draft_revision) throw fail(409, "REVISION_CONFLICT", "Reload the draft before publishing.");
   const v = validatePublicContent(kind, r.draft);
   if (!v.ok) throw fail(422, "CONTENT_INVALID", "The draft is not valid and was not published.", { errors: v.errors });
+  if (kind === "partners") await validatePartnerLogos(v.value);
   const now = new Date().toISOString();
   const rows = check(await db().from("public_content_documents")
     .update({ published: v.value, published_revision: r.draft_revision, published_at: now, published_by: actor?.id ?? null, updated_at: now })

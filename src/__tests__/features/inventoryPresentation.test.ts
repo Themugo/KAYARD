@@ -18,9 +18,9 @@ describe('inventory presentation contracts', () => {
     expect(getEffectiveGridColumns(requested, width)).toBe(expected);
   });
 
-  it('phone-class screens render two compact cards per row (one when the result area is under 280px)', () => {
-    for (const w of [280, 310, 430, 600, 740]) expect(getEffectiveGridColumns(3, w, true)).toBe(2);
-    expect(getEffectiveGridColumns(3, 274, true)).toBe(1);
+  it('phone-class screens render two compact cards per row (one when the result area is under 390px)', () => {
+    for (const w of [390, 430, 600, 740]) expect(getEffectiveGridColumns(3, w, true)).toBe(2);
+    for (const w of [274, 280, 310, 389]) expect(getEffectiveGridColumns(3, w, true)).toBe(1);
     expect(getAvailableGridColumns(700, true)).toEqual([]);
   });
 

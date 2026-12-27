@@ -2,6 +2,7 @@
 @import "./styles/auction-premium.css";
 @import "tailwindcss";
 @import "./styles/kayard-theme-convergence.css";
+@import "./styles/classic-teal.css";
 @custom-variant dark (&:where([data-theme="dark"][data-dark-ready="true"], [data-theme="dark"][data-dark-ready="true"] *));
 
 :root {

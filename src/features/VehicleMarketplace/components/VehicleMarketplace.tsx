@@ -1,8 +1,10 @@
 import { canonicalBodyFilterValue } from '../../../config/vehicleBodyTypes';
 import './homepage-redesign.css';
 import './homepage-reference.css';
+import './homepage-classic-teal.css';
+import PartnersStrip from '../../../components/home/PartnersStrip';
 import React, { useState, useMemo, useEffect, useLayoutEffect, useCallback, useRef } from 'react';
-import InventoryFilterPanel, { ANY, type FilterValues } from './InventoryFilterPanel';
+import InventoryFilterPanel, { ComboField, ANY, type FilterValues } from './InventoryFilterPanel';
 import { CONDITIONS } from '../../../constants/vehicleOptions';
 import { Vehicle, UserProfile } from '../../../types';
 import InventoryCardMedia from './InventoryCardMedia';
@@ -819,18 +821,17 @@ export const VehicleMarketplace: React.FC<VehicleMarketplaceProps> = ({
       isShowcaseHeroVehicle: true,
     } as Vehicle & { isShowcaseHeroVehicle: boolean })), [heroPresentation.showcaseVehicles]);
 
-  // Hero source policy (see ../utils/heroSelection.ts): a running campaign, else real featured/selected inventory, and ONLY when there is
-  // no real eligible vehicle, clearly-labelled illustrative artwork. A vehicle is never repeated and showcase art never replaces real stock.
+  // Hero source policy: a running campaign, otherwise real featured/selected inventory; absence of eligible inventory has an honest empty state.
   const heroSelection = useMemo(() => selectHeroVehicles<Vehicle>({
     campaign: campaignVehicles,
     // Wait for the admin's public selection and campaign order before exposing ordinary featured inventory.
     inventory: heroConfigResolved && campaignFeedStatus !== 'loading'
       ? (heroPresentation.vehicleSource === 'selected' || heroFeaturedMode === 'selected') ? heroVehicles.filter((vehicle) => heroFeaturedIds.includes(vehicle.id)) : heroVehicles
       : [],
-    // Do not show configured artwork while either authoritative feed is loading or failed.
+    // Legacy configuration remains stored; the public home does not display illustrative replacements.
     showcase: heroConfigResolved && featuredFeedStatus === 'success' && campaignFeedStatus === 'success' ? heroShowcaseVehicles : [],
-    // A legacy 'showcase' source now means "use the artwork when there is nothing real"; it can no longer displace real stock.
-    showcaseFallbackEnabled: heroPresentation.showcaseFallbackEnabled || heroPresentation.vehicleSource === 'showcase',
+    // The new homepage design explicitly requires real listing photos. Legacy artwork stays stored but is not rendered here.
+    showcaseFallbackEnabled: false, // Homepage must show actual listings or an honest empty state.
   }), [campaignVehicles, campaignFeedStatus, featuredFeedStatus, heroVehicles, heroFeaturedIds, heroShowcaseVehicles, heroConfigResolved, heroPresentation.vehicleSource, heroPresentation.showcaseFallbackEnabled]);
   // 'single' mode shows only the first eligible vehicle (campaign display order); the server still decides eligibility and order.
   const heroSourceVehicles = heroPresentation.rotationMode === 'single' ? heroSelection.vehicles.slice(0, 1) : heroSelection.vehicles;
@@ -976,7 +977,7 @@ const heroAutoplayAllowed = !prefersReducedMotion && heroRotationSwitchOn && (he
     return heroImageFor(vehicle ? { heroImage: valid, images: vehicle.images, image: vehicle.image } : vehicle);
   };
   // Mobile carousel image: the optional high-resolution mobile asset, else the same image desktop uses.
-  const heroMobileImageForVehicle = (vehicle?: Vehicle) => vehicle?.heroMobileImage || heroImageForVehicle(vehicle);
+  const heroMobileImageForVehicle = (vehicle?: Vehicle) => vehicle?.heroMobileImage && vehicle.images?.includes(vehicle.heroMobileImage) ? vehicle.heroMobileImage : heroImageForVehicle(vehicle);
 
   // Warm the complete hero artwork before it is ever displayed. This is
   // intentionally limited to hero assets so the rest of the marketplace is
@@ -1061,7 +1062,7 @@ const heroAutoplayAllowed = !prefersReducedMotion && heroRotationSwitchOn && (he
   const heroVehicleDetailText = (vehicle: Vehicle) => {
     if (isShowcaseHeroVehicle(vehicle)) return 'KAYARD.KE showroom artwork. Browse real vehicles below.';
     // Controlled public content: real seller name and location only; preserve an explicit admin caption.
-    return vehicle.isAuction ? heroAuctionMeta(vehicle) : heroCardContent[vehicle.id]?.detail || [(vehicle as { businessName?: string }).businessName || vehicle.sellerName, vehicle.location].filter(Boolean).join(' · ');
+    return vehicle.isAuction ? heroAuctionMeta(vehicle) : [(vehicle as { businessName?: string }).businessName || vehicle.sellerName, vehicle.location, heroCardContent[vehicle.id]?.detail].filter(Boolean).join(' · ');
   };
 
   // Desktop lane geometry. Each vehicle owns a lane on its own side of the
@@ -1204,7 +1205,7 @@ const heroAutoplayAllowed = !prefersReducedMotion && heroRotationSwitchOn && (he
   }, [paginatedVehicles, homeConfig.sectionVisibility.sponsorCardsInGrid, midGridAds]);
 
   return (
-    <div className="kayard-homepage w-full min-w-0 space-y-0 pb-32 sm:pb-20">
+    <div className="kayard-homepage classic-teal-home w-full min-w-0 space-y-0 pb-32 sm:pb-20">
       {/* TOAST NOTIFICATION FLOATER */}
       {toastMessage && (
         <div className="fixed top-20 right-4 z-50 bg-navy-900 text-white px-4 py-3 rounded-xl shadow-2xl border border-white/20 flex items-center gap-2.5 text-xs font-bold animate-slide-down">
@@ -1289,43 +1290,6 @@ const heroAutoplayAllowed = !prefersReducedMotion && heroRotationSwitchOn && (he
         />
       )}
 
-      {/* Marketplace categories: the visual bridge from hero to inventory, matching the original discovery concept without adding a second dashboard. */}
-      {!savedOnly && <section className="kayard-home-category-strip border-y border-[#D7E7E4] bg-white" aria-label="Vehicle categories">
-        <div className="mx-auto flex max-w-[1480px] items-center gap-2 overflow-x-auto px-4 py-3 sm:px-6 lg:px-8">
-          {[
-            ['All', () => { setCurrentPage(1); setSelectedBodyStyle('All'); setSelectedFuel('All'); }],
-            ['SUV', () => { setCurrentPage(1); setSelectedBodyStyle('SUV'); setSelectedFuel('All'); }],
-            ['Sedan', () => { setCurrentPage(1); setSelectedBodyStyle('Sedan'); setSelectedFuel('All'); }],
-            ['Pickup', () => { setCurrentPage(1); setSelectedBodyStyle('Pickup'); setSelectedFuel('All'); }],
-            ['Hatchback', () => { setCurrentPage(1); setSelectedBodyStyle('Hatchback'); setSelectedFuel('All'); }],
-            ['Truck', () => { setCurrentPage(1); setSelectedBodyStyle('Truck'); setSelectedFuel('All'); }],
-            ['Electric', () => { setCurrentPage(1); setSelectedBodyStyle('All'); setSelectedFuel('Electric'); }],
-            ['Hybrid', () => { setCurrentPage(1); setSelectedBodyStyle('All'); setSelectedFuel('Hybrid'); }],
-          ].map(([label, action]) => (
-            <button
-              key={label as string}
-              aria-pressed={
-                label === 'All' ? selectedBodyStyle === 'All' && selectedFuel === 'All'
-                : label === 'Electric' || label === 'Hybrid' ? selectedFuel === label
-                : selectedBodyStyle === label
-              }
-              aria-label={label === 'All' ? 'All vehicle categories (does not clear other filters)' : `${label} category`}
-              type="button"
-              onClick={action as () => void}
-              className={`shrink-0 min-h-10 rounded-full border px-4 py-2 text-[11px] font-extrabold transition ${(label === 'All' ? selectedBodyStyle === 'All' && selectedFuel === 'All' : label === 'Electric' || label === 'Hybrid' ? selectedFuel === label : selectedBodyStyle === label) ? 'border-navy-600 bg-navy-600 text-white shadow-sm' : 'border-[#D7E7E4] bg-white text-[#64748B] hover:border-navy-600 hover:text-navy-600'}`}
-            >
-              {label as string}
-            </button>
-          ))}
-          <button type="button" onClick={() => document.getElementById('market-results')?.scrollIntoView({ behavior: 'smooth', block: 'start' })} className="ml-auto hidden shrink-0 items-center gap-1 text-[11px] font-extrabold text-navy-600 lg:flex">
-            View all vehicles <ChevronRight className="h-3.5 w-3.5" />
-          </button>
-        </div>
-      </section>}
-
-
-
-
       <div className="w-full min-w-0 px-0 pt-5 flex gap-0 lg:gap-4 items-start" id="market-results">
         {/* Left floating ad rail - its own column, never overlapping
             the search/filter/grid content next to it. */}
@@ -1355,12 +1319,13 @@ const heroAutoplayAllowed = !prefersReducedMotion && heroRotationSwitchOn && (he
           {showDesktopSidebar && (
           <aside className="kayard-filter-panel hidden lg:flex lg:flex-col sticky top-20 overflow-hidden rounded-2xl border border-[#CFE3E0] bg-white shadow-[0_14px_40px_rgba(10,51,64,.10)]" aria-label="Vehicle inventory filters">
             <div className="kayard-filter-panel__header">
-              <div className="kayard-filter-heading"><SlidersHorizontal aria-hidden="true" /><h3>Filter vehicles</h3><button type="button" onClick={resetFilters}>Reset all</button></div>
+              <div className="kayard-filter-heading"><SlidersHorizontal aria-hidden="true" /><h3>Filter vehicles</h3></div>
               <span data-testid="sidebar-active-count" className="kayard-filter-active" aria-live="polite">{activeSidebarFilters > 0 ? `${activeSidebarFilters} filter${activeSidebarFilters === 1 ? '' : 's'} active` : 'No filters active'}</span>
             </div>
             <div className="kayard-filter-panel__body">
-            <InventoryFilterPanel idPrefix="sidebar" variant="sidebar" values={filterValues} limits={filterLimits} options={filterOptionLists} onChange={applyFilterPatch} onReset={resetFilters} location={{ value: selectedCounty, options: locations, onChange: (county) => { setCurrentPage(1); onCountyChange(county); } }} />
+            <InventoryFilterPanel idPrefix="sidebar" variant="sidebar" categoryNavigation={!savedOnly} values={filterValues} limits={filterLimits} options={filterOptionLists} onChange={applyFilterPatch} onReset={resetFilters} location={{ value: selectedCounty, options: locations, onChange: (county) => { setCurrentPage(1); onCountyChange(county); } }} />
             <button type="button" className="kayard-filter-show" onClick={() => inventoryResultsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })}>{serverLoading ? 'Updating…' : `Show vehicles (${serverTotal.toLocaleString('en-KE')})`}</button>
+            <button type="button" className="kayard-filter-reset" onClick={resetFilters}>Reset all filters</button>
 
             {sidebarAds.length > 0 && (
               <div className="mt-4 pt-4 border-t border-[#D7E7E4] space-y-3">
@@ -1385,6 +1350,37 @@ const heroAutoplayAllowed = !prefersReducedMotion && heroRotationSwitchOn && (he
 
           {/* RESULTS */}
           <div className="kayard-inventory-column min-w-0">
+{/* Marketplace categories: the visual bridge from hero to inventory, matching the original discovery concept without adding a second dashboard. */}
+      {!savedOnly && <section className="kayard-home-category-strip border-y border-[#D7E7E4] bg-white" aria-label="Vehicle categories">
+        <div className="mx-auto flex max-w-[1480px] items-center gap-2 overflow-x-auto px-4 py-3 sm:px-6 lg:px-8">
+          {[
+            ['All', () => { setCurrentPage(1); setSelectedBodyStyle('All'); setSelectedFuel('All'); }],
+            ['SUV', () => { setCurrentPage(1); setSelectedBodyStyle('SUV'); setSelectedFuel('All'); }],
+            ['Sedan', () => { setCurrentPage(1); setSelectedBodyStyle('Sedan'); setSelectedFuel('All'); }],
+            ['Pickup', () => { setCurrentPage(1); setSelectedBodyStyle('Pickup'); setSelectedFuel('All'); }],
+            ['Hatchback', () => { setCurrentPage(1); setSelectedBodyStyle('Hatchback'); setSelectedFuel('All'); }],
+            ['Truck', () => { setCurrentPage(1); setSelectedBodyStyle('Truck'); setSelectedFuel('All'); }],
+            ['Electric', () => { setCurrentPage(1); setSelectedBodyStyle('All'); setSelectedFuel('Electric'); }],
+            ['Hybrid', () => { setCurrentPage(1); setSelectedBodyStyle('All'); setSelectedFuel('Hybrid'); }],
+          ].map(([label, action]) => (
+            <button
+              key={label as string}
+              aria-pressed={
+                label === 'All' ? selectedBodyStyle === 'All' && selectedFuel === 'All'
+                : label === 'Electric' || label === 'Hybrid' ? selectedFuel === label
+                : selectedBodyStyle === label
+              }
+              aria-label={label === 'All' ? 'All vehicle categories (does not clear other filters)' : `${label} category`}
+              type="button"
+              onClick={action as () => void}
+              className={`shrink-0 min-h-10 rounded-full border px-4 py-2 text-[11px] font-extrabold transition ${(label === 'All' ? selectedBodyStyle === 'All' && selectedFuel === 'All' : label === 'Electric' || label === 'Hybrid' ? selectedFuel === label : selectedBodyStyle === label) ? 'border-navy-600 bg-navy-600 text-white shadow-sm' : 'border-[#D7E7E4] bg-white text-[#64748B] hover:border-navy-600 hover:text-navy-600'}`}
+            >
+              {label as string}
+            </button>
+          ))}
+          <div className="kayard-other-category"><ComboField id="category-other-type" label="Other vehicle types" ariaLabel="Other vehicle types" compact value={['SUV','Sedan','Pickup','Hatchback','Truck'].includes(selectedBodyStyle) ? ANY : selectedBodyStyle} suggestions={filterOptionLists.bodies.filter(b=>!['All','SUV','Sedan','Pickup','Hatchback','Truck'].includes(b))} placeholder="Other types…" onCommit={(body)=>{setCurrentPage(1);setSelectedBodyStyle(body);setSelectedFuel(ANY);}}/></div>
+        </div>
+      </section>}
           <div ref={inventoryResultsRef} className="kayard-inventory-results kayard-inventory-panel relative min-h-[400px] min-w-0" aria-busy={refreshing || undefined}>
           {!savedOnly && homeConfig.sectionVisibility.searchTrustCard && (
             <div className="kayard-inventory-search-row" data-testid="mobile-search-row">
@@ -1893,6 +1889,8 @@ const heroAutoplayAllowed = !prefersReducedMotion && heroRotationSwitchOn && (he
         </div>
       </div>}
 
+      {!savedOnly && <PartnersStrip />}
+
       {/* 8. FLOATING COMPARISON TRAY */}
       {comparedVehicles.length > 0 && (
         <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-40 bg-navy-900 text-white rounded-2xl shadow-2xl px-5 py-3 flex items-center gap-4">
@@ -1923,7 +1921,7 @@ const heroAutoplayAllowed = !prefersReducedMotion && heroRotationSwitchOn && (he
             </button>
           </div>
           <div className="p-4 pb-28">
-            <InventoryFilterPanel idPrefix="mobile" variant="sheet" values={filterValues} limits={filterLimits} options={filterOptionLists} onChange={applyFilterPatch} onReset={resetFilters} location={{ value: selectedCounty, options: locations, onChange: (county) => { setCurrentPage(1); onCountyChange(county); } }} />
+            <InventoryFilterPanel idPrefix="mobile" variant="sheet" categoryNavigation={!savedOnly} values={filterValues} limits={filterLimits} options={filterOptionLists} onChange={applyFilterPatch} onReset={resetFilters} location={{ value: selectedCounty, options: locations, onChange: (county) => { setCurrentPage(1); onCountyChange(county); } }} />
           </div>
           <div className="sticky bottom-0 border-t border-[#D7E7E4] bg-white/95 px-4 pb-[max(env(safe-area-inset-bottom),12px)] pt-3 backdrop-blur">
             <button onClick={() => setShowMobileFilterDrawer(false)} className="h-12 w-full rounded-xl bg-[#0A3340] text-sm font-extrabold text-white">

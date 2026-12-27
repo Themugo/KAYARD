@@ -4,7 +4,8 @@ import { DEFAULTS, plausible, type ContentKind } from '../../content/usePublicCo
 import { ICON_OPTIONS, TARGET_OPTIONS, LEGAL_TARGET_OPTIONS, SOCIAL_PLATFORMS, CONTENT_LABEL } from '../../content/publicContentOptions';
 import { AboutView, HowItWorksView } from '../InfoPages';
 import { PublicFooterView } from '../../components/layout/PublicFooter';
-import type { AboutContent, HowItWorksContent, FooterContent } from '../../content/publicContentDefaults';
+import PartnersFields, { PartnersPreview } from './PartnersFields';
+import type { AboutContent, HowItWorksContent, FooterContent, PartnersContent } from '../../content/publicContentDefaults';
 
 type Json = any;
 type Status = { hasDraft: boolean; draftRevision: number; isPublished: boolean; publishedRevision: number | null; publishedAt: string | null; hasUnpublishedChanges: boolean; draft: Json; published: Json };
@@ -95,6 +96,7 @@ export default function PublicContentEditor({ kind, onClose }: { kind: ContentKi
   const [dirty, setDirty] = useState(false);
   const [errors, setErrors] = useState<FieldError[]>([]);
   const [msg, setMsg] = useState('');
+  const [uploading,setUploading] = useState(false);
   const [busy, setBusy] = useState(false);
   const [loadError, setLoadError] = useState('');
 
@@ -126,7 +128,7 @@ export default function PublicContentEditor({ kind, onClose }: { kind: ContentKi
   const publish = () => {
     if (dirty) { setMsg('Save the draft first, then publish.'); return; }
     if (!window.confirm(`Publish the ${CONTENT_LABEL[kind]}? Visitors will see the saved draft.`)) return;
-    void run(() => api.post(`/public-content/admin/${kind}/publish`), 'Published. Visitors now see this version.');
+    void run(() => api.post(`/public-content/admin/${kind}/publish`, {expectedRevision:status!.draftRevision}), 'Published. Visitors now see this version.');
   };
   const unpublish = () => {
     if (!window.confirm(`Unpublish the ${CONTENT_LABEL[kind]}? Visitors will see the built-in default text.`)) return;
@@ -138,6 +140,7 @@ export default function PublicContentEditor({ kind, onClose }: { kind: ContentKi
     if (!work || !plausible(kind, work)) return <p role="status" className="p-3 text-sm text-slate-600">Preview unavailable for the current values.</p>;
     if (kind === 'about') return <AboutView content={work as AboutContent} embedded />;
     if (kind === 'how_it_works') return <HowItWorksView content={work as HowItWorksContent} embedded />;
+    if (kind === 'partners') return <PartnersPreview content={work as PartnersContent} />;
     return <PublicFooterView content={work as FooterContent} />;
   }, [kind, work]);
 
@@ -146,7 +149,7 @@ export default function PublicContentEditor({ kind, onClose }: { kind: ContentKi
 
   return (
     <div className="mx-auto max-w-6xl p-4 sm:p-6" data-testid="public-content-editor">
-      <button type="button" onClick={() => { if (!dirty || window.confirm('Discard unsaved changes?')) onClose(); }} className="mb-3 text-sm font-semibold text-[#12576D] underline">← Public Platform Management</button>
+      <button type="button" onClick={() => { if (!uploading && (!dirty || window.confirm('Discard unsaved changes?'))) onClose(); }} className="mb-3 text-sm font-semibold text-[#12576D] underline">← Public Platform Management</button>
       <h1 className="m-0 text-2xl font-extrabold text-[#0A3340]">{CONTENT_LABEL[kind]}</h1>
       <p className="mt-1 text-sm text-slate-600" data-testid="pce-status">
         {status.isPublished ? `Published (revision ${status.publishedRevision}).` : 'Not published: visitors see the built-in default text.'}
@@ -156,12 +159,12 @@ export default function PublicContentEditor({ kind, onClose }: { kind: ContentKi
       {kind === 'footer' && <p className="mt-2 rounded-lg border border-warning/30 bg-warning/10 px-3 py-2 text-xs text-warning">Contact details are empty until the owner confirms the public email, telephone and address. A contact line shows only when its value is filled in and its “show” box is ticked.</p>}
       <div className="mt-4 grid gap-6 lg:grid-cols-2">
         <section aria-label="Edit" className="space-y-3">
-          <Field k="" value={work} path="" errors={errors} onChange={(v) => { setWork(v); setDirty(true); }} />
+          {kind === 'partners' ? <><PartnersFields content={work} onChange={v=>{setWork(v);setDirty(true);}} onUploading={setUploading}/>{errors.map((e,i)=><p key={i} role="alert" className="text-xs text-rose-700">{e.path}: {e.message}</p>)}</> : <Field k="" value={work} path="" errors={errors} onChange={(v) => { setWork(v); setDirty(true); }} />}
           <div className="flex flex-wrap gap-2 pt-2">
-            <button type="button" disabled={busy || !dirty} onClick={save} className="rounded-xl bg-[#0D7187] px-4 py-2 text-sm font-bold text-white disabled:opacity-50" data-testid="pce-save">Save draft</button>
-            <button type="button" disabled={busy || !status.hasDraft || dirty || !status.hasUnpublishedChanges} onClick={publish} className="rounded-xl bg-emerald-700 px-4 py-2 text-sm font-bold text-white disabled:opacity-50" data-testid="pce-publish">Publish</button>
-            <button type="button" disabled={busy || !status.isPublished} onClick={unpublish} className="rounded-xl border border-slate-300 px-4 py-2 text-sm font-bold disabled:opacity-50" data-testid="pce-unpublish">Unpublish</button>
-            <button type="button" disabled={busy} onClick={resetToDefault} className="rounded-xl border border-slate-300 px-4 py-2 text-sm">Load built-in default</button>
+            <button type="button" disabled={uploading || busy || !dirty} onClick={save} className="rounded-xl bg-[#0D7187] px-4 py-2 text-sm font-bold text-white disabled:opacity-50" data-testid="pce-save">Save draft</button>
+            <button type="button" disabled={uploading || busy || !status.hasDraft || dirty || !status.hasUnpublishedChanges} onClick={publish} className="rounded-xl bg-emerald-700 px-4 py-2 text-sm font-bold text-white disabled:opacity-50" data-testid="pce-publish">Publish</button>
+            <button type="button" disabled={uploading || busy || !status.isPublished} onClick={unpublish} className="rounded-xl border border-slate-300 px-4 py-2 text-sm font-bold disabled:opacity-50" data-testid="pce-unpublish">Unpublish</button>
+            <button type="button" disabled={uploading || busy} onClick={resetToDefault} className="rounded-xl border border-slate-300 px-4 py-2 text-sm">Load built-in default</button>
           </div>
         </section>
         <section aria-label="Preview of the saved edits (not live)" className="min-w-0">

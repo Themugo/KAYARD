@@ -1,0 +1,13 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> kayard-backend@2.0.0 test
+> npm run test:jest && npm run test:vitest && npm run test:node
+
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> kayard-backend@2.0.0 test:jest
+> node --max-old-space-size=6144 --experimental-vm-modules ./node_modules/jest/bin/jest.js --forceExit --passWithNoTests
+
+(node:31) ExperimentalWarning: VM Modules is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+Killed
