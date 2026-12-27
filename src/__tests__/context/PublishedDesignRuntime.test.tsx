@@ -6,7 +6,8 @@ vi.mock('../../api/api', async () => {
   const preview = await import('../../services/designPreview');
   return { adminAPI: { getPublicConfig: () => Promise.resolve(preview.applyPreviewToPublicConfig(publicConfig)) } };
 });
-vi.mock('../../services/adApi', () => ({ getVisibleAdSlots: () => Promise.resolve([]) }));
+const ads = vi.hoisted(() => ({ getVisibleAdSlots: vi.fn() }));
+vi.mock('../../services/adApi', () => ads);
 
 import { BrandingProvider, useBranding } from '../../context/BrandingContext';
 import { TopNoticeStrip } from '../../components/TopNoticeStrip';
@@ -21,7 +22,7 @@ const published = () => ({
     heroPresentation: { tickerEnabled: true, tickerFallbackText: 'Spring sale on now', tickerBackgroundColor: '#123456', tickerTextColor: '#FEFEFE', tickerHeightPx: 44 },
   },
 });
-beforeEach(() => { publicConfig = published(); sessionStorage.clear(); document.documentElement.removeAttribute('style'); });
+beforeEach(() => { ads.getVisibleAdSlots.mockResolvedValue([]); publicConfig = published(); sessionStorage.clear(); document.documentElement.removeAttribute('style'); });
 
 describe('the PUBLISHED design reaches the real public components', () => {
   test('branding provider applies colours, brand text and supported fonts site-wide', async () => {
@@ -54,6 +55,17 @@ describe('the PUBLISHED design reaches the real public components', () => {
     publicConfig.config.heroPresentation.tickerEnabled = false;
     const { container } = render(<TopNoticeStrip />);
     await waitFor(() => expect(container.textContent).not.toMatch(/Spring sale on now/));
+  });
+  test('support suppresses the promotional fallback and displays a published notice exactly once', async () => {
+    const {unmount}=render(<TopNoticeStrip supportCompact/>);
+    await waitFor(()=>expect(ads.getVisibleAdSlots).toHaveBeenCalled());
+    expect(screen.queryByText(/Spring sale on now/)).toBeNull();
+    unmount();
+    ads.getVisibleAdSlots.mockResolvedValue([{id:'one',title:'Scheduled maintenance',tagline:'Service update',buttonText:'Details',buttonUrl:'/about'}]);
+    render(<TopNoticeStrip supportCompact/>);
+    expect(await screen.findByText('Scheduled maintenance')).toBeTruthy();
+    expect(screen.getAllByText('Scheduled maintenance')).toHaveLength(1);
+    expect(screen.getByRole('link',{name:/Scheduled maintenance/i}).getAttribute('href')).toBe('/about');
   });
   test('an admin preview renders through the same components WITHOUT changing the published config', async () => {
     startPreview({ designId: 'x', name: 'Draft', config: {

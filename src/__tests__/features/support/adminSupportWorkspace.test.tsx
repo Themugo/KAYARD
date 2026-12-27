@@ -20,7 +20,7 @@ const metrics = { total: 4, windowDays: 30, slaConfigured: false, byStatus: {}, 
 
 beforeEach(() => {
   vi.clearAllMocks();
-  api.getStaffQueue.mockResolvedValue({ cases: [row], total: 1, limit: 50, offset: 0 });
+  api.getStaffQueue.mockResolvedValue({ cases: [row], total: 1, limit: 50, offset: 0, capability: 'agent' });
   api.getStaffMetrics.mockResolvedValue({ metrics });
   api.getStaffTeam.mockResolvedValue({ staff: [{ id: 'a', name: 'Agent', role: 'technical_support' }] });
   api.getStaffCase.mockResolvedValue({ case: detail });
@@ -118,5 +118,40 @@ describe('AdminSupportWorkspace', () => {
     fireEvent.click(await screen.findByText('Escrow stuck'));
     await screen.findByText('Internal note');
     expect(api.getStaffCase).toHaveBeenCalledWith(ID, undefined);
+  });
+
+  it('filters the authoritative queue by supported category', async () => {
+    render(<AdminSupportWorkspace/>);
+    await screen.findByText('Escrow stuck');
+    fireEvent.change(screen.getByLabelText('Category'),{target:{value:'service_provider'}});
+    await waitFor(()=>expect(api.getStaffQueue).toHaveBeenLastCalledWith(expect.objectContaining({category:'service_provider',offset:0})));
+  });
+  it('escalates to a real staff directory member with the expected row version', async () => {
+    api.staffUpdateCase.mockResolvedValue({case:{...detail,status:'escalated'}});
+    render(<AdminSupportWorkspace/>);
+    fireEvent.click(await screen.findByText('Escrow stuck'));
+    fireEvent.change(await screen.findByLabelText(/Escalate to authorized/),{target:{value:'a'}});
+    fireEvent.click(screen.getByRole('button',{name:'Escalate case'}));
+    await waitFor(()=>expect(api.staffUpdateCase).toHaveBeenCalledWith(ID,{status:'escalated',escalatedTo:'a',expectedVersion:3}));
+  });
+  it('discards late details when a different case is selected', async () => {
+    const second={...row,id:'22222222-2222-4222-8222-222222222222',subject:'Another case'};
+    api.getStaffQueue.mockResolvedValue({cases:[row,second],total:2,limit:50,offset:0,capability:'agent'});
+    let resolveOld: ((v:unknown)=>void) | undefined;
+    api.getStaffCase.mockImplementationOnce(()=>new Promise(r=>{resolveOld=r;})).mockResolvedValueOnce({case:{...detail,...second,description:'Second case description',messages:[]}});
+    render(<AdminSupportWorkspace/>);
+    fireEvent.click(await screen.findByText('Escrow stuck'));
+    fireEvent.click(screen.getByText('Another case'));
+    await screen.findByText('Second case description');
+    resolveOld?.({case:detail});
+    await waitFor(()=>expect(screen.queryByText('suspect fraud')).toBeNull());
+    expect(screen.getByText('Second case description')).toBeTruthy();
+  });
+  it('does not infer agent permissions from a queue without explicit capability', async () => {
+    api.getStaffQueue.mockResolvedValue({cases:[row],total:1});
+    render(<AdminSupportWorkspace/>);
+    await screen.findByRole('alert');
+    expect(screen.queryByText('Escrow stuck')).toBeNull();
+    expect(api.getStaffCase).not.toHaveBeenCalled();
   });
 });

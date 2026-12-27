@@ -149,6 +149,7 @@ const DB_ERROR_MAP = {
   SUPPORT_TICKET_CLOSED: [409, "This case is closed. Open a new case if you still need help."],
   SUPPORT_REOPEN_WINDOW_EXPIRED: [409, "This case was resolved too long ago to reply. Open a new case."],
   SUPPORT_INTERNAL_FORBIDDEN: [403, "Not allowed."],
+  SUPPORT_ASSIGNED_TO_OTHER: [403, "This case is assigned to another agent. Reassign it to yourself before working on it."],
   SUPPORT_TRANSITION_INVALID: [409, "That status change is not allowed from the current status."],
   SUPPORT_RESOLUTION_NOTE_REQUIRED: [400, "Add a resolution note before resolving."],
   SUPPORT_ASSIGNEE_INVALID: [400, "Choose an active support staff member."],

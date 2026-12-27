@@ -116,7 +116,7 @@ function AppInner() {
   // until their custom CSS and interactive states have been verified.
   useEffect(() => {
     const section = new URLSearchParams(location.search).get('section');
-    const ready = ['marketplace', 'auctions', 'discovery', 'escrow'].includes(activeNav) ||
+    const ready = ['marketplace', 'auctions', 'discovery', 'escrow', 'support'].includes(activeNav) ||
       (activeNav === 'dealer-dashboard' && (!section || section === 'overview' || section === 'reputation'));
     if (ready) document.documentElement.dataset.darkReady = 'true';
     else delete document.documentElement.dataset.darkReady;
@@ -618,11 +618,11 @@ function AppInner() {
   const publicShellClass = privateWorkspaceNavs.has(activeNav) ? '' : 'kayard-public-shell ';
 
   return (
-    <div className="min-h-screen bg-[#F6FAF9] text-[#0A3340] flex flex-col font-sans">
+    <div data-kayard-page={activeNav} className="min-h-screen bg-[#F6FAF9] text-[#0A3340] flex flex-col font-sans">
       {/* 0. Top notice/advertisement strip - real, backend-driven,
           admin-managed entirely through the Ad Manager panel, no code
           changes needed to add/edit/recolor/remove an entry. */}
-      {!privateWorkspaceNavs.has(activeNav) && <TopNoticeStrip />}
+      {!privateWorkspaceNavs.has(activeNav) && (activeNav === "support" ? <TopNoticeStrip supportCompact /> : <TopNoticeStrip />)}
 
       {/* 1. Header Navigation */}
       <SkipLink />
@@ -660,7 +660,7 @@ function AppInner() {
             Keep page-history controls on internal routes, but do not insert a
             second navigation band above the homepage hero. */}
         {/* The dealer workspace is full-bleed and carries its own page-history controls in its header. */}
-        {activeNav !== 'marketplace' && activeNav !== 'dealer-dashboard' && <PageJourneyNavigation adminHref={isAdmin ? '/admin' : undefined} />}
+        {activeNav !== 'marketplace' && activeNav !== 'dealer-dashboard' && activeNav !== 'support' && <PageJourneyNavigation adminHref={isAdmin ? '/admin' : undefined} />}
         <Suspense fallback={
           <div className="min-h-[420px] flex items-center justify-center px-6" role="status" aria-live="polite">
             <div className="text-center">
@@ -810,7 +810,7 @@ function AppInner() {
           )}
 
           {activeNav === 'support' && (
-            <SupportView user={user} onOpenAuth={handleOpenAuth} onNavigate={(nav) => setActiveNav(nav)} />
+            <SupportView user={isAuth && !authLoading && authUser?.role ? user : null} onOpenAuth={handleOpenAuth} onNavigate={(nav) => setActiveNav(nav)} />
           )}
 
           {/* Fixed: 'broadcast' (LiveAuctionBroadcastPage) removed

@@ -18,10 +18,15 @@ await dealer.raw('/api/v1/auth/login', { method: 'POST', body: { email: dealer.e
 
 // ---------------- Support
 const subject = `Journey support ${uid()}`;
-const c1 = await customer.raw('/api/support', { method: 'POST', body: { category: 'general', subject, description: 'Please help with my account journey.', idempotencyKey: 'sup-' + uid() } });
+const createPayload = { category: 'general', subject, description: 'Please help with my account journey.', idempotencyKey: 'sup-' + uid() };
+const c1 = await customer.raw('/api/support', { method: 'POST', body: createPayload });
 const tid = q(`select id from support_tickets where subject='${subject}'`);
 check('S1. a customer raises a support case (201) and it is stored open, owned by them', c1.status === 201 && q(`select status||':'||(user_id='${customer.id}')::text from support_tickets where id='${tid}'`) === 'open:true', [c1.status, c1.j]);
-const dup = await customer.raw('/api/support', { method: 'POST', body: { category: 'general', subject, description: 'Please help with my account journey.', idempotencyKey: 'sup-dup' } });
+const dup = await customer.raw('/api/support', { method: 'POST', body: createPayload });
+check('S1a. same idempotency key returns the existing case and creates no duplicate', dup.status === 200 && dup.j?.deduplicated === true && dup.j?.case?.id === tid && q(`select count(*) from support_tickets where subject='${subject}'`) === '1', [dup.status,dup.j?.deduplicated]);
+const list = await customer.raw('/api/support/my-tickets?limit=1&offset=0');
+check('S1b. owner sees the created case in the paginated list and real reference', list.status === 200 && list.j?.cases?.[0]?.id === tid && list.j?.cases?.[0]?.ticketNumber === c1.j?.case?.ticketNumber, list.status);
+
 const o1 = await other.raw(`/api/support/${tid}`);
 check('S2. another customer cannot read the case', [403, 404].includes(o1.status), o1.status);
 const q1 = await agent.raw('/api/support/staff/queue'); const q2 = await moderator.raw('/api/support/staff/queue'); const q3 = await customer.raw('/api/support/staff/queue');
@@ -41,6 +46,34 @@ const bad = await agent.raw(`/api/support/staff/${tid}`, { method: 'PATCH', body
 check('S8. an illegal transition (resolved -> open) is refused and the status is unchanged', bad.status >= 400 && q(`select status from support_tickets where id='${tid}'`) === 'resolved', [bad.status, bad.j]);
 const hrq = await (await makeUser({ tag: 'hr28', dbRole: 'hr' })).raw('/api/support/staff/queue');
 check('S9. unrelated staff (HR) cannot read the support queue', hrq.status === 403, hrq.status);
+
+// Extended customer/staff lifecycle, real HTTP and SQL on the disposable database.
+const previousVersion = Number(q(`select row_version from support_tickets where id='${tid}'`));
+const reopen = await customer.raw(`/api/support/${tid}/messages`, {method:'POST',body:{content:'The problem remains, please reopen.'}});
+check('S10. eligible customer reply reopens resolved case', reopen.status === 200 && reopen.j?.reopened === true && reopen.j?.case?.status === 'open', reopen.status);
+const stale = await agent.raw(`/api/support/staff/${tid}`, {method:'PATCH',body:{status:'in_progress',expectedVersion:previousVersion}});
+check('S11. stale row version cannot overwrite reopened case', stale.status === 409 && q(`select status from support_tickets where id='${tid}'`) === 'open', stale.status);
+const assigned = await agent.raw(`/api/support/staff/${tid}`, {method:'PATCH',body:{assignedTo:agent.id,expectedVersion:reopen.j?.case?.rowVersion || Number(q(`select row_version from support_tickets where id='${tid}'`))}});
+check('S12. agent takes ownership through canonical assignment API', assigned.status === 200 && assigned.j?.case?.assignedTo?.id === agent.id, assigned.status);
+const agent2 = await makeUser({tag:'agent2sup28',dbRole:'technical_support'});
+const workOther = await agent2.raw(`/api/support/staff/${tid}/messages`,{method:'POST',body:{content:'Not my assigned case'}});
+check('S13. other agent cannot reply to assigned case', workOther.status === 403, workOther.status);
+const rejectedAtomic = q(`DO $$ BEGIN BEGIN PERFORM kayard_support_append_message('${tid}','${agent2.id}','staff','bad',false,14); RAISE EXCEPTION 'unexpected allowed'; EXCEPTION WHEN raise_exception THEN IF SQLERRM <> 'SUPPORT_ASSIGNED_TO_OTHER' THEN RAISE; END IF; END; END $$;`);
+check('S14. direct service-role RPC guard rejects other assigned agent under row lock', rejectedAtomic === '', rejectedAtomic);
+const rejectedAtomicUpdate = q(`DO $$ BEGIN BEGIN PERFORM kayard_support_update_case('${tid}','${agent2.id}',NULL,'in_progress',NULL,NULL,NULL,NULL,false); RAISE EXCEPTION 'unexpected allowed'; EXCEPTION WHEN raise_exception THEN IF SQLERRM <> 'SUPPORT_ASSIGNED_TO_OTHER' THEN RAISE; END IF; END; END $$;`);
+check('S15. direct RPC also refuses unauthorized assigned case status update', rejectedAtomicUpdate === '', rejectedAtomicUpdate);
+const escalated = await agent.raw(`/api/support/staff/${tid}`,{method:'PATCH',body:{status:'escalated',escalatedTo:agent2.id,expectedVersion:assigned.j?.case?.rowVersion}});
+check('S16. escalation records authorized agent and supported status', escalated.status === 200 && escalated.j?.case?.status === 'escalated' && escalated.j?.case?.escalatedTo?.id === agent2.id, escalated.status);
+const noReason = await admin.raw(`/api/support/staff/${tid}`);
+const withReason = await admin.raw(`/api/support/staff/${tid}?reason=Quality%20review%20of%20customer%20case`);
+check('S17. oversight requires reason and hides internal notes', noReason.status === 400 && withReason.status === 200 && withReason.j?.case?.readOnly === true && !JSON.stringify(withReason.j).includes('verified identity'), [noReason.status,withReason.status]);
+const resolved = await agent.raw(`/api/support/staff/${tid}`,{method:'PATCH',body:{status:'resolved',resolutionNote:'Final resolution recorded',expectedVersion:escalated.j?.case?.rowVersion}});
+const rating = await customer.raw(`/api/support/${tid}/rate`,{method:'POST',body:{rating:5,comment:'Helpful'}});
+const ratingDup = await customer.raw(`/api/support/${tid}/rate`,{method:'POST',body:{rating:4}});
+check('S18. resolved case can be rated once by owner', resolved.status === 200 && rating.status === 200 && rating.j?.case?.rating === 5 && ratingDup.status === 409,[resolved.status,rating.status,ratingDup.status]);
+const closed = await agent.raw(`/api/support/staff/${tid}`,{method:'PATCH',body:{status:'closed',expectedVersion:Number(q(`select row_version from support_tickets where id='${tid}'`))}});
+const closedReply = await customer.raw(`/api/support/${tid}/messages`,{method:'POST',body:{content:'Closed case reply'}});
+check('S19. closed case rejects new replies', closed.status === 200 && closedReply.status === 409 && closed.j?.case?.status === 'closed',[closed.status,closedReply.status]);
 
 // ---------------- Moderation
 const car = (title, extra = '') => q(`insert into cars(title,brand,model,year,price,status,dealer_id,sold${extra ? ',' + extra.split('=')[0] : ''}) values ('${title} ${uid()}','Mazda','CX-5',2019,3000000,'available','${dealer.id}',false${extra ? ',' + extra.split('=')[1] : ''}) returning id`).split('\n')[0];

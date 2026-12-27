@@ -22,6 +22,7 @@ export interface SupportCaseSummary {
   resolvedAt: string | null;
   rated: boolean;
   messageCount: number;
+  references?: SupportReference[];
 }
 
 export interface SupportCase extends SupportCaseSummary {
@@ -97,8 +98,12 @@ export const getSupportConfig = () => supportFetch<{ success: boolean } & Suppor
 export const createSupportCase = (payload: CreateCasePayload) =>
   supportFetch<{ success: boolean; case: SupportCase; referenceLinked: boolean | null; deduplicated: boolean }>('/api/support', { method: 'POST', body: payload });
 
-export const getMySupportCases = () =>
-  supportFetch<{ success: boolean; cases: SupportCaseSummary[]; total: number }>('/api/support/my-tickets');
+export const getMySupportCases = (params: { limit?: number; offset?: number } = {}) => {
+  const query = new URLSearchParams();
+  if (params.limit !== undefined) query.set('limit', String(params.limit));
+  if (params.offset !== undefined) query.set('offset', String(params.offset));
+  return supportFetch<{ success: boolean; cases: SupportCaseSummary[]; total: number }>(`/api/support/my-tickets${query.size ? `?${query}` : ''}`);
+};
 
 export const getSupportCase = (id: string) =>
   supportFetch<{ success: boolean; case: SupportCase }>(`/api/support/${encodeURIComponent(id)}`);

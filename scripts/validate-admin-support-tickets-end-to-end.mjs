@@ -8,6 +8,8 @@ const routes = fs.readFileSync('backend/routes/supportRoutes.js', 'utf8');
 const adminRoutes = fs.readFileSync('backend/routes/supportTicketAdminRoutes.js', 'utf8');
 const service = fs.readFileSync('backend/services/support/supportCase.service.js', 'utf8');
 const migration = fs.readFileSync('supabase/migrations/20261009150000_support_resolution_hardening.sql', 'utf8');
+const rename = fs.readFileSync('supabase/migrations/20261220120000_kayard_identifier_rename.sql', 'utf8');
+const renamedFunctions = rename.includes("p.proname LIKE 'kayad%'") && rename.includes("v_new := 'kayard' || substr(r.proname, 6)") && rename.includes('ALTER FUNCTION public.%I(%s) RENAME TO %I');
 const tests = fs.readFileSync('src/__tests__/features/support/adminSupportWorkspace.test.tsx', 'utf8');
 const checks = [
   ['Queue and metrics requests fail independently', ui.includes('Promise.allSettled')],
@@ -31,7 +33,7 @@ const checks = [
   ['Legacy admin aliases retain viewer and agent authorization', adminRoutes.includes('router.use(protect, requireSupportViewer)') && adminRoutes.includes('requireSupportAgent')],
   ['Staff metrics are exposed through the canonical controller', controller.includes('svc.supportMetrics')],
   ['Writes use atomic support RPCs', service.includes('kayard_support_append_message') && service.includes('kayard_support_update_case')],
-  ['Migration defines support metrics RPC', migration.includes('CREATE OR REPLACE FUNCTION kayard_support_metrics')],
+  ['Migration defines support metrics RPC', migration.includes('CREATE OR REPLACE FUNCTION kayard_support_metrics') || (migration.includes('CREATE OR REPLACE FUNCTION kayad_support_metrics') && renamedFunctions)],
   ['Regression test covers metrics outage', tests.includes('keeps the case queue usable when metrics are unavailable')],
   ['Regression test covers queue outage and false empty state', tests.includes('does not show a false empty queue when queue loading fails')],
   ['Regression test covers malformed queue response', tests.includes('rejects malformed queue responses instead of presenting them as empty')],

@@ -56,7 +56,7 @@ const notify = (args) => emitCommunication(args).catch((e) => logError("Support 
 export async function createCase(user, body) {
   const input = validateCreateInput(body);
   const userId = uid(user);
-  const { linked, columns } = await resolveReference(input.reference, userId);
+  const { columns } = await resolveReference(input.reference, userId);
   const result = await rpc("kayard_support_create_case", {
     p_user_id: userId,
     p_category: input.category,
@@ -75,7 +75,13 @@ export async function createCase(user, body) {
     });
   }
   const t = await loadOwned(result.id, userId, CUSTOMER_DETAIL_COLUMNS);
-  return { case: customerDetail(t, { reopenWindowDays: reopenWindowDays() }), referenceLinked: linked, deduplicated: Boolean(result.deduplicated) };
+  const detail = customerDetail(t, { reopenWindowDays: reopenWindowDays() });
+  // A replay may return an existing case with different related fields.
+  // Do not claim a reference is linked merely because the attempted input was eligible.
+  const referenceLinked = input.reference
+    ? detail.references.some(ref => ref.kind === input.reference.kind && String(ref.id).toLowerCase() === String(input.reference.id).toLowerCase())
+    : null;
+  return { case: detail, referenceLinked, deduplicated: Boolean(result.deduplicated) };
 }
 
 export async function listOwnCases(user, { limit = 50, offset = 0 } = {}) {

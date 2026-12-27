@@ -21,7 +21,7 @@ export function safeTickerHref(value?: string | null): string | null {
   }
 }
 
-export const TopNoticeStrip: React.FC = () => {
+export const TopNoticeStrip: React.FC<{ supportCompact?: boolean }> = ({ supportCompact = false }) => {
   const [slots, setSlots] = useState<AdSlot[]>([]);
   const [loaded, setLoaded] = useState(false);
   const [fadeIndex, setFadeIndex] = useState(0);
@@ -89,6 +89,19 @@ export const TopNoticeStrip: React.FC = () => {
   }, [fadeIndex, slots.length]);
 
   if (!heroTickerConfig.enabled) return null;
+
+  // The support entry does not use a promotional fallback/marquee. Real
+  // admin-published notices are preserved and displayed exactly once.
+  if (supportCompact) {
+    if (!loaded || slots.length === 0) return null;
+    return <div role="region" aria-label="KAYARD.KE notices" className="flex flex-wrap items-center justify-center gap-x-5 gap-y-1 px-4 py-1.5 text-xs" style={{backgroundColor:heroTickerConfig.backgroundColor,color:heroTickerConfig.textColor}}>
+      {slots.map(slot => {
+        const href = safeTickerHref(slot.buttonUrl);
+        const copy = <><strong>{kenyaOnlyTickerCopy(slot.title)}</strong>{slot.tagline && <> — {kenyaOnlyTickerCopy(slot.tagline)}</>}{slot.buttonText && <> · {kenyaOnlyTickerCopy(slot.buttonText)}</>}</>;
+        return href ? <a key={slot.id} href={href} className="underline underline-offset-2">{copy}</a> : <span key={slot.id}>{copy}</span>;
+      })}
+    </div>;
+  }
 
   const pauseControl = (
     <button type="button" onClick={() => setPaused((value) => !value)} aria-pressed={paused} aria-label={paused ? 'Resume KAYARD.KE notices' : 'Pause KAYARD.KE notices'}
