@@ -22,7 +22,7 @@ interface ProviderFiltersProps {
 const field = 'w-full px-3 py-2.5 rounded-lg border border-[#BDE5DE] outline-none focus:border-[#13B8A6] bg-white min-h-[44px]';
 
 export default function ProviderFilters({ filters, onChange, taxonomy, makes, locationState, onUseLocation, onClearLocation }: ProviderFiltersProps) {
-  const category = taxonomy?.categories.find((c) => c.code === filters.category) || null;
+  const category = taxonomy?.categories?.find((c) => c.code === filters.category) || null;
   const hasPoint = typeof filters.nearLat === 'number' && typeof filters.nearLng === 'number';
 
   return (

@@ -1,0 +1,244 @@
+{
+  "baseline_reference": "7684892da06a52322f40820b877a4c51247d096e",
+  "baseline_tree_reference": "ed4903e9f5b760af847240a719bb8dad776a0454",
+  "comparison": "local starting snapshot, not a claim about current remote main",
+  "source_changes": [
+    {
+      "path": "backend/schemas/publicContent.schema.js",
+      "change": "modified",
+      "sha256_before": "c5e14e2ad275df47be7ffe2fc5462289f6dc864428524f6e7d65ef3dcc4b1b4b",
+      "sha256_after": "6f006d76b9045f876135c8cda5dbbcfddadc7d4694abfc1a197e4399184a713f"
+    },
+    {
+      "path": "backend/services/publicContent.service.js",
+      "change": "modified",
+      "sha256_before": "dfce47674febea24c1a27d2df3dd426663ed7df737ad8bb4125a8716dc3f2baa",
+      "sha256_after": "21e350365d90d9f09f1383db7237c14390a22c37bacc4386b7de11a1df1371fe"
+    },
+    {
+      "path": "backend/tests/regression/homepagePartners.test.js",
+      "change": "modified",
+      "sha256_before": "4ee09d05a986f773f4d0484453023759d0b9a9c684cd274b85bc4c6039facdba",
+      "sha256_after": "565ab793c9834eabd60f3ed08889b164619f5a09e4c4a5e42caf94cfac955892"
+    },
+    {
+      "path": "docs/auto-services-redesign/BASELINE-AUDIT.md",
+      "change": "added",
+      "sha256_before": null,
+      "sha256_after": "a16dda060b05bf22fa05a200a4e564386234218011a159c154ac8240e3f5c663"
+    },
+    {
+      "path": "docs/auto-services-redesign/IMPLEMENTATION-REPORT.md",
+      "change": "added",
+      "sha256_before": null,
+      "sha256_after": "186d4b5a870346cdad051bab3b9152c0dba68d672dbb9336cb3af222908f9c3c"
+    },
+    {
+      "path": "public/auto-services/hero-inspection.webp",
+      "change": "added",
+      "sha256_before": null,
+      "sha256_after": "b3d75a1b1d83be4052ff5ee5af175e57a3fa32f428152738e52d1235da61453c"
+    },
+    {
+      "path": "scripts/validate-auto-services-business-hardening.mjs",
+      "change": "modified",
+      "sha256_before": "3360671fe7725fc5f1815c2faf230620933d984cd6670979135f1f5cd54fe5e1",
+      "sha256_after": "74399b9f079b09def26c69b30749ed1deea1654e9631b28cc3e02baa1aa9b57b"
+    },
+    {
+      "path": "scripts/validate-auto-services-mobile-polish.mjs",
+      "change": "modified",
+      "sha256_before": "1e225ba0c2f4ded439e110fcec7fc32edd536bb063f8c5ebe20c34fb0f8648f7",
+      "sha256_after": "f0630a2448eb01860ed7bb86ae8cb44366f95e9e8abfeda7cde1b0ec213a3c1a"
+    },
+    {
+      "path": "scripts/validate-inspection-marketplace.mjs",
+      "change": "modified",
+      "sha256_before": "b4bc2b89949a3e4cc50c4d50d68bb03ec7b5146e03d247303bcb128f9e399d11",
+      "sha256_after": "e94b443c11d36869277f7d5534721e361fe8968c74a14fd42362f38fca5835ac"
+    },
+    {
+      "path": "scripts/validate-public-auto-services-boundary.mjs",
+      "change": "modified",
+      "sha256_before": "0499eccda3ec8efb8aa4bdd9d7312c3b7725d3518eeca41a8de1c8f989f0e540",
+      "sha256_after": "d54899212fc85e66638c83db73fcc65e871148dbaa9c7a4c93cceca696218172"
+    },
+    {
+      "path": "src/App.tsx",
+      "change": "modified",
+      "sha256_before": "ded2040f11ca8ea4a359bcfd7576075b36d4ddb7f7dfbe79fec1194ac5a3922d",
+      "sha256_after": "667b7b18059afd12ddfab1888165d42861bbcc62ed569859bde1346af3817a79"
+    },
+    {
+      "path": "src/__tests__/content/autoServicesContent.test.tsx",
+      "change": "added",
+      "sha256_before": null,
+      "sha256_after": "4776a5a3e0b85810131ba309438b97c328accafd6b86f8640b3ae6354a417c09"
+    },
+    {
+      "path": "src/__tests__/content/partners.test.tsx",
+      "change": "modified",
+      "sha256_before": "a5f85324ef70373eeeac35623529ab00230771076c04fe2007c7547b4157e98b",
+      "sha256_after": "c1f3d10d360edccc5d41de1b731028743104cc68f74c5b6b9925857f652e230f"
+    },
+    {
+      "path": "src/__tests__/features/automotive/serviceFinder.test.tsx",
+      "change": "modified",
+      "sha256_before": "b246577175d55c26800526e193122b31df6ebc2e9632c4d4dd2b7f1cc29e8fed",
+      "sha256_after": "6db55da59a9da3693cf4bcd5f3cb10c294facdc6b980ae60efdcd206884a8fe1"
+    },
+    {
+      "path": "src/__tests__/features/automotive/serviceFinderIntent.test.ts",
+      "change": "added",
+      "sha256_before": null,
+      "sha256_after": "e5cb1bacae2ce38b45c8c2218f692b3660397ada353701313546a0fe53314c0e"
+    },
+    {
+      "path": "src/__tests__/features/automotive/servicesHub.test.tsx",
+      "change": "modified",
+      "sha256_before": "6cc17db051face3b9741a7fd37655c5197043fee6023d40c85073549396b4c41",
+      "sha256_after": "c6ca67e18c3881e626d62d1d71b771d6f0a42fcaa0ff046cfab982aeb13b7fb9"
+    },
+    {
+      "path": "src/__tests__/features/inspections/InspectionsView.test.tsx",
+      "change": "modified",
+      "sha256_before": "7e037b0da8abe80bdf7e0c8e5debb126bf41580ea4bbca800d22622c832deed6",
+      "sha256_after": "efacc10e857a3d80a5a005464f257d872c8e6acf1f51f9bc603f801c111473f3"
+    },
+    {
+      "path": "src/components/home/PartnersStrip.tsx",
+      "change": "modified",
+      "sha256_before": "df972cb300586e2dc9e6788223422d7aaad9c6359c5c4eb186accd5a30fcc341",
+      "sha256_after": "73a4d0f6b7f0e4f7ece4bd9c0d20dbeee165f31366e88ecf5007ea17dca081fb"
+    },
+    {
+      "path": "src/components/navigation/navConfig.ts",
+      "change": "modified",
+      "sha256_before": "f21257a067688246c4170d14a3ed9750b6b027fd077fbe6e73a7515dd5621d22",
+      "sha256_after": "bdf5756e370841c3651324ca9c1fba5f26c5ac859d63d9c557e9e7b3b054299f"
+    },
+    {
+      "path": "src/config/publicPlatformRegistry.ts",
+      "change": "modified",
+      "sha256_before": "c8ee41e60a52166038106721cf808daff9e9adb7dd5df60fb684af0b17bd31d2",
+      "sha256_after": "7371d2da081f594ca639fa74446d0ee2c39640ab0e509c1e75e63aeefdd24443"
+    },
+    {
+      "path": "src/content/publicContentDefaults.ts",
+      "change": "modified",
+      "sha256_before": "2225847083bbe093a631e996d7d8141252336fa0f4bd4bbf8c20c74adce27f1a",
+      "sha256_after": "74b31d91359eb1983f5b9c3ccff52485959738dcdb24c7a188a7a58aa49e4825"
+    },
+    {
+      "path": "src/content/publicContentOptions.ts",
+      "change": "modified",
+      "sha256_before": "673b3f610d675ce8af98ac73b125ff3895351d140f65605a58883e70f86d1551",
+      "sha256_after": "7776b23e312fe48f15969360bd031400e7cc32188c9a24e5da8b86d2512e1940"
+    },
+    {
+      "path": "src/content/usePublicContent.ts",
+      "change": "modified",
+      "sha256_before": "9e1d1b17b5bacf40b9dca1fc01f46d24e58610bc5b0494f8b31a3f3471792c8d",
+      "sha256_after": "899230d725ee96471985effd42301601df5735e191ba5d32b7bfdc1df0ea631e"
+    },
+    {
+      "path": "src/features/InspectionMarketplace/components/ProviderFilters.tsx",
+      "change": "modified",
+      "sha256_before": "dfa305fc73da3661ef96ecd91fbb4b09b20ae3dec858d91828b3414aa59e17ff",
+      "sha256_after": "e30bfb2874a6f016e2c599b25d32864dc5a0c9726277e8e1af585924eb919e88"
+    },
+    {
+      "path": "src/features/InspectionMarketplace/pages/InspectionMarketplacePage.tsx",
+      "change": "modified",
+      "sha256_before": "13efb35a6b4bda38717e19d13f8f4823b591e38a41926779581f5dcfb5c4fdb0",
+      "sha256_after": "e14c301ad75ff8e272e95703732130a99c4fa6a44b0de3c6ff8e8c8aea7a56df"
+    },
+    {
+      "path": "src/features/InspectionMarketplace/pages/ProviderProfilePage.tsx",
+      "change": "modified",
+      "sha256_before": "c53226ce44615756592f1c7b37d3cf72d607a6b01c62971d3f0c486f531162e3",
+      "sha256_after": "10a25ed47b3ed0c29fd099011c7e8b69a09eaac6b43a808aba28af6cba886791"
+    },
+    {
+      "path": "src/features/InspectionMarketplace/services/api.ts",
+      "change": "modified",
+      "sha256_before": "6602549a95bd1312e6f62828d0bcb520ee7a82f79ad04c038ea926c303713b56",
+      "sha256_after": "f175ddcbd6f1accbbcab6fbd345defa7bcaf571ee362eea9cadd9cefcc46127c"
+    },
+    {
+      "path": "src/features/InspectionsView/AutoServicesHome.tsx",
+      "change": "added",
+      "sha256_before": null,
+      "sha256_after": "636831afdbaacc1768be50a586e9cbbe2483f06b9193ec03d059e515a8df6ff1"
+    },
+    {
+      "path": "src/features/InspectionsView/autoServicesHome.css",
+      "change": "modified",
+      "sha256_before": "926d935a659d1db8c69410f3b95190b4c05401a7732e6114a06771097fc3ecb3",
+      "sha256_after": "45fc4c1fe138c395b4e2790e8f921fb37d028ece367c05ab4a2f72ee82233a5c"
+    },
+    {
+      "path": "src/features/InspectionsView/serviceFinderIntent.ts",
+      "change": "added",
+      "sha256_before": null,
+      "sha256_after": "30c8fbed46a8a0f4cd5c8c0f047f6d5db0df71105923b13e2e015e2488d5fe4b"
+    },
+    {
+      "path": "src/features/InspectionsView.tsx",
+      "change": "modified",
+      "sha256_before": "32361d3535db6c01944e5551082bdfccce21cd907e74b3eefed0a75db7e110fd",
+      "sha256_after": "4f2d1ea82d6b8410cb7640382aff9222ff7409da619e30f6a8ebe3f5fa3a652d"
+    },
+    {
+      "path": "src/features/OwnershipPlatform/pages/PersonalBuyingModule.tsx",
+      "change": "modified",
+      "sha256_before": "0ae2275983dee1046dee6ef3c4d55ab74f9299cf2a08908374862c4a91dc2334",
+      "sha256_after": "b26b17320e3fa8cf00c64285a067ba3a07d95cc7089ed7e8fae17ed94e570f0a"
+    },
+    {
+      "path": "src/pages/admin/PartnersFields.tsx",
+      "change": "modified",
+      "sha256_before": "4792e41049e3a957f4656874ecce9a5ed046a1ebfe05a944000cdc653673e342",
+      "sha256_after": "454e807f5c63b9f2ffa23c338532f8d618f75a36cf885ed639acc84cefebb3cd"
+    },
+    {
+      "path": "src/pages/admin/PublicContentEditor.tsx",
+      "change": "modified",
+      "sha256_before": "77d8d7bbc47978a62031c5ed7eb7ee4a43baf3de71bd4e35969d2b5177792548",
+      "sha256_after": "3d3fe3d2bef0c05b3661ebb7899618044c9a6bd19e5f14e5aeb12935cc3af1d7"
+    },
+    {
+      "path": "src/pages/admin/PublicPlatformManagement.tsx",
+      "change": "modified",
+      "sha256_before": "fe831c99e43744eb5fcca0d51b71f46e9e184e1150d1e9ec4ea16d1a3278b05e",
+      "sha256_after": "8eff8245ec254f6a055e50a11892f4e4fe91dc4ffad42aef6b9188ba64da7593"
+    },
+    {
+      "path": "src/styles/dark-theme.generated.css",
+      "change": "modified",
+      "sha256_before": "a6da6a5a5b28c1e4a593230a50cc6c7df7f655c74c2505b777bd8c6caaa98138",
+      "sha256_after": "5d1b936af09a07e2697c9a01061bbd8031ea77f6445105b3fd366531bca25a86"
+    },
+    {
+      "path": "src/utils/navLocation.ts",
+      "change": "modified",
+      "sha256_before": "aff62c434b86d121db70ff084ffb88aa21147c3d06df44fe170a0f3e0bfe1da1",
+      "sha256_after": "e6a2556413d74fedfb58e08ca92637ddee3f078348869e0c481e50cb96b27502"
+    },
+    {
+      "path": "supabase/migrations/20261227231000_auto_services_public_content.sql",
+      "change": "added",
+      "sha256_before": null,
+      "sha256_after": "f3abef1ca7d59f0e79d7295f1ec9a942dc4d2b18be1b1376c7c898895c685d29"
+    }
+  ],
+  "runtime_files_excluded": [
+    "node_modules",
+    "dist",
+    "coverage",
+    "local .env except examples",
+    "local SQLite and database files",
+    "private key files"
+  ],
+  "notes": "Evidence files in docs/auto-services-redesign/evidence are excluded from changed-code inventory. Apply only after comparing current remote and preserving subsequent changes."
+}

@@ -5,13 +5,17 @@ import { ICON_OPTIONS, TARGET_OPTIONS, LEGAL_TARGET_OPTIONS, SOCIAL_PLATFORMS, C
 import { AboutView, HowItWorksView } from '../InfoPages';
 import { PublicFooterView } from '../../components/layout/PublicFooter';
 import PartnersFields, { PartnersPreview } from './PartnersFields';
-import type { AboutContent, HowItWorksContent, FooterContent, PartnersContent } from '../../content/publicContentDefaults';
+import { AUTO_SERVICE_ASSETS, type AutoServicesContent, type AboutContent, type HowItWorksContent, type FooterContent, type PartnersContent } from '../../content/publicContentDefaults';
+
+import { AutoServicesHomeView } from '../../features/InspectionsView/AutoServicesHome';
 
 type Json = any;
 type Status = { hasDraft: boolean; draftRevision: number; isPublished: boolean; publishedRevision: number | null; publishedAt: string | null; hasUnpublishedChanges: boolean; draft: Json; published: Json };
 type FieldError = { path: string; message: string };
 
 const enumFor = (key: string, path: string): string[] | null => {
+  if (key === 'image' || key === 'heroImage') return [...AUTO_SERVICE_ASSETS];
+  if (key === 'heroPosition') return ['center','right'];
   if (key === 'icon') return ICON_OPTIONS;
   if (key === 'target' || key === 'linkTarget') return path.startsWith('legal.') ? LEGAL_TARGET_OPTIONS : TARGET_OPTIONS;
   if (key === 'platform') return SOCIAL_PLATFORMS;
@@ -141,6 +145,7 @@ export default function PublicContentEditor({ kind, onClose }: { kind: ContentKi
     if (kind === 'about') return <AboutView content={work as AboutContent} embedded />;
     if (kind === 'how_it_works') return <HowItWorksView content={work as HowItWorksContent} embedded />;
     if (kind === 'partners') return <PartnersPreview content={work as PartnersContent} />;
+    if (kind === 'auto_services') return <AutoServicesHomeView content={work as AutoServicesContent} preview />;
     return <PublicFooterView content={work as FooterContent} />;
   }, [kind, work]);
 
@@ -157,7 +162,7 @@ export default function PublicContentEditor({ kind, onClose }: { kind: ContentKi
       </p>
       {msg && <p role="status" className="mt-2 rounded-lg bg-slate-100 px-3 py-2 text-sm" data-testid="pce-message">{msg}</p>}
       {kind === 'footer' && <p className="mt-2 rounded-lg border border-warning/30 bg-warning/10 px-3 py-2 text-xs text-warning">Contact details are empty until the owner confirms the public email, telephone and address. A contact line shows only when its value is filled in and its “show” box is ticked.</p>}
-      <div className="mt-4 grid gap-6 lg:grid-cols-2">
+      <div className={`mt-4 grid gap-6 ${kind === 'auto_services' ? '' : 'lg:grid-cols-2'}`}>
         <section aria-label="Edit" className="space-y-3">
           {kind === 'partners' ? <><PartnersFields content={work} onChange={v=>{setWork(v);setDirty(true);}} onUploading={setUploading}/>{errors.map((e,i)=><p key={i} role="alert" className="text-xs text-rose-700">{e.path}: {e.message}</p>)}</> : <Field k="" value={work} path="" errors={errors} onChange={(v) => { setWork(v); setDirty(true); }} />}
           <div className="flex flex-wrap gap-2 pt-2">

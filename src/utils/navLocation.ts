@@ -54,7 +54,9 @@ export function navLocationFor(requested: string, currentHref: string): { nav: s
   if (dashboardSection) url.searchParams.set('section', dashboardSection);
   // `section` belongs to the personal dashboard and the dealer workspace only; any other destination drops a stale one.
   else if (nav !== 'dashboard' && nav !== 'dealer-dashboard') url.searchParams.delete('section');
-  if (nav !== 'inspection-marketplace') url.searchParams.delete('bookingRef');
+  if (nav !== 'inspection-marketplace') { url.searchParams.delete('bookingRef'); url.searchParams.delete('service'); url.searchParams.delete('providerRef'); }
+  else if (url.searchParams.has('service') && !['match','inspection','garage','roadside'].includes(url.searchParams.get('service') || '')) url.searchParams.delete('service');
+  if (nav === 'inspection-marketplace' && url.searchParams.has('providerRef') && !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(url.searchParams.get('providerRef') || '')) url.searchParams.delete('providerRef');
   if (nav !== 'inspections') url.searchParams.delete('action');
   if (nav !== 'auctions' && nav !== 'discovery') url.searchParams.delete('auctionTab');
   return { nav, href: `${url.pathname}${url.search}${url.hash}` };

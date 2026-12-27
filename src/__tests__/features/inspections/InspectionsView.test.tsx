@@ -34,8 +34,8 @@ describe('InspectionsView', () => {
     const onOpenAuth = vi.fn();
     renderView({ user: null, onOpenAuth });
     expect(screen.getByRole('heading', { level: 1 })).toBeTruthy();
-    fireEvent.click(screen.getAllByRole('button', { name: /Inspect a car before you buy/ })[0]);
-    expect(onOpenAuth).toHaveBeenCalledWith('/?nav=inspections&action=request');
+    fireEvent.click(screen.getByRole('button', { name: 'View Dashboard' }));
+    expect(onOpenAuth).toHaveBeenCalledWith('/?nav=dashboard&section=buying');
     expect(screen.queryByRole('tab', { name: 'My inspections' })).toBeNull();
     expect(screen.queryByRole('tab', { name: 'Reports' })).toBeNull();
     expect(screen.queryByText(/Sign in to see your inspection requests/)).toBeNull();
@@ -120,7 +120,7 @@ describe('InspectionsView', () => {
 
   it('does not expose private record tabs on the public service page', () => {
     renderView({ viewMode: 'public' });
-    expect(screen.getByRole('heading', { name: /Car services/ })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: /Drive with Confidence/i })).toBeTruthy();
     expect(screen.queryByRole('tab', { name: 'My inspections' })).toBeNull();
     expect(screen.queryByRole('tab', { name: 'Reports' })).toBeNull();
   });
@@ -128,7 +128,7 @@ describe('InspectionsView', () => {
   it('routes private inspection history to the account workspace from the public page', () => {
     const open = vi.fn();
     renderView({ viewMode: 'public', onOpenMyInspections: open });
-    fireEvent.click(screen.getByRole('button', { name: /My bookings and reports/ }));
+    fireEvent.click(screen.getByRole('button', { name: /View Dashboard/ }));
     expect(open).toHaveBeenCalledWith('mine');
   });
 

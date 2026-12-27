@@ -4,7 +4,7 @@
 // server-side validation authority; the admin form mirrors the limits only for convenience.
 import { z } from "zod";
 
-export const KINDS = Object.freeze(["about", "how_it_works", "footer", "partners"]);
+export const KINDS = Object.freeze(["about", "how_it_works", "footer", "partners", "auto_services"]);
 
 export const ICON_KEYS = Object.freeze(["car", "search", "message", "plus", "landmark", "gavel", "shield", "clipboard", "user", "store", "wrench", "lock", "eye", "lifebuoy"]);
 
@@ -113,14 +113,24 @@ const partnerWebsite = z.string().trim().max(300).refine(v => {
 const partner = z.object({
   id: z.string().uuid(), name: optionalText(100),
   logoUrl: z.string().regex(/^(?:|\/api\/public-content\/partners\/logo\/[a-f0-9]{64}\.(?:png|jpg|webp))$/),
-  websiteUrl: partnerWebsite, order: z.number().int().min(0).max(999), published: z.boolean(),
+  websiteUrl: partnerWebsite, altText: optionalText(150).optional(), description: optionalText(180).optional(), active: z.boolean().optional(), featured: z.boolean().optional(), order: z.number().int().min(0).max(999), published: z.boolean(),
   createdAt: z.string().datetime(), updatedAt: z.string().datetime(),
 }).strict().refine(p => !p.published || (!!p.name && !!p.logoUrl), "Published partners require a name and uploaded logo");
 export const partnersSchema = z.object({
   enabled: z.boolean(), heading: text(1, 80), showDesktop: z.boolean(), showMobile: z.boolean(),
   partners: z.array(partner).max(24).refine(a => new Set(a.map(p => p.id)).size === a.length, "Partner identifiers must be unique"),
 }).strict();
-const SCHEMAS = { about: aboutSchema, how_it_works: howItWorksSchema, footer: footerSchema, partners: partnersSchema };
+const autoServiceAsset = z.enum(['/auto-services/hero-inspection.webp','/auto-services/hero.webp','/auto-services/inspection.webp','/auto-services/garage.webp','/auto-services/provider.webp','/auto-services/roadside.webp']);
+const autoServiceCard = z.object({title:text(1,60),description:text(1,180),image:autoServiceAsset}).strict();
+const autoServiceGroup = z.object({heading:text(1,90),intro:text(1,180)}).strict();
+export const autoServicesSchema = z.object({
+  headline:text(1,72),subheadline:text(1,100),intro:text(1,180),heroImage:autoServiceAsset,heroPosition:z.enum(['center','right']),
+  inspection:autoServiceGroup,garage:autoServiceGroup,
+  cards:z.object({match:autoServiceCard,browse:autoServiceCard,garage:autoServiceCard,roadside:autoServiceCard}).strict(),
+  showPartners:z.boolean(),showJourney:z.boolean(),
+  journey:z.object({first:text(1,48),second:text(1,48),third:text(1,48),fourth:text(1,48),fifth:text(1,48)}).strict(),
+}).strict();
+const SCHEMAS = { auto_services: autoServicesSchema, about: aboutSchema, how_it_works: howItWorksSchema, footer: footerSchema, partners: partnersSchema };
 
 /** Validate content for a kind. Never throws. Returns { ok: true, value } or { ok: false, errors: [{path, message}] }. */
 export function validatePublicContent(kind, input) {

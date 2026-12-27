@@ -72,6 +72,7 @@ const DealerAuctionOperationCase = React.lazy(() => import('./pages/dealer/Deale
 const AuctionsView = React.lazy(() => import('./features/AuctionsView'));
 const EscrowView = React.lazy(() => import('./features/EscrowView'));
 const EscrowOperationsDesk = React.lazy(() => import('./features/escrow/EscrowOperationsDesk'));
+import { parseServiceIntent, serviceFinderHref, serviceFinderFilters, type ServiceFinderIntent } from './features/InspectionsView/serviceFinderIntent';
 const InspectionsView = React.lazy(() => import('./features/InspectionsView'));
 const DealerProfilePage = React.lazy(() => import('./components/dealer/DealerProfilePage').then((m) => ({ default: m.DealerProfilePage })));
 const DealersView = React.lazy(() => import('./features/DealersView'));
@@ -111,12 +112,12 @@ const navsWithOwnSignedOutPrompt = new Set(['chat', 'dealer-dashboard', 'dealers
 function AppInner() {
   const [activeNav, setActiveNavState] = useState<string>('marketplace');
   const location = useLocation();
-  // Activate the generated theme only on the audited homepage, auction discovery, public escrow and dealer
+  // Activate the generated theme only on the audited homepage, auction discovery, public escrow, Auto Services and dealer
   // overview/reputation surfaces. Other routes retain their existing theme
   // until their custom CSS and interactive states have been verified.
   useEffect(() => {
     const section = new URLSearchParams(location.search).get('section');
-    const ready = ['marketplace', 'auctions', 'discovery', 'escrow', 'support'].includes(activeNav) ||
+    const ready = ['marketplace', 'auctions', 'discovery', 'escrow', 'support', 'inspections'].includes(activeNav) ||
       (activeNav === 'dealer-dashboard' && (!section || section === 'overview' || section === 'reputation'));
     if (ready) document.documentElement.dataset.darkReady = 'true';
     else delete document.documentElement.dataset.darkReady;
@@ -270,7 +271,10 @@ function AppInner() {
   }, [activeNav, authLoading, sessionStatus, isAuth, isAdmin, isDealer, authUser?.role, location, navigate, setActiveNav]);
   const [selectedCounty, setSelectedCounty] = useState<string>('All Kenya');
   // Where the services finder opens from the global navigation / hub (a canonical taxonomy category, or none).
-  const [finderLaunch, setFinderLaunch] = useState<{ category?: string; nonce: number }>({ nonce: 0 });
+  const rawProviderRef = new URLSearchParams(location.search).get('providerRef');
+  const providerReference = rawProviderRef && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(rawProviderRef) ? rawProviderRef : null;
+  const finderIntent = parseServiceIntent(new URLSearchParams(location.search).get('service'));
+  const openServiceFinder = useCallback((intent: ServiceFinderIntent) => navigate(serviceFinderHref(intent)), [navigate]);
   const [inspectionLaunch, setInspectionLaunch] = useState<{ vehicle: Vehicle | null; tab: 'service' | 'mine' | 'reports'; action: 'request' | 'apply-provider' | 'manage-business' | null; nonce: number }>({ vehicle: null, tab: 'service', action: null, nonce: 0 });
   const [personalInspectionTab, setPersonalInspectionTab] = useState<'mine' | 'reports'>('mine');
   const [searchQuery, setSearchQuery] = useState<string>('');
@@ -590,8 +594,8 @@ function AppInner() {
     // `services:*` ids open an existing destination of the automotive services hub. They create no route.
     if (nav.startsWith('services:')) {
       const where = nav.slice('services:'.length);
-      if (where === 'find') { setFinderLaunch((p) => ({ nonce: p.nonce + 1 })); setActiveNav('inspection-marketplace'); return; }
-      if (where === 'roadside') { setFinderLaunch((p) => ({ category: 'roadside_recovery', nonce: p.nonce + 1 })); setActiveNav('inspection-marketplace'); return; }
+      if (where === 'find') { openServiceFinder('garage'); return; }
+      if (where === 'roadside') { openServiceFinder('roadside'); return; }
       if (where === 'mine') { launchInspections({ tab: 'mine' }); return; }
       launchInspections({});
       return;
@@ -604,7 +608,7 @@ function AppInner() {
       return;
     }
     setActiveNav(nav);
-  }, [launchInspections, openDealerSection, navigate]);
+  }, [launchInspections, openDealerSection, navigate, openServiceFinder]);
 
   const isMarketplaceSurface = activeNav === 'marketplace' || activeNav === 'saved';
   const privateWorkspaceNavs = new Set([
@@ -622,7 +626,7 @@ function AppInner() {
       {/* 0. Top notice/advertisement strip - real, backend-driven,
           admin-managed entirely through the Ad Manager panel, no code
           changes needed to add/edit/recolor/remove an entry. */}
-      {!privateWorkspaceNavs.has(activeNav) && (activeNav === "support" ? <TopNoticeStrip supportCompact /> : <TopNoticeStrip />)}
+      {!privateWorkspaceNavs.has(activeNav) && ((activeNav === "support" || activeNav === "inspections") ? <TopNoticeStrip supportCompact /> : <TopNoticeStrip />)}
 
       {/* 1. Header Navigation */}
       <SkipLink />
@@ -651,7 +655,7 @@ function AppInner() {
         className={
           activeNav === 'dealer-dashboard'
             ? 'flex-1 w-full min-w-0 max-w-none mx-0 p-0 space-y-0'
-            : isMarketplaceSurface
+            : isMarketplaceSurface || activeNav === 'inspections'
             ? `${publicShellClass}flex-1 w-full min-w-0 max-w-none mx-0 px-0 py-0 ${showPublicMobileDock ? 'pb-[calc(7rem+env(safe-area-inset-bottom)+12px)]' : ''} lg:pb-0 space-y-0 overflow-x-clip`
             : `${publicShellClass}flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 ${showPublicMobileDock ? 'pb-[calc(7rem+env(safe-area-inset-bottom)+12px)]' : 'pb-6'} lg:pb-6 space-y-6`
         }
@@ -660,7 +664,7 @@ function AppInner() {
             Keep page-history controls on internal routes, but do not insert a
             second navigation band above the homepage hero. */}
         {/* The dealer workspace is full-bleed and carries its own page-history controls in its header. */}
-        {activeNav !== 'marketplace' && activeNav !== 'dealer-dashboard' && activeNav !== 'support' && <PageJourneyNavigation adminHref={isAdmin ? '/admin' : undefined} />}
+        {activeNav !== 'marketplace' && activeNav !== 'dealer-dashboard' && activeNav !== 'support' && activeNav !== 'inspections' && <PageJourneyNavigation adminHref={isAdmin ? '/admin' : undefined} />}
         <Suspense fallback={
           <div className="min-h-[420px] flex items-center justify-center px-6" role="status" aria-live="polite">
             <div className="text-center">
@@ -746,22 +750,31 @@ function AppInner() {
               onOpenSupport={() => setActiveNav('support')}
               onOpenRegister={handleOpenRegister}
               onViewVehicleDetails={handleOpenVehicleDetails}
-              onOpenInspectionMarketplace={(category) => { setFinderLaunch((p) => ({ category, nonce: p.nonce + 1 })); setActiveNav('inspection-marketplace'); }}
+              onOpenInspectionMarketplace={(category) => openServiceFinder(category === 'pre_purchase_inspection' ? 'inspection' : category === 'roadside_recovery' ? 'roadside' : 'all')}
+              onOpenServiceFinder={openServiceFinder}
               onOpenMyInspections={(tab) => launchInspections({ tab })}
             />
           )}
 
           {activeNav === 'inspection-marketplace' && (
             <InspectionMarketplacePage
-              key={finderLaunch.nonce}
+              key={finderIntent}
               confirmationReference={new URLSearchParams(location.search).get('bookingRef')}
               onConfirmationReference={(reference) => {
                 const params = new URLSearchParams(location.search);
-                if (reference !== null) params.set('bookingRef', reference); else params.delete('bookingRef');
+                if (reference !== null) { params.set('bookingRef', reference); params.delete('providerRef'); } else params.delete('bookingRef');
                 navigate({ pathname: location.pathname, search: params.toString(), hash: location.hash });
               }}
               onReturnToServices={() => setActiveNav('inspections')}
-              initialFilters={finderLaunch.category ? { category: finderLaunch.category } : undefined}
+              providerReference={providerReference}
+              onProviderReference={(reference) => {
+                const params = new URLSearchParams(location.search);
+                if (reference) params.set('providerRef', reference); else params.delete('providerRef');
+                navigate({ pathname: location.pathname, search: params.toString() });
+              }}
+              onRequireAuth={!user?.id ? () => navigate(buildAuthPath('login', { next: location.pathname + location.search })) : undefined}
+              initialFilters={serviceFinderFilters(finderIntent)}
+              serviceIntent={finderIntent}
               onViewMyInspections={() => launchInspections({ tab: 'mine' })}
               onApplyAsProvider={() => launchInspections({ action: 'apply-provider' })}
             />

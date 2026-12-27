@@ -52,7 +52,7 @@ export const PUBLIC_PLATFORM_GROUPS: ManagementGroup[] = [
   {
     id: 'homepage', number: 2, label: 'Homepage Management', summary: 'Hero, featured vehicles and promotional placements.',
     entries: [
-      { id: 'homepage-partners', label: 'Homepage partner strip', path: '/admin/public-platform?edit=partners', where: 'Draft, preview, publish', status: 'partial', source: 'public_content_documents (kind partners)', consumer: 'Homepage', note: 'Requires the partner asset migration and release certification; publish only approved partners.' },
+      { id: 'homepage-partners', label: 'Homepage partner strip', path: '/admin/public-platform?edit=partners', where: 'Draft, preview, publish', status: 'partial', source: 'public_content_documents (kind partners)', consumer: 'Homepage and Auto Services', note: 'Requires the partner asset migration and release certification; publish only approved partners.' },
       { id: 'hero-slides', label: 'Hero slides and presentation', path: '/', where: 'Hero editor (admin sees it on the homepage)', status: 'live', source: 'hero slides, platform_config.heroPresentation', consumer: 'Homepage hero' },
       { id: 'featured', label: 'Featured vehicles and campaigns', path: '/admin/featured-vehicles', status: 'live', source: 'featured_vehicle_campaigns', consumer: 'Homepage hero and featured rail' },
       { id: 'home-sections', label: 'Homepage section order and visibility', path: null, status: 'code-only', source: 'VehicleMarketplace component', consumer: 'Homepage', note: 'No admin control exists. Candidate for a typed section registry.' },
@@ -80,6 +80,7 @@ export const PUBLIC_PLATFORM_GROUPS: ManagementGroup[] = [
     entries: [
       { id: 'onboarding', label: 'Dealer onboarding policy', path: '/admin/settings?tab=onboarding', where: 'Settings > Onboarding', status: 'live', source: 'system_settings.onboarding_policy', consumer: 'Registration flow', note: 'The single control location. The Command Centre tab now only points here.' },
       { id: 'paperwork', label: 'Dealer paperwork policy', path: '/admin/settings', where: 'Settings > Dealer paperwork', status: 'live', source: 'system_settings.dealer_paperwork_policy', consumer: 'Dealer onboarding' },
+      { id: 'auto-services-content', label: 'Auto Services public page', path: '/admin/public-platform?edit=auto_services', where: 'Draft, preview, publish', status: 'partial', source: 'public_content_documents (kind auto_services)', consumer: 'Auto Services landing page', note: 'Requires the additive content-kind migration. Actions and business rules remain fixed.' },
       { id: 'inspections', label: 'Inspections', path: '/admin/inspections', status: 'live', source: 'inspection_* tables', consumer: 'Inspection marketplace' },
       { id: 'auctions', label: 'Auctions', path: '/admin/auctions', status: 'live', source: 'auction_* tables', consumer: 'Auction pages' },
       { id: 'support', label: 'Customer support', path: '/admin/support-tickets', status: 'live', source: 'support_tickets', consumer: 'Support page' },

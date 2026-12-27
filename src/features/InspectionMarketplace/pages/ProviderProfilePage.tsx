@@ -21,13 +21,15 @@ interface ProviderProfilePageProps {
   error?: string | null;
   onBack: () => void;
   onBook: () => void;
+  onRequireAuth?: () => void;
   taxonomy?: ServiceTaxonomy | null;
 }
 
-export default function ProviderProfilePage({ provider, loading, error, onBack, onBook, taxonomy = null }: ProviderProfilePageProps) {
+export default function ProviderProfilePage({ provider, loading, error, onBack, onBook, onRequireAuth, taxonomy = null }: ProviderProfilePageProps) {
   const packages = provider.packages || [];
   const [aff, setAff] = useState<{ state: 'idle' | 'busy' | 'ok' | 'error'; text?: string }>({ state: 'idle' });
   const requestAffiliation = async () => {
+    if (onRequireAuth) { onRequireAuth(); return; }
     setAff({ state: 'busy' });
     try {
       await automotiveApi.requestAffiliation(provider.id);
@@ -38,6 +40,12 @@ export default function ProviderProfilePage({ provider, loading, error, onBack, 
     }
   };
   const caps = provider.capabilities || [];
+  const requestableCategories = caps.filter(c=>c.status === 'verified' && c.category !== 'pre_purchase_inspection')
+    .filter(c=>provider.availability?.acceptingAssignments !== false || c.category === 'roadside_recovery')
+    .filter((c,i,a)=>a.findIndex(x=>x.category===c.category)===i)
+    .map(c=>({code:c.category,label:categoryLabel(taxonomy,c.category)}));
+  const phone = provider.contact?.phone;
+  const dialable = typeof phone === 'string' && /^\+?[0-9 ()-]{7,24}$/.test(phone) ? phone.replace(/[ ()-]/g,'') : null;
 
   return (
     <div className="min-h-screen" style={{ backgroundColor: COLORS.bg }}>
@@ -107,7 +115,7 @@ export default function ProviderProfilePage({ provider, loading, error, onBack, 
                     <Info label="Location" value={[provider.location.address, provider.location.town, provider.location.county].filter(Boolean).join(', ')} icon={<MapPin size={17} />} />
                     <Info label="Service model" value={[provider.operatingModel.hasWorkshop && 'Workshop', provider.operatingModel.offersMobile && 'Mobile'].filter(Boolean).join(' · ') || 'Published services'} icon={<Wrench size={17} />} />
                     <Info label="Availability" value={[provider.operatingModel.sameDayAvailable && 'Same day', provider.operatingModel.weekendAvailable && 'Weekends'].filter(Boolean).join(' · ') || 'By published slots'} icon={<Clock size={17} />} />
-                    {provider.contact.phone && <Info label="Provider contact" value={provider.contact.phone} icon={<Phone size={17} />} />}
+                    {phone && <Info label="Provider contact" value={phone} icon={<Phone size={17} />} />}{dialable && <a className="inline-flex items-center gap-2 font-semibold underline min-h-[44px]" href={`tel:${dialable}`}><Phone size={17} aria-hidden="true"/>Call provider</a>}
                   </div>
 
                   {provider.specializations.inspectionTypes?.length > 0 && <TagSection title="Inspection services" items={provider.specializations.inspectionTypes} />}
@@ -130,9 +138,9 @@ export default function ProviderProfilePage({ provider, loading, error, onBack, 
                     <p className="text-xs" style={{ color: COLORS.muted }}>Asks the business to confirm you as part of its team.</p>
                     {aff.text && <p role={aff.state === 'error' ? 'alert' : 'status'} className="text-xs mt-1" style={{ color: aff.state === 'error' ? '#b91c1c' : COLORS.navy }}>{aff.text}</p>}
                   </div>
-                  {provider.businessModel?.code === 'garage_business' && provider.verification.status === 'verified' && (provider.availability?.acceptingAssignments !== false || caps.some((c) => c.status === 'verified' && c.category === 'roadside_recovery')) && (
-                    <RequestServiceForm providerId={provider.id} garageName={provider.tradingName || provider.companyName}
-                      categories={caps.filter((c) => c.status === 'verified' && c.category !== 'pre_purchase_inspection').filter((c) => provider.availability?.acceptingAssignments !== false || c.category === 'roadside_recovery').filter((c, i, a) => a.findIndex((x) => x.category === c.category) === i).map((c) => ({ code: c.category, label: categoryLabel(taxonomy, c.category) }))} />
+                  {provider.businessModel?.code === 'garage_business' && provider.verification.status === 'verified' && requestableCategories.length > 0 && (
+                    onRequireAuth ? <button type="button" onClick={onRequireAuth} className="mt-4 w-full min-h-[44px] rounded-xl border border-[#0F766E] font-bold text-[#0F766E]">Sign in to request a service</button> :
+                    <RequestServiceForm providerId={provider.id} garageName={provider.tradingName || provider.companyName} categories={requestableCategories}/>
                   )}
                   <p className="text-xs mt-3 text-center" style={{ color: COLORS.muted }}>Availability is checked again when you choose a time. Roadside help is not dispatched or tracked by KAYARD.KE.</p>
                 </aside>

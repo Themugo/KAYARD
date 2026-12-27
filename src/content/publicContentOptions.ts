@@ -4,4 +4,4 @@ export const ICON_OPTIONS = ['car', 'search', 'message', 'plus', 'landmark', 'ga
 export const TARGET_OPTIONS = ['/?nav=marketplace', '/?nav=dealers', '/?nav=auctions', '/?nav=inspection-marketplace', '/?nav=kayardlive', '/?nav=escrow', '/?nav=financing', '/?nav=support', '/register', '/how-it-works', '/about', '/terms', '/privacy'];
 export const LEGAL_TARGET_OPTIONS = ['/terms', '/privacy', '/?nav=support'];
 export const SOCIAL_PLATFORMS = ['facebook', 'instagram', 'x', 'tiktok', 'youtube', 'linkedin', 'whatsapp'];
-export const CONTENT_LABEL: Record<string, string> = { about: 'About page', how_it_works: 'How it works page', footer: 'Footer', partners: 'Homepage partners' };
+export const CONTENT_LABEL: Record<string, string> = { about: 'About page', how_it_works: 'How it works page', footer: 'Footer', partners: 'Homepage partners', auto_services: 'Auto Services page' };

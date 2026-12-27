@@ -288,7 +288,7 @@ export const inspectionApi = {
     const response = await apiClient.get<Booking>(
       `/api/inspection/bookings/${encodeURIComponent(reference)}`
     );
-    return unwrapInspectionResponse(response);
+    return unwrapInspectionResponse<Booking>(response);
   },
 
   /** The customer accepts a delivered inspection. Closes the booking (settlement-eligible); blocked while a dispute is open. */

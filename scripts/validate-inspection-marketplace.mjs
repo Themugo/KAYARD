@@ -56,7 +56,7 @@ pass('fake marketplace headline stats were removed',
   !page.includes('5,000+') && !page.includes("East Africa's largest vehicle inspection marketplace"));
 pass('public provider search defaults to verified profiles', discovery.includes(".eq('verification_status', 'verified')") && discovery.includes(".eq('lifecycle_stage', 'ACTIVE')") && discovery.includes(".eq('status', 'active')"));
 pass('public provider profile rejects inactive or unverified providers', /isEligibleProviderRow\(provider\)/.test(provider) && /p\.status === 'active' && p\.verification_status === 'verified' && p\.lifecycle_stage === 'ACTIVE'/.test(discovery)); // R16B: one shared predicate, behaviour pinned by r16bPublicDiscovery.test.js
-pass('marketplace selection opens provider profile before booking', page.includes('ProviderProfilePage') && page.includes('onBook={() => setBookingProvider(selectedProvider)}'));
+pass('marketplace selection opens provider profile before booking', page.includes('ProviderProfilePage') && page.includes('onBook={() => onRequireAuth ? onRequireAuth() : setBookingProvider(selectedProvider)}'));
 pass('booking request has no client discount authority', !api.includes('discount?: number'));
 pass('booking total is derived only from canonical package price plus server mobile fee', booking.includes('const basePrice = Number(pkg.price);') && booking.includes('const totalPrice = basePrice + mobileFee;'));
 pass('stored booking discount is server-controlled', booking.includes('discount: 0'));

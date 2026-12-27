@@ -61,7 +61,7 @@ describe('Partner publishing route and storage behaviour (isolated database and 
   const url=(await upload.json()).data.url;const file=url.split('/').pop();
   expect((await request('/partners/logo/'+file)).status).toBe(404);
   expect((await request('/admin/partners/logo/'+file)).status).toBe(200);
-  const content={...blank,partners:[entry(url),entry(url,{id:'123e4567-e89b-42d3-a456-426614174001',name:'Draft only',published:false})]};
+  const content={...blank,partners:[entry(url),entry(url,{id:'123e4567-e89b-42d3-a456-426614174001',name:'Draft only',published:false}),entry(url,{id:'123e4567-e89b-42d3-a456-426614174002',name:'Inactive fixture',active:false})]};
   expect((await request('/admin/partners/draft','PUT',{content,expectedRevision:0})).status).toBe(200);
   expect((await request('/partners')).status).toBe(404);
   expect((await request('/admin/partners/publish','POST',{expectedRevision:0})).status).toBe(409);
@@ -83,5 +83,33 @@ describe('Partner publishing route and storage behaviour (isolated database and 
   expect((await request('/admin/partners/draft','PUT',{content:{...blank,partners:[entry(a.url,{websiteUrl:'javascript:alert(1)'})]},expectedRevision:0})).status).toBe(422);
   expect((await request('/admin/partners/draft','PUT',{content:blank,expectedRevision:0})).status).toBe(200);
   expect((await request('/admin/partners/draft','PUT',{content:blank,expectedRevision:0})).status).toBe(409);
+ });
+});
+
+const card={title:'Fixture card',description:'Fixture description',image:'/auto-services/garage.webp'};
+const group={heading:'Fixture heading',intro:'Fixture intro'};
+const autoContent={headline:'Fixture headline',subheadline:'Fixture subtitle',intro:'Fixture intro',heroImage:'/auto-services/hero-inspection.webp',heroPosition:'right',inspection:group,garage:group,cards:{match:card,browse:card,garage:card,roadside:card},showPartners:true,showJourney:true,journey:{first:'Select service',second:'Choose location',third:'Choose provider',fourth:'Book or contact',fifth:'Confirmation'}};
+describe('Auto Services content publishing (isolated DB/auth fixtures)',()=>{
+ beforeEach(()=>{doc={kind:'auto_services',draft:null,draft_revision:0,published:null,published_revision:null};});
+ test('only authorized editors can write, draft never leaks, revision conflict is enforced and publication can be withdrawn',async()=>{
+   expect((await request('/admin/auto_services')).status).toBe(401);
+   for(const role of ['user','dealer','support','admin']){
+     auth.user={id,role};
+     expect((await request('/admin/auto_services/draft','PUT',{content:autoContent,expectedRevision:0})).status).toBe(403);
+   }
+   auth.user=actor;
+   expect((await request('/admin/auto_services/draft','PUT',{content:{...autoContent,heroImage:'https://example.com/unapproved.jpg'},expectedRevision:0})).status).toBe(422);
+   expect((await request('/admin/auto_services/draft','PUT',{content:autoContent,expectedRevision:0})).status).toBe(200);
+   expect((await request('/auto_services')).status).toBe(404);
+   expect((await request('/admin/auto_services/publish','POST',{expectedRevision:0})).status).toBe(409);
+   expect((await request('/admin/auto_services/publish','POST',{expectedRevision:1})).status).toBe(200);
+   auth.user=null;
+   const published=await request('/auto_services');
+   expect(published.status).toBe(200);
+   expect((await published.json()).data).toEqual(autoContent);
+   auth.user=actor;
+   expect((await request('/admin/auto_services/unpublish','POST')).status).toBe(200);
+   auth.user=null;
+   expect((await request('/auto_services')).status).toBe(404);
  });
 });
