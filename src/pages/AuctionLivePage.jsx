@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, useMemo, useCallback, lazy, Suspense } from 'react';
+import './auction-room.css';
 import { Crown, Check, Lock, Zap } from 'lucide-react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { getIdFromPathPrefix } from '../utils/navigation';
@@ -23,6 +24,13 @@ import { AuctionDisclaimerInline } from '../components/auction';
 import { DomainPremiumHeader, DomainPremiumStats, DomainJourneyRail, DomainTrustStrip } from '../components/ui/DomainPremiumSurface';
 
 export default function AuctionLivePage() {
+  const location = useLocation();
+  const { user, isAuth } = useAuth();
+  // Never retain an earlier viewer's registration, outcome, certificate or payment details.
+  return <AuctionLiveRoom key={JSON.stringify([location.pathname, isAuth, user?.id])} />;
+}
+
+function AuctionLiveRoom() {
   // STAGE 3 MARKETPLACE/VEHICLE/AUCTION CONVERGENCE FIX: this app has no
   // react-router <Routes>/<Route> tree (confirmed: src/main.tsx only wraps
   // the app in <BrowserRouter>; src/App.tsx::AuthRouteSurface renders this
@@ -49,6 +57,14 @@ export default function AuctionLivePage() {
   const [termsAccepted, setTermsAccepted] = useState(false);
   const [settling, setSettling] = useState(false);
   const [outcome, setOutcome] = useState(null);
+  const [outcomeState, setOutcomeState] = useState('loading');
+  const [outcomeAttempt, setOutcomeAttempt] = useState(0);
+  const [paymentSubmitted, setPaymentSubmitted] = useState(false);
+  const [registrationError, setRegistrationError] = useState(false);
+  const [registrationAttempt, setRegistrationAttempt] = useState(0);
+  const bidLock = useRef(false);
+  const settlementLock = useRef(false);
+  const registrationLock = useRef(false);
   const [certificate, setCertificate] = useState(null);
   const [placing, setPlacing]     = useState(false);
   const [registration, setRegistration] = useState(null);
@@ -60,8 +76,10 @@ export default function AuctionLivePage() {
   const [currentBid, setCurrentBid] = useState(0);
   const [bidCount, setBidCount]   = useState(0);
   const [bidConfirmation, setBidConfirmation] = useState(false);
+  const [submittedBid, setSubmittedBid] = useState(0);
   const [lastBidder, setLastBidder] = useState('');
   const bidListRef = useRef(null);
+  const latestBid = useRef(0);
 
   // Derived from `car` state. Declared here, ahead of every effect below that
   // reads them in a dependency array or callback body — referencing a `const`
@@ -72,6 +90,7 @@ export default function AuctionLivePage() {
   const manualCollection = roomState?.commitment?.collectionMode === 'manual' || registrationSetup?.config?.commitment?.collectionMode === 'manual';
   const refreshManualState = useCallback(() => { if (!id || !isAuth) return; auctionRegistrationAPI.get(id).then(d=>setRegistration(d.registration||null)).catch(()=>{}); auctionRegistrationAPI.securityPolicy(id).then(d=>setHighValueHold(d.hold||null)).catch(()=>{}); }, [id,isAuth]);
   const commitmentOnly = roomState?.biddingMode === 'commitment_only' || registrationSetup?.config?.biddingMode === 'commitment_only';
+  const isOwner = Boolean(user?.id && car?.dealer && (String(user.id) === String(car.dealer.id || car.dealer._id || car.dealer)));
   const ended = !auctionLive && (car?.auctionStatus === 'ended' || car?.auctionStatus === 'sold');
 
   // The canonical auction detail response already includes the public bid
@@ -92,20 +111,20 @@ export default function AuctionLivePage() {
       if (cancelled) return;
       if (!auctionData?.auction) {
         const missing = new Error('Auction record missing from response');
-        missing.status = 404;
         throw missing;
       }
       const a = auctionData.auction || {};
       const c = a.car || {};
-      const normalized = { ...c, _id: c._id || a.carId || a.id, auctionStatus: (a.status === 'active' ? 'live' : (a.status || c.auctionStatus)), auctionEnd: a.endTime || c.auctionEnd, auctionStartTime: a.startTime || c.auctionStartTime, currentBid: Number(a.highestBid ?? c.currentBid ?? c.price ?? a.startingBid ?? 0), bidsCount: Number(a.bidCount ?? c.bidsCount ?? 0), price: Number(c.price ?? a.startingBid ?? 0), bidIncrement: Number(a.bidIncrement || c.bidIncrement || 0) };
+      const normalized = { ...c, _id: c._id || a.carId || a.id, auctionStatus: (a.status === 'active' ? 'live' : (a.status || c.auctionStatus)), auctionEnd: a.endTime || c.auctionEnd, auctionStartTime: a.startTime || c.auctionStartTime, currentBid: Number(a.highestBid || c.currentBid || a.startingBid || c.price || 0), bidsCount: Number(a.bidCount ?? c.bidsCount ?? 0), price: Number(c.price ?? a.startingBid ?? 0), bidIncrement: Number(a.bidIncrement || c.bidIncrement || 0) };
       setCar(normalized);
-      setCurrentBid(normalized.currentBid || normalized.price || 0);
+      latestBid.current = normalized.currentBid || normalized.price || 0;
+      setCurrentBid(latestBid.current);
       setBidCount(normalized.bidsCount || 0);
       const bs = Array.isArray(auctionData.bids) ? auctionData.bids : [];
       setBids(bs.slice(0, 30));
       const configuredIncrement = Number(a.bidIncrement || c.bidIncrement || 0);
-      const minNext = (normalized.currentBid || normalized.price || 0) + (configuredIncrement || 1000);
-      setBidAmount(String(minNext));
+      const minNext = latestBid.current + configuredIncrement;
+      setBidAmount(configuredIncrement > 0 ? String(minNext) : '');
     }).catch((err) => {
       if (cancelled) return;
       setCar(null);
@@ -131,17 +150,18 @@ export default function AuctionLivePage() {
 
   useEffect(() => {
     let cancelled = false;
-    setRegistration(null); setRegistrationSetup(null); setTermsAccepted(false);
+    setRegistration(null); setRegistrationSetup(null); setTermsAccepted(false); setRegistrationError(false);
     if (!id || !isAuth) return;
     setRegistrationLoading(true);
     auctionRegistrationAPI.get(id)
       .then((data) => { if (!cancelled) { setRegistration(data.registration || null); setRegistrationSetup(data.setup || null); } })
       .catch((err) => {
+        if (!cancelled) setRegistrationError(true);
         if (!cancelled && err?.response?.status === 403 && err?.response?.data?.message) toast(err.response.data.message, 'error');
       })
       .finally(() => { if (!cancelled) setRegistrationLoading(false); });
     return () => { cancelled = true; };
-  }, [id, isAuth, user?.id]);
+  }, [id, isAuth, user?.id, registrationAttempt]);
 
   // Asynchronous provider callbacks activate (or expire) a pass; the client never assumes payment success.
   useEffect(() => {
@@ -190,21 +210,56 @@ export default function AuctionLivePage() {
     return () => { cancelled = true; window.clearInterval(timer); };
   }, [id, isAuth, highValueHold?.status]);
 
+  // Closing and outcome creation are asynchronous. Poll even when the first read
+  // returns 404, and never infer a losing result from a transient failure.
   useEffect(() => {
-    if (!id || !isAuth) { setOutcome(null); return; }
-    const status = String(car?.auctionStatus || '').toLowerCase();
-    if (!['ended', 'sold'].includes(status)) return;
-    fetchAuctionOutcome(id).then((data) => setOutcome(data.outcome || null)).catch(() => setOutcome(null));
-  }, [id, isAuth, car?.auctionStatus]);
+    if (!id || !isAuth || !ended || registrationLoading || registrationError || (!registration && !isOwner)) return;
+    let cancelled = false;
+    let inFlight = false;
+    const refresh = async () => {
+      if (inFlight) return;
+      inFlight = true;
+      try {
+        const data = await fetchAuctionOutcome(id);
+        if (cancelled) return;
+        const value = data?.outcome;
+        if (!value?.status) { setOutcomeState('preparing'); return; }
+        setOutcome({
+          ...value,
+          winner_user_id: value.winnerUserId ?? value.winner_user_id,
+          payment_status: value.paymentStatus ?? value.payment_status,
+          payment_due_amount: value.paymentDueAmount ?? value.payment_due_amount,
+          winning_amount: value.winningAmount ?? value.winning_amount,
+          settlement_mode: value.settlementMode ?? value.settlement_mode,
+          escrow_id: value.escrowId ?? value.escrow_id,
+          winnerPaymentPending: data.winnerPaymentPending === true,
+        });
+        setOutcomeState('ready');
+      } catch (err) {
+        if (cancelled) return;
+        const status = Number(err?.status ?? err?.response?.status);
+        const message = err?.responseData?.message ?? err?.response?.data?.message ?? err?.message;
+        if (status === 403 && message === 'Not authorized to view this auction outcome') {
+          setOutcome(null); setOutcomeState('nonparticipant');
+        } else {
+          setOutcomeState(status === 404 ? 'preparing' : 'unavailable');
+        }
+      } finally { inFlight = false; }
+    };
+    void refresh();
+    const timer = window.setInterval(refresh, 10000);
+    return () => { cancelled = true; window.clearInterval(timer); };
+  }, [id, isAuth, ended, registrationLoading, registrationError, registration?.id, registration?.status, isOwner, outcomeAttempt]);
 
   const handleRegister = async () => {
     if (!isAuth) { navigate(loginPathFor(location)); return; }
-    if (roomState?.biddingRoomClosed || roomState?.registrationOpen === false) {
+    if (!roomState?.registrationOpen || registrationError || registrationLock.current) {
       toast('Bidding room is closed. You can watch the live auction, but new bidders cannot join.', 'info');
       return;
     }
     const termsVersion = registrationSetup?.config?.termsVersion;
     if (!termsVersion || !termsAccepted) { toast('Review and accept the current auction terms before registering.', 'error'); return; }
+    registrationLock.current = true;
     try {
       setRegistrationLoading(true);
       const data = await auctionRegistrationAPI.register(id, { termsVersion, acceptTerms: termsAccepted, idempotencyKey: `${id}:${user?.id}:registration` });
@@ -212,10 +267,12 @@ export default function AuctionLivePage() {
       toast(data.registration?.status === 'active' ? 'Registration complete. You are cleared to bid.' : 'Registration started. Complete the required commitment to activate bidding.', 'success');
     } catch (err) {
       toast(err.response?.data?.message || 'Unable to register for this auction', 'error');
-    } finally { setRegistrationLoading(false); }
+    } finally { registrationLock.current = false; setRegistrationLoading(false); }
   };
 
   const handleRefreshEligibility = async () => {
+    if (registrationLock.current || !roomState?.registrationOpen) return;
+    registrationLock.current = true;
     try {
       setRegistrationLoading(true);
       const data = await auctionRegistrationAPI.refreshEligibility(id);
@@ -229,15 +286,17 @@ export default function AuctionLivePage() {
     } catch (err) {
       toast(err.response?.data?.message || "Unable to re-check bidder eligibility", "error");
     } finally {
+      registrationLock.current = false;
       setRegistrationLoading(false);
     }
   };
 
   const handleCommitment = async () => {
-    if (roomState?.biddingRoomClosed) {
+    if (!roomState?.registrationOpen || registrationLock.current || registration?.commitment_status === 'payment_pending') {
       toast('Bidding room is closed. An incomplete registration cannot be activated after bidding starts.', 'info');
       return;
     }
+    registrationLock.current = true;
     try {
       setRegistrationLoading(true);
       const data = await auctionRegistrationAPI.initiateCommitment(id);
@@ -245,7 +304,7 @@ export default function AuctionLivePage() {
       toast('M-Pesa commitment initiated. Complete the payment on your phone; your bidder pass activates after provider confirmation.', 'info');
     } catch (err) {
       toast(err.response?.data?.message || 'Unable to initiate auction commitment', 'error');
-    } finally { setRegistrationLoading(false); }
+    } finally { registrationLock.current = false; setRegistrationLoading(false); }
   };
 
   // Join auction room via Socket.IO
@@ -253,18 +312,22 @@ export default function AuctionLivePage() {
     if (!id) return;
     const channel = joinAuction(id, {
       onBid: (newBid) => {
-        setCurrentBid(newBid.amount);
+        const amount = Number(newBid?.amount);
+        if (String(newBid?.roomId || id) !== String(id) || !Number.isFinite(amount) || amount <= latestBid.current) return;
+        latestBid.current = amount;
+        setCurrentBid(amount);
         setBidCount(prev => prev + 1);
-        setBids(prev => [newBid, ...prev].slice(0, 30));
+        setBids(prev => [{ ...newBid, amount, createdAt: newBid.createdAt || newBid.time }, ...prev].slice(0, 30));
         setLastBidder(newBid?.bidderTag || 'Another bidder');
-        const minNext = newBid.amount + Number(registrationSetup?.config?.bidIncrement || roomState?.bidIncrement || car?.bidIncrement || 1000);
-        setBidAmount(String(minNext));
+        const increment = Number(registrationSetup?.config?.bidIncrement || roomState?.bidIncrement || car?.bidIncrement || 0);
+        if (increment > 0) setBidAmount(String(amount + increment));
         bidListRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
       },
       onCarUpdate: (updated) => {
         const endedEvent = updated?.auction_status === 'ended' || updated?.auctionStatus === 'ended' || updated?.event === 'auctionEnded' || updated?.phase === 'ended';
         const current = Number(updated?.currentBid ?? updated?.highestBid ?? 0);
-        if (current > 0) setCurrentBid(current);
+        if (String(updated?.roomId || id) !== String(id)) return;
+        if (current > latestBid.current) { latestBid.current = current; setCurrentBid(current); }
         if (updated?.auctionEnd || updated?.newEndTime) setCar((prev) => prev ? { ...prev, auctionEnd: updated.auctionEnd || updated.newEndTime } : prev);
         if (endedEvent) {
           setCar((prev) => prev ? { ...prev, auctionStatus: 'ended', allowBid: false } : prev);
@@ -280,13 +343,18 @@ export default function AuctionLivePage() {
   // a websocket is interrupted, a mobile network changes, or an event is missed.
   useEffect(() => {
     if (!id || !car || ended) return;
+    let cancelled = false;
+    let inFlight = false;
     const refreshAuthoritativeState = async () => {
+      if (inFlight) return;
+      inFlight = true;
       try {
         const data = await fetchAuction(id);
-        const a = data.auction || {};
+        if (cancelled || !data?.auction) return;
+        const a = data.auction;
         const c = a.car || {};
         const nextStatus = a.status === 'active' ? 'live' : (a.status || c.auctionStatus);
-        const nextCurrentBid = Number(a.highestBid ?? c.currentBid ?? c.price ?? a.startingBid ?? 0);
+        const nextCurrentBid = Number(a.highestBid || c.currentBid || a.startingBid || c.price || 0);
         const nextBidCount = Number(a.bidCount ?? c.bidsCount ?? 0);
         setCar((previous) => previous ? {
           ...previous,
@@ -296,47 +364,55 @@ export default function AuctionLivePage() {
           auctionStartTime: a.startTime || c.auctionStartTime || previous.auctionStartTime,
           currentBid: nextCurrentBid,
           bidsCount: nextBidCount,
-          bidIncrement: Number(a.bidIncrement || c.bidIncrement || previous.bidIncrement || 1000),
+          bidIncrement: Number(a.bidIncrement || c.bidIncrement || previous.bidIncrement || 0),
         } : previous);
-        setCurrentBid(nextCurrentBid);
-        setBidCount(nextBidCount);
-        if (Array.isArray(data.bids) && data.bids.length) setBids(data.bids.slice(0, 30));
+        if (nextCurrentBid >= latestBid.current || nextStatus === 'ended') {
+          latestBid.current = nextCurrentBid;
+          setCurrentBid(nextCurrentBid);
+          setBidCount(nextBidCount);
+          if (Array.isArray(data.bids)) setBids(data.bids.slice(0, 30));
+        }
       } catch {
         // Preserve the last known authoritative state; socket reconnect and the
         // next reconciliation attempt will recover without flashing an error.
-      }
+      } finally { inFlight = false; }
     };
     void refreshAuthoritativeState();
     const intervalMs = connected ? 30000 : 10000;
     const timer = window.setInterval(refreshAuthoritativeState, intervalMs);
-    return () => window.clearInterval(timer);
+    return () => { cancelled = true; window.clearInterval(timer); };
   }, [id, car?.auctionStatus, ended, connected]);
 
   const handlePlaceBid = async () => {
-    if (!isAuth || registration?.status !== 'active' || !roomState?.biddingOpen) { toast('This is a watch-only room until your registered bidder pass is active and bidding opens.', 'info'); return; }
+    if (bidLock.current || !isAuth || isOwner || ended || registration?.status !== 'active' || !roomState?.biddingOpen || !securityPolicy || bidIncrement <= 0) { toast('This is a watch-only room until your registered bidder pass is active and bidding opens.', 'info'); return; }
     const amount = Number(bidAmount);
-    const threshold = Number(securityPolicy?.highValueBidThresholdKes || 5000000);
+    const threshold = Number(securityPolicy?.highValueBidThresholdKes);
+    if (!Number.isFinite(threshold) || threshold <= 0) return;
     if (amount > threshold && !['held', 'applied'].includes(String(highValueHold?.status || '').toLowerCase())) {
       toast('Complete the high-value security deposit and wait for M-Pesa confirmation before bidding above the threshold.', 'error');
       return;
     }
-    if (amount <= currentBid) {
-      toast(`Bid must be above ${formatKES(currentBid)}`, 'error'); return;
+    if (!Number.isFinite(amount) || amount < minBid) {
+      toast(`Minimum bid is ${formatKES(minBid)}`, 'error'); return;
     }
+    bidLock.current = true;
     setPlacing(true);
     try {
       const data = await placeBid(id, amount);
       if (data.marketConfirmed === true) { toast('Your bid is confirmed.', 'success'); }
-      else { setBidConfirmation(true); toast('Bid request sent. Complete the KAYARD.KE M-Pesa confirmation to make the bid market-active.', 'info'); }
+      else { setSubmittedBid(amount); setBidConfirmation(true); toast('Bid request sent. Complete the KAYARD.KE M-Pesa confirmation to make the bid market-active.', 'info'); }
     } catch (err) {
       toast(err instanceof BidApiError ? err.message : err?.response?.data?.message || 'Failed to place bid', 'error');
     } finally {
+      bidLock.current = false;
       setPlacing(false);
     }
   };
 
   const handleHighValueDeposit = async () => {
     if (!isAuth) { navigate(loginPathFor(location)); return; }
+    if (registrationLock.current || !securityPolicy || !roomState?.biddingOpen || registration?.status !== 'active' || isOwner || ['pending','held','applied'].includes(String(highValueHold?.status || '').toLowerCase())) return;
+    registrationLock.current = true;
     try {
       setRegistrationLoading(true);
       const data = await auctionRegistrationAPI.initiateHighValueDeposit(id);
@@ -345,45 +421,38 @@ export default function AuctionLivePage() {
     } catch (err) {
       toast(err.response?.data?.message || "Unable to initiate high-value security deposit", "error");
     } finally {
+      registrationLock.current = false;
       setRegistrationLoading(false);
     }
   };
 
   const handleWinnerSettlement = async () => {
-    if (!isAuth || !outcome) { navigate(loginPathFor(location)); return; }
+    if (!isAuth) { navigate(loginPathFor(location)); return; }
+    if (!canSettle || settlementLock.current) return;
+    settlementLock.current = true;
     setSettling(true);
     try {
-      const mode = String(outcome.settlement_mode || registrationSetup?.config?.settlement?.mode || 'direct');
+      const mode = String(outcome.settlement_mode || roomState?.settlementMode || registrationSetup?.config?.settlement?.mode || '');
       if (mode === 'escrow' && outcome.escrow_id) {
         navigate(`/?nav=escrow&escrowId=${encodeURIComponent(outcome.escrow_id)}`);
         return;
       }
+      if (mode !== 'direct') { toast('Settlement instructions are not available yet. Please try again shortly.', 'info'); return; }
       if (commitmentOnly && mode === 'direct') { document.getElementById('auction-dealer-balance')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
       const phone = String(user?.phone || '').trim();
       if (!phone || user?.phoneVerified !== true) { toast('A verified phone number is required to initiate winner payment. Update your profile first.', 'error'); navigate('/?nav=profile'); return; }
       const payment = await initiateAuctionWinnerPayment(id, phone);
       if (payment?.success === false) throw new Error(payment.message || 'Winner payment is already being processed');
-      setOutcome((previous) => previous ? { ...previous, payment_status: 'pending' } : previous);
+      setPaymentSubmitted(true);
+      setOutcomeAttempt(attempt => attempt + 1);
       toast('Winner payment initiated. Complete the M-Pesa prompt; settlement is not complete until provider confirmation.', 'info');
     } catch (err) {
-      toast(err?.message || 'Unable to initiate winner settlement', 'error');
-    } finally { setSettling(false); }
-  };
-
-  useEffect(() => {
-    if (!id || !isAuth || !ended || !outcome || !['payment_due', 'payment_pending'].includes(String(outcome.status || '').toLowerCase())) return;
-    let cancelled = false;
-    const refreshOutcome = async () => {
-      try {
-        const data = await fetchAuctionOutcome(id);
-        if (!cancelled && data?.outcome) setOutcome(data.outcome);
-      } catch {
-        // Preserve the last authoritative outcome; retry on the next interval.
+      if (err?.responseData?.code === 'WINNER_PAYMENT_IN_PROGRESS') {
+        setPaymentSubmitted(true); setOutcomeAttempt(n=>n+1);
       }
-    };
-    const timer = window.setInterval(refreshOutcome, 10000);
-    return () => { cancelled = true; window.clearInterval(timer); };
-  }, [id, isAuth, ended, outcome?.status, outcome?.payment_status]);
+      toast(err?.message || 'Unable to initiate winner settlement', 'error');
+    } finally { settlementLock.current = false; setSettling(false); }
+  };
 
   const formatTime = (iso) => {
     if (!iso) return '';
@@ -391,15 +460,21 @@ export default function AuctionLivePage() {
     return d.toLocaleTimeString('en-KE', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
   };
 
-  const bidIncrement = Number(registrationSetup?.config?.bidIncrement || roomState?.bidIncrement || car?.bidIncrement || 1000);
+  const bidIncrement = Number(registrationSetup?.config?.bidIncrement || roomState?.bidIncrement || car?.bidIncrement || 0);
   const minBid = currentBid + bidIncrement;
-  const isOwner = Boolean(user?.id && car?.dealer && (String(user.id) === String(car.dealer.id || car.dealer._id || car.dealer)));
   const scheduled = !auctionLive && !ended && car?.auctionStatus === 'draft';
   const [engagement, setEngagement] = useAuctionEngagement(id, isAuth);
   const myTag = registration?.bidder_number || registration?.bidderNumber || '';
   const myBestBid = myTag ? bids.filter(b => b.bidderTag === myTag).reduce((m, b) => Math.max(m, Number(b.amount || 0)), 0) : 0;
   const topBid = bids.reduce((best, bid) => Number(bid.amount || 0) > Number(best?.amount || 0) ? bid : best, null);
-  const userWon = ended && Boolean(user?.id && outcome?.winner_user_id && String(user.id) === String(outcome.winner_user_id));
+  const userWon = ended && outcomeState === 'ready' && Boolean(user?.id && outcome?.winner_user_id && String(user.id) === String(outcome.winner_user_id)) && !['no_sale','cancelled','defaulted','reaward_pending'].includes(outcome?.status);
+  const nonWinner = ended && (outcomeState === 'nonparticipant' || (outcomeState === 'ready' && !userWon && outcome?.status === 'no_sale'));
+  const paid = ['paid','success'].includes(String(outcome?.payment_status || '').toLowerCase()) || ['completed','payment_received'].includes(outcome?.status);
+  const paymentPending = paymentSubmitted || outcome?.winnerPaymentPending === true || outcome?.payment_status === 'processing' || outcome?.status === 'payment_pending';
+  const knownBiddingMode = roomState?.biddingMode || registrationSetup?.config?.biddingMode;
+  const canSettle = userWon && outcome?.status === 'payment_due' && !paid && !paymentPending && !settling && (outcome?.settlement_mode === 'escrow' || ['commitment_only','per_bid_confirmation'].includes(knownBiddingMode));
+  const canBid = auctionLive && !isOwner && isAuth && registration?.status === 'active' && !!roomState?.biddingOpen && !!securityPolicy && bidIncrement > 0 && Number.isFinite(Number(bidAmount)) && Number(bidAmount) >= minBid && (Number(bidAmount) <= Number(securityPolicy?.highValueBidThresholdKes) || ['held','applied'].includes(String(highValueHold?.status || '').toLowerCase()));
+
 
   if (loading) return <div className="page loading-center" role="status" aria-live="polite" aria-label="Loading auction details"><div className="spinner" /></div>;
   if (!car && loadError) {
@@ -419,7 +494,7 @@ export default function AuctionLivePage() {
             </p>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, marginTop: 22 }}>
               {!isNotFound && <button type="button" className="btn btn-primary btn-sm" onClick={() => setLoadAttempt((attempt) => attempt + 1)}>Try again</button>}
-              <button type="button" className="btn btn-outline btn-sm" onClick={() => navigate('/?nav=discovery')}>Back to auctions</button>
+              <button type="button" className="btn btn-outline btn-sm" onClick={() => navigate('/?nav=auctions')}>Back to auctions</button>
             </div>
           </section>
         </div>
@@ -431,19 +506,19 @@ export default function AuctionLivePage() {
   return (
     <div className="page auction-live-premium" style={{ background: 'var(--bg)' }}>
       <div className="container" style={{ paddingTop: 32, paddingBottom: 32 }}>
-        <DomainPremiumHeader domain="auction" kicker="KAYARD.KE AUCTION ROOM · LIVE MARKET" title={ended ? 'The auction room has closed.' : car.title} description={ended ? 'The vehicle is now in its authoritative post-auction journey.' : 'A focused live room for bidding, market pulse and the next settlement step—without leaving the vehicle context.'} meta={<><span>{auctionLive ? 'Live bidding' : ended ? 'Auction concluded' : 'Registration'}</span><span>{bidCount} bids</span>{currentBid > 0 && <span>{formatKES(currentBid)}</span>}</>} action={<button type="button" className="btn btn-outline btn-sm" onClick={() => navigate('/?nav=discovery')}>← All Auctions</button>} />
-        <DomainPremiumStats domain="auction" items={[{ label: scheduled ? 'Starting bid' : 'Current bid', value: currentBid > 0 ? formatKES(currentBid) : '—', detail: scheduled ? 'Published opening value' : 'Authoritative live value' }, { label: 'Bids', value: bidCount, detail: 'Live bid count' }, { label: 'Room', value: auctionLive ? 'Open' : ended ? 'Closed' : 'Registration', detail: 'Canonical auction state' }, { label: 'Connection', value: connected ? 'Live' : 'Reconnecting', detail: 'Auction market stream' }]} />
-        <DomainJourneyRail domain="auction" steps={[{ label: 'Register', state: ended ? 'complete' : registration ? 'complete' : 'current' }, { label: 'Bid', state: ended ? 'complete' : auctionLive ? 'current' : 'pending' }, { label: 'Outcome', state: ended ? 'current' : 'pending' }, { label: 'Settlement', state: 'pending' }, { label: 'Fulfilment', state: 'pending' }]} />
+        <DomainPremiumHeader domain="auction" kicker="KAYARD.KE AUCTION ROOM · LIVE MARKET" title={ended ? 'The auction room has closed.' : car.title} description={ended ? 'The vehicle is now in its authoritative post-auction journey.' : 'A focused live room for bidding, market pulse and the next settlement step—without leaving the vehicle context.'} meta={<><span>{auctionLive ? 'Live bidding' : ended ? 'Auction concluded' : 'Registration'}</span><span>{bidCount} bids</span>{currentBid > 0 && <span>{formatKES(currentBid)}</span>}</>} action={<button type="button" className="btn btn-outline btn-sm" onClick={() => navigate('/?nav=auctions')}>← All Auctions</button>} />
+        <DomainPremiumStats domain="auction" items={[{ label: scheduled ? 'Starting bid' : 'Current bid', value: currentBid > 0 ? formatKES(currentBid) : '—', detail: scheduled ? 'Published opening value' : 'Authoritative live value' }, { label: 'Bids', value: bidCount, detail: 'Live bid count' }, { label: 'Room', value: ended ? 'Closed' : roomState?.biddingOpen ? 'Open' : roomState?.registrationOpen ? 'Registration' : 'Not open', detail: 'Canonical auction state' }, { label: 'Connection', value: connected ? 'Live' : 'Reconnecting', detail: 'Auction market stream' }]} />
+        <DomainJourneyRail domain="auction" steps={[{ label: 'Register', state: ended ? 'complete' : registration?.status === 'active' ? 'complete' : 'current' }, { label: 'Bid', state: ended ? 'complete' : auctionLive ? 'current' : 'pending' }, { label: 'Outcome', state: userWon || nonWinner ? 'complete' : ended ? 'current' : 'pending' }, { label: 'Settlement', state: paid && userWon ? 'complete' : userWon ? 'current' : 'pending' }, { label: 'Fulfilment', state: userWon && outcome?.status === 'completed' ? 'complete' : userWon && paid ? 'current' : 'pending' }]} />
         <DomainTrustStrip domain="auction" items={[{ label: scheduled ? 'Published auction data' : 'Authoritative bid stream' }, { label: 'Bidding lock enforced' }, { label: 'Dealer settlement policy' }, { label: 'Escrow only when selected' }]} />
         {id && <div style={{ margin: '12px 0' }}><AuctionEngagementBar auctionId={id} state={engagement} setState={setEngagement} isAuth={isAuth} onNeedLogin={() => navigate(loginPathFor(location))} onMessage={(m) => toast(m, 'info')} /></div>}
-        {ended && isAuth && registration && !userWon && !manualCollection && <div style={{ margin: '12px 0' }}><Suspense fallback={null}><WalletPanel auctionId={String(car.id || id)} /></Suspense></div>}
-        {ended && userWon && <AuctionWinningCelebration title={car.title} amount={Number(outcome?.winning_amount || topBid?.amount || currentBid || 0)} onSettle={settling || ['paid', 'success'].includes(String(outcome?.payment_status || '').toLowerCase()) || outcome?.status !== 'payment_due' ? undefined : handleWinnerSettlement} onHistory={() => navigate('/?nav=discovery')} />}
+        {ended && isAuth && registration && nonWinner && !manualCollection && <div style={{ margin: '12px 0' }}><Suspense fallback={null}><WalletPanel auctionId={String(car.id || id)} /></Suspense></div>}
+        {ended && userWon && <AuctionWinningCelebration title={car.title} amount={Number(outcome?.winning_amount || 0)} onSettle={canSettle ? handleWinnerSettlement : undefined} onHistory={() => navigate('/?nav=auctions')} />}
         {ended && userWon && <section className="card" aria-live="polite" style={{ margin: '12px 0', padding: 16 }}>
           <strong>Winner payment status</strong>
           <p style={{ marginTop: 6, fontSize: 13, color: 'var(--text-muted)' }}>
-            {['paid', 'success'].includes(String(outcome?.payment_status || '').toLowerCase()) || outcome?.status === 'completed'
+            {paid
               ? 'Payment confirmed. Continue with the handover and fulfilment steps.'
-              : ['pending', 'processing'].includes(String(outcome?.payment_status || '').toLowerCase())
+              : paymentPending
                 ? 'Payment request submitted. Waiting for M-Pesa confirmation; do not make another payment.'
                 : outcome?.status === 'payment_due'
                   ? `Payment due: ${formatKES(Number(outcome?.payment_due_amount ?? outcome?.winning_amount ?? 0))}.`
@@ -451,22 +526,23 @@ export default function AuctionLivePage() {
           </p>
         </section>}
         {ended && userWon && <div style={{ margin: '12px 0' }}><button type="button" className="btn btn-outline" style={{ minHeight: 44 }} onClick={() => fetchAuctionCertificate(id).then((d) => setCertificate(d.certificate)).catch(() => toast('Your certificate is not available yet. Please try again shortly.', 'error'))}>View winner certificate</button></div>}
-        {ended && isAuth && registration && !userWon && !isOwner && !manualCollection && <AuctionRefundCard auctionId={id} />}
+        {ended && isAuth && registration && nonWinner && !isOwner && !manualCollection && <AuctionRefundCard auctionId={id} />}
         {manualCollection && isAuth && registration && !isOwner && (ended || (auctionLive && registration.status!=='active')) && <ManualAuctionDeposit auctionId={id} onChange={refreshManualState}/>}
         {manualCollection && isAuth && registration?.status==='active' && !isOwner && !auctionLive && !ended && <details><summary>Optional high-value bidder security (for bids above platform threshold)</summary><ManualAuctionDeposit auctionId={id} type="high_value_deposit" onChange={refreshManualState}/></details>}
         {manualCollection && ended && isAuth && highValueHold && !isOwner && <ManualAuctionDeposit auctionId={id} type="high_value_deposit" onChange={refreshManualState}/>}
-        {ended && userWon && <div id="auction-dealer-balance"><AuctionBalanceMethodsCard auctionId={id} /></div>}
+        {ended && userWon && commitmentOnly && (outcome?.settlement_mode || roomState?.settlementMode) === 'direct' && !paid && <div id="auction-dealer-balance"><AuctionBalanceMethodsCard auctionId={id} /></div>}
         {ended && userWon && <WinnerHandoverPanel auctionId={id} refreshKey={outcome?.status} />}
-        <WinnerModal certificate={certificate} onClose={() => setCertificate(null)} onPayBalance={settling ? undefined : () => { setCertificate(null); handleWinnerSettlement(); }} />
+        <WinnerModal certificate={userWon ? certificate : null} onClose={() => setCertificate(null)} onPayBalance={!canSettle ? undefined : () => { setCertificate(null); handleWinnerSettlement(); }} />
         {/* STAGE 12 PHASE B: symmetric with AuctionWinningCelebration above --
             this is the one-time, genuinely meaningful "auction just ended"
             transition for everyone who isn't the winner (including a losing
             bidder or a spectator), not a repeating/decorative update, so it
             gets the same role="status"/aria-live="polite" treatment. */}
+        {ended && isAuth && registration && ['loading','preparing','unavailable'].includes(outcomeState) && <section className="card" role="status" style={{padding:16,margin:'12px 0'}}><strong>{outcomeState === 'unavailable' ? 'Outcome temporarily unavailable' : 'Confirming the auction outcome'}</strong><p>Wait for the recorded result before paying or requesting a refund.</p><button type="button" className="btn btn-outline btn-sm" onClick={() => setOutcomeAttempt(n => n+1)}>Refresh outcome</button></section>}
         {ended && !userWon && <div className="auction-wow-win auction-wow-ended-neutral" role="status" aria-live="polite"><div className="auction-wow-trophy" aria-hidden="true"><span>✓</span></div><div className="auction-wow-win-copy"><span className="auction-wow-overline">AUCTION CONCLUDED</span><h2>The room has closed.</h2><p>{car.title} has moved into its post-auction journey.</p></div></div>}
 
 
-        <div className="grid-sidebar-right" style={{ gap: 28, gridTemplateColumns: '1fr 380px' }}>
+        <div className="auction-room-grid">
 
           {/* ─── LEFT: Car + Bid History ─── */}
           <div>
@@ -487,7 +563,7 @@ export default function AuctionLivePage() {
                   { label: 'Fuel', val: car.fuel },
                   { label: 'Trans.', val: car.transmission },
                   { label: 'Mileage', val: car.mileage ? `${Number(car.mileage).toLocaleString()} km` : null },
-                  { label: 'Location', val: car.location?.city },
+                  { label: 'Location', val: typeof car.location === 'string' ? car.location : car.location?.city },
                 ].filter(s => s.val).map(s => (
                   <div key={s.label}>
                     <div style={{ fontSize: 10, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.06em' }}>{s.label}</div>
@@ -514,7 +590,7 @@ export default function AuctionLivePage() {
                     No bids yet — be the first!
                   </div>
                 ) : bids.map((bid, i) => (
-                  <div key={bid._id || i} className="bid-row" style={{ padding: '12px 20px', display: 'flex', flexWrap: 'nowrap', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
+                  <div key={bid.id || bid._id || i} className="bid-row" style={{ padding: '12px 20px', display: 'flex', flexWrap: 'nowrap', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
                       <div style={{
                         width: 32, height: 32, borderRadius: '50%',
@@ -576,7 +652,7 @@ export default function AuctionLivePage() {
                 )}
 
                 {/* Bid increment chips */}
-                <div style={{ marginBottom: 16 }}>
+                {auctionLive && isAuth && registration?.status === 'active' && !isOwner && bidIncrement > 0 && <div style={{ marginBottom: 16 }}>
                   <div style={{ fontSize: 12, color: 'var(--text-muted)', marginBottom: 8 }}>Quick Amounts</div>
                   <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
                     {[minBid, minBid + bidIncrement, minBid + (bidIncrement * 2), minBid + (bidIncrement * 3)].map(amt => (
@@ -597,11 +673,12 @@ export default function AuctionLivePage() {
                   </div>
                 </div>
 
+                }
                 {/* Bid Amount Input */}
-                <div className="input-group" style={{ marginBottom: 12 }}>
-                  <label className="input-label">Your Bid (KES)</label>
+                {auctionLive && isAuth && registration?.status === 'active' && !isOwner && <div className="input-group" style={{ marginBottom: 12 }}>
+                  <label htmlFor="auction-bid-amount" className="input-label">Your Bid (KES)</label>
                   <input
-                    className="input"
+                    id="auction-bid-amount" className="input"
                     type="number"
                     disabled={!roomState?.biddingOpen || !isAuth || registration?.status !== 'active'}
                     placeholder={`Min: ${minBid.toLocaleString()}`}
@@ -614,28 +691,30 @@ export default function AuctionLivePage() {
                   </div>
                 </div>
 
+                }
                 {/* Verified payment identity */}
-                <div className="card" style={{ padding: 14, marginBottom: 20, background: 'var(--surface)', border: '1px solid var(--border)' }}>
+                {auctionLive && isAuth && registration?.status === 'active' && !isOwner && securityPolicy && <div className="card" style={{ padding: 14, marginBottom: 20, background: 'var(--surface)', border: '1px solid var(--border)' }}>
                   <div style={{ fontSize: 11, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: 5 }}>Bid confirmation</div>
                   <div style={{ fontSize: 13, fontWeight: 700 }}>{commitmentOnly ? 'Your verified bidder pass authorizes bids.' : 'M-Pesa confirmation uses your verified profile number.'}</div>
-                  <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 5 }}>{user?.phone ? `Verified number ending ${String(user.phone).slice(-4)}` : 'A verified phone number is required to bid.'}</div>
-                  <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 6 }}>{commitmentOnly ? 'Your confirmed commitment unlocks live bids. No new per-bid payment is requested.' : `A KES ${Number(securityPolicy?.bidConfirmationFeeKes ?? 1)} M-Pesa confirmation payment is requested for each bid; the bid amount itself is not collected at bid placement.`}</div>
-                  {Number(bidAmount) > Number(securityPolicy?.highValueBidThresholdKes || 5000000) && <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 6 }}>Platform risk control: bids above {formatKES(Number(securityPolicy?.highValueBidThresholdKes || 5000000))} require a confirmed {formatKES(Number(securityPolicy?.highValueDepositKes || 50000))} auction security deposit before bidding.</div>}
+                  <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 5 }}>{user?.phone && user?.phoneVerified === true ? `Verified number ending ${String(user.phone).slice(-4)}` : 'A verified phone number is required to bid.'}</div>
+                  <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 6 }}>{commitmentOnly ? 'Your confirmed commitment unlocks live bids. No new per-bid payment is requested.' : `A KES ${Number(securityPolicy?.bidConfirmationFeeKes)} M-Pesa confirmation payment is requested for each bid; the bid amount itself is not collected at bid placement.`}</div>
+                  {Number(bidAmount) > Number(securityPolicy?.highValueBidThresholdKes) && <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 6 }}>Platform risk control: bids above {formatKES(Number(securityPolicy?.highValueBidThresholdKes))} require a confirmed {formatKES(Number(securityPolicy?.highValueDepositKes))} auction security deposit before bidding.</div>}
                 </div>
 
-                {!registrationLoading && !registration?.id && !isOwner && !auctionLive ? null : null}
+                }
+                {auctionLive && isAuth && registration?.status === 'active' && (!securityPolicy || !bidIncrement || !roomState) && <p role="status">Waiting for verified bidding rules. Bidding is disabled until the room is verified.</p>}
                 {auctionLive && !isOwner && registration?.status === 'active'
-                  && Number(bidAmount) > Number(securityPolicy?.highValueBidThresholdKes || 5000000)
+                  && Number(bidAmount) > Number(securityPolicy?.highValueBidThresholdKes)
                   && !['held', 'applied'].includes(String(highValueHold?.status || '').toLowerCase()) && (
                   <div className="card" style={{ padding: 14, marginBottom: 12, border: '1px solid rgba(234,179,8,0.45)' }}>
                     <strong style={{ display: 'block', marginBottom: 6 }}>High-value bidder security</strong>
                     <p style={{ fontSize: 12, color: 'var(--text-muted)', lineHeight: 1.5, marginBottom: 10 }}>
-                      A confirmed {formatKES(Number(securityPolicy?.highValueDepositKes || 50000))} security deposit is required before bids above {formatKES(Number(securityPolicy?.highValueBidThresholdKes || 5000000))} can be accepted.
+                      A confirmed {formatKES(Number(securityPolicy?.highValueDepositKes))} security deposit is required before bids above {formatKES(Number(securityPolicy?.highValueBidThresholdKes))} can be accepted.
                     </p>
                     {manualCollection ? <ManualAuctionDeposit auctionId={id} type="high_value_deposit" onChange={refreshManualState}/> : String(highValueHold?.status || '').toLowerCase() === 'pending'
                       ? <p style={{ fontSize: 12, color: 'var(--text-muted)' }}>Awaiting M-Pesa confirmation. Bids above the threshold remain blocked.</p>
                       : <button className="btn btn-gold btn-full" onClick={handleHighValueDeposit} disabled={registrationLoading || !user?.phone || user?.phoneVerified !== true}>
-                          {registrationLoading ? 'Starting payment…' : `Pay ${formatKES(Number(securityPolicy?.highValueDepositKes || 50000))} security deposit`}
+                          {registrationLoading ? 'Starting payment…' : `Pay ${formatKES(Number(securityPolicy?.highValueDepositKes))} security deposit`}
                         </button>}
                   </div>
                 )}
@@ -655,7 +734,7 @@ export default function AuctionLivePage() {
                   <button
                     className="btn btn-gold btn-full btn-lg"
                     onClick={handlePlaceBid}
-                    disabled={placing || !roomState?.biddingOpen || !bidAmount || Number(bidAmount) < minBid}
+                    disabled={placing || !canBid}
                   >
                     {placing ? <><div className="spinner" style={{ width: 18, height: 18 }} /> Placing...</> : <><Zap size={16} aria-hidden="true" /> Place Bid</>}
                   </button>
@@ -669,15 +748,22 @@ export default function AuctionLivePage() {
                     <div style={{ fontSize: 12, color: 'var(--text-muted)', lineHeight: 1.6, marginBottom: 12 }}>
                       Register before the auction starts. Once bidding begins, the room closes to new bidders and becomes watch-only for everyone who is not already active.
                     </div>
+                    {!registration && roomState && <dl className="auction-room-terms">
+                      <div><dt>Registration closes</dt><dd>{roomState.registrationDeadline ? new Date(roomState.registrationDeadline).toLocaleString('en-KE') : 'Before bidding starts'}</dd></div>
+                      <div><dt>Bidder commitment</dt><dd>{roomState.commitment?.required === false ? 'Not required' : roomState.commitment?.required === true ? formatKES(roomState.commitment.amount) : 'Awaiting confirmation'}</dd></div>
+                      {roomState.commitment?.required === true && <div><dt>Refund policy</dt><dd>{roomState.commitment.refundable === false ? 'Non-refundable' : roomState.commitment.refundable === true ? 'Refundable under published rules' : 'Not confirmed'}</dd></div>}
+                      <div><dt>Bid confirmation</dt><dd>{roomState.biddingMode === 'commitment_only' ? 'Confirmed bidder pass' : roomState.biddingMode === 'per_bid_confirmation' ? 'Per-bid M-Pesa confirmation' : 'Not confirmed'}</dd></div>
+                      <div><dt>Settlement</dt><dd>{roomState.settlementMode === 'escrow' ? 'Escrow' : roomState.settlementMode === 'direct' ? 'Direct settlement' : 'Not confirmed'}</dd></div>
+                    </dl>}
                     {registrationSetup?.config?.termsVersion && !registration && (
                       <label style={{ display: 'flex', gap: 9, alignItems: 'flex-start', marginBottom: 12, fontSize: 11, color: 'var(--text-muted)', lineHeight: 1.5 }}>
                         <input type="checkbox" checked={termsAccepted} onChange={(e) => setTermsAccepted(e.target.checked)} style={{ marginTop: 2 }} />
-                        <span>I have reviewed and accept the auction terms presented for this auction (version <strong>{registrationSetup.config.termsVersion}</strong>).</span>
+                        <span>I accept the published auction rules shown here (version <strong>{registrationSetup.config.termsVersion}</strong>).</span>
                       </label>
                     )}
                     {!isAuth ? (
                       <button className="btn btn-gold btn-full" onClick={() => navigate(loginPathFor(location))}>Sign in to register</button>
-                    ) : registration?.status === 'active' ? (
+                    ) : registrationError ? (<><p role="alert">Unable to check your bidder registration. Retry before continuing.</p><button className="btn btn-outline btn-full" onClick={() => setRegistrationAttempt(n=>n+1)}>Retry registration</button></>) : registration?.status === 'active' ? (
                       <div style={{ color: 'var(--green)', fontSize: 12, display: 'flex', alignItems: 'center', gap: 4 }}><Check size={13} aria-hidden="true" /> You are registered and cleared to bid when the auction opens.</div>
                     ) : registration?.status === 'pending_eligibility' ? (
                       <>
@@ -696,7 +782,7 @@ export default function AuctionLivePage() {
                     ) : !roomState?.registrationOpen ? (
                       <div style={{ color: 'var(--red)', fontSize: 12 }}>Registration is closed. You may watch when the auction goes live.</div>
                     ) : !registration ? (
-                      <button className="btn btn-gold btn-full" onClick={handleRegister} disabled={registrationLoading}>Register for this auction</button>
+                      <button className="btn btn-gold btn-full" onClick={handleRegister} disabled={registrationLoading || registrationError || !termsAccepted}>Register for this auction</button>
                     ) : registration.status === 'pending_commitment' || registration.commitment_status === 'payment_pending' ? (
                       <>
                         <div style={{ padding: 12, marginBottom: 10, borderRadius: 10, background: 'var(--surface)', border: '1px solid var(--border)', fontSize: 11, color: 'var(--text-muted)' }}>
@@ -722,7 +808,7 @@ export default function AuctionLivePage() {
                 <div style={{ fontSize: 12, color: 'var(--text-muted)', lineHeight: 1.7 }}>
                   <strong style={{ color: 'var(--text)', display: 'block', marginBottom: 6 }}><Lock size={13} aria-hidden="true" style={{ marginRight: 6, verticalAlign: '-2px' }} />How Bidding Works</strong>
                   <p>1. Complete any required commitment using the confirmed payment prompt before registration closes. An eligible, confirmed bidder receives an anonymous bidder ID.</p>
-                  <p>2. On auction day, bid live. Every bid is confirmed through KAYARD.KE's M-Pesa flow and you are alerted the moment you are outbid.</p>
+                  <p>2. On auction day, bid live. {commitmentOnly ? 'An active confirmed commitment authorizes live bids without a new per-bid payment.' : 'If required by the published bidding mode, confirm each bid through the M-Pesa flow.'}</p>
                   <p>3. When the auction closes, the eligible winning bidder receives a winner certificate if the published reserve and auction rules are satisfied. Settlement of the balance follows the auction's published <strong>{String(registrationSetup?.config?.settlement?.mode || outcome?.settlement_mode || 'direct') === 'escrow' ? 'escrow' : 'direct settlement'}</strong> rule, using the dealer's payment methods.</p>
                   <p>4. {(roomState?.commitment ?? registrationSetup?.config?.commitment)?.refundable === false ? 'This auction\'s commitment is non-refundable under its published terms.' : 'If you do not win, follow the applicable refund process shown on this page; refund completion depends on the recorded custody and published policy.'} Collection and ownership transfer follow the controlled post-auction workflow.</p>
                 </div>
@@ -752,11 +838,11 @@ export default function AuctionLivePage() {
         </div>
         {id && <div style={{ marginTop: 16 }}><AuctionComments auctionId={id} isAuth={isAuth} myTag={myTag} canModerate={Boolean(user?.id && car?.dealer && String(car.dealer?._id || car.dealer?.id || car.dealer) === String(user.id))} onNeedLogin={() => navigate(loginPathFor(location))} /></div>}
       </div>
-      <AuctionBidConfirmation amount={Number(bidAmount || 0)} open={bidConfirmation} onClose={() => setBidConfirmation(false)} />
+      <AuctionBidConfirmation amount={submittedBid} open={bidConfirmation} onClose={() => setBidConfirmation(false)} />
       <AuctionMobileActionBar
         live={auctionLive && isAuth && registration?.status === 'active' && Boolean(roomState?.biddingOpen)}
-        canBid={Boolean((!isAuth || (isAuth && !isOwner && registration?.status === 'active' && bidAmount && Number(bidAmount) >= minBid && (Number(bidAmount) <= Number(securityPolicy?.highValueBidThresholdKes || 5000000) || ['held', 'applied'].includes(String(highValueHold?.status || '').toLowerCase())))))}
-        label={!isAuth ? 'Sign in to bid' : registration?.status !== 'active' ? 'Registration required' : Number(bidAmount) > Number(securityPolicy?.highValueBidThresholdKes || 5000000) && !['held', 'applied'].includes(String(highValueHold?.status || '').toLowerCase()) ? 'Deposit required' : 'Place bid'}
+        canBid={canBid}
+        label={!isAuth ? 'Sign in to bid' : registration?.status !== 'active' ? 'Registration required' : Number(bidAmount) > Number(securityPolicy?.highValueBidThresholdKes) && !['held', 'applied'].includes(String(highValueHold?.status || '').toLowerCase()) ? 'Deposit required' : 'Place bid'}
         amount={bidAmount}
         onBid={handlePlaceBid}
         disabled={placing}

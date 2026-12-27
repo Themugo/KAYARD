@@ -1,14 +1,15 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { request } from '../../api/httpRequest';
 import { formatKES } from '../../api/api';
 
 export function ManualReceiptForm({ amount, onSubmit, label='Submit receipt' }) {
   const [receipt,setReceipt]=useState(''), [phone,setPhone]=useState(''), [busy,setBusy]=useState(false), [error,setError]=useState('');
+  const lock = useRef(false);
   async function submit(e) {
-    e.preventDefault(); setBusy(true); setError('');
+    e.preventDefault(); if (lock.current) return; lock.current = true; setBusy(true); setError('');
     try { await onSubmit({receipt:receipt.trim().toUpperCase(),phone:phone.trim(),amount}); setReceipt(''); setPhone(''); }
     catch(err){setError(err?.response?.data?.message||err?.message||'Could not submit receipt');}
-    finally{setBusy(false);}
+    finally{lock.current=false;setBusy(false);}
   }
   return <form onSubmit={submit} style={{display:'grid',gap:8,marginTop:12}}>
     <label>Transaction receipt code<input style={{display:'block',width:'100%',padding:10}} value={receipt} onChange={e=>setReceipt(e.target.value)} required pattern="[A-Za-z0-9]{6,32}" placeholder="M-Pesa transaction code" autoComplete="off"/></label>
@@ -22,7 +23,7 @@ export default function ManualAuctionDeposit({auctionId,type='commitment',onChan
   const [data,setData]=useState(null),[error,setError]=useState(''),[refund,setRefund]=useState('');
   const path=`/api/auctions/${encodeURIComponent(auctionId)}/manual-deposit`;
   const load=useCallback(async()=>{
-    try{const r=await request(`${path}?type=${encodeURIComponent(type)}`);setData(r);setError('');}
+    try{const r=await request(`${path}?type=${encodeURIComponent(type)}`, {dedupe:false});setData(r);setError('');}
     catch(e){setError(e?.response?.data?.message||e?.message||'Could not load verified payment instructions');}
   },[path,type]);
   useEffect(()=>{void load();},[load]);

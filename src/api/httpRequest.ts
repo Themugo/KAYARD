@@ -15,6 +15,8 @@ export interface HttpRequestOptions {
   method?: string;
   body?: unknown;
   headers?: Record<string, string>;
+  /** Identity-sensitive reads must not share a promise across account changes. */
+  dedupe?: boolean;
   params?: Record<string, unknown>;
   /** Per-request timeout override in ms (defaults to the shared client's 30s). */
   timeout?: number;
@@ -35,7 +37,7 @@ const copyOf = <T,>(data: T): T => {
 
 export async function request<T>(path: string, options: HttpRequestOptions = {}): Promise<T> {
   const isGet = String(options.method || 'GET').toUpperCase() === 'GET' && options.body === undefined;
-  if (!isGet) return performRequest<T>(path, options);
+  if (!isGet || options.dedupe === false) return performRequest<T>(path, options);
   const key = `${path}|${JSON.stringify(options.params ?? null)}|${JSON.stringify(options.headers ?? null)}|${options.timeout ?? ''}`;
   const existing = inflightGets.get(key) as Promise<T> | undefined;
   if (existing) return existing.then(copyOf);

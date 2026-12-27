@@ -27,7 +27,7 @@ describe('AuctionRefundCard (bidder who lost)', () => {
     request.mockRejectedValueOnce({ response: { status: 404, data: { message: 'none' } } });
     const { container } = render(<AuctionRefundCard auctionId="car-1" />);
     fireEvent.click(screen.getByRole('button'));
-    await waitFor(() => expect(container.innerHTML).toBe(''));
+    await waitFor(() => expect(container.textContent).toMatch(/No refundable dealer commitment/));
     cleanup();
     request.mockRejectedValueOnce({ response: { status: 409, data: { message: 'Held by KAYARD.KE: use your wallet' } } });
     render(<AuctionRefundCard auctionId="car-2" />);

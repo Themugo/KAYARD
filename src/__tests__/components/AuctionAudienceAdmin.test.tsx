@@ -68,11 +68,12 @@ describe('winner handover panel', () => {
     expect(await screen.findByText(/KAYARD.KE coordinates collection/)).toBeInTheDocument();
     expect(screen.queryByRole('link')).toBeNull();
   });
-  it('renders nothing if the handover cannot be loaded', async () => {
+  it('reports a retryable handover failure without exposing data', async () => {
     e.handover.mockRejectedValue({});
     const { container } = render(<WinnerHandoverPanel auctionId="a1" />);
     await waitFor(() => expect(e.handover).toHaveBeenCalled());
-    expect(container).toBeEmptyDOMElement();
+    expect(await screen.findByRole('alert')).toHaveTextContent('Handover details are temporarily unavailable.');
+    expect(screen.queryByRole('link')).toBeNull();
   });
 });
 
