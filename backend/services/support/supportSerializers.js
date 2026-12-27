@@ -2,7 +2,7 @@
 // Internal notes, staff identities/emails, escalation targets, SLA internals and resolution authorship are staff-only.
 import { slaConfig } from "./supportPolicy.js";
 
-export const CUSTOMER_LIST_COLUMNS = "id,ticket_number,category,subject,status,created_at,updated_at,resolved_at,satisfaction_rating,message_count";
+export const CUSTOMER_LIST_COLUMNS = "id,ticket_number,category,subject,status,created_at,updated_at,resolved_at,satisfaction_rating,message_count,related_escrow,related_car,related_payment,related_inspection,related_auction";
 export const CUSTOMER_DETAIL_COLUMNS = "id,user_id,ticket_number,category,subject,description,status,messages,related_escrow,related_car,related_payment,related_inspection,related_auction,satisfaction_rating,satisfaction_comment,created_at,updated_at,resolved_at,closed_at";
 export const STAFF_LIST_COLUMNS = "id,user_id,ticket_number,category,priority,subject,status,assigned_to,escalated_to,first_response_at,resolved_at,message_count,row_version,sla,created_at,updated_at,last_customer_message_at,last_staff_message_at,satisfaction_rating";
 export const STAFF_DETAIL_COLUMNS = "*";
@@ -48,6 +48,7 @@ export function customerListItem(t) {
     resolvedAt: t.resolved_at || null,
     rated: t.satisfaction_rating != null,
     messageCount: Number(t.message_count || 0),
+    references: references(t),
   };
 }
 
@@ -63,7 +64,6 @@ export function customerDetail(t, { reopenWindowDays = 14 } = {}) {
   return {
     ...customerListItem(t),
     description: t.description,
-    references: references(t),
     messages: publicMessages(t.messages, t.user_id),
     rating: t.satisfaction_rating ?? null,
     ratingComment: t.satisfaction_comment ?? null,

@@ -88,4 +88,33 @@ describe('SupportFAQ - backend-sourced content', () => {
     fireEvent.click(screen.getByText(FAQ_DATA[1].question));
     expect(cmsFaqApi.trackFaqOpened).not.toHaveBeenCalled();
   });
+
+  it('searches actual bundled questions and counts all relevant content', async () => {
+    cmsFaqApi.getCMSFaqs.mockResolvedValue([]);
+    render(<SupportFAQ/>);
+    fireEvent.change(screen.getByRole('textbox',{name:'Search KAYARD.KE help'}),{target:{value:'technical problem'}});
+    expect(await screen.findByText('What should I include when reporting a technical problem?')).toBeTruthy();
+    expect(screen.queryByText(FAQ_DATA[0].question)).toBeNull();
+    fireEvent.change(screen.getByRole('textbox',{name:'Search KAYARD.KE help'}),{target:{value:'no matching abcdef'}});
+    await screen.findByText('No matching answer');
+  });
+  it('renders only the six reference preview groups and exposes every question through View all', async () => {
+    cmsFaqApi.getCMSFaqs.mockResolvedValue([]);
+    const {container}=render(<SupportFAQ embedded/>);
+    expect(container.querySelectorAll('.resolution-faq-group')).toHaveLength(6);
+    expect(container.querySelectorAll('.resolution-question')).toHaveLength(12);
+    expect(screen.queryByRole('textbox',{name:'Search KAYARD.KE help'})).toBeNull();
+    fireEvent.click(screen.getByRole('button',{name:/View all FAQs/i}));
+    expect(container.querySelectorAll('.resolution-question')).toHaveLength(FAQ_DATA.length);
+    expect(screen.getByText('How do I get help with a garage or automotive service provider?')).toBeTruthy();
+  });
+  it('passes the selected case category when a FAQ asks for support', async () => {
+    cmsFaqApi.getCMSFaqs.mockResolvedValue([]);
+    const open = vi.fn();
+    render(<SupportFAQ onContactSupport={open}/>);
+    fireEvent.click(screen.getByRole('tab',{name:/Auto services/i}));
+    fireEvent.click(await screen.findByText('How do I get help with a garage or automotive service provider?'));
+    fireEvent.click(screen.getAllByRole('button',{name:/Open a support case/i})[0]);
+    expect(open).toHaveBeenCalledWith('service_provider');
+  });
 });

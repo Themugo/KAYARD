@@ -4,6 +4,7 @@ import { render, screen, waitFor, fireEvent } from '@testing-library/react';
 
 const api = vi.hoisted(() => ({
   createSupportCase: vi.fn(),
+  getSupportConfig: vi.fn(),
   getMySupportCases: vi.fn(),
   getSupportCase: vi.fn(),
   replyToSupportCase: vi.fn(),
@@ -18,6 +19,7 @@ vi.mock('../../../services/supportApi', async () => {
 vi.mock('../../../features/SupportFAQ', () => ({ default: () => null }));
 
 import SupportView from '../../../features/SupportView';
+import { SUPPORT_CATEGORIES } from '../../../features/support/supportCategories';
 
 const CASE_ID = '11111111-1111-4111-8111-111111111111';
 const base = {
@@ -34,6 +36,8 @@ const user = { id: 'u1', name: 'Alice' } as never;
 
 beforeEach(() => {
   vi.clearAllMocks();
+  sessionStorage.clear();
+  api.getSupportConfig.mockResolvedValue({ categories: SUPPORT_CATEGORIES, attachments:false, reopenWindowDays:14 });
   api.getMySupportCases.mockResolvedValue({ cases: [{ ...base }], total: 1 });
   api.getSupportCase.mockResolvedValue({ case: { ...base } });
   window.HTMLElement.prototype.scrollIntoView = vi.fn();
@@ -64,6 +68,8 @@ describe('SupportView', () => {
     fireEvent.change(screen.getByLabelText('Short summary'), { target: { value: 'Escrow stuck' } });
     fireEvent.change(screen.getByLabelText(/Escrow ID/), { target: { value: '55555555-5555-4555-8555-555555555555' } });
     fireEvent.change(screen.getByLabelText('What happened?'), { target: { value: 'My escrow has not moved for days' } });
+    fireEvent.click(screen.getByRole('button', { name: /review case/i }));
+    expect(api.createSupportCase).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole('button', { name: /create support case/i }));
     await waitFor(() => expect(api.createSupportCase).toHaveBeenCalledTimes(1));
     const payload = api.createSupportCase.mock.calls[0][0];
@@ -86,7 +92,7 @@ describe('SupportView', () => {
 
   it('disables submit until subject and description are meaningful', () => {
     render(<SupportView user={user} />);
-    expect((screen.getByRole('button', { name: /create support case/i }) as HTMLButtonElement).disabled).toBe(true);
+    expect((screen.getByRole('button', { name: /review case/i }) as HTMLButtonElement).disabled).toBe(true);
   });
 
   it('shows only customer-visible thread and a closed-case notice instead of a reply box', async () => {
@@ -150,11 +156,81 @@ describe('SupportView', () => {
     render(<SupportView user={user} />);
     fireEvent.change(screen.getByLabelText('Short summary'), { target: { value: 'Escrow stuck' } });
     fireEvent.change(screen.getByLabelText('What happened?'), { target: { value: 'My escrow has not moved' } });
+    fireEvent.click(screen.getByRole('button', { name: /review case/i }));
     fireEvent.click(screen.getByRole('button', { name: /create support case/i }));
     await screen.findByText(/same attempt can be retried without creating a duplicate case/i);
     expect((screen.getByLabelText('What happened?') as HTMLTextAreaElement).value).toBe('My escrow has not moved');
     fireEvent.click(screen.getByRole('button', { name: /create support case/i }));
     await waitFor(() => expect(api.createSupportCase).toHaveBeenCalledTimes(2));
     expect(api.createSupportCase.mock.calls[0][0].idempotencyKey).toBe(api.createSupportCase.mock.calls[1][0].idempotencyKey);
+  });
+
+  it('routes signed-out support and case tracking to authentication without loading private records', () => {
+    const auth = vi.fn();
+    render(<SupportView onOpenAuth={auth}/>);
+    fireEvent.click(screen.getByRole('button', { name: /sign in to track cases/i }));
+    fireEvent.click(screen.getAllByRole('button', { name: /open a support case/i })[0]);
+    expect(auth).toHaveBeenCalledTimes(2);
+    expect(screen.queryByRole('heading',{name:'Open a support case'})).toBeNull();
+    expect(screen.getAllByRole('heading',{level:1})).toHaveLength(1);
+    expect(screen.getAllByRole('button',{name:/Open a support case/i})).toHaveLength(2);
+    expect(screen.queryByRole('region',{name:'How support works'})).toBeNull();
+    expect(api.getMySupportCases).not.toHaveBeenCalled();
+    expect(api.getSupportConfig).not.toHaveBeenCalled();
+  });
+
+  it('retains only the public selected topic across sign-in and restores it on return', async () => {
+    const auth=vi.fn();
+    const {unmount}=render(<SupportView onOpenAuth={auth}/>);
+    fireEvent.click(screen.getByRole('button',{name:/Inspection Orders/i}));
+    fireEvent.click(screen.getAllByRole('button',{name:/open a support case/i})[0]);
+    expect(sessionStorage.getItem('kayard_support_topic')).toBe('inspection');
+    unmount();
+    render(<SupportView user={user}/>);
+    await waitFor(()=>expect((screen.getByLabelText('What is the issue about?') as HTMLSelectElement).value).toBe('inspection'));
+    expect(sessionStorage.getItem('kayard_support_topic')).toBeNull();
+  });
+
+  it('sets the case category when selecting a help topic and uses server configuration', async () => {
+    render(<SupportView user={user}/>);
+    await waitFor(() => expect(api.getSupportConfig).toHaveBeenCalled());
+    fireEvent.change(screen.getByLabelText('Search help category'), {target:{value:'services'}});
+    expect((screen.getByLabelText('What is the issue about?') as HTMLSelectElement).value).toBe('service_provider');
+    fireEvent.change(screen.getByLabelText('Search help category'), {target:{value:'technical'}});
+    expect((screen.getByLabelText('What is the issue about?') as HTMLSelectElement).value).toBe('technical');
+  });
+
+  it('allows editing before review confirmation but does not submit or change fields while an outcome is uncertain', async () => {
+    render(<SupportView user={user}/>);
+    fireEvent.change(screen.getByLabelText('Short summary'), {target:{value:'My issue'}});
+    fireEvent.change(screen.getByLabelText('What happened?'), {target:{value:'This is a detailed description.'}});
+    fireEvent.click(screen.getByRole('button',{name:/review case/i}));
+    expect(api.createSupportCase).not.toHaveBeenCalled();
+    expect(screen.getByLabelText('Short summary').closest('[hidden]')).not.toBeNull();
+    fireEvent.click(screen.getByRole('button',{name:/edit details/i}));
+    fireEvent.change(screen.getByLabelText('Short summary'), {target:{value:'Corrected issue'}});
+    fireEvent.click(screen.getByRole('button',{name:/review case/i}));
+    expect(screen.getByText('Corrected issue')).toBeTruthy();
+  });
+
+  it('shows linked references and actual reply/reopen capability and sends customer reply', async () => {
+    const ref = {kind:'escrow',id:'55555555-5555-4555-8555-555555555555'};
+    api.getSupportCase.mockResolvedValue({case:{...base,status:'resolved',references:[ref],canReply:true}});
+    api.replyToSupportCase.mockResolvedValue({case:{...base,status:'open',references:[ref]},reopened:true});
+    render(<SupportView user={user}/>);
+    fireEvent.click(await screen.findByText('Escrow stuck'));
+    await screen.findByText(ref.id);
+    await screen.findByText(/Reply to reopen this case/);
+    fireEvent.change(screen.getByLabelText('Reply to support case'),{target:{value:'The problem remains.'}});
+    fireEvent.click(screen.getByRole('button',{name:/send reply/i}));
+    await waitFor(()=>expect(api.replyToSupportCase).toHaveBeenCalledWith(CASE_ID,'The problem remains.'));
+  });
+
+  it('requests later pages using the actual owned-case total', async () => {
+    api.getMySupportCases.mockResolvedValueOnce({cases:[base],total:55}).mockResolvedValueOnce({cases:[{...base,id:'page-2',subject:'Older case'}],total:55});
+    render(<SupportView user={user}/>);
+    fireEvent.click(await screen.findByRole('button',{name:'Next'}));
+    await screen.findByText('Older case');
+    expect(api.getMySupportCases).toHaveBeenLastCalledWith({limit:50,offset:50});
   });
 });

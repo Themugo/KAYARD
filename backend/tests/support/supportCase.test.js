@@ -78,7 +78,15 @@ beforeEach(() => {
     escrows: [], payments: [], bids: [], auction_registrations: [], inspection_bookings: [], vehicle_inspections: [],
   };
   rpcImpl = async (n, a) => {
-    if (n === "kayard_support_create_case") return { id: T, ticket_number: "SUP-20261009-000001", deduplicated: Boolean(a.p_idempotency_key === "dup") };
+    if (n === "kayard_support_create_case") {
+      const deduplicated = a.p_idempotency_key === "dup";
+      if (!deduplicated) {
+        const row = tables.support_tickets.find(t => t.id === T);
+        const related = a.p_related || {};
+        Object.assign(row, { related_car: related.car, related_escrow: related.escrow, related_payment: related.payment, related_inspection: related.inspection, related_auction: related.auction });
+      }
+      return { id: T, ticket_number: "SUP-20261009-000001", deduplicated };
+    }
     if (n === "kayard_support_append_message") return { message: { id: "mm" }, status: "open", reopened: false };
     if (n === "kayard_support_update_case") return { id: T, status: a.p_status || "in_progress", previousStatus: "open", rowVersion: 5, userId: A };
     return {};
@@ -140,6 +148,21 @@ describe("createCase", () => {
     const out = await svc.createCase({ id: A }, { category: "escrow", subject: "Escrow", description: "My escrow problem", reference: { kind: "escrow", id: E } });
     expect(out.referenceLinked).toBe(true);
     expect(rpcCalls.find(([n]) => n === "kayard_support_create_case")[1].p_related.escrow).toBe(E);
+  });
+  test("replayed case reports only references actually stored on that case", async () => {
+    const E = "55555555-5555-4555-8555-555555555555";
+    tables.escrows.push({ id: E, buyer: A, seller: B });
+    const out = await svc.createCase({ id: A }, { category: "escrow", subject: "Escrow", description: "My escrow problem", reference: { kind: "escrow", id: E }, idempotencyKey: "dup" });
+    expect(out.deduplicated).toBe(true);
+    expect(out.referenceLinked).toBe(false);
+    expect(out.case.references).toEqual([]);
+    expect(emit).not.toHaveBeenCalled();
+  });
+  test("owned case list exposes only saved reference IDs, no private staff fields", async () => {
+    tables.support_tickets[0].related_car = CAR;
+    const out = await svc.listOwnCases({ id: A });
+    expect(out.cases[0].references).toEqual([{ kind: "vehicle", id: CAR }]);
+    expect(JSON.stringify(out)).not.toMatch(/STAFF ONLY|assign|priority|escalat/i);
   });
   test("a stranger's escrow is not linked", async () => {
     const E = "55555555-5555-4555-8555-555555555555";

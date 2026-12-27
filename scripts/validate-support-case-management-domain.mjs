@@ -8,6 +8,9 @@ const routes = read("backend/routes/supportRoutes.js");
 const svc = read("backend/services/support/supportCase.service.js");
 const ser = read("backend/services/support/supportSerializers.js");
 const mig = read("supabase/migrations/20261009150000_support_resolution_hardening.sql");
+const rename = read("supabase/migrations/20261220120000_kayard_identifier_rename.sql");
+const renamedFunctions = rename.includes("p.proname LIKE 'kayad%'") && rename.includes("v_new := 'kayard' || substr(r.proname, 6)") && rename.includes("ALTER FUNCTION public.%I(%s) RENAME TO %I");
+const atomic = read("supabase/migrations/20261227103000_support_assignment_atomic_guard.sql");
 const checks = [
   ["canonical controller", ctl.includes("export const createTicket") && ctl.includes("export const staffUpdate")],
   ["single service writes through atomic RPCs", ["kayard_support_create_case", "kayard_support_append_message", "kayard_support_update_case", "kayard_support_rate_case"].every(n => svc.includes(n))],
@@ -24,7 +27,8 @@ const checks = [
   ["rpc functions are service_role only", mig.includes("FROM anon, authenticated") && mig.includes("TO service_role")],
   ["owner SELECT limited to safe columns (no messages)", mig.includes("GRANT SELECT (") && !/GRANT SELECT \([^)]*messages/.test(mig)],
   ["no direct customer writes", mig.includes("DROP POLICY IF EXISTS support_tickets_user_insert") && mig.includes("REVOKE ALL ON support_tickets FROM authenticated")],
-  ["lifecycle + row_version concurrency", mig.includes("kayard_support_transition_allowed") && mig.includes("SUPPORT_VERSION_CONFLICT")],
+  ["lifecycle + row_version concurrency", (mig.includes("kayard_support_transition_allowed") || (mig.includes("kayad_support_transition_allowed") && renamedFunctions)) && mig.includes("SUPPORT_VERSION_CONFLICT")],
+  ["assignment guard runs inside both locked write RPCs", (atomic.match(/FOR UPDATE/g) || []).length >= 2 && (atomic.match(/SUPPORT_ASSIGNED_TO_OTHER/g) || []).length === 2 && atomic.includes("TO service_role")],
   ["legacy admin facade delegates to the service", read("backend/routes/supportTicketAdminRoutes.js").includes("staffUpdate") && !exists("backend/controllers/supportTicketAdminController.js")],
   ["staff workspace mounted in AdminView", read("src/features/AdminView.tsx").includes("AdminSupportWorkspace")],
   ["orphan support pages removed", !exists("src/pages/Support.tsx") && !exists("src/pages/seller/SellerSupport.jsx") && !exists("src/pages/admin/AdminSupportTickets.jsx")],
