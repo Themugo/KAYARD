@@ -1,6 +1,6 @@
 import { compactListingPrice } from '../../../utils/listingPrice';
 import React, { useEffect, useId, useRef, useState } from 'react';
-import { X } from 'lucide-react';
+import { X, ChevronDown } from 'lucide-react';
 
 /**
  * One filter panel for the whole marketplace: the desktop sidebar and the mobile sheet render this same component, so a visitor
@@ -28,6 +28,7 @@ type Props = {
   onReset: () => void;
   /** Sheet = full-width fields for touch; sidebar = compact. */
   variant: 'sheet' | 'sidebar';
+  location?: { value: string; options: string[]; onChange: (value: string) => void };
 };
 
 const noAny = (list: string[]) => list.filter((v) => v && v !== ANY);
@@ -140,11 +141,11 @@ export function NumberField({ id, label, value, emptyValue, placeholder, max, on
 const chip = (on: boolean) => `shrink-0 rounded-full border px-3 py-1.5 text-[12px] font-bold transition-colors ${on ? 'border-[#176B87] bg-[#176B87] text-white shadow-sm' : 'border-[#CBDAD7] bg-white text-[#12576D] hover:border-[#176B87]'}`;
 const short = compactListingPrice;
 
-export default function InventoryFilterPanel({ idPrefix, values: v, limits, options: o, onChange, onReset, variant }: Props) {
+export default function InventoryFilterPanel({ idPrefix, values: v, limits, options: o, onChange, onReset, variant, location }: Props) {
   const id = (n: string) => `${idPrefix}-${n}`;
   const two = variant === 'sheet' ? 'grid grid-cols-2 gap-3' : 'grid grid-cols-2 gap-2';
   return (
-    <div className={variant === 'sidebar' ? 'space-y-3.5' : 'space-y-4'} data-testid={`${idPrefix}-filter-panel`} data-variant={variant}>
+    <div className="kayard-filter-fields" data-testid={`${idPrefix}-filter-panel`} data-variant={variant}>
       <ComboField id={id('make')} label="Make" value={v.make} suggestions={noAny(o.makes)} placeholder="Any make — pick or type" onCommit={(make) => onChange({ make, model: ANY })} />
       <ComboField id={id('model')} label="Model" value={v.model} suggestions={noAny(o.models)} placeholder="Any model — pick or type" onCommit={(model) => onChange({ model })} />
 
@@ -168,23 +169,26 @@ export default function InventoryFilterPanel({ idPrefix, values: v, limits, opti
         </div>
       </fieldset>
 
-      <fieldset className="space-y-2">
-        <legend className={labelCls}>Mileage (km)</legend>
+      <details className="kayard-filter-group" open={v.maxMileage !== limits.mileageMax || undefined}><summary>Mileage (km)<ChevronDown aria-hidden="true" /></summary><fieldset className="space-y-2">
+        <legend className="sr-only">Mileage (km)</legend>
         <NumberField id={id('max-mileage')} label="Maximum mileage" value={v.maxMileage} emptyValue={limits.mileageMax} placeholder="No maximum" max={limits.mileageMax} onCommit={(maxMileage) => onChange({ maxMileage })} />
         <div className="flex flex-wrap gap-1.5" role="group" aria-label="Quick maximum mileage">
           {o.mileageSteps.map((s) => <button key={s} type="button" aria-pressed={v.maxMileage === s} className={chip(v.maxMileage === s)} onClick={() => onChange({ maxMileage: s })}>{`< ${short(s)}`}</button>)}
           <button type="button" aria-pressed={v.maxMileage === limits.mileageMax} className={chip(v.maxMileage === limits.mileageMax)} onClick={() => onChange({ maxMileage: limits.mileageMax })}>Any</button>
         </div>
-      </fieldset>
+      </fieldset></details>
 
+      <div className="kayard-filter-advanced">
+        <details className="kayard-filter-group" open={v.fuel !== ANY || undefined}><summary>Fuel type<ChevronDown aria-hidden="true" /></summary><ComboField id={id('fuel')} label="Fuel" value={v.fuel} suggestions={noAny(o.fuels)} placeholder="Any" onCommit={(fuel) => onChange({ fuel })} /></details>
+        <details className="kayard-filter-group" open={v.transmission !== ANY || undefined}><summary>Transmission<ChevronDown aria-hidden="true" /></summary><ComboField id={id('transmission')} label="Transmission" value={v.transmission} suggestions={noAny(o.transmissions)} placeholder="Any" onCommit={(transmission) => onChange({ transmission })} /></details>
+        {location && <details className="kayard-filter-group" open={location.value !== 'All Kenya' || undefined}><summary>Location<ChevronDown aria-hidden="true" /></summary><label htmlFor={id('location')} className={labelCls}>County or city</label><select id={id('location')} aria-label="Location filter" className={inputCls} value={location.value} onChange={(e) => location.onChange(e.target.value)}>{Array.from(new Set(['All Kenya', ...location.options, location.value])).map((item) => <option key={item} value={item}>{item}</option>)}</select></details>}
+      </div>
+      <details className="kayard-filter-group" open={v.body !== ANY || v.condition !== ANY || v.color !== ANY || v.seller !== ANY || v.auction || undefined}><summary>More filters<ChevronDown aria-hidden="true" /></summary>
       <div className={two}>
         <ComboField id={id('body')} label="Body style" value={v.body} suggestions={noAny(o.bodies)} placeholder="Any" onCommit={(body) => onChange({ body })} />
-        <ComboField id={id('fuel')} label="Fuel" value={v.fuel} suggestions={noAny(o.fuels)} placeholder="Any" onCommit={(fuel) => onChange({ fuel })} />
-        <ComboField id={id('transmission')} label="Transmission" value={v.transmission} suggestions={noAny(o.transmissions)} placeholder="Any" onCommit={(transmission) => onChange({ transmission })} />
         <ComboField id={id('condition')} label="Condition" value={v.condition} suggestions={noAny(o.conditions)} placeholder="Any" onCommit={(condition) => onChange({ condition })} />
       </div>
       <ComboField id={id('color')} label="Colour" value={v.color} suggestions={noAny(o.colors)} placeholder="Any colour — pick or type" onCommit={(color) => onChange({ color })} />
-
       <fieldset>
         <legend className={labelCls}>Seller</legend>
         <div className="flex flex-wrap gap-1.5" role="group" aria-label="Seller type">
@@ -195,7 +199,7 @@ export default function InventoryFilterPanel({ idPrefix, values: v, limits, opti
       <label className="flex items-center gap-3 rounded-xl border border-[#D7E7E4] bg-[#F6FAF9] px-3 py-3 text-sm font-semibold text-[#12576D]">
         <input type="checkbox" checked={v.auction} onChange={(e) => onChange({ auction: e.target.checked })} className="h-4 w-4 accent-[#176B87]" />
         <span><span className="block text-xs font-bold text-[#0A3340]">Live auction listings</span><span className="mt-0.5 block text-[10px] font-normal text-[#64748B]">Only vehicles currently open for bidding</span></span>
-      </label>
+      </label></details>
 
       {variant === 'sheet' && <button type="button" onClick={onReset} className="w-full rounded-xl border border-[#CBDAD7] py-3 text-[13px] font-extrabold text-[#12576D] hover:bg-[#F0FAF8] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#13B8A6]">Reset all filters</button>}
     </div>

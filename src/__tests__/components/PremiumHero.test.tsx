@@ -166,7 +166,9 @@ describe('PremiumHero (presentation only)', () => {
     // The reference keeps a compact, icon-led trust list (existing supported claims only) beside the heading.
     const trust = screen.getByRole('list', { name: 'Why buyers choose KAYARD.KE' });
     expect(within(trust).getAllByRole('listitem').length).toBeGreaterThanOrEqual(3);
-    expect(within(trust).getByText('Verified Listings')).toBeTruthy();
+    expect(within(trust).getByText('Vehicle listings')).toBeTruthy();
+    expect(within(trust).getByText('Seller profiles')).toBeTruthy();
+    expect(within(trust).getByText('Eligible escrow')).toBeTruthy();
   });
 
 

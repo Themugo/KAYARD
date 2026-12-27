@@ -1,106 +1,167 @@
 import React from 'react';
-import { AlertTriangle, CheckCircle2, Info, Loader2, RefreshCw } from 'lucide-react';
+import {
+  ArrowRight, CarFront, CheckCircle2, ChevronRight, CircleAlert, Flag,
+  Handshake, Info, Loader2, LockKeyhole, Pause, RefreshCw, Scale,
+  Search, ShieldCheck, UserRound, Wallet,
+} from 'lucide-react';
 import type { EscrowProgram } from '../../services/escrowApi';
 import { formatKes } from './escrowModel';
+import './publicEscrow.css';
 
 export type ProgramState = { status: 'loading' } | { status: 'unavailable' } | { status: 'ready'; program: EscrowProgram };
+export type EscrowAccountKind = 'visitor' | 'personal' | 'dealer' | 'staff' | 'other';
 
 interface Props {
   program: ProgramState;
-  signedIn: boolean;
   onRetryProgram: () => void;
-  onOpenAuth?: () => void;
-  onOpenDashboard: () => void;
   onNavigate?: (nav: string) => void;
 }
 
-const STEPS: Array<{ title: string; body: string }> = [
-  { title: 'Check that escrow applies', body: 'Check both the current programme status and the individual listing. Escrow applies only to approved vehicles and sellers; if the programme is paused, no new purchase is escrow-protected even if an older listing still shows an Escrow badge.' },
-  { title: 'Fund the escrow', body: 'The buyer pays using the funding method shown for that deal. A payment you have started is not a payment KAYARD.KE has confirmed — the escrow is marked funded only after KAYARD.KE’s records show the money received.' },
-  { title: 'Inspect and accept', body: 'Before accepting, check the vehicle against the listing. You can arrange an independent inspection through KAYARD.KE. Accepting tells KAYARD.KE you are satisfied; it does not pay the seller on its own.' },
-  { title: 'Seller confirms delivery', body: 'After the buyer has accepted the vehicle, the seller confirms the handover.' },
-  { title: 'Release', body: 'Release follows the rules published for that deal and the authorized transaction process. If a dispute is recorded, the release path is paused while the case is reviewed. Check the current status and terms in your authenticated deal view.' },
-  { title: 'Payout and closing', body: 'Releasing an escrow and paying the seller are separate steps. Closing is KAYARD.KE’s administrative record that the escrow is finished.' },
+const STEPS = [
+  { title: 'Eligible Vehicle and Seller', icon: CarFront, body: 'The programme, vehicle and seller must all be eligible before escrow applies.' },
+  { title: 'Escrow Funding', icon: Wallet, body: 'Use the instructions for your deal. Funds count as received only after confirmation.' },
+  { title: 'Buyer Inspection and Acceptance', icon: Search, body: 'Check the vehicle against the listing before accepting. Acceptance alone is not payout.' },
+  { title: 'Seller Confirms Delivery', icon: Handshake, body: 'After buyer acceptance, the seller confirms the vehicle handover.' },
+  { title: 'Authorized Release', icon: ShieldCheck, body: 'Release follows the deal rules and authorized process. A recorded dispute pauses release.' },
+  { title: 'Payout and Closure', icon: Flag, body: 'Seller payout is separate from release. Closure records that the deal is finished.' },
 ];
 
-const NOT_PROMISED: string[] = [
-  'Escrow is not insurance, and it is not an automatic refund promise. A refund happens only when KAYARD.KE staff approve one through the dispute process.',
-  'KAYARD.KE does not inspect a vehicle for you unless you book an inspection, and an escrow badge says nothing about the vehicle’s condition.',
-  'Escrow does not transfer ownership. Collection and ownership transfer are separate steps recorded by the seller.',
-  'This page does not represent KAYARD.KE as a bank, insurer or licensed trust-account provider. Contact Support before paying if you need clarification about the custody arrangement for a specific transaction.',
+const PANELS = [
+  {
+    title: 'Eligibility', icon: ShieldCheck, illustration: CarFront,
+    items: [
+      'Programme availability and eligible purchases',
+      'Approved vehicle listings',
+      'Eligible personal sellers with approved escrow capability',
+    ],
+    note: 'A listing badge alone does not establish eligibility. Deals begin through an approved purchase or auction-settlement workflow, not on this page.',
+  },
+  {
+    title: 'Transaction Safeguards', icon: LockKeyhole, illustration: LockKeyhole,
+    items: [
+      'Funding confirmed against transaction records',
+      'Recorded acceptance and delivery milestones',
+      'Dispute review and authorized release',
+    ],
+    note: 'Keep agreed terms and handover details in KAYARD.KE messages. If a recorded payment is missing, contact Support with its reference; do not pay twice.',
+  },
+  {
+    title: 'Important Limitations', icon: Info, illustration: Scale,
+    items: [
+      'Escrow is not insurance.',
+      'Not an automatic refund guarantee; refunds require approval through the dispute process.',
+      'Does not transfer vehicle ownership or certify vehicle condition.',
+    ],
+    note: 'Independent inspections must be arranged separately. This page does not represent KAYARD.KE as a bank, insurer or licensed trust-account provider. Ask Support about the custody arrangement before paying.',
+    warning: true,
+  },
 ];
 
-export const PublicEscrowExplainer: React.FC<Props> = ({ program, signedIn, onRetryProgram, onOpenAuth, onOpenDashboard, onNavigate }) => (
-  <div className="space-y-8">
-    <section aria-labelledby="escrow-status-heading" className="rounded-2xl border border-[#D7E7E4] bg-white p-5">
-      <h2 id="escrow-status-heading" className="text-sm font-extrabold uppercase tracking-wide text-[#176B87]">Is escrow available right now?</h2>
-      <div className="mt-3" aria-live="polite">
-        {program.status === 'loading' && (
-          <p className="flex items-center gap-2 text-sm text-[#64748B]"><Loader2 className="w-4 h-4 motion-safe:animate-spin" aria-hidden="true" /> Checking the current escrow programme…</p>
-        )}
-        {program.status === 'unavailable' && (
-          <div className="flex flex-col sm:flex-row sm:items-center gap-3">
-            <p className="flex items-start gap-2 text-sm text-[#12576D]"><AlertTriangle className="w-4 h-4 mt-0.5 text-[#176B87] shrink-0" aria-hidden="true" /> We couldn’t check whether escrow is switched on right now, so we won’t say either way.</p>
-            <button type="button" onClick={onRetryProgram} className="inline-flex items-center gap-1.5 min-h-[44px] px-4 rounded-xl border border-[#BDE5DE] text-sm font-bold text-[#12576D] hover:bg-[#F6FAF9]"><RefreshCw className="w-4 h-4" aria-hidden="true" /> Try again</button>
-          </div>
-        )}
-        {program.status === 'ready' && program.program.enabled && (
-          <div className="space-y-2">
-            <p className="flex items-start gap-2 text-sm text-[#0A3340]"><CheckCircle2 className="w-4 h-4 mt-0.5 text-emerald-600 shrink-0" aria-hidden="true" /> <span><strong>Escrow is switched on.</strong> It still applies only to vehicles and sellers approved for it.</span></p>
-            <dl className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-sm">
-              <div className="rounded-xl bg-[#F6FAF9] border border-[#D7E7E4] p-3"><dt className="text-xs font-bold uppercase text-[#64748B]">Funding method</dt><dd className="mt-1 font-bold text-[#0A3340]">{program.program.fundingMethods.map((method) => method.replaceAll('_', ' ')).join(', ') || 'Shown for the deal'}</dd></div>
-              <div className="rounded-xl bg-[#F6FAF9] border border-[#D7E7E4] p-3"><dt className="text-xs font-bold uppercase text-[#64748B]">Minimum</dt><dd className="mt-1 font-bold text-[#0A3340]">{program.program.minimumAmount > 0 ? formatKes(program.program.minimumAmount) : 'No minimum set'}</dd></div>
-              <div className="rounded-xl bg-[#F6FAF9] border border-[#D7E7E4] p-3"><dt className="text-xs font-bold uppercase text-[#64748B]">Maximum</dt><dd className="mt-1 font-bold text-[#0A3340]">{program.program.maximumAmount != null ? formatKes(program.program.maximumAmount) : 'No maximum set'}</dd></div>
-            </dl>
-          </div>
-        )}
-        {program.status === 'ready' && !program.program.enabled && (
-          <p className="flex items-start gap-2 text-sm text-[#0A3340]"><Info className="w-4 h-4 mt-0.5 text-[#176B87] shrink-0" aria-hidden="true" /> <span><strong>Escrow is currently paused.</strong> Vehicles can still be bought directly, but no escrow protection applies to new purchases while it is paused. Existing escrows continue to be handled.</span></p>
-        )}
+function ProgrammeNotice({ program, onRetry }: { program: ProgramState; onRetry: () => void }) {
+  if (program.status === 'loading') return (
+    <div className="escrow-program escrow-program--neutral" role="status">
+      <span className="escrow-program__icon"><Loader2 className="escrow-program__spinner" aria-hidden="true" /></span>
+      <div><h2>Checking escrow availability</h2><p>Retrieving the current programme status…</p></div>
+    </div>
+  );
+  if (program.status === 'unavailable') return (
+    <div className="escrow-program escrow-program--neutral" role="status">
+      <span className="escrow-program__icon"><CircleAlert aria-hidden="true" /></span>
+      <div><h2>Programme status unavailable</h2><p>We couldn’t check whether escrow is switched on right now. Do not assume a new purchase is protected.</p>
+        <button type="button" className="escrow-retry" onClick={onRetry}><RefreshCw size={15} aria-hidden="true" /> Try again</button>
+      </div>
+    </div>
+  );
+  if (!program.program.enabled) return (
+    <div className="escrow-program escrow-program--paused" role="status">
+      <span className="escrow-program__icon"><Pause aria-hidden="true" fill="currentColor" /></span>
+      <div><h2>Escrow is currently paused.</h2><p>New purchases are not escrow-protected while the programme is paused, but existing escrow transactions continue to be handled.</p></div>
+    </div>
+  );
+  const rules = program.program;
+  return (
+    <div className="escrow-program escrow-program--enabled" role="status">
+      <span className="escrow-program__icon"><CheckCircle2 aria-hidden="true" /></span>
+      <div><h2>Escrow is switched on.</h2><p>It still applies only to approved vehicles and eligible sellers.</p>
+        <dl className="escrow-program__terms">
+          <div><dt>Funding method</dt><dd>{rules.fundingMethods.map((method) => method.replaceAll('_', ' ')).join(', ') || 'Shown for the deal'}</dd></div>
+          <div><dt>Minimum</dt><dd>{rules.minimumAmount > 0 ? formatKes(rules.minimumAmount) : 'No minimum set'}</dd></div>
+          <div><dt>Maximum</dt><dd>{rules.maximumAmount != null ? formatKes(rules.maximumAmount) : 'No maximum set'}</dd></div>
+        </dl>
+      </div>
+    </div>
+  );
+}
+
+export const PublicEscrowExplainer: React.FC<Props> = ({ program, onRetryProgram, onNavigate }) => (
+  <>
+    <section className="escrow-hero" aria-labelledby="escrow-heading">
+      <div className="escrow-hero__copy">
+        <h1 id="escrow-heading"><span>A more considered way</span>{' '}<span>to complete a vehicle transaction.</span></h1>
+        <p className="escrow-hero__intro">KAYARD.KE’s escrow service helps protect both buyer and seller for eligible transactions, subject to programme availability.</p>
+        <ProgrammeNotice program={program} onRetry={onRetryProgram} />
+      </div>
+      <div className="escrow-hero__visual">
+        <img src="/escrow/transaction-protection.webp" width="1600" height="731" alt="Illustrative silver SUV in Nairobi with a teal protection shield" fetchPriority="high" />
+        <div className="escrow-hero__label"><ShieldCheck size={26} aria-hidden="true" /><span>KAYARD.KE <strong>ESCROW</strong></span></div>
       </div>
     </section>
 
-    <section aria-labelledby="escrow-how-heading">
-      <h2 id="escrow-how-heading" className="text-lg font-extrabold text-[#0A3340]">How a protected transaction works</h2>
-      <ol className="mt-4 grid grid-cols-1 md:grid-cols-2 gap-4">
-        {STEPS.map((s, i) => (
-          <li key={s.title} className="rounded-2xl border border-[#D7E7E4] bg-white p-4 flex gap-3">
-            <span aria-hidden="true" className="shrink-0 w-8 h-8 rounded-full bg-[#176B87] text-white text-sm font-black flex items-center justify-center">{i + 1}</span>
-            <div><h3 className="text-sm font-extrabold text-[#0A3340]">{s.title}</h3><p className="mt-1 text-sm text-[#64748B] leading-relaxed">{s.body}</p></div>
+    <section className="escrow-journey" aria-labelledby="escrow-how-heading">
+      <div className="escrow-section-heading"><span className="escrow-section-heading__icon"><ShieldCheck aria-hidden="true" /></span><h2 id="escrow-how-heading">How a protected transaction works</h2></div>
+      <ol className="escrow-steps">
+        {STEPS.map(({ title, body, icon: Icon }, i) => (
+          <li key={title} className="escrow-step">
+            <span className="escrow-step__number" aria-hidden="true">{i + 1}</span>
+            <Icon className="escrow-step__icon" aria-hidden="true" />
+            <div className="escrow-step__copy"><h3>{title}</h3><p>{body}</p></div>
+            {i < STEPS.length - 1 && <ChevronRight className="escrow-step__connector" aria-hidden="true" />}
           </li>
         ))}
       </ol>
     </section>
 
-    <section aria-labelledby="escrow-limits-heading" className="rounded-2xl border border-[#BDE5DE] bg-[#F3FAF9] p-5">
-      <h2 id="escrow-limits-heading" className="text-base font-extrabold text-[#0A3340]">What escrow does not promise</h2>
-      <ul className="mt-3 space-y-2 text-sm text-[#12576D] list-disc pl-5">{NOT_PROMISED.map((t) => <li key={t}>{t}</li>)}</ul>
-    </section>
+    <div className="escrow-panels">
+      {PANELS.map(({ title, icon: Icon, illustration: Illustration, items, note, warning }) => (
+        <section key={title} className={`escrow-panel${warning ? ' escrow-panel--warning' : ''}`} aria-label={title}>
+          <h2 className="escrow-panel__heading"><Icon aria-hidden="true" />{title}</h2>
+          <div className="escrow-panel__body">
+            <Illustration className="escrow-panel__illustration" aria-hidden="true" />
+            <ul>
+              {items.map((item) => <li key={item}>{warning ? <CircleAlert aria-hidden="true" /> : <CheckCircle2 aria-hidden="true" />}<span>{item}</span></li>)}
+            </ul>
+            <p>{note}</p>
+          </div>
+        </section>
+      ))}
+    </div>
 
-    <section aria-labelledby="escrow-next-heading" className="rounded-2xl border border-[#D7E7E4] bg-white p-5">
-      <h2 id="escrow-next-heading" className="text-base font-extrabold text-[#0A3340]">What you can do next</h2>
-      <div className="mt-3 flex flex-wrap gap-3">
-        <button type="button" onClick={() => onNavigate?.('marketplace')} className="min-h-[44px] px-4 rounded-xl bg-[#176B87] text-white text-sm font-bold hover:bg-[#12556b]">Browse vehicles</button>
-        <button type="button" onClick={() => onNavigate?.('auctions')} className="min-h-[44px] px-4 rounded-xl border border-[#BDE5DE] text-sm font-bold text-[#12576D] hover:bg-[#F6FAF9]">See auctions</button>
-        {signedIn
-          ? <button type="button" onClick={onOpenDashboard} className="min-h-[44px] px-4 rounded-xl border border-[#BDE5DE] text-sm font-bold text-[#12576D] hover:bg-[#F6FAF9]">Go to your account</button>
-          : <button type="button" onClick={onOpenAuth} className="min-h-[44px] px-4 rounded-xl border border-[#BDE5DE] text-sm font-bold text-[#12576D] hover:bg-[#F6FAF9]">Sign in to follow your deals</button>}
-      </div>
-    </section>
-  </div>
+    <div className="escrow-discovery" aria-label="Other useful destinations">
+      <span>Explore KAYARD.KE</span>
+      {onNavigate && <><button type="button" onClick={() => onNavigate('marketplace')}>Browse vehicles <ArrowRight size={14} aria-hidden="true" /></button><button type="button" onClick={() => onNavigate('auctions')}>See auctions <ArrowRight size={14} aria-hidden="true" /></button><button type="button" onClick={() => onNavigate('support')}>Contact Support <ArrowRight size={14} aria-hidden="true" /></button></>}
+    </div>
+  </>
 );
 
-export const HowDealsStart: React.FC<{ signedIn: boolean; onOpenDashboard: () => void; onOpenAuth?: () => void }> = ({ signedIn, onOpenDashboard, onOpenAuth }) => (
-  <section aria-labelledby="escrow-start-heading" className="rounded-2xl border border-[#D7E7E4] bg-white p-5 space-y-3">
-    <h2 id="escrow-start-heading" className="text-lg font-extrabold text-[#0A3340]">How a deal enters escrow</h2>
-    <p className="text-sm text-[#12576D] leading-relaxed">You can’t open an escrow manually from this page. When the programme is enabled, a deal is created by an approved purchase or auction-settlement workflow for an eligible vehicle, then appears in each party’s authenticated escrow area. If the programme is paused, do not assume a new purchase is escrow-protected.</p>
-    <ul className="list-disc pl-5 text-sm text-[#12576D] space-y-1">
-      <li>Check the listing for the Escrow badge before you pay anyone.</li>
-      <li>Agree the price and handover details with the seller in KAYARD.KE messages, so the conversation is on the record.</li>
-      <li>If you have paid for an escrow vehicle and no deal appears, contact KAYARD.KE support with your payment reference; do not pay a second time.</li>
-    </ul>
-    {signedIn
-      ? <button type="button" onClick={onOpenDashboard} className="min-h-[44px] px-4 rounded-xl bg-[#176B87] text-white text-sm font-bold hover:bg-[#12556b]">Open your dashboard</button>
-      : <button type="button" onClick={onOpenAuth} className="min-h-[44px] px-4 rounded-xl bg-[#176B87] text-white text-sm font-bold hover:bg-[#12556b]">Sign in</button>}
-  </section>
-);
+/** The public page never loads deals. Each account goes to its existing workspace. */
+export const HowDealsStart: React.FC<{
+  account: EscrowAccountKind;
+  onOpenDashboard?: () => void;
+  onOpenAuth?: () => void;
+}> = ({ account, onOpenDashboard, onOpenAuth }) => {
+  if (account === 'other') return null;
+  const content = {
+    personal: { title: 'Access Your Escrow Deals', description: 'If you have an escrow transaction, view its status and take the next steps in your personal account.', action: 'My Escrow Deals' },
+    visitor: { title: 'Already have an escrow transaction?', description: 'Sign in to your account to follow existing deals. This page does not create a new transaction.', action: 'Sign in to follow your deals' },
+    dealer: { title: 'Your dealer workspace', description: 'Follow existing dealership transactions in your authorized business workspace.', action: 'Open dealer workspace' },
+    staff: { title: 'Your authorized workspace', description: 'Manage existing escrow cases through your restricted staff workspace.', action: 'Open staff workspace' },
+  }[account];
+  const action = account === 'visitor' ? onOpenAuth : onOpenDashboard;
+  return (
+    <section className="escrow-access" aria-labelledby="escrow-access-heading">
+      <span className="escrow-access__icon"><UserRound aria-hidden="true" /></span>
+      <div className="escrow-access__copy"><h2 id="escrow-access-heading">{content.title}</h2><p>{content.description}</p></div>
+      {action && <button className="escrow-access__button" type="button" onClick={action}>{content.action}<ArrowRight size={18} aria-hidden="true" /></button>}
+    </section>
+  );
+};

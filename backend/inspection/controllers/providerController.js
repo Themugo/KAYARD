@@ -91,7 +91,8 @@ export const createBooking = asyncHandler(async (req, res) => {
 
 // Get booking by reference
 export const getBooking = asyncHandler(async (req, res) => {
-  const booking = await bookingService.getBookingByReference(req.params.reference);
+  res.set('Cache-Control', 'private, no-store');
+  const booking = await bookingService.getBookingByReference(req.params.reference, req.user.id);
   const details = await bookingService.getBookingDetails(booking.id, 'customer', req.user.id);
   response.success(res, details);
 });
@@ -159,10 +160,18 @@ export const cancelBooking = asyncHandler(async (req, res) => {
   response.success(res, result);
 });
 
+// Private selection check; never reserve or create a booking.
+export const validateSelection = asyncHandler(async (req, res) => {
+  const result = await bookingService.validateSelection(req.params.providerId, req.body);
+  res.setHeader('Cache-Control', 'private, no-store');
+  response.success(res, result);
+});
+
 // Get available slots
 export const getAvailableSlots = asyncHandler(async (req, res) => {
-  const { date, staffId } = req.query;
-  const slots = await bookingService.getAvailableSlots(req.params.providerId, date, staffId);
+  const { date, staffId, packageId } = req.query;
+  if (packageId != null && typeof packageId !== "string") throw new AppError("Invalid package", 400);
+  const slots = await bookingService.getAvailableSlots(req.params.providerId, date, staffId, packageId);
   response.success(res, slots);
 });
 
@@ -189,34 +198,32 @@ export const getReport = asyncHandler(async (req, res) => {
     userId: req.user.id,
     role: req.user.role,
   });
+  res.setHeader('Cache-Control', 'private, no-store');
   response.success(res, report);
 });
 
 // Get report by share token
 export const getReportByShareToken = asyncHandler(async (req, res) => {
-  const report = await reportService.getReportByShareToken(req.params.token);
-  response.success(res, report);
+  throw new AppError('Public report sharing is unavailable pending privacy verification', 403);
 });
 
 // Generate PDF
 export const generatePDF = asyncHandler(async (req, res) => {
   const result = await reportService.generatePDF(req.params.reportId, { providerId: req.params.providerId, userId: req.user.id, role: req.user.role });
-  response.success(res, result);
+  res.setHeader('Cache-Control', 'private, no-store');
+  res.type('application/pdf').send(result);
 });
 
 export const downloadPDF = asyncHandler(async (req, res) => {
   const access = { userId: req.user.id, role: req.user.role };
-  const report = await reportService.getReportDetails(req.params.reportId, access);
-  const result = report.pdfUrl
-    ? { pdfUrl: report.pdfUrl }
-    : await reportService.generatePDF(req.params.reportId, access);
-  res.redirect(302, result.pdfUrl);
+  const pdf = await reportService.generatePDF(req.params.reportId, access);
+  res.setHeader('Cache-Control', 'private, no-store');
+  res.attachment('inspection-report.pdf').type('application/pdf').send(pdf);
 });
 
 // Share report
 export const shareReport = asyncHandler(async (req, res) => {
-  const result = await reportService.shareReport(req.params.reportId, req.body, { providerId: req.params.providerId, userId: req.user.id, role: req.user.role });
-  response.success(res, result);
+  throw new AppError('Public report sharing is unavailable pending privacy verification', 403);
 });
 
 // Revoke share

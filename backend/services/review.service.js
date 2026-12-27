@@ -1,5 +1,6 @@
 import db from '../db/index.js';
 import { getSupabase } from '../utils/supabase.js';
+import { loadReputation } from './dealerReputationCentre.service.js';
 
 const PUBLIC_STATUSES = ['approved'];
 const ADMIN_STATUSES = ['pending', 'approved', 'rejected'];
@@ -29,43 +30,47 @@ async function enrichReviews(rows) {
 }
 
 export async function recalculateDealerRating(dealerId) {
-  const rows = await db.findAll('reviews', {
-    filters: { dealerId: normalizeId(dealerId), status: { $in: PUBLIC_STATUSES } },
-    select: 'rating',
-  });
-  const total = rows.length;
-  const average = total ? Math.round((rows.reduce((sum, r) => sum + Number(r.rating || 0), 0) / total) * 10) / 10 : 0;
-  await db.update('users', normalizeId(dealerId), { dealerRating: average, reviewCount: total });
-  return { averageRating: average, total };
+  const { error } = await getSupabase().rpc('kayard_review_rating_refresh', { p_dealer: normalizeId(dealerId) });
+  if (error) throw error;
+  const page = await loadReputation(normalizeId(dealerId), { limit: 1 });
+  return { averageRating: page.overall.rating ?? 0, total: page.overall.totalReviews };
 }
 
 export async function createDealerReview({ reviewerId, dealerId, carId, rating, comment }) {
   const reviewer = normalizeId(reviewerId); const dealer = normalizeId(dealerId);
   if (!reviewer || !dealer) throw Object.assign(new Error('Reviewer and dealer are required'), { statusCode: 400 });
   if (reviewer === dealer) throw Object.assign(new Error('You cannot review your own dealership'), { statusCode: 400 });
+  const { data: membership, error: membershipError } = await getSupabase().from('dealer_teams').select('id').eq('member',reviewer).eq('dealer',dealer).eq('status','active').limit(1);
+  if (membershipError) throw membershipError;
+  if (membership?.length) throw Object.assign(new Error('Dealership staff cannot review their own dealership'), { statusCode: 403 });
+  const target = await db.findOne('dealers', { user: dealer, approved: true }, 'id isSuspended');
+  if (!target || target.isSuspended === true) throw Object.assign(new Error('Dealer not found'), { statusCode: 404 });
+  if (carId && !await db.findOne('cars', { id: normalizeId(carId), dealer: dealer }, 'id')) throw Object.assign(new Error('Vehicle not found for dealership'), { statusCode: 404 });
   const existing = await db.findOne('reviews', { reviewerId: reviewer, dealerId: dealer }, 'id status');
   if (existing) throw Object.assign(new Error('You have already reviewed this dealer'), { statusCode: 409 });
-  const created = await db.create('reviews', {
+  let created;
+  try { created = await db.create('reviews', {
     reviewerId: reviewer,
     dealerId: dealer,
     carId: carId ? normalizeId(carId) : null,
     rating: Number(rating),
     comment: String(comment).trim(),
     status: 'pending',
-  });
+  }); } catch (err) { if (err?.code === '23505') throw Object.assign(new Error('You have already reviewed this dealer'), { statusCode: 409 }); throw err; }
   return (await enrichReviews([created]))[0];
 }
 
-export async function listDealerReviews(dealerId, { page = 1, limit = 20, includePending = false } = {}) {
-  const safePage = Math.max(Number(page) || 1, 1);
-  const safeLimit = Math.min(Math.max(Number(limit) || 20, 1), 100);
-  const filters = { dealerId: normalizeId(dealerId) };
-  if (!includePending) filters.status = { $in: PUBLIC_STATUSES };
-  const result = await db.findAll('reviews', { filters, orderBy: 'createdAt', ascending: false, limit: safeLimit, offset: (safePage - 1) * safeLimit, count: true });
-  const rows = await enrichReviews(result.data);
-  const ratingRows = await db.findAll('reviews', { filters: { dealerId: normalizeId(dealerId), status: { $in: PUBLIC_STATUSES } }, select: 'rating' });
-  const averageRating = ratingRows.length ? Math.round((ratingRows.reduce((s, r) => s + Number(r.rating || 0), 0) / ratingRows.length) * 10) / 10 : 0;
-  return { reviews: rows, averageRating, total: result.count || 0, pages: Math.ceil((result.count || 0) / safeLimit), page: safePage, limit: safeLimit };
+export async function listDealerReviews(dealerId, { page = 1, limit = 20 } = {}) {
+  const result = await loadReputation(normalizeId(dealerId), { page, limit });
+  // Public API contract: approved reviews only, and never private reviewer contact details.
+  const reviews = result.recentReviews.map(r => ({
+    id:r.id,_id:r.id,rating:r.rating,comment:r.text,createdAt:r.date,status:r.status,
+    user:{name:r.name,avatar:r.avatar},reviewer:{name:r.name,avatar:r.avatar},
+    car:r.vehicle ? {title:r.vehicle}:null,verifiedPurchase:r.verifiedPurchase,
+    dealerResponse:r.response,dealerResponseAt:r.responseAt,
+  }));
+  return { reviews, averageRating:result.overall.rating ?? 0,total:result.pagination.total,
+    pages:result.pagination.pages,page:result.pagination.page,limit:result.pagination.limit };
 }
 
 export async function listMyReviews(reviewerId, { page = 1, limit = 20 } = {}) {
@@ -90,8 +95,15 @@ export async function listAdminReviews({ status, dealerId, page = 1, limit = 20,
     db.findAll('reviews', { filters: { ...(dealerId ? { dealerId: normalizeId(dealerId) } : {}), status: 'rejected' }, select: 'id', limit: 1, count: true }),
   ]);
   const total = Number(result.count) || 0;
+  const reviews = await enrichReviews(result.data);
+  // Moderation context is private to the existing admin endpoint; bounded by its page.
+  if (reviews.length) {
+    const { data: context, error } = await getSupabase().rpc('kayard_review_moderation_context', { p_reviews: reviews.map(r => r.id) });
+    if (error) throw error;
+    for (const review of reviews) review.moderationContext = context?.[review.id] || null;
+  }
   return {
-    reviews: await enrichReviews(result.data),
+    reviews,
     total,
     pages: Math.ceil(total / safeLimit),
     page: safePage,
@@ -115,18 +127,18 @@ export async function moderateReview(reviewId, status, moderatorId) {
     moderatedAt: new Date().toISOString(),
   });
   // reviews rows map dealer_id -> `dealer` (fieldMap alias), so `dealerId` is undefined on the returned row.
-  await recalculateDealerRating(updated.dealerId || updated.dealer || review.dealerId || review.dealer);
+  // Rating cache and moderation audit are updated atomically by the review trigger.
   return (await enrichReviews([updated]))[0];
 }
 
 export async function deleteReview(reviewId, actorId, isAdmin = false) {
   const review = await db.findById('reviews', normalizeId(reviewId));
   if (!review) throw Object.assign(new Error('Review not found'), { statusCode: 404 });
-  if (!isAdmin && String(review.reviewerId) !== String(actorId)) throw Object.assign(new Error('Not authorized'), { statusCode: 403 });
+  if (!isAdmin && String(review.reviewerId || review.reviewer || review.user) !== String(actorId)) throw Object.assign(new Error('Not authorized'), { statusCode: 403 });
   const dealerId = review.dealerId || review.dealer;
   const { error } = await getSupabase().from('reviews').delete().eq('id', normalizeId(reviewId));
   if (error) throw error;
-  await recalculateDealerRating(dealerId);
+  // The database trigger refreshes the rating cache in the delete transaction.
   return { id: normalizeId(reviewId), dealerId };
 }
 

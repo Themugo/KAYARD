@@ -2,6 +2,7 @@ import { findAll, findById, create, update } from '../db/index.js';
 import AuditLog from '../models/AuditLog.js';
 import { isRoleAllowed } from '../config/roles.js';
 import { getIO } from '../utils/io.js';
+import { mapKeyOut } from '../utils/fieldMap.js';
 
 const tables = { policies:'governance_policies', changes:'change_requests', approvals:'approval_rules', features:'feature_lifecycles', risks:'risk_assessments', standards:'enterprise_standards', countries:'country_rules', partners:'partner_requirements', releases:'releases', decisions:'decision_registers' };
 // Canonical role check (owner/webhoist honoured, same as the route-level allowRoles guards).
@@ -30,6 +31,26 @@ const validateMutationPayload = (body, { allowStatus = false, allowStage = false
   if (blocked.length) return { error: `Protected fields cannot be supplied: ${blocked.join(', ')}` };
   return { value: body };
 };
+// Required create fields are the non-default, NOT NULL text columns in
+// 20260907240000_governance_domain.sql. Validate the same mapped keys the
+// database adapter writes so camelCase and snake_case remain compatible.
+const requiredCreateFields = {
+  policies: ['name', 'description'],
+  changes: ['title', 'description'],
+  approvals: ['name'],
+  features: ['name'],
+  risks: ['title', 'severity'],
+  standards: ['name'],
+  countries: ['country_code', 'name'],
+  partners: ['partner_type', 'name'],
+  releases: ['name'],
+  decisions: ['title', 'decision'],
+};
+const requiredCreateError = (key, body) => {
+  const mapped = Object.fromEntries(Object.entries(body).map(([field, value]) => [mapKeyOut(tables[key], field), value]));
+  const missing = requiredCreateFields[key].filter(field => typeof mapped[field] !== 'string' || !mapped[field].trim());
+  return missing.length ? `Required non-blank text fields: ${missing.join(', ')}` : null;
+};
 const invalidPayload = (res, error) => res.status(400).json({success:false,error});
 const deny = (res) => res.status(403).json({success:false,error:'Insufficient governance permissions'});
 
@@ -39,7 +60,7 @@ export async function getGovernanceDashboard(req,res){
 }
 const simpleList = key => async(req,res)=>ok(res,await list(tables[key]));
 const simpleGet = key => async(req,res)=>{const row=await findById(tables[key],req.params.id); if(!row)return res.status(404).json({success:false,error:'Record not found'}); return ok(res,row)};
-const simpleCreate = (key,roles) => async(req,res)=>{if(!ensure(req,roles))return deny(res); const parsed=validateMutationPayload(req.body); if(parsed.error)return invalidPayload(res,parsed.error); const row=await create(tables[key],{...parsed.value,createdBy:req.user.id,updatedBy:req.user.id}); await audit(req,`governance_${key}_created`,row.id,key); return ok(res,row)};
+const simpleCreate = (key,roles) => async(req,res)=>{if(!ensure(req,roles))return deny(res); const parsed=validateMutationPayload(req.body); if(parsed.error)return invalidPayload(res,parsed.error); const requiredError=requiredCreateError(key,parsed.value); if(requiredError)return invalidPayload(res,requiredError); const row=await create(tables[key],{...parsed.value,createdBy:req.user.id,updatedBy:req.user.id}); await audit(req,`governance_${key}_created`,row.id,key); return ok(res,row)};
 const simpleUpdate = (key,roles) => async(req,res)=>{if(!ensure(req,roles))return deny(res); const parsed=validateMutationPayload(req.body); if(parsed.error)return invalidPayload(res,parsed.error); const row=await update(tables[key],req.params.id,{...parsed.value,updatedBy:req.user.id,updatedAt:new Date().toISOString()}); await audit(req,`governance_${key}_updated`,row.id,key); return ok(res,row)};
 export async function getPolicies(req,res){return simpleList('policies')(req,res)}
 export async function getPolicy(req,res){return simpleGet('policies')(req,res)}

@@ -96,6 +96,11 @@ router.post(
   validateObjectId,
   asyncHandler(async (req, res) => {
     const carId = req.params.carId;
+    // A nonexistent listing cannot be closed. Do not mask a genuine
+    // atomic close/database failure as a client error.
+    if (!await Car.findById(carId).lean()) {
+      return res.status(404).json({ success: false, message: "Car not found" });
+    }
 
     // Canonical close: atomic live→ended transition, winner
     // determination, loser handling, audit trail, realtime notify.

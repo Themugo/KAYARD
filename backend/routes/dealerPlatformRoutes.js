@@ -83,6 +83,8 @@ import {
   getInspectionOrders,
   // Reputation
   getReputation,
+  respondToReview,
+  reportReview,
 } from "../controllers/dealerPlatformController.js";
 
 const router = express.Router();
@@ -189,6 +191,8 @@ router.get("/finance", protect, dealerBusinessOnly, requireDealerWorkspaceEligib
 router.get("/inspections", protect, dealerWorkspaceAccess(["canListCars","canEditCars"]), requireDealerWorkspaceEligibility, asyncHandler(getInspectionOrders));
 
 // Reputation
-router.get("/reputation", protect, dealerBusinessOnly, requireDealerWorkspaceEligibility, asyncHandler(getReputation));
+router.get("/reputation", protect, dealerWorkspaceAccess(["canChatBuyers"]), requireDealerWorkspaceEligibility, asyncHandler(getReputation));
+router.put("/reputation/:reviewId/response", protect, dealerWorkspaceAccess(["canChatBuyers"]), requireDealerWorkspaceEligibility, createLimiter, asyncHandler(respondToReview));
+router.post("/reputation/:reviewId/report", protect, dealerWorkspaceAccess(["canChatBuyers"]), requireDealerWorkspaceEligibility, createLimiter, asyncHandler(reportReview));
 
 export default router;

@@ -5,8 +5,29 @@ import { auctionEngagementAPI } from '../../api/api';
 /** Winner-only "what happens next": the four steps, and (dealer auctions, after payment) the dealer's contact to arrange collection directly. */
 export default function WinnerHandoverPanel({ auctionId, refreshKey }: { auctionId: string; refreshKey?: unknown }) {
   const [h, setH] = useState<any>(null);
-  useEffect(() => { auctionEngagementAPI.handover(auctionId).then((d: any) => setH(d.handover)).catch(() => setH(null)); }, [auctionId, refreshKey]);
-  if (!h) return null;
+  const [error, setError] = useState(false);
+  const [reload, setReload] = useState(0);
+  useEffect(() => {
+    let active = true;
+    let pending = false;
+    const refresh = async () => {
+      if (pending) return;
+      pending = true;
+      try {
+        const d: any = await auctionEngagementAPI.handover(auctionId);
+        if (!Array.isArray(d?.handover?.steps)) throw new Error('Invalid handover');
+        if (active) { setH(d.handover); setError(false); }
+      } catch {
+        if (active) { setH(null); setError(true); }
+      } finally { pending = false; }
+    };
+    void refresh();
+    const timer = window.setInterval(refresh, 10000);
+    return () => { active = false; window.clearInterval(timer); };
+  }, [auctionId, refreshKey, reload]);
+  if (!h) return <section className="card" style={{margin:'12px 0', padding:16}} aria-label="What happens next">
+    {error ? <><p role="alert">Handover details are temporarily unavailable.</p><button className="btn btn-outline btn-sm" onClick={() => setReload(n=>n+1)}>Retry handover</button></> : <p role="status">Loading your handover steps…</p>}
+  </section>;
   return (
     <section aria-label="What happens next" data-testid="winner-handover" className="card" style={{ margin: '12px 0', padding: 20 }}>
       <h3 style={{ fontSize: '1rem', marginBottom: 12 }}>What happens next</h3>

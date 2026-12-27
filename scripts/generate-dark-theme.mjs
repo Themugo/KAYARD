@@ -5,7 +5,7 @@
 //   surfaces  bg/from/via/to  light fills (L >= .55) -> deep navy-teal surfaces (L .08-.20); saturated mid/dark brand fills are KEPT (white text stays valid)
 //   text      dark text (L <= .55) -> light text (L .72-.90); light text kept
 //   border    light borders -> L .22-.28 low-chroma;  dark borders -> L .55 (visible)
-// The layer is INERT unless <html data-dark-ready="true"> is set (nothing sets it in production yet): public pages (inline styles, CSS files) are not
+// The layer is INERT unless <html data-dark-ready="true"> is set (only audited routes set it): other pages (inline styles, CSS files) are not
 // fully covered, and a half-dark page is worse than none. See reports/FINAL-COMPLETION/16-DARK-MODE-IMPLEMENTATION.md.
 // Usage: node scripts/generate-dark-theme.mjs  (re-run after adding new colours; the guard test fails if the output is stale)
 import fs from 'node:fs';

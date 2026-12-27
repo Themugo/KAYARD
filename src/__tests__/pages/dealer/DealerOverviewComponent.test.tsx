@@ -26,9 +26,14 @@ describe('DealerOverview', () => {
     render(<DealerOverview {...base} data={data} canUseApprovedActions={false} onRequestFeature={vi.fn()} />);
     for (const id of ['qa-feature','qa-staff','qa-leads']) expect(screen.queryByTestId(id)).toBeNull();
   });
-  it('renders the hero, KPIs, donut legend, trend, attention and health from real data only', () => {
+  it('renders KPIs, trend, attention and health from real data only in the approved order', () => {
     render(<DealerOverview {...base} data={data} />);
-    expect(screen.getByText('Dealership overview')).toBeTruthy();
+    expect(screen.queryByText('Dealership overview')).toBeNull();
+    const overview = screen.getByTestId('dealer-command-overview');
+    const sections = ['kpi-row', 'sales-trend', 'quick-actions', 'business-health', 'recent-activity', 'inventory-overview'];
+    for (let i = 1; i < sections.length; i++) {
+      expect(within(overview).getByTestId(sections[i - 1]).compareDocumentPosition(within(overview).getByTestId(sections[i])) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    }
     expect(screen.getByTestId('kpi-inventory-value').textContent).toBe('10');
     expect(screen.getByTestId('kpi-leads-value').textContent).toBe('3');
     expect(screen.getByTestId('kpi-sales-value').textContent).toBe('2');

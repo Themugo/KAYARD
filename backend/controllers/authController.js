@@ -110,10 +110,10 @@ export const serializeAuthUser = async (user, authState = null) => {
       if (!userId || !supabase) throw new Error("Dealer approval projection is unavailable: missing user identity or database client");
       const [dealerResult, verificationResult] = await Promise.all([
         supabase.from("dealers").select("approved,is_suspended").eq("user", userId).maybeSingle(),
-        supabase.from("dealer_verifications").select("verification_status").eq("user", userId).order("updated_at", { ascending: false }).limit(1).maybeSingle(),
+        supabase.from("dealer_verifications").select("verification_status").eq("user", userId).order("updated_at", { ascending: false, nullsFirst: false }).order("id", { ascending: false }).limit(1).maybeSingle(),
       ]);
-      if (dealerResult.error) throw dealerResult.error;
-      if (verificationResult.error) throw verificationResult.error;
+      if (dealerResult.error) throw Object.assign(new Error("Dealer profile lookup failed", { cause: dealerResult.error }), { stage: "dealer_profile", code: dealerResult.error.code });
+      if (verificationResult.error) throw Object.assign(new Error("Dealer verification lookup failed", { cause: verificationResult.error }), { stage: "dealer_verification", code: verificationResult.error.code });
       Object.assign(raw, getDealerApprovalProjection({
         user: raw,
         dealer: dealerResult.data ? { approved: dealerResult.data.approved, is_suspended: dealerResult.data.is_suspended } : null,
@@ -124,6 +124,8 @@ export const serializeAuthUser = async (user, authState = null) => {
       logWarn("Dealer approval projection lookup failed; keeping dealer UI restricted", {
         userId: userId ? String(userId) : null,
         reason: error?.message || "unknown projection error",
+        stage: error?.stage || "projection",
+        databaseCode: error?.code || null,
       });
       Object.assign(raw, { dealerApprovalStatus: "unavailable", dealerVerificationStatus: "unavailable", dealerCanPublish: false, dealerApprovalProjectionAvailable: false });
     }

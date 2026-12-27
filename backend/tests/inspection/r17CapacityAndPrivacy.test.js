@@ -84,7 +84,8 @@ describe('slots and bookings never advertise or accept work nobody eligible can 
   test('slots: with capacity the normal slot logic runs (not the no-capacity branch)', async () => {
     seed([]); capacities = { 'insp-full': 2 };
     dbMock.findById.mockResolvedValue(live('insp-full', 'inspection_company', { business_hours: { monday: { enabled: true, open: '09:00', close: '10:00' } } }));
-    dbMock.find.mockResolvedValue([]);
+    // Availability is duration-aware: with an active package of known duration the normal slot logic runs.
+    dbMock.find.mockImplementation(async (t) => (t === 'inspection_packages' ? [{ id: 'pk', provider_id: 'insp-full', is_active: true, estimated_duration_minutes: 30 }] : []));
     const r = await bookingService.getAvailableSlots('insp-full', '2099-12-07');
     expect(r.code).toBeUndefined();
     expect(Array.isArray(r.slots)).toBe(true);

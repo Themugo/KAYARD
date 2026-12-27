@@ -16,15 +16,16 @@ export default function AuctionBalanceMethodsCard({ auctionId }) {
   const [reload,setReload]=useState(0);
   useEffect(() => {
     let live = true;
-    request(`/api/auctions/${encodeURIComponent(auctionId)}/balance-payment-methods`)
+    request(`/api/auctions/${encodeURIComponent(auctionId)}/balance-payment-methods`, { dedupe: false })
       .then((r) => { if (live) setState({ ...r,status: 'ready', methods: Array.isArray(r?.methods) ? r.methods : [], notice: r?.dealerNotice || '' }); })
-      .catch(() => { if (live) setState({ status: 'none', methods: [], notice: '' }); });
+      .catch((err) => { if (live) setState({ status: Number(err?.status ?? err?.response?.status) === 403 ? 'forbidden' : 'error', methods: [], notice: '' }); });
     return () => { live = false; };
   }, [auctionId,reload]);
   useEffect(()=>{if(state.proofStatus!=='pending')return;const t=setInterval(()=>setReload(n=>n+1),5000);return()=>clearInterval(t);},[state.proofStatus]);
-  if (state.status !== 'ready') return null;
+  if (state.status === 'forbidden') return null;
+  if (state.status !== 'ready') return <section className="card" style={{padding:16,margin:'12px 0'}} aria-label="Pay the dealer directly">{state.status === 'loading' ? <p role="status">Loading verified balance instructions…</p> : <><p role="alert">Balance instructions are unavailable. Do not send payment until verified instructions are displayed.</p><button className="btn btn-outline btn-sm" onClick={()=>setReload(n=>n+1)}>Retry payment instructions</button></>}</section>;
   return (
-    <section aria-label="Pay the dealer directly" style={{ border: '1px solid #dbe7ea', borderRadius: 14, padding: 16, margin: '12px 0', background: '#fff' }}>
+    <section aria-label="Pay the dealer directly" style={{ border: '1px solid var(--border)', borderRadius: 14, padding: 16, margin: '12px 0', background: 'var(--surface)' }}>
       <strong>Pay the dealer directly</strong>
       <p style={{ margin: '6px 0 10px', fontSize: 14 }}>{state.notice}</p>
       {state.manual && state.proofStatus==='pending'? <p role="status">Receipt {state.receipt} awaiting dealer verification. Do not pay again.</p> : state.manual&&state.proofStatus==='confirm'? <p role="status">The dealer confirmed your balance payment.</p> : state.methods.length === 0
@@ -33,7 +34,7 @@ export default function AuctionBalanceMethodsCard({ auctionId }) {
           <div key={m.type} style={{ borderTop: '1px solid #eef2f5', padding: '8px 0' }}>
             <strong>{LABEL[m.type] || m.type}</strong>
             {(FIELDS[m.type] || []).filter(([k]) => m.details?.[k]).map(([k, label]) => <div key={k} style={{ fontSize: 14 }}>{label}: <b>{m.details[k]}</b></div>)}
-            {m.instructions && <div style={{ fontSize: 13, color: '#64748b' }}>{m.instructions}</div>}
+            {m.instructions && <div style={{ fontSize: 13, color: 'var(--text-muted)' }}>{m.instructions}</div>}
           </div>
         ))}
       {state.manual && state.canSubmit && <><p>Exact balance: <strong>KES {Number(state.amount).toLocaleString('en-KE')}</strong></p>{state.proofStatus==='reject'&&<p>Previous receipt was not confirmed. Check your statement before resubmitting.</p>}<ManualReceiptForm amount={state.amount} label="Submit balance receipt" onSubmit={async body=>{await request(`/api/auctions/${encodeURIComponent(auctionId)}/manual-balance`,{method:'POST',body});setReload(n=>n+1);}}/></>}

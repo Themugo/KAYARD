@@ -257,7 +257,18 @@ export async function deleteSection(req, res) {
 }
 
 export async function reorderSections(req, res) {
-  const { sections } = req.body;
+  const { sections } = req.body ?? {};
+  const ids = new Set();
+  if (!Array.isArray(sections) || sections.some((item) => {
+    if (!item || typeof item.id !== "string" ||
+        !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(item.id) ||
+        !Number.isSafeInteger(item.order) || item.order < 0 ||
+        ids.has(item.id.toLowerCase())) return true;
+    ids.add(item.id.toLowerCase());
+    return false;
+  })) {
+    return res.status(400).json({ success: false, error: "Sections must contain unique UUIDs and non-negative integer orders" });
+  }
 
   for (const item of sections) {
     await VXSection.update(item.id, { order: item.order });
@@ -783,7 +794,10 @@ export async function getVXPStats(req, res) {
 // ============================================
 
 export async function aiDesignAssist(req, res) {
-  const { instruction, context } = req.body;
+  const { instruction, context } = req.body ?? {};
+  if (typeof instruction !== "string" || !instruction.trim()) {
+    return res.status(400).json({ success: false, error: "A non-empty design instruction is required" });
+  }
 
   // Parse instruction and generate design suggestions
   const suggestions = {

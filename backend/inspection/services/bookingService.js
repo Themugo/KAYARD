@@ -3,6 +3,9 @@
 // ============================================================
 
 import db from './dbAdapter.js';
+import { appointmentInterval, formatMinute, packageDuration, slotConflicts } from './appointmentIntegrity.js';
+import { validateServiceCoverage } from './serviceCoverage.js';
+import { bookingReplayIdentity, bookingReplayMatches, bookingCreationResponse } from './bookingReplay.js';
 import { getSupabase } from '../../utils/supabase.js';
 import { notifyBookingCreated, notifyInspectorAssigned } from './inspectionNotify.js';
 import { AppError } from '../../utils/AppError.js';
@@ -36,6 +39,8 @@ export function nairobiNow(now = new Date()) {
 /** Throws AppError(400) unless date+time is a future, 30-minute-aligned slot inside the business's published hours for that weekday. */
 export function assertBookableSlot(provider, date, time, now = new Date()) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(String(date)) || !/^([01]\d|2[0-3]):[0-5]\d$/.test(String(time))) throw new AppError('Choose a valid date and time', 400);
+  const calendarDate = new Date(`${date}T12:00:00Z`);
+  if (!Number.isFinite(calendarDate.getTime()) || calendarDate.toISOString().slice(0, 10) !== date) throw new AppError('Choose a valid calendar date', 400);
   const at = Date.parse(`${date}T${time}:00${EAT}`);
   if (!Number.isFinite(at)) throw new AppError('Choose a valid date and time', 400);
   if (at <= now.getTime()) throw new AppError('Choose a date and time in the future', 400);
@@ -50,10 +55,46 @@ export function assertBookableSlot(provider, date, time, now = new Date()) {
 }
 
 class BookingService {
+  /** Non-reserving, authenticated selection preflight. Final creation still
+   * revalidates all inputs and handles conflicts at INSERT time. */
+  async validateSelection(providerId, selection) {
+    const pkg = await db.findById('inspection_packages', selection.packageId);
+    if (!pkg || !pkg.is_active || String(pkg.provider_id) !== String(providerId)) throw new AppError('Package is no longer available from this provider', 409, { code: 'PACKAGE_UNAVAILABLE' });
+    const provider = await db.findById('inspection_providers', providerId);
+    if (!isEligibleProviderRow(provider)) throw new AppError('Provider is no longer eligible', 409, { code: 'PROVIDER_UNAVAILABLE' });
+    await assertHasCapacity(provider);
+    let branch = null;
+    if (selection.branchId) {
+      branch = await db.findOne('inspection_branches', { id: selection.branchId, provider_id: provider.id });
+      if (!branch || branch.status !== 'active') throw new AppError('Selected branch is not available', 409, { code: 'BRANCH_UNAVAILABLE' });
+    }
+    if (selection.staffId) await assertStaffAssignable(provider.id, selection.staffId);
+    const coverageError = validateServiceCoverage(provider, selection, branch);
+    if (coverageError) throw new AppError('This location cannot be verified against the provider’s configured service area', 409, { code: coverageError });
+    assertBookableSlot(provider, selection.scheduledDate, selection.scheduledTime);
+    const weekday = DAY_NAMES[new Date(`${selection.scheduledDate}T12:00:00Z`).getUTCDay()];
+    const interval = appointmentInterval(selection.scheduledTime, pkg.estimated_duration_minutes, provider.business_hours[weekday].close);
+    if (!interval) throw new AppError('Package duration does not fit this appointment', 409, { code:'APPOINTMENT_DURATION_UNAVAILABLE' });
+    const bookings = await db.find('inspection_bookings', {provider_id:provider.id,scheduled_date:selection.scheduledDate,status:{$nin:['cancelled','no_show']}});
+    if (slotConflicts(interval,bookings)) throw new AppError('This appointment is no longer available',409,{code:'APPOINTMENT_CONFLICT'});
+    if (pkg.price == null || pkg.price === '' || !Number.isFinite(Number(pkg.price)) || Number(pkg.price) < 0) throw new AppError('Package price unavailable',409,{code:'PACKAGE_PRICE_UNAVAILABLE'});
+    return { providerId:provider.id, packageId:pkg.id, scheduledDate:selection.scheduledDate, scheduledTime:selection.scheduledTime, estimatedEndTime:formatMinute(interval.end), reserved:false };
+  }
+
   /**
    * Create a new booking
    */
   async createBooking(bookingData, customerId) {
+    if (!customerId) throw new AppError('Authentication required', 401);
+    const identity = bookingReplayIdentity(bookingData);
+    const replay = async () => {
+      const existing = await db.findOne('inspection_bookings', { customer_id: customerId, booking_request_key: identity.key });
+      if (!existing) return null;
+      if (!bookingReplayMatches(existing, identity)) throw new AppError('This request identifier was already used with different details', 409, { code: 'BOOKING_REQUEST_CHANGED' });
+      return bookingCreationResponse(existing);
+    };
+    const previous = await replay();
+    if (previous) return previous;
     // Validate package exists
     const pkg = await db.findById('inspection_packages', bookingData.packageId);
     if (!pkg || !pkg.is_active) {
@@ -87,34 +128,40 @@ class BookingService {
     // Stage 5F.16: an optional branch choice must be an ACTIVE branch of THIS provider (the composite FK makes any other value
     // impossible at the database; this check turns it into a clear 400 instead of a constraint failure).
     let branchId = null;
+    let branch = null;
     if (bookingData.branchId) {
-      const branch = await db.findOne('inspection_branches', { id: bookingData.branchId, provider_id: provider.id });
+      branch = await db.findOne('inspection_branches', { id: bookingData.branchId, provider_id: provider.id });
       if (!branch || branch.status !== 'active') throw new AppError('Selected branch is not available', 400);
       branchId = branch.id;
-    }
-
-    assertBookableSlot(provider, bookingData.scheduledDate, bookingData.scheduledTime);
-
-    // Check availability
-    const slotFilters = {
-      provider_id: provider.id,
-      scheduled_date: bookingData.scheduledDate,
-      scheduled_time: bookingData.scheduledTime,
-      status: { $nin: ['cancelled', 'no_show'] },
-    };
-    if (bookingData.staffId) {
-      slotFilters.assigned_staff_id = bookingData.staffId;
-    }
-
-    const existingBooking = await db.findOne('inspection_bookings', slotFilters);
-    if (existingBooking) {
-      throw new AppError('Time slot not available', 400);
     }
 
     if (bookingData.staffId) {
       // R17: a customer-chosen inspector is an ASSIGNMENT. It passes the same eligibility contract as every other path
       // (same business, confirmed + active + available, inspecting role, APPROVED + UNEXPIRED inspector profile).
       await assertStaffAssignable(provider.id, bookingData.staffId);
+    }
+
+    const coverageError = validateServiceCoverage(provider, bookingData, branch);
+    if (coverageError) throw new AppError('The selected location cannot be verified against the provider’s configured service area', 409, { code: coverageError });
+
+    assertBookableSlot(provider, bookingData.scheduledDate, bookingData.scheduledTime);
+    const weekday = DAY_NAMES[new Date(`${bookingData.scheduledDate}T12:00:00Z`).getUTCDay()];
+    const interval = appointmentInterval(bookingData.scheduledTime, pkg.estimated_duration_minutes, provider.business_hours[weekday].close);
+    if (!interval) throw new AppError('The selected package cannot fit within published business hours', 409, { code: 'APPOINTMENT_DURATION_UNAVAILABLE' });
+
+    // Check availability
+    const slotFilters = {
+      provider_id: provider.id,
+      scheduled_date: bookingData.scheduledDate,
+      status: { $nin: ['cancelled', 'no_show'] },
+    };
+    // The existing unique index reserves a provider-wide slot, regardless of staff.
+
+    const existingBookings = await db.find('inspection_bookings', slotFilters);
+    if (slotConflicts(interval, existingBookings)) {
+      const recovered = await replay();
+      if (recovered) return recovered;
+      throw new AppError('Time slot not available for the selected duration', 409, { code: 'APPOINTMENT_CONFLICT' });
     }
 
     // Calculate price
@@ -127,7 +174,7 @@ class BookingService {
     // resolved from the canonical provider/package records. Client input
     // cannot reduce the payable amount.
     const basePrice = Number(pkg.price);
-    if (!Number.isFinite(basePrice) || basePrice < 0) {
+    if (pkg.price == null || pkg.price === "" || !Number.isFinite(basePrice) || basePrice < 0) {
       throw new AppError('Inspection package price is invalid', 500);
     }
     if (!Number.isFinite(mobileFee) || mobileFee < 0) {
@@ -138,6 +185,8 @@ class BookingService {
     // Create booking
     const booking = {
       booking_reference: generateBookingReference(),
+      booking_request_key: identity.key,
+      booking_request_hash: identity.fingerprint,
       provider_id: pkg.provider_id,
       branch_id: branchId,
       package_id: pkg.id,
@@ -164,6 +213,10 @@ class BookingService {
       seller_is_dealer: bookingData.sellerIsDealer || false,
       scheduled_date: bookingData.scheduledDate,
       scheduled_time: bookingData.scheduledTime,
+      estimated_end_time: formatMinute(interval.end),
+      // The migration verifies this range against the canonical package and enforces
+      // exclusion under concurrency. An unmigrated schema rejects this write.
+      appointment_window: `[${interval.start},${interval.end})`,
       assigned_staff_id: bookingData.staffId,
       status: 'booked',
       customer_notes: bookingData.notes,
@@ -181,20 +234,22 @@ class BookingService {
     try {
       result = await db.create('inspection_bookings', booking);
     } catch (error) {
-      if (error?.code === '23505') {
-        throw new AppError('Time slot not available', 409);
+      if (['23505', '23P01'].includes(error?.code)) {
+        const recovered = await replay();
+        if (recovered) return recovered;
+        throw new AppError('Time slot not available', 409, { code: 'APPOINTMENT_CONFLICT' });
       }
       throw error;
     }
 
-    // Create status history
-    await this.addStatusHistory(result.id, null, 'booked', customerId);
-
-    await notifyBookingCreated(result.id);
+    // Initial status history is inserted by the database trigger in the same
+    // transaction as the booking. No post-insert history failure can masquerade
+    // as a failed booking. Only the first successful insertion notifies.
+    try { await notifyBookingCreated(result.id); } catch (error) { logError('Booking notification failed after creation', { bookingId: result.id, error: error?.message }); }
     logInfo('Booking created', { bookingId: result.id, reference: booking.booking_reference });
     incrementCounter('inspection_booking_created');
 
-    return result;
+    return bookingCreationResponse(result);
   }
 
   /**
@@ -211,8 +266,11 @@ class BookingService {
   /**
    * Get booking by reference
    */
-  async getBookingByReference(reference) {
-    const booking = await db.findOne('inspection_bookings', { booking_reference: reference });
+  async getBookingByReference(reference, customerId) {
+    if (!customerId || typeof reference !== 'string' || !/^[A-Za-z0-9-]{1,100}$/.test(reference)) {
+      throw new AppError('Booking not found', 404);
+    }
+    const booking = await db.findOne('inspection_bookings', { booking_reference: reference, customer_id: customerId });
     if (!booking) {
       throw new AppError('Booking not found', 404);
     }
@@ -225,7 +283,7 @@ class BookingService {
   async getBookingDetails(bookingId, userType = 'customer', actorId = null) {
     const booking = await this.getBookingById(bookingId);
 
-    if (userType === 'customer' && actorId && String(booking.customer_id) !== String(actorId)) {
+    if (userType === 'customer' && (!actorId || String(booking.customer_id) !== String(actorId))) {
       throw new AppError('You do not have access to this booking', 403);
     }
 
@@ -306,8 +364,7 @@ class BookingService {
           number: report.report_number,
           overallScore: report.overall_score,
           overallCondition: report.overall_condition,
-          pdfUrl: report.pdf_url,
-          shareToken: report.share_token,
+          // Report assets are served only by the authenticated report endpoint.
         } : null,
       };
     } else {
@@ -621,7 +678,10 @@ class BookingService {
   /**
    * Get available time slots for a date
    */
-  async getAvailableSlots(providerId, date, staffId = null) {
+  async getAvailableSlots(providerId, date, staffId = null, packageId = null) {
+    if (typeof date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(date)) throw new AppError('Choose a valid calendar date', 400);
+    const parsed = new Date(`${date}T12:00:00Z`);
+    if (!Number.isFinite(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== date) throw new AppError('Choose a valid calendar date', 400);
     const provider = await db.findById('inspection_providers', providerId);
     if (!isEligibleProviderRow(provider)) {   // R16B: slots are public; an unpublished/unverified/unclassified business has none
       throw new AppError('Provider not found', 404);
@@ -639,6 +699,15 @@ class BookingService {
       return { slots: [], message: 'Provider not available on this day' };
     }
 
+    // A selected package gives precise duration. Before selection, show only
+    // starts that can fit every configured active package (a conservative preview).
+    const packages = await db.find('inspection_packages', { provider_id: providerId, is_active: true });
+    const eligible = packageId ? packages.filter(pkg => String(pkg.id) === String(packageId)) : packages;
+    if (!eligible.length || eligible.some(pkg => packageDuration(pkg.estimated_duration_minutes) == null)) {
+      return { date, slots: [], available: false, code: 'PACKAGE_DURATION_UNAVAILABLE', message: 'No compatible package duration is available' };
+    }
+    const duration = Math.max(...eligible.map(pkg => packageDuration(pkg.estimated_duration_minutes)));
+
     // Get existing bookings for the date
     const existingBookings = await db.find('inspection_bookings', {
       provider_id: providerId,
@@ -646,39 +715,18 @@ class BookingService {
       status: { $nin: ['cancelled', 'no_show'] }
     });
 
-    // Generate time slots (30-minute intervals)
+    // Use the same rules as booking creation; align starts to the clock, not opening minutes.
     const slots = [];
-    const [openHour, openMin] = businessHours.open.split(':').map(Number);
-    const [closeHour, closeMin] = businessHours.close.split(':').map(Number);
-
-    let currentHour = openHour;
-    let currentMin = openMin;
-
-    while (currentHour < closeHour || (currentHour === closeHour && currentMin < closeMin)) {
-      const timeStr = `${String(currentHour).padStart(2, '0')}:${String(currentMin).padStart(2, '0')}`;
-
-      // Check if slot is booked
-      const isBooked = existingBookings.some(b => b.scheduled_time === timeStr);
-
-      // Check if slot is in the past
-      const now = new Date();
-      const slotDate = new Date(`${date}T${timeStr}:00${EAT}`);
-      const isPast = slotDate <= now;
-
-      if (!isPast) {
-        slots.push({
-          time: timeStr,
-          available: !isBooked,
-          isPast,
-        });
+    const now = new Date();
+    for (let minute = 0; minute < 1440; minute += 30) {
+      const time = `${String(Math.floor(minute / 60)).padStart(2, '0')}:${String(minute % 60).padStart(2, '0')}`;
+      try { assertBookableSlot(provider, date, time, now); } catch (error) {
+        if (error instanceof AppError) continue;
+        throw error;
       }
-
-      // Advance by 30 minutes
-      currentMin += 30;
-      if (currentMin >= 60) {
-        currentHour += 1;
-        currentMin = 0;
-      }
+      const interval = appointmentInterval(time, duration, businessHours.close);
+      if (!interval) continue;
+      slots.push({ time, available: !slotConflicts(interval, existingBookings), isPast: false });
     }
 
     return {

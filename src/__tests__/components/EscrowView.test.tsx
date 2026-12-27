@@ -32,8 +32,14 @@ beforeEach(() => { window.history.replaceState(null, '', '/'); vi.clearAllMocks(
 describe('Public EscrowView — visitor and signed-in user', () => {
   it('shows public programme information only and never requests deal or operations data', async () => {
     render(<EscrowView />);
-    expect(await screen.findByRole('heading', { name: 'Escrow' })).toBeTruthy();
-    expect(await screen.findByText(/how a deal enters escrow/i)).toBeTruthy();
+    expect(await screen.findByRole('heading', { name: 'A more considered way to complete a vehicle transaction.' })).toBeTruthy();
+    expect(await screen.findByRole('heading', { name: 'How a protected transaction works' })).toBeTruthy();
+    const stages = ['Eligible Vehicle and Seller', 'Escrow Funding', 'Buyer Inspection and Acceptance', 'Seller Confirms Delivery', 'Authorized Release', 'Payout and Closure'];
+    for (const stage of stages) expect(screen.getByRole('heading', { name: stage })).toBeTruthy();
+    for (const panel of ['Eligibility', 'Transaction Safeguards', 'Important Limitations']) expect(screen.getByRole('heading', { name: panel })).toBeTruthy();
+    expect(screen.getByText(/deals begin through an approved purchase/i)).toBeTruthy();
+    expect(screen.getByText(/not an automatic refund guarantee/i)).toBeTruthy();
+    expect(screen.getByText(/does not represent KAYARD.KE as a bank/i)).toBeTruthy();
     expect(screen.queryByRole('tab')).toBeNull();
     expect(screen.queryByText(/my escrow deals/i)).toBeNull();
     expect(screen.queryByText(/operations/i)).toBeNull();
@@ -44,23 +50,110 @@ describe('Public EscrowView — visitor and signed-in user', () => {
   it('sends a signed-in buyer to the buyer portal instead of exposing deals publicly', async () => {
     const onNavigate = vi.fn();
     render(<EscrowView user={buyer} onNavigate={onNavigate} />);
-    fireEvent.click(await screen.findByRole('button', { name: 'Open your dashboard' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'My Escrow Deals' }));
     expect(onNavigate).toHaveBeenCalledWith('dashboard:deals');
     expect(m.getMyEscrowOverview).not.toHaveBeenCalled();
   });
 
   it('never exposes staff operations on the public page, even for an admin session', async () => {
-    render(<EscrowView user={staffUser} onNavigate={vi.fn()} />);
-    expect(await screen.findByRole('heading', { name: 'Escrow' })).toBeTruthy();
+    const onNavigate = vi.fn();
+    render(<EscrowView user={staffUser} onNavigate={onNavigate} />);
+    expect(await screen.findByRole('heading', { name: 'A more considered way to complete a vehicle transaction.' })).toBeTruthy();
     expect(screen.queryByRole('tab', { name: /operations/i })).toBeNull();
     expect(screen.queryByText(/platform-wide/i)).toBeNull();
+    expect(screen.queryByRole('button', { name: 'My Escrow Deals' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Open staff workspace' }));
+    expect(onNavigate).toHaveBeenCalledWith('escrow-operations');
     expect(m.getOperationsDashboard).not.toHaveBeenCalled();
   });
 
-  it('degrades honestly when the public programme endpoint fails', async () => {
-    m.getEscrowProgram.mockRejectedValue(new Error('x'));
+  it('shows the paused notice only when the backend explicitly reports disabled', async () => {
+    m.getEscrowProgram.mockResolvedValue({ ...program, enabled: false });
     render(<EscrowView />);
+    expect(await screen.findByRole('heading', { name: 'Escrow is currently paused.' })).toBeTruthy();
+    expect(screen.getByText(/new purchases are not escrow-protected/i)).toBeTruthy();
+    expect(screen.getByText(/existing escrow transactions continue to be handled/i)).toBeTruthy();
+    expect(screen.queryByText('Escrow is switched on.')).toBeNull();
+    expect(screen.queryByRole('button', { name: /create|fund escrow|release funds|refund/i })).toBeNull();
+  });
+
+  it('shows genuine enabled programme terms without an unconditional protection claim', async () => {
+    m.getEscrowProgram.mockResolvedValue({ ...program, minimumAmount: 150000, maximumAmount: 5000000 });
+    render(<EscrowView />);
+    expect(await screen.findByRole('heading', { name: 'Escrow is switched on.' })).toBeTruthy();
+    expect(screen.getByText('bank transfer')).toBeTruthy();
+    expect(screen.getByText('KES 150,000')).toBeTruthy();
+    expect(screen.getByText('KES 5,000,000')).toBeTruthy();
+    expect(screen.queryByText('Escrow is currently paused.')).toBeNull();
+    expect(screen.getByText(/it still applies only to approved vehicles/i)).toBeTruthy();
+  });
+
+  it('does not infer availability while checking or after a failed response, and allows retry', async () => {
+    let reject!: (reason: Error) => void;
+    m.getEscrowProgram.mockReturnValueOnce(new Promise((_resolve, r) => { reject = r; })).mockResolvedValue({ ...program, enabled: false });
+    render(<EscrowView />);
+    expect(screen.getByRole('heading', { name: 'Checking escrow availability' })).toBeTruthy();
+    expect(screen.queryByText('Escrow is currently paused.')).toBeNull();
+    expect(screen.queryByText('Escrow is switched on.')).toBeNull();
+    reject(new Error('x'));
     await waitFor(() => expect(screen.getByText(/couldn.t check/i)).toBeTruthy());
+    expect(screen.queryByText('Escrow is currently paused.')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
+    expect(await screen.findByRole('heading', { name: 'Escrow is currently paused.' })).toBeTruthy();
+    expect(m.getEscrowProgram).toHaveBeenCalledTimes(2);
+  });
+
+  it.each([null, {}, { ...program, enabled: 'false' }, { ...program, fundingMethods: null }])('fails closed on malformed programme response %#', async (value) => {
+    m.getEscrowProgram.mockResolvedValue(value);
+    render(<EscrowView />);
+    expect(await screen.findByRole('heading', { name: 'Programme status unavailable' })).toBeTruthy();
+    expect(screen.queryByText('Escrow is currently paused.')).toBeNull();
+    expect(screen.queryByText('Escrow is switched on.')).toBeNull();
+  });
+
+  it('lets a visitor sign in and navigate to the existing public destinations without opening private records', async () => {
+    const onNavigate = vi.fn(), onOpenAuth = vi.fn();
+    render(<EscrowView onNavigate={onNavigate} onOpenAuth={onOpenAuth} />);
+    await screen.findByRole('heading', { name: 'Escrow is switched on.' });
+    expect(screen.queryByRole('heading', { name: 'Access Your Escrow Deals' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'My Escrow Deals' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Sign in to follow your deals' }));
+    expect(onOpenAuth).toHaveBeenCalledTimes(1);
+    for (const [label, route] of [['Browse vehicles', 'marketplace'], ['See auctions', 'auctions'], ['Contact Support', 'support']]) {
+      fireEvent.click(screen.getByRole('button', { name: label }));
+      expect(onNavigate).toHaveBeenCalledWith(route);
+    }
+    expect(m.getMyEscrowOverview).not.toHaveBeenCalled();
+  });
+
+  it('keeps the personal workspace link available for existing deals while paused', async () => {
+    const onNavigate = vi.fn();
+    m.getEscrowProgram.mockResolvedValue({ ...program, enabled: false });
+    render(<EscrowView user={buyer} onNavigate={onNavigate} />);
+    await screen.findByRole('heading', { name: 'Escrow is currently paused.' });
+    expect(screen.getByRole('heading', { name: 'Access Your Escrow Deals' })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'My Escrow Deals' }));
+    expect(onNavigate).toHaveBeenCalledWith('dashboard:deals');
+    expect(m.getMyEscrowOverview).not.toHaveBeenCalled();
+  });
+
+  it('routes a dealer to the existing dealer workspace, not personal deals', async () => {
+    const onNavigate = vi.fn();
+    render(<EscrowView user={{ ...buyer, role: 'dealer' }} onNavigate={onNavigate} />);
+    expect(screen.queryByRole('button', { name: 'My Escrow Deals' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Open dealer workspace' }));
+    expect(onNavigate).toHaveBeenCalledWith('dealer-dashboard');
+    expect(m.getMyEscrowOverview).not.toHaveBeenCalled();
+  });
+
+  it.each(['mechanic', 'moderator', 'unknown'])('never exposes a personal or staff CTA for unsupported role %s', async (role) => {
+    const onNavigate = vi.fn();
+    render(<EscrowView user={{ ...buyer, role } as any} onNavigate={onNavigate} />);
+    await screen.findByRole('heading', { name: 'Escrow is switched on.' });
+    expect(screen.queryByRole('button', { name: 'My Escrow Deals' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Open staff workspace' })).toBeNull();
+    expect(onNavigate).not.toHaveBeenCalled();
+    expect(m.getMyEscrowOverview).not.toHaveBeenCalled();
   });
 });
 

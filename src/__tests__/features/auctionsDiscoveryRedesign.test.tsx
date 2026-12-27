@@ -1,0 +1,38 @@
+import React from 'react';
+import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { render, screen, waitFor, fireEvent, within } from '@testing-library/react';
+import { MemoryRouter, useLocation } from 'react-router-dom';
+const svc = vi.hoisted(() => ({ fetchList: vi.fn(), getFavorites: vi.fn(), toggleFavorite: vi.fn() }));
+vi.mock('../../services/auctionService', () => ({ fetchList: svc.fetchList }));
+vi.mock('../../services/favoriteApi', () => ({ getFavorites: svc.getFavorites, toggleFavorite: svc.toggleFavorite, FavoriteApiError: class extends Error {} }));
+import AuctionsView from '../../features/AuctionsView';
+const vehicle = (i: number, status='active') => ({id:`a${i}`,carId:`a${i}`,status,startingBid:100*i,highestBid:110*i,bidCount:status==='draft'?0:1,startTime:new Date(2026,0,i).toISOString(),endTime:new Date(2027,0,i).toISOString(),bidIncrement:10,allowBid:true,allowBuy:false,car:{title:`Vehicle ${i}`, brand:i%2?'Toyota':'Ford',model:'Test',bodyType:i%2?'SUV':'Pickup',location:i%2?'Nairobi':'Mombasa',fuel:'Diesel',transmission:'Automatic'}});
+const Location = () => <output data-testid="location">{useLocation().pathname}</output>;
+const view = () => render(<MemoryRouter><AuctionsView user={null}/><Location/></MemoryRouter>);
+beforeEach(() => {window.history.replaceState({},'', '/?auctionTab=all');vi.clearAllMocks();svc.getFavorites.mockResolvedValue({favorites:[]});svc.fetchList.mockImplementation(async ({status,page})=>{
+ const rows=status==='live'?(page===1?Array.from({length:8},(_,i)=>vehicle(i+1)):[vehicle(9)]):status==='draft'?[vehicle(10,'draft')]:[vehicle(11,'ended')];
+ return {auctions:rows,pagination:{pages:status==='live'?2:1,page}};
+});});
+describe('canonical auction discovery', () => {
+ it('fetches all returned pages, counts eligible records and pages the loaded display',async()=>{
+  const {container}=view();await waitFor(()=>expect(container.querySelectorAll('.auction-card')).toHaveLength(8));expect(svc.fetchList).toHaveBeenCalledWith({page:2,limit:100,status:'live'});
+  expect(screen.getByText('Showing 1–8 of 11 loaded auctions')).toBeTruthy();
+  fireEvent.click(screen.getByRole('button',{name:'Next'}));expect(container.querySelectorAll('.auction-card')).toHaveLength(3);
+  expect(screen.getByText('Showing 9–11 of 11 loaded auctions')).toBeTruthy();
+ });
+ it('filters real categories, location and price and can clear them',async()=>{
+  const {container}=view();await waitFor(()=>expect(container.querySelectorAll('.auction-card')).toHaveLength(8));
+  fireEvent.change(screen.getByLabelText('Vehicle category'),{target:{value:'SUV'}});
+  expect(container.querySelectorAll('.auction-card')).toHaveLength(6);
+  fireEvent.change(screen.getByLabelText(/Search auctions/),{target:{value:'Mombasa'}});expect(screen.getByText('No matching auctions.')).toBeTruthy();
+  fireEvent.click(screen.getAllByRole('button',{name:'Clear filters'})[0]);
+  fireEvent.click(screen.getByRole('button',{name:'Filters'}));
+  fireEvent.change(screen.getByLabelText('Maximum bid (KES)'),{target:{value:'150'}});
+  expect(container.querySelectorAll('.auction-card')).toHaveLength(1);
+ });
+ it('opens exact existing lot routes for upcoming and completed auctions and does not bid from discovery',async()=>{
+  view();await screen.findByText('Showing 1–8 of 11 loaded auctions');
+  fireEvent.click(screen.getByRole('tab',{name:/Starting soon/}));fireEvent.click(screen.getByRole('button',{name:/Join auction/}));expect(screen.getByTestId('location').textContent).toBe('/auction/a10');
+  fireEvent.click(screen.getByRole('tab',{name:/Completed/}));fireEvent.click(screen.getByRole('button',{name:/Show results/}));expect(screen.getByTestId('location').textContent).toBe('/auction/a11');
+ });
+});

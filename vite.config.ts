@@ -51,7 +51,7 @@ export default defineConfig(() => {
       // VITE_API_URL at build time; this proxy never ships.
       proxy: {
         '/api': {
-          target: process.env.VITE_DEV_API_TARGET || 'http://localhost:5000',
+          target: process.env.VITE_DEV_API_TARGET || 'http://127.0.0.1:5000',
           changeOrigin: true,
         },
       },

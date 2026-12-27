@@ -206,6 +206,8 @@ export interface Booking {
 export interface InspectionReport {
   id: string;
   reportNumber: string;
+  bookingReference?: string;
+  evidenceWithheld?: boolean;
   overallScore: number;
   overallCondition: ConditionRating;
   categoryScores: CategoryScores;
@@ -382,6 +384,7 @@ interface CriticalIssue {
 interface Finding {
   category: string;
   itemName: string;
+  conditionNotes?: string;
   status: ChecklistStatus;
   severity?: Severity;
   notes?: string;
@@ -391,7 +394,7 @@ interface Finding {
 interface ChecklistCategories {
   [category: string]: {
     name: string;
-    score: number;
+    score: number | null;
     items: ChecklistItem[];
   };
 }

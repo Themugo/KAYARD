@@ -64,7 +64,8 @@ describe('SupportView', () => {
     fireEvent.change(screen.getByLabelText('Short summary'), { target: { value: 'Escrow stuck' } });
     fireEvent.change(screen.getByLabelText(/Escrow ID/), { target: { value: '55555555-5555-4555-8555-555555555555' } });
     fireEvent.change(screen.getByLabelText('What happened?'), { target: { value: 'My escrow has not moved for days' } });
-    fireEvent.click(screen.getByRole('button', { name: /create support case/i }));
+    fireEvent.click(screen.getByRole('button', { name: /review case/i }));
+    fireEvent.click(await screen.findByRole('button', { name: /create support case/i }));
     await waitFor(() => expect(api.createSupportCase).toHaveBeenCalledTimes(1));
     const payload = api.createSupportCase.mock.calls[0][0];
     expect(payload).toMatchObject({ category: 'escrow', subject: 'Escrow stuck', reference: { kind: 'escrow', id: '55555555-5555-4555-8555-555555555555' } });
@@ -86,7 +87,7 @@ describe('SupportView', () => {
 
   it('disables submit until subject and description are meaningful', () => {
     render(<SupportView user={user} />);
-    expect((screen.getByRole('button', { name: /create support case/i }) as HTMLButtonElement).disabled).toBe(true);
+    expect((screen.getByRole('button', { name: /review case/i }) as HTMLButtonElement).disabled).toBe(true);
   });
 
   it('shows only customer-visible thread and a closed-case notice instead of a reply box', async () => {
@@ -150,9 +151,11 @@ describe('SupportView', () => {
     render(<SupportView user={user} />);
     fireEvent.change(screen.getByLabelText('Short summary'), { target: { value: 'Escrow stuck' } });
     fireEvent.change(screen.getByLabelText('What happened?'), { target: { value: 'My escrow has not moved' } });
-    fireEvent.click(screen.getByRole('button', { name: /create support case/i }));
+    fireEvent.click(screen.getByRole('button', { name: /review case/i }));
+    fireEvent.click(await screen.findByRole('button', { name: /create support case/i }));
     await screen.findByText(/same attempt can be retried without creating a duplicate case/i);
-    expect((screen.getByLabelText('What happened?') as HTMLTextAreaElement).value).toBe('My escrow has not moved');
+    // The redesigned flow stays on the review step after a failure; the draft is still shown there, not lost.
+    expect(screen.getByText(/My escrow has not moved/)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: /create support case/i }));
     await waitFor(() => expect(api.createSupportCase).toHaveBeenCalledTimes(2));
     expect(api.createSupportCase.mock.calls[0][0].idempotencyKey).toBe(api.createSupportCase.mock.calls[1][0].idempotencyKey);

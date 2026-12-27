@@ -42,7 +42,7 @@ describe('EscrowView deep-linking (public page no longer renders participant dea
   it('does not render any participant deal inline when ?escrowId= is present, even for a signed-in buyer', async () => {
     window.history.pushState({}, '', '/?escrowId=deal-2');
     render(<EscrowView user={user} />);
-    expect(await screen.findByRole('heading', { name: 'Escrow' })).toBeTruthy();
+    expect(await screen.findByRole('heading', { name: 'A more considered way to complete a vehicle transaction.' })).toBeTruthy();
     expect(screen.queryByRole('heading', { name: 'Second Deal Vehicle' })).toBeNull();
     expect(screen.queryByRole('heading', { name: 'First Deal Vehicle' })).toBeNull();
     expect(screen.queryByRole('tab')).toBeNull();
@@ -51,7 +51,7 @@ describe('EscrowView deep-linking (public page no longer renders participant dea
   it('never calls getMyEscrowOverview from the public page regardless of the escrowId query param', async () => {
     window.history.pushState({}, '', '/?escrowId=does-not-exist');
     render(<EscrowView user={user} />);
-    await screen.findByRole('heading', { name: 'Escrow' });
+    await screen.findByRole('heading', { name: 'A more considered way to complete a vehicle transaction.' });
     expect(escrowApiMock.getMyEscrowOverview).not.toHaveBeenCalled();
   });
 

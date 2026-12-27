@@ -6,17 +6,26 @@ set -uo pipefail
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"; HERE="$ROOT/ci/db-journeys"
 export PGHOST="${PGHOST:-127.0.0.1}" PGPORT="${PGPORT:-5432}" PGUSER="${PGUSER:-postgres}"
 DB="${KAYARD_CI_DB:-kayard_ci}"; OUT="${KAYARD_CI_OUT:-$ROOT/ci/db-journeys/out}"
-PGRST_PORT="${PGRST_PORT:-54340}"; PROXY_PORT="${PROXY_PORT:-54341}"; REDIS_PORT="${REDIS_PORT:-6391}"; API_PORT="${API_PORT:-5065}"; STUB_PORT="${CLOUDINARY_STUB_PORT:-9443}"
+# Use ports below Linux’s default ephemeral range to avoid collisions with outbound connections.
+PGRST_PORT="${PGRST_PORT:-16440}"; PROXY_PORT="${PROXY_PORT:-16441}"; REDIS_PORT="${REDIS_PORT:-6391}"; API_PORT="${API_PORT:-5065}"; STUB_PORT="${CLOUDINARY_STUB_PORT:-9443}"
 POSTGREST_BIN="${POSTGREST_BIN:-postgrest}"
 case "$PGHOST" in 127.0.0.1|localhost|::1) ;; *) echo "REFUSING: PGHOST=$PGHOST is not loopback"; exit 2;; esac
 [[ "$DB" =~ ^kayard_(t|ci|test|recon|journey)[a-z0-9_]*$ ]] || { echo "REFUSING: database name $DB is not a disposable name"; exit 2; }
 env | grep -Eq '^(SUPABASE_URL|SUPABASE_SERVICE_ROLE_KEY)=.*supabase\.co' && { echo "REFUSING: a hosted Supabase URL/key is set in the environment"; exit 2; }
 mkdir -p "$OUT"; : > "$OUT/summary.txt"; PIDS=()
+export KAYARD_CI_OUT="$OUT"
 if [ "${KAYARD_CI_FULL_CERTIFICATION:-0}" = 1 ]; then
   if [ -n "${ONLY_JOURNEYS:-}${KAYARD_CI_SKIP_MIGRATIONS:-}" ] || [ "${KAYARD_CI_BROWSER:-0}" != 1 ]; then
     echo "overall=FAIL (full certification requires every migration and browser journey)" | tee -a "$OUT/summary.txt"
     exit 2
   fi
+fi
+# Fail before creating or dropping a database when an externally owned listener
+# occupies a required port. A subsequent bind race is caught by PID/read checks.
+if ! node "$HERE/stack-readiness.mjs" ports "$PGRST_PORT" "$PROXY_PORT" "$REDIS_PORT" "$API_PORT" "$STUB_PORT" >"$OUT/port-preflight.log" 2>&1; then
+  cat "$OUT/port-preflight.log"
+  echo "overall=FAIL (stack port preflight)" | tee -a "$OUT/summary.txt"
+  exit 2
 fi
 cleanup() {
   for p in "${PIDS[@]:-}"; do kill "$p" 2>/dev/null; done; sleep 1
@@ -61,21 +70,48 @@ redis-server --port "$REDIS_PORT" --save "" --appendonly no --bind 127.0.0.1 >"$
 # Local Cloudinary-compatible stub (loopback only): lets the REAL photo upload/destroy code run without internet. It is not Cloudinary.
 export CLOUDINARY_STUB_LOG="$OUT/cloudinary-stub.log" CLOUDINARY_STUB_FAIL_FILE="$OUT/cloudinary-stub.fail" CLOUDINARY_STUB_PORT="$STUB_PORT"
 node "$HERE/cloudinary_stub.cjs" >"$OUT/cloudinary-stub.out" 2>&1 & PIDS+=($!)
-for i in $(seq 1 30); do curl -s -m 2 "http://127.0.0.1:$PROXY_PORT/" >/dev/null && break; sleep 1; done
+stack_fail() {
+  echo "overall=FAIL (stack readiness: $1)" | tee -a "$OUT/summary.txt"
+  for log in postgrest.log proxy.log redis.log cloudinary-stub.out backend.log; do
+    [ ! -f "$OUT/$log" ] || tail -10 "$OUT/$log"
+  done
+  exit 2
+}
+children_alive() { for p in "${PIDS[@]}"; do kill -0 "$p" 2>/dev/null || return 1; done; }
+rest_ready() {
+  KAYARD_CI_PROBE_TOKEN="$SR_JWT" node "$HERE/stack-readiness.mjs" rest "$PGRST_PORT" '/users?select=id&limit=1' &&
+  KAYARD_CI_PROBE_TOKEN="$SR_JWT" node "$HERE/stack-readiness.mjs" rest "$PROXY_PORT" '/rest/v1/users?select=id&limit=1'
+}
+UP=0
+for i in $(seq 1 30); do
+  children_alive || stack_fail "a dependency exited before startup"
+  if rest_ready && [ "$(redis-cli -h 127.0.0.1 -p "$REDIS_PORT" ping 2>/dev/null)" = PONG ] &&
+    curl -fsS -m 2 "http://127.0.0.1:$STUB_PORT/" >/dev/null; then UP=1; break; fi
+  sleep 1
+done
+[ "$UP" = 1 ] || stack_fail "authenticated PostgREST/proxy, Redis, or stub probe failed"
 ( cd "$ROOT/backend" && exec env NODE_ENV=development AUCTION_COMMITMENT_ONLY_CERTIFIED=true PORT=$API_PORT JWT_SECRET="$JWT_SECRET" SUPABASE_URL="http://127.0.0.1:$PROXY_PORT" SUPABASE_SERVICE_ROLE_KEY="$SR_JWT" \
   REDIS_URL="redis://127.0.0.1:$REDIS_PORT" CLOUDINARY_CLOUD_NAME=disposable-local-placeholder CLOUDINARY_API_KEY=placeholder CLOUDINARY_API_SECRET=placeholder \
   CLOUDINARY_URL="cloudinary://placeholder:placeholder@disposable-local-placeholder?upload_prefix=http://127.0.0.1:$STUB_PORT" \
   AUTH_RATE_LIMIT_MAX=100000 RATE_LIMIT_MAX=1000000 ADMIN_RATE_LIMIT_MAX=1000000 VERIFICATION_RATE_LIMIT_MAX=100000 REGISTRATION_RATE_LIMIT_MAX=100000 REGISTRATION_IP_RATE_LIMIT_MAX=100000 RECOVERY_RATE_LIMIT_MAX=100000 \
+  CREATE_RATE_LIMIT_MAX=100000 \
   PAYMENT_RATE_LIMIT_MAX=1000 INVITATION_RATE_LIMIT_MAX=100000 BREVO_API_KEY=ci-stub-not-a-real-key BREVO_FROM_EMAIL=noreply@example.test FRONTEND_URL="http://127.0.0.1:5173" BREVO_STUB_LOG="$OUT/brevo-stub.log" BREVO_STUB_FAIL_FILE="$OUT/brevo-stub.fail" NODE_OPTIONS="--require $HERE/brevo_stub.cjs" MPESA_ENV=production WEBHOIST_EMAIL="${WEBHOIST_EMAIL:-ci-owner@example.test}" node bootstrap.js >"$OUT/backend.log" 2>&1 ) & PIDS+=($!)
-UP=0; for i in $(seq 1 60); do curl -s -m 2 "http://127.0.0.1:$API_PORT/api/health" | grep -q '"status":"ok"' && { UP=1; break; }; sleep 1; done
-[ "$UP" = 1 ] || { echo "backend did not become healthy"; tail -20 "$OUT/backend.log"; exit 2; }
-{ echo "stack up $(date -u +%FT%TZ)"; echo "postgres: $($P -d postgres -At -c 'show server_version')"; echo "postgrest: $("$POSTGREST_BIN" --version 2>&1 | head -1)"; echo "node: $(node -v)"; echo "redis: $(redis-server --version 2>&1 | head -1)"; echo "ports: pgrst=$PGRST_PORT proxy=$PROXY_PORT redis=$REDIS_PORT api=$API_PORT"; echo "backend health: $(curl -s -m 2 http://127.0.0.1:$API_PORT/api/health | cut -c1-120)"; } >"$OUT/stack.txt" 2>&1
+UP=0
+for i in $(seq 1 60); do
+  children_alive || stack_fail "a dependency or backend exited before readiness"
+  if node "$HERE/stack-readiness.mjs" backend "$API_PORT"; then UP=1; break; fi
+  sleep 1
+done
+[ "$UP" = 1 ] || stack_fail "backend database readiness probe failed"
+{ echo "stack up $(date -u +%FT%TZ)"; echo "postgres: $($P -d postgres -At -c 'show server_version')"; echo "postgrest: $("$POSTGREST_BIN" --version 2>&1 | head -1)"; echo "node: $(node -v)"; echo "redis: $(redis-server --version 2>&1 | head -1)"; echo "ports: pgrst=$PGRST_PORT proxy=$PROXY_PORT redis=$REDIS_PORT api=$API_PORT"; echo "backend readiness: $(curl -fsS -m 2 http://127.0.0.1:$API_PORT/api/health/ready | cut -c1-120)"; echo "authenticated REST/proxy table reads: PASS"; } >"$OUT/stack.txt" 2>&1
 $P -d "$DB" -c "notify pgrst, 'reload schema'"; sleep 2
 export KAYARD_JOURNEY_BASE="http://127.0.0.1:$API_PORT" KAYARD_JOURNEY_DB="$DB"
 RC=0
 LEG="$ROOT/docs/handover/ALIGNMENT-VERIFICATION-20261121/evidence/journeys"
 # TEST-ONLY: flush the DISPOSABLE loopback redis before each journey so one journey cannot exhaust another one's rate-limit budget. Production limiters are never changed; no reset endpoint exists.
-run_j() { local name="$1"; shift; # browser journeys spawn their own vite dev server through npx; killing npx leaves the node child alive, which then answers on the next journey's fixed port with a stale API target. Reap them before every journey.
+run_j() { local name="$1"; shift;
+  children_alive && rest_ready && node "$HERE/stack-readiness.mjs" backend "$API_PORT" || stack_fail "dependency lost readiness before $name"
+   # browser journeys spawn their own vite dev server through npx; killing npx leaves the node child alive, which then answers on the next journey's fixed port with a stale API target. Reap them before every journey.
   pkill -f 'node_modules/.bin/vite --port 51' >/dev/null 2>&1 || true; if [ "${KAYARD_CI_ISOLATE_LIMITERS:-1}" = 1 ]; then redis-cli -h 127.0.0.1 -p "$REDIS_PORT" flushall >/dev/null 2>&1 || true; fi; ( cd "$1" && shift && timeout "$([ "$name" = 35_write_endpoint_authorization ] && echo 900 || echo "${JOURNEY_TIMEOUT:-280}")" node "$@" ) >"$OUT/$name.log" 2>&1; local rc=$?; local fails; fails=$(grep -c '^FAIL' "$OUT/$name.log"); echo "$name exit=$rc fails=$fails" | tee -a "$OUT/summary.txt"; if [ "$rc" != 0 ] || [ "$fails" != 0 ]; then RC=1; tail -40 "$OUT/$name.log"; fi; }
 # Legacy chain (state passes through state.json in the working dir): registration, personal listing + moderation, enquiry, offers, payments gate, inspection, dealer, capabilities.
 WORK="$(mktemp -d)"; cp "$LEG"/*.mjs "$WORK"/
@@ -126,6 +162,7 @@ if [ -z "${ONLY_JOURNEYS:-}" ] || case " $ONLY_JOURNEYS " in *" 78_dealer_custom
 if [ "${KAYARD_CI_BROWSER:-0}" = 1 ] && { [ -z "${ONLY_JOURNEYS:-}" ] || case " $ONLY_JOURNEYS " in *" 79_dealer_customers_browser "*) true;; *) false;; esac; }; then JOURNEY_TIMEOUT=360 KAYARD_CI_OUT="$OUT" run_j 79_dealer_customers_browser "$HERE" 79_dealer_customers_browser.mjs; fi
 # Regression for the CI authorization failure: auth before replay coordination.
 if [ -z "${ONLY_JOURNEYS:-}" ] || case " $ONLY_JOURNEYS " in *" 80_authenticated_idempotency_guard "*) true;; *) false;; esac; then KAYARD_CI_OUT="$OUT" run_j 80_authenticated_idempotency_guard "$HERE" 80_authenticated_idempotency_guard.mjs; fi
+if [ -z "${ONLY_JOURNEYS:-}" ] || case " $ONLY_JOURNEYS " in *" 83_inspection_appointment_integrity "*) true;; *) false;; esac; then KAYARD_CI_OUT="$OUT" run_j 83_inspection_appointment_integrity "$HERE" 83_inspection_appointment_integrity.mjs; fi
 # Actual dealer inventory capacity, page-scoped bulk and truthful marketing workflows.
 if [ "${KAYARD_CI_BROWSER:-0}" = 1 ] && { [ -z "${ONLY_JOURNEYS:-}" ] || case " $ONLY_JOURNEYS " in *" 81_inventory_marketing_browser "*) true;; *) false;; esac; }; then JOURNEY_TIMEOUT=600 KAYARD_CI_OUT="$OUT" run_j 81_inventory_marketing_browser "$HERE" 81_inventory_marketing_browser.mjs; fi
 # MUST run last: it drops the objects that are absent on the hosted project (a hosted-shaped schema) and then drives the whole owner lifecycle.

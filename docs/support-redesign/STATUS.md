@@ -1,0 +1,2 @@
+# Support redesign — partial implementation
+Local archive baseline. Changed SupportView and SupportFAQ: split hero with icon composition, nine category entry points, FAQ filtering, resolution desk, review-before-submit, sign-in CTA. Existing API and backend untouched. Syntax transpilation only; dependencies absent. Staff redesign, full security audit, runtime tests, screenshots and certification remain pending. No remote writes.

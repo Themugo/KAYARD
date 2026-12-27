@@ -1,0 +1,13 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {calculateRecordedScore,validateRecordedFindings} from '../../backend/inspection/services/reportIntegrity.js';
+const categories={engine:{items:['Oil']}};
+const finding={category:'engine',itemNumber:1,itemName:'Oil',status:'pass'};
+test('zero counts toward average',()=>assert.equal(calculateRecordedScore({a:0,b:100,c:undefined}),50));
+test('missing scores are not zero',()=>assert.equal(calculateRecordedScore({a:undefined}),null));
+test('explicit finding accepted',()=>assert.equal(validateRecordedFindings({findings:[finding]},categories),null));
+test('empty findings rejected',()=>assert.ok(validateRecordedFindings({},categories)));
+test('duplicate rejected',()=>assert.ok(validateRecordedFindings({findings:[finding,finding]},categories)));
+test('unrecorded status rejected',()=>assert.ok(validateRecordedFindings({findings:[{...finding,status:undefined}]},categories)));
+test('not inspected needs explanation',()=>assert.ok(validateRecordedFindings({findings:[{...finding,status:'not_inspected'}]},categories)));
+test('unverified photo rejected',()=>assert.ok(validateRecordedFindings({findings:[finding],photos:[{url:'https://example.com/a'}]},categories)));

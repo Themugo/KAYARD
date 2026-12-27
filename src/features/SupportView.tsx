@@ -20,7 +20,7 @@ import {
   UserRound,
 } from 'lucide-react';
 import { PageHeader, Card, Select, Textarea, Button } from '../components/ui';
-import SupportFAQ from './SupportFAQ';
+import SupportFAQ, { type FAQCategory } from './SupportFAQ';
 import {
   createSupportCase,
   getMySupportCases,
@@ -57,6 +57,9 @@ const HELP_PATHS = [
   { id: 'inspection', icon: ClipboardCheck, title: 'Inspection', text: 'Orders, providers, reports and inspection findings.', nav: 'inspections' },
   { id: 'escrow', icon: LockKeyhole, title: 'Escrow & payments', text: 'Funding, release, disputes, refunds and payout questions.', nav: 'escrow' },
   { id: 'financing', icon: Landmark, title: 'Financing', text: 'Application guidance and lender-process questions.', nav: 'financing' },
+  { id: 'service_provider', icon: ShieldCheck, title: 'Automotive services', text: 'Service providers and bookings.', nav: 'inspections' },
+  { id: 'transfer', icon: RefreshCw, title: 'Transfer & ownership', text: 'Logbook and ownership questions.', nav: 'gallery' },
+  { id: 'technical', icon: LifeBuoy, title: 'Technical issues', text: 'Website and application problems.', nav: 'support' },
   { id: 'account', icon: UserRound, title: 'Account & access', text: 'Sign-in, missing transactions and account access.', nav: 'profile' },
 ];
 
@@ -117,6 +120,8 @@ function customerSupportError(error: unknown, fallback: string): string {
 
 export const SupportView: React.FC<SupportViewProps> = ({ user, onOpenAuth, onNavigate }) => {
   const formRef = useRef<HTMLDivElement>(null);
+  const [faqCategory, setFaqCategory] = useState<FAQCategory>('all');
+  const [review, setReview] = useState(false);
   const [category, setCategory] = useState('general');
   const [reference, setReference] = useState('');
   const [subject, setSubject] = useState('');
@@ -205,6 +210,7 @@ export const SupportView: React.FC<SupportViewProps> = ({ user, onOpenAuth, onNa
     setSubmittedTicketOwnerId(null);
     setNotice(null);
     setSubmitError(null);
+    setReview(false);
     setSubject('');
     setIssue('');
     setReference('');
@@ -246,7 +252,8 @@ export const SupportView: React.FC<SupportViewProps> = ({ user, onOpenAuth, onNa
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!issue.trim() || !subject.trim()) return;
+    if (issue.trim().length < 10 || subject.trim().length < 3) return;
+    if (!review) { setReview(true); return; }
     if (!user) {
       onOpenAuth?.();
       return;
@@ -272,6 +279,7 @@ export const SupportView: React.FC<SupportViewProps> = ({ user, onOpenAuth, onNa
         ? 'Your case was created, but we could not link that reference to your account, so it was left off. Support can still help from your description.'
         : null);
       idempotencyKey.current = newIdempotencyKey();
+      setReview(false);
       setSubject('');
       setIssue('');
       setReference('');
@@ -368,26 +376,30 @@ export const SupportView: React.FC<SupportViewProps> = ({ user, onOpenAuth, onNa
   };
 
   return (
-    <div className="space-y-6 pb-12">
+    <div className="support-resolution space-y-6 pb-12">
       {/* Premium support command header */}
       <section className="rounded-[30px] overflow-hidden border border-[#D7E7E4] bg-white shadow-sm">
-        <div className="kayard-brand-hero px-5 py-7 sm:px-8 sm:py-8 text-white relative overflow-hidden">
+        <div className="relative overflow-hidden bg-[#E5F7F8] text-[#0A3340] dark:bg-[#103A48] dark:text-white grid lg:grid-cols-[1.1fr_.9fr]">
           <div className="absolute -right-24 -top-24 w-72 h-72 rounded-full border border-white/5" />
           <div className="absolute right-8 bottom-[-100px] w-56 h-56 rounded-full bg-[#13B8A6]/10 blur-3xl" />
-          <div className="relative z-10 max-w-4xl">
-            <div className="inline-flex items-center gap-2 text-[10px] font-extrabold uppercase tracking-[0.18em] text-[#9BE5D9]">
+          <div className="relative z-10 px-5 py-8 sm:px-8 lg:py-10">
+            <div className="inline-flex items-center gap-2 text-[10px] font-extrabold uppercase tracking-[0.18em] text-[#176B87] dark:text-[#9BE5D9]">
               <LifeBuoy className="w-4 h-4" /> KAYARD.KE Resolution Center
             </div>
             <h1 className="mt-3 text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight leading-[1.02]">One case number, the whole transaction.</h1>
-            <p className="mt-4 max-w-2xl text-sm sm:text-base leading-6 text-[#BDE5DE]">A KAYARD.KE case can link a vehicle, auction, inspection or escrow reference when the backend can verify the relationship. For payment or financing questions, describe the issue and use only a reference field shown for that case type. One case keeps the follow-up together instead of scattering it across listings, bids and chat.</p>
+            <p className="mt-4 max-w-2xl text-sm sm:text-base leading-6 text-[#12576D] dark:text-[#BDE5DE]">Get help with your vehicle, auction, inspection, escrow or financing questions. Our support team is here to assist you every step of the way.</p>
             <div className="mt-6 flex flex-wrap gap-3">
-              <button type="button" onClick={scrollToForm} className="inline-flex items-center gap-2 rounded-xl bg-white text-[#0A3340] px-4 py-3 text-xs font-extrabold hover:bg-[#EEF7F5] transition-colors">
+              <button type="button" onClick={scrollToForm} className="inline-flex items-center gap-2 rounded-xl bg-[#006B79] text-white px-4 py-3 text-xs font-extrabold hover:bg-[#12576D] transition-colors">
                 Open a support case <ArrowRight className="w-4 h-4" />
               </button>
-              <button type="button" onClick={() => document.getElementById('support-cases')?.scrollIntoView({ behavior: 'smooth' })} className="inline-flex items-center gap-2 rounded-xl border border-white/20 text-white px-4 py-3 text-xs font-extrabold hover:bg-white/10 transition-colors">
+              <button type="button" onClick={() => user ? document.getElementById('my-cases')?.scrollIntoView({ behavior: 'smooth' }) : onOpenAuth?.()} className="inline-flex items-center gap-2 rounded-xl border border-[#176B87] text-[#12576D] dark:text-white px-4 py-3 text-xs font-extrabold hover:bg-white/10 transition-colors">
                 {user ? 'View my cases' : 'Sign in to track cases'} <Ticket className="w-4 h-4" />
               </button>
             </div>
+          </div>
+          <div className="hidden lg:flex relative overflow-hidden items-center justify-center bg-gradient-to-br from-[#13B8A6] to-[#06465A] text-white p-8" aria-hidden="true">
+            <div className="absolute w-80 h-80 rounded-full border border-white/20" />
+            <div className="relative text-center"><LifeBuoy className="w-24 h-24 mx-auto mb-4" strokeWidth={1.2} /><p className="text-3xl font-black">We're here to help!</p><p className="mt-2 text-sm text-white/80">KAYARD.KE Resolution Centre</p></div>
           </div>
         </div>
 
@@ -415,9 +427,9 @@ export const SupportView: React.FC<SupportViewProps> = ({ user, onOpenAuth, onNa
             <h2 id="support-paths-heading" className="mt-1 text-xl sm:text-2xl font-black tracking-tight text-[#0A3340]">Start with the part of KAYARD.KE you are using.</h2>
           </div>
         </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-3">
           {HELP_PATHS.map(path => (
-            <button key={path.id} type="button" onClick={() => openPath(path.nav)} className="group text-left rounded-2xl border border-[#D7E7E4] bg-white p-4 hover:border-[#176B87]/30 hover:shadow-sm transition-all">
+            <button key={path.id} type="button" onClick={() => { setCategory(path.id); setReference(''); setReview(false); setFaqCategory(({ auction: 'auctions', inspection: 'inspections', service_provider: 'inspections', technical: 'all' } as Record<string, FAQCategory>)[path.id] || path.id as FAQCategory); document.getElementById('support-knowledge-heading')?.scrollIntoView({ behavior: 'smooth' }); }} className="group text-left rounded-2xl border border-[#D7E7E4] bg-white p-4 hover:border-[#176B87]/30 hover:shadow-sm transition-all">
               <div className="flex items-start gap-3">
                 <div className="w-10 h-10 rounded-xl bg-[#EEF7F5] text-[#176B87] flex items-center justify-center shrink-0"><path.icon className="w-5 h-5" /></div>
                 <div className="min-w-0 flex-1">
@@ -431,7 +443,7 @@ export const SupportView: React.FC<SupportViewProps> = ({ user, onOpenAuth, onNa
         </div>
       </section>
 
-      <SupportFAQ onContactSupport={scrollToForm} onNavigate={openPath} onOpenAuth={onOpenAuth} />
+      <div className="grid gap-4 xl:grid-cols-[1fr_300px] items-start"><SupportFAQ selectedHelpCategory={faqCategory} onContactSupport={scrollToForm} onNavigate={openPath} onOpenAuth={onOpenAuth} /><aside className="rounded-2xl border border-[#D7E7E4] bg-[#E5F7F8] dark:bg-[#103A48] p-5"><LifeBuoy className="w-9 h-9 text-[#176B87]"/><h2 className="mt-3 text-xl font-black">Resolution desk</h2><p className="my-3 text-sm">Tell us what happened and include a relevant transaction reference when available.</p><Button variant="primary" onClick={scrollToForm}>Open a support case</Button><div className="mt-4"><Button variant="outline" onClick={() => user ? document.getElementById('my-cases')?.scrollIntoView({behavior:'smooth'}) : onOpenAuth?.()}>{user ? 'View your cases' : 'Sign in to view your cases'}</Button></div></aside></div>
 
       {/* Case creation + current cases */}
       <section id="support-cases" ref={formRef} className="grid grid-cols-1 xl:grid-cols-[1.05fr_.95fr] gap-5 scroll-mt-24">
@@ -467,7 +479,7 @@ export const SupportView: React.FC<SupportViewProps> = ({ user, onOpenAuth, onNa
           ) : (
             <form onSubmit={handleSubmit} className="space-y-4">
               {submitError && <div role="alert" className="rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs font-semibold text-rose-800">{submitError}</div>}
-              <Select label="What is the issue about?" value={category} onChange={e => { setCategory(e.target.value); setReference(''); }} options={CATEGORY_OPTIONS.map(o => ({ value: o.value, label: o.label }))} />
+              {!review ? <><Select label="What is the issue about?" value={category} onChange={e => { setCategory(e.target.value); setReference(''); }} options={CATEGORY_OPTIONS.map(o => ({ value: o.value, label: o.label }))} />
               <div>
                 <label htmlFor="support-subject" className="block text-xs font-bold text-[#12576D] mb-1.5">Short summary</label>
                 <input id="support-subject" value={subject} maxLength={200} onChange={e => setSubject(e.target.value)} placeholder="e.g. Escrow payment not showing" className="w-full rounded-xl border border-[#D7E7E4] px-3.5 py-3 text-sm text-[#0A3340] outline-none focus:border-[#176B87] focus:ring-2 focus:ring-[#176B87]/10" />
@@ -480,9 +492,10 @@ export const SupportView: React.FC<SupportViewProps> = ({ user, onOpenAuth, onNa
                 </div>
               )}
               <Textarea label="What happened?" rows={6} value={issue} onChange={e => setIssue(e.target.value)} placeholder="Explain the problem, what you expected, and what you need resolved…" />
+              </> : <div className="rounded-xl border border-[#D7E7E4] p-4 space-y-3"><h3 className="font-bold">Review your support case</h3><p>{CATEGORY_OPTIONS.find(o => o.value === category)?.label}</p><p className="font-semibold">{subject}</p><p className="whitespace-pre-wrap break-words">{issue}</p>{reference && <p className="break-all">Reference: {reference} (subject to verification)</p>}<Button type="button" variant="outline" onClick={() => setReview(false)} disabled={submitting}>Edit details</Button></div>}
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
                 <p className="text-[11px] text-[#64748B]">Do not send passwords, OTPs or unnecessary financial credentials in a support description.</p>
-                <Button type="submit" variant="primary" size="md" disabled={submitting || subject.trim().length < 3 || issue.trim().length < 10}>{submitting ? <span className="inline-flex items-center gap-2"><Loader2 className="w-4 h-4 animate-spin" /> Creating case…</span> : 'Create support case'}</Button>
+                <Button type="submit" variant="primary" size="md" disabled={submitting || subject.trim().length < 3 || issue.trim().length < 10}>{submitting ? <span className="inline-flex items-center gap-2"><Loader2 className="w-4 h-4 animate-spin" /> Creating case…</span> : review ? 'Create support case' : 'Review case'}</Button>
               </div>
             </form>
           )}

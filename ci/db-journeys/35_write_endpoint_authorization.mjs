@@ -38,11 +38,18 @@ const urlFor = (r) => {
 const MSG = new Map();
 const sleep = (ms) => new Promise((res) => setTimeout(res, ms));
 async function hit(client, method, url) {
-  for (let i = 0; i < 6; i++) {
+  // A throttle response does not establish authorization or validation.
+  // Wait for the real reset (bounded to keep this disposable run finite).
+  for (let i = 0; i < 4; i++) {
     let r; try { r = await client.raw(url, { method, body: method === 'DELETE' ? undefined : {} }); } catch (e) { return -1; }
     if (r.status >= 500) MSG.set(`${method} ${url}`, String(r.j?.code || r.j?.message || '').slice(0, 110));
     if (r.status !== 429) return r.status;
-    await sleep(2000 * (i + 1));
+    if (i === 3) break;
+    const retryAfter = r.headers?.get('retry-after');
+    const seconds = retryAfter == null ? NaN : Number(retryAfter);
+    const retryMs = Number.isFinite(seconds) ? seconds * 1000 : (retryAfter ? Date.parse(retryAfter) - Date.now() : NaN);
+    if (Number.isFinite(retryMs) && retryMs > 65000) break;
+    await sleep(Math.max(1000, Number.isFinite(retryMs) ? retryMs + 1000 : 61000));
   }
   return 429;
 }
@@ -60,8 +67,7 @@ async function probeRoute(idx) {
 }
 let next = 0;
 await Promise.all(Array.from({ length: 4 }, async () => { while (next < routes.length) await probeRoute(next++); }));
-for (const x of register) if (x.url && MSG.has(`${x.method} ${x.url}`)) x.msg5xx = MSG.get(`${x.method} ${x.url}`);
-fs.writeFileSync(`${OUT}/35_write_register.json`, JSON.stringify(register, null, 1));
+
 
 const refused = (s) => s === 401 || s === 403;
 const probed = register.filter((x) => x.url && x.status.personal !== undefined);
@@ -82,6 +88,13 @@ for (const x of probed) {
   if (BASE.has(`${x.method} ${x.url}`) || !Object.values(x.status).some((v) => v >= 500)) continue;
   for (const [n, c] of Object.entries({ anonymous: anonClient, ...ACTORS })) if (x.status[n] >= 500) { await sleep(300); x.status[n] = await hit(c, x.method, x.url); x.retried = true; }
 }
+// Persist the final actor outcomes, not obsolete pre-retry results.
+for (const x of register) if (x.url && MSG.has(`${x.method} ${x.url}`)) x.msg5xx = MSG.get(`${x.method} ${x.url}`);
+fs.writeFileSync(`${OUT}/35_write_register.json`, JSON.stringify(register, null, 1));
+const incomplete = register.flatMap(row => Object.entries(row.status)
+  .filter(([, status]) => status === 429 || status < 100)
+  .map(([actor, status]) => `${row.method} ${row.url} ${actor} -> ${status}`));
+check('T0 every attempted actor probe reached a conclusive HTTP result (no throttle or transport errors)', incomplete.length === 0, incomplete);
 const fiveXX = probed.filter((x) => Object.values(x.status).some((s) => s >= 500) && !BASE.has(`${x.method} ${x.url}`));
 check('T2 no write route returns 5xx for any actor with an invalid body, except the reviewed baseline (35_known_5xx.json)', fiveXX.length === 0, fiveXX.slice(0, 12).map((x) => `${x.method} ${x.url} ${JSON.stringify(x.status)}`));
 console.log(`# baselined 5xx routes still present: ${probed.filter((x) => Object.values(x.status).some((s) => s >= 500) && BASE.has(`${x.method} ${x.url}`)).length}`);

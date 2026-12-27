@@ -14,6 +14,7 @@ import { loadInventoryPage, parseInventoryPaging } from "../services/dealerInven
 import Escrow from "../models/Escrow.js";
 import MarketingCampaign from "../models/MarketingCampaign.js";
 import { listDealerReviews } from '../services/review.service.js';
+import { loadReputation, actOnReview } from '../services/dealerReputationCentre.service.js';
 import { loadCommandCentre } from "../services/dealerCommandCentre.service.js";
 import { isDealerApprovedForOperations, buildPendingDealerCommandCentre } from "../services/dealerApprovalGate.service.js";
 import { listingStatusBreakdown, buildTopPerformers, buildRecentActivity } from "../services/dealerDashboardSummary.js";
@@ -124,7 +125,7 @@ export async function getCommandCentre(req, res) {
       data = await loadCommandCentre({ dealerId, org, actorId: req.actingMember ? req.actingMember.id : null, days });
     }
     res.set("Cache-Control", "private, no-store");
-    res.json({ success: true, data });
+    res.json({ success: true, data: { ...data, approval: dealerApproved ? "approved" : "pending" } });
   } catch (err) {
     logError("Error fetching dealer command centre:", err);
     res.status(500).json({ success: false, message: "Failed to load command centre" });
@@ -1596,11 +1597,26 @@ export async function getInspectionOrders(req, res) {
 
 export async function getReputation(req, res) {
   try {
-    const result = await listDealerReviews(req.user.id, { page: 1, limit: 10 });
-    res.json({ success: true, data: { overall: { rating: result.averageRating || null, totalReviews: result.total }, recentReviews: result.reviews.map((r) => ({ id: r.id, name: r.user?.name || "Buyer", rating: Number(r.rating), text: r.comment || null, vehicle: r.car?.title || null, date: r.createdAt || null, status: r.status })) } });
+    const data = await loadReputation(req.dealerId || req.user.id, req.query, true);
+    res.set("Cache-Control", "private, no-store");
+    res.json({ success: true, data });
   } catch (err) {
     logError("Error fetching dealer reputation:", err);
-    res.status(500).json({ success: false, message: "Failed to load dealer reputation" });
+    res.status(err.statusCode || 500).json({ success: false, message: err.statusCode ? err.message : "Failed to load dealer reputation" });
   }
 }
-
+export async function respondToReview(req,res) {
+  return reviewAction(req,res,'respond');
+}
+export async function reportReview(req,res) {
+  return reviewAction(req,res,'report');
+}
+async function reviewAction(req,res,action) {
+  try {
+    const data=await actOnReview(req.dealerId || req.user.id,req.actingMember?.id || req.user.id,req.params.reviewId,action,req.body?.text);
+    res.json({success:true,data});
+  } catch(err) {
+    logError("Dealer review action failed",err);
+    res.status(err.statusCode || 500).json({success:false,message:err.statusCode?err.message:"Could not complete review action"});
+  }
+}

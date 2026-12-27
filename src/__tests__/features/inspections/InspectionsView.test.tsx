@@ -35,7 +35,7 @@ describe('InspectionsView', () => {
     renderView({ user: null, onOpenAuth });
     expect(screen.getByRole('heading', { level: 1 })).toBeTruthy();
     fireEvent.click(screen.getAllByRole('button', { name: /Inspect a car before you buy/ })[0]);
-    expect(onOpenAuth).toHaveBeenCalled();
+    expect(onOpenAuth).toHaveBeenCalledWith('/?nav=inspections&action=request');
     expect(screen.queryByRole('tab', { name: 'My inspections' })).toBeNull();
     expect(screen.queryByRole('tab', { name: 'Reports' })).toBeNull();
     expect(screen.queryByText(/Sign in to see your inspection requests/)).toBeNull();
@@ -128,7 +128,7 @@ describe('InspectionsView', () => {
   it('routes private inspection history to the account workspace from the public page', () => {
     const open = vi.fn();
     renderView({ viewMode: 'public', onOpenMyInspections: open });
-    fireEvent.click(screen.getByRole('button', { name: /My bookings and reports/ }));
+    fireEvent.click(screen.getByRole('button', { name: /View my bookings and reports/ }));
     expect(open).toHaveBeenCalledWith('mine');
   });
 

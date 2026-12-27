@@ -111,6 +111,17 @@ const navsWithOwnSignedOutPrompt = new Set(['chat', 'dealer-dashboard', 'dealers
 function AppInner() {
   const [activeNav, setActiveNavState] = useState<string>('marketplace');
   const location = useLocation();
+  // Activate the generated theme only on the audited homepage, auction discovery, public escrow and dealer
+  // overview/reputation surfaces. Other routes retain their existing theme
+  // until their custom CSS and interactive states have been verified.
+  useEffect(() => {
+    const section = new URLSearchParams(location.search).get('section');
+    const ready = ['marketplace', 'auctions', 'discovery', 'escrow'].includes(activeNav) ||
+      (activeNav === 'dealer-dashboard' && (!section || section === 'overview' || section === 'reputation'));
+    if (ready) document.documentElement.dataset.darkReady = 'true';
+    else delete document.documentElement.dataset.darkReady;
+    return () => { delete document.documentElement.dataset.darkReady; };
+  }, [activeNav, location.search]);
   const { user: authUser, logout: authLogout, isAdmin, isDealer, isAuth, loading: authLoading, sessionStatus } = useAuth();
   const { unreadCount: unreadNotificationCount } = useNotifications();
   const currentAuthUserId = authUser?.id ? String(authUser.id) : null;
@@ -186,7 +197,7 @@ function AppInner() {
     // Deep link used as a sign-in return destination: /?nav=inspections&action=apply-provider.
     // The action only opens a form; the backend still decides what the account may do.
     const action = new URLSearchParams(location.search).get('action');
-    if (requested === 'inspections' && (action === 'apply-provider' || action === 'manage-business')) {
+    if (requested === 'inspections' && (action === 'apply-provider' || action === 'manage-business' || action === 'request')) {
       setInspectionLaunch((prev) => ({ vehicle: null, tab: 'service', action, nonce: prev.nonce + 1 }));
     }
   }, [location.search, normalizeNav, setActiveNav]);
@@ -717,7 +728,7 @@ function AppInner() {
 
           {activeNav === 'escrow' && (
             <EscrowView
-              user={user}
+              user={isAuth && !authLoading && authUser?.role ? user : null}
               onOpenAuth={handleOpenAuth}
               onNavigate={handleNavClick}
             />
@@ -731,7 +742,8 @@ function AppInner() {
               launchAction={inspectionLaunch.action}
               vehicles={vehicles}
               user={user}
-              onOpenAuth={handleOpenAuth}
+              onOpenAuth={(next) => next ? navigate(buildAuthPath('login', { next })) : handleOpenAuth()}
+              onOpenSupport={() => setActiveNav('support')}
               onOpenRegister={handleOpenRegister}
               onViewVehicleDetails={handleOpenVehicleDetails}
               onOpenInspectionMarketplace={(category) => { setFinderLaunch((p) => ({ category, nonce: p.nonce + 1 })); setActiveNav('inspection-marketplace'); }}
@@ -742,6 +754,13 @@ function AppInner() {
           {activeNav === 'inspection-marketplace' && (
             <InspectionMarketplacePage
               key={finderLaunch.nonce}
+              confirmationReference={new URLSearchParams(location.search).get('bookingRef')}
+              onConfirmationReference={(reference) => {
+                const params = new URLSearchParams(location.search);
+                if (reference !== null) params.set('bookingRef', reference); else params.delete('bookingRef');
+                navigate({ pathname: location.pathname, search: params.toString(), hash: location.hash });
+              }}
+              onReturnToServices={() => setActiveNav('inspections')}
               initialFilters={finderLaunch.category ? { category: finderLaunch.category } : undefined}
               onViewMyInspections={() => launchInspections({ tab: 'mine' })}
               onApplyAsProvider={() => launchInspections({ action: 'apply-provider' })}

@@ -1,0 +1,8 @@
+# AS-02–AS-08 partial implementation checkpoint
+Baseline: KAYARD-AS-01-KENYA-POLISH archive; no Git remote changes.
+
+Changed existing provider BookingFlow and report modal, added scoped CSS. Existing provider selection precedes booking (availability requires provider ID); package and payment stages preserved. Vehicle, location, schedule, provider/package, review and payment order; real slot responses only, stale response guard, retry/empty states, input checks, in-flight submission guard, accessible labels and package controls. Report displays real vehicle/location/findings/photos and ignores obsolete report responses. Existing report endpoint checks booking customer ownership server-side. No migrations or backend changes.
+
+Not complete: marketplace assignment modal remains separate and cannot accept manual vehicle details, scheduled slot or chosen provider via its current contract. Provider switching within wizard, exact mockup calendar/map, server idempotency for ambiguous network failure, actual browser/theme verification, authentication and ownership runtime verification remain open. Existing confirmation banner retained, not redesigned. Existing payment behavior preserved; no new charges. AS-01 certification also remains open.
+
+Evidence: static validators auto-services-mobile-polish 14/14, public-auto-services-boundary 17/17, auto-services-business-hardening 16/16, inspection-marketplace 37/37, inspection-qa-contract PASS. TS transpile syntax check passed for changed TSX files (not typecheck). npm typecheck and lint failed due to missing dependencies; npm build and test failed because vite/vitest unavailable. No live database or browser tests. No existing tests removed. No AS-09 work. Verdict PARTIALLY IMPLEMENTED / NOT CERTIFIED.
