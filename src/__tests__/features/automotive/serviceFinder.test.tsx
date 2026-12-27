@@ -231,3 +231,31 @@ describe('Service finder (inspection marketplace route)', () => {
     expect(screen.getByText(/2 confirmed team members/)).toBeTruthy();
   });
 });
+
+describe('Auto Services profile return and taxonomy safety',()=>{
+ beforeEach(()=>{search.mockReset().mockResolvedValue({items:[prov()],total:1});taxonomy.mockReset().mockResolvedValue(TAX);makes.mockReset().mockResolvedValue([]);profile.mockReset();});
+ it('does not crash during a malformed taxonomy response in match mode',async()=>{
+  taxonomy.mockResolvedValue([]);
+  render(<InspectionMarketplacePage serviceIntent="match" initialFilters={{category:'pre_purchase_inspection'}}/>);
+  expect(await screen.findByText(/Service categories could not be loaded/)).toBeTruthy();
+  expect(screen.getByRole('group',{name:'Refine providers'})).toBeTruthy();
+ });
+ it('resolves a direct provider reference from the authoritative public API and lets the visitor return',async()=>{
+  profile.mockResolvedValue(prov());
+  const change=vi.fn();
+  const view=render(<InspectionMarketplacePage providerReference="p1" onProviderReference={change}/>);
+  expect(await screen.findByRole('heading',{name:'Acme Garage'})).toBeTruthy();
+  expect(screen.getByRole('button',{name:'Back to providers'})).toBeTruthy();
+  expect(profile).toHaveBeenCalledWith('p1');
+  fireEvent.click(screen.getByRole('button',{name:'Back to providers'}));
+  expect(change).toHaveBeenCalledWith(null);
+  view.rerender(<InspectionMarketplacePage providerReference={null} onProviderReference={change}/>);
+  expect(await screen.findByRole('heading',{name:'Find a provider'})).toBeTruthy();
+ });
+ it('rejects a mismatched direct profile and offers a retry',async()=>{
+  profile.mockResolvedValue(prov({id:'other'}));
+  render(<InspectionMarketplacePage providerReference="p1" onProviderReference={vi.fn()}/>);
+  expect(await screen.findByRole('alert')).toHaveTextContent('Could not load this business');
+  expect(screen.getByRole('button',{name:'Try again'})).toBeTruthy();
+ });
+});

@@ -20,7 +20,7 @@ import { INITIAL_VEHICLES } from '../../fixtures/mockVehicles';
 
 const user = { id: 'u1', name: 'Amina' } as never;
 const renderHub = (props: Record<string, unknown> = {}) =>
-  render(<InspectionsView vehicles={[]} user={user} onOpenAuth={vi.fn()} onOpenInspectionMarketplace={vi.fn()} {...props} />);
+  render(<InspectionsView vehicles={[]} user={user} onOpenAuth={vi.fn()} onOpenSupport={vi.fn()} onOpenInspectionMarketplace={vi.fn()} {...props} />);
 
 describe('Automotive services hub: states one truthful business model', () => {
   beforeEach(() => { getMy.mockReset().mockResolvedValue({ success: true, orders: [] }); getBookings.mockReset().mockResolvedValue({ bookings: [] }); });
@@ -35,19 +35,18 @@ describe('Automotive services hub: states one truthful business model', () => {
 
   it('offers both lanes and routes each to the finder with the right canonical category', () => {
     const open = vi.fn();
-    renderHub({ onOpenInspectionMarketplace: open });
-    fireEvent.click(screen.getByRole('button', { name: /Choose a provider/ }));
-    expect(open).toHaveBeenLastCalledWith('pre_purchase_inspection');
-    fireEvent.click(screen.getByRole('button', { name: /Roadside and recovery/ }));
-    expect(open).toHaveBeenLastCalledWith('roadside_recovery');
-    fireEvent.click(screen.getByRole('button', { name: /Find a garage/ }));
-    expect(open).toHaveBeenLastCalledWith();
+    renderHub({ onOpenServiceFinder: open });
+    for (const [label,intent] of [['Find a Provider','match'],['Browse Providers','inspection'],['Find a Garage','garage'],['Find Help Near Me','roadside']]) {
+      fireEvent.click(screen.getByRole('button', { name: label }));
+      expect(open).toHaveBeenLastCalledWith(intent);
+    }
+    expect(open).toHaveBeenCalledTimes(4);
   });
 
   it('preserves the bookings return destination for guests', () => {
     const auth = vi.fn();
     renderHub({ user: null, onOpenAuth: auth });
-    fireEvent.click(screen.getByRole('button', { name: /View my bookings and reports/i }));
+    fireEvent.click(screen.getByRole('button', { name: /View Dashboard/i }));
     expect(auth).toHaveBeenCalledWith('/?nav=dashboard&section=buying');
   });
 
@@ -57,12 +56,16 @@ describe('Automotive services hub: states one truthful business model', () => {
     expect(text).toMatch(/Verified means we reviewed the business’s identity and evidence, not that its work is guaranteed/);
   });
 
-  it('preserves five direct actions and adds the approved service journey', () => {
+  it('renders four service discovery actions, three utility actions and the five-step journey', () => {
     renderHub();
     const group = screen.getByRole('group', { name: 'Car services' });
-    expect(group.querySelectorAll('button').length).toBe(5);
-    expect(screen.getByRole('heading', { name: 'Your service journey' })).toBeTruthy();
-    expect(screen.getByRole('heading', { name: 'Vehicle Inspection' })).toBeTruthy();
+    expect(group.querySelectorAll('button').length).toBe(4);
+    expect(screen.getByRole('button',{name:'View Dashboard'})).toBeTruthy();
+    expect(screen.getByRole('button',{name:'Apply Now'})).toBeTruthy();
+    expect(screen.getByRole('button',{name:'Contact Us'})).toBeTruthy();
+    expect(document.querySelectorAll('.as01-journey li')).toHaveLength(5);
+    expect(screen.getByRole('heading', { name: 'How It Works' })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Pre-Purchase Inspections' })).toBeTruthy();
     expect(screen.getByRole('heading', { name: 'Roadside Assistance' })).toBeTruthy();
   });
 

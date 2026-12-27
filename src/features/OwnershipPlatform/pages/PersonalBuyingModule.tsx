@@ -3,6 +3,7 @@ import { Heart, Loader2, CarFront, RefreshCw, Gavel, ClipboardCheck, WalletCards
 import type { Vehicle } from '../../../types';
 import { ParticipantEscrowDesk } from '../../escrow/ParticipantEscrowDesk';
 import InspectionsView from '../../InspectionsView';
+import MyServiceRequests from '../../InspectionMarketplace/garage/MyServiceRequests';
 import FinanceMarketplace from '../../FinancePlatform/pages/FinanceMarketplace';
 import type { OwnershipDashboard, OwnershipVehicle } from '../../../services/ownershipApi';
 import type { BackendEscrow, EscrowParticipantSummary } from '../../../services/escrowApi';
@@ -257,6 +258,7 @@ export default function PersonalBuyingModule({ user, onNavigate, onOpenAuth, ini
               onOpenAuth={onOpenAuth}
               onOpenInspectionMarketplace={() => onNavigate?.('inspections')}
             />
+            <div className="mt-5 border-t border-[#D7E7E4] pt-4"><MyServiceRequests key={user.id}/></div>
           </section>}
         </>
       )}

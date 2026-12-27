@@ -11,7 +11,7 @@ export default function PartnersFields({content,onChange,onUploading}:{content:P
   const [uploading,setUploading]=useState('');
   const [error,setError]=useState('');
   const update=(id:string,patch:Partial<PartnerEntry>)=>onChange({...content,partners:content.partners.map(p=>p.id===id?{...p,...patch}:p)});
-  const add=()=>{const now=new Date().toISOString();onChange({...content,partners:[...content.partners,{id:crypto.randomUUID(),name:'',logoUrl:'',websiteUrl:'',published:false,order:Math.min(999,Math.max(-1,...content.partners.map(p=>p.order))+1),createdAt:now,updatedAt:now}]});};
+  const add=()=>{const now=new Date().toISOString();onChange({...content,partners:[...content.partners,{id:crypto.randomUUID(),name:'',logoUrl:'',websiteUrl:'',altText:'',description:'',active:true,featured:false,published:false,order:Math.min(999,Math.max(-1,...content.partners.map(p=>p.order))+1),createdAt:now,updatedAt:now}]});};
   const upload=async(id:string,e:ChangeEvent<HTMLInputElement>)=>{
     const file=e.target.files?.[0]; e.target.value=''; if(!file)return;
     if(!['image/png','image/jpeg','image/webp'].includes(file.type)||file.size>1024*1024){setError('Choose a PNG, JPEG or WebP image no larger than 1 MB.');return;}
@@ -28,6 +28,10 @@ export default function PartnersFields({content,onChange,onUploading}:{content:P
     {content.partners.map((p,i)=><section key={p.id} className="space-y-2 rounded-xl border p-3">
       <label className="block text-sm">Partner {i+1} name<input className={input} maxLength={100} value={p.name} onChange={e=>update(p.id,{name:e.target.value})}/></label>
       <label className="block text-sm">Website (optional)<input className={input} type="url" maxLength={300} value={p.websiteUrl} onChange={e=>update(p.id,{websiteUrl:e.target.value})} placeholder="https://"/></label>
+      <label className="block text-sm">Logo alternative text<input className={input} maxLength={150} value={p.altText || ''} onChange={e=>update(p.id,{altText:e.target.value})}/></label>
+      <label className="block text-sm">Description or category<input className={input} maxLength={180} value={p.description || ''} onChange={e=>update(p.id,{description:e.target.value})}/></label>
+      <label className="flex gap-2 text-sm"><input type="checkbox" checked={p.active!==false} onChange={e=>update(p.id,{active:e.target.checked})}/> Active partner</label>
+      <label className="flex gap-2 text-sm"><input type="checkbox" checked={!!p.featured} onChange={e=>update(p.id,{featured:e.target.checked})}/> Featured partner</label>
       <label className="block text-sm">Partner logo (PNG, JPEG or WebP, max 1 MB)<input type="file" accept="image/png,image/jpeg,image/webp" className="block w-full text-xs" onChange={e=>void upload(p.id,e)}/></label>
       <p className="text-xs">{uploading===p.id?'Uploading…':p.logoUrl?'Logo uploaded':'No logo uploaded'}</p>
       {p.logoUrl&&<button type="button" className="text-xs underline" onClick={()=>update(p.id,{logoUrl:'',published:false})}>Remove logo</button>}

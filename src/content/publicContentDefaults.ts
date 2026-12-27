@@ -206,6 +206,34 @@ export const DEFAULT_FOOTER: FooterContent = {
   appearance: { theme: 'default' },
 };
 
-export type PartnerEntry = { id: string; name: string; logoUrl: string; websiteUrl: string; order: number; published: boolean; createdAt?: string; updatedAt?: string };
+export type PartnerEntry = { id: string; name: string; logoUrl: string; websiteUrl: string; order: number; published: boolean; active?: boolean; altText?: string; description?: string; featured?: boolean; createdAt?: string; updatedAt?: string };
 export type PartnersContent = { enabled: boolean; heading: string; showDesktop: boolean; showMobile: boolean; partners: PartnerEntry[] };
 export const DEFAULT_PARTNERS: PartnersContent = {enabled:true,heading:'Our partners',showDesktop:true,showMobile:true,partners:[]};
+
+// Auto Services uses the same versioned public-content pipeline. Actions and
+// responsibility statements remain application-controlled, never arbitrary URLs.
+export const AUTO_SERVICE_ASSETS = ['/auto-services/hero-inspection.webp','/auto-services/hero.webp','/auto-services/inspection.webp','/auto-services/garage.webp','/auto-services/provider.webp','/auto-services/roadside.webp'] as const;
+export type AutoServiceAsset = typeof AUTO_SERVICE_ASSETS[number];
+export type AutoServiceCardContent = { title: string; description: string; image: AutoServiceAsset };
+export type AutoServicesContent = {
+  headline: string; subheadline: string; intro: string; heroImage: AutoServiceAsset; heroPosition: 'center'|'right';
+  inspection: { heading: string; intro: string }; garage: { heading: string; intro: string };
+  cards: { match: AutoServiceCardContent; browse: AutoServiceCardContent; garage: AutoServiceCardContent; roadside: AutoServiceCardContent };
+  showPartners: boolean; showJourney: boolean;
+  journey: { first: string; second: string; third: string; fourth: string; fifth: string };
+};
+export const DEFAULT_AUTO_SERVICES: AutoServicesContent = {
+  headline: 'Drive with Confidence.', subheadline: 'Get Expert Help, Anywhere in Kenya.',
+  intro: 'Pre-purchase inspections, garages and roadside assistance — all in one place.',
+  heroImage: '/auto-services/hero-inspection.webp', heroPosition: 'right',
+  inspection: { heading: 'Know the Car Before You Commit', intro: 'Get an independent inspection for a vehicle on KAYARD, or choose a registered inspection business.' },
+  garage: { heading: 'Stranded or Need a Repair?', intro: 'Find local help — from garages to mobile mechanics.' },
+  cards: {
+    match: { title: 'Match Me with a Provider', description: 'Find verified inspection businesses for your vehicle and location.', image: '/auto-services/hero.webp' },
+    browse: { title: 'Choose an Inspection Business', description: 'Browse registered inspection businesses and compare their services.', image: '/auto-services/garage.webp' },
+    garage: { title: 'Find a Garage', description: 'Locate workshops for repairs and maintenance.', image: '/auto-services/provider.webp' },
+    roadside: { title: 'Roadside Assistance', description: 'Find providers for breakdowns, towing and recovery.', image: '/auto-services/roadside.webp' },
+  },
+  showPartners: true, showJourney: true,
+  journey: { first: 'Select a Service', second: 'Choose Location', third: 'Match or Browse Providers', fourth: 'Book / Get Help', fifth: 'Receive Confirmation' },
+};

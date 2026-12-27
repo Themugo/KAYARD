@@ -27,7 +27,7 @@ export default function PublicPlatformManagement() {
     return c;
   }, []);
 
-  if (editing === 'about' || editing === 'how_it_works' || editing === 'footer' || editing === 'partners') {
+  if (editing === 'about' || editing === 'how_it_works' || editing === 'footer' || editing === 'partners' || editing === 'auto_services') {
     return <PublicContentEditor kind={editing as ContentKind} onClose={() => setParams({})} />;
   }
 

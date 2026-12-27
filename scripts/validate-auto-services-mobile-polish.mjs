@@ -1,13 +1,14 @@
 import fs from 'node:fs';
 const read = (p) => fs.readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 const inspections = read('src/features/InspectionsView.tsx');
+const home = read('src/features/InspectionsView/AutoServicesHome.tsx');
 const marketplace = read('src/features/InspectionMarketplace/pages/InspectionMarketplacePage.tsx');
 const modal = read('src/features/InspectionsView/ProviderApplicationModal.tsx');
 const css = read('src/styles/kayard-theme-convergence.css');
 const api = read('src/features/InspectionMarketplace/services/api.ts');
 const checks = [
  ['Auto Services public page uses a dedicated styling scope', /kayard-auto-services-view/.test(inspections) && /data-kayard-surface="auto-services"/.test(inspections)],
- ['Service discovery keeps existing matched-inspection and provider-selection actions', /onClick=\{startRequest\}/.test(inspections) && /onOpenInspectionMarketplace\?\.\('pre_purchase_inspection'\)/.test(inspections)],
+ ['Service discovery keeps existing matched-inspection and provider-selection actions', /intent="match"/.test(home) && /intent="inspection"/.test(home) && /onOpenServiceFinder/.test(inspections) && /requestOpen && signedIn/.test(inspections)],
  ['Provider discovery remains on canonical search API', /inspectionApi\.searchProviders\(filters\)/.test(marketplace)],
  ['Provider discovery preserves loading, stale-result, error and true-empty states', /setLoadError\('We could not refresh the business directory/.test(marketplace) && /Showing previously loaded businesses/.test(marketplace) && /Businesses could not be loaded/.test(marketplace) && /providers\.length === 0/.test(marketplace) && /Array\.isArray\(response\.items\)/.test(marketplace)],
  ['Filters still use canonical service taxonomy and backend parameters', /automotiveApi\.getServiceTaxonomy\(\)/.test(marketplace) && /ProviderFilters filters=\{filters\}/.test(marketplace)],

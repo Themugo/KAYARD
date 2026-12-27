@@ -17,6 +17,7 @@ import ProviderFilters, { LocationState } from '../components/ProviderFilters';
 import BookingFlow from './BookingFlow';
 import BookingConfirmation from './BookingConfirmation';
 import ProviderProfilePage from './ProviderProfilePage';
+import type { ServiceFinderIntent } from '../../InspectionsView/serviceFinderIntent';
 
 const C = { navy: '#12576D', bg: '#F5F8F8', white: '#ffffff', teal: '#0F766E', soft: '#64748b', line: '#D7E7E4' };
 
@@ -27,9 +28,13 @@ interface InspectionMarketplacePageProps {
   onApplyAsProvider?: () => void;
   /** Optional starting point, e.g. when a vehicle is already known. */
   initialFilters?: Partial<SearchProvidersParams>;
+  serviceIntent?: ServiceFinderIntent;
   confirmationReference?: string | null;
   onConfirmationReference?: (reference: string | null) => void;
   onReturnToServices?: () => void;
+  providerReference?: string | null;
+  onProviderReference?: (reference: string | null) => void;
+  onRequireAuth?: () => void;
 }
 
 const PAGE_SIZE = 12;
@@ -37,7 +42,7 @@ const PAGE_SIZE = 12;
 /** Round to ~1 km before it leaves the browser: enough to rank by distance, not precise enough to locate a person. */
 const coarse = (n: number) => Math.round(n * 100) / 100;
 
-export default function InspectionMarketplacePage({ onViewMyInspections, onApplyAsProvider, initialFilters, confirmationReference, onConfirmationReference, onReturnToServices }: InspectionMarketplacePageProps = {}) {
+export default function InspectionMarketplacePage({ onViewMyInspections, onApplyAsProvider, initialFilters, serviceIntent = 'all', confirmationReference, onConfirmationReference, onReturnToServices, providerReference, onProviderReference, onRequireAuth }: InspectionMarketplacePageProps = {}) {
   const [providers, setProviders] = useState<InspectionProvider[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -45,7 +50,7 @@ export default function InspectionMarketplacePage({ onViewMyInspections, onApply
   const [lastSuccessfulSearchAt, setLastSuccessfulSearchAt] = useState<number | null>(null);
 
   const [total, setTotal] = useState(0);
-  const [showRefine, setShowRefine] = useState(false);
+  const [showRefine, setShowRefine] = useState(serviceIntent === 'match' || serviceIntent === 'garage' || serviceIntent === 'roadside');
   const [selectedProvider, setSelectedProvider] = useState<InspectionProvider | null>(null);
   const [selectedProviderLoading, setSelectedProviderLoading] = useState(false);
   const [selectedProviderError, setSelectedProviderError] = useState<string | null>(null);
@@ -62,7 +67,7 @@ export default function InspectionMarketplacePage({ onViewMyInspections, onApply
 
   useEffect(() => {
     let alive = true;
-    automotiveApi.getServiceTaxonomy().then((t) => { if (alive) setTaxonomy(t); }).catch(() => { if (alive) setTaxonomyFailed(true); });
+    automotiveApi.getServiceTaxonomy().then((t) => { if (!t || !Array.isArray(t.categories) || !Array.isArray(t.symptoms) || !Array.isArray(t.powertrains)) throw new Error('Invalid service taxonomy'); if (alive) setTaxonomy(t); }).catch(() => { if (alive) setTaxonomyFailed(true); });
     automotiveApi.getVehicleMakes().then((m) => { if (alive) setMakes(m); }).catch(() => { /* free-text make still works */ });
     return () => { alive = false; };
   }, []);
@@ -102,14 +107,14 @@ export default function InspectionMarketplacePage({ onViewMyInspections, onApply
   const category = useMemo(() => taxonomy?.categories?.find((c) => c.code === filters.category) || null, [taxonomy, filters.category]);
   const suggested = useMemo(() => taxonomy?.symptoms?.find((s) => s.code === symptom)?.suggests || [], [taxonomy, symptom]);
 
-  const handleSelectProvider = async (provider: InspectionProvider) => {
+  const loadProfile = useCallback(async (providerId: string) => {
     const seq = ++profileRequestSeq.current;
     setSelectedProviderLoading(true);
     setSelectedProviderError(null);
     try {
-      const full = await inspectionApi.getProviderProfile(provider.id);
+      const full = await inspectionApi.getProviderProfile(providerId);
       if (seq !== profileRequestSeq.current) return;
-      if (!full || typeof full.id !== 'string' || full.id !== provider.id) {
+      if (!full || typeof full.id !== 'string' || full.id !== providerId || typeof full.companyName !== 'string' || !full.companyName.trim() || !full.location || !full.operatingModel || !full.verification || !full.stats || !full.specializations || (full.packages != null && !Array.isArray(full.packages)) || (full.capabilities != null && !Array.isArray(full.capabilities))) {
         throw new Error('Invalid provider profile response');
       }
       setSelectedProvider(full);
@@ -120,6 +125,23 @@ export default function InspectionMarketplacePage({ onViewMyInspections, onApply
     } finally {
       if (seq === profileRequestSeq.current) setSelectedProviderLoading(false);
     }
+  }, []);
+  useEffect(() => {
+    if (providerReference === undefined) return;
+    setBookingProvider(null);
+    setSelectedProvider(null);
+    setSelectedProviderError(null);
+    if (providerReference) void loadProfile(providerReference);
+    else { ++profileRequestSeq.current; setSelectedProviderLoading(false); }
+    return () => { ++profileRequestSeq.current; };
+  }, [providerReference, loadProfile]);
+  const handleSelectProvider = (provider: InspectionProvider) => {
+    if (onProviderReference) onProviderReference(provider.id);
+    else void loadProfile(provider.id);
+  };
+  const closeProfile = () => {
+    if (onProviderReference) onProviderReference(null);
+    else { ++profileRequestSeq.current; setSelectedProvider(null); setSelectedProviderError(null); setSelectedProviderLoading(false); }
   };
 
   const update = (patch: Partial<SearchProvidersParams>) => setFilters((prev) => ({ ...prev, ...patch, page: 1 }));
@@ -170,11 +192,17 @@ export default function InspectionMarketplacePage({ onViewMyInspections, onApply
         loading={selectedProviderLoading}
         error={selectedProviderError}
         taxonomy={taxonomy}
-        onBack={() => setSelectedProvider(null)}
-        onBook={() => setBookingProvider(selectedProvider)}
+        onBack={closeProfile}
+        onBook={() => onRequireAuth ? onRequireAuth() : setBookingProvider(selectedProvider)}
+        onRequireAuth={onRequireAuth}
       />
     );
   }
+
+  if (providerReference && !selectedProvider) return <section className="p-6 max-w-5xl mx-auto space-y-4">
+    <button type="button" onClick={closeProfile} className="underline min-h-[44px]">Back to providers</button>
+    {selectedProviderError ? <><p role="alert">{selectedProviderError}</p><button type="button" className="underline min-h-[44px]" onClick={()=>void loadProfile(providerReference)}>Try again</button></> : <p role="status">Loading business…</p>}
+  </section>;
 
   const totalPages = Math.max(1, Math.ceil(total / (filters.limit || PAGE_SIZE)));
   const page = filters.page || 1;
@@ -187,7 +215,8 @@ export default function InspectionMarketplacePage({ onViewMyInspections, onApply
       <header className="kayard-services-finder-hero py-5 px-4" style={{ backgroundColor: C.navy }}>
         <div className="max-w-7xl mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
-            <h1 className="text-2xl font-bold text-white">Find a provider</h1>
+            <h1 className="text-2xl font-bold text-white">{serviceIntent === 'match' ? 'Match me with a provider' : serviceIntent === 'garage' ? 'Find a garage' : serviceIntent === 'roadside' ? 'Find roadside help' : 'Find a provider'}</h1>
+            {serviceIntent === 'match' && <p className="mt-1 text-sm text-white">Refine by county, town or approximate location and vehicle make to find eligible verified inspection businesses. Choose a profile to book; no provider is assigned automatically.</p>}
             <p role="note" className="text-sm text-[#B8EEE7]">KAYARD.KE is a technology platform. Businesses are independent: they do the work and set their prices. Verified means we reviewed their evidence, not a guarantee of any outcome.</p>
           </div>
           <button type="button" className="font-bold text-[#B8EEE7] hover:text-white underline underline-offset-2 min-h-[44px] px-2 shrink-0 text-sm" onClick={onApplyAsProvider}>Apply as a provider</button>

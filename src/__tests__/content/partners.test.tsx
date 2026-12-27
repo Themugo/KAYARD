@@ -1,5 +1,5 @@
 import {describe, expect, it, vi} from 'vitest';
-import {render,screen,within} from '@testing-library/react';
+import {render,screen,within,fireEvent} from '@testing-library/react';
 import {DEFAULT_PARTNERS,type PartnerEntry} from '../../content/publicContentDefaults';
 import {PartnersStripView,safePartnerWebsite} from '../../components/home/PartnersStrip';
 import {validatePublicContent} from '../../../backend/schemas/publicContent.schema.js';
@@ -37,5 +37,25 @@ describe('homepage partners',()=>{
   expect(validate([entry(1),entry(1)])).toBe(false);
   expect(validate([entry(1,{name:'',logoUrl:'',published:false})])).toBe(true);
   expect(safePartnerWebsite('https://127.0.0.1')).toBeUndefined();
+ });
+});
+
+describe('Auto Services partner strip',()=>{
+ it('shows only active published records, features the selected partner and opens the approved directory',()=>{
+  render(<PartnersStripView variant="auto-services" content={{...DEFAULT_PARTNERS,partners:[entry(1,{featured:true,altText:'Approved fixture logo',description:'Inspection fixture'}),entry(2,{active:false}),entry(3,{published:false}),entry(4)]}}/>);
+  const strip=screen.getByRole('region',{name:'Our Trusted Partners'});
+  expect(within(strip).getByRole('img',{name:'Approved fixture logo'})).toBeTruthy();
+  expect(within(strip).queryByRole('img',{name:'Fixture 4'})).toBeNull();
+  fireEvent.click(within(strip).getByRole('button',{name:'View All Partners'}));
+  const dialog=screen.getByRole('dialog');
+  expect(within(dialog).getByText('Inspection fixture')).toBeTruthy();
+  expect(within(dialog).getByText('Fixture 4')).toBeTruthy();
+  expect(within(dialog).queryByText('Fixture 2')).toBeNull();
+  expect(within(dialog).queryByText('Fixture 3')).toBeNull();
+ });
+ it('never renders fabricated partners or an unusable directory button when no entries exist',()=>{
+  render(<PartnersStripView content={DEFAULT_PARTNERS} variant="auto-services"/>);
+  expect(screen.getByText('Published partner details will appear here.')).toBeTruthy();
+  expect(screen.queryByRole('button',{name:'View All Partners'})).toBeNull();
  });
 });
