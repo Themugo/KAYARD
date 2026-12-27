@@ -58,6 +58,7 @@ const toAuctionResponse = (car) => ({
     price: car.price,
     images: car.images,
     fuel: car.fuel,
+    bodyType: car.bodyType ?? null,
     transmission: car.transmission,
     mileage: car.mileage,
     // STAGE 2 API CONTRACT CONVERGENCE FIX: car.location is not a real field
