@@ -21,7 +21,9 @@ const deploy = read(".github/workflows/deploy.yml");
 const ci = read(".github/workflows/ci.yml");
 const vercel = JSON.parse(read("vercel.json"));
 
-pass("exact Node 22.22.2 contract is consistent", pkg.engines?.node === ">=22.22.2" &&
+pass("exact Node 22.22.2 contract is consistent", pkg.engines?.node === ">=22.22.2 <23" &&
+  JSON.parse(read("package-lock.json")).packages[""].engines.node === pkg.engines.node &&
+  read(".nvmrc").trim() === "22.22.2" &&
   read(".node-version").trim() === "22.22.2" &&
   /node-version:\s*['"]22\.22\.2['"]/.test(ci) &&
   /node-version:\s*['"]22\.22\.2['"]/.test(deploy) &&
@@ -39,7 +41,7 @@ pass("staging email provider is Brevo-only", /BREVO_API_KEY/.test(staging) && !/
 pass("runtime build identity uses Render's documented commit variable", /RENDER_GIT_COMMIT/.test(server) && !/RENDER_GIT_COMMIT_SHA/.test(server));
 pass("health exposes runtime build identity", /buildId: req\.app\?\.locals\?\.kayardBuildId/.test(health));
 pass("runtime identity response headers are emitted", /X-KAYARD-Build-ID/.test(server) && /X-KAYARD-Environment/.test(server));
-pass("production verifier accepts the backend's real health status", /\['ok', 'healthy', 'degraded'\]/.test(verifier));
+pass("production verifier rejects degraded backend health", /\['ok', 'healthy'\]/.test(verifier) && verifier.includes("service reports degraded status"));
 pass("production verifier checks runtime build identity", /x-kayard-build-id|payload\?\.buildId/.test(verifier));
 pass("Vercel proxies /api before SPA fallback", (() => {
   const rw = vercel.rewrites || [];

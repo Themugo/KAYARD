@@ -316,6 +316,11 @@ describe("employee self-service sees and edits only their own staff profile", ()
 });
 
 describe("staff code, history and graceful fallback", () => {
+  test.each([{}, { staffCode: null }, { staffCode: 123 }, { staffCode: [] }, { staffCode: "" }, { staffCode: " " }])("malformed staff code returns 400, not a missing RPC argument (%p)", async (body) => {
+    const result = await call(ctrl.putStaffCodeSettings, { ...OWNER, body });
+    expect(result.statusCode).toBe(400);
+    expect(result.body.code).toBe("STAFF_CODE_INVALID");
+  });
   test("only the owner may set the staff code; invalid and locked codes are refused with clear codes", async () => {
     const mgr = asMember("uM", "m@x.test", { isOwner: false, role: "manager", permissions: { canManageTeam: true } });
     expect((await call(ctrl.putStaffCodeSettings, { ...mgr, body: { staffCode: "ABC" } })).statusCode).toBe(403);

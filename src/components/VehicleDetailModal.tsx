@@ -49,6 +49,7 @@ import {
   Sparkle,
   Camera
 } from 'lucide-react';
+import ContactSellerSheet from '../features/VehicleMarketplace/components/ContactSellerSheet';
 import { Modal, Badge, Button, Card, LazyImage } from './ui';
 import { VehicleInspectionSection } from './detail/VehicleInspectionSection';
 import AuctionDetailsPanel from './detail/AuctionDetailsPanel';
@@ -131,6 +132,8 @@ export const VehicleDetailModal: React.FC<VehicleDetailModalProps> = ({
       .filter((src): src is string => typeof src === 'string' && src.trim().length > 0)));
   }, [vehicle]);
 
+  const [contactVehicleId, setContactVehicleId] = useState<string | null>(null);
+  useEffect(() => { setContactVehicleId(null); }, [vehicle?.id]);
   const [activeImage, setActiveImage] = useState<string>(vehicle?.image || '');
   const [isLightboxOpen, setIsLightboxOpen] = useState<boolean>(false);
   const [shareSuccess, setShareSuccess] = useState<boolean>(false);
@@ -627,7 +630,7 @@ export const VehicleDetailModal: React.FC<VehicleDetailModalProps> = ({
                     <Button
                       variant="primary"
                       size="sm"
-                      onClick={() => (onViewShowroom && vehicle.sellerName ? onViewShowroom(vehicle.sellerName, vehicle) : onContactSeller(vehicle))}
+                      onClick={() => (onViewShowroom && vehicle.sellerName ? onViewShowroom(vehicle.sellerName, vehicle) : setContactVehicleId(vehicle.id))}
                     >
                       <Building2 className="w-3.5 h-3.5 text-[#13B8A6]" />
                       <span>View Showroom</span>
@@ -636,7 +639,7 @@ export const VehicleDetailModal: React.FC<VehicleDetailModalProps> = ({
                     <Button
                       variant="secondary"
                       size="sm"
-                      onClick={() => onContactSeller(vehicle)}
+                      onClick={() => setContactVehicleId(vehicle.id)}
                     >
                       <MessageSquare className="w-3.5 h-3.5 text-[#176B87]" />
                       <span>Contact Dealer</span>
@@ -677,7 +680,7 @@ export const VehicleDetailModal: React.FC<VehicleDetailModalProps> = ({
                     variant="primary"
                     size="lg"
                     fullWidth
-                    onClick={() => onContactSeller(vehicle)}
+                    onClick={() => setContactVehicleId(vehicle.id)}
                     className="shadow-md font-black text-sm"
                   >
                     <MessageSquare className="w-5 h-5 text-white" />
@@ -1091,7 +1094,7 @@ export const VehicleDetailModal: React.FC<VehicleDetailModalProps> = ({
               onClick={() => (
                 isAuction ? (onViewAuctionLot ? onViewAuctionLot(vehicle) : onContactSeller(vehicle))
                 : isPrivateSeller || isEscrowActive ? onStartEscrow(vehicle)
-                : onContactSeller(vehicle)
+                : setContactVehicleId(vehicle.id)
               )}
             >
               {isAuction ? <Gavel className="w-4 h-4" /> : isPrivateSeller || isEscrowActive ? <Lock className="w-4 h-4" /> : <MessageSquare className="w-4 h-4" />}
@@ -1101,6 +1104,12 @@ export const VehicleDetailModal: React.FC<VehicleDetailModalProps> = ({
 
         </div>
       </Modal>
+      {contactVehicleId === vehicle.id && (
+        <ContactSellerSheet key={vehicle.id} vehicleId={vehicle.id} title={vehicle.title}
+          onClose={() => setContactVehicleId(null)}
+          onMessageSeller={() => { setContactVehicleId(null); onContactSeller(vehicle); }}
+        />
+      )}
 
       {/* ==========================================
           FULLSCREEN LIGHTBOX MODAL

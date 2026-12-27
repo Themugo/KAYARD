@@ -1766,7 +1766,7 @@ const heroAutoplayAllowed = !prefersReducedMotion && heroRotationSwitchOn && (he
                             type="button"
                             onClick={() => setContactVehicle({ id: v.id, title: v.title })}
                             aria-label={`Contact seller about ${v.title}`}
-                            className="kayard-vc-contact hidden min-h-12 items-center justify-center gap-2 rounded-xl bg-[#176B87] px-3 text-[14px] font-extrabold text-white hover:bg-[#12576D] max-md:inline-flex focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#176B87]"
+                            className="kayard-vc-contact inline-flex min-h-12 md:min-h-10 md:text-xs items-center justify-center gap-2 rounded-xl bg-[#176B87] px-3 text-[14px] font-extrabold text-white hover:bg-[#12576D] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#176B87]"
                           >
                             <Phone className="h-4 w-4" aria-hidden="true" /> Contact Seller
                           </button>

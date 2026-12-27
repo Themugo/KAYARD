@@ -5,7 +5,9 @@ process.env.NODE_ENV = "test";
 
 let subs = []; let subscriptionFails = false; let policyRow = null; let readFails = false; let upserted = null; let locked = false; let used = 0;
 const chain = (resolve) => { const c = { select: () => c, eq: () => c, order: () => c, limit: () => c, maybeSingle: () => Promise.resolve(resolve("one")), then: (ok, no) => Promise.resolve(resolve("many")).then(ok, no) }; return c; };
+const rpc = jest.fn();
 const fakeSb = {
+  rpc,
   from: (t) => {
     if (t === "dealer_subscriptions") return chain(() => ({ data: subs, error: subscriptionFails ? new Error("subscription unavailable") : null }));
     if (t === "system_settings") return {
@@ -21,7 +23,7 @@ jest.unstable_mockModule("../../models/Car.js", () => ({ default: { countDocumen
 jest.unstable_mockModule("../../services/communicationEvents.service.js", () => ({ emitCommunication: jest.fn(), COMMUNICATION_EVENTS: {} }));
 jest.unstable_mockModule("../../infrastructure/logging/index.js", () => ({ logError: jest.fn() }));
 
-const { assertDealerCanCreateListing, getDealerEntitlement, initiateDealerUpgrade } = await import("../../services/dealerSubscription.service.js");
+const { assertDealerCanCreateListing, getDealerEntitlement, initiateDealerUpgrade, cancelDealerSubscription, reactivateDealerSubscription } = await import("../../services/dealerSubscription.service.js");
 jest.unstable_mockModule("../../services/paymentService.js", () => ({ initiatePayment: jest.fn() }));
 const { checkUsageLimits } = await import("../../controllers/subscriptionController.js");
 const policySvc = await import("../../services/dealerListingPolicy.service.js");
@@ -137,5 +139,21 @@ describe("persisting the setting", () => {
   });
   test.each([["yes"], [1], [undefined], [null]])("rejects a non-boolean (%p)", async (v) => {
     await expect(policySvc.updateDealerListingPolicy({ subscriptionRequired: v })).rejects.toMatchObject({ code: "DEALER_LISTING_POLICY_INVALID", status: 400 });
+  });
+});
+
+describe("subscription invalid state and true outages remain distinguishable", () => {
+  test.each([
+    [cancelDealerSubscription, "kayard_cancel_dealer_subscription_atomic", "No active subscription to cancel"],
+    [reactivateDealerSubscription, "kayard_reactivate_dealer_subscription_atomic", "No cancellable subscription is available for reactivation"],
+  ])("explicit SQL state conflict returns 409; other failure remains an error", async (handler, name, message) => {
+    rpc.mockResolvedValueOnce({ error: { code: "P0001", message } });
+    await expect(handler("d1")).rejects.toMatchObject({ statusCode: 409, message });
+    expect(rpc).toHaveBeenCalledWith(name, { p_dealer: "d1" });
+    const outage = { code: "08006", message: "connection failed" };
+    rpc.mockResolvedValueOnce({ error: outage });
+    await expect(handler("d1")).rejects.toBe(outage);
+    rpc.mockResolvedValueOnce({ data: { id: "sub" }, error: null });
+    await expect(handler("d1")).resolves.toEqual({ id: "sub" });
   });
 });

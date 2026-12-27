@@ -1,4 +1,5 @@
 import crypto from "node:crypto";
+import { AppError } from "../utils/AppError.js";
 import { getSupabase } from "../utils/supabase.js";
 import { findById } from "../db/index.js";
 import Car from "../models/Car.js";
@@ -172,6 +173,11 @@ export async function activateDealerSubscriptionFromPayment(payment) {
 export async function cancelDealerSubscription(dealerId) {
   const sb = getSupabase();
   const { data, error } = await sb.rpc("kayard_cancel_dealer_subscription_atomic", { p_dealer: dealerId });
+  // This is an explicit state conflict raised by the atomic SQL contract.
+  // Preserve every other RPC/database failure.
+  if (error?.code === "P0001" && error.message === "No active subscription to cancel") {
+    throw AppError.conflict(error.message);
+  }
   if (error) throw error;
   return data;
 }
@@ -179,6 +185,11 @@ export async function cancelDealerSubscription(dealerId) {
 export async function reactivateDealerSubscription(dealerId) {
   const sb = getSupabase();
   const { data, error } = await sb.rpc("kayard_reactivate_dealer_subscription_atomic", { p_dealer: dealerId });
+  // This is an explicit state conflict raised by the atomic SQL contract.
+  // Preserve every other RPC/database failure.
+  if (error?.code === "P0001" && error.message === "No cancellable subscription is available for reactivation") {
+    throw AppError.conflict(error.message);
+  }
   if (error) throw error;
   return data;
 }

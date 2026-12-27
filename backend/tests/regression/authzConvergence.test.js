@@ -115,7 +115,7 @@ describe("S1-AUTH-02 in-controller role checks honour the owner", () => {
   });
   test("governance createPolicy: owner is no longer denied by the controller", async () => {
     const res = mkRes();
-    await governance.createPolicy({ user: OWNER, body: { title: "Retention policy" } }, res);
+    await governance.createPolicy({ user: OWNER, body: { name: "Retention policy", description: "Retention requirements" } }, res);
     expect(res.code).toBe(200);
     expect(res.body.success).toBe(true);
     expect(auditCreate).toHaveBeenCalled();

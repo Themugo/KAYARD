@@ -235,6 +235,7 @@ export const archiveLeadHandler = async (req, res) => {
       lead: archivedLead,
     });
   } catch (err) {
+    if (err?.statusCode === 404 && err.message === "Lead not found") return res.status(404).json({ success: false, message: err.message });
     logError("Failed to archive lead", err);
     res.status(500).json({
       success: false,
@@ -268,6 +269,7 @@ export const markAsHot = async (req, res) => {
       lead: updatedLead,
     });
   } catch (err) {
+    if (err?.statusCode === 404 && err.message === "Lead not found") return res.status(404).json({ success: false, message: err.message });
     logError("Failed to mark lead as hot", err);
     res.status(500).json({
       success: false,

@@ -769,7 +769,10 @@ export async function getPredictions(req, res) {
 }
 
 export async function generatePrediction(req, res) {
-  const { query, horizon } = req.body;
+  const { query, horizon } = req.body ?? {};
+  if (typeof query !== "string" || !query.trim()) {
+    return res.status(400).json({ success: false, error: "A non-empty prediction query is required" });
+  }
 
   // AI-powered prediction based on query
   const prediction = await generateAIPrediction(query, horizon || 90);
@@ -897,7 +900,10 @@ export async function getDigitalTwinDashboard(req, res) {
 // ============================================
 
 export async function whatIfAnalysis(req, res) {
-  const { question } = req.body;
+  const { question } = req.body ?? {};
+  if (typeof question !== "string" || !question.trim()) {
+    return res.status(400).json({ success: false, error: "A non-empty what-if question is required" });
+  }
 
   // Parse natural language question into simulation
   const parsed = parseWhatIfQuestion(question);
