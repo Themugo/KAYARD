@@ -15,10 +15,10 @@ else fail('Production verifier /api/cars inventory check');
 if (verifier.includes("validateCarsPayload")) pass('Production verifier validates inventory response contract');
 else fail('Production verifier inventory response validation');
 
-if (verifier.includes("Vercel deployment /api/cars") && verifier.includes("Public production /api/cars")) pass('Production verifier checks both Vercel rewrite and public-domain inventory paths');
-else fail('Production verifier rewrite/public inventory coverage');
+if (verifier.includes("checkDeploymentIsolation('/api/cars?limit=1')") && verifier.includes('Public production /api/cars') && verifier.includes('checkApexRedirect()') && verifier.includes('Public production readiness')) pass('Production verifier checks raw-host isolation, canonical inventory, redirect and readiness');
+else fail('Production verifier isolation/public inventory/redirect/readiness coverage');
 
-if (vercel.rewrites?.find(r=>r.source==='/api/:path*')?.source === '/api/:path*' && vercel.rewrites?.find(r=>r.source==='/api/:path*')?.destination === 'https://api.kayard.co.ke/api/:path*') pass('Vercel canonical API rewrite remains explicit');
+if (vercel.rewrites?.find(r=>r.source==='/api/:path*')?.source === '/api/:path*' && vercel.rewrites?.find(r=>r.source==='/api/:path*')?.destination === 'https://api.kayard.co.ke/api/:path*' && vercel.rewrites.filter(r=>/^https?:/.test(r.destination)).every(r=>r.has?.length===1&&r.has[0].type==='host'&&r.has[0].value==='www.kayard.co.ke')) pass('Vercel canonical API rewrite remains explicit');
 else fail('Vercel canonical API rewrite');
 
 // The SPA fallback must stay second (after the API rewrite) and must serve application routes

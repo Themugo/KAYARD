@@ -21,6 +21,9 @@ export const snakeToCamel = (s) => s.replace(/_([a-z0-9])/g, (_, c) => c.toUpper
 // can't fix. Add to this as more mismatches are found in other
 // tables — do not duplicate this map elsewhere.
 export const FIELD_ALIASES = {
+  // The published CMS media contract uses legacy app names; the SQL schema
+  // stores file_name, file_size and alt_text.
+  cms_media: { filename: "file_name", size: "file_size", alt: "alt_text" },
   // Stage 3A (2026-10-18): canonical audit_logs mapping. The table's real
   // columns are actor_id / entity_type / entity_id (see utils/auditLogRow.js);
   // these aliases let writers and readers keep the application names.

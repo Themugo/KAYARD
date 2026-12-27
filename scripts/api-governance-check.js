@@ -44,7 +44,9 @@ function parseOpenApiSpec(filePath) {
     }
     if (inPaths && lines[i].startsWith("  /")) {
       currentPath = t.replace(":", "").trim();
-      if (!paths[currentPath]) paths[currentPath] = {};
+      if (Object.hasOwn(paths, currentPath)) throw new Error(`Duplicate OpenAPI path at line ${i + 1}: ${currentPath}`);
+      paths[currentPath] = {};
+      currentMethod = null;
     }
     if (currentPath && /^\s{4}(get|post|put|patch|delete|options|head):/i.test(lines[i])) {
       currentMethod = lines[i].trim().replace(":", "").toUpperCase();

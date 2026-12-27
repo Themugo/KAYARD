@@ -5,6 +5,7 @@
 
 import { findById, findOne, findAll, create, update, remove } from "../db/index.js";
 import { emitToUsers, COMMUNICATION_EVENTS } from "./communicationEvents.service.js";
+import { AppError } from "../utils/AppError.js";
 
 const DEFAULT_RULES = Object.freeze({
   enabled: false,
@@ -67,17 +68,26 @@ export async function saveEscrowAccount(data, id = null) {
     notes: String(data.notes || "").trim() || null,
   };
   if (!payload.accountName || !payload.bankName || !payload.accountNumber) {
-    throw new Error("Escrow bank account name, bank name and account number are required");
+    throw AppError.badRequest("Escrow bank account name, bank name and account number are required");
   }
-  if (id) return update("escrow_accounts", id, payload);
+  if (id) {
+    try {
+      return await update("escrow_accounts", id, payload);
+    } catch (error) {
+      // The update is constrained by the primary key and uses .single().
+      // No matching row is a 404, not an infrastructure failure.
+      if (error?.code === "PGRST116") throw AppError.notFound("Escrow account not found");
+      throw error;
+    }
+  }
   return create("escrow_accounts", payload);
 }
 
 export async function removeEscrowAccount(id) {
   const account = await findById("escrow_accounts", id);
-  if (!account) throw new Error("Escrow account not found");
+  if (!account) throw AppError.notFound("Escrow account not found");
   const inUse = await findOne("escrows", { custodianAccount: id });
-  if (inUse) throw new Error("This escrow account is referenced by an escrow and cannot be deleted; deactivate it instead");
+  if (inUse) throw AppError.conflict("This escrow account is referenced by an escrow and cannot be deleted; deactivate it instead");
   await remove("escrow_accounts", id);
   return true;
 }
