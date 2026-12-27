@@ -10,6 +10,22 @@ import CMSABTest from "../models/CMSABTest.js";
 import CMSAnalytics from "../models/CMSAnalytics.js";
 import { v4 as uuidv4 } from "uuid";
 
+// Check required text before touching storage. Column limits follow the
+// canonical CMS migration; invalid bodies are not database outages.
+const requiredText = (body, fields) => {
+  const invalid = Object.entries(fields).filter(([name, max]) => {
+    const value = body?.[name];
+    return typeof value !== "string" || !value.trim() || (max && value.length > max);
+  }).map(([name]) => name);
+  return invalid.length ? `Required valid text fields: ${invalid.join(", ")}` : null;
+};
+const rejectRequiredText = (req, res, fields) => {
+  const error = requiredText(req.body, fields);
+  if (!error) return false;
+  res.status(400).json({ error });
+  return true;
+};
+
 // ============================================
 // PAGES
 // ============================================
@@ -66,6 +82,7 @@ export async function getPageBySlug(req, res) {
 }
 
 export async function createPage(req, res) {
+  if (rejectRequiredText(req, res, { title: 200, slug: 200 })) return;
   const { title, slug, pageType, content, seo, status, scheduleAt, targetAudience, personalization } = req.body;
 
   const existingPage = await CMSPage.findOne({ slug });
@@ -74,6 +91,7 @@ export async function createPage(req, res) {
   }
 
   const page = await CMSPage.create({
+    pageCode: `page_${uuidv4()}`,
     title,
     slug,
     pageType: pageType || "page",
@@ -301,6 +319,7 @@ export async function getContentBySlug(req, res) {
 }
 
 export async function createContent(req, res) {
+  if (rejectRequiredText(req, res, { title: 300, slug: 220 })) return;
   const {
     title, slug, contentType, body, excerpt, featuredImage,
     category, tags, author, seo, status, scheduleAt, featured, relatedArticles
@@ -311,6 +330,8 @@ export async function createContent(req, res) {
     return res.status(400).json({ error: "Content with this slug already exists" });
   }
 
+  // The body column is text; non-string payloads must not reach replace().
+  if (body != null && typeof body !== "string") return res.status(400).json({ error: "Content body must be text" });
   // Calculate estimated reading time
   const wordCount = body ? body.replace(/<[^>]*>/g, "").split(/\s+/).length : 0;
   const readingTime = Math.ceil(wordCount / 200);
@@ -450,6 +471,7 @@ export async function getFaqById(req, res) {
 }
 
 export async function createFaq(req, res) {
+  if (rejectRequiredText(req, res, { question: 500, answer: 0 })) return;
   const { question, answer, category, order, relatedQuestions, nextStep } = req.body;
 
   const faq = await CMSFaq.create({
@@ -532,6 +554,7 @@ export async function getCampaignById(req, res) {
 }
 
 export async function createCampaign(req, res) {
+  if (rejectRequiredText(req, res, { name: 250 })) return;
   const {
     name, campaignType, description, discount, banner,
     startDate, endDate, targetAudience, status, highlights, terms
@@ -608,6 +631,7 @@ export async function getBannerById(req, res) {
 }
 
 export async function createBanner(req, res) {
+  if (rejectRequiredText(req, res, { title: 300 })) return;
   const {
     title, bannerType, desktopImage, tabletImage, mobileImage,
     link, targetAudience, status, order, scheduleAt, scheduleEnd
@@ -703,9 +727,14 @@ export async function getMediaById(req, res) {
 }
 
 export async function uploadMedia(req, res) {
+  if (rejectRequiredText(req, res, { url: 500 })) return;
   const { filename, originalName, mediaType, url, size, mimeType, folder, tags, alt, metadata } = req.body;
 
+  if (metadata != null && (typeof metadata !== "object" || Array.isArray(metadata) || Object.keys(metadata).length)) {
+    return res.status(400).json({ error: "Custom media metadata is not supported by the current storage schema" });
+  }
   const media = await CMSMedia.create({
+    mediaCode: `media_${uuidv4()}`,
     filename: filename || `media_${uuidv4()}`,
     originalName: originalName || filename,
     mediaType: mediaType || "image",
@@ -714,9 +743,7 @@ export async function uploadMedia(req, res) {
     mimeType: mimeType || "image/jpeg",
     folder: folder || "/",
     tags: tags || [],
-    alt: alt || "",
-    metadata: metadata || {},
-    uploadedBy: req.user?.id
+    alt: alt || ""
   });
 
   res.status(201).json(media);
@@ -726,9 +753,12 @@ export async function updateMedia(req, res) {
   const { id } = req.params;
   const { filename, folder, tags, alt, metadata } = req.body;
 
-  const media = await CMSMedia.findByIdAndUpdate(id, {
-    $set: { filename, folder, tags, alt, metadata }
-  });
+  if (metadata != null && (typeof metadata !== "object" || Array.isArray(metadata) || Object.keys(metadata).length)) {
+    return res.status(400).json({ error: "Custom media metadata is not supported by the current storage schema" });
+  }
+  const patch = Object.fromEntries(Object.entries({ filename, folder, tags, alt }).filter(([, value]) => value !== undefined));
+  const media = await CMSMedia.findByIdAndUpdate(id, { $set: patch });
+  if (!media) return res.status(404).json({ error: "Media not found" });
 
   res.json(media);
 }
@@ -753,6 +783,7 @@ export async function getTaxonomies(req, res) {
 }
 
 export async function createTaxonomy(req, res) {
+  if (rejectRequiredText(req, res, { name: 180, slug: 200 })) return;
   const { name, slug, taxonomyType, description, parent, order } = req.body;
 
   const taxonomy = await CMSTaxonomy.create({
@@ -820,6 +851,7 @@ export async function getABTests(req, res) {
 }
 
 export async function createABTest(req, res) {
+  if (rejectRequiredText(req, res, { name: 250 })) return;
   const { name, contentId, contentType, variants, metric, status } = req.body;
 
   const test = await CMSABTest.create({

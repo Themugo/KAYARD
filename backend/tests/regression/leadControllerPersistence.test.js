@@ -27,7 +27,7 @@ jest.unstable_mockModule('../../db/index.js', () => ({ findById }));
 jest.unstable_mockModule('../../utils/logger.js', () => ({ logInfo, logError }));
 jest.unstable_mockModule('../../middleware/auth.js', () => ({ protect: jest.fn(), adminOnly: jest.fn(), dealerOnly: jest.fn() }));
 
-const { createLeadManual, addNote } = await import('../../controllers/leadController.js');
+const { createLeadManual, addNote, archiveLeadHandler, markAsHot } = await import('../../controllers/leadController.js');
 const { createLeadSchema, leadNoteSchema } = await import('../../validation/lead.schema.js');
 
 const response = () => {
@@ -128,5 +128,23 @@ describe('lead controller persistence contract', () => {
     expect(leadNoteSchema.parse({ note: '  Buyer called  ' }).note).toBe('Buyer called');
     expect(() => leadNoteSchema.parse({ note: '   ' })).toThrow();
     expect(createLeadSchema.parse({ buyerId: '11111111-1111-4111-8111-111111111111', source: 'manual', notes: '  Call tomorrow  ' }).notes).toBe('Call tomorrow');
+  });
+});
+
+
+describe("lead mutation not-found contract", () => {
+  test.each([[archiveLeadHandler, archiveLead], [markAsHot, markLeadAsHot]])("missing lead returns 404 without a write", async (handler, mutation) => {
+    mutation.mockClear();
+    getLeadById.mockRejectedValueOnce(Object.assign(new Error("Lead not found"), { statusCode: 404 }));
+    const res = response();
+    await handler({ params: { leadId: "missing" }, user: { id: "dealer", role: "dealer" } }, res);
+    expect(res.statusCode).toBe(404);
+    expect(mutation).not.toHaveBeenCalled();
+  });
+  test.each([archiveLeadHandler, markAsHot])("unknown database error still returns 500", async (handler) => {
+    getLeadById.mockRejectedValueOnce(new Error("database down"));
+    const res = response();
+    await handler({ params: { leadId: "missing" }, user: { id: "dealer", role: "dealer" } }, res);
+    expect(res.statusCode).toBe(500);
   });
 });
