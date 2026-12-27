@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { kenyaDate, isFutureSlot } from '../src/features/InspectionMarketplace/utils/scheduling.js';
 
 const root = process.cwd();
 const read = (p) => fs.readFileSync(path.join(root, p), 'utf8');
@@ -68,7 +69,13 @@ pass('workshop booking respects provider workshop capability', booking.includes(
 pass('booking rejects invalid canonical package price', booking.includes('Number.isFinite(basePrice) || basePrice < 0'));
 pass('booking UI surfaces payment or booking errors', page.includes('errorMessage') || read('src/features/InspectionMarketplace/pages/BookingFlow.tsx').includes('errorMessage'));
 pass('booking UI treats displayed total as a pre-booking estimate', read('src/features/InspectionMarketplace/pages/BookingFlow.tsx').includes('pre-booking estimate only'));
-pass('booking date generation avoids UTC rollover', read('src/features/InspectionMarketplace/pages/BookingFlow.tsx').includes('date.getFullYear()'));
+// The old assertion required browser-local dates, which are not Kenya civil dates.
+pass('booking date generation uses Kenya civil time at the UTC rollover',
+  read('src/features/InspectionMarketplace/pages/BookingFlow.tsx').includes('kenyaDate()') &&
+  kenyaDate(new Date('2026-12-31T20:59:59Z')) === '2026-12-31' &&
+  kenyaDate(new Date('2026-12-31T21:00:00Z')) === '2027-01-01' &&
+  !isFutureSlot('2027-01-01', '00:00', new Date('2026-12-31T21:00:00Z')) &&
+  isFutureSlot('2027-01-01', '00:30', new Date('2026-12-31T21:00:00Z')));
 
 
 let failed = 0;

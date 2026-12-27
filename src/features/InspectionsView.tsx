@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  ArrowRight, BriefcaseBusiness, ClipboardCheck, FileCheck, Loader2, MapPin, RefreshCw, ShieldCheck, UserCheck, Wrench,
+  ArrowRight, BriefcaseBusiness, CalendarDays, CheckCircle2, FileCheck, Headphones, Loader2, MapPin, RefreshCw, Search, ShieldCheck, UserRound, Wrench, Car, Truck, ClipboardCheck, Handshake, Home, ChevronRight,
 } from 'lucide-react';
 import type { UserProfile, Vehicle } from '../types';
 import { getMyInspections } from '../services/inspectionApi';
@@ -16,6 +16,7 @@ import { CancelBookingModal, PayBookingModal } from './InspectionsView/BookingAc
 import { ProviderApplicationModal } from './InspectionsView/ProviderApplicationModal';
 import { ProviderServicesModal } from './InspectionsView/ProviderServicesModal';
 import { Modal } from '../components/ui/Modal';
+import './InspectionsView/autoServicesHome.css';
 import { OrganizationWorkspace } from './InspectionMarketplace/organization/OrganizationWorkspace';
 
 export type InspectionsTab = 'service' | 'mine' | 'reports';
@@ -25,7 +26,7 @@ export type InspectionLaunchAction = 'request' | 'apply-provider' | 'manage-busi
 interface InspectionsViewProps {
   vehicles: Vehicle[];
   user?: UserProfile | null;
-  onOpenAuth?: () => void;
+  onOpenAuth?: (next?: string) => void;
   /** Opens the canonical /register page with a validated return path and intent. */
   onOpenRegister?: (intent: string, next: string) => void;
   /** Vehicle the customer came from (vehicle details). Preselects the request form. */
@@ -41,6 +42,7 @@ interface InspectionsViewProps {
   onOpenMyInspections?: (tab: 'mine' | 'reports') => void;
   /** Render public service discovery or the private account-only inspection workspace. */
   viewMode?: InspectionsViewMode;
+  onOpenSupport?: () => void;
 }
 
 const TONE: Record<string, string> = {
@@ -134,6 +136,7 @@ export const InspectionsView: React.FC<InspectionsViewProps> = ({
   onOpenInspectionMarketplace,
   onOpenMyInspections,
   viewMode = 'public',
+  onOpenSupport,
 }) => {
   const socket = useSocket();
   const signedIn = Boolean(user?.id);
@@ -171,7 +174,7 @@ export const InspectionsView: React.FC<InspectionsViewProps> = ({
   }, []);
 
   const startRequest = () => {
-    if (!signedIn) { onOpenAuth?.(); return; }
+    if (!signedIn) { onOpenAuth?.('/?nav=inspections&action=request'); return; }
     setRequestOpen(true);
   };
 
@@ -191,11 +194,6 @@ export const InspectionsView: React.FC<InspectionsViewProps> = ({
 
   return (
     <div className={`space-y-8 pb-16 ${viewMode === 'public' ? 'kayard-auto-services-view' : 'kayard-inspection-account-view'}`} data-kayard-surface="auto-services">
-      {viewMode === 'public' ? <header className="px-1" aria-labelledby="insp-title">
-        <h1 id="insp-title" className="text-2xl sm:text-3xl font-black font-display text-[#12576d]">Car services</h1>
-        <p className="mt-1 text-sm text-[#64748B]">What do you need today?</p>
-      </header> : null}
-
       {viewMode === 'account' && signedIn && <div role="tablist" aria-label="Your inspection records" className="flex gap-1 border-b border-[#D7E7E4] overflow-x-auto">
         {tabs.map((t, i) => (
           <button
@@ -217,43 +215,33 @@ export const InspectionsView: React.FC<InspectionsViewProps> = ({
 
       <div id="insp-panel" role="tabpanel" aria-labelledby={viewMode === 'public' ? 'insp-title' : `insp-tab-${tab}`} tabIndex={-1}>
         {viewMode === 'public' ? (
-          <div className="space-y-4">
-            <div className="grid grid-cols-2 gap-3 md:grid-cols-4" role="group" aria-label="Car services">
-              <button type="button" onClick={startRequest} className="kayard-service-lane col-span-2 md:col-span-2 min-h-[112px] rounded-2xl bg-[#176B87] text-white p-5 text-left flex flex-col justify-between focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#13B8A6]">
-                <ShieldCheck className="w-7 h-7 text-[#B8EEE7]" aria-hidden="true" />
-                <span><span className="block text-lg font-black">Inspect a car before you buy</span><span className="block text-sm text-[#DDF3EF]">{signedIn ? 'Request an inspector. No payment to submit.' : 'Sign in, then request an inspector.'}</span></span>
-              </button>
-              <button type="button" onClick={() => onOpenInspectionMarketplace?.()} className="kayard-service-lane min-h-[112px] rounded-2xl border border-[#D7E7E4] bg-white p-4 text-left flex flex-col justify-between focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#176B87]">
-                <Wrench className="w-6 h-6 text-[#176B87]" aria-hidden="true" />
-                <span><span className="block font-black text-[#12576d]">Find a garage</span><span className="block text-xs text-[#64748B]">Repairs and diagnostics</span></span>
-              </button>
-              <button type="button" onClick={() => onOpenInspectionMarketplace?.('roadside_recovery')} className="kayard-service-lane min-h-[112px] rounded-2xl border border-[#D7E7E4] bg-white p-4 text-left flex flex-col justify-between focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#176B87]">
-                <MapPin className="w-6 h-6 text-[#176B87]" aria-hidden="true" />
-                <span><span className="block font-black text-[#12576d]">Roadside and recovery</span><span className="block text-xs text-[#64748B]">Towing and breakdown</span></span>
-              </button>
-              <button type="button" onClick={() => (signedIn ? openMyInspections('mine') : onOpenAuth?.())} className="kayard-service-lane col-span-2 md:col-span-2 min-h-[72px] rounded-2xl border border-[#D7E7E4] bg-white p-4 text-left flex items-center gap-3 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#176B87]">
-                <FileCheck className="w-6 h-6 text-[#176B87] shrink-0" aria-hidden="true" />
-                <span><span className="block font-black text-[#12576d]">{signedIn ? 'My bookings and reports' : 'Sign in to see my bookings'}</span><span className="block text-xs text-[#64748B]">Status, payments and inspection reports</span></span>
-              </button>
-              <button type="button" onClick={() => setProviderOpen(true)} className="kayard-provider-cta col-span-2 md:col-span-2 min-h-[72px] rounded-2xl border border-dashed border-[#BDE5DE] bg-[#F6FAF9] p-4 text-left flex items-center gap-3 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#176B87]">
-                <BriefcaseBusiness className="w-6 h-6 text-[#176B87] shrink-0" aria-hidden="true" />
-                <span><span className="block font-black text-[#12576d]">Apply as a provider</span><span className="block text-xs text-[#64748B]">Inspection, garage or specialist business</span></span>
-              </button>
+          <div className="as01-home">
+            <nav aria-label="Breadcrumb" className="as01-breadcrumb"><a href="/"><Home size={15} aria-hidden="true"/> Home</a><ChevronRight size={14} aria-hidden="true"/><span aria-current="page">Auto Services</span></nav>
+            <header className="as01-hero" aria-labelledby="insp-title">
+              <div className="as01-hero-copy"><p className="as01-kicker">Automotive services · Kenya</p><h1 id="insp-title" aria-label="Car services — Car care, inspections and help on the road.">Car care, inspections <span>and help on the road.</span></h1><p>Find independent inspection businesses, garages and specialists across Kenya. They carry out the work, not KAYARD.KE.</p><div className="as01-hero-trust kayard-services-trust-row" aria-label="How automotive services work"><span><ShieldCheck/> Provider verification</span><span><MapPin/> Local providers</span><span><Handshake/> Direct coordination</span></div></div>
+              <div className="as01-hero-scene" aria-hidden="true"><img src="/hero/kayard-land-cruiser-cutout.png" alt="" className="as01-hero-image" fetchPriority="high" /></div>
+              <aside className="as01-support"><Headphones aria-hidden="true"/><strong>Need help with your car?</strong>{onOpenSupport ? <button type="button" className="as01-cta" onClick={onOpenSupport}>Get support <ArrowRight/></button> : <a className="as01-cta" href="/?nav=support">Get support <ArrowRight/></a>}</aside>
+            </header>
+            <div role="group" aria-label="Car services" className="as01-actions">
+              <div className="as01-primary">
+                <article className="as01-card"><img src="/auto-services/inspection.webp" alt=""/><div><ClipboardCheck className="as01-icon" aria-hidden="true"/><h2>Vehicle Inspection</h2><p>Inspect a car before you buy or sell.</p><button type="button" className="as01-cta" onClick={startRequest} aria-label="Request inspection — Inspect a car before you buy">Request inspection <ArrowRight/></button></div></article>
+                <article className="as01-card"><img src="/auto-services/garage.webp" alt=""/><div><Wrench className="as01-icon" aria-hidden="true"/><h2>Find a Garage</h2><p>Find local repair and diagnostic specialists.</p><button type="button" className="as01-cta" onClick={() => onOpenInspectionMarketplace?.()}>Find a garage <ArrowRight/></button></div></article>
+                <article className="as01-card"><img src="/auto-services/roadside.webp" alt=""/><div><Truck className="as01-icon" aria-hidden="true"/><h2>Roadside Assistance</h2><p>Find local towing and breakdown providers.</p><button type="button" className="as01-cta" onClick={() => onOpenInspectionMarketplace?.('roadside_recovery')} aria-label="Get help — Roadside and recovery">Get help <ArrowRight/></button></div></article>
+              </div>
+              <section className="as01-journey" aria-labelledby="insp-next"><h2 id="insp-next">Your service journey</h2><ol>{[{label:'Choose a service',Icon:Search},{label:'Book or contact',Icon:CalendarDays},{label:'Track your request',Icon:CheckCircle2},{label:'Get the service',Icon:Car}].map(({label,Icon},i)=><li key={label}><Icon className="as01-icon" aria-hidden="true"/><span>{i+1}. {label}</span>{i<3 && <ArrowRight className="as01-step-arrow" aria-hidden="true"/>}</li>)}</ol></section>
+              <div className="as01-secondary">
+                <article className="as01-card"><img src="/auto-services/bookings.webp" alt=""/><div><UserRound className="as01-icon" aria-hidden="true"/><h2>Already requested a service?</h2><p>Check inspection bookings, payments and reports.</p><button type="button" className="as01-cta" onClick={() => signedIn ? openMyInspections('mine') : onOpenAuth?.('/?nav=dashboard&section=buying')} aria-label="View my bookings and reports" title="View my inspections and reports">View my bookings <ArrowRight/></button></div></article>
+                <article className="as01-card as01-provider"><img src="/auto-services/provider.webp" alt=""/><div><BriefcaseBusiness className="as01-icon" aria-hidden="true"/><h2>Are you an automotive professional?</h2><p>Join as an inspector, garage or specialist provider.</p><button type="button" className="as01-cta" onClick={() => setProviderOpen(true)}>Apply as a provider <ArrowRight/></button></div></article>
+              </div>
             </div>
-            <p className="px-1 text-xs text-[#64748B]">Prefer to pick your own inspector? <button type="button" className="font-bold text-[#176B87] underline min-h-[44px] px-1" onClick={() => onOpenInspectionMarketplace?.('pre_purchase_inspection')}>Choose a provider</button></p>
-            <section aria-labelledby="insp-next" className="kayard-service-info rounded-2xl border border-[#D7E7E4] bg-white p-4">
-              <h2 id="insp-next" className="sr-only">How an inspection works</h2>
-              <ol className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-bold text-[#12576d]">
-                {['Request', 'Inspector assigned', 'Car inspected', 'Report in your account'].map((t, i) => <li key={t} className="flex items-center gap-2">{i > 0 && <ArrowRight className="w-3 h-3 text-[#94A3B8]" aria-hidden="true" />}<span>{i + 1}. {t}</span></li>)}
-              </ol>
-            </section>
-            <p className="px-1 text-xs text-[#64748B]" id="insp-trust">Independent providers do the work, not KAYARD.KE. Verified means we reviewed the business’s identity and evidence, not that its work is guaranteed. KAYARD.KE does not take repair bookings, take payments for them or dispatch roadside help yet, so you contact the provider yourself.</p>
+            <p className="as01-directory">Prefer your own inspector? <button type="button" onClick={() => onOpenInspectionMarketplace?.('pre_purchase_inspection')}>Choose a provider <ArrowRight/></button></p>
+            <section className="as01-trust" aria-label="Service responsibility"><ShieldCheck aria-hidden="true"/><p id="insp-trust">Independent providers do the work, not KAYARD.KE. Verified means we reviewed the business’s identity and evidence, not that its work is guaranteed. KAYARD.KE does not perform repairs, take payments for repairs or dispatch roadside help; coordinate directly with providers.</p></section>
           </div>
         ) : !signedIn ? (
           <div className="rounded-2xl border border-[#D7E7E4] bg-white p-8 text-center space-y-3">
             <p className="text-sm text-[#12576D]">Sign in to see your inspection requests, bookings and reports.</p>
             <div className="flex flex-wrap justify-center gap-2">
-              <Button variant="primary" className="min-h-[44px]" onClick={onOpenAuth}>Sign in</Button>
+              <Button variant="primary" className="min-h-[44px]" onClick={() => onOpenAuth?.()}>Sign in</Button>
               {onOpenRegister && <Button variant="outline" className="min-h-[44px]" onClick={() => onOpenRegister('buyer', '/?nav=dashboard&section=buying')}>Create an account</Button>}
             </div>
           </div>
@@ -314,7 +302,7 @@ export const InspectionsView: React.FC<InspectionsViewProps> = ({
         )}
       </div>
 
-      {requestOpen && (
+      {requestOpen && signedIn && (
         <RequestInspectionModal
           isOpen
           onClose={() => setRequestOpen(false)}
@@ -322,7 +310,7 @@ export const InspectionsView: React.FC<InspectionsViewProps> = ({
           initialVehicle={initialSelectedVehicle}
           onSubmitted={() => { void refresh(); }}
           onViewMyInspections={() => { setRequestOpen(false); openMyInspections('mine'); }}
-          onSessionExpired={() => { setRequestOpen(false); onOpenAuth?.(); }}
+          onSessionExpired={() => { setRequestOpen(false); onOpenAuth?.('/?nav=inspections&action=request'); }}
         />
       )}
       <InspectionReportModal record={reportRecord} onClose={() => setReportRecord(null)} />
@@ -334,7 +322,7 @@ export const InspectionsView: React.FC<InspectionsViewProps> = ({
           <OrganizationWorkspace organizationId={workspaceOrg} />
         </Modal>
       )}
-      {viewMode === 'public' && <ProviderApplicationModal isOpen={providerOpen} signedIn={signedIn} onClose={() => setProviderOpen(false)} onOpenAuth={onOpenAuth} onOpenRegister={onOpenRegister} />}
+      {viewMode === 'public' && <ProviderApplicationModal isOpen={providerOpen} signedIn={signedIn} onClose={() => setProviderOpen(false)} onOpenAuth={() => onOpenAuth?.('/?nav=inspections&action=apply-provider')} onOpenRegister={onOpenRegister} />}
     </div>
   );
 };

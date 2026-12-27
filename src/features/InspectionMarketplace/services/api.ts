@@ -66,6 +66,7 @@ export interface SearchProvidersParams {
 }
 
 export interface CreateBookingParams {
+  requestId?: string;
   packageId: string;
   customerName: string;
   customerEmail: string;
@@ -88,6 +89,7 @@ export interface CreateBookingParams {
   scheduledDate: string;
   scheduledTime: string;
   staffId?: string;
+  branchId?: string;
   notes?: string;
 }
 
@@ -168,10 +170,10 @@ export const inspectionApi = {
   /**
    * Get available time slots
    */
-  getAvailableSlots: async (providerId: string, date: string, staffId?: string): Promise<{ slots: TimeSlot[]; date: string }> => {
+  getAvailableSlots: async (providerId: string, date: string, staffId?: string, packageId?: string): Promise<{ slots: TimeSlot[]; date: string }> => {
     const response = await apiClient.get<{ slots: TimeSlot[]; date: string }>(
       `/api/inspection/providers/${providerId}/slots`,
-      { params: { date, staffId } }
+      { params: { date, staffId, packageId } }
     );
     return unwrapInspectionResponse(response);
   },
@@ -204,6 +206,13 @@ export const inspectionApi = {
   /**
    * Create a new booking
    */
+  validateSelection: async (providerId: string, params: Pick<CreateBookingParams, 'packageId' | 'county' | 'town' | 'inspectionAddress' | 'latitude' | 'longitude' | 'isMobile' | 'scheduledDate' | 'scheduledTime' | 'staffId' | 'branchId'>) => {
+    const response = await apiClient.post<{ providerId: string; packageId: string; reserved: false }>(
+      `/api/inspection/providers/${encodeURIComponent(providerId)}/selection`, params
+    );
+    return unwrapInspectionResponse<{ providerId: string; packageId: string; reserved: false }>(response);
+  },
+
   createBooking: async (params: CreateBookingParams): Promise<Booking> => {
     const response = await apiClient.post<Booking>('/api/inspection/bookings', params);
     return unwrapInspectionResponse(response);
@@ -277,7 +286,7 @@ export const inspectionApi = {
    */
   getBooking: async (reference: string) => {
     const response = await apiClient.get<Booking>(
-      `/api/inspection/bookings/${reference}`
+      `/api/inspection/bookings/${encodeURIComponent(reference)}`
     );
     return unwrapInspectionResponse(response);
   },
@@ -390,10 +399,23 @@ export const inspectionApi = {
    * Generate PDF
    */
   generatePDF: async (providerId: string, reportId: string) => {
-    const response = await apiClient.post<{ pdfUrl: string }>(
-      `/api/inspection/provider/${providerId}/reports/${reportId}/pdf`
+    const response = await apiClient.post<Blob>(
+      `/api/inspection/provider/${encodeURIComponent(providerId)}/reports/${encodeURIComponent(reportId)}/pdf`,
+      undefined, { responseType: 'blob' }
     );
-    return unwrapInspectionResponse(response);
+    return response.data;
+  },
+
+  /** The shared authenticated API transport handles the configured API origin. */
+  downloadPDF: async (reportId: string): Promise<Blob> => {
+    const response = await apiClient.get<Blob>(
+      `/api/inspection/reports/${encodeURIComponent(reportId)}/pdf`,
+      { responseType: 'blob' }
+    );
+    if (!(response.data instanceof Blob) || response.data.type !== 'application/pdf' || response.data.size === 0) {
+      throw new Error('The server did not return an inspection PDF');
+    }
+    return response.data;
   },
 
   /**

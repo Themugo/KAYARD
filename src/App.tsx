@@ -197,7 +197,7 @@ function AppInner() {
     // Deep link used as a sign-in return destination: /?nav=inspections&action=apply-provider.
     // The action only opens a form; the backend still decides what the account may do.
     const action = new URLSearchParams(location.search).get('action');
-    if (requested === 'inspections' && (action === 'apply-provider' || action === 'manage-business')) {
+    if (requested === 'inspections' && (action === 'apply-provider' || action === 'manage-business' || action === 'request')) {
       setInspectionLaunch((prev) => ({ vehicle: null, tab: 'service', action, nonce: prev.nonce + 1 }));
     }
   }, [location.search, normalizeNav, setActiveNav]);
@@ -742,7 +742,8 @@ function AppInner() {
               launchAction={inspectionLaunch.action}
               vehicles={vehicles}
               user={user}
-              onOpenAuth={handleOpenAuth}
+              onOpenAuth={(next) => next ? navigate(buildAuthPath('login', { next })) : handleOpenAuth()}
+              onOpenSupport={() => setActiveNav('support')}
               onOpenRegister={handleOpenRegister}
               onViewVehicleDetails={handleOpenVehicleDetails}
               onOpenInspectionMarketplace={(category) => { setFinderLaunch((p) => ({ category, nonce: p.nonce + 1 })); setActiveNav('inspection-marketplace'); }}
@@ -753,6 +754,13 @@ function AppInner() {
           {activeNav === 'inspection-marketplace' && (
             <InspectionMarketplacePage
               key={finderLaunch.nonce}
+              confirmationReference={new URLSearchParams(location.search).get('bookingRef')}
+              onConfirmationReference={(reference) => {
+                const params = new URLSearchParams(location.search);
+                if (reference !== null) params.set('bookingRef', reference); else params.delete('bookingRef');
+                navigate({ pathname: location.pathname, search: params.toString(), hash: location.hash });
+              }}
+              onReturnToServices={() => setActiveNav('inspections')}
               initialFilters={finderLaunch.category ? { category: finderLaunch.category } : undefined}
               onViewMyInspections={() => launchInspections({ tab: 'mine' })}
               onApplyAsProvider={() => launchInspections({ action: 'apply-provider' })}

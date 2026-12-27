@@ -15,6 +15,7 @@ import type { InspectionProvider, ServiceTaxonomy } from '../types/inspection';
 import ProviderCard from '../components/ProviderCard';
 import ProviderFilters, { LocationState } from '../components/ProviderFilters';
 import BookingFlow from './BookingFlow';
+import BookingConfirmation from './BookingConfirmation';
 import ProviderProfilePage from './ProviderProfilePage';
 
 const C = { navy: '#12576D', bg: '#F5F8F8', white: '#ffffff', teal: '#0F766E', soft: '#64748b', line: '#D7E7E4' };
@@ -26,6 +27,9 @@ interface InspectionMarketplacePageProps {
   onApplyAsProvider?: () => void;
   /** Optional starting point, e.g. when a vehicle is already known. */
   initialFilters?: Partial<SearchProvidersParams>;
+  confirmationReference?: string | null;
+  onConfirmationReference?: (reference: string | null) => void;
+  onReturnToServices?: () => void;
 }
 
 const PAGE_SIZE = 12;
@@ -33,13 +37,13 @@ const PAGE_SIZE = 12;
 /** Round to ~1 km before it leaves the browser: enough to rank by distance, not precise enough to locate a person. */
 const coarse = (n: number) => Math.round(n * 100) / 100;
 
-export default function InspectionMarketplacePage({ onViewMyInspections, onApplyAsProvider, initialFilters }: InspectionMarketplacePageProps = {}) {
+export default function InspectionMarketplacePage({ onViewMyInspections, onApplyAsProvider, initialFilters, confirmationReference, onConfirmationReference, onReturnToServices }: InspectionMarketplacePageProps = {}) {
   const [providers, setProviders] = useState<InspectionProvider[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [resultsStale, setResultsStale] = useState(false);
   const [lastSuccessfulSearchAt, setLastSuccessfulSearchAt] = useState<number | null>(null);
-  const [confirmation, setConfirmation] = useState<{ reference?: string } | null>(null);
+
   const [total, setTotal] = useState(0);
   const [showRefine, setShowRefine] = useState(false);
   const [selectedProvider, setSelectedProvider] = useState<InspectionProvider | null>(null);
@@ -139,6 +143,10 @@ export default function InspectionMarketplacePage({ onViewMyInspections, onApply
   };
   const clearLocation = () => { setLocationState('idle'); update({ nearLat: undefined, nearLng: undefined, withinServiceRadius: undefined, atVehicleLocation: category?.travelsToCustomer ? undefined : filters.atVehicleLocation }); };
 
+  if (confirmationReference !== null && confirmationReference !== undefined) {
+    return <BookingConfirmation reference={confirmationReference} onBookings={onViewMyInspections} onBack={onReturnToServices || (() => onConfirmationReference?.(null))} />;
+  }
+
   if (bookingProvider) {
     return (
       <BookingFlow
@@ -148,7 +156,8 @@ export default function InspectionMarketplacePage({ onViewMyInspections, onApply
           // Reached only after the server reported the booking paid.
           setBookingProvider(null);
           setSelectedProvider(null);
-          setConfirmation({ reference });
+          if (reference && onConfirmationReference) onConfirmationReference(reference);
+          else onViewMyInspections?.();
         }}
       />
     );
@@ -184,24 +193,6 @@ export default function InspectionMarketplacePage({ onViewMyInspections, onApply
           <button type="button" className="font-bold text-[#B8EEE7] hover:text-white underline underline-offset-2 min-h-[44px] px-2 shrink-0 text-sm" onClick={onApplyAsProvider}>Apply as a provider</button>
         </div>
       </header>
-
-      {confirmation && (
-        <div className="max-w-7xl mx-auto px-4 pt-6">
-          <div role="status" className="rounded-xl border border-[#CDE9E5] bg-white px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div>
-              <p className="font-semibold text-[#12576d]">Booking paid and confirmed.</p>
-              <p className="text-sm text-[#64748B]">
-                {confirmation.reference ? <>Your reference is <strong className="font-mono">{confirmation.reference}</strong>. </> : null}
-                Follow its status and open the report in My inspections.
-              </p>
-            </div>
-            <div className="flex gap-2">
-              {onViewMyInspections && <button type="button" onClick={onViewMyInspections} className="px-4 min-h-[44px] rounded-lg font-semibold text-white" style={{ backgroundColor: C.teal }}>View my inspections</button>}
-              <button type="button" onClick={() => setConfirmation(null)} className="px-4 min-h-[44px] rounded-lg font-medium border border-[#D7E7E4] text-[#64748B]">Dismiss</button>
-            </div>
-          </div>
-        </div>
-      )}
 
       {/* What do you need? */}
       <section className="kayard-services-need max-w-7xl mx-auto px-4 pt-8" aria-labelledby="need-heading">

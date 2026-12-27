@@ -1,0 +1,7 @@
+const statuses = Object.freeze({booked:'Request submitted — awaiting confirmation',confirmed:'Booking confirmed',inspector_assigned:'Inspector assigned',travelling:'Inspector travelling',inspection_started:'Inspection started',inspection_complete:'Inspection complete',report_generated:'Report available',customer_reviewed:'Customer reviewed',closed:'Booking closed',cancelled:'Booking cancelled',no_show:'Appointment missed'});
+const payments = Object.freeze({pending:'Payment pending',deposit_paid:'Deposit paid',fully_paid:'Fully paid',refunded:'Refunded'});
+export function bookingStatus(status) { return Object.hasOwn(statuses,status) ? statuses[status] : 'Booking status unavailable'; }
+export function paymentStatus(status) { return Object.hasOwn(payments,status) ? payments[status] : 'Payment status unavailable'; }
+export function validReference(ref) { return typeof ref === 'string' && /^[A-Za-z0-9-]{1,100}$/.test(ref); }
+export function matchesBooking(record, reference) { return !!record && typeof record.id === 'string' && !!record.id.trim() && validReference(reference) && record.reference === reference && Object.hasOwn(statuses,record.status); }
+export function displayPrice(value, currency) { if (typeof value !== 'number' || !Number.isFinite(value) || value < 0 || typeof currency !== 'string' || !/^[A-Z]{3}$/.test(currency)) return 'Price unavailable'; return `${currency} ${value.toLocaleString('en-KE',{minimumFractionDigits:2,maximumFractionDigits:2})}`; }

@@ -16,7 +16,7 @@ import asyncHandler from '../../middleware/asyncHandler.js';
 import { response } from '../../utils/response.js';
 import { listPublicBranches } from '../services/organizationService.js';
 import { validate, validateObjectId } from '../../middleware/validate.js';
-import { inspectionReportSchema, providerUpdateSchema, inspectionPackageSchema, inspectionPackageUpdateSchema, inspectionPaymentSchema, inspectionPaymentInitiateSchema, inspectionBookingSchema } from '../../validation/providerMarketplace.schema.js';
+import { inspectionReportSchema, providerUpdateSchema, inspectionPackageSchema, inspectionPackageUpdateSchema, inspectionPaymentSchema, inspectionPaymentInitiateSchema, inspectionBookingSchema, inspectionSelectionSchema } from '../../validation/providerMarketplace.schema.js';
 import { csrfProtection } from '../../middleware/csrf.js';
 import { idempotencyCheck } from '../../middleware/idempotency.js';
 import { paymentLimiter } from '../../middleware/rateLimiter.js';
@@ -58,6 +58,9 @@ router.get('/service-taxonomy', gov.getServiceTaxonomy);
  * CUSTOMER ROUTES (Authenticated)
  * ============================================================
  */
+
+// Authenticated private preflight; no reservation, no location in a URL query.
+router.post('/providers/:providerId/selection', requireAuth, requireUuidParams('providerId'), validate(inspectionSelectionSchema), controller.validateSelection);
 
 // Create booking
 router.post('/bookings', requireAuth, validate(inspectionBookingSchema), controller.createBooking);
@@ -129,7 +132,9 @@ router.post('/provider/:providerId/bookings/:bookingId/status', requireAuth, req
 router.post('/provider/:providerId/bookings/:bookingId/assign', requireAuth, requireProviderOwnership, controller.assignInspector);
 
 // Create report
-router.post('/provider/:providerId/bookings/:bookingId/report', requireAuth, requireProviderOwnership, validate(inspectionReportSchema), controller.createReport);
+// This is an assigned-professional action, not an owner action. The report service
+// verifies the actual booking, matching provider, live membership and professional standing.
+router.post('/provider/:providerId/bookings/:bookingId/report', requireAuth, validate(inspectionReportSchema), controller.createReport);
 
 // Generate PDF
 router.post('/provider/:providerId/reports/:reportId/pdf', requireAuth, requireProviderOwnership, controller.generatePDF);

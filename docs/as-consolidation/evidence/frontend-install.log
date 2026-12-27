@@ -1,0 +1,8 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+npm error code EBADENGINE
+npm error engine Unsupported engine
+npm error engine Not compatible with your version of node/npm: kayard@0.0.0
+npm error notsup Not compatible with your version of node/npm: kayard@0.0.0
+npm error notsup Required: {"node":">=22.22.2 <23"}
+npm error notsup Actual:   {"node":"v24.24.0","npm":"11.21.3"}
+npm error A complete log of this run can be found in: /home/agent/.npm/_logs/2026-12-27T09_24_28_676Z-debug-0.log

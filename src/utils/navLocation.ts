@@ -54,6 +54,8 @@ export function navLocationFor(requested: string, currentHref: string): { nav: s
   if (dashboardSection) url.searchParams.set('section', dashboardSection);
   // `section` belongs to the personal dashboard and the dealer workspace only; any other destination drops a stale one.
   else if (nav !== 'dashboard' && nav !== 'dealer-dashboard') url.searchParams.delete('section');
+  if (nav !== 'inspection-marketplace') url.searchParams.delete('bookingRef');
+  if (nav !== 'inspections') url.searchParams.delete('action');
   if (nav !== 'auctions' && nav !== 'discovery') url.searchParams.delete('auctionTab');
   return { nav, href: `${url.pathname}${url.search}${url.hash}` };
 }

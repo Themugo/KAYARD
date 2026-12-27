@@ -74,22 +74,23 @@ export const inspectionPaymentInitiateSchema = z.object({
 // total) are never accepted from the browser. Zod's object schema strips any
 // unknown fields before the controller receives the body.
 export const inspectionBookingSchema = z.object({
+  requestId: uuid.optional(),
   packageId: uuid,
   customerName: text(160),
   customerEmail: z.string().trim().email().max(240),
   customerPhone: text(40),
-  vehicleMake: nullableText(80),
-  vehicleModel: nullableText(120),
-  vehicleYear: z.coerce.number().int().min(1886).max(new Date().getFullYear() + 1).optional(),
-  vehicleRegistration: nullableText(40),
+  vehicleMake: text(80).refine(v => !/[\x00-\x1f\x7f]/.test(v) && /[\p{L}\p{N}]/u.test(v), "Invalid vehicle make"),
+  vehicleModel: text(120).refine(v => !/[\x00-\x1f\x7f]/.test(v) && /[\p{L}\p{N}]/u.test(v), "Invalid vehicle model"),
+  vehicleYear: z.number().int().min(1886).max(new Date().getFullYear() + 1),
+  vehicleRegistration: text(40).transform(v => v.replace(/ +/g, " ").toUpperCase()).refine(v => /^[A-Z0-9][A-Z0-9 -]*[A-Z0-9]$/.test(v), "Invalid vehicle registration"),
   vehicleVin: nullableText(80),
   vehicleType: nullableText(80),
   country: nullableText(80),
   county: nullableText(120),
   town: nullableText(120),
   inspectionAddress: nullableText(400),
-  latitude: z.coerce.number().finite().min(-90).max(90).optional(),
-  longitude: z.coerce.number().finite().min(-180).max(180).optional(),
+  latitude: z.number().finite().min(-90).max(90).optional(),
+  longitude: z.number().finite().min(-180).max(180).optional(),
   isMobile: z.boolean().default(true),
   sellerName: nullableText(160),
   sellerPhone: nullableText(40),
@@ -99,6 +100,12 @@ export const inspectionBookingSchema = z.object({
   staffId: uuid.optional(),
   branchId: uuid.optional(),
   notes: z.string().trim().max(4000).optional(),
+});
+
+// Private, read-only preflight: validate a selection without creating or holding a booking.
+export const inspectionSelectionSchema = inspectionBookingSchema.pick({
+  packageId:true, county:true, town:true, inspectionAddress:true, country:true,
+  latitude:true, longitude:true, isMobile:true, scheduledDate:true, scheduledTime:true, staffId:true, branchId:true,
 });
 
 // ---- Provider self-service configuration (owner-side). Strict: unknown keys are refused, money and time are range-checked. ----
