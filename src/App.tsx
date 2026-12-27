@@ -111,12 +111,12 @@ const navsWithOwnSignedOutPrompt = new Set(['chat', 'dealer-dashboard', 'dealers
 function AppInner() {
   const [activeNav, setActiveNavState] = useState<string>('marketplace');
   const location = useLocation();
-  // Activate the generated theme only on the audited homepage, auction discovery and dealer
+  // Activate the generated theme only on the audited homepage, auction discovery, public escrow and dealer
   // overview/reputation surfaces. Other routes retain their existing theme
   // until their custom CSS and interactive states have been verified.
   useEffect(() => {
     const section = new URLSearchParams(location.search).get('section');
-    const ready = ['marketplace', 'auctions', 'discovery'].includes(activeNav) ||
+    const ready = ['marketplace', 'auctions', 'discovery', 'escrow'].includes(activeNav) ||
       (activeNav === 'dealer-dashboard' && (!section || section === 'overview' || section === 'reputation'));
     if (ready) document.documentElement.dataset.darkReady = 'true';
     else delete document.documentElement.dataset.darkReady;
@@ -728,7 +728,7 @@ function AppInner() {
 
           {activeNav === 'escrow' && (
             <EscrowView
-              user={user}
+              user={isAuth && !authLoading && authUser?.role ? user : null}
               onOpenAuth={handleOpenAuth}
               onNavigate={handleNavClick}
             />

@@ -382,7 +382,7 @@ export const Navbar: React.FC<NavbarProps> = ({
         <nav className="kayard-navfield" aria-label="Primary">
           <ul>
             {navItems.map((item) => {
-              const children = visibleChildren(item, signedIn, isRestrictedWorkspace);
+              const children = visibleChildren(item, signedIn, isRestrictedWorkspace || (item.id === 'escrow' && user?.role !== 'user'));
               const hasChildren = children.length > 0;
               const isOpen = openMenu === item.id;
               const active = isSectionActive(item);
@@ -652,7 +652,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                     {navItems.map((item) => {
                       const Icon = DRAWER_ICONS[item.id] || item.icon;
                       const active = isSectionActive(item) && activeNav !== 'marketplace'; // the plain home surface carries no highlight (approved reference)
-                      const kids = visibleChildren(item, signedIn, isRestrictedWorkspace);
+                      const kids = visibleChildren(item, signedIn, isRestrictedWorkspace || (item.id === 'escrow' && user?.role !== 'user'));
                       const hasKids = kids.length > 0;
                       // A row that expands never navigates. When the section's own landing page is not already one of its
                       // destinations, it is listed first so nothing that was reachable before is lost.
