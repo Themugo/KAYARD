@@ -28,6 +28,7 @@ type Props = {
   onReset: () => void;
   /** Sheet = full-width fields for touch; sidebar = compact. */
   variant: 'sheet' | 'sidebar';
+  categoryNavigation?: boolean;
   location?: { value: string; options: string[]; onChange: (value: string) => void };
 };
 
@@ -141,13 +142,15 @@ export function NumberField({ id, label, value, emptyValue, placeholder, max, on
 const chip = (on: boolean) => `shrink-0 rounded-full border px-3 py-1.5 text-[12px] font-bold transition-colors ${on ? 'border-[#176B87] bg-[#176B87] text-white shadow-sm' : 'border-[#CBDAD7] bg-white text-[#12576D] hover:border-[#176B87]'}`;
 const short = compactListingPrice;
 
-export default function InventoryFilterPanel({ idPrefix, values: v, limits, options: o, onChange, onReset, variant, location }: Props) {
+export default function InventoryFilterPanel({ idPrefix, values: v, limits, options: o, onChange, onReset, variant, location, categoryNavigation = false }: Props) {
   const id = (n: string) => `${idPrefix}-${n}`;
   const two = variant === 'sheet' ? 'grid grid-cols-2 gap-3' : 'grid grid-cols-2 gap-2';
   return (
     <div className="kayard-filter-fields" data-testid={`${idPrefix}-filter-panel`} data-variant={variant}>
       <ComboField id={id('make')} label="Make" value={v.make} suggestions={noAny(o.makes)} placeholder="Any make — pick or type" onCommit={(make) => onChange({ make, model: ANY })} />
       <ComboField id={id('model')} label="Model" value={v.model} suggestions={noAny(o.models)} placeholder="Any model — pick or type" onCommit={(model) => onChange({ model })} />
+
+        {location && <div className="kayard-filter-location"><label htmlFor={id('location')} className={labelCls}>County or city</label><select id={id('location')} aria-label="Location filter" className={inputCls} value={location.value} onChange={(e) => location.onChange(e.target.value)}>{Array.from(new Set(['All Kenya', ...location.options, location.value])).map((item) => <option key={item} value={item}>{item}</option>)}</select></div>}
 
       <fieldset className="space-y-2">
         <legend className={labelCls}>Price (KES)</legend>
@@ -181,11 +184,11 @@ export default function InventoryFilterPanel({ idPrefix, values: v, limits, opti
       <div className="kayard-filter-advanced">
         <details className="kayard-filter-group" open={v.fuel !== ANY || undefined}><summary>Fuel type<ChevronDown aria-hidden="true" /></summary><ComboField id={id('fuel')} label="Fuel" value={v.fuel} suggestions={noAny(o.fuels)} placeholder="Any" onCommit={(fuel) => onChange({ fuel })} /></details>
         <details className="kayard-filter-group" open={v.transmission !== ANY || undefined}><summary>Transmission<ChevronDown aria-hidden="true" /></summary><ComboField id={id('transmission')} label="Transmission" value={v.transmission} suggestions={noAny(o.transmissions)} placeholder="Any" onCommit={(transmission) => onChange({ transmission })} /></details>
-        {location && <details className="kayard-filter-group" open={location.value !== 'All Kenya' || undefined}><summary>Location<ChevronDown aria-hidden="true" /></summary><label htmlFor={id('location')} className={labelCls}>County or city</label><select id={id('location')} aria-label="Location filter" className={inputCls} value={location.value} onChange={(e) => location.onChange(e.target.value)}>{Array.from(new Set(['All Kenya', ...location.options, location.value])).map((item) => <option key={item} value={item}>{item}</option>)}</select></details>}
+
       </div>
       <details className="kayard-filter-group" open={v.body !== ANY || v.condition !== ANY || v.color !== ANY || v.seller !== ANY || v.auction || undefined}><summary>More filters<ChevronDown aria-hidden="true" /></summary>
       <div className={two}>
-        <ComboField id={id('body')} label="Body style" value={v.body} suggestions={noAny(o.bodies)} placeholder="Any" onCommit={(body) => onChange({ body })} />
+        {!categoryNavigation && <ComboField id={id('body')} label="Body style" value={v.body} suggestions={noAny(o.bodies)} placeholder="Any" onCommit={(body) => onChange({ body })} />}
         <ComboField id={id('condition')} label="Condition" value={v.condition} suggestions={noAny(o.conditions)} placeholder="Any" onCommit={(condition) => onChange({ condition })} />
       </div>
       <ComboField id={id('color')} label="Colour" value={v.color} suggestions={noAny(o.colors)} placeholder="Any colour — pick or type" onCommit={(color) => onChange({ color })} />

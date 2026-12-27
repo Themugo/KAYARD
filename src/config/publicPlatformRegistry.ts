@@ -52,6 +52,7 @@ export const PUBLIC_PLATFORM_GROUPS: ManagementGroup[] = [
   {
     id: 'homepage', number: 2, label: 'Homepage Management', summary: 'Hero, featured vehicles and promotional placements.',
     entries: [
+      { id: 'homepage-partners', label: 'Homepage partner strip', path: '/admin/public-platform?edit=partners', where: 'Draft, preview, publish', status: 'partial', source: 'public_content_documents (kind partners)', consumer: 'Homepage', note: 'Requires the partner asset migration and release certification; publish only approved partners.' },
       { id: 'hero-slides', label: 'Hero slides and presentation', path: '/', where: 'Hero editor (admin sees it on the homepage)', status: 'live', source: 'hero slides, platform_config.heroPresentation', consumer: 'Homepage hero' },
       { id: 'featured', label: 'Featured vehicles and campaigns', path: '/admin/featured-vehicles', status: 'live', source: 'featured_vehicle_campaigns', consumer: 'Homepage hero and featured rail' },
       { id: 'home-sections', label: 'Homepage section order and visibility', path: null, status: 'code-only', source: 'VehicleMarketplace component', consumer: 'Homepage', note: 'No admin control exists. Candidate for a typed section registry.' },

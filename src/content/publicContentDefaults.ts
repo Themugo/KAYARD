@@ -205,3 +205,7 @@ export const DEFAULT_FOOTER: FooterContent = {
   legal: [L('terms', 'Terms of Service', '/terms'), L('privacy', 'Privacy Policy', '/privacy')],
   appearance: { theme: 'default' },
 };
+
+export type PartnerEntry = { id: string; name: string; logoUrl: string; websiteUrl: string; order: number; published: boolean; createdAt?: string; updatedAt?: string };
+export type PartnersContent = { enabled: boolean; heading: string; showDesktop: boolean; showMobile: boolean; partners: PartnerEntry[] };
+export const DEFAULT_PARTNERS: PartnersContent = {enabled:true,heading:'Our partners',showDesktop:true,showMobile:true,partners:[]};

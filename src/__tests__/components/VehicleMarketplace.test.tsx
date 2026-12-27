@@ -364,9 +364,10 @@ describe('VehicleMarketplace - real inventory grid (redesigned layout)', () => {
   it('make, price, year and body style are typeable inputs; make and body style are backed by suggestion lists', async () => {
     await renderMarketplace({ ...baseProps });
     for (const name of ['Make filter', 'Body style filter']) {
-      const el = sidebar().getByLabelText(name) as HTMLInputElement;
+      const el = (name === 'Body style filter' ? within(screen.getByRole('region', { name: 'Vehicle categories' })).getByLabelText('Other vehicle types') : sidebar().getByLabelText(name)) as HTMLInputElement;
       expect(el.tagName).toBe('INPUT');
       expect(el.getAttribute('list')).toBeTruthy();
+      expect(sidebar().queryByLabelText('Body style filter')).toBeNull();
     }
     for (const name of ['Max price', 'From year']) {
       const el = sidebar().getByLabelText(name) as HTMLInputElement;
@@ -441,21 +442,20 @@ describe('VehicleMarketplace - real inventory grid (redesigned layout)', () => {
       { id: 'showcase-mercedes-gle', make: 'Mercedes-Benz', model: 'GLE', year: 0, image: '/hero/kayard-mercedes-gle-cutout.png', mobileImage: '/hero/kayard-mercedes-gle-mobile.webp', tagline: 'Luxury SUV · Automatic', enabled: true },
     ] } } });
 
-    // Approved policy (15 Nov 2026): showcase artwork is used ONLY when there is no real eligible vehicle, is labelled illustrative, and never shows a price.
-    it('uses admin-persisted showcase artwork only when there is no real vehicle, labelled as not a listing', async () => {
+    // Latest approved homepage: actual catalogue imagery only; old configured showcase never substitutes stock.
+    it('shows the honest empty state even when legacy artwork was configured', async () => {
       const { adminAPI } = await import('../../api/api');
       vi.spyOn(adminAPI, 'getPublicConfig').mockResolvedValueOnce(showcaseConfig() as never);
       vehicleApiMocks.getCars.mockResolvedValue({ success: true, data: [], pagination: { page: 1, limit: 24, total: 0, pages: 0 } });
       await renderMarketplace({ ...baseProps, vehicles: [] });
       const view = within(mobileHero());
-      await waitFor(() => expect(view.getByText('Toyota Land Cruiser 300')).toBeTruthy());
-      expect(view.getAllByText(/ILLUSTRATIVE · NOT A LISTING/i).length).toBe(1);
+      await waitFor(() => expect(view.getByTestId('hero-empty-state')).toBeTruthy());
+      expect(view.queryByTestId('hero-vehicle')).toBeNull();
+      expect(view.queryByTestId('hero-caption')).toBeNull();
+      expect(view.queryByText('Toyota Land Cruiser 300')).toBeNull();
+      expect(view.queryByText('Mercedes-Benz GLE')).toBeNull();
       expect(view.queryByText(/Ksh\s+[\d,]+/i)).toBeNull();
-      await waitFor(() => expect(view.getAllByRole('button', { name: /^Show featured vehicle \d+ of 2$/ }).length).toBe(2));
-      fireEvent.click(view.getByRole('button', { name: 'Next featured vehicle' }));
-      expect(view.getByText('Mercedes-Benz GLE')).toBeTruthy();
-      expect(view.getAllByText(/ILLUSTRATIVE · NOT A LISTING/i).length).toBe(1);
-      expect(view.queryByText(/Ksh\s+[\d,]+/i)).toBeNull();
+      expect(view.queryByRole('button', { name: 'Next featured vehicle' })).toBeNull();
     });
 
     it('never lets showcase artwork replace real inventory, even when the legacy showcase source is configured', async () => {
@@ -943,7 +943,7 @@ describe('VehicleMarketplace - consolidated Make selector (space audit)', () => 
     expect(options.length).toBeGreaterThan(0);
     expect(options).not.toContain('All');
 
-    expect(screen.getByText('Reset all')).toBeTruthy();
+    expect(within(sidebar!).getByRole('button', {name:'Reset all filters'})).toBeTruthy();
     expect(screen.queryByTitle('Toggle filter sidebar')).toBeNull();
   });
 

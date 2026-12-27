@@ -1,0 +1,29 @@
+/* Canonical public identity layer. Existing application theme is the only theme authority. */
+:root{
+ --kt-ocean:#073b46;--kt-primary:#076b73;--kt-accent:#16b9b4;--kt-highlight:#6ce5dc;
+ --kt-page:#eff8f7;--kt-surface:#fcfefe;--kt-field:#f0f8f7;--kt-ink:#103640;--kt-muted:#526c71;--kt-line:#cde5e2;
+ --kt-focus:#087d82;--kt-shadow:0 5px 18px #0b465211;--kt-radius:12px;--kt-space:12px;--kt-font:inherit;
+}
+:root[data-theme="dark"][data-dark-ready="true"]{
+ --kt-page:#10272e;--kt-surface:#18343c;--kt-field:#122b32;--kt-ink:#e8f6f4;--kt-muted:#b1cccb;--kt-line:#3c5d63;
+ --kt-primary:#0d777b;--kt-accent:#64d9ce;--kt-focus:#80ede0;--kt-shadow:0 5px 18px #0003;
+}
+.kayard-header--home{background:var(--kt-surface);border-bottom:1px solid var(--kt-line)}
+.kayard-header--home .kayard-header__bar{background:linear-gradient(100deg,var(--kt-surface),var(--kt-field));}
+.kayard-header--home .kayard-navfield{background:transparent;}
+.kayard-header--home .kayard-nav__group.is-active .kayard-nav__link{background:var(--kt-primary);color:white;border-radius:10px;}
+.kayard-header--home .kayard-nav__group.is-active .kayard-nav__toggle{color:var(--kt-primary);}
+.kayard-header--home .kayard-cta{background:var(--kt-ocean);border-color:var(--kt-ocean);color:#fff;}
+.kayard-header :is(button,a):focus-visible,.kayard-public-footer :is(button,a):focus-visible{outline:2px solid var(--kt-focus);outline-offset:3px;}
+.kayard-public-footer{background-image:linear-gradient(115deg,#063541,#07313b);color:#e3f4f2;}
+.kayard-public-footer[data-footer-theme="midnight"]{background-image:none;}
+body:has(.classic-teal-home) .kayard-public-footer{margin-top:12px;padding-block:20px;}
+body:has(.classic-teal-home) .kayard-public-footer > div:first-child{max-width:1568px;align-items:flex-start;gap:22px;}
+body:has(.classic-teal-home) .kayard-public-footer > div:first-child nav{display:grid;justify-content:start;grid-template-columns:repeat(3,minmax(0,1fr));flex:1;gap:1px 20px;}
+body:has(.classic-teal-home) .kayard-public-footer > div:first-child nav a{min-height:32px;}
+body:has(.classic-teal-home) .kayard-public-footer > div:first-child img{height:auto;width:140px;}
+body:has(.classic-teal-home) .kayard-public-footer > div:first-child > div:has(img){flex-direction:column;align-items:flex-start;}
+@media(max-width:767px){
+ body:has(.classic-teal-home) .kayard-public-footer > div:first-child nav{width:100%;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 12px;}
+ body:has(.classic-teal-home) .kayard-public-footer > div:first-child nav a{min-height:44px;}
+}

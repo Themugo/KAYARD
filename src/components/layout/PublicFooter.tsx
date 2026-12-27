@@ -33,7 +33,7 @@ export function PublicFooterView({ content, logo, variant = 'full' }: { content:
   }
 
   return (
-    <footer className={`${bg} text-[#BDE5DE] text-xs py-8 border-t border-navy-600/40 mt-12`} data-testid="public-footer">
+    <footer data-footer-theme={content.appearance.theme} className={`kayard-public-footer ${bg} text-[#BDE5DE] text-xs py-8 border-t border-navy-600/40 mt-12`} data-testid="public-footer">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row justify-between items-center gap-4">
         <div className="flex items-center gap-3">
           {logo}

@@ -1,0 +1,10 @@
+# KAYARD.KE — Classic Teal homepage continuation
+This is a local implementation checkpoint, not a production release. Begin with AUDIT.md and IMPLEMENTATION-AND-VERIFICATION.md. Use the full source, not an isolated overlay.
+
+1. Reconcile the ZIP against repository main without overwriting independent newer work. Preserve the Auto Services, escrow and support handoffs and approved business rules.
+2. Install exactly the project's Node 22.22.2-compatible toolchain and locked dependencies. Run typecheck, lint, frontend tests, backend tests and build.
+3. In a disposable local Supabase/PostgreSQL instance, replay the migrations (including 20261227160000_homepage_partners.sql). Verify anon/authenticated direct access is denied, service-role reads/writes work, content revisions and rollback refuse destructive data loss. Do not apply to hosted databases.
+4. Start a local production preview; with Playwright and a working Chromium binary, run `python docs/homepage-classic-teal/browser_fixture_audit.py` from project root, optionally setting HOME_BROWSER_EXECUTABLE. The script uses isolated SVG and API test fixtures, not real catalogue data. Inspect captures and refine the media/caption/controls at every breakpoint. Also test genuine records in an isolated staging environment approved by the owner.
+5. Open Public Platform Management > Homepage partner strip with an authorized admin. Add a test partner only in isolated test data, upload a valid logo, verify public invisibility before explicit publishing, preview, save, publish, update order, hide, unpublish, remove and verify public asset revocation. Test non-authorized roles. Never publish a real partner without explicit business approval.
+6. Track the inherited compact-layout, shared-theme and support-entry validator failures separately. Do not weaken validations merely to make them green. Verify the new Classic Teal styles against the owner's approved reference.
+7. Keep production, main, payment, escrow and other business rules unchanged until the owner explicitly approves a later release.

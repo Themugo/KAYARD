@@ -696,3 +696,11 @@
 /* Phones: Sell stays one tap away in the mobile dock and drawer, so the bar is not crowded. */
 @media (max-width: 639px) { .kayard-header--lockup .kayard-cta { display: none; } .kayard-header--lockup .kayard-utilities { display: none; } }
 @media (max-width: 1023px) { .kayard-header--lockup .kayard-header__bar > .kayard-hamburger { width: 44px; height: 44px; flex: 0 0 44px; } }
+
+/* Classic Teal: use the supplied transparent dark-background lock-up, without recolouring. Custom uploaded logos keep their safe plate. */
+:root[data-theme="dark"][data-dark-ready="true"] .kayard-header .kayard-brand__image[src$="/branding/kayard-ke-logo-dark.png"] {background:transparent;box-shadow:none;padding:0;}
+.kayard-header--home .kayard-header__bar{background:linear-gradient(100deg,var(--kt-surface),var(--kt-field));}
+@media(min-width:1024px){
+ .kayard-header--home .kayard-navfield{border:1px solid var(--kt-line);border-radius:14px;background:var(--kt-surface);padding:4px;}
+ .kayard-header--home .kayard-nav__group.is-active .kayard-nav__link{background:var(--kt-primary);color:white;border-radius:8px;}
+}
