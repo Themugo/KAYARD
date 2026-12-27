@@ -1,15 +1,25 @@
 /* Mounted homepage only. Real vehicle images and the existing data/interaction layer remain authoritative. */
 .classic-teal-home{
- --home-page:var(--kt-page);--home-surface:var(--kt-surface);--home-field:var(--kt-field);--home-ink:var(--kt-ink);--home-muted:var(--kt-muted);--home-accent:var(--kt-primary);--home-line:var(--kt-line);
- background:var(--kt-page);font-family:var(--kt-font);padding-bottom:24px!important;
+ --home-page:var(--kt-page);--home-surface:var(--kt-surface);--home-field:var(--kt-field);--home-ink:var(--kt-ink);--home-muted:var(--kt-muted);--home-accent:var(--kt-action);--home-line:var(--kt-line);
+ background:var(--kt-page);color:var(--kt-ink);font-family:var(--kt-font);padding-bottom:24px!important;
 }
-.classic-teal-home .kk-hero.kk-hero--showcase{margin-top:8px;border-radius:16px;box-shadow:0 9px 24px #063b4622;--kk-vpcs-gutter:clamp(22px,3.8vw,58px);--kk-vpcs-cyan:#58dcd1}
-.classic-teal-home .kk-hero--showcase .kk-hero__bg{background:linear-gradient(110deg,#073b46 10%,#073b46 40%,#0c7580 100%);border-radius:16px;}
-.classic-teal-home .kk-hero--showcase .kk-hero__fade{background:linear-gradient(90deg,#073b4600,#073b4600 70%,#073b460d);}
+.classic-teal-home .kk-hero.kk-hero--showcase{margin-top:8px;border-radius:18px;background:var(--kt-ocean);box-shadow:0 7px 22px #073f4626;--kk-vpcs-gutter:clamp(22px,3.8vw,58px);--kk-vpcs-cyan:var(--kt-highlight)}
+/* One continuous canvas beneath copy and photo. The masked photo reveals this
+   exact field, so there is no separately coloured rectangle at its left edge. */
+.kayard-homepage.classic-teal-home .kk-hero--showcase .kk-hero__bg{
+ background:radial-gradient(ellipse 65% 125% at 48% 92%,#087f78aa 0%,#096b6740 45%,transparent 72%),
+             radial-gradient(ellipse 42% 110% at 8% 0%,#096b6760 0%,transparent 78%),
+             linear-gradient(115deg,#073f46 0%,#073f46 32%,#096b67 75%,#087f78 100%);
+ border-radius:18px;
+}
+.kayard-homepage.classic-teal-home .kk-hero--showcase :is(.kk-hero__fade,.kk-hero__custom-bg){border-radius:18px;}
+/* Geometry deliberately extends the stage behind the copy. Mask ONLY image
+   pixels, never the controls or actual booking/listing information. */
+.kayard-homepage.classic-teal-home .kk-hero--showcase .kk-hero__fade{background:linear-gradient(110deg,#073f4630,transparent 58%);}
 .classic-teal-home .kk-hero--showcase .kk-hero__title{color:white;font-weight:900;letter-spacing:-.045em;line-height:1.02;}
-.classic-teal-home .kk-hero--showcase .kk-hero__accent{color:#54e2d6;}
-.classic-teal-home .kk-hero--showcase .kk-hero__cta--primary{background:#54e2d6;color:#073740;}
-.classic-teal-home .kk-hero--showcase .kk-hero__cta--secondary{border-color:#69d7d0;background:#073b46aa;}
+.classic-teal-home .kk-hero--showcase .kk-hero__accent{color:var(--kt-highlight);}
+.classic-teal-home .kk-hero--showcase .kk-hero__cta--primary{background:var(--kt-highlight);color:var(--kt-ocean);}
+.classic-teal-home .kk-hero--showcase .kk-hero__cta--secondary{border-color:var(--kt-highlight);background:#073f4699;}
 .classic-teal-home .kk-hero--showcase .kk-hero__panel{border:1px solid var(--kt-line);background:var(--kt-surface);box-shadow:var(--kt-shadow);}
 .classic-teal-home .kk-hero--showcase .kk-hero__panel-cta{color:var(--kt-ink)!important;min-height:44px;}
 .classic-teal-home .kk-hero--showcase .kk-hero__shortcuts{gap:10px;background:transparent!important;box-shadow:none;border:0;}
@@ -24,26 +34,70 @@
 .classic-teal-home #market-results{padding-top:6px;}
 .classic-teal-home .kayard-inventory-panel{padding:10px 12px;}
 .classic-teal-home .kayard-inventory-search-field{background:var(--kt-field);}
-.classic-teal-home .kayard-filter-panel > .kayard-filter-panel__header{background:var(--kt-ocean)!important;color:white;padding:12px 13px;}
+.classic-teal-home .kayard-filter-panel > .kayard-filter-panel__header{background:linear-gradient(110deg,var(--kt-ocean),var(--kt-rich))!important;color:white;padding:12px 13px;}
 .classic-teal-home .kayard-filter-panel .kayard-filter-heading h3{color:#fff;}
-.classic-teal-home .kayard-filter-panel .kayard-filter-heading svg{color:#72e6da;}
-.classic-teal-home .kayard-filter-active{color:#c3e7e5;}
+.classic-teal-home .kayard-filter-panel .kayard-filter-heading svg{color:var(--kt-highlight);}
+.classic-teal-home .kayard-filter-active{color:#DDF4EF;}
 .classic-teal-home .kayard-filter-show{background:var(--kt-primary);color:white;border-radius:9px;}
 .classic-teal-home .kayard-filter-reset{min-height:42px;border:1px solid var(--kt-line);background:var(--kt-field);border-radius:9px;width:100%;color:var(--kt-ink);font-size:13px;font-weight:800;margin-top:6px;}
 .classic-teal-home .kayard-vehicle-card{border-color:var(--kt-line)!important;border-radius:12px!important;box-shadow:var(--kt-shadow);}
-.classic-teal-home .kayard-vehicle-card .kayard-vc-price{color:var(--kt-primary);}
+.classic-teal-home .kayard-vehicle-card .kayard-vc-price{color:var(--kt-action);}
 .classic-teal-home .kayard-vehicle-card .kayard-vc-cta{min-height:44px;}
 .classic-teal-home :is(button,a,input,select):focus-visible{outline:2px solid var(--kt-focus);outline-offset:2px;}
 @media(min-width:900px){
  .classic-teal-home .kk-hero.kk-hero--showcase{margin-bottom:72px;--kk-vpcs-hero-height:clamp(320px,24vw,370px);}
- .classic-teal-home .kk-hero--showcase .kk-hero__stage{margin-left:-6%;width:106%;border-radius:0 16px 16px 0;}
- .classic-teal-home .kk-hero--showcase .kk-hero__stage .kk-hero__frame::after{background:linear-gradient(90deg,#073b46 0%,#073b46ed 5%,#073b467a 15%,#073b4600 30%);}
+ .classic-teal-home .kk-hero--showcase .kk-hero__stage{margin-left:-15%;width:115%;border-radius:0 18px 18px 0;}
+ /* The base fallback uses a broad diagonal scrim. Modern browsers mask the
+    canvas with a multi-stop elliptical gradient: the arc varies across the
+    height without tinting the right-hand car. */
+ .kayard-homepage.classic-teal-home .kk-hero--showcase .kk-hero__stage[data-presentation-state="featured"] .kk-hero__frame::after{
+   background:linear-gradient(104deg,#073f46 0%,#073f46 8%,#096b67a8 19%,#096b6745 32%,transparent 46%);
+ }
+ @supports (mask-image:linear-gradient(black,transparent)){
+   .kayard-homepage.classic-teal-home .kk-hero--showcase .kk-hero__stage[data-presentation-state="featured"] .kk-hero__image-canvas{
+     mask-image:radial-gradient(ellipse 102% 140% at 100% 46%,#000 60%,#000000e8 68%,#000000a0 77%,#00000035 87%,transparent 98%);
+   }
+   .kayard-homepage.classic-teal-home .kk-hero--showcase .kk-hero__stage[data-presentation-state="featured"] .kk-hero__frame::after{
+     background:none;
+   }
+ }
+ /* Contain/cover remains controlled by the original photo fitting logic.
+    A shallow image-derived atmospheric extension retains unusual aspect ratios. */
+ .classic-teal-home .kk-hero--showcase .kk-hero__photo-backdrop{filter:blur(5px) brightness(.82);transform:scale(1.025);opacity:.22;}
+ .classic-teal-home .kk-hero--showcase .kk-hero__img--photo{filter:none;}
+ /* Make the contained foreground's actual element match the photograph,
+    not the full stage. Feather its own left edge (including the point where
+    the sharp pixels meet the ambient extension); keep the far edge sharp. */
+ .kayard-homepage.classic-teal-home .kk-hero--showcase .kk-hero__image-canvas[data-image-fit="contain"] picture{
+   justify-content:flex-end;
+ }
+ .kayard-homepage.classic-teal-home .kk-hero--showcase .kk-hero__image-canvas[data-image-fit="contain"] .kk-hero__img--photo{
+   width:auto;height:auto;max-width:100%;max-height:100%;object-fit:contain;object-position:center;
+ }
+ @supports (mask-image:linear-gradient(black,transparent)){
+   .kayard-homepage.classic-teal-home .kk-hero--showcase .kk-hero__image-canvas[data-image-fit="contain"] .kk-hero__img--photo{
+     mask-image:radial-gradient(ellipse 100% 170% at 100% 50%,#000 82%,#000000d0 88%,#00000050 94%,transparent 99%);
+   }
+ }
+ /* Empty campaigns still use the same continuous visual field; no false
+    listing is inserted and their existing text/actions remain unmasked. */
+ .kayard-homepage.classic-teal-home .kk-hero--showcase .kk-hero__stage[data-presentation-state="empty"] .kk-hero__promo-art{
+   mask-image:radial-gradient(ellipse 102% 140% at 100% 46%,#000 60%,#00000090 77%,transparent 98%);
+ }
+ .kayard-homepage.classic-teal-home .kk-hero--showcase .kk-hero__stage[data-presentation-state="empty"] .kk-hero__frame::after{
+   background:linear-gradient(90deg,transparent 12%,#073f4640 45%,#073f46c0 100%);
+ }
+ 
  .classic-teal-home .kk-hero--showcase .kk-hero__title{font-size:clamp(38px,4.2vw,62px);}
- .classic-teal-home .kk-hero--showcase .kk-hero__panel{left:15%;right:12px;bottom:10px;padding:5px 11px;gap:8px;}
- .classic-teal-home .kk-hero--showcase .kk-hero__panel-title{font-size:clamp(13px,1.2vw,18px);}
+ .classic-teal-home .kk-hero--showcase .kk-hero__panel{left:25%;right:12px;bottom:10px;padding:5px 11px;gap:8px;}
+ .kayard-homepage.classic-teal-home .kk-hero--showcase .kk-hero__panel-text{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"title price" "seller price";gap:2px 12px;align-items:center;}
+ .kayard-homepage.classic-teal-home .kk-hero--showcase .kk-hero__panel-title{grid-area:title;font-size:clamp(13px,1.2vw,18px);white-space:normal;line-height:1.13;}
+ .kayard-homepage.classic-teal-home .kk-hero--showcase .kk-hero__panel-detail{grid-area:seller;font-size:11px;white-space:normal;line-height:1.23;}
+ .kayard-homepage.classic-teal-home .kk-hero--showcase .kk-hero__panel-price{grid-area:price;}
+
  .classic-teal-home .kk-hero--showcase .kk-hero__panel-price{font-size:clamp(14px,1.4vw,19px);}
- .classic-teal-home .kk-hero--showcase .kk-hero__ctl--prev{left:12%;}
- .classic-teal-home .kk-hero--showcase .kk-hero__dots{top:auto;bottom:62px;background:#073b4680;}
+ .classic-teal-home .kk-hero--showcase .kk-hero__ctl--prev{left:20%;}
+ .classic-teal-home .kk-hero--showcase .kk-hero__dots{top:auto;bottom:62px;background:#073f4690;}
  .classic-teal-home .kk-hero--showcase .kk-hero__count{display:none;}
  .classic-teal-home .kk-hero--showcase .kk-hero__shortcuts{inset:auto 0 -68px;}
 }
@@ -51,35 +105,63 @@
  .classic-teal-home #market-results .kayard-market-layout:has(.kayard-filter-panel){grid-template-columns:clamp(218px,18vw,270px) minmax(0,1fr);gap:12px;}
 }
 @media(max-width:899px){
- .classic-teal-home .kk-hero--showcase .kk-hero__inner{padding:14px 10px 10px;gap:0;}
- .classic-teal-home .kk-hero--showcase .kk-hero__copy{padding:3px 12px 9px;}
+ .classic-teal-home .kk-hero--showcase .kk-hero__inner{padding:9px 10px 10px;gap:0;}
+ .classic-teal-home .kk-hero--showcase .kk-hero__copy{padding:0 12px 6px;}
  .classic-teal-home .kk-hero--showcase .kk-hero__ctas{display:flex;margin-top:9px;gap:7px;flex-wrap:wrap;}
  .classic-teal-home .kk-hero--showcase .kk-hero__cta{font-size:12px;padding-inline:10px;}
- .classic-teal-home .kk-hero--showcase .kk-hero__trust{margin:0 12px 5px;padding:6px 0;font-size:10px;}
- .classic-teal-home .kk-hero--showcase .kk-hero__stage{height:clamp(240px,52vw,350px);margin:0 0 8px;}
- .classic-teal-home .kk-hero--showcase .kk-hero__stage .kk-hero__frame::after{background:linear-gradient(0deg,#073b4655,transparent 42%);}
+ .classic-teal-home .kk-hero--showcase .kk-hero__trust{margin:0 12px 2px;padding:5px 0;font-size:10px;border-bottom:0;}
+ .classic-teal-home .kk-hero--showcase .kk-hero__stage{height:clamp(260px,60vw,420px);margin:0 0 8px;border-radius:0 0 14px 14px;}
+ .classic-teal-home .kk-hero--showcase .kk-hero__frame{border-radius:0 0 10px 10px;}
+ .classic-teal-home .kk-hero--showcase .kk-hero__photo-backdrop{filter:blur(5px) brightness(.84);transform:scale(1.025);opacity:.28;}
+ .classic-teal-home .kk-hero--showcase .kk-hero__img--photo{filter:none;}
+ .classic-teal-home .kk-hero--showcase .kk-hero__image-canvas[data-image-fit="contain"] .kk-hero__img--photo{object-position:center;}
+
+ /* Mobile is a vertical composition: the photo gently emerges from the
+    upper teal canvas, without fading the centre or the lower vehicle pixels. */
+ .kayard-homepage.classic-teal-home .kk-hero--showcase .kk-hero__stage[data-presentation-state="featured"] .kk-hero__frame::after{
+   background:linear-gradient(169deg,#073f46 0%,#096b6770 13%,transparent 34%);
+ }
+ @supports (mask-image:linear-gradient(black,transparent)){
+   .kayard-homepage.classic-teal-home .kk-hero--showcase .kk-hero__stage[data-presentation-state="featured"] .kk-hero__image-canvas{
+     mask-image:radial-gradient(ellipse 138% 102% at 60% 100%,#000 62%,#000000e0 72%,#00000070 85%,transparent 98%);
+   }
+   .kayard-homepage.classic-teal-home .kk-hero--showcase .kk-hero__stage[data-presentation-state="featured"] .kk-hero__frame::after{
+     background:none;
+   }
+ }
+
  .classic-teal-home .kk-hero--showcase .kk-hero__panel{inset:auto 7px 7px;align-items:center;gap:7px;}
  .classic-teal-home .kk-hero--showcase .kk-hero__panel-title{white-space:normal;font-size:14px;line-height:1.15;}
  .classic-teal-home .kk-hero--showcase .kk-hero__panel-detail{font-size:11px;}
  .classic-teal-home .kk-hero--showcase .kk-hero__panel-price{font-size:15px;}
- .classic-teal-home .kk-hero--showcase .kk-hero__shortcut{min-height:56px;}
+ .classic-teal-home .kk-hero--showcase .kk-hero__shortcut{min-height:54px;}
  .classic-teal-home .kk-hero--showcase .kk-hero__shortcuts{gap:7px;}
+ .classic-teal-home .kk-hero--showcase .kk-hero__count{display:none;}
 }
 @media(max-width:480px){
  .classic-teal-home .kk-hero--showcase .kk-hero__title{font-size:clamp(27px,8vw,36px);}
  .classic-teal-home .kk-hero--showcase .kk-hero__lead{font-size:13px;}
- .classic-teal-home .kk-hero--showcase .kk-hero__eyebrow{font-size:9px;padding-inline:0;border:0;background:none;}
+ .classic-teal-home .kk-hero--showcase .kk-hero__eyebrow{font-size:9px;min-height:16px;padding-inline:0;border:0;background:none;}
  .classic-teal-home .kk-hero--showcase .kk-hero__shortcut{padding:8px;grid-template-columns:24px minmax(0,1fr);gap:4px 6px;}
  .classic-teal-home .kk-hero--showcase .kk-hero__shortcut-arrow{display:none;}
  .classic-teal-home .kk-hero--showcase .kk-hero__shortcut-description{font-size:10px;}
  .classic-teal-home .kayard-home-category-strip button{min-height:44px!important;}
 }
-:root[data-theme="dark"][data-dark-ready="true"] .classic-teal-home{--home-accent:var(--kt-accent);}
+:root[data-theme="dark"][data-dark-ready="true"] .kayard-homepage.classic-teal-home{--home-surface:var(--kt-surface);--home-field:var(--kt-field);--home-ink:var(--kt-ink);--home-muted:var(--kt-muted);--home-line:var(--kt-line);--home-accent:var(--kt-action);background:var(--kt-page);}
 :root[data-theme="dark"][data-dark-ready="true"] .classic-teal-home .kayard-vehicle-card .kayard-vc-price{color:var(--kt-accent)!important;}
 /* Keep the real listing image above the details on narrow screens; never overlay the caption onto its most important pixels. */
 @media(max-width:899px){
- .classic-teal-home .kk-hero--showcase .kk-hero__stage[data-show-info="true"] .kk-hero__frame{bottom:68px;height:calc(100% - 68px);}
- .classic-teal-home .kk-hero--showcase .kk-hero__stage[data-show-info="true"] .kk-hero__panel{bottom:0;left:0;right:0;min-height:62px;border-radius:10px;}
+ .kayard-homepage.classic-teal-home .kk-hero--showcase .kk-hero__stage[data-show-info="true"]{display:grid;grid-template-rows:minmax(0,1fr) auto;gap:5px;overflow:hidden;}
+ .kayard-homepage.classic-teal-home .kk-hero--showcase .kk-hero__stage[data-show-info="true"] .kk-hero__frame{position:relative;inset:auto;height:100%;min-height:0;}
+ .kayard-homepage.classic-teal-home .kk-hero--showcase .kk-hero__stage[data-show-info="true"] .kk-hero__panel{position:relative;inset:auto;min-height:62px;border-radius:10px;}
+ .kayard-homepage.classic-teal-home .kk-hero--showcase .kk-hero__dots{background:#073f4690;}
+ .kayard-homepage.classic-teal-home .kk-hero--showcase .kk-hero__panel-detail{white-space:normal;overflow-wrap:anywhere;}
+ .kayard-homepage.classic-teal-home .kk-hero--showcase .kk-hero__image-canvas[data-image-fit="contain"] picture{align-items:flex-end;}
+ .kayard-homepage.classic-teal-home .kk-hero--showcase .kk-hero__image-canvas[data-image-fit="contain"] .kk-hero__img--photo{width:auto;height:auto;max-width:100%;max-height:100%;object-fit:contain;}
+ @supports(mask-image:linear-gradient(black,transparent)){
+  .kayard-homepage.classic-teal-home .kk-hero--showcase .kk-hero__image-canvas[data-image-fit="contain"] .kk-hero__img--photo{mask-image:linear-gradient(180deg,transparent 0%,#000000a0 6%,#000 12%);}
+ }
+
  .classic-teal-home .kk-hero--showcase .kk-hero__stage[data-show-info="true"] .kk-hero__ctl--prev,.classic-teal-home .kk-hero--showcase .kk-hero__stage[data-show-info="true"] .kk-hero__ctl--next{top:35%;}
 }
 @media(max-width:767.98px){
@@ -90,11 +172,29 @@
   .kayard-homepage.classic-teal-home .kayard-vehicle-card[data-layout="grid"] .kayard-vc-main h3{min-height:0;font-size:17px;}
  }
 }
-:root:not([data-theme="dark"]) .kayard-header--home .kayard-nav__group.is-active :is(.kayard-nav__link,.kayard-nav__toggle){background:var(--kt-primary)!important;color:#fff!important;}
-:root:not([data-theme="dark"]) .kayard-header--home .kayard-navfield{background:var(--kt-surface)!important;border:1px solid var(--kt-line);border-radius:12px;}
-.kayard-header--home .kayard-cta{background:var(--kt-ocean)!important;}
 @media(max-width:767.98px){
  @container kayard-inventory-results (max-width:389.98px){
   .kayard-homepage.classic-teal-home .kayard-vehicle-card[data-layout="grid"] .kayard-vc-actions button{white-space:normal;line-height:1.2;min-width:0;overflow-wrap:anywhere;}
  }
 }
+
+/* Brand controls and pale surfaces share the same palette in both themes.
+   These selectors intentionally win over earlier reference/utility colours. */
+.kayard-homepage.classic-teal-home .kk-hero__eyebrow,
+.kayard-homepage.classic-teal-home .kk-hero__trust svg {color:var(--kt-highlight);}
+.kayard-homepage.classic-teal-home .kk-hero__ctl{background:#073f46d9;color:#fff;border-color:#dDF4EF80;}
+.kayard-homepage.classic-teal-home .kk-hero__panel :is(.kk-hero__panel-eyebrow,.kk-hero__panel-price){color:var(--kt-action);}
+.kayard-homepage.classic-teal-home .kk-hero__shortcut :is(.kk-hero__shortcut-icon,.kk-hero__shortcut-arrow){color:var(--kt-action);}
+.kayard-homepage.classic-teal-home .kayard-home-category-strip button[aria-pressed="true"],
+.kayard-homepage.classic-teal-home .kayard-filter-fields fieldset button[aria-pressed="true"],
+.kayard-homepage.classic-teal-home .kayard-toolbar-control button[aria-pressed="true"]{background:var(--kt-rich)!important;color:#fff!important;border-color:var(--kt-rich)!important;}
+.kayard-homepage.classic-teal-home .kayard-inventory-search-filter,
+.kayard-homepage.classic-teal-home .kayard-filter-show,
+.kayard-homepage.classic-teal-home .kayard-vehicle-card .kayard-vc-contact{background:var(--kt-rich);color:#fff;}
+.kayard-homepage.classic-teal-home .kayard-vehicle-card .kayard-vc-contact:hover{background:var(--kt-ocean);}
+.kayard-homepage.classic-teal-home .kayard-vehicle-card .kayard-vc-cta{border-color:var(--kt-line);background:var(--kt-soft);color:var(--kt-ink);}
+.kayard-homepage.classic-teal-home .kayard-vehicle-card .kayard-vc-cta:hover{border-color:var(--kt-action);}
+.kayard-homepage.classic-teal-home :is(.kayard-toolbar-viewall,.kayard-filter-group summary svg){color:var(--kt-action);}
+.kayard-homepage.classic-teal-home .kayard-toolbar-control{background:var(--kt-field);border-color:var(--kt-line);}
+.kayard-homepage.classic-teal-home .kayard-inventory-search-field input::placeholder{color:var(--kt-muted);}
+.kayard-homepage.classic-teal-home .kayard-vehicle-card .kayard-vc-price{color:var(--kt-action);}

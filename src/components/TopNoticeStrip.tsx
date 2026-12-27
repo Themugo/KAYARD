@@ -27,7 +27,7 @@ export const TopNoticeStrip: React.FC<{ supportCompact?: boolean }> = ({ support
   const [fadeIndex, setFadeIndex] = useState(0);
   const [fadeVisible, setFadeVisible] = useState(true);
   const [paused, setPaused] = useState(() => typeof window !== 'undefined' && Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches));
-  const [heroTickerConfig, setHeroTickerConfig] = useState({ enabled: true, fallbackText: 'KAYARD.KE · Vehicle listings across Kenya · Live auctions · Transparent bidding · Eligible escrow services', backgroundColor: '#0A3340', textColor: '#FFFFFF', heightPx: 36, scrollSeconds: 34, direction: 'left' as 'left' | 'right', transition: 'scroll' as 'scroll' | 'fade' | 'pop' | 'slide' });
+  const [heroTickerConfig, setHeroTickerConfig] = useState({ enabled: true, fallbackText: 'KAYARD.KE · Vehicle listings across Kenya · Live auctions · Transparent bidding · Eligible escrow services', backgroundColor: 'var(--kt-ocean)', textColor: '#FFFFFF', heightPx: 36, scrollSeconds: 34, direction: 'left' as 'left' | 'right', transition: 'scroll' as 'scroll' | 'fade' | 'pop' | 'slide' });
 
   useEffect(() => {
     const media = window.matchMedia?.('(prefers-reduced-motion: reduce)');
@@ -103,9 +103,13 @@ export const TopNoticeStrip: React.FC<{ supportCompact?: boolean }> = ({ support
     </div>;
   }
 
+  // Translate only historical built-in Slate Teal defaults. A deliberately
+  // published custom notice colour remains authoritative.
+  const classicTicker = ['#0a3340', '#073b46', '#073f46', 'var(--color-navy-900)', 'var(--kt-ocean)'].includes(String(heroTickerConfig.backgroundColor).trim().toLowerCase());
+  const tickerBackground = classicTicker ? 'var(--kt-ocean)' : heroTickerConfig.backgroundColor;
   const pauseControl = (
     <button type="button" onClick={() => setPaused((value) => !value)} aria-pressed={paused} aria-label={paused ? 'Resume KAYARD.KE notices' : 'Pause KAYARD.KE notices'}
-      className="absolute right-1 top-1 z-10 rounded border border-white/15 bg-[#0A3340] px-2 py-1 text-[10px] font-semibold text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-white">
+      className="absolute right-1 top-1 z-10 rounded border border-white/15 bg-[#073F46] px-2 py-1 text-[10px] font-semibold text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-white">
       {paused ? 'Resume notices' : 'Pause notices'}
     </button>
   );
@@ -113,7 +117,7 @@ export const TopNoticeStrip: React.FC<{ supportCompact?: boolean }> = ({ support
   if (!loaded || slots.length === 0) {
     const fallback = heroTickerConfig.fallbackText.split(' · ').filter(Boolean);
     return (
-      <div className="kayard-top-ticker w-full overflow-hidden border-b border-white/10 relative" style={{ height: heroTickerConfig.heightPx, backgroundColor: heroTickerConfig.backgroundColor, ['--kayard-ticker-height' as any]: `${heroTickerConfig.heightPx}px` }} role="region" aria-label="KAYARD.KE notices">
+      <div className="kayard-top-ticker w-full overflow-hidden border-b border-white/10 relative" data-classic-teal={classicTicker || undefined} style={{ height: heroTickerConfig.heightPx, backgroundColor: tickerBackground, ['--kayard-ticker-height' as any]: `${heroTickerConfig.heightPx}px` }} role="region" aria-label="KAYARD.KE notices">
         {pauseControl}
         <div className="flex min-w-0 h-full animate-marquee whitespace-nowrap pr-28" style={{ animationDuration: `${heroTickerConfig.scrollSeconds}s`, animationDirection: heroTickerConfig.direction === 'right' ? 'reverse' : 'normal', animationPlayState: paused ? 'paused' : 'running' }}>
           {[0, 1].map((copy) => (
@@ -152,7 +156,7 @@ export const TopNoticeStrip: React.FC<{ supportCompact?: boolean }> = ({ support
     const slot = slots[fadeIndex];
     return (
       <div
-        className="kayard-top-ticker w-full overflow-hidden border-b border-white/10 relative" style={{ height: heroTickerConfig.heightPx, backgroundColor: heroTickerConfig.backgroundColor, ['--kayard-ticker-height' as any]: `${heroTickerConfig.heightPx}px` }}
+        className="kayard-top-ticker w-full overflow-hidden border-b border-white/10 relative" data-classic-teal={classicTicker || undefined} style={{ height: heroTickerConfig.heightPx, backgroundColor: tickerBackground, ['--kayard-ticker-height' as any]: `${heroTickerConfig.heightPx}px` }}
         role="region"
         aria-label="KAYARD.KE notices"
         aria-live={paused ? 'off' : 'polite'}
@@ -175,7 +179,7 @@ export const TopNoticeStrip: React.FC<{ supportCompact?: boolean }> = ({ support
 
   return (
     <div
-      className="kayard-top-ticker w-full overflow-hidden border-b border-white/10 relative" style={{ height: heroTickerConfig.heightPx, backgroundColor: heroTickerConfig.backgroundColor, ['--kayard-ticker-height' as any]: `${heroTickerConfig.heightPx}px` }}
+      className="kayard-top-ticker w-full overflow-hidden border-b border-white/10 relative" data-classic-teal={classicTicker || undefined} style={{ height: heroTickerConfig.heightPx, backgroundColor: tickerBackground, ['--kayard-ticker-height' as any]: `${heroTickerConfig.heightPx}px` }}
       role="region"
       aria-label="KAYARD.KE notices"
     >

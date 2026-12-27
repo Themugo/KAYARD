@@ -699,8 +699,56 @@
 
 /* Classic Teal: use the supplied transparent dark-background lock-up, without recolouring. Custom uploaded logos keep their safe plate. */
 :root[data-theme="dark"][data-dark-ready="true"] .kayard-header .kayard-brand__image[src$="/branding/kayard-ke-logo-dark.png"] {background:transparent;box-shadow:none;padding:0;}
-.kayard-header--home .kayard-header__bar{background:linear-gradient(100deg,var(--kt-surface),var(--kt-field));}
-@media(min-width:1024px){
- .kayard-header--home .kayard-navfield{border:1px solid var(--kt-line);border-radius:14px;background:var(--kt-surface);padding:4px;}
- .kayard-header--home .kayard-nav__group.is-active .kayard-nav__link{background:var(--kt-primary);color:white;border-radius:8px;}
+/* Classic Teal marketplace navigation. Logo artwork, routes and layout unchanged. */
+.kayard-header.kayard-header--home {
+  --kn-ink: var(--kt-ink);
+  --kn-soft: var(--kt-soft);
+  --kn-line: var(--kt-line);
+  --kn-teal: var(--kt-accent);
+  background: var(--kt-soft);
+  border-bottom: 1px solid var(--kt-line);
+  color: var(--kt-ink);
+  box-shadow: 0 3px 16px #073f4610;
+  backdrop-filter: none;
 }
+.kayard-header.kayard-header--home .kayard-header__bar {
+  background: linear-gradient(105deg,var(--kt-soft),var(--kt-page) 68%,var(--kt-soft));
+}
+.kayard-header.kayard-header--home .kayard-navfield {
+  background: linear-gradient(108deg,var(--kt-nav-start),var(--kt-nav-end));
+  border: 1px solid #ffffff24;
+  border-radius: 13px;
+  padding: 4px;
+  box-shadow: 0 4px 12px #073f4626;
+}
+.kayard-header.kayard-header--home :is(.kayard-nav__link,.kayard-nav__toggle) { color: #f1fbf8; }
+.kayard-header.kayard-header--home .kayard-nav__group.is-active :is(.kayard-nav__link,.kayard-nav__toggle) {
+  background: #087F78;
+  color: #fff;
+}
+.kayard-header.kayard-header--home .kayard-nav__group.is-active::after { background: #76e0cf; }
+.kayard-header.kayard-header--home :is(.kayard-nav__link,.kayard-nav__toggle):hover,
+.kayard-header.kayard-header--home .kayard-nav__group.is-open :is(.kayard-nav__link,.kayard-nav__toggle) { background: #ffffff20; color: #fff; }
+.kayard-header.kayard-header--home .kayard-menu { background: var(--kt-surface); border-color: var(--kt-line); box-shadow: 0 14px 36px #073f4633; }
+.kayard-header.kayard-header--home :is(.kayard-menu__item,.kayard-menu__label) { color: var(--kt-ink); }
+.kayard-header.kayard-header--home :is(.kayard-menu__title,.kayard-menu__desc) { color: var(--kt-muted); }
+.kayard-header.kayard-header--home .kayard-menu__icon { background: var(--kt-soft); color: var(--kt-action); }
+.kayard-header.kayard-header--home .kayard-menu__item:is(:hover,[aria-current="page"]) { background: var(--kt-soft); }
+.kayard-header.kayard-header--home .kayard-menu__item:is(:hover,[aria-current="page"]) .kayard-menu__icon { background: #096B67; color: #fff; }
+.kayard-header.kayard-header--home .kayard-cta { background: var(--kt-rich); color: #fff; box-shadow: 0 4px 13px #096b6730; }
+.kayard-header.kayard-header--home .kayard-cta:hover { background: var(--kt-ocean); }
+.kayard-header.kayard-header--home .kayard-signin { background: var(--kt-surface); border-color: var(--kt-action); color: var(--kt-ink); box-shadow: none; }
+.kayard-header.kayard-header--home .kayard-signin:hover { background: var(--kt-soft); color: var(--kt-ink); }
+.kayard-header.kayard-header--home :is(.kayard-util,.kayard-search-mobile,.kayard-hamburger) { color: var(--kt-ink); border-color: var(--kt-line); background: var(--kt-surface); }
+.kayard-header.kayard-header--home .kayard-home-theme { border-color: var(--kt-line); background: var(--kt-surface); }
+.kayard-header.kayard-header--home .kayard-home-theme button { color: var(--kt-muted); }
+.kayard-header.kayard-header--home .kayard-home-theme button[aria-pressed="true"] { background: var(--kt-soft); color: var(--kt-action); }
+:root[data-theme="dark"][data-dark-ready="true"] .kayard-header.kayard-header--home :is(.kayard-util,.kayard-hamburger,.kayard-search-mobile,.kayard-signin,.kayard-menu) { background: var(--kt-surface); color: var(--kt-ink); border-color: var(--kt-line); }
+:root[data-theme="dark"][data-dark-ready="true"] .kayard-header.kayard-header--home .kayard-menu__item:hover { background: var(--kt-soft); color: var(--kt-ink); }
+:root[data-theme="dark"][data-dark-ready="true"] [data-kayard-page="marketplace"] .kayard-mobile-bottom-nav { background: var(--kt-surface); border-color: var(--kt-line); }
+[data-kayard-page="marketplace"] .kayard-mobile-bottom-nav__item.is-active { color: var(--kt-action); }
+.kayard-top-ticker[data-classic-teal="true"] { background-image: linear-gradient(105deg,#073F46,#096B67); border-color: #16B8AA70!important; }
+
+/* Fit the ticker's own compact row even where generic mobile button rules
+   enforce a taller min-height; retain a full-row pause/resume hit area. */
+.kayard-top-ticker > button {top:0;right:0;height:100%;min-height:0;max-height:100%;padding:0 8px;border-radius:0;font-size:10px;line-height:1.2;}
