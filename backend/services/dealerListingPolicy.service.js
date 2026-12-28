@@ -34,6 +34,7 @@ export async function getDealerListingPolicy() {
     if (error) throw error;
     if (!data) return { ...DEFAULT_LISTING_POLICY, source: "default", paidActivationReady: false, updatedAt: null, updatedBy: null };
     const v = data.value && typeof data.value === "object" ? data.value : {};
+    if (typeof v.subscriptionRequired !== "boolean") throw new Error("Invalid persisted dealer commercial policy");
     return {
       subscriptionRequired: v.subscriptionRequired === true,
       source: "database",
@@ -43,7 +44,7 @@ export async function getDealerListingPolicy() {
       updatedBy: typeof v.updatedBy === "string" ? v.updatedBy : null,
     };
   } catch (err) {
-    logError("Dealer listing policy read failed; defaulting to free listing", { error: err?.message || String(err), code: "DEALER_LISTING_POLICY_READ_FAILED" });
+    logError("Dealer listing policy read failed; new commercial actions must fail closed", { error: err?.message || String(err), code: "DEALER_LISTING_POLICY_READ_FAILED" });
     return { ...DEFAULT_LISTING_POLICY, source: "unavailable", paidActivationReady: false, updatedAt: null, updatedBy: null };
   }
 }

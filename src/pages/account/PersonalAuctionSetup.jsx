@@ -85,8 +85,8 @@ export default function PersonalAuctionSetup() {
       {state.unavailable && <p role="alert" className="rounded-xl border border-[#F2D2A0] bg-[#FFFBEB] p-4 text-sm">We could not check your auction access right now. Please try again shortly.</p>}
       {!state.granted && !state.unavailable && (
         <section style={card} data-testid="auction-not-granted">
-          <h2 className="font-bold text-[#0A3340]">Auctions are not switched on for your account</h2>
-          <p className="mt-1 text-sm text-[#475569]">Contact KAYARD.KE support to ask for auctions to be enabled on your account. You can still list your vehicle at a fixed price at any time.</p>
+          <h2 className="font-bold text-[#0A3340]">{state.globalEnabled === false ? 'Personal auction selling is currently disabled' : 'Auctions are not switched on for your account'}</h2>
+          <p className="mt-1 text-sm text-[#475569]">{state.globalEnabled === false ? 'New personal auctions are paused. You can still buy, sell at a fixed price, and bid where eligible.' : 'Contact KAYARD.KE support to ask for auctions to be enabled on your account. You can still list your vehicle at a fixed price.'}</p>
         </section>
       )}
 

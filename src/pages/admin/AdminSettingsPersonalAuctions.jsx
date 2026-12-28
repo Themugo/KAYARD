@@ -6,6 +6,10 @@ import { Button } from '../../components/ui';
 // Turning it on does not skip the per-vehicle safety checks; turning it off stops new setups/starts but lets a live auction finish.
 const userId = (u) => u.id || u._id;
 export default function AdminSettingsPersonalAuctions() {
+  const [globalPolicy, setGlobalPolicy] = useState(null);
+  const [globalReason, setGlobalReason] = useState('');
+  const [globalBusy, setGlobalBusy] = useState(false);
+  const [globalNotice, setGlobalNotice] = useState('');
   const [grants, setGrants] = useState([]);
   const [status, setStatus] = useState('loading');
   const [q, setQ] = useState('');
@@ -22,6 +26,21 @@ export default function AdminSettingsPersonalAuctions() {
     catch (e) { setStatus(e?.response?.status === 403 ? 'forbidden' : 'error'); }
   }, []);
   useEffect(() => { load(); }, [load]);
+  const loadGlobal = useCallback(async () => {
+    try { const r = await adminAPI.getPersonalAuctionSellingPolicy(); setGlobalPolicy(r.data); setGlobalNotice(''); }
+    catch (e) { setGlobalPolicy(null); setGlobalNotice(e?.response?.status === 403 ? 'Platform-wide settings require separate authorization.' : 'Global policy could not be loaded.'); }
+  }, []);
+  useEffect(() => { loadGlobal(); }, [loadGlobal]);
+  const applyGlobal = async () => {
+    setGlobalBusy(true);
+    setGlobalNotice('');
+    try {
+      const r = await adminAPI.setPersonalAuctionSellingPolicy({ enabled: !globalPolicy.enabled, reason: globalReason.trim() });
+      setGlobalPolicy({ enabled: r.data.after }); setGlobalReason('');
+      setGlobalNotice('Global policy saved. Individual grants have not changed.');
+    } catch (e) { setGlobalNotice(e?.response?.data?.message || 'Could not save global policy. Refresh before retrying.'); }
+    finally { setGlobalBusy(false); }
+  };
 
   const search = async () => {
     setNotice(null);
@@ -49,7 +68,16 @@ export default function AdminSettingsPersonalAuctions() {
   return (
     <div className="card" style={{ padding: 24 }} data-testid="personal-auctions-admin">
       <h3 style={{ fontSize: '1rem', marginBottom: 8 }}>Personal-account auctions</h3>
-      <p style={{ fontSize: 13, color: 'var(--text-muted)', marginTop: 0 }}>A personal account can run auctions only while you switch them on for that account. Each vehicle still passes the inspection and custody checks. Dealers are not affected.</p>
+      <p style={{ fontSize: 13, color: 'var(--text-muted)', marginTop: 0 }}>New personal-account auctions require both the global switch and an active individual grant. Each vehicle still passes the inspection and custody checks. Dealers are not affected.</p>
+      <section className="space-y-2 border-b pb-4 mb-4" aria-label="Global personal auction selling">
+        <h4 className="font-semibold">Platform-wide personal auction selling</h4>
+        {globalPolicy ? <>
+          <p>Currently <strong>{globalPolicy.enabled ? 'ON' : 'OFF'}</strong>. This does not affect dealers, bidding, or existing live auctions and settlement.</p>
+          <label className="block text-sm">Reason for policy change<input className="input block w-full" value={globalReason} onChange={(e) => setGlobalReason(e.target.value)} maxLength={1000} /></label>
+          <Button variant="gold" disabled={globalBusy || globalReason.trim().length < 5} onClick={applyGlobal}>{globalPolicy.enabled ? 'Disable personal auction selling' : 'Enable personal auction selling'}</Button>
+        </> : <Button variant="ghost" onClick={loadGlobal}>Reload global policy</Button>}
+        {globalNotice && <p role="status" className="text-sm">{globalNotice}</p>}
+      </section>
       {status === 'forbidden' && <p role="alert" style={{ fontSize: 13 }}>You do not have permission to manage personal-account auctions. Ask the platform owner to assign it to you.</p>}
       {status === 'error' && <p role="alert" style={{ fontSize: 13 }}>Could not load. <button type="button" className="btn btn-ghost" onClick={load}>Retry</button></p>}
       {status === 'ready' && (

@@ -44,7 +44,10 @@ router.get("/seller/proposals/:id", protect, validId, asyncHandler(async (req, r
   if (!d) return res.status(404).json({ success: false, message: "Proposal not found" });
   res.json({ success: true, ...d });
 }));
-router.post("/seller/proposals/:id/events/:event", protect, validId, run("seller"));
+router.post("/seller/proposals/:id/events/:event", protect, validId, asyncHandler(async (req, res, next) => {
+  if (["evidence_submitted", "proposal_submitted"].includes(req.params.event)) return personalAuctionsOpen(req, res, next);
+  next();
+}), run("seller"));
 
 // ---- inspection / custody partner (garage or dealer) ----------------------------------------------------------------------------
 router.get("/provider/proposals", protect, asyncHandler(async (req, res) => res.json({ success: true, proposals: await listProviderProposals(req.user.id) })));

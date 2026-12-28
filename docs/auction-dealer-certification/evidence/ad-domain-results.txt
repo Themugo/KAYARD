@@ -1,0 +1,19 @@
+dealer-approval-business-access 0
+dealer-onboarding-readonly-draft 0
+dealer-workspace-navigation 0
+subscription-domain-e2e 0
+auction-domain-integrity 0
+auction-transport-convergence 0
+auction-bid-surface 1
+auction-bidding-room-lock 0
+auction-eligibility-refresh 1
+auction-financial-integrity 0
+auction-settlement-policy 0
+auction-fulfilment 0
+auction-lifecycle-integration 1
+auction-payment-and-settlement-journey 0
+personal-seller-lifecycle MISSING literal filename
+database-migration-integrity MISSING literal filename
+security-release-hardening 0
+database-migration-integrity 0
+personal-seller-lifecycle 0

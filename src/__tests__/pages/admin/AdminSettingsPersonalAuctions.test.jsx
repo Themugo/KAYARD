@@ -2,13 +2,14 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
-const api = vi.hoisted(() => ({ personalAuctionGrants: vi.fn(), users: vi.fn(), getPersonalAuction: vi.fn(), setPersonalAuction: vi.fn() }));
+const api = vi.hoisted(() => ({ getPersonalAuctionSellingPolicy: vi.fn(), setPersonalAuctionSellingPolicy: vi.fn(), personalAuctionGrants: vi.fn(), users: vi.fn(), getPersonalAuction: vi.fn(), setPersonalAuction: vi.fn() }));
 vi.mock('../../../api/api', () => ({ adminAPI: api }));
 import AdminSettingsPersonalAuctions from '../../../pages/admin/AdminSettingsPersonalAuctions';
 
 const U = { id: 'u1', name: 'Mary W', email: 'mary@example.com', role: 'user' };
 beforeEach(() => {
   vi.clearAllMocks();
+  api.getPersonalAuctionSellingPolicy.mockResolvedValue({ data: { enabled: false } });
   api.personalAuctionGrants.mockResolvedValue({ data: [] });
   api.users.mockResolvedValue({ users: [U, { id: 'd1', name: 'Dealer', email: 'd@x.com', role: 'dealer' }] });
   api.getPersonalAuction.mockResolvedValue({ data: { status: 'none' } });

@@ -1,3 +1,4 @@
+import { requireAuctionInterventionReason } from "../middleware/auctionIntervention.js";
 import express from "express";
 import { protect, adminOnly } from "../middleware/auth.js";
 import { requirePermission } from "../middleware/rbac.js";
@@ -8,11 +9,11 @@ import { validateObjectId } from "../middleware/validate.js";
 import Car from "../models/Car.js";
 import User from "../models/User.js";
 import Bid from "../models/Bid.js";
-import { findOne } from "../db/index.js";
 
 // Canonical engine only: auction state lives on the cars row, closing
 // goes through services/auctionClose.service.js.
 import { closeAuction } from "../services/auctionClose.service.js";
+import { getPublishedAuctionStart } from "../services/publishedAuctionStart.service.js";
 import { startAuction, extendAuction } from "../services/auctionLifecycle.service.js";
 import { listAllFees, setFeeStatus } from "../services/auctionSuccessFee.service.js";
 
@@ -31,6 +32,7 @@ router.post(
   "/:carId/start",
   requirePermission(PERM.MANAGE_AUCTIONS),
   validateObjectId,
+  requireAuctionInterventionReason("start"),
   asyncHandler(async (req, res) => {
     const car = await Car.findById(req.params.carId).lean();
 
@@ -48,35 +50,7 @@ router.post(
       });
     }
 
-    const setup = await findOne("auction_setups", { car_id: req.params.carId });
-    if (!setup || setup.publication_status !== "published") {
-      return res.status(409).json({ success: false, message: "Auction must be published through the auction setup wizard before it can start." });
-    }
-    const config = setup.config || {};
-    const startAt = config.startsAt ? new Date(config.startsAt) : null;
-    const endAt = config.endsAt ? new Date(config.endsAt) : null;
-    if (!startAt || !endAt || Number.isNaN(startAt.getTime()) || Number.isNaN(endAt.getTime())) {
-      return res.status(409).json({ success: false, message: "Published auction has no valid schedule." });
-    }
-    if (Date.now() < startAt.getTime()) {
-      return res.status(409).json({ success: false, code: "AUCTION_SCHEDULED", message: `Auction is scheduled to start at ${startAt.toISOString()}.` });
-    }
-    const durationMs = endAt.getTime() - Date.now();
-
-    // Starting manually after the published start time must preserve the
-    // published end timestamp. The server-side scheduled-start atomic path
-    // handles this without shortening or extending the business contract.
-
-    // Admin start is still bound to the same published business contract.
-    const result = await startAuction({
-      carId: req.params.carId,
-      durationMs,
-      scheduledEndAt: endAt.toISOString(),
-      startingBid: Number(config.startingBid) || 0,
-      reservePrice: config.reservePrice === null || config.reservePrice === undefined ? null : Number(config.reservePrice),
-      reserveMode: config.reserveMode || "none",
-      req,
-    });
+    const result = await startAuction({ ...await getPublishedAuctionStart(req.params.carId), req });
 
     res.json({
       success: true,
@@ -94,6 +68,7 @@ router.post(
   "/:carId/end",
   requirePermission(PERM.MANAGE_AUCTIONS),
   validateObjectId,
+  requireAuctionInterventionReason("end"),
   asyncHandler(async (req, res) => {
     const carId = req.params.carId;
     // A nonexistent listing cannot be closed. Do not mask a genuine
@@ -124,6 +99,7 @@ router.post(
   "/:carId/extend",
   requirePermission(PERM.MANAGE_AUCTIONS),
   validateObjectId,
+  requireAuctionInterventionReason("extend"),
   asyncHandler(async (req, res) => {
     const { extraMs } = req.body;
 
@@ -183,6 +159,7 @@ router.post(
   "/:carId/set-winner",
   requirePermission(PERM.MANAGE_AUCTIONS),
   validateObjectId,
+  requireAuctionInterventionReason("confirm-winner"),
   asyncHandler(async (req, res) => {
     const { bidId } = req.body;
 

@@ -5,6 +5,7 @@
 // Fail closed: if the grant cannot be read, the answer is "not granted" (and callers surface 503), never "granted".
 // Revoking stops NEW proposals, setups and auction starts. An auction already live runs to completion so bidders are protected.
 import { findOne, create, update, findAll, findById } from "../db/index.js";
+import { getPersonalAuctionSellingPolicy } from "./personalAuctionPolicy.service.js";
 export { validateGrantInput } from "../utils/personalAuctionRules.js";
 
 export const GRANT_STATUS = Object.freeze({ GRANTED: "granted", REVOKED: "revoked" });
@@ -26,11 +27,27 @@ export async function hasPersonalAuctionGrant(userId) {
   return isActiveGrant(await getPersonalAuctionGrant(userId));
 }
 
-/** Throws 403 (not granted) or 503 (unknown). Use at proposal creation, setup save/publish and auction start. */
+const eligibleStanding = (owner) => owner && ["user", "individual_seller"].includes(owner.role)
+  && owner.status === "approved" && !owner.isBanned && !owner.is_banned
+  && !owner.deactivatedAt && !owner.deactivated_at && !owner.deletedAt && !owner.deleted_at
+  && (owner.accessState ?? owner.access_state ?? "active") === "active";
+
+export async function getPersonalAuctionAccess(userId) {
+  const { enabled: globalEnabled } = await getPersonalAuctionSellingPolicy();
+  const individualGranted = await hasPersonalAuctionGrant(userId);
+  let owner;
+  try { owner = UUID_RE.test(String(userId)) ? await findById("users", String(userId)) : null; }
+  catch (cause) { throw unavailable(cause); }
+  const eligible = Boolean(eligibleStanding(owner) && (owner.emailVerified === true || owner.email_verified === true));
+  return { globalEnabled, individualGranted, eligible, granted: globalEnabled && individualGranted && eligible };
+}
+
+/** Both independently controlled locks are required for new selling operations. */
 export async function assertPersonalAuctionGranted(userId) {
-  if (!(await hasPersonalAuctionGrant(userId))) {
-    throw Object.assign(new Error("Auctions are not switched on for your account. Ask KAYARD.KE to enable auctions for your account; you can still list at a fixed price."), { status: 403, code: PERSONAL_AUCTION_NOT_GRANTED });
-  }
+  const access = await getPersonalAuctionAccess(userId);
+  if (!access.globalEnabled) throw Object.assign(new Error("Personal-account auction selling is currently disabled. Fixed-price selling and bidding remain available."), { status: 403, code: "PERSONAL_AUCTION_SELLING_DISABLED" });
+  if (!access.individualGranted) throw Object.assign(new Error("Auctions are not switched on for your account. Ask KAYARD.KE to enable auctions for your account; you can still list at a fixed price."), { status: 403, code: PERSONAL_AUCTION_NOT_GRANTED });
+  if (!access.eligible) throw Object.assign(new Error("This account is not eligible to sell through auctions."), { status: 403, code: "ACCOUNT_NOT_ELIGIBLE" });
 }
 
 /**
@@ -39,7 +56,7 @@ export async function assertPersonalAuctionGranted(userId) {
  */
 export async function setPersonalAuctionGrant({ targetUser, actorId, enabled, reason, now = new Date() }) {
   if (!targetUser || targetUser.role !== "user") throw Object.assign(new Error("Only a personal account can be given auction access this way."), { status: 409, code: "NOT_A_PERSONAL_ACCOUNT" });
-  if (enabled && String(targetUser.status || "approved").toLowerCase() !== "approved") throw Object.assign(new Error("This account is not in good standing."), { status: 409, code: "ACCOUNT_NOT_ELIGIBLE" });
+  if (enabled && !eligibleStanding(targetUser)) throw Object.assign(new Error("This account is not in good standing."), { status: 409, code: "ACCOUNT_NOT_ELIGIBLE" });
   const userId = String(targetUser.id ?? targetUser._id);
   const existing = await getPersonalAuctionGrant(userId);
   const before = existing ? existing.status : "none";
@@ -67,5 +84,6 @@ export async function listPersonalAuctionGrants({ status } = {}) {
 export async function assertOwnerMayAuction(ownerId) {
   let owner;
   try { owner = await findById("users", String(ownerId)); } catch (cause) { throw unavailable(cause); }
-  if (owner && owner.role === "user") await assertPersonalAuctionGranted(ownerId);
+  if (!owner) throw unavailable(new Error("Vehicle owner could not be resolved"));
+  if (["user", "individual_seller"].includes(owner.role)) await assertPersonalAuctionGranted(ownerId);
 }

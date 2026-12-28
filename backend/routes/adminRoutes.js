@@ -62,6 +62,7 @@ import { emitCommunication, COMMUNICATION_EVENTS } from "../services/communicati
 import { logActionFromReq } from "../utils/securityLogger.js";
 import { resolveEscrowReleasePolicy, validateReleasePolicyInput } from "../services/escrowReleasePolicy.service.js";
 import { validateGrantInput } from "../utils/personalAuctionRules.js";
+import { getPersonalAuctionSellingPolicy, setPersonalAuctionSellingPolicy } from "../services/personalAuctionPolicy.service.js";
 import { setPersonalAuctionGrant, getPersonalAuctionGrant, listPersonalAuctionGrants } from "../services/personalAuctionGrant.service.js";
 import { saveEscrowReleasePolicy, getEscrowRules, getActiveEscrowAccounts, saveEscrowAccount, removeEscrowAccount } from "../services/escrowConfiguration.service.js";
 import { setSellerEscrowCapability, getSellerEscrowCapabilityStatus } from "../services/escrowCapability.service.js";
@@ -3176,6 +3177,18 @@ const sanitizeAdminEscrowAccount = (account) => account ? ({
 
 // Personal-account auction grant (owner decision 2026-12-18): per account, revocable, reason required, audited. Admin needs the delegated
 // permission personal_auction_grant; superadmin and the owner hold it by default. The per-vehicle safety steps still apply afterwards.
+// Platform-wide selling switch has separate authority from individual grants.
+router.get("/personal-auction-selling-policy", requirePermission(PERMISSIONS.MANAGE_SETTINGS), asyncHandler(async (_req, res) => {
+  res.set("Cache-Control", "no-store");
+  res.json({ success: true, data: await getPersonalAuctionSellingPolicy() });
+}));
+router.put("/personal-auction-selling-policy", requirePermission(PERMISSIONS.MANAGE_SETTINGS), asyncHandler(async (req, res) => {
+  const checked = validateGrantInput(req.body);
+  if (!checked.ok) return res.status(400).json({ success: false, message: checked.errors.join("; ") });
+  const result = await setPersonalAuctionSellingPolicy({ actorId: req.user.id, ...checked.value });
+  await logActionFromReq(req, "personal_auction_selling_policy_updated", { targetModel: "SystemSetting", details: { ...result, reason: checked.value.reason } });
+  res.json({ success: true, data: result });
+}));
 router.get("/personal-auction-grants", requirePermission(PERMISSIONS.PERSONAL_AUCTION_GRANT), asyncHandler(async (req, res) => {
   res.set("Cache-Control", "no-store");
   res.json({ success: true, data: await listPersonalAuctionGrants({ status: req.query.status === "granted" || req.query.status === "revoked" ? req.query.status : undefined }) });
@@ -3188,7 +3201,7 @@ router.get("/users/:id/personal-auction", requirePermission(PERMISSIONS.PERSONAL
 router.put("/users/:id/personal-auction", requirePermission(PERMISSIONS.PERSONAL_AUCTION_GRANT), validateObjectId, asyncHandler(async (req, res) => {
   const checked = validateGrantInput(req.body);
   if (!checked.ok) return res.status(400).json({ success: false, code: "PERSONAL_AUCTION_GRANT_INVALID", message: checked.errors.join("; "), errors: checked.errors });
-  const target = await User.findById(req.params.id).select("name email role status").lean();
+  const target = await User.findById(req.params.id).select("name email role status isBanned deactivatedAt deletedAt accessState").lean();
   if (!target) return res.status(404).json({ success: false, message: "User not found" });
   if (String(target.id ?? target._id) === String(req.user.id)) return res.status(403).json({ success: false, code: "SELF_GRANT_FORBIDDEN", message: "You cannot change your own auction access." });
   const result = await setPersonalAuctionGrant({ targetUser: { ...target, id: target.id ?? target._id ?? req.params.id }, actorId: req.user.id, enabled: checked.value.enabled, reason: checked.value.reason });

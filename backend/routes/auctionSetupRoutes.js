@@ -3,7 +3,7 @@ import { protect, allowRoles } from "../middleware/auth.js";
 import asyncHandler from "../middleware/asyncHandler.js";
 import { requireDealerVerification } from "../middleware/dealerVerification.js";
 import { dealerWorkspaceAccess } from "../middleware/dealerWorkspace.js";
-import { assertPersonalAuctionGranted } from "../services/personalAuctionGrant.service.js";
+import { assertPersonalAuctionGranted, getPersonalAuctionAccess } from "../services/personalAuctionGrant.service.js";
 import { validatePersonalAuctionInput, buildPersonalAuctionConfig, PERSONAL_SELLER_FIELDS } from "../utils/personalAuctionRules.js";
 import { getAuctionPlatformPolicy } from "../services/auctionPlatformPolicy.service.js";
 import { getAuctionSetup, saveAuctionSetup, publishAuctionSetup, requestAuctionAmendment } from "../services/auctionSetup.service.js";
@@ -52,11 +52,11 @@ const personalGuard = [protect, allowRoles("user"), asyncHandler(async (req, res
 // Tells a personal account whether auctions are switched on for it, and the fixed rules it would run with. Needs no grant.
 router.get("/personal-auction/status", protect, allowRoles("user"), asyncHandler(async (req, res) => {
   res.set("Cache-Control", "no-store");
-  let granted = false; let unavailable = false;
-  try { await assertPersonalAuctionGranted(req.user.id); granted = true; } catch (e) { if (e.status === 503) unavailable = true; }
+  let access = { granted: false, globalEnabled: false, individualGranted: false, eligible: false }; let unavailable = false;
+  try { access = await getPersonalAuctionAccess(req.user.id); } catch (e) { if (e.status === 503) unavailable = true; else throw e; }
   const policy = await getAuctionPlatformPolicy().catch(() => ({}));
   const c = buildPersonalAuctionConfig({ startingBid: 0 }, policy.personalAuctionRules);
-  res.json({ success: true, granted, unavailable, emailVerified: req.user.emailVerified === true,
+  res.json({ success: true, ...access, unavailable, emailVerified: req.user.emailVerified === true,
     sellerFields: PERSONAL_SELLER_FIELDS,
     fixedRules: { bidIncrement: c.bidIncrement, commitmentPercent: c.commitment.percent, commitmentHeldBy: "KAYARD.KE", antiSnipe: c.antiSnipe, antiSnipeWindowSeconds: c.antiSnipeWindowSeconds, antiSnipeExtensionSeconds: c.antiSnipeExtensionSeconds, maxExtensions: c.maxExtensions, settlement: c.settlement.mode, paymentDeadlineHours: c.paymentDeadlineHours } });
 }));

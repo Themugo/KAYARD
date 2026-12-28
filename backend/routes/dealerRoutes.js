@@ -23,6 +23,7 @@ import { sellerMayPublishDirectly } from "../services/onboardingPolicy.service.j
 import { sendNotification } from "../services/notification.service.js";
 import { initiateDealerUpgrade } from "../services/dealerSubscription.service.js";
 import { deliver } from "../services/communicationGateway.service.js";
+import { getPublishedAuctionStart } from "../services/publishedAuctionStart.service.js";
 import { startAuction, extendAuction, closeAuction } from "../services/auctionLifecycle.service.js";
 import { disburseB2C } from "../services/mpesaB2C.service.js";
 import { dealerOnboardingSchema } from "../validation/dealerOnboarding.schema.js";
@@ -1253,37 +1254,7 @@ router.post(
       });
     }
 
-    const setup = await findOne("auction_setups", { car_id: req.params.id });
-    if (!setup || setup.publication_status !== "published") {
-      return res.status(409).json({ success: false, message: "Auction must be published through the auction setup wizard before it can start." });
-    }
-
-    const config = setup.config || {};
-    const startAt = config.startsAt ? new Date(config.startsAt) : null;
-    const endAt = config.endsAt ? new Date(config.endsAt) : null;
-    if (!startAt || !endAt || Number.isNaN(startAt.getTime()) || Number.isNaN(endAt.getTime())) {
-      return res.status(409).json({ success: false, message: "Published auction has no valid schedule." });
-    }
-    if (Date.now() < startAt.getTime()) {
-      return res.status(409).json({ success: false, code: "AUCTION_SCHEDULED", message: `Auction is scheduled to start at ${startAt.toISOString()}.` });
-    }
-    const durationMs = endAt.getTime() - Date.now();
-
-    // Published configuration is authoritative; callers cannot override
-    // economics by posting different values to the legacy start endpoint.
-    const startingBidVal = Number(config.startingBid) || 0;
-    const reserveVal = config.reservePrice === null || config.reservePrice === undefined ? null : Number(config.reservePrice);
-    const reserveModeVal = config.reserveMode || "none";
-
-    const result = await startAuction({
-      carId: req.params.id,
-      durationMs,
-      scheduledEndAt: endAt.toISOString(),
-      startingBid: startingBidVal,
-      reservePrice: reserveVal,
-      reserveMode: reserveModeVal,
-      req,
-    });
+    const result = await startAuction({ ...await getPublishedAuctionStart(req.params.id), req });
 
     res.json({
       success: true,

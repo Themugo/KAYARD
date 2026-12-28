@@ -1309,6 +1309,7 @@
   }
   .kayard-homepage .kayard-market-toolbar .kayard-market-toolbar-controls > label {
     width: 100%;
+    grid-column: 1 / -1;
   }
   .kayard-homepage .kayard-inventory-pagination {
     padding: 12px;

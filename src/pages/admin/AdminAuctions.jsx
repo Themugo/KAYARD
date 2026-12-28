@@ -79,11 +79,20 @@ export default function AdminAuctions() {
     }
   };
 
+  const interventionReason = () => {
+    const answer = window.prompt('Reason for this exceptional auction intervention (recorded in the audit log):');
+    if (answer == null) return null;
+    const reason = answer.trim();
+    if (reason.length < 5 || reason.length > 1000) { toast('Enter a reason of 5–1000 characters.', 'error'); return null; }
+    return reason;
+  };
+
   const handleStart = async () => {
     if (!selected) return;
+    const reason = interventionReason(); if (!reason) return;
     setActionId(selected._id);
     try {
-      await auctionAdminAPI.start(selected._id, {});
+      await auctionAdminAPI.start(selected._id, { reason });
       toast('Auction is now LIVE!', 'success');
       setSelected(null);
       await load({ silent: true });
@@ -94,9 +103,10 @@ export default function AdminAuctions() {
 
   const handleEnd = async (carId) => {
     if (!window.confirm('End this auction now?')) return;
+    const reason = interventionReason(); if (!reason) return;
     setActionId(carId);
     try {
-      await auctionAdminAPI.end(carId);
+      await auctionAdminAPI.end(carId, reason);
       toast('Auction ended.', 'success');
       await load({ silent: true });
     } catch (err) {
@@ -105,10 +115,11 @@ export default function AdminAuctions() {
   };
 
   const handleExtend = async (carId) => {
+    const reason = interventionReason(); if (!reason) return;
     setActionId(carId + '-ext');
     try {
       const hours = Number(extendForm.hours);
-      await auctionAdminAPI.extend(carId, { extraMs: hours * 3600000 });
+      await auctionAdminAPI.extend(carId, { extraMs: hours * 3600000, reason });
       toast(`Auction extended by ${hours}h`, 'success');
       await load({ silent: true });
     } catch (err) {
@@ -128,9 +139,10 @@ export default function AdminAuctions() {
 
   const handleSetWinner = async (bidId) => {
     if (!winnerModal) return;
+    const reason = interventionReason(); if (!reason) return;
     setActionId(bidId);
     try {
-      await auctionAdminAPI.setWinner(winnerModal.car._id, bidId);
+      await auctionAdminAPI.setWinner(winnerModal.car._id, bidId, reason);
       toast('Winner recorded. Settlement follows the published auction mode.', 'success');
       setWinnerModal(null);
       await load({ silent: true });
@@ -362,7 +374,7 @@ export default function AdminAuctions() {
             </div>
 
             <p style={{ color: 'var(--text-muted)', fontSize: 14, marginBottom: 20 }}>
-              Select the winning bid. The winner will be notified and settlement will follow the auction's published settlement mode.
+              The server determines the highest eligible bid under the published rules. Confirming it does not override a reserve or settlement requirement.
             </p>
 
             {bidLoading ? (
@@ -381,7 +393,7 @@ export default function AdminAuctions() {
               </div>
             ) : (
               <div style={{ display: 'flex', flexDirection: 'column', gap: 10, maxHeight: 360, overflowY: 'auto' }}>
-                {[...winnerModal.bids].sort((a, b) => Number(b.amount || 0) - Number(a.amount || 0)).map((bid, i) => {
+                {[...winnerModal.bids].sort((a, b) => Number(b.amount || 0) - Number(a.amount || 0) || new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime() || String(a._id).localeCompare(String(b._id))).map((bid, i) => {
                   const confirmed = ['paid', 'won'].includes(String(bid.status || '').toLowerCase()) || bid.mpesaPaid === true;
                   return (
                     <div key={bid._id} style={{
@@ -405,9 +417,9 @@ export default function AdminAuctions() {
                         <button
                           className={`btn btn-sm ${i === 0 ? 'btn-gold' : 'btn-outline'}`}
                           onClick={() => handleSetWinner(bid._id)}
-                          disabled={Boolean(actionId) || !confirmed}
+                          disabled={Boolean(actionId) || !confirmed || i !== 0}
                         >
-                          {actionId === bid._id ? '...' : confirmed ? 'Select' : 'Awaiting payment'}
+                          {actionId === bid._id ? '...' : confirmed ? (i === 0 ? 'Confirm' : 'Not highest') : 'Awaiting payment'}
                         </button>
                       </div>
                     </div>

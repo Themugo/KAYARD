@@ -214,7 +214,7 @@ export const VehicleMarketplace: React.FC<VehicleMarketplaceProps> = ({
   // not just a column-count variation. Defaults to 'grid' (the
   // consolidated mode) rather than requiring a toggle click to reach
   // the standard dense layout.
-  const [viewMode, setViewMode] = useState<'grid' | 'list'>(initialUrl.view ?? homeConfig.inventoryLayout.viewMode);
+  const [desktopViewMode, setViewMode] = useState<'grid' | 'list'>(initialUrl.view ?? homeConfig.inventoryLayout.viewMode);
   const [gridColumns, setGridColumns] = useState<3 | 4 | 5>(initialUrl.cols ?? homeConfig.inventoryLayout.columns);
   const [sortBy, setSortBy] = useState<
     'newest' | 'price-asc' | 'price-desc' | 'mileage' | 'year' | 'most-viewed' | 'auction-ending'
@@ -224,20 +224,28 @@ export const VehicleMarketplace: React.FC<VehicleMarketplaceProps> = ({
   const [showMobileFilterDrawer, setShowMobileFilterDrawer] = useState<boolean>(false);
   const inventoryResultsRef = useRef<HTMLDivElement | null>(null);
   const [inventoryResultsWidth, setInventoryResultsWidth] = useState(0);
-  // Phone-class screens (<768px CSS width, incl. large phones, zoomed-out and landscape phones) use the
-  // approved single full-width card; mirrors the CSS media queries in index.css.
-  const [phoneLayout, setPhoneLayout] = useState<boolean>(() =>
-    typeof window !== 'undefined' && typeof window.matchMedia === 'function'
-      ? window.matchMedia(`(max-width: ${PHONE_LAYOUT_MAX_VIEWPORT}px)`).matches
-      : false);
+  // Phones always use the existing compact list. Keep the desktop preference
+  // independent so shared grid links and resizing never select a grid on a phone.
+  const phoneQuery = `(max-width: ${PHONE_LAYOUT_MAX_VIEWPORT}px)`;
+  const [phoneLayout, setPhoneLayout] = useState(() =>
+    typeof window !== 'undefined' && (typeof window.matchMedia === 'function'
+      ? window.matchMedia(phoneQuery).matches
+      : window.innerWidth <= PHONE_LAYOUT_MAX_VIEWPORT));
   useEffect(() => {
-    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return;
-    const mq = window.matchMedia(`(max-width: ${PHONE_LAYOUT_MAX_VIEWPORT}px)`);
-    const onChange = () => setPhoneLayout(mq.matches);
+    if (typeof window === 'undefined') return;
+    const mq = typeof window.matchMedia === 'function' ? window.matchMedia(phoneQuery) : null;
+    const onChange = () => setPhoneLayout(mq ? mq.matches : window.innerWidth <= PHONE_LAYOUT_MAX_VIEWPORT);
     onChange();
-    mq.addEventListener?.('change', onChange);
-    return () => mq.removeEventListener?.('change', onChange);
-  }, []);
+    if (mq?.addEventListener) mq.addEventListener('change', onChange);
+    else if (mq?.addListener) mq.addListener(onChange);
+    else window.addEventListener('resize', onChange);
+    return () => {
+      if (mq?.removeEventListener) mq.removeEventListener('change', onChange);
+      else if (mq?.removeListener) mq.removeListener(onChange);
+      else window.removeEventListener('resize', onChange);
+    };
+  }, [phoneQuery]);
+  const viewMode = phoneLayout ? 'list' : desktopViewMode;
 
   useEffect(() => {
     const element = inventoryResultsRef.current;
@@ -310,14 +318,14 @@ export const VehicleMarketplace: React.FC<VehicleMarketplaceProps> = ({
       make: selectedMake, model: selectedModel, body: selectedBodyStyle, fuel: selectedFuel,
       transmission: selectedTransmission, condition: selectedCondition, seller: selectedSellerType, color: selectedColor,
       minPrice, maxPrice, minYear, maxYear, maxMileage, onlyAuction, sort: sortBy, page: currentPage,
-      view: viewMode === homeConfig.inventoryLayout.viewMode ? null : viewMode,
+      view: desktopViewMode === homeConfig.inventoryLayout.viewMode ? null : desktopViewMode,
       cols: gridColumns === homeConfig.inventoryLayout.columns ? null : gridColumns,
     });
     if (next === window.location.search) return;
     window.history.replaceState(window.history.state, '', `${window.location.pathname}${next}${window.location.hash}`);
   }, [savedOnly, searchQuery, selectedCounty, selectedMake, selectedModel, selectedBodyStyle, selectedFuel,
     selectedTransmission, selectedCondition, selectedSellerType, selectedColor, minPrice, maxPrice, minYear, maxYear,
-    maxMileage, onlyAuction, sortBy, currentPage, viewMode, gridColumns, homeConfig.inventoryLayout.viewMode, homeConfig.inventoryLayout.columns]);
+    maxMileage, onlyAuction, sortBy, currentPage, desktopViewMode, gridColumns, homeConfig.inventoryLayout.viewMode, homeConfig.inventoryLayout.columns]);
 
   // A shared link may carry a search / location: hand them to the owning parent state once.
   useEffect(() => {
@@ -1501,7 +1509,7 @@ const heroAutoplayAllowed = !prefersReducedMotion && heroRotationSwitchOn && (he
                 </span>
               )}
 
-              <div className="kayard-toolbar-control kayard-inventory-view-toggle flex h-10 items-center rounded-xl border border-[#D7E7E4] bg-white p-1" role="group" aria-label="Inventory view" data-testid="inventory-view-controls">
+              {!phoneLayout && (<div className="kayard-toolbar-control kayard-inventory-view-toggle flex h-10 items-center rounded-xl border border-[#D7E7E4] bg-white p-1" role="group" aria-label="Inventory view" data-testid="inventory-view-controls">
                 <button
                   type="button"
                   onClick={() => setViewMode('grid')}
@@ -1522,7 +1530,7 @@ const heroAutoplayAllowed = !prefersReducedMotion && heroRotationSwitchOn && (he
                 >
                   <ListIcon className="w-3.5 h-3.5" /> <span className="hidden xl:inline">List</span>
                 </button>
-              </div>
+              </div>)}
 
 
               {isAdmin && (
