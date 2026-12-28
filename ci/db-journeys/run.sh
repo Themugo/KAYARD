@@ -162,6 +162,7 @@ if [ -z "${ONLY_JOURNEYS:-}" ] || case " $ONLY_JOURNEYS " in *" 78_dealer_custom
 if [ "${KAYARD_CI_BROWSER:-0}" = 1 ] && { [ -z "${ONLY_JOURNEYS:-}" ] || case " $ONLY_JOURNEYS " in *" 79_dealer_customers_browser "*) true;; *) false;; esac; }; then JOURNEY_TIMEOUT=360 KAYARD_CI_OUT="$OUT" run_j 79_dealer_customers_browser "$HERE" 79_dealer_customers_browser.mjs; fi
 # Regression for the CI authorization failure: auth before replay coordination.
 if [ -z "${ONLY_JOURNEYS:-}" ] || case " $ONLY_JOURNEYS " in *" 80_authenticated_idempotency_guard "*) true;; *) false;; esac; then KAYARD_CI_OUT="$OUT" run_j 80_authenticated_idempotency_guard "$HERE" 80_authenticated_idempotency_guard.mjs; fi
+if [ -z "${ONLY_JOURNEYS:-}" ] || case " $ONLY_JOURNEYS " in *" 83_inspection_appointment_integrity "*) true;; *) false;; esac; then KAYARD_CI_OUT="$OUT" run_j 83_inspection_appointment_integrity "$HERE" 83_inspection_appointment_integrity.mjs; fi
 # Actual dealer inventory capacity, page-scoped bulk and truthful marketing workflows.
 if [ "${KAYARD_CI_BROWSER:-0}" = 1 ] && { [ -z "${ONLY_JOURNEYS:-}" ] || case " $ONLY_JOURNEYS " in *" 81_inventory_marketing_browser "*) true;; *) false;; esac; }; then JOURNEY_TIMEOUT=600 KAYARD_CI_OUT="$OUT" run_j 81_inventory_marketing_browser "$HERE" 81_inventory_marketing_browser.mjs; fi
 # MUST run last: it drops the objects that are absent on the hosted project (a hosted-shaped schema) and then drives the whole owner lifecycle.

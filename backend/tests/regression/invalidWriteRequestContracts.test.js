@@ -110,18 +110,36 @@ describe("governance create schemas reject invalid requests before persistence",
 describe("admin auction close endpoint", () => {
   async function invoke() {
     const app = express();
+    app.use(express.json());
     app.use((req, _res, next) => { req.user = admin; next(); });
     app.use(auctionRoutes);
     app.use(errorHandler);
     const server = app.listen(0, "127.0.0.1");
     await once(server, "listening");
     try {
-      const response = await fetch(`http://127.0.0.1:${server.address().port}/${missingId}/end`, { method: "POST" });
+      const response = await fetch(`http://127.0.0.1:${server.address().port}/${missingId}/end`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ reason: "Admin recovery: listing under review" }) });
       return { status: response.status, data: await response.json() };
     } finally {
       await new Promise(resolve => server.close(resolve));
     }
   }
+  test("a force end without an intervention reason is refused before any lookup or close", async () => {
+    const app = express();
+    app.use(express.json());
+    app.use((req, _res, next) => { req.user = admin; next(); });
+    app.use(auctionRoutes);
+    app.use(errorHandler);
+    const server = app.listen(0, "127.0.0.1");
+    await once(server, "listening");
+    try {
+      const response = await fetch(`http://127.0.0.1:${server.address().port}/${missingId}/end`, { method: "POST", headers: { "content-type": "application/json" }, body: "{}" });
+      expect(response.status).toBe(400);
+      expect((await response.json()).code).toBe("AUCTION_INTERVENTION_REASON_REQUIRED");
+    } finally {
+      await new Promise(resolve => server.close(resolve));
+    }
+    expect(closeAuction).not.toHaveBeenCalled();
+  });
   test("missing car returns 404, never enters the atomic close", async () => {
     carRead.mockResolvedValue(null);
     expect((await invoke()).status).toBe(404);

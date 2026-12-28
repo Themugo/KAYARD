@@ -20,7 +20,15 @@ router.get("/:id/outcome", protect, validateObjectId, asyncHandler(async (req, r
   const isAdmin = ["admin", "super_admin", "superadmin", "staff"].includes(req.user?.role);
   const isParticipant = String(outcome.winnerUserId) === String(req.user.id) || String(outcome.organizerId) === String(req.user.id);
   if (!isAdmin && !isParticipant) return res.status(403).json({ success: false, message: "Not authorized to view this auction outcome" });
-  res.json({ success: true, outcome });
+  // "pending" on the outcome means unpaid, including before any payment
+  // attempt. Only the winner needs to know if an actual payment intent exists.
+  // Use the same lookup as initiatePayment; never return payment IDs or PII.
+  const winnerPaymentPending = String(outcome.winnerUserId) === String(req.user.id)
+    && outcome.status === "payment_due" && outcome.settlementMode === "direct"
+    ? Boolean(await findOne("payments", { user: req.user.id, car: outcome.carId, status: "pending", type: "auction_win" }))
+    : false;
+  res.set("Cache-Control", "no-store");
+  res.json({ success: true, outcome, winnerPaymentPending });
 }));
 
 router.get("/:id/certificate", protect, validateObjectId, asyncHandler(async (req, res) => {
