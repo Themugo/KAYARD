@@ -1,3 +1,4 @@
+import AppearanceToggle from '../../../components/ui/AppearanceToggle';
 import { vehicleDisplayName } from '../../../utils/vehicleDisplayName';
 import React, { useState, useEffect, useRef } from 'react';
 import {
@@ -960,9 +961,11 @@ export default function DealerDashboard({ user, onOpenAuth, onNavigate }) {
       <div className="sticky top-0 z-40 flex items-center gap-2 border-b border-[#D7E7E4] bg-white/95 px-3 py-2 backdrop-blur lg:hidden" data-testid="dealer-mobile-bar">
         <button ref={menuButtonRef} type="button" aria-expanded={mobileNavOpen} aria-controls="dealer-workspace-sidebar" onClick={() => setMobileNavOpen(v => !v)} className="inline-flex h-11 shrink-0 items-center gap-2 rounded-xl border border-[#D7E7E4] bg-white px-3 text-sm font-semibold text-[#0A3340] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#176B87]"><Menu className="h-4 w-4" aria-hidden="true" /><span>{mobileNavOpen ? "Close dealer menu" : "Dealer menu"}</span></button>
         <p className="min-w-0 flex-1 truncate text-center text-sm font-bold text-[#0A3340]" aria-hidden="true">{currentItem.label}</p>
+        <AppearanceToggle />
       </div>
       {mobileNavOpen && <button type="button" aria-label="Close dealer menu overlay" tabIndex={-1} onClick={() => setMobileNavOpen(false)} className="fixed inset-0 z-[1090] bg-[#071F2A]/55 lg:hidden" />}
       <aside ref={asideRef} id="dealer-workspace-sidebar" aria-label="Dealer workspace menu" data-testid="dealer-sidebar" className={`${mobileNavOpen ? "flex" : "hidden"} lg:flex fixed inset-y-0 left-0 z-[1100] w-[88%] max-w-sm flex-col overflow-y-auto overscroll-contain shadow-2xl lg:sticky lg:top-0 lg:z-auto lg:h-dvh lg:max-w-none lg:shadow-none ${compact ? 'lg:w-[4.75rem] lg:min-w-[4.75rem]' : 'lg:w-[240px] lg:min-w-[240px]'} dcc-sidebar bg-[#063A43] text-white`}>
+        <div className="hidden lg:flex justify-center py-2"><AppearanceToggle /></div>
         {/* One continuous panel: brand, identity, groups and account footer scroll together; nothing is pinned or overlaps. */}
         <div className={`shrink-0 border-b border-white/10 ${compact ? 'p-2' : 'px-4 pb-3 pt-3'}`}>
           <div className={`flex items-center ${compact ? 'flex-col gap-2' : 'justify-between gap-2'}`}>

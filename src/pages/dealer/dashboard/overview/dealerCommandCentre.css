@@ -1,7 +1,7 @@
 /* Dealer Command Centre — scoped tokens (reference palette). Nothing here leaks outside .dcc / .dcc-shell. */
 .dcc, .dcc-shell {
-  --dcc-navy: #062f3a; --dcc-teal-dark: #003f49; --dcc-teal: #00cbb4; --dcc-teal-2: #087e7b;
-  --dcc-bg: #f5f8fa; --dcc-ink: #102b3a; --dcc-muted: #44566a; --dcc-border: #dfe8ec;
+  --dcc-navy: var(--kt-ocean); --dcc-teal-dark: var(--kt-rich); --dcc-teal: var(--kt-highlight); --dcc-teal-2: var(--kt-action);
+  --dcc-bg: var(--kt-page); --dcc-ink: var(--kt-ink); --dcc-muted: var(--kt-muted); --dcc-border: var(--kt-line);
   --dcc-radius: 14px; --dcc-gap: 16px; --dcc-shadow: 0 1px 2px rgba(6, 47, 58, .05), 0 4px 14px rgba(6, 47, 58, .04);
   color: var(--dcc-ink);
 }
@@ -31,7 +31,7 @@
 .dcc-quick .dcc-btn { padding: 0 10px; font-size: 13px; gap: 6px; } @media (min-width: 420px) { .dcc-quick .dcc-btn { padding: 0 14px; font-size: 14px; gap: 8px; } }
 
 /* Shared dealer surface: responsive operations, without changing transaction or permission contracts. */
-.dcc-shell { --dcc-bg: #f0f5f5; --dcc-radius: 15px; --dcc-shadow: 0 2px 8px rgba(6,47,58,.055); }
+.dcc-shell { --dcc-bg: var(--kt-page); --dcc-radius: 15px; --dcc-shadow: 0 2px 8px rgba(6,47,58,.055); }
 .dcc-workspace-content { width: 100%; max-width: 1600px; margin-inline: auto; min-width: 0; }
 .dcc-workspace-content > *, .dcc-workspace-content section { min-width: 0; }
 .dcc-page-heading { padding: 14px 16px; border: 1px solid var(--dcc-border); border-radius: var(--dcc-radius); background: white; }
@@ -157,8 +157,8 @@
 
 /* Explicit surfaces not covered by the generated utility layer. */
 :root[data-theme="dark"][data-dark-ready="true"] :is(.dcc,.dcc-shell) {
-  --dcc-bg:#10252b; --dcc-ink:#e4f2f2; --dcc-muted:#afc2cc; --dcc-border:#34515a;
-  --dcc-shadow:0 2px 8px rgba(0,0,0,.25);
+  --dcc-bg:var(--kt-page); --dcc-ink:var(--kt-ink); --dcc-muted:var(--kt-muted); --dcc-border:var(--kt-line);
+  --dcc-shadow:0 2px 8px rgba(7,59,70,.25);
 }
 :root[data-theme="dark"][data-dark-ready="true"] :is(.dcc-card,.dcc-page-heading,.dcc-shell .dcc-operation-row) {
   background:#162f36; border-color:var(--dcc-border);
@@ -171,7 +171,7 @@
 :root[data-theme="dark"][data-dark-ready="true"] .dcc-btn-primary {color:#04282f;}
 
 /* Dealer command centre redesign — visual layout only, with existing data and routes. */
-.dcc-redesign { --dcc-bg: #edf5f6; --dcc-radius: 12px; --dcc-shadow: 0 1px 3px rgba(6,47,58,.055); }
+.dcc-redesign { --dcc-bg: var(--kt-page); --dcc-radius: 12px; --dcc-shadow: 0 1px 3px rgba(6,47,58,.055); }
 .dcc-redesign .dcc-workspace-content { max-width: 1800px; }
 .dcc-redesign .dcc-sidebar { background: #063a43; scrollbar-width: thin; scrollbar-color: #367078 transparent; }
 .dcc-redesign .dcc-sidebar > div:first-child { padding-block: 12px; }
@@ -270,7 +270,7 @@
  .dcc-redesign .dcc-welcome { margin-bottom: 10px; padding-inline: 2px; }
  .dcc-redesign .dcc-welcome > div:last-child { margin-top: 0; }
 }
-:root[data-theme="dark"][data-dark-ready="true"] .dcc-redesign { --dcc-bg: #102e35; }
+:root[data-theme="dark"][data-dark-ready="true"] .dcc-redesign { --dcc-bg: var(--kt-page); }
 :root[data-theme="dark"][data-dark-ready="true"] .dcc-overview-layout .dcc-health-ring { --ring-bg: #39565c; }
 :root[data-theme="dark"][data-dark-ready="true"] .dcc-overview-layout .dcc-health-ring::before,
 :root[data-theme="dark"][data-dark-ready="true"] .dcc-overview-layout .dcc-command-section,
@@ -313,7 +313,7 @@
 }
 .dcc-overview-layout .dcc-command-support [data-testid="auction-live-list"] li { display: grid; grid-template-columns: minmax(0,1fr); gap: 3px; }
 .dcc-overview-layout .dcc-command-support [data-testid="auction-live-list"] li > span:first-child { white-space: normal; overflow-wrap: anywhere; }
-:root[data-theme="dark"][data-dark-ready="true"] :is(.dcc-redesign,.dcc-overview-layout) { --dcc-teal-2: #74ddd0; }
+:root[data-theme="dark"][data-dark-ready="true"] :is(.dcc-redesign,.dcc-overview-layout) { --dcc-teal-2: var(--kt-action); }
 :root[data-theme="dark"][data-dark-ready="true"] .dcc-redesign .dcc-sidebar { background: #063a43; }
 :root[data-theme="dark"][data-dark-ready="true"] .dcc-redesign [data-testid="dealer-sidebar-add-vehicle"] { color: #04282f; }
 :root[data-theme="dark"][data-dark-ready="true"] .dcc-overview-layout .dcc-kpi > span:first-child { color: #74ddd0; }

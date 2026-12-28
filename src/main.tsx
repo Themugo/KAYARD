@@ -4,6 +4,7 @@ import { BrowserRouter } from 'react-router-dom';
 import App from './App';
 import { BrandingProvider } from './context/BrandingContext';
 import './index.css';
+import './styles/classic-teal.utilities.generated.css';
 import './styles/dark-theme.generated.css';
 import './styles/mobile-type-floor.css';
 import { prefetchCars } from './services/vehicleApi';

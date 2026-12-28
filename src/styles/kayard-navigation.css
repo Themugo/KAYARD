@@ -745,10 +745,26 @@
 .kayard-header.kayard-header--home .kayard-home-theme button[aria-pressed="true"] { background: var(--kt-soft); color: var(--kt-action); }
 :root[data-theme="dark"][data-dark-ready="true"] .kayard-header.kayard-header--home :is(.kayard-util,.kayard-hamburger,.kayard-search-mobile,.kayard-signin,.kayard-menu) { background: var(--kt-surface); color: var(--kt-ink); border-color: var(--kt-line); }
 :root[data-theme="dark"][data-dark-ready="true"] .kayard-header.kayard-header--home .kayard-menu__item:hover { background: var(--kt-soft); color: var(--kt-ink); }
-:root[data-theme="dark"][data-dark-ready="true"] [data-kayard-page="marketplace"] .kayard-mobile-bottom-nav { background: var(--kt-surface); border-color: var(--kt-line); }
-[data-kayard-page="marketplace"] .kayard-mobile-bottom-nav__item.is-active { color: var(--kt-action); }
 .kayard-top-ticker[data-classic-teal="true"] { background-image: linear-gradient(105deg,#073F46,#096B67); border-color: #16B8AA70!important; }
 
 /* Fit the ticker's own compact row even where generic mobile button rules
    enforce a taller min-height; retain a full-row pause/resume hit area. */
 .kayard-top-ticker > button {top:0;right:0;height:100%;min-height:0;max-height:100%;padding:0 8px;border-radius:0;font-size:10px;line-height:1.2;}
+
+/* Reference palette for shared public navigation. Retain published custom colours in light mode. */
+.kayard-header{background:var(--navbar-bg,var(--kt-surface));color:var(--navbar-text,var(--kt-ink));border-color:var(--kt-line);}
+.kayard-header .kayard-header__bar{background:var(--navbar-bg,linear-gradient(105deg,var(--kt-surface),var(--kt-page) 76%,var(--kt-soft)));}
+.kayard-header .kayard-navfield,.kayard-header.kayard-header--home .kayard-navfield{background:var(--navbar-nav-bg,var(--kt-surface));border:1px solid var(--kt-line);box-shadow:var(--kt-shadow);}
+.kayard-header .kayard-navfield :is(.kayard-nav__link,.kayard-nav__toggle),.kayard-header.kayard-header--home :is(.kayard-nav__link,.kayard-nav__toggle){color:var(--navbar-text,var(--kt-ink));}
+.kayard-header .kayard-nav__group.is-active :is(.kayard-nav__link,.kayard-nav__toggle),.kayard-header.kayard-header--home .kayard-nav__group.is-active :is(.kayard-nav__link,.kayard-nav__toggle){background:var(--kt-accent);color:var(--kt-on-accent);}
+.kayard-header .kayard-nav__group.is-open :is(.kayard-nav__link,.kayard-nav__toggle),.kayard-header .kayard-navfield :is(.kayard-nav__link,.kayard-nav__toggle):hover,.kayard-header.kayard-header--home .kayard-nav__group.is-open :is(.kayard-nav__link,.kayard-nav__toggle),.kayard-header.kayard-header--home .kayard-navfield :is(.kayard-nav__link,.kayard-nav__toggle):hover{background:var(--kt-soft);color:var(--kt-ink);}
+.kayard-header .kayard-menu{background:var(--kt-surface);border-color:var(--kt-line);}
+.kayard-header :is(.kayard-menu__item,.kayard-menu__label){color:var(--kt-ink);}
+.kayard-header :is(.kayard-menu__title,.kayard-menu__desc){color:var(--kt-muted);}
+.kayard-header .kayard-menu__icon{background:var(--kt-soft);color:var(--kt-action);}
+.kayard-header .kayard-cta{background:linear-gradient(100deg,var(--kt-rich),var(--kt-primary));color:var(--kt-on-brand);}
+.kayard-header :is(.kayard-signin,.kayard-util,.kayard-hamburger,.kayard-search-mobile,.kayard-home-theme){background:var(--kt-surface);color:var(--kt-ink);border-color:var(--kt-line);}
+.kayard-top-ticker{background-image:linear-gradient(105deg,var(--kt-ocean),var(--kt-rich));}
+:root[data-theme="dark"][data-dark-ready="true"] .kayard-header .kayard-header__bar,:root[data-theme="dark"][data-dark-ready="true"] .kayard-header .kayard-navfield,:root[data-theme="dark"][data-dark-ready="true"] .kayard-header.kayard-header--home .kayard-navfield{background:var(--kt-surface);border-color:var(--kt-line);}
+:root[data-theme="dark"][data-dark-ready="true"] .kayard-header .kayard-navfield :is(.kayard-nav__link,.kayard-nav__toggle){color:var(--kt-ink);}
+:root[data-theme="dark"][data-dark-ready="true"] .kayard-header .kayard-nav__group.is-active :is(.kayard-nav__link,.kayard-nav__toggle){background:var(--kt-accent);color:var(--kt-on-accent);}

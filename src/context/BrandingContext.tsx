@@ -16,8 +16,8 @@ interface Branding {
 
   // Primary color palette (KAYARD navy and teal identity)
   primaryColor: string;      // Main brand color
-  primaryLight: string;     // Lighter variant (#13B8A6)
-  primaryDark: string;      // Darker variant (#0A3340)
+  primaryLight: string;     // Lighter variant (#17BEB8)
+  primaryDark: string;      // Darker variant (#073B46)
   primaryGlow: string;       // Glow effect (rgba)
 
   // Accent colors
@@ -83,85 +83,87 @@ const DEFAULT_BRANDING: Branding = {
   footerCopyright: 'Kayard Motor Hub. All rights reserved.',
 
   // Primary KAYARD navy/teal palette
-  primaryColor: '#176B87',      // Slate teal primary
-  primaryLight: '#13B8A6',      // Teal accent
-  primaryDark: '#0A3340',       // Deep navy
+  primaryColor: '#087780',      // Slate teal primary
+  primaryLight: '#17BEB8',      // Teal accent
+  primaryDark: '#073B46',       // Deep navy
   primaryGlow: 'rgba(23, 107, 135, 0.22)',
 
-  accentColor: '#13B8A6',       // Teal accent
+  accentColor: '#17BEB8',       // Teal accent
 
   // Cool neutral background palette
-  backgroundColor: '#F6FAF9',   // Main background
-  surfaceColor: '#EEF7F5',      // Surface color
+  backgroundColor: '#EFF9F9',   // Main background
+  surfaceColor: '#E2F5F5',      // Surface color
   cardColor: '#FFFFFF',        // Card color
 
   // Cool navy/slate text palette
-  textColor: '#0A3340',         // Primary text
+  textColor: '#073B46',         // Primary text
   textMutedColor: '#64748B',    // Muted text
   textDimColor: '#94A3B8',     // Dim text
 
   // Border and status colors
-  borderColor: '#D7E7E4',
+  borderColor: '#CAE5E6',
   successColor: '#10B981',
   dangerColor: '#EF4444',
-  warningColor: '#176B87',
-  infoColor: '#176B87',
+  warningColor: '#087780',
+  infoColor: '#087780',
   navbarBg: '', navbarText: '', navbarNavBg: '', footerBg: '', footerText: '', footerAccent: '',
 };
 
 // Normalize legacy amber/gold and true-black values coming from older saved admin themes.
 // Non-legacy custom brand colors are preserved so existing white-label capabilities continue to work.
 const LEGACY_BRAND_COLOR_MAP: Record<string, string> = {
-  '#FBBF24': '#13B8A6', '#F59E0B': '#176B87', '#D97706': '#12576D',
-  '#EAB308': '#13B8A6', '#CA8A04': '#176B87', '#B45309': '#12576D',
-  '#92400E': '#0A3340', '#D4C4A8': '#13B8A6', '#FF9F43': '#176B87',
-  '#E6C288': '#5AAFA4', '#F97316': '#176B87', '#FB923C': '#13B8A6',
-  '#F0A500': '#13B8A6', '#D96B43': '#176B87', '#C77B58': '#5AAFA4',
-  '#B44E28': '#12576D', '#A84A28': '#12576D', '#EA580C': '#176B87',
-  '#E67E22': '#176B87', '#F39C12': '#176B87', '#FFA500': '#176B87',
-  '#FFD700': '#13B8A6', '#1A1A2E': '#0A3340', '#C9A227': '#13B8A6',
-  '#17244B': '#176B87', '#1E3063': '#0A3340', '#1E3A5F': '#12576D',
-  '#F6F1E8': '#F6FAF9', '#F5F0E8': '#F6FAF9', '#F0EAD6': '#F6FAF9',
-  '#FAFAFA': '#F6FAF9', '#F8FAFC': '#F6FAF9', '#E5E7EB': '#D7E7E4',
-  '#E2E8F0': '#D7E7E4', '#1F2937': '#1E293B', '#6B7280': '#64748B',
-  '#D2B48C': '#DDF4F0', '#C4A484': '#13B8A6',
-  '#E2DDD5': '#F6FAF9', '#3B82F6': '#176B87', '#2563EB': '#176B87',
-  '#60A5FA': '#5AAFA4', '#0F6ED8': '#0A3340', '#159BC7': '#176B87',
-  '#00B0B5': '#13B8A6', '#06B6D4': '#13B8A6', '#EC4899': '#13B8A6',
-  '#F472B6': '#5AAFA4', '#DBEAFE': '#DDF4F0', '#EEF4FA': '#EEF7F5',
-  '#EAF5F7': '#EEF7F5', '#F8FBFF': '#F6FAF9', '#F2F8FB': '#EEF7F5',
-  '#6366F1': '#176B87', '#8B5CF6': '#5AAFA4',
-  '#A855F7': '#5AAFA4', '#C084FC': '#91CEC5', '#84CC16': '#5AAFA4',
-  '#65A30D': '#2F8F87', '#0F172A': '#0A3340', '#111827': '#0A3340',
-  '#000': '#0A3340', '#000000': '#0A3340',
-  '#0A0A0A': '#0A3340', '#111': '#0A3340', '#111111': '#0A3340',
-  '#1A1A1A': '#0A3340', '#0C0C0C': '#0A3340', '#080808': '#0A3340',
+  '#FBBF24': '#17BEB8', '#F59E0B': '#087780', '#D97706': '#08636F',
+  '#EAB308': '#17BEB8', '#CA8A04': '#087780', '#B45309': '#08636F',
+  '#92400E': '#073B46', '#D4C4A8': '#17BEB8', '#FF9F43': '#087780',
+  '#E6C288': '#429E9D', '#F97316': '#087780', '#FB923C': '#17BEB8',
+  '#F0A500': '#17BEB8', '#D96B43': '#087780', '#C77B58': '#429E9D',
+  '#B44E28': '#08636F', '#A84A28': '#08636F', '#EA580C': '#087780',
+  '#E67E22': '#087780', '#F39C12': '#087780', '#FFA500': '#087780',
+  '#FFD700': '#17BEB8', '#1A1A2E': '#073B46', '#C9A227': '#17BEB8',
+  '#17244B': '#087780', '#1E3063': '#073B46', '#1E3A5F': '#08636F',
+  '#F6F1E8': '#EFF9F9', '#F5F0E8': '#EFF9F9', '#F0EAD6': '#EFF9F9',
+  '#FAFAFA': '#EFF9F9', '#F8FAFC': '#EFF9F9', '#E5E7EB': '#CAE5E6',
+  '#E2E8F0': '#CAE5E6', '#1F2937': '#102D3A', '#6B7280': '#64748B',
+  '#D2B48C': '#CFF5F4', '#C4A484': '#17BEB8',
+  '#E2DDD5': '#EFF9F9', '#3B82F6': '#087780', '#2563EB': '#087780',
+  '#60A5FA': '#429E9D', '#0F6ED8': '#073B46', '#159BC7': '#087780',
+  '#00B0B5': '#17BEB8', '#06B6D4': '#17BEB8', '#EC4899': '#17BEB8',
+  '#F472B6': '#429E9D', '#DBEAFE': '#CFF5F4', '#EEF4FA': '#E2F5F5',
+  '#EAF5F7': '#E2F5F5', '#F8FBFF': '#EFF9F9', '#F2F8FB': '#E2F5F5',
+  '#6366F1': '#087780', '#8B5CF6': '#429E9D',
+  '#A855F7': '#429E9D', '#C084FC': '#85D5D4', '#84CC16': '#429E9D',
+  '#65A30D': '#0E8A8A', '#0F172A': '#073B46', '#111827': '#073B46',
+  '#000': '#073B46', '#000000': '#073B46',
+  '#0A0A0A': '#073B46', '#111': '#073B46', '#111111': '#073B46',
+  '#1A1A1A': '#073B46', '#0C0C0C': '#073B46', '#080808': '#073B46',
 };
 
+const CLASSIC_TEAL_LEGACY_PALETTE: Record<string, string> = {"#0A3340": "#073B46", "#12576D": "#08636F", "#176B87": "#087780", "#13B8A6": "#17BEB8", "#5AAFA4": "#429E9D", "#DDF4F0": "#CFF5F4", "#F6FAF9": "#EFF9F9", "#D7E7E4": "#CAE5E6", "#F3FAF9": "#F4FBFB", "#EEF7F5": "#E2F5F5", "#BDE5DE": "#ADE7E7", "#91CEC5": "#85D5D4", "#2F8F87": "#0E8A8A", "#0E4655": "#084B58", "#1E293B": "#102D3A", "#073F46": "#073B46", "#087F78": "#087780", "#096B67": "#08636F", "#16B8AA": "#17BEB8", "#76E0CF": "#24D9DA", "#DDF4EF": "#CFF5F4", "#F0F8F6": "#EFF9F9", "#12343B": "#102D3A", "#536F72": "#45646D", "#CEE5DF": "#CAE5E6"};
+
 const BRANDING_COLOR_FALLBACKS: Partial<Record<keyof Branding, string>> = {
-  primaryColor: '#176B87', primaryLight: '#13B8A6', primaryDark: '#0A3340',
-  primaryGlow: 'rgba(23, 107, 135, 0.22)', accentColor: '#13B8A6',
-  backgroundColor: '#F6FAF9', surfaceColor: '#EEF7F5', cardColor: '#FFFFFF',
-  textColor: '#1E293B', textMutedColor: '#64748B', textDimColor: '#94A3B8',
-  borderColor: '#D7E7E4', successColor: '#10B981', dangerColor: '#EF4444',
-  warningColor: '#176B87', infoColor: '#176B87',
+  primaryColor: '#087780', primaryLight: '#17BEB8', primaryDark: '#073B46',
+  primaryGlow: 'rgba(23, 107, 135, 0.22)', accentColor: '#17BEB8',
+  backgroundColor: '#EFF9F9', surfaceColor: '#E2F5F5', cardColor: '#FFFFFF',
+  textColor: '#102D3A', textMutedColor: '#64748B', textDimColor: '#94A3B8',
+  borderColor: '#CAE5E6', successColor: '#10B981', dangerColor: '#EF4444',
+  warningColor: '#087780', infoColor: '#087780',
 };
 
 function normalizeLegacyBrandColor(value: string, field: keyof Branding): string {
   const trimmed = value.trim();
   const upper = trimmed.toUpperCase();
   const isLegacyBlack = /^#(?:000|000000|0A0A0A|111|111111|1A1A1A|0C0C0C|080808)$/.test(upper);
-  if (isLegacyBlack) return BRANDING_COLOR_FALLBACKS[field] || '#0A3340';
-  const exact = LEGACY_BRAND_COLOR_MAP[upper];
+  if (isLegacyBlack) return BRANDING_COLOR_FALLBACKS[field] || '#073B46';
+  const exact = CLASSIC_TEAL_LEGACY_PALETTE[upper] || LEGACY_BRAND_COLOR_MAP[upper];
   if (exact) return exact;
 
   const hexWithAlpha = trimmed.match(/^#([0-9a-f]{6})([0-9a-f]{2})$/i);
   if (hexWithAlpha) {
     const baseKey = `#${hexWithAlpha[1]}`.toUpperCase();
-    const base = LEGACY_BRAND_COLOR_MAP[baseKey];
+    const base = CLASSIC_TEAL_LEGACY_PALETTE[baseKey] || LEGACY_BRAND_COLOR_MAP[baseKey];
     if (base) {
       const normalizedBase = /^#(?:000|000000|0A0A0A|111|111111|1A1A1A|0C0C0C|080808)$/.test(baseKey)
-        ? (BRANDING_COLOR_FALLBACKS[field] || '#0A3340')
+        ? (BRANDING_COLOR_FALLBACKS[field] || '#073B46')
         : base;
       return `${normalizedBase}${hexWithAlpha[2]}`;
     }
@@ -193,7 +195,7 @@ function normalizeLegacyBrandColor(value: string, field: keyof Branding): string
       '226,232,240': '215,231,228', '248,250,252': '246,250,249',
     };
     if (isBlack && field === 'primaryGlow') return `rgba(10, 51, 64, ${alpha})`;
-    if (isBlack) return BRANDING_COLOR_FALLBACKS[field] || '#0A3340';
+    if (isBlack) return BRANDING_COLOR_FALLBACKS[field] || '#073B46';
     if (amberRgbMap[rgb]) return `rgba(${amberRgbMap[rgb]}, ${alpha})`;
   }
   return trimmed;
@@ -330,16 +332,16 @@ export function BrandingProvider({ children }: BrandingProviderProps) {
       '--brand': brandingData.primaryColor,
       '--brand-light': brandingData.primaryLight,
       '--brand-dark': brandingData.primaryDark,
-      '--brand-muted': '#5AAFA4',
-      '--brand-100': '#DDF4F0',
-      '--brand-200': '#BDE5DE',
-      '--brand-300': '#91CEC5',
-      '--brand-400': '#5AAFA4',
-      '--brand-500': '#2F8F87',
-      '--brand-600': '#176B87',
-      '--brand-700': '#12576D',
-      '--brand-800': '#0E4655',
-      '--brand-900': '#0A3340',
+      '--brand-muted': '#429E9D',
+      '--brand-100': '#CFF5F4',
+      '--brand-200': '#ADE7E7',
+      '--brand-300': '#85D5D4',
+      '--brand-400': '#429E9D',
+      '--brand-500': '#0E8A8A',
+      '--brand-600': '#087780',
+      '--brand-700': '#08636F',
+      '--brand-800': '#084B58',
+      '--brand-900': '#073B46',
       '--brand-glow': brandingData.primaryGlow,
       '--brand-glow-strong': brandingData.primaryGlow.replace(/,\s*[\d.]+\s*\)$/, ', 0.4)'),
       '--accent': brandingData.accentColor,
@@ -358,18 +360,18 @@ export function BrandingProvider({ children }: BrandingProviderProps) {
       '--gold': brandingData.primaryColor,
       '--gold-light': brandingData.primaryLight,
       '--gold-dark': brandingData.primaryDark,
-      '--gold-muted': '#5AAFA4',
+      '--gold-muted': '#429E9D',
       '--gold-glow': brandingData.primaryGlow,
       '--gold-glow-strong': brandingData.primaryGlow.replace(/,\s*[\d.]+\s*\)$/, ', 0.4)'),
-      '--gold-100': '#DDF4F0',
-      '--gold-200': '#BDE5DE',
-      '--gold-300': '#91CEC5',
-      '--gold-400': '#5AAFA4',
-      '--gold-500': '#2F8F87',
-      '--gold-600': '#176B87',
-      '--gold-700': '#12576D',
-      '--gold-800': '#0E4655',
-      '--gold-900': '#0A3340',
+      '--gold-100': '#CFF5F4',
+      '--gold-200': '#ADE7E7',
+      '--gold-300': '#85D5D4',
+      '--gold-400': '#429E9D',
+      '--gold-500': '#0E8A8A',
+      '--gold-600': '#087780',
+      '--gold-700': '#08636F',
+      '--gold-800': '#084B58',
+      '--gold-900': '#073B46',
       ...Object.fromEntries(SURFACE_COLOR_FIELDS.map((f) => [SURFACE_CSS_VARS[f], String(brandingData[f] || '').trim()])),
     };
   }

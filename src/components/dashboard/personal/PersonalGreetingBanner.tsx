@@ -1,4 +1,5 @@
 import React from 'react';
+import AppearanceToggle from '../../ui/AppearanceToggle';
 import { useNavigate } from 'react-router-dom';
 import { ArrowLeft, Car, LogOut, RefreshCw, Settings2, ShoppingBag } from 'lucide-react';
 
@@ -45,6 +46,7 @@ export default function PersonalGreetingBanner({ variant, title, firstName, refr
             <button type="button" onClick={onBrowse} className={`${ghost} whitespace-nowrap text-[13px] sm:text-sm`}><ShoppingBag size={17} aria-hidden="true" /> Browse vehicles</button>
           </div>
           <div className="flex flex-wrap items-center gap-1 border-t border-white/10 pt-2 sm:border-0 sm:pt-0">
+            <AppearanceToggle />
             {showRefresh && <button type="button" onClick={onRefresh} disabled={refreshing} className={utility}><RefreshCw size={14} className={refreshing ? 'animate-spin' : ''} aria-hidden="true" /> Refresh</button>}
             {showDensityToggle && <button type="button" onClick={onToggleDensity} className={utility}><Settings2 size={14} aria-hidden="true" />{density === 'comfortable' ? 'Compact view' : 'Comfortable view'}</button>}
             {onSignOut && <button type="button" data-testid="personal-banner-sign-out" onClick={async () => { if (!window.confirm('Are you sure you want to sign out?')) return; const result: any = await onSignOut(); if (!result || result.ok !== false) navigate('/', { replace: true }); }} className={`${utility} sm:ml-0`}><LogOut size={14} aria-hidden="true" /> Sign out</button>}

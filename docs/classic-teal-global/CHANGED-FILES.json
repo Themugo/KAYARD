@@ -1,0 +1,185 @@
+[
+  {
+    "status": "modified",
+    "path": "index.html",
+    "baseline": "e5f0339fcd3110059a5d4b43f9c9b02bb1042cd2",
+    "current": "8b49793bcb1dd9d77c98bda2e614698bd9878eee"
+  },
+  {
+    "status": "modified",
+    "path": "tailwind.config.js",
+    "baseline": "09ed55bdff27777696f9f48b7589b2620794a805",
+    "current": "986ad8be4e09ab7a1f5f84d6a034187b2ec71ce9"
+  },
+  {
+    "status": "modified",
+    "path": "src/App.tsx",
+    "baseline": "ded618ae777ade57fb09874d22f8845bff2cc174",
+    "current": "95a15d3f585052d6676d1780434c70786a2a58b9"
+  },
+  {
+    "status": "modified",
+    "path": "src/main.tsx",
+    "baseline": "083838ea803d450a372f758ea8ebd0c1da9664c8",
+    "current": "b67060c740363202a51cde709c620cde8273dc45"
+  },
+  {
+    "status": "modified",
+    "path": "src/index.css",
+    "baseline": "6794136ee7d5a44accd0170daeb138697b0415ad",
+    "current": "d32358cdf5155c595e26a625ee140e689d7c0783"
+  },
+  {
+    "status": "modified",
+    "path": "scripts/generate-dark-theme.mjs",
+    "baseline": "2b2dc10976f750f25883146b81d8c49f008819f6",
+    "current": "df3b489ca21fd18fa8255350eeda5354bd07f447"
+  },
+  {
+    "status": "modified",
+    "path": "scripts/validate-mobile-navigation-polish.mjs",
+    "baseline": "e8c5bf270f0bee4554b13931da1dccfb1416f651",
+    "current": "d00092966bcae491bc3f88f459464f8c1eeee72b"
+  },
+  {
+    "status": "modified",
+    "path": "scripts/validate-brand-palette-convergence.mjs",
+    "baseline": "bd6ec7aa38fbd2a080d55362f363d79e629a5ff5",
+    "current": "1173ef402724db98024a2f0a15f2944f936477a5"
+  },
+  {
+    "status": "modified",
+    "path": "src/theme/themePreference.ts",
+    "baseline": "1e6d2b8337978805045d5dc3b814b747e6eb0bd9",
+    "current": "765add388d18b725548d9e98c40e2c587e880b3d"
+  },
+  {
+    "status": "modified",
+    "path": "src/context/BrandingContext.tsx",
+    "baseline": "eaef1b487420a49f94b4294ced012c089dcc1bec",
+    "current": "b05a9dcc342400d5f8cb3bef0d56b44102f90bd6"
+  },
+  {
+    "status": "modified",
+    "path": "src/features/admin-command-centre.css",
+    "baseline": "bcc020092e225880c7ad6a2b11a5990f6a1b113a",
+    "current": "eda1c8473e0990127801720c8e605aa20be7abf1"
+  },
+  {
+    "status": "modified",
+    "path": "src/styles/kayard-mobile-menu.css",
+    "baseline": "c51f2a36b9d8863c58dd97ed2e0c6bc8eab6083b",
+    "current": "13e1551dcf302cf89d41c2d23e422c4493996c76"
+  },
+  {
+    "status": "modified",
+    "path": "src/styles/kayard-navigation.css",
+    "baseline": "6e6218dc123a8be56417ebb2b69356dc3b8eec87",
+    "current": "65ee99b17732cf3f743b968b467113fcf9ebeb24"
+  },
+  {
+    "status": "modified",
+    "path": "src/styles/kayard-theme-convergence.css",
+    "baseline": "7597523c055abfcc9133fcbb7fd6c7c2bd529cbe",
+    "current": "79ff4e52355d8adb85e94e30dff8398334fee15f"
+  },
+  {
+    "status": "modified",
+    "path": "src/styles/classic-teal.css",
+    "baseline": "b547135342a2c6e3f54f8396736e65e917f99c2f",
+    "current": "a2ade009ff26447131236b942d5f86d6f2417e36"
+  },
+  {
+    "status": "modified",
+    "path": "src/styles/dealer.css",
+    "baseline": "6bac7356e1aeac33a958e310dece400446289d06",
+    "current": "898f672ef9376f42f22d555da1a7b1ecb1123716"
+  },
+  {
+    "status": "modified",
+    "path": "src/styles/dark-theme.generated.css",
+    "baseline": "7a94d68811e415780af03a34aabdb10f42cb29fd",
+    "current": "e7a8a0b67947b4874a4962eb8a982e318c2a5925"
+  },
+  {
+    "status": "modified",
+    "path": "src/styles/auction-premium.css",
+    "baseline": "9508d26146312cbedcdba82d210de54b0d75301e",
+    "current": "8687c981c3cb97335fdb101336d1330d90cba702"
+  },
+  {
+    "status": "modified",
+    "path": "src/styles/kayard-admin-shell.css",
+    "baseline": "39223336a14b35400c79cd800aaa41545af3613f",
+    "current": "f8cd1ea28c83e6deb1b2bb99d0abff0de42de463"
+  },
+  {
+    "status": "modified",
+    "path": "src/components/Navbar.tsx",
+    "baseline": "4e6123c7c683054fd7f761655f6530ccd8aa6793",
+    "current": "b59dfbe5b5c45c1ca36b7aa22b13e9bbbde3d13e"
+  },
+  {
+    "status": "modified",
+    "path": "src/features/InspectionsView/autoServicesHome.css",
+    "baseline": "1dc969df0ddf51c465f3b05947ac57d58898b02e",
+    "current": "f770c4b330d518cfa1e22cf10341b3e11c9fd60d"
+  },
+  {
+    "status": "modified",
+    "path": "src/features/VehicleMarketplace/components/homepage-classic-teal.css",
+    "baseline": "ae009c70b0e84072b533933fc43500d4e6ce0f1a",
+    "current": "03ab4ec0b71b8339b83f467f6cccd8ba26d76c0a"
+  },
+  {
+    "status": "modified",
+    "path": "src/pages/dealer/dashboard/ReputationCentre.tsx",
+    "baseline": "be1db371d872341fada1bd3e0fbdf6b1fcbb5d29",
+    "current": "ce89e07a8e1351edb8594909c9c3d84acebf2ec1"
+  },
+  {
+    "status": "modified",
+    "path": "src/pages/dealer/dashboard/DealerDashboard.tsx",
+    "baseline": "17833854087a31b8f135e371e1e7695a32b41463",
+    "current": "b2d917b177eafc509d9fc5f93e3688b444af24e8"
+  },
+  {
+    "status": "modified",
+    "path": "src/pages/dealer/dashboard/overview/dealerCommandCentre.css",
+    "baseline": "5570e09ed405210dea7098e0c22c9b3cdd9d2ba9",
+    "current": "83a8ab8243ddabc178ae68360ea623e1ae5a9036"
+  },
+  {
+    "status": "modified",
+    "path": "src/__tests__/theme/darkThemeLayer.test.ts",
+    "baseline": "cace21024253fdaa456d4ee29d3d950d18aebaeb",
+    "current": "155ed193ef675f03eddff76e55a64f8922c6d998"
+  },
+  {
+    "status": "modified",
+    "path": "src/components/admin/AdminLayout.tsx",
+    "baseline": "ad6f3b2ea24a779627780c28218fd30fc4130e97",
+    "current": "4961a91ba2506976a81983104acccf410fa682ba"
+  },
+  {
+    "status": "modified",
+    "path": "src/components/dashboard/personal/PersonalGreetingBanner.tsx",
+    "baseline": "e94fdbf88adddfcc83e46f73aecce5e803e2397c",
+    "current": "ffa25841dd6316bdf63f57612966dbb09934af65"
+  },
+  {
+    "status": "new",
+    "path": "src/styles/classic-teal.utilities.generated.css",
+    "current": "7251a811e5b6810b058e3b761a5fc46257e5a207"
+  },
+  {
+    "status": "new",
+    "path": "src/__tests__/theme/classicTealGlobal.test.ts",
+    "current": "f97490f942fc348778521fdaf329931fc1a4a696"
+  },
+  {
+    "status": "new",
+    "path": "src/components/ui/AppearanceToggle.tsx",
+    "current": "1df06449a75fe814d9b9cda2d5bb5db864ce230c"
+  }
+]

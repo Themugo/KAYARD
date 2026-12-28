@@ -15,26 +15,26 @@
      most important dashboard, given 500 dealers onboarding — matches
      the rest of the product instead of being its own dark-gold
      identity. */
-  --dealer-gold: #12576D;
-  --dealer-gold-light: #13B8A6;
-  --dealer-gold-dark: #0A3340;
+  --dealer-gold: var(--kt-rich);
+  --dealer-gold-light: var(--kt-accent);
+  --dealer-gold-dark: var(--kt-ocean);
   --dealer-gold-glow: rgba(19, 184, 166, 0.13);
 
   /* Dealer backgrounds */
-  --dealer-bg: #f6faf9;
-  --dealer-surface: #FFFFFF;
-  --dealer-elevated: #f6faf9;
-  --dealer-card: #FFFFFF;
+  --dealer-bg: var(--kt-page);
+  --dealer-surface: var(--kt-surface);
+  --dealer-elevated: var(--kt-field);
+  --dealer-card: var(--kt-surface);
 
   /* Dealer text */
-  --dealer-text: #0a3340;
-  --dealer-text-secondary: #64748b;
-  --dealer-text-muted: #94A3B8;
-  --dealer-text-dim: #d7e7e4;
+  --dealer-text: var(--kt-ink);
+  --dealer-text-secondary: var(--kt-muted);
+  --dealer-text-muted: var(--kt-muted);
+  --dealer-text-dim: var(--kt-muted);
 
   /* Dealer borders */
-  --dealer-border: rgba(10, 51, 64, 0.08);
-  --dealer-border-light: rgba(10, 51, 64, 0.14);
+  --dealer-border: var(--kt-line);
+  --dealer-border-light: var(--kt-line);
   --dealer-border-gold: rgba(23, 107, 135, 0.25);
 
   /* Dealer shadows */
