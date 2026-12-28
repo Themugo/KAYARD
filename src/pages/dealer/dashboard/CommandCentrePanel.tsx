@@ -191,7 +191,7 @@ export default function CommandCentrePanel({ data, loading, unavailable, onOpen,
           )}
         </Section>
       )}
-      <p className="sr-only" aria-live="polite">Command centre updated.</p>
+      {!support && <p className="sr-only" aria-live="polite">Command centre updated.</p>}
     </div>
   );
 }

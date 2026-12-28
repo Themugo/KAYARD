@@ -35,6 +35,59 @@ describe('Dealer workspace navigation (Phase 14.2)', () => {
   beforeEach(() => { window.history.replaceState({}, '', '/?nav=dealer-dashboard'); });
   afterEach(() => { cleanup(); });
 
+  it('never presents a platform administrator as the dealership owner or loads dealer records', async () => {
+    const api = await import('../../../services/dealerPlatformApi');
+    const vehicles = await import('../../../services/vehicleApi');
+    vi.mocked(api.getCommandCentre).mockClear();
+    vi.mocked(api.getDealerDashboard).mockClear();
+    vi.mocked(vehicles.getMyListings).mockClear();
+    render(<DealerDashboard user={{ ...user, role: 'superadmin', name: 'Platform admin' }} onOpenAuth={vi.fn()} onNavigate={vi.fn()} />);
+    expect(screen.getByRole('heading', { name: 'Dealer account required' })).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'Open administration listings' }).getAttribute('href')).toBe('/admin/cars');
+    expect(screen.queryByTestId('dealer-command-overview')).toBeNull();
+    expect(api.getCommandCentre).not.toHaveBeenCalled();
+    expect(api.getDealerDashboard).not.toHaveBeenCalled();
+    expect(vehicles.getMyListings).not.toHaveBeenCalled();
+  });
+
+  it('retains actual owner rows when a stale aggregate incorrectly reports zero', async () => {
+    const api = await import('../../../services/dealerPlatformApi');
+    const vehicles = await import('../../../services/vehicleApi');
+    vi.mocked(api.getCommandCentre).mockResolvedValueOnce({ success: true, data: { approval: 'approved', listings: { total: 0, active: 0, pendingApproval: 0, draft: 0, sold: 0, hidden: 0, reserved: 0 } } } as any);
+    vi.mocked(vehicles.getMyListings).mockResolvedValueOnce(Array.from({ length: 12 }, (_, i) => ({ id: 'car-' + i, brand: 'TestMake', model: 'Model ' + i, year: 2020, status: 'available', price: 1234567, views: 1, images: [] } as any)));
+    renderIt();
+    await waitFor(() => expect(screen.getByTestId('kpi-inventory-value').textContent).toBe('12'));
+    expect(within(screen.getByRole('tabpanel')).getByRole('rowheader', { name: 'TestMake Model 0' })).toBeTruthy();
+    expect(screen.getByText(/Inventory records and summary could not be reconciled/)).toBeTruthy();
+    expect(screen.queryByText('No vehicles yet')).toBeNull();
+  });
+
+  it('does not advertise a first vehicle when the summary reports stock but inventory returns empty', async () => {
+    renderIt();
+    await waitFor(() => expect(screen.getByTestId('tab-error')).toBeTruthy());
+    expect(screen.getByTestId('kpi-inventory-value').textContent).toBe('4');
+    expect(screen.queryByText('No vehicles yet')).toBeNull();
+  });
+
+  it('refreshes the summary once per inventory or overview revisit, without duplicate requests', async () => {
+    const api = await import('../../../services/dealerPlatformApi');
+    const vehicles = await import('../../../services/vehicleApi');
+    renderIt();
+    await screen.findByTestId('tab-error');
+    vi.mocked(api.getCommandCentre).mockClear();
+    vi.mocked(vehicles.getMyListings).mockClear();
+    fireEvent.click(within(await nav()).getByRole('button', { name: /^Inventory/ }));
+    await screen.findByText(/Your dashboard reports existing vehicles/);
+    expect(api.getCommandCentre).toHaveBeenCalledTimes(1);
+    expect(vehicles.getMyListings).toHaveBeenCalledTimes(1);
+    vi.mocked(api.getCommandCentre).mockClear();
+    vi.mocked(vehicles.getMyListings).mockClear();
+    fireEvent.click(within(await nav()).getByRole('button', { name: 'Dashboard' }));
+    await screen.findByTestId('tab-error');
+    expect(api.getCommandCentre).toHaveBeenCalledTimes(1);
+    expect(vehicles.getMyListings).toHaveBeenCalledTimes(1);
+  });
+
   it('groups the existing sections under the task-based Command Centre groups', async () => {
     renderIt();
     const n = await nav();

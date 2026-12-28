@@ -18,6 +18,13 @@ import { dealerPublicName } from "../utils/companyName.js";
 
 const deny = (res, status, code, message, extra = {}) => res.status(status).json({ success: false, code, message, ...extra });
 
+// Apply AFTER delegation: a member has already been resolved to a real dealer.
+// Staff must use admin APIs, not self-scoped owner summaries that otherwise return misleading zeroes.
+export function requireDealerWorkspaceIdentity(req, res, next) {
+  if (req.user?.role !== "dealer") return deny(res, 403, "DEALER_WORKSPACE_ACCOUNT_REQUIRED", "A dealership owner or authorized dealership team membership is required. Platform staff must use administration.");
+  return next();
+}
+
 /** @param {string|string[]} permissions  the member needs ANY one of these team permissions */
 export function dealerWorkspaceAccess(permissions) {
   const needed = [].concat(permissions);

@@ -409,8 +409,11 @@ export async function getCurrentFeaturedCampaignCarIds(): Promise<string[]> {
 /** GET /api/cars/my-listings - the real, signed-in seller's own
  * listings, every status (not just "available"). */
 export async function getMyListings(): Promise<BackendCar[]> {
-  const res = await vehicleFetch<{ data: BackendCar[] }>('/api/cars/my-listings', { method: 'GET' });
-  return res.data || [];
+  const res = await vehicleFetch<{ success?: boolean; data?: BackendCar[]; message?: string }>('/api/cars/my-listings', { method: 'GET' });
+  if (!res || res.success === false || !Array.isArray(res.data)) {
+    throw new VehicleApiError(res?.message || 'Inventory response was unavailable or invalid.', 'server');
+  }
+  return res.data;
 }
 
 export async function transitionMyListing(id: string, action: 'hide' | 'publish' | 'mark_sold') {

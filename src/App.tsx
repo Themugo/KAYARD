@@ -113,7 +113,7 @@ function AppInner() {
   const [activeNav, setActiveNavState] = useState<string>('marketplace');
   const location = useLocation();
   // Theme preference is initialized before first paint for every application route.
-  const { user: authUser, logout: authLogout, isAdmin, isDealer, isAuth, loading: authLoading, sessionStatus } = useAuth();
+  const { user: authUser, logout: authLogout, isAdmin, isAuth, loading: authLoading, sessionStatus } = useAuth();
   const { unreadCount: unreadNotificationCount } = useNotifications();
   const currentAuthUserId = authUser?.id ? String(authUser.id) : null;
   const [unreadMessageCount, setUnreadMessageCount] = useState(0);
@@ -255,10 +255,8 @@ function AppInner() {
       setActiveNav('marketplace', { replace: true });
       return;
     }
-    if (activeNav === 'dealer-dashboard' && !isDealer && !isAdmin) {
-      setActiveNav('marketplace', { replace: true });
-    }
-  }, [activeNav, authLoading, sessionStatus, isAuth, isAdmin, isDealer, authUser?.role, location, navigate, setActiveNav]);
+    // The dealer entry screen explains an account mismatch and never loads business data for non-dealers.
+  }, [activeNav, authLoading, sessionStatus, isAuth, isAdmin, authUser?.role, location, navigate, setActiveNav]);
   const [selectedCounty, setSelectedCounty] = useState<string>('All Kenya');
   // Where the services finder opens from the global navigation / hub (a canonical taxonomy category, or none).
   const rawProviderRef = new URLSearchParams(location.search).get('providerRef');
