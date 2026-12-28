@@ -1,9 +1,9 @@
-import { describe, it, expect, vi, afterEach } from 'vitest';
+import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest';
 import { render, screen, cleanup, waitFor, fireEvent } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { HelmetProvider } from 'react-helmet-async';
 import AuctionLivePage from '../../pages/AuctionLivePage';
-import { fetchAuction } from '../../services/auctionService';
+import { fetchAuction, fetchAuctionOutcome, initiateAuctionWinnerPayment } from '../../services/auctionService';
 import { auctionRegistrationAPI } from '../../api/api';
 
 vi.mock('../../hooks/usePageMeta', () => ({ default: () => {} }));
@@ -26,6 +26,7 @@ vi.mock('../../api/api', () => ({
     get: vi.fn().mockResolvedValue({ engagement: { watchers: 0, visits: 0, follows: 0, likes: 0, comments: 0, enabled: false, viewer: {} } }),
     visit: vi.fn().mockResolvedValue({}),
     comments: vi.fn().mockResolvedValue({ comments: [], enabled: false }),
+    handover: vi.fn().mockResolvedValue({handover:{steps:[{key:'pay',label:'Pay the balance',state:'current'}]}}),
   },
   formatKES: vi.fn(v => `KES ${(v / 1000).toFixed(0)}K`),
 }));
@@ -60,10 +61,10 @@ vi.mock('../../services/bidApi', () => ({
 // isAuth: true and assert on a shared toast() spy, without disturbing any
 // of this file's existing isAuth:false tests, which continue to get
 // exactly their original fixed behavior by default.
-const authState = vi.hoisted(() => ({ isAuth: false }));
+const authState = vi.hoisted(() => ({ isAuth: false, user: null }));
 const toastSpy = vi.hoisted(() => vi.fn());
 vi.mock('../../context/AuthContext', () => ({
-  useAuth: () => ({ user: null, isAuth: authState.isAuth }),
+  useAuth: () => ({ user: authState.user, isAuth: authState.isAuth }),
 }));
 vi.mock('../../context/SocketContext', () => ({
   useSocket: () => ({ joinAuction: vi.fn(), leaveChannel: vi.fn(), connected: false, on: () => () => {} }),
@@ -209,5 +210,48 @@ describe('AuctionLivePage bidder identity and standing', () => {
     liveWith([{ id: 'b2', amount: 2100000, bidderTag: 'K-BBBB2222', createdAt: new Date().toISOString() }, { id: 'b1', amount: 2050000, bidderTag: 'K-AAAA1111', createdAt: new Date().toISOString() }]);
     renderAuctionPage();
     expect((await screen.findByTestId('my-standing')).textContent).toMatch(/outbid/i);
+  });
+});
+
+describe('auction outcome and settlement contract', () => {
+  const winner = { id: 'winner-1', phone: '254700000001', phoneVerified: true };
+  const endedDetail = { auction: { id:'mock1', status:'ended', highestBid:2500000, startingBid:2000000, bidCount:3, bidIncrement:1000, car:{id:'mock1',title:'Test Car',price:2000000,dealer:{id:'d1'}} }, bids:[] };
+  beforeEach(() => {
+    authState.isAuth = true; authState.user = winner;
+    fetchAuction.mockResolvedValueOnce(endedDetail);
+    auctionRegistrationAPI.get.mockResolvedValue({ registration:{id:'reg1',status:'active'}, setup:{config:{biddingMode:'per_bid_confirmation'}} });
+  });
+  afterEach(() => {cleanup(); authState.isAuth=false; authState.user=null; fetchAuctionOutcome.mockReset(); fetchAuctionOutcome.mockResolvedValue({outcome:null}); auctionRegistrationAPI.get.mockReset();});
+  it('uses the real camel-case outcome, distinguishes a late outcome and does not offer refunds while preparing', async () => {
+    fetchAuctionOutcome.mockRejectedValueOnce({status:404}).mockResolvedValue({outcome:{winnerUserId:'winner-1',status:'payment_due',winningAmount:2500000,paymentDueAmount:2450000,settlementMode:'direct',paymentStatus:'pending'}});
+    renderAuctionPage();
+    expect(await screen.findByText('Confirming the auction outcome')).toBeInTheDocument();
+    expect(screen.queryByRole('button',{name:/request my refund/i})).toBeNull();
+    fireEvent.click(screen.getByRole('button',{name:'Refresh outcome'}));
+    expect(await screen.findByText('You won Test Car.')).toBeInTheDocument();
+    expect(screen.getByText(/Payment due: KES 2450K/)).toBeInTheDocument();
+    const pay=screen.getByRole('button',{name:/continue to settlement/i});
+    fireEvent.click(pay); fireEvent.click(pay);
+    await waitFor(()=>expect(initiateAuctionWinnerPayment).toHaveBeenCalledTimes(1));
+    expect(await screen.findByText(/Payment request submitted/)).toBeInTheDocument();
+    expect(screen.queryByRole('button',{name:/continue to settlement/i})).toBeNull();
+  });
+  it('does not infer loss from generic 403', async () => {
+    fetchAuctionOutcome.mockRejectedValue({status:403,message:'Account suspended'});
+    renderAuctionPage();
+    expect(await screen.findByText('Outcome temporarily unavailable')).toBeInTheDocument();
+    expect(screen.queryByRole('button',{name:/request my refund/i})).toBeNull();
+  });
+  it('blocks a repeat payment when an actual pending payment intent exists', async () => {
+    fetchAuctionOutcome.mockResolvedValue({winnerPaymentPending:true,outcome:{winnerUserId:'winner-1',status:'payment_due',paymentStatus:'pending',winningAmount:2500000,settlementMode:'direct'}});
+    renderAuctionPage();
+    expect(await screen.findByText(/Payment request submitted/)).toBeInTheDocument();
+    expect(screen.queryByRole('button',{name:/continue to settlement/i})).toBeNull();
+  });
+  it('does not offer duplicate settlement for a paid winner', async () => {
+    fetchAuctionOutcome.mockResolvedValue({outcome:{winnerUserId:'winner-1',status:'completed',paymentStatus:'paid',winningAmount:2500000,settlementMode:'direct'}});
+    renderAuctionPage();
+    expect(await screen.findByText(/Payment confirmed/)).toBeInTheDocument();
+    expect(screen.queryByRole('button',{name:/continue to settlement/i})).toBeNull();
   });
 });

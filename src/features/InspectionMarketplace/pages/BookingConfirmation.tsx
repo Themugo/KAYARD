@@ -19,7 +19,7 @@ export default function BookingConfirmation({ reference, onBookings, onBack }: P
     inspectionApi.getBooking(reference).then(booking => {
       if (!active) return;
       if (!matchesBooking(booking, reference)) throw new Error('Invalid booking response');
-      setResult({ owner, reference, attempt, booking });
+      setResult({ owner, reference, attempt, booking: booking as Booking });
     }).catch((error: unknown) => {
       if (!active) return;
       const status = (error as { response?: { status?: number } })?.response?.status;
