@@ -81,6 +81,20 @@ describe('DealerOverview', () => {
     fireEvent.click(screen.getByRole('button', { name: 'List a new vehicle' })); expect(onAdd).toHaveBeenCalled();
     fireEvent.click(screen.getByTestId('attention-new-enquiries')); expect(onOpen).toHaveBeenCalledWith('leads');
   });
+  it('uses the authoritative open-lead count and canonical activity timestamps', () => {
+    render(<DealerOverview {...base} data={{ ...data, leads: { ...data.leads, activeLeads: 7 } }} leads={[
+      { id: 'a', stage: 'test_drive', buyer: { name: 'Earlier buyer' }, last_activity_at: '2026-12-01T09:00:00Z' },
+      { id: 'b', stage: 'escrow_started', buyer: { name: 'Latest buyer' }, last_activity_at: '2026-12-15T09:00:00Z' },
+      { id: 'c', stage: 'lost', buyer: { name: 'Closed buyer' }, last_activity_at: '2026-12-20T09:00:00Z' },
+    ]} />);
+    expect(screen.getByTestId('kpi-leads-value').textContent).toBe('7');
+    fireEvent.click(screen.getByRole('tab', { name: 'Open leads' }));
+    const rows = within(screen.getByRole('tabpanel')).getAllByRole('row');
+    expect(rows[1].textContent).toContain('Latest buyer');
+    expect(within(rows[1]).getByText('Escrow started')).toBeTruthy();
+    expect(within(rows[2]).getByText('Test drive')).toBeTruthy();
+    expect(screen.queryByText('Closed buyer')).toBeNull();
+  });
   it('loading shows skeletons with status roles', () => {
     render(<DealerOverview {...base} data={null} loading />);
     expect(screen.getAllByRole('status').length).toBeGreaterThan(2);

@@ -11,7 +11,7 @@ export type CommandCentreData = {
   onboarding?: { status?: string; canPublish?: boolean; privateDraftCount?: number } | null;
   access?: { owner?: boolean };
   listings?: { total: number; active: number; pendingApproval: number; draft: number; sold: number; hidden: number; reserved: number };
-  leads?: { totalLeads: number; newEnquiries: number; unansweredLeads: number; offersAwaitingDecision: number };
+  leads?: { totalLeads: number; activeLeads?: number; newEnquiries: number; unansweredLeads: number; offersAwaitingDecision: number };
   financial?: {
     releasedRevenue?: { amount: number; count: number };
     grossSales?: { amount: number; count: number };

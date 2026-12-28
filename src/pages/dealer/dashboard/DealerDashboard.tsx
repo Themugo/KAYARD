@@ -315,7 +315,7 @@ const writeDealerSectionToUrl = (section: string) => {
     else url.searchParams.set('section', section);
     if (section !== 'escrow') url.searchParams.delete('escrowId');
     if (section !== 'settings') url.searchParams.delete('tab');
-    if (section !== 'inventory') { url.searchParams.delete('mode'); url.searchParams.delete('id'); }
+    url.searchParams.delete('mode'); url.searchParams.delete('id');
     if (url.search === window.location.search) return;
     window.history.pushState(window.history.state, '', `${url.pathname}${url.search}${url.hash}`);
   } catch {
@@ -359,7 +359,15 @@ const writeListingFormToUrl = (state: ListingFormState) => {
 // MAIN COMPONENT
 // ============================================================
 
-export default function DealerDashboard({ user, onOpenAuth, onNavigate }) {
+export default function DealerDashboard(props) {
+  const { user } = props;
+  let organisation = '';
+  try { organisation = window.localStorage.getItem('kayard_dealer_org') || ''; } catch { /* storage unavailable */ }
+  const sessionKey = JSON.stringify([user?.id || user?._id || '', user?.role, user?.status, user?.accessState, user?.dealerApprovalStatus, organisation]);
+  return <DealerWorkspace key={sessionKey} {...props} />;
+}
+
+function DealerWorkspace({ user, onOpenAuth, onNavigate }) {
   const commandCentreIdentity = String(user?.id || user?._id || '');
   const [commandCentreState, setCommandCentreState] = useState<{identity:string;data:CommandCentreData|null}>({identity:'',data:null});
   // A late response from a previous session/tenant can never become approval proof or appear in this workspace.
@@ -384,6 +392,8 @@ export default function DealerDashboard({ user, onOpenAuth, onNavigate }) {
   const searchInputRef = useRef<HTMLInputElement | null>(null);
   const [period, setPeriod] = useState<PeriodDays>(30);
   const [periodLoading, setPeriodLoading] = useState(false);
+  const dashboardRequest = useRef(0);
+  const periodRequest = useRef(0);
   const notif = useNotificationsSafe();
   const unreadCount = Number(notif?.unreadCount) || 0;
   const rootRef = useRef<HTMLDivElement | null>(null);
@@ -429,7 +439,8 @@ export default function DealerDashboard({ user, onOpenAuth, onNavigate }) {
     } catch { setLogoutError("Could not sign out. Please try again."); }
   };
   const [insightsFor, setInsightsFor] = useState<string | null>(null);
-  const [activeSection, setActiveSectionState] = useState<string>(readDealerSectionFromUrl);
+  const [requestedSection, setActiveSectionState] = useState<string>(readDealerSectionFromUrl);
+  const activeSection = dealerApprovalGranted || PENDING_DEALER_ALLOWED_SECTIONS.has(requestedSection) ? requestedSection : 'overview';
   const [listingForm, setListingFormState] = useState<ListingFormState>(readListingFormFromUrl);
   const [listingNotice, setListingNotice] = useState<string | null>(null);
   const setListingForm = (state: ListingFormState) => setListingFormState(state);
@@ -437,31 +448,29 @@ export default function DealerDashboard({ user, onOpenAuth, onNavigate }) {
     setListingNotice(null);
     setListingFormState(state);
     setActiveSectionState('inventory');
+    setMobileNavOpen(false);
     writeListingFormToUrl(state);
     if (typeof window !== 'undefined') window.scrollTo?.({ top: 0 });
   };
   const setActiveSection = (section: string) => {
-    if (section === 'pipeline') setLeadView('pipeline');
+    const pipeline = section === 'pipeline';
+    if (pipeline) setLeadView('pipeline');
     else if (section === 'leads') setLeadView('list');
     section = resolveSectionAlias(section);
     if (!DEALER_SECTION_IDS.has(section)) return;
     if (!dealerApprovalGranted && !PENDING_DEALER_ALLOWED_SECTIONS.has(section)) section = 'overview';
     setListingFormState(null);
     setActiveSectionState(section);
-    writeDealerSectionToUrl(section);
+    writeDealerSectionToUrl(pipeline && section === 'leads' ? 'pipeline' : section);
     setMobileNavOpen(false);
     if (typeof window !== 'undefined') window.scrollTo?.({ top: 0 });
   };
 
   // "Request featuring" lands on the vehicle-request form (collapsed at the foot of Inventory): open it and bring it into view.
+  const [featureRequested, setFeatureRequested] = useState(false);
   const openFeaturingRequest = () => {
     setActiveSection('inventory');
-    window.setTimeout(() => {
-      const el = document.querySelector<HTMLDetailsElement>('[data-testid="vehicle-requests"]');
-      if (!el) return;
-      el.open = true;
-      el.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
-    }, 120);
+    setFeatureRequested(true);
   };
 
   // Phone drawer: Escape closes it and the page behind it does not scroll while it is open.
@@ -489,7 +498,7 @@ export default function DealerDashboard({ user, onOpenAuth, onNavigate }) {
 
   // Browser Back/Forward and refreshes resolve to the section named in the URL.
   useEffect(() => {
-    const onPop = () => { setActiveSectionState(readDealerSectionFromUrl()); setListingForm(readListingFormFromUrl()); };
+    const onPop = () => { setActiveSectionState(readDealerSectionFromUrl()); setListingForm(readListingFormFromUrl()); setLeadView(new URLSearchParams(window.location.search).get('section') === 'pipeline' ? 'pipeline' : 'list'); setMobileNavOpen(false); };
     window.addEventListener('popstate', onPop);
     return () => window.removeEventListener('popstate', onPop);
   }, []);
@@ -574,6 +583,7 @@ export default function DealerDashboard({ user, onOpenAuth, onNavigate }) {
     const titleOf = (id: string) => { const c: any = (myListings as any[]).find((x) => String(x.id || x._id) === id); return c ? vehicleDisplayName(c) : id; };
     try {
       const data: any = kind === 'delete' ? await dealerApi.bulkInventoryDelete(selectedIds) : await dealerApi.bulkInventoryStatus(selectedIds, kind === 'pause' ? 'hidden' : 'available');
+      if (!data || !Array.isArray(kind === 'delete' ? data.deletedIds : data.updatedIds)) throw new Error('Invalid bulk action response');
       const done: string[] = (kind === 'delete' ? data.deletedIds : data.updatedIds) || [];
       const skipped: { id: string; message?: string }[] = data.skipped || [];
       if (kind === 'delete') setMyListings((prev) => prev.filter((c) => !done.includes(String(c.id || c._id))));
@@ -651,8 +661,13 @@ export default function DealerDashboard({ user, onOpenAuth, onNavigate }) {
     if (periodFirstRun.current) { periodFirstRun.current = false; return; }
     if (!user || dealerAccessBlocked) return;
     let cancelled = false;
+    const request = ++periodRequest.current;
     setPeriodLoading(true);
-    fetchCommandCentre(period).then((cc) => { if (cancelled) return; if (cc.data) { setCommandCentre(cc.data); setCommandCentreFailed(false); } else setCommandCentreFailed(cc.failed); }).finally(() => { if (!cancelled) setPeriodLoading(false); });
+    fetchCommandCentre(period).then((cc) => {
+      if (cancelled || request !== periodRequest.current) return;
+      setCommandCentre(cc.data);
+      setCommandCentreFailed(cc.failed);
+    }).finally(() => { if (!cancelled && request === periodRequest.current) setPeriodLoading(false); });
     return () => { cancelled = true; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [period, dealerAccessBlocked]);
@@ -674,12 +689,14 @@ export default function DealerDashboard({ user, onOpenAuth, onNavigate }) {
     if ((activeSection === 'inventory' || activeSection === 'overview') && user && !dealerAccessBlocked && !listingsLoaded) {
       setListingsLoading(true);
       setListingsError(null);
-      Promise.resolve(getMyListings())
-        .then((data) => { setMyListings(Array.isArray(data) ? data : []); setListingsLoaded(true); })
-        .catch((err) => setListingsError(sectionLoadMessage(err, 'inventory')))
-        .finally(() => setListingsLoading(false));
+      let current = true;
+      Promise.resolve().then(() => getMyListings())
+        .then((data) => { if (!Array.isArray(data)) throw new Error('Invalid inventory response'); if (current) { setMyListings(data); setListingsLoaded(true); } })
+        .catch((err) => { if (current) setListingsError(sectionLoadMessage(err, 'inventory')); })
+        .finally(() => { if (current) setListingsLoading(false); });
+      return () => { current = false; };
     }
-  }, [activeSection, user, dealerAccessBlocked, listingsLoaded, listingsRetry]);
+  }, [activeSection, user, dealerAccessBlocked, dealerApprovalStatus, listingsLoaded, listingsRetry]);
 
   // Overview uses a small authoritative page; the Leads Centre has independent server-paged filters.
   const leadSessionKey = [user?.id || user?._id || '', user?.role, user?.status, user?.accessState, dealerApprovalStatus,
@@ -729,15 +746,26 @@ export default function DealerDashboard({ user, onOpenAuth, onNavigate }) {
       finance: dealerApi.getFinanceApplications,
     };
     const loader = loaders[activeSection];
-    if (!loader || !user || !dealerApprovalGranted || dealerAccessRestricted || operations[activeSection]) return;
+    if (!loader || !user || !dealerApprovalGranted || dealerAccessRestricted) return;
     let current = true;
     const section = activeSection;
     setOperationsState((prev) => ({ ...prev, [section]: { loading: true } }));
+    setOperations(prev => { const next = { ...prev }; delete next[section]; return next; });
     Promise.resolve().then(() => loader())
       .then((response) => { if (!response || response.success === false || response.data == null) throw new Error("Missing operation data"); if (current) { setOperations((prev) => ({ ...prev, [section]: response.data })); setOperationsState((prev) => ({ ...prev, [section]: { loading: false } })); } })
-      .catch(() => { if (current) setOperationsState((prev) => ({ ...prev, [section]: { loading: false, error: `Could not load ${section}. Please try again.` } })); });
+      .catch((err) => { if (current) setOperationsState((prev) => ({ ...prev, [section]: { loading: false, error: (err as { status?: number })?.status === 403 ? sectionLoadMessage(err, section) : `Could not load ${section}. Please try again.` } })); });
     return () => { current = false; };
-  }, [activeSection, user?.id, operations, dealerApprovalGranted, dealerAccessRestricted, operationsRetry]);
+  }, [activeSection, user?.id, dealerApprovalGranted, dealerAccessRestricted, operationsRetry]);
+
+  const previousSection = useRef(activeSection);
+  useEffect(() => {
+    const previous = previousSection.current;
+    previousSection.current = activeSection;
+    if (previous === activeSection) return;
+    if (activeSection === 'overview') void loadDashboard();
+    // The section change is the refresh boundary; callback identities change on every render.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeSection]);
 
   // Phase 12 fix (R4/R5): Team and Reputation both had real, safe,
   // dealer-scoped backend endpoints with zero dashboard entry point.
@@ -755,7 +783,7 @@ export default function DealerDashboard({ user, onOpenAuth, onNavigate }) {
       setTeamLoading(true);
       setTeamError(null);
       dealerApi.getTeamMembers()
-        .then((response) => { setTeam(response.members || []); setEmploymentAvailable(response.employmentAvailable !== false); setTeamLoaded(true); })
+        .then((response) => { if (response?.success === false) throw new Error('Team response unsuccessful'); setTeam(response?.members || []); setEmploymentAvailable(response.employmentAvailable !== false); setTeamLoaded(true); })
         .catch((err) => setTeamError(sectionLoadMessage(err, 'team')))
         .finally(() => setTeamLoading(false));
     }
@@ -768,6 +796,27 @@ export default function DealerDashboard({ user, onOpenAuth, onNavigate }) {
   const [newCampaignName, setNewCampaignName] = useState('');
   const [creatingCampaign, setCreatingCampaign] = useState(false);
   const [campaignCreateError, setCampaignCreateError] = useState<string | null>(null);
+  const [campaignEdit, setCampaignEdit] = useState<{ id: string; name: string; budget: string; status: string } | null>(null);
+  const [campaignEditBusy, setCampaignEditBusy] = useState(false);
+  const [campaignEditError, setCampaignEditError] = useState<string | null>(null);
+  const campaignEditLock = useRef(false);
+  const saveCampaign = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (!campaignEdit || campaignEditLock.current || !dealerApprovalGranted || dealerAccessRestricted) return;
+    const name = campaignEdit.name.trim(), budget = Number(campaignEdit.budget);
+    if (name.length < 2 || name.length > 160 || campaignEdit.budget.trim() === '' || !Number.isFinite(budget) || budget < 0) {
+      setCampaignEditError('Enter a campaign name and a valid non-negative budget.'); return;
+    }
+    campaignEditLock.current = true; setCampaignEditBusy(true); setCampaignEditError(null);
+    try {
+      const response = await dealerApi.updateCampaign(campaignEdit.id, { name, budget, status: campaignEdit.status });
+      if (response?.success !== true) throw new Error(response?.message || 'Campaign could not be saved.');
+      setCampaignEdit(null);
+      await loadCampaigns();
+    } catch (err) {
+      setCampaignEditError(sectionLoadMessage(err, 'campaign changes').replace('load', 'save'));
+    } finally { campaignEditLock.current = false; setCampaignEditBusy(false); }
+  };
   const [campaignQuery, setCampaignQuery] = useState('');
   const [campaignStatus, setCampaignStatus] = useState('all');
   const [campaignPage, setCampaignPage] = useState(1);
@@ -807,7 +856,8 @@ export default function DealerDashboard({ user, onOpenAuth, onNavigate }) {
     setCampaignCreateError(null);
     setCreatingCampaign(true);
     try {
-      await dealerApi.createCampaign({ name: newCampaignName.trim(), campaignType: 'promotion', budget: 0 });
+      const response = await dealerApi.createCampaign({ name: newCampaignName.trim(), campaignType: 'promotion', budget: 0 });
+      if (response?.success === false) throw new Error(response.message || 'Campaign was not created');
       setNewCampaignName('');
       await loadCampaigns();
     } catch {
@@ -844,6 +894,9 @@ export default function DealerDashboard({ user, onOpenAuth, onNavigate }) {
   });
 
   const loadDashboard = async () => {
+    const request = ++dashboardRequest.current;
+    const thisPeriodRequest = ++periodRequest.current;
+    setPeriodLoading(false);
     setLoading(true);
     setLoadError(null);
     setLoadErrorStatus(null);
@@ -852,8 +905,11 @@ export default function DealerDashboard({ user, onOpenAuth, onNavigate }) {
         dealerApi.getDealerDashboard().then((body: any) => ({ body, err: null as unknown }), (err: unknown) => ({ body: null, err })),
         fetchCommandCentre(),
       ]);
-      setCommandCentre(cc.data);
-      setCommandCentreFailed(cc.failed);
+      if (request !== dashboardRequest.current) return;
+      if (thisPeriodRequest === periodRequest.current) {
+        setCommandCentre(cc.data);
+        setCommandCentreFailed(cc.failed);
+      }
       if (legacy.err && !cc.data) throw legacy.err;
       // dealerPlatformApi resolves the response body: { success, data: <dashboard> }.
       if (!legacy.err && !legacy.body?.data && !cc.data) throw new Error('Dashboard response had no data');
@@ -862,11 +918,13 @@ export default function DealerDashboard({ user, onOpenAuth, onNavigate }) {
       // Keep the failure visible instead of replacing unavailable data
       // with invented or stale business figures. A refusal (403) or an expired
       // session (401) is not a transient failure, so it gets its own message.
+      if (request !== dashboardRequest.current) return;
+      setDashboard(null);
       const status = (err as { status?: number })?.status;
       setLoadErrorStatus(status === 403 || status === 401 ? status : null);
       setLoadError(status === 403 ? 'You do not have permission to view this dealership dashboard.' : status === 401 ? 'Your session has expired. Please sign in again.' : 'Could not load your dashboard. Please try again.');
     } finally {
-      setLoading(false);
+      if (request === dashboardRequest.current) setLoading(false);
     }
   };
 
@@ -877,7 +935,7 @@ export default function DealerDashboard({ user, onOpenAuth, onNavigate }) {
   useEffect(() => {
     // An unresolved status (projection missing, dashboard still loading) must not bounce an approved dealer off a deep link or refresh.
     const statusStillResolving = dealerApprovalStatus === 'unavailable' && loading;
-    if (!dealerApprovalGranted && !statusStillResolving && !PENDING_DEALER_ALLOWED_SECTIONS.has(activeSection)) {
+    if (!dealerApprovalGranted && !statusStillResolving && !PENDING_DEALER_ALLOWED_SECTIONS.has(requestedSection)) {
       setActiveSectionState('overview');
       setListingFormState(null);
       writeDealerSectionToUrl('overview');
@@ -885,21 +943,22 @@ export default function DealerDashboard({ user, onOpenAuth, onNavigate }) {
     }
     const g = visibleDealerNavGroups.find((x) => x.items.some((i) => i.id === activeSection));
     if (g) setClosedGroups((prev) => (prev.includes(g.id) ? prev.filter((x) => x !== g.id) : prev));
-  }, [activeSection, dealerApprovalGranted, dealerApprovalStatus, loading, visibleDealerNavGroups]);
+  }, [activeSection, requestedSection, dealerApprovalGranted, dealerApprovalStatus, loading, visibleDealerNavGroups]);
   // The homepage promotion opens the same existing inventory request form.
   // This is a navigation hint only; the existing verified-dealer and server-side
   // permission checks are still authoritative. Consume the hint only after mount.
   useEffect(() => {
     if (user?.role !== 'dealer' || !dealerApprovalGranted || dealerAccessBlocked || activeSection !== 'inventory' || listingForm || loading) return;
     const url = new URL(window.location.href);
-    if (url.searchParams.get('mode') !== 'feature') return;
+    if (!featureRequested && url.searchParams.get('mode') !== 'feature') return;
     const el = document.querySelector<HTMLDetailsElement>('[data-testid="vehicle-requests"]');
     if (!el) return;
     el.open = true;
+    setFeatureRequested(false);
     el.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
     url.searchParams.delete('mode');
     window.history.replaceState(window.history.state, '', url.pathname + url.search + url.hash);
-  }, [user?.role, dealerApprovalGranted, dealerAccessBlocked, activeSection, listingForm, loading, listingsLoaded]);
+  }, [user?.role, dealerApprovalGranted, dealerAccessBlocked, activeSection, listingForm, loading, listingsLoaded, featureRequested]);
   if (dealerApplicationRejected) {
     return (
       <div className="min-h-screen bg-[#F6FAF9] flex items-center justify-center px-4">
@@ -948,7 +1007,7 @@ export default function DealerDashboard({ user, onOpenAuth, onNavigate }) {
 
   const currentGroup = visibleDealerNavGroups.find((g) => g.items.some((i) => i.id === activeSection)) || visibleDealerNavGroups[0];
   const currentItem = currentGroup.items.find((i) => i.id === activeSection) || currentGroup.items[0];
-  const leadBadge = dashboard?.overview?.leads?.new;
+  const leadBadge = commandCentre?.leads?.newEnquiries ?? (!commandCentre ? dashboard?.overview?.leads?.new : undefined);
   const invBadge = commandCentre?.listings?.total;
   const auctionBadge = commandCentre?.auctions?.active;
   const accountState = user?.role === 'dealer' ? (dealerApprovalStatus === 'approved' && !dealerAccessRestricted ? 'Active' : dealerApprovalStatus === 'pending' ? 'In review' : null) : 'Active';
@@ -965,7 +1024,7 @@ export default function DealerDashboard({ user, onOpenAuth, onNavigate }) {
       </div>
       {mobileNavOpen && <button type="button" aria-label="Close dealer menu overlay" tabIndex={-1} onClick={() => setMobileNavOpen(false)} className="fixed inset-0 z-[1090] bg-[#071F2A]/55 lg:hidden" />}
       <aside ref={asideRef} id="dealer-workspace-sidebar" aria-label="Dealer workspace menu" data-testid="dealer-sidebar" className={`${mobileNavOpen ? "flex" : "hidden"} lg:flex fixed inset-y-0 left-0 z-[1100] w-[88%] max-w-sm flex-col overflow-y-auto overscroll-contain shadow-2xl lg:sticky lg:top-0 lg:z-auto lg:h-dvh lg:max-w-none lg:shadow-none ${compact ? 'lg:w-[4.75rem] lg:min-w-[4.75rem]' : 'lg:w-[240px] lg:min-w-[240px]'} dcc-sidebar bg-[#063A43] text-white`}>
-        <div className="hidden lg:flex justify-center py-2"><AppearanceToggle /></div>
+        
         {/* One continuous panel: brand, identity, groups and account footer scroll together; nothing is pinned or overlaps. */}
         <div className={`shrink-0 border-b border-white/10 ${compact ? 'p-2' : 'px-4 pb-3 pt-3'}`}>
           <div className={`flex items-center ${compact ? 'flex-col gap-2' : 'justify-between gap-2'}`}>
@@ -1013,7 +1072,7 @@ export default function DealerDashboard({ user, onOpenAuth, onNavigate }) {
                   onClick={() => toggleNavGroup(group.id)}
                   className="flex w-full min-h-10 items-center justify-between rounded-md px-3 text-left text-[12px] font-extrabold uppercase tracking-[.14em] text-white/80 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#12D6CB]"
                 >
-                  <span>{group.label}</span>
+                  <span className="flex min-w-0 items-center gap-2">{React.createElement(({ sell: Car, buyers: Users, money: Landmark, business: Settings } as Record<string, React.ElementType>)[group.id] || LayoutDashboard, { className: 'h-4 w-4 shrink-0', 'aria-hidden': true })}{group.label}</span>
                   <ChevronDown className={`h-4 w-4 transition-transform ${closedGroups.includes(group.id) ? '-rotate-90' : ''}`} aria-hidden="true" />
                 </button>
               )}
@@ -1054,12 +1113,12 @@ export default function DealerDashboard({ user, onOpenAuth, onNavigate }) {
       <div className="min-w-0 flex-1">
         {/* Top bar (desktop): search, help, notifications and who is signed in. Full width, sticky, flush with the top of the workspace. */}
         <div className="dcc-global-topbar lg:sticky lg:top-0 z-30 flex h-16 items-center gap-3 border-b border-[var(--dcc-border)] bg-white px-6 xl:px-8" data-testid="dealer-topbar">
-          <form role="search" aria-label="Search your vehicles" className="flex min-w-0 max-w-[640px] flex-1 items-center gap-2 rounded-xl border border-[var(--dcc-border)] bg-white px-3 focus-within:border-[var(--dcc-teal-2)]" onSubmit={(e) => { e.preventDefault(); setInvQuery(searchText); setInvStatus('all'); setActiveSection('inventory'); }}>
+          <form role="search" aria-label="Search your vehicles" className="flex min-w-0 max-w-[640px] flex-1 items-center gap-2 rounded-xl border border-[var(--dcc-border)] bg-white px-3 focus-within:border-[var(--dcc-teal-2)]" onSubmit={(e) => { e.preventDefault(); setInvQuery(searchText); setInvStatus('all'); setInvPerformance('all'); setInventoryPage(1); setSelectedIds([]); setActiveSection('inventory'); }}>
             <Search className="h-4 w-4 shrink-0 text-[#44566A]" aria-hidden="true" />
             <input ref={searchInputRef} type="search" value={searchText} onChange={(e) => setSearchText(e.target.value)} aria-label="Search your vehicles" aria-keyshortcuts="Control+K" placeholder="Search your vehicles by make, model, year or city" className="min-h-11 w-full min-w-0 bg-transparent text-sm text-[#0A3340] outline-none placeholder:text-[#5B6B7A]" />
             <kbd aria-hidden="true" className="hidden shrink-0 rounded-md border border-[var(--dcc-border)] bg-[#F1F5F8] px-1.5 py-0.5 text-[11px] font-semibold text-[#334155] xl:inline">Ctrl K</kbd>
           </form>
-          <div className="ml-auto hidden shrink-0 items-center gap-2 lg:flex">
+          <div className="ml-auto hidden shrink-0 items-center gap-2 lg:flex"><AppearanceToggle />
             <button type="button" aria-label={unreadCount > 0 ? `Notifications, ${unreadCount} unread` : 'Notifications'} data-testid="dealer-topbar-bell" onClick={() => { window.location.assign('/notifications'); }} className="dcc-focus relative flex h-11 w-11 items-center justify-center rounded-xl text-[#334155] hover:bg-[#F1F5F8]"><Bell className="h-5 w-5" aria-hidden="true" />{unreadCount > 0 && <span aria-hidden="true" className="absolute right-0.5 top-0.5 min-w-[18px] rounded-full bg-[#E5484D] px-1 text-center text-[11px] font-bold leading-[18px] text-white">{unreadCount > 99 ? '99+' : unreadCount}</span>}</button>
             <button type="button" aria-label="Help and support" title="Help & support" data-testid="dealer-topbar-help" onClick={() => onNavigate?.('support')} className="dcc-focus flex h-11 w-11 items-center justify-center rounded-xl text-[#334155] hover:bg-[#F1F5F8]"><HelpCircle className="h-5 w-5" aria-hidden="true" /></button>
             <details className="relative" data-testid="dealer-identity">
@@ -1070,7 +1129,7 @@ export default function DealerDashboard({ user, onOpenAuth, onNavigate }) {
               </summary>
               <div role="menu" className="absolute right-0 z-40 mt-2 w-56 rounded-xl border border-[var(--dcc-border)] bg-white p-1 shadow-lg">
                 <button type="button" role="menuitem" onClick={() => setActiveSection('settings')} className="dcc-focus block min-h-11 w-full rounded-lg px-3 text-left text-sm hover:bg-[#F1F5F8]">Business profile &amp; settings</button>
-                <button type="button" role="menuitem" onClick={() => setActiveSection('team')} className="dcc-focus block min-h-11 w-full rounded-lg px-3 text-left text-sm hover:bg-[#F1F5F8]">Team &amp; Permissions</button>
+                {dealerApprovalGranted && <button type="button" role="menuitem" onClick={() => setActiveSection('team')} className="dcc-focus block min-h-11 w-full rounded-lg px-3 text-left text-sm hover:bg-[#F1F5F8]">Team &amp; Permissions</button>}
                 <button type="button" role="menuitem" onClick={handleDealerLogout} className="dcc-focus block min-h-11 w-full rounded-lg px-3 text-left text-sm hover:bg-[#F1F5F8]">Sign out</button>
               </div>
             </details>
@@ -1116,8 +1175,8 @@ export default function DealerDashboard({ user, onOpenAuth, onNavigate }) {
                   </>
                 )}
               </nav>
-              <h2 className="text-2xl font-extrabold leading-tight text-[#0A3340] sm:text-[28px]">{currentItem.title}</h2>
-              <p className="text-sm text-[#44566A] sm:text-[15px]">{activeSection === 'overview' ? `Welcome back, ${user?.name || 'dealer'} — ${dealerApprovalGranted ? 'manage your business.' : 'complete onboarding and prepare private vehicle drafts while your application is reviewed.'}` : currentItem.description}</p>
+              <h2 className={`text-2xl font-extrabold leading-tight sm:text-[28px] ${activeSection === "overview" ? "dcc-welcome-title" : "text-[#0A3340]"}`}>{activeSection === 'overview' ? <>Dealer <span className="dcc-hero-accent">Command Centre</span></> : currentItem.title}</h2>
+              <p className="text-sm text-[#44566A] sm:text-[15px]">{activeSection === 'overview' ? `Welcome back, ${user?.name || 'dealer'} — ${dealerApprovalGranted ? 'manage inventory, enquiries, auctions and payouts in one place.' : 'complete onboarding and prepare private vehicle drafts while your application is reviewed.'}` : currentItem.description}</p>
               {activeSection === 'overview' && ((user?.role === 'dealer' && dealerApprovalGranted) || user?.city || user?.location) && (
                 <p className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[#475569]" data-testid="dealer-header-meta">
                   {user?.role === 'dealer' && dealerApprovalGranted && <span className="inline-flex items-center gap-1 rounded-full bg-[#DDF5F1] px-2.5 py-1 font-bold text-[#0E6F68]" data-testid="dealer-verified-chip"><BadgeCheck className="h-3.5 w-3.5" aria-hidden="true" />Verified Dealer</span>}
@@ -1125,12 +1184,13 @@ export default function DealerDashboard({ user, onOpenAuth, onNavigate }) {
                 </p>
               )}
             </div>
-            <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+            {activeSection === 'overview' && <div className="dcc-welcome-art" aria-hidden="true" />}
+            <div className="dcc-heading-controls flex flex-wrap items-center gap-2 sm:gap-3">
               {activeSection === 'overview' && (
                 <>
                   <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-sm font-medium text-[#334155]" data-testid="dealer-header-date"><Calendar className="h-4 w-4" aria-hidden="true" />{new Date().toLocaleDateString('en-KE', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })}</span>
                   <span aria-hidden="true" className="hidden h-6 w-px bg-[var(--dcc-border)] md:block" />
-                  <label className="sr-only" htmlFor="dealer-period">Reporting period</label>
+                  <label className="dcc-period-label text-xs font-semibold" htmlFor="dealer-period">Reporting period</label>
                   <select id="dealer-period" data-testid="dealer-period" value={period} onChange={(e) => setPeriod(Number(e.target.value) as PeriodDays)} className="dcc-focus min-h-11 rounded-xl border border-[var(--dcc-border)] bg-white px-3 text-sm font-semibold text-[var(--dcc-ink)]">
                     {PERIOD_OPTIONS.map((o) => <option key={o.days} value={o.days}>{o.label}</option>)}
                   </select>
@@ -1147,12 +1207,7 @@ export default function DealerDashboard({ user, onOpenAuth, onNavigate }) {
               <button type="button" aria-label="Notifications" data-testid="dealer-header-bell" className="lg:hidden absolute right-0 top-0 flex h-11 w-11 items-center justify-center sm:static rounded-xl border border-[var(--dcc-border)] bg-white hover:bg-[#F6FAF9] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#176B87]" onClick={() => { window.location.assign('/notifications'); }}>
                 <Bell className="w-5 h-5 text-[#44566A]" aria-hidden="true" />
               </button>
-              {activeSection !== 'inventory' && activeSection !== 'overview' && (
-                <button type="button" onClick={() => setActiveSection('inventory')} className="hidden min-h-11 items-center justify-center gap-2 rounded-xl bg-[#176B87] px-4 py-2 font-medium text-white hover:bg-[#12576D] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#176B87] sm:flex">
-                  <Car className="w-5 h-5" aria-hidden="true" />
-                  Manage Inventory
-                </button>
-              )}
+
             </div>
           </div>
 
@@ -1193,15 +1248,16 @@ export default function DealerDashboard({ user, onOpenAuth, onNavigate }) {
               <DealerOverview
                 data={commandCentre as any} loading={loading || periodLoading} days={period}
                 verification={user?.role === 'dealer' ? (dealerApprovalStatus === 'approved' && !dealerAccessRestricted ? 'approved' : dealerApprovalStatus === 'pending' ? 'review' : 'unknown') : 'unknown'}
-                onOpen={(section) => setActiveSection(section)} canUseApprovedActions={dealerApprovalGranted && !dealerAccessBlocked} onInventoryFilter={(status, performance = 'all') => { setInvQuery(''); setInvStatus(status); setInvPerformance(performance); setInventoryPage(1); setSelectedIds([]); setActiveSection('inventory'); }} onRequestFeature={openFeaturingRequest} onAdd={() => openListingForm({ mode: 'create' })} onEdit={(id) => openListingForm({ mode: 'edit', id })}
+                onOpen={(section) => { if (section === 'inventory') { setInvQuery(''); setInvStatus('all'); setInvPerformance('all'); setInventoryPage(1); } setActiveSection(section); }} canUseApprovedActions={dealerApprovalGranted && !dealerAccessBlocked} onInventoryFilter={(status, performance = 'all') => { setInvQuery(''); setInvStatus(status); setInvPerformance(performance); setInventoryPage(1); setSelectedIds([]); setActiveSection('inventory'); }} onRequestFeature={openFeaturingRequest} onAdd={() => openListingForm({ mode: 'create' })} onEdit={(id) => { const row = myListings.find(c => String(c.id || c._id) === id); if (row?.status === 'sold') { setInvQuery(''); setInvPerformance('all'); setInvStatus('sold'); setActiveSection('inventory'); } else openListingForm({ mode: 'edit', id }); }}
                 listings={myListings as any} listingsState={listingsError ? 'error' : listingsLoaded ? 'ready' : 'loading'} onRetryListings={() => setListingsRetry((n) => n + 1)}
                 leads={leads as any} leadsState={leadsError ? 'error' : leadsLoaded ? 'ready' : 'loading'} onRetryLeads={loadLeads}
                 onTab={() => { /* the tab choice is local to the table */ }}
-                financialPanel={<CommandCentrePanel placement="financial" hideAttention hideBusiness data={commandCentre} loading={loading} unavailable={commandCentreFailed} onOpen={(section) => setActiveSection(section)} onRetry={loadDashboard} />}
-                supportPanels={<CommandCentrePanel placement="support" hideAttention hideBusiness data={commandCentre} loading={loading} unavailable={commandCentreFailed} onOpen={(section) => setActiveSection(section)} onRetry={loadDashboard} />}
+                financialPanel={dealerApprovalGranted && <CommandCentrePanel placement="financial" hideAttention hideBusiness data={commandCentre} loading={loading} unavailable={commandCentreFailed} onOpen={(section) => setActiveSection(section)} onRetry={loadDashboard} />}
+                supportPanels={dealerApprovalGranted && <CommandCentrePanel placement="support" hideAttention hideBusiness data={commandCentre} loading={loading} unavailable={commandCentreFailed} onOpen={(section) => setActiveSection(section)} onRetry={loadDashboard} />}
               />
 
-              {/* Business summary: real figures only. "—" = unavailable, 0 = a genuine zero, skeleton = still loading. */}
+              {!commandCentre && !loading && dashboard && dealerApprovalGranted && <div className="dcc-legacy-fallback">
+              {/* Fallback business summary: real figures only. "—" = unavailable, 0 = a genuine zero, skeleton = still loading. */}
               <div className="dcc-summary-grid mt-4 mb-5 grid grid-cols-2 gap-3 sm:mb-6 sm:gap-4 xl:grid-cols-4">
                 {showViews && (
                 <StatCard title="Total Views" loading={loading} value={ov?.totalViews == null ? '—' : Number(ov.totalViews).toLocaleString('en-KE')} caption="All time, across your listings" icon={Eye} />
@@ -1271,6 +1327,7 @@ export default function DealerDashboard({ user, onOpenAuth, onNavigate }) {
                 </section>
 
               </div>
+              </div>}
             </div>
             );
           })()}
@@ -1445,7 +1502,7 @@ export default function DealerDashboard({ user, onOpenAuth, onNavigate }) {
                       const isAuctionListing = Boolean(car.isAuction || car.hasAuction || car.has_auction || (aStatus && aStatus !== 'none' && aStatus !== 'draft') || bids > 0);
                       const isSoldListing = car.status === 'sold';
                       const statusText = dealerStatusLabel(car.status);
-                      const canPause = ['available', 'active', 'published'].includes(car.status) && !isAuctionListing;
+                      const canPause = dealerApprovalGranted && ['available', 'active', 'published'].includes(car.status) && !isAuctionListing;
                       const dealerMayPublish = dealerApprovalGranted && !dealerAccessBlocked; // Slice 3: a dealer still pending approval keeps private drafts; publishing opens after approval (the server enforces it too)
                       const canPublish = ['hidden', 'paused', 'draft'].includes(car.status) && !isAuctionListing && dealerMayPublish;
                       const draftAwaitingApproval = car.status === 'draft' && !dealerMayPublish;
@@ -1475,7 +1532,7 @@ export default function DealerDashboard({ user, onOpenAuth, onNavigate }) {
                             </div>
                             <ListingStatusBadge status={car.status} label={statusText} className="dcc-inventory-status" />
                             <div className="dcc-inventory-actions">
-                              {!isSoldListing && !isAuctionListing && car.status !== 'draft' && (
+                              {dealerMayPublish && !isSoldListing && !isAuctionListing && car.status !== 'draft' && (
                                 <button type="button" onClick={() => { setSoldError(null); setSoldBuyer(''); setSoldPrice(''); setSoldTargetId(carId); }} className="px-3 py-1 text-xs font-bold text-emerald-800 border border-emerald-300 rounded-lg hover:bg-emerald-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0A3340]" aria-label={`Mark ${vehicleDisplayName(car)} as sold`}>Mark sold</button>
                               )}
                               {canPause && <button type="button" disabled={Boolean(visibilityBusyId)} onClick={() => changeVisibility(car, 'pause')} className="px-3 py-1 text-xs font-bold text-[#0A3340] border border-[#B9D3CF] rounded-lg hover:bg-[#EEF7F5] disabled:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0A3340]" aria-label={`Pause ${vehicleDisplayName(car)}`} data-testid="listing-pause">{visBusy ? 'Pausing…' : 'Pause'}</button>}
@@ -1557,18 +1614,17 @@ export default function DealerDashboard({ user, onOpenAuth, onNavigate }) {
                   )}
                 </>
               )}
-              {!listingForm && <VehicleRequestsPanel vehicles={(myListings as any[]).filter((l) => l.status !== 'sold')} onCancel={() => setActiveSection('overview')} />}
+              {!listingForm && dealerApprovalGranted && !dealerAccessBlocked && <VehicleRequestsPanel vehicles={(myListings as any[]).filter((l) => l.status !== 'sold')} onCancel={() => setActiveSection('overview')} />}
             </div>
           )}
 
           {activeSection === 'leads' && dealerApprovalGranted && !dealerAccessRestricted && (
-            <LeadsCentre key={leadSessionKey} sessionKey={leadSessionKey} view={leadView} onView={setLeadView} />
+            <LeadsCentre key={leadSessionKey} sessionKey={leadSessionKey} view={leadView} onView={(view) => { setLeadView(view); writeDealerSectionToUrl(view === 'pipeline' ? 'pipeline' : 'leads'); }} />
           )}
 
           {activeSection === 'escrow' && (
             <div className="space-y-4">
               <div>
-                <h2 className="text-xl font-bold text-[#0A3340]">Escrow transactions</h2>
                 <p className="mt-1 text-sm text-[#64748B]">View and manage only the deals associated with your authenticated account. Available actions are supplied by KAYARD.KE’s backend.</p>
               </div>
               <ParticipantEscrowDesk key={user?.id ?? 'signed-out'} initialEscrowId={new URLSearchParams(window.location.search).get('escrowId')} onNavigate={onNavigate} />
@@ -1638,6 +1694,15 @@ export default function DealerDashboard({ user, onOpenAuth, onNavigate }) {
                       }`}>
                         {c.status}
                       </span>
+                      <button type="button" className="dcc-focus min-h-10 rounded-lg border border-[#B9D3CF] bg-white px-3 text-sm font-semibold text-[#12576D]" onClick={() => { setCampaignEditError(null); setCampaignEdit({ id: String(c.id), name: c.name || '', budget: c.budget == null ? '' : String(c.budget), status: c.status || 'draft' }); }} aria-label={`Edit campaign ${c.name}`}>Edit</button>
+                      {campaignEdit?.id === String(c.id) && <form onSubmit={saveCampaign} aria-label="Edit campaign" className="w-full grid gap-3 rounded-xl border border-[#D7E7E4] bg-white p-3 sm:grid-cols-2">
+                        <label className="text-sm font-semibold">Campaign name<input required maxLength={160} value={campaignEdit.name} onChange={e => setCampaignEdit({ ...campaignEdit, name: e.target.value })} className="mt-1 block min-h-11 w-full rounded-lg border border-[#B9D3CF] px-3 font-normal" /></label>
+                        <label className="text-sm font-semibold">Recorded budget (KES)<input required type="number" min="0" step="0.01" value={campaignEdit.budget} onChange={e => setCampaignEdit({ ...campaignEdit, budget: e.target.value })} className="mt-1 block min-h-11 w-full rounded-lg border border-[#B9D3CF] px-3 font-normal" /></label>
+                        <label className="text-sm font-semibold">Record status<select value={campaignEdit.status} onChange={e => setCampaignEdit({ ...campaignEdit, status: e.target.value })} className="mt-1 block min-h-11 w-full rounded-lg border border-[#B9D3CF] bg-white px-3 font-normal">{['draft','scheduled','active','paused','completed','archived'].map(v => <option key={v}>{v}</option>)}</select></label>
+                        <p className="self-end text-xs text-[#475569]">Changing the campaign record does not purchase or deliver advertising.</p>
+                        {campaignEditError && <p role="alert" className="sm:col-span-2 text-sm text-[#B42318]">{campaignEditError}</p>}
+                        <div className="flex gap-2 sm:col-span-2"><button type="submit" disabled={campaignEditBusy} className="min-h-11 rounded-lg bg-[#176B87] px-4 font-semibold text-white disabled:opacity-50">{campaignEditBusy ? 'Saving…' : 'Save changes'}</button><button type="button" disabled={campaignEditBusy} onClick={() => setCampaignEdit(null)} className="min-h-11 rounded-lg border border-[#B9D3CF] px-4">Cancel</button></div>
+                      </form>}
                     </div>
                   ))}
                   <nav aria-label="Campaign pagination" className="flex flex-wrap items-center justify-between gap-2"><span className="text-xs">{filteredCampaigns.length} matching records · Page {currentCampaignPage} of {campaignPages}</span><div className="flex gap-2"><button type="button" disabled={currentCampaignPage === 1} onClick={() => setCampaignPage(currentCampaignPage - 1)} className="min-h-10 rounded border px-3 disabled:opacity-50">Previous</button><button type="button" disabled={currentCampaignPage === campaignPages} onClick={() => setCampaignPage(currentCampaignPage + 1)} className="min-h-10 rounded border px-3 disabled:opacity-50">Next</button></div></nav>
@@ -1729,7 +1794,7 @@ export default function DealerDashboard({ user, onOpenAuth, onNavigate }) {
                   <StatCard title="All-time revenue" value={operations.analytics?.overview?.totalRevenue == null ? '—' : `Ksh ${Number(operations.analytics.overview.totalRevenue).toLocaleString('en-KE')}`} icon={DollarSign} color={colors.emerald} />
                   <StatCard title="All-time sales" value={operations.analytics?.overview?.totalSales ?? '—'} icon={ShoppingCart} color={colors.navy} />
                   <StatCard title="Avg Deal Size" value={operations.analytics?.performance?.avgDealSize == null ? '—' : `Ksh ${Number(operations.analytics.performance.avgDealSize).toLocaleString('en-KE')}`} icon={Target} color={colors.purple} />
-                  <StatCard title="Total Views" value={operations.analytics?.overview?.totalViews ?? '—'} icon={Eye} color={colors.amber} />
+                  <StatCard title="Total Views" value={operations.analytics?.overview?.totalViews == null ? '—' : Number(operations.analytics.overview.totalViews).toLocaleString('en-KE')} icon={Eye} color={colors.amber} />
                 </div>
                 <p className="text-xs text-[#64748B]" data-testid="analytics-scope-note">These are lifetime totals. Sales for a chosen period, the sales trend and recent sales are on <button type="button" className="font-semibold text-[#176B87] underline" onClick={() => setActiveSection('overview')}>Overview</button>.</p>
                 <div className="dcc-operation-panel bg-white rounded-xl border border-[#D7E7E4] p-4 sm:p-6"><h3 className="font-bold text-[#0A3340] mb-4">Top Vehicles by Views</h3>{(operations.analytics?.topVehicles || []).length ? (operations.analytics.topVehicles.map((vehicle) => <div key={vehicle.id} className="flex justify-between py-3 border-b last:border-0 border-[#D7E7E4]"><span className="text-sm text-[#12576D]">{vehicle.title}</span><span className="text-sm font-semibold text-[#0A3340]">{vehicle.views} views</span></div>)) : <p className="text-sm text-[#64748B]">No vehicle analytics yet.</p>}</div>

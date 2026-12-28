@@ -169,9 +169,10 @@ export function summariseLeadsAndOffers({ leads = [], offers = [], dealerId, now
   const fresh = open.filter((l) => l.stage === "new");
   const unanswered = fresh.filter((l) => l.first_response_time === null || l.first_response_time === undefined).filter((l) => nowMs - new Date(l.created_at).getTime() > UNANSWERED_AFTER_MS);
   const awaiting = offers.filter((o) => o.status === "pending" && String(o.recipient_id) === String(dealerId) && (!o.expires_at || new Date(o.expires_at).getTime() > nowMs));
-  const stages = { new: 0, contacted: 0, negotiating: 0, inspectionBooked: 0, reserved: 0, sold: 0, lost: 0 };
-  for (const l of leads) if (Object.prototype.hasOwnProperty.call(stages, l.stage)) stages[l.stage] += 1;
-  return { totalLeads: leads.length, newEnquiries: fresh.length, unansweredLeads: unanswered.length, offersAwaitingDecision: awaiting.length, stages };
+  const stages = { new: 0, contacted: 0, negotiating: 0, test_drive: 0, inspectionBooked: 0, reserved: 0, escrow_started: 0, sold: 0, lost: 0 };
+  const activeLeads = open.filter(l => !["sold", "lost"].includes(l.stage)).length;
+  for (const l of open) if (Object.prototype.hasOwnProperty.call(stages, l.stage)) stages[l.stage] += 1;
+  return { totalLeads: leads.length, activeLeads, newEnquiries: fresh.length, unansweredLeads: unanswered.length, offersAwaitingDecision: awaiting.length, stages };
 }
 
 export function summariseAuctions({ cars = [], paidBidStats = new Map(), outcomes = [], now = new Date() }) {

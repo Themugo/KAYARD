@@ -82,7 +82,7 @@ function ProfileSection({ userId, onCancel }: { userId: string; onCancel?: () =>
       .then((body: any) => {
         if (cancelled) return;
         const d = body?.data;
-        if (!d) { setLoadError(classifyLoadFailure({ status: 500 }, 'dealership profile')); return; }
+        if (body?.success === false || !d || typeof d !== 'object') { setLoadError(classifyLoadFailure({ status: 500 }, 'dealership profile')); return; }
         setForm({ businessName: d.businessName || '', location: d.location || '', bio: d.bio || '', phone: d.phone || '' });
         setSavedPhone(d.phone || '');
         setMedia({ logoUrl: d.logoUrl || null, bannerUrl: d.bannerUrl || null, publiclyVisible: Boolean(d.publiclyVisible) });
@@ -279,7 +279,7 @@ function NotificationsSection({ onCancel }: { onCancel?: () => void } = {}) {
     let live = true;
     setState('loading');
     communicationsAPI.preferences()
-      .then((r: any) => { if (!live) return; const d = r?.data || r; if (!d || typeof d !== 'object') { setState('error'); return; } setPrefs(d); setDraft({}); setState('ready'); })
+      .then((r: any) => { if (!live) return; const d = r?.data || r; if (r?.success === false || !d || typeof d !== 'object' || Array.isArray(d)) { setState('error'); return; } setPrefs(d); setDraft({}); setState('ready'); })
       .catch(() => { if (live) setState('error'); });
     return () => { live = false; };
   }, [retry]);
@@ -416,7 +416,7 @@ function PlanSection() {
     let live = true;
     setState('loading');
     dealerAPI.getSubscription()
-      .then((r: any) => { if (!live) return; setEnt(r?.entitlement || null); setState(r?.entitlement ? 'ready' : 'error'); })
+      .then((r: any) => { if (!live) return; setEnt(r?.success !== false ? r?.entitlement || null : null); setState(r?.success !== false && r?.entitlement ? 'ready' : 'error'); })
       .catch(() => { if (live) setState('error'); });
     return () => { live = false; };
   }, [retry]);

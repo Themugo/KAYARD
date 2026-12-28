@@ -28,7 +28,7 @@ export default function DealerCollectionAccountPanel({ onCancel }: { onCancel?: 
   const set = (k: string) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => setForm((f) => ({ ...f, [k]: e.target.value }));
   const submit = async (e: React.FormEvent) => {
     e.preventDefault(); if (saving || !loaded || loadError) return; setSaving(true); setMsg(null);
-    try { const d: any = await walletAPI.saveDealerAccount(form); setAccount(d.account); setForm((f) => ({ ...f, consumerKey: '', consumerSecret: '', passkey: '' })); setMsg('Saved. KAYARD.KE will verify it before bidders can pay into it.'); }
+    try { const d: any = await walletAPI.saveDealerAccount(form); if (d?.success === false || !d?.account) throw new Error('Account save was not confirmed'); setAccount(d.account); setForm((f) => ({ ...f, consumerKey: '', consumerSecret: '', passkey: '' })); setMsg('Saved. KAYARD.KE will verify it before bidders can pay into it.'); }
     catch (err: any) { setMsg(err?.response?.data?.message || 'Could not save.'); } finally { setSaving(false); }
   };
   const cls = 'mt-1 block min-h-11 w-full rounded-lg border border-[#B9D3CF] px-3 text-sm';

@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Loader2 } from 'lucide-react';
 import * as dealerApi from '../../../services/dealerPlatformApi';
 import FormCancelButton from './FormCancelButton';
@@ -23,24 +23,26 @@ export default function VehicleRequestsPanel({ vehicles, onCancel }: { vehicles:
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [open, setOpen] = useState(false);
+  const submitLock = useRef(false);
 
   const load = useCallback(async () => {
     setLoading(true); setLoadFailed(false);
-    try { const body = await dealerApi.getVehicleRequests(); setRows(body?.data?.items ?? []); } catch { setLoadFailed(true); } finally { setLoading(false); }
+    try { const body = await dealerApi.getVehicleRequests(); if (body?.success === false || !Array.isArray(body?.data?.items)) throw new Error('Invalid requests response'); setRows(body.data.items); } catch { setLoadFailed(true); } finally { setLoading(false); }
   }, []);
   useEffect(() => { if (open) load(); }, [open, load]);
 
   const submit = async (e: React.FormEvent) => {
-    e.preventDefault(); setMsg(null);
-    if (!vehicleId) { setMsg({ ok: false, text: 'Choose the vehicle this is about.' }); return; }
-    setBusy(true);
+    e.preventDefault(); if (submitLock.current) return; setMsg(null);
+    if (!vehicleId || !vehicles.some(v => v.id === vehicleId)) { setMsg({ ok: false, text: 'Choose the vehicle this is about.' }); return; }
+    submitLock.current = true; setBusy(true);
     try {
       const body = await dealerApi.createVehicleRequest({ vehicleId, type, title: title.trim(), details: details.trim() });
+      if (body?.success === false) throw new Error(body.message || 'Request refused');
       setMsg({ ok: true, text: body?.data?.note || 'Request sent to KAYARD.KE.' }); setTitle(''); setDetails(''); await load();
     } catch (err: any) {
       const code = err?.response?.status;
       setMsg({ ok: false, text: code === 403 ? 'You do not have permission to raise vehicle requests.' : code === 429 ? 'Too many requests. Wait a minute and try again.' : err?.response?.data?.message || 'Could not send the request. Please try again.' });
-    } finally { setBusy(false); }
+    } finally { submitLock.current = false; setBusy(false); }
   };
   const label = (v: { title?: string; brand?: string; model?: string; year?: number | string }) => v.title || [v.year, v.brand, v.model].filter(Boolean).join(' ') || 'Vehicle';
 

@@ -28,7 +28,8 @@ export default function DealerBankingPanel({ onCancel }: { onCancel?: () => void
   const savingRef = useRef(false);
 
   const applyStored = (body: any) => {
-    const st = body?.settlement || {};
+    if (body?.success === false || !body?.settlement || typeof body.settlement !== 'object') throw new Error('Invalid settlement response');
+    const st = body.settlement;
     const pd = st.paymentDetails || {};
     setForm({ ...EMPTY, ...Object.fromEntries(KEYS.map((k) => [k, typeof pd[k] === 'string' ? pd[k] : ''])) } as BankingForm);
     setSummary({ bankName: st.bankName || '', bankAccountMasked: st.bankAccountMasked || '', mpesaBusinessMasked: st.mpesaBusinessMasked || '', configured: Boolean(st.configured) });
@@ -73,7 +74,8 @@ export default function DealerBankingPanel({ onCancel }: { onCancel?: () => void
     setSaved(false);
     try {
       const paymentDetails = Object.fromEntries(KEYS.map((k) => [k, form[k].trim()]));
-      await dealerAPI.updateSettlement({ paymentDetails });
+      const response = await dealerAPI.updateSettlement({ paymentDetails });
+      if (response?.success === false) throw new Error(response.message || 'Could not save banking details');
       // Read back from the server so the screen shows what actually persisted, not what was typed.
       applyStored(await dealerAPI.getSettlement());
       setSaved(true);

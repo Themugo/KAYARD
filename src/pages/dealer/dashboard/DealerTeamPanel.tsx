@@ -156,7 +156,6 @@ export default function DealerTeamPanel({ team, onChanged, employmentAvailable =
   return (
     <div className="space-y-5">
       <header>
-        <h2 className="text-lg font-black text-[#0A3340]">Team &amp; Employment</h2>
         <p className="text-sm text-[#475569]">Hire, onboard and manage your dealership staff, their roles and access.</p>
       </header>
 

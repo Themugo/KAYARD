@@ -28,7 +28,7 @@ export default function ReputationCentre(){
     }catch{setNotice('Could not save this action. Please retry.');}finally{setSaving(false);}
   };
   return <section aria-label="Reputation Centre" className="dcc-operation-panel min-w-0 space-y-4 text-[#0A3340]">
-    <header><h2 className="text-xl font-bold">Reputation Centre</h2><p className="text-sm text-[#64748B]">Manage published customer reviews and dealer responses.</p></header>
+    <p className="text-sm text-[#64748B]">Manage published customer reviews and dealer responses.</p>
     {notice&&<p role="status" className={panel}>{notice}</p>}
     <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
       <div className={panel}><p className="text-sm text-[#64748B]">Average rating</p><p className="text-2xl font-bold">{data?.overall.rating?.toFixed(1)??'—'} <Star className="inline text-brand-600" size={20}/></p></div>

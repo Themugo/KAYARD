@@ -658,7 +658,13 @@ export async function updateCampaign(req, res) {
   const existing = await findOne("marketing_campaigns", { id: req.params.campaignId, dealer: req.user.id });
   if (!existing) return res.status(404).json({ success: false, message: "Campaign not found" });
   const updates = {};
-  for (const field of ["name","description","startDate","endDate"]) if (req.body?.[field] !== undefined) updates[field] = String(req.body[field]).trim();
+  if (req.body?.name !== undefined) {
+    const name = String(req.body.name || "").trim();
+    if (name.length < 2 || name.length > 160) return res.status(400).json({ success: false, message: "Campaign name must be between 2 and 160 characters" });
+    updates.name = name;
+  }
+  if (req.body?.description !== undefined) updates.description = String(req.body.description || "").trim().slice(0, 2000);
+  for (const field of ["startDate","endDate"]) if (req.body?.[field] !== undefined) updates[field] = req.body[field] ? String(req.body[field]).trim() : null;
   if (req.body?.budget !== undefined) { const budget = Number(req.body.budget); if (!Number.isFinite(budget) || budget < 0) return res.status(400).json({ success: false, message: "Budget must be a non-negative number" }); updates.budget = budget; }
   if (req.body?.status !== undefined) { if (!["draft","scheduled","active","paused","completed","archived"].includes(req.body.status)) return res.status(400).json({ success: false, message: "Invalid campaign status" }); updates.status = req.body.status; }
   if (Object.keys(updates).length === 0) return res.status(400).json({ success: false, message: "No valid campaign changes supplied" });
