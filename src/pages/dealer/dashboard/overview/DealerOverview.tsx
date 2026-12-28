@@ -52,16 +52,20 @@ const DealerOverview: React.FC<Props> = (p) => {
   const added = d?.period?.inventory?.added; const total = d?.listings?.total;
   const invTrend: Delta | null = isNum(added) && isNum(total)
     ? (added > 0 ? { direction: 'up', text: `+${added}`, label: `${added} ${added === 1 ? 'vehicle' : 'vehicles'} added in the last ${days} days` } : { direction: 'flat', text: '0', label: `No vehicles added in the last ${days} days` }) : null;
+  const inventoryMismatch = p.listingsState === 'ready' && isNum(total) && total !== p.listings.length;
+  const inventoryUnavailable = p.listingsState === 'error' || inventoryMismatch;
+  // A stale/missing aggregate must not show zero when the verified owner list has records.
+  const displayedTotal = p.listingsState === 'ready' && p.listings.length > 0 && (!isNum(total) || total === 0) ? p.listings.length : total;
   const health = healthRows(d?.health, p.verification);
   const attention = (d?.attention || []).slice(0, 6);
   const hasWarning = attention.some((item) => item.severity === 'critical' || item.severity === 'warning');
-  const allClear = !p.loading && !!d && Array.isArray(d.attention) && attention.length === 0 && !d.unavailable?.length;
+  const allClear = !p.loading && !inventoryUnavailable && !!d && Array.isArray(d.attention) && attention.length === 0 && !d.unavailable?.length;
   const summary = (l: NonNullable<OverviewData['listings']>) => `${l.active} published, ${l.pendingApproval} on hold, ${l.sold} sold, ${l.draft} draft`;
   return (
     <div className="dcc dcc-overview-layout" data-testid="dealer-command-overview">
       {/* KPI ROW */}
       <section aria-label="Key figures" className="dcc-kpi-grid grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4" data-testid="kpi-row">
-        <Kpi id="inventory" icon={Car} label="Total Inventory" loading={p.loading} value={d?.listings ? d.listings.total : '—'} trend={invTrend} onOpen={() => p.onInventoryFilter('all')} openLabel="Open inventory" />
+        <Kpi id="inventory" icon={Car} label="Total Inventory" loading={p.loading} value={isNum(displayedTotal) ? displayedTotal : '—'} trend={invTrend} onOpen={() => p.onInventoryFilter('all')} openLabel="Open inventory" />
         {canLeads && <Kpi id="leads" icon={MessageSquare} label="Active Leads" loading={p.loading} value={activeStages ?? '—'} trend={null} onOpen={() => p.onOpen('leads')} openLabel="Open leads" />}
         {p.canUseApprovedActions && (!known || !!sales) && <Kpi id="sales" icon={BarChart3} label={`Completed sales (${days} days)`} loading={p.loading} value={sales ? sales.count : '—'} trend={delta(sales?.count, sales?.previousCount)} />}
         {canFinance && <Kpi id="payouts" icon={Wallet} label={`Payouts (${days} days)`} loading={p.loading} value={d?.period?.payouts ? fmtKes(d.period.payouts.amount) : '—'} trend={delta(d?.period?.payouts?.amount, d?.period?.payouts?.previousAmount, { money: true })} onOpen={() => p.onOpen('banking')} openLabel="Open payouts" />}
@@ -105,16 +109,18 @@ const DealerOverview: React.FC<Props> = (p) => {
         {p.financialPanel}
       </div>
       <div className="dcc-operational-grid">
-        <RecentActivityTabs canInventory={!known || !!d?.listings} canLeads={canLeads} canAuctions={canAuctions} canSales={p.canUseApprovedActions && (!known || !!sales)} summaryLoading={p.loading}
-          listings={p.listings} listingsState={p.listingsState} onRetryListings={p.onRetryListings} leads={p.leads as any} leadsState={p.leadsState} onRetryLeads={p.onRetryLeads}
+        <RecentActivityTabs canInventory={!known || !!d?.listings || p.listings.length > 0} canLeads={canLeads} canAuctions={canAuctions} canSales={p.canUseApprovedActions && (!known || !!sales)} summaryLoading={p.loading}
+          listings={p.listings} listingsState={inventoryMismatch && p.listings.length === 0 ? 'error' : p.listingsState} onRetryListings={p.onRetryListings} leads={p.leads as any} leadsState={p.leadsState} onRetryLeads={p.onRetryLeads}
           auctions={d?.auctions} sales={sales} leadCounts={d?.leadCounts} onTab={p.onTab} onEdit={p.onEdit} onOpen={p.onOpen} />
         {p.supportPanels}
       </div>
       <div className="dcc-secondary-grid">
         <section aria-labelledby="dcc-inv-title" className="dcc-card p-4" data-testid="inventory-overview">
           <div className="flex flex-wrap items-center justify-between gap-2"><h3 id="dcc-inv-title" className="text-[17px] font-bold leading-tight">Inventory overview</h3>{d?.listings && <button type="button" onClick={() => p.onOpen('inventory')} className="dcc-focus min-h-10 text-sm font-semibold text-[var(--dcc-teal-2)]">View inventory <span aria-hidden="true">›</span></button>}</div><p className="text-xs text-[var(--dcc-muted)]">By status</p>
+          {inventoryUnavailable && !p.loading && <div role="status" className="mt-4 rounded-lg bg-[#FEF3F2] p-3 text-sm text-[#7A271A]"><p>Inventory records and summary could not be reconciled. Refresh to verify the current totals.</p><button type="button" className="mt-2 font-semibold underline" onClick={p.onRetryListings}>Refresh inventory</button></div>}
           {p.loading ? <div role="status" aria-label="Loading inventory overview" className="mt-4 h-36 animate-pulse rounded-xl bg-[#EEF3F6]" />
             : !d?.listings ? <p className="mt-6 text-sm text-[var(--dcc-muted)]">Inventory figures are unavailable.</p>
+            : inv.total === 0 && inventoryUnavailable ? null
             : inv.total === 0 ? <div className="mt-6 text-center text-sm text-[var(--dcc-muted)]" data-testid="inventory-empty"><p className="font-semibold text-[var(--dcc-ink)]">No vehicles yet</p><p className="mt-1">Add a vehicle to see your inventory mix.</p></div>
             : (
               <div className="mt-3 flex flex-wrap items-center gap-5">
@@ -130,6 +136,7 @@ const DealerOverview: React.FC<Props> = (p) => {
           <h3 id="dcc-att-title" className="flex items-center gap-2 text-[16px] font-bold">{allClear ? <CheckCircle2 className="h-5 w-5 shrink-0" aria-hidden="true" /> : !p.loading && hasWarning ? <AlertTriangle className="h-5 w-5 shrink-0" aria-hidden="true" /> : <Info className="h-5 w-5 shrink-0" aria-hidden="true" />}{allClear ? 'All caught up' : !p.loading && hasWarning ? 'Needs your attention' : 'Action centre'}</h3>
           {p.loading ? <div role="status" aria-label="Loading actions" className="mt-4 space-y-2">{[0, 1, 2].map((i) => <div key={i} className="h-10 animate-pulse rounded-lg bg-white/70" />)}</div>
             : !d || !Array.isArray(d.attention) || (!attention.length && !!d.unavailable?.length) ? <p className="mt-2 text-sm text-[var(--dcc-muted)]">Actions are temporarily unavailable.</p>
+            : inventoryUnavailable && !attention.length ? <p className="mt-2 text-sm text-[var(--dcc-muted)]">Inventory needs verification before all actions can be confirmed.</p>
             : allClear ? <p role="status" className="mt-2 text-sm" data-testid="attention-empty">No outstanding actions.</p>
             : <ul className="mt-3 space-y-1.5" data-testid="attention-queue">{attention.map((it) => { const Icon = ATT_ICON[it.target.section] || Info; return (
                 <li key={it.id}><button type="button" onClick={() => p.onOpen(it.target.section)} className="dcc-focus flex min-h-[44px] w-full items-center gap-3 rounded-xl bg-white px-3 py-2 text-left text-sm hover:shadow-sm" data-testid={`attention-${it.id}`}>

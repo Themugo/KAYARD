@@ -3,7 +3,7 @@ import express from "express";
 import { protect, optionalAuth } from "../middleware/auth.js";
 import { dealerBusinessOnly } from "../middleware/dealerIsolation.js"; // PHASE 13D (DI-2)
 import { dealerOrgAccess, requireApprovedDealer } from "../middleware/dealerOrgAccess.js";
-import { dealerWorkspaceAccess, myWorkspaceHandler } from "../middleware/dealerWorkspace.js";
+import { dealerWorkspaceAccess, myWorkspaceHandler, requireDealerWorkspaceIdentity } from "../middleware/dealerWorkspace.js";
 import asyncHandler from "../middleware/asyncHandler.js";
 import { listingUpload, handleListingUploadError, cleanupUploadsOnError } from "../middleware/upload.js";
 import { uploadTimeout } from "../middleware/timeout.js";
@@ -101,17 +101,17 @@ const requireDealerWorkspaceEligibility = (req, res, next) => {
 router.get("/my-workspace", protect, asyncHandler(myWorkspaceHandler));
 
 // Command centre: any member holding at least one permission that unlocks a section; each section is filtered server-side.
-router.get("/command-centre", protect, dealerWorkspaceAccess(["canListCars", "canEditCars", "canChatBuyers", "canViewEarnings", "canManageTeam"]), requireDealerWorkspaceEligibility, asyncHandler(getCommandCentre));
+router.get("/command-centre", protect, dealerWorkspaceAccess(["canListCars", "canEditCars", "canChatBuyers", "canViewEarnings", "canManageTeam"]), requireDealerWorkspaceIdentity, requireDealerWorkspaceEligibility, asyncHandler(getCommandCentre));
 
 // Dashboard
-router.get("/dashboard", protect, dealerWorkspaceAccess(["canViewEarnings"]), requireDealerWorkspaceEligibility, asyncHandler(getDealerDashboard));
+router.get("/dashboard", protect, dealerWorkspaceAccess(["canViewEarnings"]), requireDealerWorkspaceIdentity, requireDealerWorkspaceEligibility, asyncHandler(getDealerDashboard));
 
 // Profile
 router.get("/profile/:dealerId", optionalAuth, asyncHandler(getDealerProfile));
 router.put("/profile/:dealerId", protect, createLimiter, stepUpLimiter, asyncHandler(updateDealerProfile));
 
 // Inventory
-router.get("/inventory", protect, dealerWorkspaceAccess(["canListCars","canEditCars","canDeleteCars","canManageAuctions"]), requireDealerWorkspaceEligibility, asyncHandler(getInventory));
+router.get("/inventory", protect, dealerWorkspaceAccess(["canListCars","canEditCars","canDeleteCars","canManageAuctions"]), requireDealerWorkspaceIdentity, requireDealerWorkspaceEligibility, asyncHandler(getInventory));
 router.post("/inventory", protect, dealerWorkspaceAccess(["canListCars"]), requireDealerVerification, uploadLimiter, uploadTimeout, cleanupUploadsOnError, listingUpload.array("images", MAX_LISTING_IMAGES_PER_REQUEST), handleListingUploadError, validateCar, createLimiter, asyncHandler(createListing));
 router.put("/inventory/:listingId", protect, dealerWorkspaceAccess(["canEditCars"]), requireDealerWorkspaceEligibility, validateCar, createLimiter, asyncHandler(updateListing));
 router.delete("/inventory/:listingId", protect, dealerWorkspaceAccess(["canDeleteCars"]), requireDealerWorkspaceEligibility, createLimiter, asyncHandler(deleteListing));

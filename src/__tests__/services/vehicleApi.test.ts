@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { getCars, getCarById, createCar, updateCar, addCarImages, deleteCarImage, deleteCar, mapBackendCarToVehicle, VehicleApiError, BackendCar } from '../../services/vehicleApi';
+import { getCars, getCarById, getMyListings, createCar, updateCar, addCarImages, deleteCarImage, deleteCar, mapBackendCarToVehicle, VehicleApiError, BackendCar } from '../../services/vehicleApi';
 import { HttpRequestError, request } from '../../api/httpRequest';
 
 vi.mock('../../api/httpRequest', async () => {
@@ -17,6 +17,24 @@ const requestMock = vi.mocked(request);
  * see vehicleApi.ts's file header for the full correction story.
  */
 
+
+describe('vehicleApi.getMyListings - preserve actual inventory / distinguish errors', () => {
+  afterEach(() => { requestMock.mockReset(); });
+  it('returns the signed-in owner rows unchanged, including images and listing ids', async () => {
+    const data = [{ id: 'owned-1', status: 'available', images: [{ url: 'https://example.test/photo.jpg' }] }];
+    requestMock.mockResolvedValueOnce({ success: true, data });
+    expect(await getMyListings()).toEqual(data);
+    expect(requestMock).toHaveBeenCalledWith('/api/cars/my-listings', { method: 'GET' });
+  });
+  it.each([null, {}, { success: false, data: [] }, { success: true, data: {} }])('rejects invalid response %j instead of returning empty stock', async (body) => {
+    requestMock.mockResolvedValueOnce(body);
+    await expect(getMyListings()).rejects.toBeInstanceOf(VehicleApiError);
+  });
+  it('accepts a verified empty collection', async () => {
+    requestMock.mockResolvedValueOnce({ success: true, data: [] });
+    expect(await getMyListings()).toEqual([]);
+  });
+});
 
 describe('vehicleApi.getCars - real request shape', () => {
   afterEach(() => { vi.restoreAllMocks(); requestMock.mockReset(); });

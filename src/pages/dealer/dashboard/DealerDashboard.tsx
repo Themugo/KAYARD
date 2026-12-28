@@ -13,6 +13,8 @@ import {
 } from 'lucide-react';
 import * as dealerApi from '../../../services/dealerPlatformApi';
 import { useAuth } from '../../../context/AuthContext';
+import { isStaffRole } from '../../../utils/staffRoles';
+import { permittedAdminPaths } from '../../../components/admin/adminNavigation';
 import { useBrandingSafe } from '../../../context/BrandingContext';
 import DealerListingForm from './DealerListingForm';
 import DealerSettingsPanel from './DealerSettingsPanel';
@@ -361,10 +363,33 @@ const writeListingFormToUrl = (state: ListingFormState) => {
 
 export default function DealerDashboard(props) {
   const { user } = props;
+  // Platform staff have their own admin inventory, not a dealership identity. Never
+  // mount the owner workspace or query owner-scoped records for another account type.
+  if (user && user.role !== 'dealer') return <DealerAccountRequired user={user} onNavigate={props.onNavigate} />;
   let organisation = '';
   try { organisation = window.localStorage.getItem('kayard_dealer_org') || ''; } catch { /* storage unavailable */ }
   const sessionKey = JSON.stringify([user?.id || user?._id || '', user?.role, user?.status, user?.accessState, user?.dealerApprovalStatus, organisation]);
   return <DealerWorkspace key={sessionKey} {...props} />;
+}
+
+function DealerAccountRequired({ user, onNavigate }) {
+  const { signOut } = useAuth();
+  const staff = isStaffRole(user.role);
+  const adminPaths = staff ? permittedAdminPaths(user) : new Set<string>();
+  return (
+    <main className="mx-auto my-12 max-w-xl rounded-2xl border border-[#B9D3CF] bg-white p-6 text-[#0A3340] shadow-sm sm:p-8" data-testid="dealer-account-required">
+      <Shield className="mb-4 h-8 w-8 text-[#0E6F68]" aria-hidden="true" />
+      <h1 className="text-2xl font-bold">Dealer account required</h1>
+      <p className="mt-3 text-sm leading-relaxed">{staff
+        ? `You are signed in as ${user.name || 'a platform administrator'}. Administration is separate from dealership ownership. Your dealer inventory has not been loaded; use the administration listings area, or sign in to the correct dealership account.`
+        : 'Your current account is not a dealership owner. Use the dealership team workspace if you have an active membership, or sign in to your dealer account.'}</p>
+      <div className="mt-6 flex flex-wrap gap-3">
+        {staff ? <a className="rounded-lg bg-[#0A3340] px-4 py-2 font-semibold text-white" href={adminPaths.has('/admin/cars') ? '/admin/cars' : '/admin'}>{adminPaths.has('/admin/cars') ? 'Open administration listings' : 'Open administration'}</a>
+          : <button type="button" className="rounded-lg bg-[#0A3340] px-4 py-2 font-semibold text-white" onClick={() => onNavigate('dealership-workspace')}>Open dealership team workspace</button>}
+        <button type="button" className="rounded-lg border border-[#B9D3CF] px-4 py-2 font-semibold" onClick={() => signOut()}>Sign out to switch accounts</button>
+      </div>
+    </main>
+  );
 }
 
 function DealerWorkspace({ user, onOpenAuth, onNavigate }) {
@@ -378,7 +403,7 @@ function DealerWorkspace({ user, onOpenAuth, onNavigate }) {
   const dealerAccessRestricted = user?.role === 'dealer' && ((user?.accessState || 'active') !== 'active' || ['restricted', 'suspended'].includes(dealerApprovalStatus));
   const dealerApprovalUnavailable = user?.role === 'dealer' && dealerApprovalStatus === 'unavailable';
   const dealerApplicationRejected = user?.role === 'dealer' && dealerApprovalStatus === 'rejected';
-  const dealerApprovalGranted = user?.role !== 'dealer' || dealerApprovalStatus === 'approved';
+  const dealerApprovalGranted = user?.role === 'dealer' && dealerApprovalStatus === 'approved';
   const dealerApprovalPending = user?.role === 'dealer' && dealerApprovalStatus === 'pending' && !dealerAccessRestricted && !dealerApplicationRejected;
   const dealerAccessBlocked = dealerAccessRestricted || dealerApplicationRejected;
   const visibleDealerNavGroups = dealerApprovalGranted ? DEALER_NAV_GROUPS : PENDING_DEALER_NAV_GROUPS;
@@ -519,6 +544,18 @@ function DealerWorkspace({ user, onOpenAuth, onNavigate }) {
   const [listingsError, setListingsError] = useState(null);
   const [listingsLoaded, setListingsLoaded] = useState(false);
   const [listingsRetry, setListingsRetry] = useState(0);
+  const retryInventory = () => { setListingsLoaded(false); setListingsRetry((n) => n + 1); loadDashboard(); };
+  const previousInventorySection = useRef(activeSection);
+  useEffect(() => {
+    if (previousInventorySection.current === activeSection) return;
+    previousInventorySection.current = activeSection;
+    if (user && !dealerAccessBlocked && (activeSection === 'inventory' || activeSection === 'overview')) {
+      setListingsLoaded(false);
+      loadDashboard();
+    }
+  }, [activeSection, user, dealerAccessBlocked]);
+  const inventoryMissing = listingsLoaded && !listingsError && myListings.length === 0 && Number(commandCentre?.listings?.total) > 0;
+  const inventoryError = listingsError || (inventoryMissing ? 'Your dashboard reports existing vehicles, but inventory records could not be reconciled. Refresh both sources before making changes.' : null);
   const photosChangedRef = React.useRef(false);
   const [deleteTargetId, setDeleteTargetId] = useState<string | null>(null);
   const [invQuery, setInvQuery] = useState('');
@@ -874,7 +911,7 @@ function DealerWorkspace({ user, onOpenAuth, onNavigate }) {
   const fetchCommandCentre = async (days: number = period): Promise<{ data: CommandCentreData | null; failed: boolean }> => {
     try {
       const body = await dealerApi.getCommandCentre(days === 30 ? undefined : days);
-      return body?.data ? { data: body.data as CommandCentreData, failed: false } : { data: null, failed: true };
+      return body?.success !== false && body?.data && typeof body.data === 'object' && !Array.isArray(body.data) ? { data: body.data as CommandCentreData, failed: false } : { data: null, failed: true };
     } catch (err) {
       return { data: null, failed: (err as { status?: number })?.status !== 403 };
     }
@@ -912,8 +949,9 @@ function DealerWorkspace({ user, onOpenAuth, onNavigate }) {
       }
       if (legacy.err && !cc.data) throw legacy.err;
       // dealerPlatformApi resolves the response body: { success, data: <dashboard> }.
-      if (!legacy.err && !legacy.body?.data && !cc.data) throw new Error('Dashboard response had no data');
-      setDashboard(!legacy.err && legacy.body?.data ? legacy.body.data : dashboardFromCommandCentre(cc.data as CommandCentreData));
+      const legacyValid = !legacy.err && legacy.body?.success !== false && legacy.body?.data && typeof legacy.body.data === 'object' && !Array.isArray(legacy.body.data);
+      if (!legacyValid && !cc.data) throw new Error('Dashboard response had no data');
+      setDashboard(legacyValid ? legacy.body.data : dashboardFromCommandCentre(cc.data as CommandCentreData));
     } catch (err) {
       // Keep the failure visible instead of replacing unavailable data
       // with invented or stale business figures. A refusal (403) or an expired
@@ -1010,7 +1048,7 @@ function DealerWorkspace({ user, onOpenAuth, onNavigate }) {
   const leadBadge = commandCentre?.leads?.newEnquiries ?? (!commandCentre ? dashboard?.overview?.leads?.new : undefined);
   const invBadge = commandCentre?.listings?.total;
   const auctionBadge = commandCentre?.auctions?.active;
-  const accountState = user?.role === 'dealer' ? (dealerApprovalStatus === 'approved' && !dealerAccessRestricted ? 'Active' : dealerApprovalStatus === 'pending' ? 'In review' : null) : 'Active';
+  const accountState = dealerApprovalStatus === 'approved' && !dealerAccessRestricted ? 'Active' : dealerApprovalStatus === 'pending' ? 'In review' : null;
   const compact = sidebarCollapsed && !mobileNavOpen;
 
   return (
@@ -1249,7 +1287,7 @@ function DealerWorkspace({ user, onOpenAuth, onNavigate }) {
                 data={commandCentre as any} loading={loading || periodLoading} days={period}
                 verification={user?.role === 'dealer' ? (dealerApprovalStatus === 'approved' && !dealerAccessRestricted ? 'approved' : dealerApprovalStatus === 'pending' ? 'review' : 'unknown') : 'unknown'}
                 onOpen={(section) => { if (section === 'inventory') { setInvQuery(''); setInvStatus('all'); setInvPerformance('all'); setInventoryPage(1); } setActiveSection(section); }} canUseApprovedActions={dealerApprovalGranted && !dealerAccessBlocked} onInventoryFilter={(status, performance = 'all') => { setInvQuery(''); setInvStatus(status); setInvPerformance(performance); setInventoryPage(1); setSelectedIds([]); setActiveSection('inventory'); }} onRequestFeature={openFeaturingRequest} onAdd={() => openListingForm({ mode: 'create' })} onEdit={(id) => { const row = myListings.find(c => String(c.id || c._id) === id); if (row?.status === 'sold') { setInvQuery(''); setInvPerformance('all'); setInvStatus('sold'); setActiveSection('inventory'); } else openListingForm({ mode: 'edit', id }); }}
-                listings={myListings as any} listingsState={listingsError ? 'error' : listingsLoaded ? 'ready' : 'loading'} onRetryListings={() => setListingsRetry((n) => n + 1)}
+                listings={myListings as any} listingsState={inventoryError ? 'error' : listingsLoaded ? 'ready' : 'loading'} onRetryListings={retryInventory}
                 leads={leads as any} leadsState={leadsError ? 'error' : leadsLoaded ? 'ready' : 'loading'} onRetryLeads={loadLeads}
                 onTab={() => { /* the tab choice is local to the table */ }}
                 financialPanel={dealerApprovalGranted && <CommandCentrePanel placement="financial" hideAttention hideBusiness data={commandCentre} loading={loading} unavailable={commandCentreFailed} onOpen={(section) => setActiveSection(section)} onRetry={loadDashboard} />}
@@ -1357,7 +1395,7 @@ function DealerWorkspace({ user, onOpenAuth, onNavigate }) {
                   had no onClick handler at all - removed rather than
                   left as dead UI, since no real filtering logic
                   exists here to wire it to. */}
-              {listingForm && (listingForm.mode === 'create' || (!listingsLoading && !listingsError && listingsLoaded)) ? (
+              {listingForm && (listingForm.mode === 'create' || (!listingsLoading && !inventoryError && listingsLoaded)) ? (
                 listingForm.mode === 'edit' && !myListings.find((c) => String(c.id || c._id) === listingForm.id) ? (
                   <div className="text-center py-12">
                     <p className="text-sm text-[#64748B] mb-3">This listing was not found in your inventory.</p>
@@ -1380,14 +1418,14 @@ function DealerWorkspace({ user, onOpenAuth, onNavigate }) {
                     }}
                   />
                 )
-              ) : listingsLoading ? (
+              ) : listingsLoading || (!listingsLoaded && !inventoryError) ? (
                 <div className="flex items-center justify-center py-12">
                   <Loader2 className="w-6 h-6 text-[#176B87] animate-spin" />
                 </div>
-              ) : listingsError ? (
+              ) : inventoryError ? (
                 <div className="text-center py-12">
-                  <p className="text-sm text-[#64748B] mb-3">{listingsError}</p>
-                  <button onClick={() => setListingsRetry((attempt) => attempt + 1)} className="text-xs font-bold text-[#176B87]">Try Again</button>
+                  <p className="text-sm text-[#64748B] mb-3">{inventoryError}</p>
+                  <button onClick={retryInventory} className="text-xs font-bold text-[#176B87]">Try Again</button>
                 </div>
               ) : (
                 <>

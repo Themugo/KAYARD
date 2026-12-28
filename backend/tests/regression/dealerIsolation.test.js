@@ -229,6 +229,17 @@ describe("Workstream A — /api/dealer-platform business routes", () => {
     });
   }
   test.each(PLATFORM_BUSINESS_ROUTES)("dealer owner keeps %s %s", async (m, p, b) => { expect(passedGuard(await call(m, p, D1, b))).toBe(true); });
+  test.each(["/command-centre", "/dashboard", "/inventory"])("platform staff cannot read owner-scoped %s as their own dealership", async (path) => {
+    for (const actor of [ADMIN, MARKETING]) {
+      const r = await call("GET", "/api/dealer-platform" + path, actor);
+      expect(r.status).toBe(403);
+      expect(r.json.code).toBe("DEALER_WORKSPACE_ACCOUNT_REQUIRED");
+    }
+    expect(passedGuard(await call("GET", "/api/dealer-platform" + path, D1))).toBe(true);
+  });
+  test("authorized team inventory remains scoped to its dealership, not the personal identity", async () => {
+    expect(passedGuard(await call("GET", "/api/dealer-platform/inventory", M1))).toBe(true);
+  });
   test("organisation team routes: owner allowed, member without canManageTeam refused (14.7); private seller, buyer and suspended/unrelated denied", async () => {
     expect(passedGuard(await call("GET", "/api/dealer-platform/team", D1))).toBe(true);
     // 14.7: the roster exposes invite emails and permission sets, so it needs canManageTeam; M1 holds only canListCars.
