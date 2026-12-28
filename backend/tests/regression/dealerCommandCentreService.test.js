@@ -95,6 +95,14 @@ describe("business, leads, offers, auctions, team", () => {
       offers: [{ status: "pending", recipient_id: "d1", expires_at: "2026-11-30T00:00:00Z" }, { status: "pending", recipient_id: "buyer" }, { status: "pending", recipient_id: "d1", expires_at: "2026-11-01T00:00:00Z" }, { status: "accepted", recipient_id: "d1" }] });
     expect(r).toMatchObject({ newEnquiries: 3, unansweredLeads: 1, offersAwaitingDecision: 1, totalLeads: 5 });
   });
+  test("active leads use current non-archived stages including test drives and escrow", () => {
+    const r = S.summariseLeadsAndOffers({ leads: [
+      { stage: "new" }, { stage: "test_drive" }, { stage: "escrow_started" }, { stage: "reserved" },
+      { stage: "new", archived: true }, { stage: "lost" }, { stage: "sold" },
+    ] });
+    expect(r.activeLeads).toBe(4);
+    expect(r.stages).toMatchObject({ new: 1, test_drive: 1, escrow_started: 1, reserved: 1 });
+  });
   test("auctions: valid bids come from paid bids; ended live auctions are completed", () => {
     const a = S.summariseAuctions({ now: NOW, cars: [
       { id: "a", title: "A", auction_status: "live", auction_end: "2026-11-23T00:00:00Z" }, { id: "b", title: "B", auction_status: "live", auction_end: "2026-11-21T00:00:00Z" },

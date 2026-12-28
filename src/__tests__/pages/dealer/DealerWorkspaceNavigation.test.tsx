@@ -17,9 +17,10 @@ vi.mock('../../../services/dealerPlatformApi', () => ({
   getTeamMembers: vi.fn().mockResolvedValue({ data: [] }), getEmploymentRecords: vi.fn().mockResolvedValue({ data: { events: [] } }), getTeamRoles: vi.fn().mockRejectedValue(new Error('x')),
   getReputation: vi.fn().mockResolvedValue({ data: {} }),
   getMarketingCampaigns: vi.fn().mockResolvedValue({ success: true, data: { items: [{ id: 'm1', name: 'Spring promo', status: 'draft' }] } }),
-  getDealerAnalytics: vi.fn().mockResolvedValue({ data: {} }),
+  getDealerAnalytics: vi.fn().mockResolvedValue({ data: { overview: { totalViews: 1200 } } }),
   updateLead: vi.fn(),
   createCampaign: vi.fn(),
+  updateCampaign: vi.fn(),
 }));
 vi.mock('../../../services/vehicleApi', () => ({ getMyListings: vi.fn().mockResolvedValue([]) }));
 vi.mock('../../../features/escrow/ParticipantEscrowDesk', () => ({ ParticipantEscrowDesk: () => <div>escrow desk</div> }));
@@ -184,7 +185,9 @@ describe('Dealer workspace navigation (Phase 14.2)', () => {
   it('overview metrics come from the backend body { success, data } shape', async () => {
     renderIt();
     expect((await screen.findAllByText('4')).length).toBeGreaterThan(0);
-    expect(screen.getByText('1,200')).toBeTruthy();
+    expect(screen.queryByText('1,200')).toBeNull();
+    fireEvent.click(within(await nav()).getByRole('button', { name: 'Reports & Analytics' }));
+    expect(await screen.findByText('1,200')).toBeTruthy();
   });
 
   it('Leads, Customers and Marketing read { data: { items } } and render the records instead of a load error', async () => {
@@ -198,6 +201,26 @@ describe('Dealer workspace navigation (Phase 14.2)', () => {
     fireEvent.click(within(n).getByRole('button', { name: 'Marketing' }));
     expect(await screen.findByText('Spring promo')).toBeTruthy();
     expect(screen.queryByText(/Could not load your campaigns/)).toBeNull();
+  });
+
+  it('keeps the campaign editor open after an explicit API rejection, then reloads the saved record', async () => {
+    const api = await import('../../../services/dealerPlatformApi');
+    const update = vi.mocked(api.updateCampaign);
+    update.mockResolvedValueOnce({ success: false, message: 'Campaign rejected' } as any);
+    update.mockResolvedValueOnce({ success: true, data: { id: 'm1', name: 'Updated promo', budget: 1500, status: 'draft' } } as any);
+    renderIt();
+    fireEvent.click(within(await nav()).getByRole('button', { name: 'Marketing' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Edit campaign Spring promo' }));
+    fireEvent.change(screen.getByLabelText('Campaign name'), { target: { value: 'Updated promo' } });
+    fireEvent.change(screen.getByLabelText('Recorded budget (KES)'), { target: { value: '1500' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save changes' }));
+    expect(await screen.findByRole('alert')).toBeTruthy();
+    expect(screen.getByRole('form', { name: 'Edit campaign' })).toBeTruthy();
+    vi.mocked(api.getMarketingCampaigns).mockResolvedValueOnce({ success: true, data: { items: [{ id: 'm1', name: 'Updated promo', budget: 1500, status: 'draft' }] } } as any);
+    fireEvent.click(screen.getByRole('button', { name: 'Save changes' }));
+    expect(await screen.findByText('Updated promo')).toBeTruthy();
+    expect(update).toHaveBeenLastCalledWith('m1', { name: 'Updated promo', budget: 1500, status: 'draft' });
+    await waitFor(() => expect(screen.queryByRole('form', { name: 'Edit campaign' })).toBeNull());
   });
 
   it('no legacy "Add Listing" control exists; Manage Inventory opens the inventory, which offers the real Add vehicle form (Phase 14.4)', async () => {
@@ -218,7 +241,8 @@ describe('Dealer workspace navigation (Phase 14.2)', () => {
     expect(screen.queryByText('Total Leads')).toBeNull(); // the old duplicate card is gone; Active Leads is the one lead figure
     // The command-centre KPI is the open pipeline (new → reserved), a different figure from the legacy all-time "Total Leads" card.
     expect(screen.getByText('Active Leads')).toBeTruthy();
-    expect(screen.getByText('Revenue (released escrow, all time)')).toBeTruthy();
+    expect(screen.queryByText('Revenue (released escrow, all time)')).toBeNull();
+    expect(screen.getByTestId('fin-revenue')).toBeTruthy();
     expect(screen.queryByText(/This Month/)).toBeNull();
     expect(screen.queryByRole('button', { name: /Total Views/ })).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: /Active Leads/ }));

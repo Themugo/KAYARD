@@ -27,7 +27,7 @@ export const fmtKes = (n: number | null | undefined) => (isNum(n) ? `KES ${Math.
 /** 2,450,000 → 2.5M · 950,000 → 950K · 1,200 → 1.2K (axis labels only). */
 export const fmtCompact = (n: number) => {
   const a = Math.abs(n);
-  const r = (x: number) => String(Math.round(x * 10) / 10).replace(/\.0$/, '');
+  const r = (x: number) => String(Math.round(x * 100) / 100).replace(/\.0$/, '');
   return a >= 1_000_000 ? `${r(n / 1_000_000)}M` : a >= 1_000 ? `${r(n / 1_000)}K` : String(Math.round(n));
 };
 
@@ -81,9 +81,9 @@ export type HealthRow = { id: string; label: string; percent: number | null; dis
 export function healthRows(health: Health | undefined, verification: 'approved' | 'review' | 'unknown'): HealthRow[] {
   const pct = (v: number | null | undefined, of: number | undefined, what: string) => ({ percent: isNum(v) ? v : null, display: isNum(v) ? `${v}%` : '—', detail: isNum(v) ? `${what} (${of} published)` : of === 0 ? `${what}: no published listings yet` : `${what}: data unavailable` });
   return [
-    { id: 'inventory-quality', label: 'Inventory quality', ...pct(health?.inventoryQuality.percent, health?.inventoryQuality.of, 'Published listings with a price and at least one photo') },
-    { id: 'lead-response', label: 'Lead response (≤ 2 hrs)', percent: null, display: '—', detail: health?.leadResponse.unavailableReason || 'Lead response times are not recorded yet.' },
-    { id: 'listing-performance', label: 'Listing performance', ...pct(health?.listingPerformance.percent, health?.listingPerformance.of, 'Published listings viewed at least once') },
+    { id: 'inventory-quality', label: 'Inventory quality', ...pct(health?.inventoryQuality?.percent, health?.inventoryQuality?.of, 'Published listings with a price and at least one photo') },
+    { id: 'lead-response', label: 'Lead response (≤ 2 hrs)', percent: null, display: '—', detail: health?.leadResponse?.unavailableReason || 'Lead response times are not recorded yet.' },
+    { id: 'listing-performance', label: 'Listing performance', ...pct(health?.listingPerformance?.percent, health?.listingPerformance?.of, 'Published listings viewed at least once') },
     verification === 'approved' ? { id: 'account-compliance', label: 'Account verification', percent: null, display: 'Approved', detail: 'Dealership verification is approved.' }
       : verification === 'review' ? { id: 'account-compliance', label: 'Account verification', percent: null, display: 'In review', detail: 'Verification is in progress.' }
       : { id: 'account-compliance', label: 'Account verification', percent: null, display: '—', detail: 'Verification status is unavailable right now.' },

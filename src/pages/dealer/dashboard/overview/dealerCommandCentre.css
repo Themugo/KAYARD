@@ -317,3 +317,106 @@
 :root[data-theme="dark"][data-dark-ready="true"] .dcc-redesign .dcc-sidebar { background: #063a43; }
 :root[data-theme="dark"][data-dark-ready="true"] .dcc-redesign [data-testid="dealer-sidebar-add-vehicle"] { color: #04282f; }
 :root[data-theme="dark"][data-dark-ready="true"] .dcc-overview-layout .dcc-kpi > span:first-child { color: #74ddd0; }
+
+/* Reference-aligned command centre: one workspace, existing KAYARD identity.
+   The photo is decorative, uses the approved in-repository assets, and never shows sample stock. */
+.dcc-redesign .dcc-workspace-content { padding-block: 12px 24px; }
+.dcc-redesign .dcc-sidebar { background: linear-gradient(165deg,#073d47 0%,#062e39 72%,#084d58 100%); }
+.dcc-redesign .dcc-sidebar [data-testid^="nav-group-"] { min-height: 36px; text-transform: none; letter-spacing: normal; font-size: 12px; }
+.dcc-redesign .dcc-sidebar .dcc-nav-item { min-height: 36px; }
+.dcc-redesign .dcc-welcome {
+  position: relative; isolation: isolate; overflow: hidden; display: grid;
+  grid-template-columns: minmax(0,1fr); align-items: center; gap: 12px;
+  min-height: 148px; padding: 18px; margin-bottom: 12px; border-radius: 12px;
+  color: #fff; background: linear-gradient(115deg,#06323e 0%,#084a56 63%,#06323e 100%);
+  box-shadow: 0 4px 12px #06323e18; border: 1px solid #15515b;
+}
+.dcc-redesign .dcc-welcome::before { display: none; }
+.dcc-redesign .dcc-welcome > div:not(.dcc-welcome-art) { z-index: 1; position: relative; min-width: 0; }
+.dcc-redesign .dcc-welcome h2 { color: white; font-size: clamp(24px,2.4vw,34px); margin-bottom: 6px; letter-spacing: -.025em; }
+.dcc-redesign .dcc-welcome .dcc-hero-accent { color: #13d9ce; }
+.dcc-redesign .dcc-welcome :is(nav,nav span,p,[data-testid="dealer-header-date"],[data-testid="dealer-header-meta"]) { color: #eaf8f7; }
+.dcc-redesign .dcc-welcome [data-testid="dealer-header-meta"] span[data-testid="dealer-verified-chip"] { color: #064d4b; }
+.dcc-redesign .dcc-welcome [data-testid="dealer-header-meta"] > span:not([data-testid="dealer-verified-chip"]) { border: 1px solid #7bafb7; padding: 4px 9px; border-radius: 999px; }
+.dcc-redesign .dcc-welcome .dcc-heading-controls { align-items: center; margin: 0; }
+.dcc-redesign .dcc-welcome #dealer-period { color: #0a3340; background: #fff; max-width: 100%; border: 1px solid #b7e2df; }
+.dcc-redesign .dcc-welcome .dcc-period-label { color: #eaf8f7; }
+.dcc-redesign .dcc-welcome-art { display: none; }
+.dcc-redesign .dcc-section-title { display: flex; align-items: center; gap: 7px; }
+.dcc-redesign .dcc-section-title > svg:first-child { color: var(--dcc-teal-2); flex-shrink: 0; }
+.dcc-redesign .dcc-overview-layout .dcc-sales-panel { min-height: 150px; }
+.dcc-redesign .dcc-overview-layout .dcc-sales-panel [data-testid="sales-empty"] { min-height: 85px; margin-top: 8px; padding: 8px; background: #f0f8f7; border-style: solid; }
+.dcc-redesign .dcc-overview-layout .dcc-quick .dcc-action { min-height: 48px; }
+.dcc-redesign .dcc-overview-layout .dcc-kpi-grid { grid-template-columns: repeat(auto-fit,minmax(min(100%,180px),1fr)); }
+.dcc-redesign .dcc-overview-layout .dcc-kpi { min-height: 78px; }
+.dcc-redesign .dcc-overview-layout [data-testid="recent-activity"] [role="tab"][aria-selected="true"] { background: #075d61; color: #fff; border-radius: 7px; border-color: transparent; }
+.dcc-redesign .dcc-overview-layout [data-testid="recent-activity"] [role="tablist"] { padding-block: 5px; gap: 3px; }
+.dcc-redesign .dcc-overview-layout [data-testid="recent-activity"] thead { background: #e5f3f3; }
+.dcc-redesign .dcc-overview-layout [data-testid="recent-activity"] td[data-label="Actions"] a { background: #075d61; color: white; border-radius: 6px; }
+.dcc-redesign .dcc-operation-panel { box-shadow: 0 2px 7px #06323e08; }
+.dcc-redesign [data-dealer-section] :is(input,select,textarea,button,a) { scroll-margin-top: 76px; }
+.dcc-redesign [data-dealer-section] :is(input,select,textarea) { max-width: 100%; }
+.dcc-redesign .dcc-legacy-fallback { margin-top: 12px; display: grid; gap: 12px; }
+@media (min-width: 768px) {
+  .dcc-redesign .dcc-welcome { grid-template-columns: minmax(0,1fr) auto; }
+  .dcc-redesign .dcc-welcome .dcc-heading-controls { flex-direction: column; align-items: flex-start; gap: 5px; }
+  .dcc-redesign .dcc-welcome .dcc-heading-controls > [aria-hidden="true"] { display: none; }
+}
+@media (min-width: 1280px) {
+  .dcc-redesign .dcc-welcome { grid-template-columns: minmax(0,1.15fr) minmax(170px,1fr) minmax(155px,auto); min-height: 146px; padding: 15px 18px; }
+  .dcc-redesign .dcc-welcome-art {
+    display: block; align-self: stretch; min-width: 0; position: relative; 
+    background: linear-gradient(90deg, #0a4c57a0, #0a4c5710 45%), url('/hero/kayard-nairobi-kicc.jpg') center 44% / cover no-repeat;
+    clip-path: polygon(13% 0,100% 0,87% 100%,0 100%);
+    margin-block: -15px; border-inline: 5px solid #10c9c6;
+  }
+  .dcc-redesign .dcc-welcome-art::after { content: ""; position: absolute; inset: 2px 7% 0; background: url('/hero/kayard-land-cruiser-cutout.png') center bottom / contain no-repeat; }
+  .dcc-redesign .dcc-welcome .dcc-heading-controls { justify-self: end; }
+}
+@media (max-width: 767px) {
+  .dcc-redesign .dcc-welcome { padding: 15px; min-height: 0; }
+  .dcc-redesign .dcc-welcome .dcc-heading-controls { align-items: center; column-gap: 10px; row-gap: 6px; }
+  .dcc-redesign .dcc-welcome .dcc-heading-controls [data-testid="dealer-header-date"] { flex-basis: 100%; }
+  .dcc-redesign .dcc-welcome [data-testid="dealer-header-bell"] { top: -62px; right: 0; }
+  .dcc-redesign .dcc-sidebar :is(.dcc-nav-item,[data-testid^="nav-group-"]) { min-height: 44px; }
+}
+:root[data-theme="dark"][data-dark-ready="true"] .dcc-redesign .dcc-welcome { background: linear-gradient(115deg,#062f3a 0%,#094b55 70%,#062f3a 100%); border-color: #245b66; }
+:root[data-theme="dark"][data-dark-ready="true"] .dcc-redesign .dcc-welcome h2 { color: #fff; }
+:root[data-theme="dark"][data-dark-ready="true"] .dcc-redesign .dcc-overview-layout [data-testid="recent-activity"] thead { background: #23464d; }
+:root[data-theme="dark"][data-dark-ready="true"] .dcc-redesign .dcc-overview-layout .dcc-sales-panel [data-testid="sales-empty"] { background: #203d43; }
+
+/* Keep the account footer reachable while the operation groups scroll independently. */
+.dcc-redesign .dcc-welcome h2.dcc-welcome-title { color: #fff !important; }
+.dcc-redesign .dcc-welcome h2 .dcc-hero-accent { color: #13d9ce !important; }
+@media (min-width: 1024px) {
+  .dcc-redesign .dcc-sidebar { overflow: hidden; height: 100dvh; }
+  .dcc-redesign .dcc-sidebar nav[aria-label="Dealer workspace"] { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #367078 transparent; }
+  .dcc-redesign .dcc-sidebar [data-testid="dealer-sidebar-footer"] { margin-top: 0; background: #063540; }
+  .dcc-redesign .dcc-sidebar .dcc-nav-item { min-height: 32px; }
+  .dcc-redesign .dcc-sidebar [data-testid^="nav-group-"] { min-height: 28px; }
+  .dcc-redesign .dcc-welcome { min-height: 136px; }
+  .dcc-redesign .dcc-overview-layout > div { gap: 10px; }
+  .dcc-redesign .dcc-overview-layout { gap: 10px; }
+  .dcc-redesign .dcc-overview-layout :is(.dcc-sales-panel,.dcc-quick-panel,.dcc-health-panel) { padding: 12px; }
+  .dcc-redesign .dcc-overview-layout [data-testid="recent-activity"] .dcc-responsive-table :is(td,th) { padding: 4px 5px; }
+  .dcc-redesign .dcc-overview-layout [data-testid="recent-activity"] td[data-label="Photo"] > div { height: 34px; width: 66px; }
+  .dcc-redesign .dcc-overview-layout .dcc-command-support .dcc-command-section > div.grid { grid-template-columns: repeat(4,minmax(0,1fr)); }
+  .dcc-redesign .dcc-overview-layout .dcc-command-support [aria-labelledby="cc-team"] > div.grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+@media (max-width: 767px) {
+  .dcc-redesign .dcc-welcome .dcc-heading-controls { position: static !important; }
+  .dcc-redesign .dcc-welcome [data-testid="dealer-header-bell"] { position: absolute; top: 8px; right: 8px; }
+  .dcc-redesign .dcc-overview-layout .dcc-kpi-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 7px; }
+  .dcc-redesign .dcc-overview-layout .dcc-kpi { grid-template-columns: 30px minmax(0,1fr); gap: 4px 6px; padding: 8px; min-height: 72px; }
+  .dcc-redesign .dcc-overview-layout .dcc-kpi > span:first-child { width: 30px; height: 30px; }
+  .dcc-redesign .dcc-overview-layout .dcc-kpi > span:first-child svg { width: 18px; height: 18px; }
+  .dcc-redesign .dcc-overview-layout .dcc-kpi > span:nth-child(2) > [data-testid$="-value"] { font-size: 18px; }
+  .dcc-redesign .dcc-overview-layout [data-testid="recent-activity"] td[data-label="Actions"] :is(a,button) { min-height: 44px; display: inline-flex; align-items: center; }
+}
+
+/* The approval chip sits on a dark branded banner in both themes. Preserve
+   contrast when the global dark palette remaps mint utility backgrounds. */
+:root[data-theme="dark"][data-dark-ready="true"] .dcc-redesign .dcc-welcome [data-testid="dealer-verified-chip"] {
+  color: #063f42 !important;
+  background-color: #bdeee5 !important;
+}
