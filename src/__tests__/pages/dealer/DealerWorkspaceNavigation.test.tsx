@@ -69,6 +69,25 @@ describe('Dealer workspace navigation (Phase 14.2)', () => {
     expect(screen.queryByText('No vehicles yet')).toBeNull();
   });
 
+  it('refreshes the summary once per inventory or overview revisit, without duplicate requests', async () => {
+    const api = await import('../../../services/dealerPlatformApi');
+    const vehicles = await import('../../../services/vehicleApi');
+    renderIt();
+    await screen.findByTestId('tab-error');
+    vi.mocked(api.getCommandCentre).mockClear();
+    vi.mocked(vehicles.getMyListings).mockClear();
+    fireEvent.click(within(await nav()).getByRole('button', { name: /^Inventory/ }));
+    await screen.findByText(/Your dashboard reports existing vehicles/);
+    expect(api.getCommandCentre).toHaveBeenCalledTimes(1);
+    expect(vehicles.getMyListings).toHaveBeenCalledTimes(1);
+    vi.mocked(api.getCommandCentre).mockClear();
+    vi.mocked(vehicles.getMyListings).mockClear();
+    fireEvent.click(within(await nav()).getByRole('button', { name: 'Dashboard' }));
+    await screen.findByTestId('tab-error');
+    expect(api.getCommandCentre).toHaveBeenCalledTimes(1);
+    expect(vehicles.getMyListings).toHaveBeenCalledTimes(1);
+  });
+
   it('groups the existing sections under the task-based Command Centre groups', async () => {
     renderIt();
     const n = await nav();

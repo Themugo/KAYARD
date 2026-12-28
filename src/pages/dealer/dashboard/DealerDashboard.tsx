@@ -545,15 +545,6 @@ function DealerWorkspace({ user, onOpenAuth, onNavigate }) {
   const [listingsLoaded, setListingsLoaded] = useState(false);
   const [listingsRetry, setListingsRetry] = useState(0);
   const retryInventory = () => { setListingsLoaded(false); setListingsRetry((n) => n + 1); loadDashboard(); };
-  const previousInventorySection = useRef(activeSection);
-  useEffect(() => {
-    if (previousInventorySection.current === activeSection) return;
-    previousInventorySection.current = activeSection;
-    if (user && !dealerAccessBlocked && (activeSection === 'inventory' || activeSection === 'overview')) {
-      setListingsLoaded(false);
-      loadDashboard();
-    }
-  }, [activeSection, user, dealerAccessBlocked]);
   const inventoryMissing = listingsLoaded && !listingsError && myListings.length === 0 && Number(commandCentre?.listings?.total) > 0;
   const inventoryError = listingsError || (inventoryMissing ? 'Your dashboard reports existing vehicles, but inventory records could not be reconciled. Refresh both sources before making changes.' : null);
   const photosChangedRef = React.useRef(false);
@@ -799,7 +790,10 @@ function DealerWorkspace({ user, onOpenAuth, onNavigate }) {
     const previous = previousSection.current;
     previousSection.current = activeSection;
     if (previous === activeSection) return;
-    if (activeSection === 'overview') void loadDashboard();
+    if (user && !dealerAccessBlocked && (activeSection === 'overview' || activeSection === 'inventory')) {
+      setListingsLoaded(false);
+      void loadDashboard();
+    }
     // The section change is the refresh boundary; callback identities change on every render.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeSection]);
