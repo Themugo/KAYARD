@@ -40,10 +40,20 @@ describe("listing policy default", () => {
     await expect(assertDealerCanCreateListing("d1")).resolves.toBeTruthy();
     expect((await getDealerEntitlement("d1")).subscriptionRequired).toBe(false);
   });
-  test("an unreadable settings store fails OPEN to free listing (logged), never blocks dealers", async () => {
+  test("an unreadable policy cannot silently bypass a possibly-paid mode", async () => {
     readFails = true;
     expect((await policySvc.getDealerListingPolicy()).source).toBe("unavailable");
-    await expect(assertDealerCanCreateListing("d1")).resolves.toBeTruthy();
+    await expect(assertDealerCanCreateListing("d1")).rejects.toMatchObject({ status: 503, code: "DEALER_LISTING_POLICY_UNAVAILABLE" });
+  });
+  test("malformed saved mode is not a free-mode authorization", async () => {
+    policyRow = { value: { subscriptionRequired: "false" } };
+    await expect(assertDealerCanCreateListing("d1")).rejects.toMatchObject({ status: 503 });
+  });
+  test("expired cancelled subscription cannot look usable in paid mode", async () => {
+    policyRow = { value: { subscriptionRequired: true } };
+    subs = [plan({ status: "cancelled", expires_at: new Date(Date.now() - 10000).toISOString() })];
+    expect((await getDealerEntitlement("d1")).status).toBe("none");
+    await expect(assertDealerCanCreateListing("d1")).rejects.toMatchObject({ status: 402 });
   });
   test("free mode ignores plan caps and expiry so a granted plan never makes a dealer worse off", async () => {
     subs = [plan({ listing_max: 2 })]; used = 5;

@@ -106,25 +106,20 @@ test.describe('KAYARD marketplace controls — browser interaction certification
       .toBe(resultWidth >= 1120 ? 5 : 4);
   });
 
-  test('grid responds honestly across mobile, tablet and desktop breakpoints', async ({ page }) => {
+  test('phone list is forced while tablet and desktop retain their responsive inventory controls', async ({ page }) => {
     await installVehicleApi(page);
-
     await page.setViewportSize({ width: 390, height: 844 });
     await waitForInventory(page);
-    await expect.poll(async () => {
-      return await page.getByTestId('inventory-grid').evaluate((el) => getComputedStyle(el).gridTemplateColumns.trim().split(/\s+/).length);
-    }).toBe(1);
-
+    const inventory = page.getByTestId('inventory-grid');
+    await expect(inventory).toHaveAttribute('data-view-mode', 'list');
+    await expect(page.getByTestId('inventory-view-controls')).toHaveCount(0);
     await page.setViewportSize({ width: 700, height: 900 });
-    await expect.poll(async () => {
-      return await page.getByTestId('inventory-grid').evaluate((el) => getComputedStyle(el).gridTemplateColumns.trim().split(/\s+/).length);
-    }).toBe(2);
-
-    await page.setViewportSize({ width: 900, height: 900 });
-    await page.getByRole('group', { name: 'Desktop grid columns' }).getByRole('button', { name: '4×' }).click();
-    await expect.poll(async () => {
-      return await page.getByTestId('inventory-grid').evaluate((el) => getComputedStyle(el).gridTemplateColumns.trim().split(/\s+/).length);
-    }).toBe(4);
+    await expect(inventory).toHaveAttribute('data-view-mode', 'list');
+    await page.setViewportSize({ width: 768, height: 900 });
+    await expect(page.getByTestId('inventory-view-controls')).toBeVisible();
+    await page.getByRole('button', { name: 'Grid view' }).click();
+    await expect(inventory).toHaveAttribute('data-view-mode', 'grid');
+    await expect.poll(() => inventory.evaluate(el => getComputedStyle(el).gridTemplateColumns.trim().split(/\s+/).length)).toBeGreaterThanOrEqual(2);
   });
 
   test('desktop sidebar dropdowns remain populated and send their real backend query parameters', async ({ page }) => {
@@ -215,53 +210,31 @@ test.describe('KAYARD marketplace controls — browser interaction certification
     await expect(next).toBeDisabled();
   });
 
-  test('phone Grid/List switch changes the rendered card layout, preserves actions and never overflows', async ({ page }) => {
+  test('phone list rejects grid URLs, preserves actions and never overflows', async ({ page }) => {
     await installVehicleApi(page);
-
+    const grid = page.getByTestId('inventory-grid');
+    const gridButton = page.getByRole('button', { name: 'Grid view' });
+    const listButton = page.getByRole('button', { name: 'List view' });
+    const card = page.locator('.kayard-vehicle-card').first();
     for (const width of [390, 360]) {
       await page.setViewportSize({ width, height: 844 });
-      await waitForInventory(page);
-
-      const grid = page.getByTestId('inventory-grid');
-      const controls = page.getByTestId('inventory-view-controls');
-      const gridButton = page.getByRole('button', { name: 'Grid view' });
-      const listButton = page.getByRole('button', { name: 'List view' });
-      const card = page.locator('.kayard-vehicle-card').first();
-
-      await expect(controls).toBeVisible();
-      await expect(gridButton).toBeVisible();
-      await expect(listButton).toBeVisible();
-      await expect.poll(() => gridButton.evaluate((el) => Math.min(el.getBoundingClientRect().width, el.getBoundingClientRect().height))).toBeGreaterThanOrEqual(44);
-      await expect.poll(() => listButton.evaluate((el) => Math.min(el.getBoundingClientRect().width, el.getBoundingClientRect().height))).toBeGreaterThanOrEqual(44);
-
-      // Grid is a full-width, image-first vertical card on phones.
-      await gridButton.click();
-      await expect(grid).toHaveAttribute('data-view-mode', 'grid');
-      await expect.poll(() => card.evaluate((el) => getComputedStyle(el).flexDirection)).toBe('column');
-      await expect.poll(() => grid.evaluate((el) => getComputedStyle(el).gridTemplateColumns.trim().split(/\s+/).length)).toBe(1);
-
-      // List must materially change the card, not just the selected button state.
-      await listButton.click();
+      await page.goto('/?view=grid');
       await expect(grid).toHaveAttribute('data-view-mode', 'list');
+      await expect(page.getByTestId('inventory-view-controls')).toHaveCount(0);
+      await expect(gridButton).toHaveCount(0);
+      await expect(listButton).toHaveCount(0);
       await expect.poll(() => card.evaluate((el) => getComputedStyle(el).flexDirection)).toBe('row');
-      await expect.poll(() => card.locator('.kayard-vc-media').evaluate((el) => el.getBoundingClientRect().width)).toBeLessThanOrEqual(148);
-      await expect.poll(() => card.locator('.kayard-vc-body').evaluate((el) => el.getBoundingClientRect().width)).toBeGreaterThan(0);
-
-      // Shared card actions remain available in either layout.
       await expect(card.getByRole('button', { name: /Save .*$/ })).toBeVisible();
       await expect(card.getByRole('button', { name: /View vehicle details/i })).toBeVisible();
       await expect(card.getByRole('button', { name: /Contact seller about/i })).toBeVisible();
-      await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
-
-      await gridButton.click();
-      await expect.poll(() => card.evaluate((el) => getComputedStyle(el).flexDirection)).toBe('column');
+      await expect.poll(() => page.getByLabel('Sort inventory').evaluate(el => el.getBoundingClientRect().width)).toBeGreaterThan(80);
       await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
     }
-
-    // Also verify that the desktop list is a genuinely horizontal card, while
-    // returning to grid restores the selected column layout.
+    // The desktop list is a genuinely horizontal card, while returning to grid
+    // restores the desktop selection and columns.
     await page.setViewportSize({ width: 1440, height: 1000 });
-    await expect.poll(() => gridButton.isVisible()).toBe(true);
+    await expect(gridButton).toBeVisible();
+    await expect(grid).toHaveAttribute('data-view-mode', 'grid');
     await listButton.click();
     await expect.poll(() => card.evaluate((el) => getComputedStyle(el).flexDirection)).toBe('row');
     await gridButton.click();
@@ -283,13 +256,18 @@ test.describe('KAYARD marketplace controls — browser interaction certification
 
     for (const width of widths) {
       await page.setViewportSize({ width, height: width <= 768 ? 900 : 1000 });
-      await expect(controls).toBeVisible();
-      await expect(gridButton).toBeVisible();
-      await expect(listButton).toBeVisible();
-
-      for (const mode of ['grid', 'list'] as const) {
-        const toggle = mode === 'grid' ? gridButton : listButton;
-        await toggle.click();
+      if (width < 768) {
+        await expect(controls).toHaveCount(0);
+        await expect(gridButton).toHaveCount(0);
+        await expect(listButton).toHaveCount(0);
+      } else {
+        await expect(controls).toBeVisible();
+        await expect(gridButton).toBeVisible();
+        await expect(listButton).toBeVisible();
+      }
+      const modes: Array<'grid' | 'list'> = width < 768 ? ['list'] : ['grid', 'list'];
+      for (const mode of modes) {
+        if (width >= 768) await (mode === 'grid' ? gridButton : listButton).click();
         await expect(grid).toHaveAttribute('data-view-mode', mode);
         await expect.poll(() => card.evaluate((el) => getComputedStyle(el).flexDirection))
           .toBe(mode === 'grid' ? 'column' : 'row');
@@ -321,12 +299,6 @@ test.describe('KAYARD marketplace controls — browser interaction certification
         expect(geometry.mediaWidth, `vehicle media missing at ${width}px in ${mode}`).toBeGreaterThan(0);
         expect(geometry.contentWidth, `vehicle content missing at ${width}px in ${mode}`).toBeGreaterThan(0);
 
-        if (width <= 767 && mode === 'grid') {
-          // Phone grid: two compact cards per row (one only on very narrow result areas); never the thumbnail strip.
-          expect(geometry.gridColumns, `phone grid must be 1-2 columns at ${width}px`).toBeLessThanOrEqual(2);
-          if (width >= 340) expect(geometry.gridColumns, `phone grid must be 2 columns at ${width}px`).toBe(2);
-          await expect(card.getByTestId('card-thumbnails')).toBeHidden();
-        }
         if (width >= 768 && mode === 'grid') {
           expect(geometry.gridColumns, `tablet/desktop grid must show 2+ columns at ${width}px`).toBeGreaterThanOrEqual(2);
         }

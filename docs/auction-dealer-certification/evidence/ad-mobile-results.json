@@ -1,0 +1,62 @@
+[
+  {
+    "width": 360,
+    "theme": "light",
+    "actualTheme": "light",
+    "mode": "list",
+    "controls": 0,
+    "items": 12,
+    "overflow": false,
+    "errors": []
+  },
+  {
+    "width": 390,
+    "theme": "dark",
+    "actualTheme": "dark",
+    "mode": "list",
+    "controls": 0,
+    "items": 12,
+    "overflow": false,
+    "errors": []
+  },
+  {
+    "width": 430,
+    "theme": "light",
+    "actualTheme": "light",
+    "mode": "list",
+    "controls": 0,
+    "items": 12,
+    "overflow": false,
+    "errors": []
+  },
+  {
+    "width": 767,
+    "theme": "dark",
+    "actualTheme": "dark",
+    "mode": "list",
+    "controls": 0,
+    "items": 12,
+    "overflow": false,
+    "errors": []
+  },
+  {
+    "width": 768,
+    "theme": "light",
+    "actualTheme": "light",
+    "mode": "grid",
+    "controls": 1,
+    "items": 12,
+    "overflow": false,
+    "errors": []
+  },
+  {
+    "width": 1440,
+    "theme": "dark",
+    "actualTheme": "dark",
+    "mode": "grid",
+    "controls": 1,
+    "items": 12,
+    "overflow": false,
+    "errors": []
+  }
+]

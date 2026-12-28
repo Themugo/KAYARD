@@ -85,8 +85,8 @@ export const carsAPI = {
   toggleFav: (id: string)        => api.post(`/cars/${id}/favorite`).then(unwrap),
   batch: (body: any)         => api.post('/cars/batch', body).then(unwrap),
   fraudCheck: (id: string) => api.get(`/cars/admin/${id}/fraud`).then(unwrap),
-  adminStart: (id: string) => api.post(`/cars/admin/${id}/start`).then(unwrap),
-  adminEnd:   (id: string) => api.post(`/cars/admin/${id}/end`).then(unwrap),
+  adminStart: (id: string, reason: string) => api.post(`/cars/admin/${id}/start`, { reason }).then(unwrap),
+  adminEnd:   (id: string, reason: string) => api.post(`/cars/admin/${id}/end`, { reason }).then(unwrap),
 };
 
 // ── BIDS ──────────────────────────────────────────────
@@ -128,7 +128,7 @@ export const walletAPI = {
 export const bidsAPI = {
   place:           (carId: string, body: any) => api.post(`/bids/${carId}/bid`, body).then(unwrap),
   getForCar:       (carId: string)       => api.get(`/bids/${carId}/bids`).then(unwrap),
-  endAuction:      (carId: string)       => api.post(`/bids/${carId}/end`).then(unwrap),
+  endAuction:      (carId: string, reason: string) => api.post(`/bids/${carId}/end`, { reason }).then(unwrap),
   adminAll:        (params: any)      => api.get('/bids/admin/all', { params }).then(unwrap),
   adminSuspicious: ()            => api.get('/bids/admin/suspicious').then(unwrap),
   adminSetWinner:  (bidId: string)       => api.post(`/bids/admin/${bidId}/set-winner`).then(unwrap),
@@ -246,6 +246,8 @@ export const adminAPI = {
   getConfig:      ()          => api.get('/admin/config').then(unwrap),
   getPublicConfig: ()         => api.get('/admin/public/config').then(unwrap).then(applyPreviewToPublicConfig),
   updateConfig:   (body: any)      => api.put('/admin/config', body).then(unwrap),
+  getPersonalAuctionSellingPolicy: () => api.get('/admin/personal-auction-selling-policy').then(unwrap),
+  setPersonalAuctionSellingPolicy: (body: any) => api.put('/admin/personal-auction-selling-policy', body).then(unwrap),
   personalAuctionGrants:     (params?: any) => api.get('/admin/personal-auction-grants', { params }).then(unwrap),
   getPersonalAuction:        (userId: string) => api.get(`/admin/users/${userId}/personal-auction`).then(unwrap),
   setPersonalAuction:        (userId: string, body: any) => api.put(`/admin/users/${userId}/personal-auction`, body).then(unwrap),
@@ -489,10 +491,10 @@ export const auctionAdminAPI = {
   getPlatformPolicy: () => api.get('/auctions/platform/policy').then(unwrap),
   updatePlatformPolicy: (body: any) => api.put('/auctions/platform/policy', body).then(unwrap),
   start:     (carId: string, body: any)  => api.post(`/auction-admin/${carId}/start`, body).then(unwrap),
-  end:       (carId: string)        => api.post(`/auction-admin/${carId}/end`).then(unwrap),
+  end:       (carId: string, reason: string) => api.post(`/auction-admin/${carId}/end`, { reason }).then(unwrap),
   extend:    (carId: string, body: any)  => api.post(`/auction-admin/${carId}/extend`, body).then(unwrap),
   bidHistory:(carId: string)        => api.get(`/auction-admin/${carId}/bids`).then(unwrap),
-  setWinner: (carId: string, bidId: string) => api.post(`/auction-admin/${carId}/set-winner`, { bidId }).then(unwrap),
+  setWinner: (carId: string, bidId: string, reason: string) => api.post(`/auction-admin/${carId}/set-winner`, { bidId, reason }).then(unwrap),
 };
 
 // ── DEALER AUCTION ────────────────────────────────────

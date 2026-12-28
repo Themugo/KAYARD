@@ -709,7 +709,7 @@ describe('VehicleMarketplace - real inventory grid (redesigned layout)', () => {
     expect(sedanQuery?.fuel).toBeUndefined();
   });
 
-  it('keeps mobile grid and list controls accessible and switches the canonical inventory view in both directions', async () => {
+  it('keeps desktop grid and list controls accessible and switches the canonical inventory view in both directions', async () => {
     await renderMarketplace({ ...baseProps });
     await screen.findByTestId('inventory-grid');
     await act(async () => { await new Promise((resolve) => setTimeout(resolve, 60)); });
@@ -732,7 +732,7 @@ describe('VehicleMarketplace - real inventory grid (redesigned layout)', () => {
     });
   });
 
-  it('keeps the same listing actions connected in both phone view modes', async () => {
+  it('keeps the same listing actions connected in both desktop view modes', async () => {
     const onToggleSave = vi.fn();
     const onQuickView = vi.fn();
     await renderMarketplace({ ...baseProps, onToggleSave, onQuickView });
@@ -766,6 +766,43 @@ describe('VehicleMarketplace - real inventory grid (redesigned layout)', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Grid view' }));
     await waitFor(() => expect(screen.getByTestId('inventory-grid')).toHaveAttribute('data-view-mode', 'grid'));
     assertCardActions();
+  });
+
+  it('forces the real list on phones even with a shared grid URL and restores desktop preference on resize', async () => {
+    let phone = true;
+    let changed: (() => void) | undefined;
+    const originalMatchMedia = window.matchMedia;
+    window.matchMedia = (query) => ({
+      media: query, get matches() { return query.includes('max-width: 767px') && phone; },
+      onchange: null, addListener: vi.fn(), removeListener: vi.fn(),
+      addEventListener: (_type: string, handler: EventListenerOrEventListenerObject) => { if (query.includes('max-width: 767px')) changed = handler as () => void; },
+      removeEventListener: vi.fn(), dispatchEvent: () => true,
+    }) as MediaQueryList;
+    try {
+      window.history.replaceState({}, '', '/?view=grid');
+      const onQuickView = vi.fn(); const onToggleSave = vi.fn();
+      await renderMarketplace({ ...baseProps, onQuickView, onToggleSave });
+      const inventory = await screen.findByTestId('inventory-grid');
+      expect(inventory).toHaveAttribute('data-view-mode', 'list');
+      expect(inventory).not.toHaveAttribute('data-columns');
+      expect(screen.queryByTestId('inventory-view-controls')).not.toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: 'Grid view' })).not.toBeInTheDocument();
+      expect(screen.getByLabelText('Sort inventory')).toBeInTheDocument();
+      const card = inventory.querySelector('.kayard-vehicle-card') as HTMLElement;
+      expect(card).toHaveAttribute('data-layout', 'list');
+      fireEvent.click(within(card).getByRole('button', { name: /View vehicle details/i }));
+      expect(onQuickView).toHaveBeenCalledWith(expect.objectContaining({ id: INITIAL_VEHICLES[0].id }));
+      fireEvent.click(within(card).getByRole('button', { name: /Save /i }));
+      expect(onToggleSave).toHaveBeenCalledWith(INITIAL_VEHICLES[0].id);
+      act(() => { phone = false; changed?.(); });
+      expect(inventory).toHaveAttribute('data-view-mode', 'grid');
+      fireEvent.click(screen.getByRole('button', { name: 'List view' }));
+      act(() => { phone = true; changed?.(); });
+      expect(inventory).toHaveAttribute('data-view-mode', 'list');
+      expect(screen.queryByTestId('inventory-view-controls')).not.toBeInTheDocument();
+      act(() => { phone = false; changed?.(); });
+      expect(screen.getByRole('button', { name: 'List view' })).toHaveAttribute('aria-pressed', 'true');
+    } finally { window.matchMedia = originalMatchMedia; }
   });
 
   it('mobile filter drawer reuses the shared filter state and preserves values when closed and reopened', async () => {

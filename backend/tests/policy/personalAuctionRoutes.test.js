@@ -3,10 +3,10 @@ import { describe, test, expect, jest, beforeAll, afterAll, beforeEach } from "@
 import http from "http";
 import express from "express";
 
-let grants = {};
+let grants = {}; let globalEnabled = true;
 let users = {};
 jest.unstable_mockModule("../../db/index.js", () => ({
-  findOne: jest.fn(async (t, f) => (t === "personal_auction_grants" ? grants[f.user_id] || null : null)),
+  findOne: jest.fn(async (t, f) => (t === "personal_auction_grants" ? grants[f.user_id] || null : t === "system_settings" ? { value: { enabled: globalEnabled } } : null)),
   findById: jest.fn(async (t, id) => (t === "users" ? users[id] || null : null)),
   findAll: jest.fn(async () => []), create: jest.fn(), update: jest.fn(),
 }));
@@ -43,8 +43,8 @@ beforeAll(async () => {
 afterAll(() => new Promise((r) => server.close(r)));
 const U = "11111111-1111-4111-8111-111111111111";
 beforeEach(() => {
-  staffPerms = {}; grants = {}; saveAuctionSetup.mockClear(); publishAuctionSetup.mockClear();
-  users = { stf: { id: "stf", role: "user", emailVerified: true }, [U]: { id: U, role: "user", emailVerified: true }, unv: { id: "unv", role: "user", emailVerified: false }, dlr: { id: "dlr", role: "dealer", emailVerified: true } };
+  staffPerms = {}; grants = {}; globalEnabled = true; saveAuctionSetup.mockClear(); publishAuctionSetup.mockClear();
+  users = { stf: { id: "stf", role: "user", emailVerified: true }, [U]: { id: U, role: "user", status: "approved", emailVerified: true }, unv: { id: "unv", role: "user", emailVerified: false }, dlr: { id: "dlr", role: "dealer", emailVerified: true } };
 });
 const call = (method, path, as, body) => fetch(base + path, { method, headers: { "content-type": "application/json", "x-user": as }, body: body ? JSON.stringify(body) : undefined }).then(async (r) => ({ status: r.status, body: await r.json().catch(() => ({})) }));
 const input = { startingBid: 800000, reservePrice: 900000, startsAt: "2027-01-10T08:00:00Z", endsAt: "2027-01-14T08:00:00Z", collectionLocation: "Nairobi", termsAccepted: true };
@@ -56,6 +56,15 @@ describe("personal-setup route", () => {
     const r = await call("PUT", setupUrl, U, input);
     expect(r.status).toBe(403); expect(r.body.code).toBe("PERSONAL_AUCTION_NOT_GRANTED");
     expect(saveAuctionSetup).not.toHaveBeenCalled();
+  });
+  test("global OFF blocks existing grants and exposes an honest status", async () => {
+    grants[U] = { status: "granted" }; globalEnabled = false;
+    const r = await call("PUT", setupUrl, U, input);
+    expect(r.status).toBe(403); expect(r.body.code).toBe("PERSONAL_AUCTION_SELLING_DISABLED");
+    expect(saveAuctionSetup).not.toHaveBeenCalled();
+    const status = await call("GET", "/api/dealer/personal-auction/status", U);
+    expect(status.body).toMatchObject({ granted: false, globalEnabled: false, individualGranted: true });
+    expect((await call("POST", pubUrl, U)).status).toBe(403);
   });
   test("revoked grant -> 403", async () => {
     grants[U] = { status: "revoked" };

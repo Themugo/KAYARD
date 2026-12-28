@@ -26,11 +26,11 @@ check('5-column selection upgrades to five only when the result container is wid
   assert.match(css, /@container kayard-inventory-results \(min-width: 1280px\)[\s\S]*?\.kayard-inventory-grid\[data-columns="5"\][\s\S]*?grid-template-columns:\s*repeat\(5,\s*minmax\(0,\s*1fr\)\)/);
 });
 
-check('tablet and mobile retain responsive fallback grids without exposing desktop column controls', () => {
+check('tablet retains responsive fallback grids and phones force list', () => {
   assert.match(component, /aria-label="Desktop grid columns"/);
   assert.match(component, /className="[^"]*hidden[^"]*lg:flex"[^>]*role="group" aria-label="Desktop grid columns"/);
-  assert.match(responsive, /@media \(min-width: 640px\) and \(max-width: 1023px\)[\s\S]*?inventory-grid[\s\S]*?grid-template-columns:\s*repeat\(2,\s*minmax\(0,\s*1fr\)\)/);
-  assert.match(css, /@media \(max-width: 639px\)[\s\S]*?\.kayard-homepage \.kayard-inventory-grid[\s\S]*?grid-template-columns:\s*minmax\(0,\s*1fr\)/);
+  assert.match(responsive, /@media \(min-width: 768px\) and \(max-width: 1023px\)[\s\S]*?inventory-grid[\s\S]*?grid-template-columns:\s*repeat\(2,\s*minmax\(0,\s*1fr\)\)/);
+  assert.match(component, /const viewMode = phoneLayout \? 'list' : desktopViewMode/);
 });
 
 check('switching grid/list retains the chosen column preference', () => {
@@ -42,11 +42,11 @@ check('switching grid/list retains the chosen column preference', () => {
 check('grid and list controls expose stable accessible names and pressed state', () => {
   assert.match(component, /aria-label="Grid view"/);
   assert.match(component, /aria-label="List view"/);
-  assert.match(tests, /mobile grid and list controls accessible and switches the canonical inventory view/);
+  assert.match(tests, /desktop grid and list controls accessible and switches the canonical inventory view/);
 });
 
-check('mobile grid remains image-first while mobile list becomes a horizontal compact card', () => {
-  assert.match(css, /data-view-mode="grid"[\s\S]*?flex-direction:\s*column\s*!important/);
+check('phone list remains a compact card and grid URLs are overridden', () => {
+  assert.match(component, /const viewMode = phoneLayout \? 'list' : desktopViewMode/);
   assert.match(css, /data-view-mode="list"[\s\S]*?flex-direction:\s*row\s*!important/);
   assert.match(css, /data-view-mode="list"[\s\S]*?kayard-vc-media[\s\S]*?flex:\s*0\s+0\s+36%/);
   assert.match(css, /data-view-mode="list"[\s\S]*?card-thumbnails[\s\S]*?display:\s*none\s*!important/);
@@ -64,17 +64,16 @@ check('mobile filter drawer regression covers shared filter state across close a
   assert.match(component, /InventoryFilterPanel idPrefix="mobile"[\s\S]*?values=\{filterValues\}/);
 });
 
-check('mobile Grid/List toggle is explicitly visible and provides 44px touch targets', () => {
-  assert.match(component, /data-testid=\"inventory-view-controls\"/);
-  assert.match(css, /data-testid=\"inventory-view-controls\"[\s\S]*?display:\s*flex\s*!important[\s\S]*?min-height:\s*48px/);
-  assert.match(css, /data-testid=\"inventory-view-controls\"] button[\s\S]*?min-width:\s*44px[\s\S]*?min-height:\s*44px[\s\S]*?height:\s*44px/);
+check('phone view controls are not mounted and desktop preference survives resize', () => {
+  assert.match(component, /\{!phoneLayout && \(.*inventory-view-controls/);
+  assert.match(tests, /forces the real list on phones even with a shared grid URL and restores desktop preference on resize/);
 });
 
 check('grid and list modes preserve the same save, detail and seller-contact actions', () => {
   assert.match(component, /aria-label=\{isSaved \? `Remove \${v\.title} from saved vehicles` : `Save \${v\.title}`\}/);
   assert.match(component, /onClick=\{\(\) => handleVehicleSelect\(v\)\}/);
   assert.match(component, /aria-label=\{`Contact seller about \${v\.title}`\}/);
-  assert.match(tests, /keeps the same listing actions connected in both phone view modes/);
+  assert.match(tests, /keeps the same listing actions connected in both desktop view modes/);
 });
 
 check('colour changes reset server pagination to page one', () => {

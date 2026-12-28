@@ -1,3 +1,4 @@
+import { requireAuctionInterventionReason } from "../middleware/auctionIntervention.js";
 import express from "express";
 import { protect, dealerOnly, adminOnly, optionalAuth } from "../middleware/auth.js";
 
@@ -35,6 +36,7 @@ import {
 import { findAll, findById, findOne, create, update, remove, paginate } from "../db/index.js";
 import { getSupabase, isSupabaseConnected } from "../utils/supabase.js";
 import { closeAuction } from "../services/auctionClose.service.js";
+import { getPublishedAuctionStart } from "../services/publishedAuctionStart.service.js";
 import { startAuction } from "../services/auctionLifecycle.service.js";
 import { getVehicleValuation } from "../services/vehicleValuation.service.js";
 import { invalidatePublicListingCaches } from "../utils/publicListingCache.js";
@@ -553,6 +555,7 @@ router.post(
   adminOnly,
   requirePermission(PERM.MANAGE_AUCTIONS),
   validateObjectId,
+  requireAuctionInterventionReason("start"),
   asyncHandler(async (req, res) => {
     const car = await findById("cars", req.params.id);
 
@@ -572,14 +575,7 @@ router.post(
       });
     }
 
-    const result = await startAuction({
-      carId: req.params.id,
-      durationMs: 60 * 60 * 1000,
-      startingBid: Number(car.startingBid || car.price || 0),
-      reservePrice: car.reservePrice ?? null,
-      reserveMode: car.reserveMode || "none",
-      req,
-    });
+    const result = await startAuction({ ...await getPublishedAuctionStart(req.params.id), req });
 
     res.json({ success: true, result });
   }),
@@ -592,6 +588,7 @@ router.post(
   adminOnly,
   requirePermission(PERM.MANAGE_AUCTIONS),
   validateObjectId,
+  requireAuctionInterventionReason("end"),
   asyncHandler(async (req, res) => {
     const car = await findById("cars", req.params.id);
 

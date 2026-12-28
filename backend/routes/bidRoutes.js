@@ -1,3 +1,4 @@
+import { requireAuctionInterventionReason } from "../middleware/auctionIntervention.js";
 import express from "express";
 import { protect, adminOnly } from "../middleware/auth.js";
 import { requirePermission, PERMISSIONS } from "../middleware/rbac.js";
@@ -63,7 +64,7 @@ router.post(
 // =============================
 // 🏁 END AUCTION (ADMIN) - Idempotent to prevent duplicate auction endings
 // =============================
-router.post("/:id/end", protect, adminOnly, requirePermission(PERMISSIONS.MANAGE_BIDS), idempotencyCheck, validateObjectId, asyncHandler(endAuction));
+router.post("/:id/end", protect, adminOnly, requirePermission(PERMISSIONS.MANAGE_BIDS), validateObjectId, requireAuctionInterventionReason("end"), idempotencyCheck, asyncHandler(endAuction));
 
 // =============================
 // 🧠 ADMIN: ALL BIDS (PAGINATED + FILTERS)
@@ -159,6 +160,7 @@ router.post(
   adminOnly,
   requirePermission(PERMISSIONS.MANAGE_BIDS),
   validateObjectId,
+  requireAuctionInterventionReason("confirm-winner"),
   asyncHandler(async (req, res) => {
     const bid = await Bid.findById(req.params.bidId).lean();
 

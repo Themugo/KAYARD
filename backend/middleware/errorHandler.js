@@ -29,6 +29,25 @@ const errorHandler = (err, req, res, next) => {
     else if (dbCode === "PGRST116") { err = Object.assign(new Error("Not found"), { details: undefined }); statusCode = 404; }
   }
 
+  // Only known auction authorization tags from the transactional guard get
+  // classified; arbitrary SQL or financial errors keep existing handling.
+  const auctionGuardMessages = {
+    PERSONAL_AUCTION_SELLING_DISABLED: [403, "Personal-account auction selling is currently disabled."],
+    PERSONAL_AUCTION_NOT_GRANTED: [403, "Auction selling is not enabled for this account."],
+    ACCOUNT_NOT_ELIGIBLE: [403, "This account is not eligible to sell through auctions."],
+    DEALER_AUCTION_NOT_ELIGIBLE: [403, "This dealership is not currently eligible to start or publish auctions."],
+    DEALER_LISTING_POLICY_UNAVAILABLE: [503, "Dealer commercial policy could not be verified. Retry shortly."],
+    SUBSCRIPTION_REQUIRED: [402, "An active dealer subscription is required."],
+    AUCTION_ORGANIZER_MISMATCH: [403, "The auction organizer does not own this vehicle."],
+    AUCTION_OWNER_UNAVAILABLE: [503, "The vehicle owner could not be verified."],
+  };
+  const tag = dbCode === "42501" ? err.message : err.code;
+  const auctionGuard = Object.hasOwn(auctionGuardMessages, tag) ? auctionGuardMessages[tag] : undefined;
+  if (auctionGuard) {
+    statusCode = auctionGuard[0];
+    return res.status(statusCode).json({ success: false, code: tag, message: auctionGuard[1] });
+  }
+
   const requestId = req.requestId || req.headers["x-request-id"] || undefined;
   const logData = {
     requestId,

@@ -51,7 +51,7 @@ export async function getDealerSubscription(dealerId) {
   if (cancellable) return { ...cancellable, effective_status: "cancelled" };
   const latest = rows[0] || null;
   if (!latest) return null;
-  const effectiveStatus = latest.status === "active" && latest.expires_at && new Date(latest.expires_at).getTime() <= now
+  const effectiveStatus = ["active", "cancelled"].includes(latest.status) && latest.expires_at && !(new Date(latest.expires_at).getTime() > now)
     ? "expired" : latest.status;
   return { ...latest, effective_status: effectiveStatus };
 }
@@ -91,10 +91,11 @@ export async function getDealerEntitlement(dealerId, policySnapshot = null) {
     listingMax,
     listingsUsed: used,
     listingsRemaining: listingMax === 0 ? null : Math.max(0, listingMax - used),
-    unlimitedListings: !policy.subscriptionRequired || (usable && listingMax === 0),
+    unlimitedListings: policy.source !== "unavailable" && (!policy.subscriptionRequired || (usable && listingMax === 0)),
     features: usable && Array.isArray(subscription.features) ? subscription.features : [],
     locked: Boolean(user.listingsLocked),
     subscriptionRequired: policy.subscriptionRequired,
+    policyAvailable: policy.source !== "unavailable",
     checkoutEnabled: policy.subscriptionRequired && (process.env.NODE_ENV !== "production" || policy.paidActivationReady === true),
   };
 }
@@ -202,6 +203,7 @@ export async function reactivateDealerSubscription(dealerId) {
  */
 export async function assertDealerCanCreateListing(dealerId) {
   const policy = await getDealerListingPolicy();
+  if (policy.source === "unavailable") throw Object.assign(new Error("Dealer commercial policy could not be verified. Retry shortly."), { status: 503, code: "DEALER_LISTING_POLICY_UNAVAILABLE" });
   const entitlement = await getDealerEntitlement(dealerId, policy);
   if (entitlement.locked) {
     const error = new Error("Dealer listings are currently locked. Contact platform support.");

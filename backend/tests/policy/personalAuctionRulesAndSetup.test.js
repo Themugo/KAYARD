@@ -29,7 +29,7 @@ const goodCar = (id, owner) => ({ id, dealer: owner, status: "available", auctio
 const day = 86400000;
 const window = () => ({ startsAt: new Date(Date.now() + 2 * day).toISOString(), endsAt: new Date(Date.now() + 5 * day).toISOString() });
 const personalInput = (o = {}) => ({ startingBid: 800000, reservePrice: 900000, ...window(), collectionLocation: "Nairobi CBD", termsAccepted: true, ...o });
-beforeEach(() => { eligible = true; tables = { users: [{ id: U, role: "user", status: "approved" }, { id: D, role: "dealer", status: "approved" }], personal_auction_grants: [], auction_setups: [], cars: [goodCar("car-u", U), goodCar("car-d1", D), goodCar("car-d2", D)] }; });
+beforeEach(() => { eligible = true; tables = { users: [{ id: U, role: "user", status: "approved", emailVerified: true }, { id: D, role: "dealer", status: "approved" }], system_settings: [{ key: "personal_auction_selling_policy", value: { enabled: true } }], personal_auction_grants: [], auction_setups: [], cars: [goodCar("car-u", U), goodCar("car-d1", D), goodCar("car-d2", D)] }; });
 
 describe("fixed rules for personal accounts", () => {
   test("seller may only set price, reserve, dates, collection place and terms", () => {
@@ -59,6 +59,17 @@ describe("grant service", () => {
   test("nobody has a grant by default; assert refuses with a clear code", async () => {
     expect(await grant.hasPersonalAuctionGrant(U)).toBe(false);
     await expect(grant.assertPersonalAuctionGranted(U)).rejects.toMatchObject({ status: 403, code: "PERSONAL_AUCTION_NOT_GRANTED" });
+  });
+  test.each([false, "true", null, undefined])("global setting %s blocks an otherwise granted account", async (enabled) => {
+    tables.system_settings[0].value = { enabled };
+    await grant.setPersonalAuctionGrant({ targetUser: tables.users[0], actorId: "a", enabled: true, reason: "ID verified" });
+    await expect(grant.assertPersonalAuctionGranted(U)).rejects.toMatchObject({ status: 403, code: "PERSONAL_AUCTION_SELLING_DISABLED" });
+    expect(await grant.hasPersonalAuctionGrant(U)).toBe(true);
+  });
+  test("an existing grant does not override restricted account standing", async () => {
+    await grant.setPersonalAuctionGrant({ targetUser: tables.users[0], actorId: "a", enabled: true, reason: "ID verified" });
+    tables.users[0].access_state = "suspended";
+    await expect(grant.assertPersonalAuctionGranted(U)).rejects.toMatchObject({ code: "ACCOUNT_NOT_ELIGIBLE" });
   });
   test("grant -> allowed; revoke -> refused again; history keeps who/when/why", async () => {
     await grant.setPersonalAuctionGrant({ targetUser: tables.users[0], actorId: "admin-1", enabled: true, reason: "ID verified" });
