@@ -31,7 +31,7 @@ export default function ReputationCentre(){
     <header><h2 className="text-xl font-bold">Reputation Centre</h2><p className="text-sm text-[#64748B]">Manage published customer reviews and dealer responses.</p></header>
     {notice&&<p role="status" className={panel}>{notice}</p>}
     <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-      <div className={panel}><p className="text-sm text-[#64748B]">Average rating</p><p className="text-2xl font-bold">{data?.overall.rating?.toFixed(1)??'—'} <Star className="inline text-amber-500" size={20}/></p></div>
+      <div className={panel}><p className="text-sm text-[#64748B]">Average rating</p><p className="text-2xl font-bold">{data?.overall.rating?.toFixed(1)??'—'} <Star className="inline text-brand-600" size={20}/></p></div>
       <div className={panel}><p className="text-sm text-[#64748B]">Approved reviews</p><p className="text-2xl font-bold">{data?.overall.totalReviews??'—'}</p></div>
       <div className={panel}><p className="text-sm text-[#64748B]">Verified purchases</p><p className="text-2xl font-bold">{data?.overall.verifiedReviews??'—'}</p></div>
     </div>

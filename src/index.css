@@ -6,49 +6,49 @@
 @custom-variant dark (&:where([data-theme="dark"][data-dark-ready="true"], [data-theme="dark"][data-dark-ready="true"] *));
 
 :root {
-  /* KAYARD Slate Teal — single shared brand contract */
-  --kayard-brand-deep: #0A3340;
-  --kayard-brand-dark: #12576D;
-  --kayard-brand: #176B87;
-  --kayard-brand-accent: #13B8A6;
-  --kayard-brand-muted: #5AAFA4;
-  --kayard-brand-soft: #DDF4F0;
-  --kayard-brand-surface: #F6FAF9;
-  --kayard-brand-border: #D7E7E4;
-  --kayard-ink: #1E293B;
+  /* KAYARD Classic Teal — single shared brand contract */
+  --kayard-brand-deep: #073B46;
+  --kayard-brand-dark: #08636F;
+  --kayard-brand: #087780;
+  --kayard-brand-accent: #17BEB8;
+  --kayard-brand-muted: #429E9D;
+  --kayard-brand-soft: #CFF5F4;
+  --kayard-brand-surface: #EFF9F9;
+  --kayard-brand-border: #CAE5E6;
+  --kayard-ink: #102D3A;
   --kayard-overlay: rgba(10, 51, 64, 0.72);
   --kayard-shadow: rgba(10, 51, 64, 0.12);
-  /* Stable Slate Teal defaults before remote branding config hydrates. */
-  --brand: #176B87;
-  --brand-light: #13B8A6;
-  --brand-dark: #0A3340;
-  --brand-muted: #5AAFA4;
-  --brand-100: #DDF4F0;
-  --brand-200: #BDE5DE;
-  --brand-300: #91CEC5;
-  --brand-400: #5AAFA4;
-  --brand-500: #2F8F87;
-  --brand-600: #176B87;
-  --brand-700: #12576D;
-  --brand-800: #0E4655;
-  --brand-900: #0A3340;
+  /* Stable Classic Teal defaults before remote branding config hydrates. */
+  --brand: #087780;
+  --brand-light: #17BEB8;
+  --brand-dark: #073B46;
+  --brand-muted: #429E9D;
+  --brand-100: #CFF5F4;
+  --brand-200: #ADE7E7;
+  --brand-300: #85D5D4;
+  --brand-400: #429E9D;
+  --brand-500: #0E8A8A;
+  --brand-600: #087780;
+  --brand-700: #08636F;
+  --brand-800: #084B58;
+  --brand-900: #073B46;
   --brand-glow: rgba(23, 107, 135, 0.22);
   --brand-glow-strong: rgba(23, 107, 135, 0.4);
-  /* Compatibility aliases for older components; every alias resolves to Slate Teal. */
+  /* Compatibility aliases for older components; every alias resolves to Classic Teal. */
   --gold: var(--brand);
   --gold-light: var(--brand-light);
   --gold-dark: var(--brand-dark);
   --gold-muted: var(--brand-muted);
   --gold-glow: var(--brand-glow);
-  --gold-100: #DDF4F0;
-  --gold-200: #BDE5DE;
-  --gold-300: #91CEC5;
-  --gold-400: #5AAFA4;
-  --gold-500: #2F8F87;
-  --gold-600: #176B87;
-  --gold-700: #12576D;
-  --gold-800: #0E4655;
-  --gold-900: #0A3340;
+  --gold-100: #CFF5F4;
+  --gold-200: #ADE7E7;
+  --gold-300: #85D5D4;
+  --gold-400: #429E9D;
+  --gold-500: #0E8A8A;
+  --gold-600: #087780;
+  --gold-700: #08636F;
+  --gold-800: #084B58;
+  --gold-900: #073B46;
   --blue: var(--brand);
   --blue-400: var(--brand-muted);
   --orange: var(--brand);
@@ -58,43 +58,43 @@
 }
 
 @theme {
-  /* Canonical Slate Teal scale. Legacy navy/beige utility names resolve to these brand tones. */
-  --color-navy-50: #F3FAF9;
-  --color-navy-100: #DDF4F0;
-  --color-navy-200: #BDE5DE;
-  --color-navy-300: #91CEC5;
-  --color-navy-400: #5AAFA4;
-  --color-navy-500: #2F8F87;
-  --color-navy-600: #176B87;
-  --color-navy-700: #12576D;
-  --color-navy-800: #0E4655;
-  --color-navy-900: #0A3340;
+  /* Canonical Classic Teal scale. Legacy navy/beige utility names resolve to these brand tones. */
+  --color-navy-50: #F4FBFB;
+  --color-navy-100: #CFF5F4;
+  --color-navy-200: #ADE7E7;
+  --color-navy-300: #85D5D4;
+  --color-navy-400: #429E9D;
+  --color-navy-500: #0E8A8A;
+  --color-navy-600: #087780;
+  --color-navy-700: #08636F;
+  --color-navy-800: #084B58;
+  --color-navy-900: #073B46;
 
-  --color-beige-50: #F6FAF9;
-  --color-beige-100: #EEF7F5;
-  --color-beige-200: #DDF4F0;
-  --color-beige-300: #BDE5DE;
-  --color-beige-400: #91CEC5;
-  --color-beige-500: #5AAFA4;
+  --color-beige-50: #EFF9F9;
+  --color-beige-100: #E2F5F5;
+  --color-beige-200: #CFF5F4;
+  --color-beige-300: #ADE7E7;
+  --color-beige-400: #85D5D4;
+  --color-beige-500: #429E9D;
 
   --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
   --font-display: 'Outfit', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
 
   --shadow-card: 0 2px 8px -1px rgba(10, 51, 64, 0.06), 0 1px 4px -1px rgba(10, 51, 64, 0.04);
   --shadow-card-hover: 0 12px 24px -4px rgba(10, 51, 64, 0.12), 0 4px 8px -2px rgba(10, 51, 64, 0.06);
-  --kayard-navy: #0A3340;
-  --kayard-deep-navy: #12576D;
-  --kayard-blue: #176B87;
-  --kayard-cyan: #13B8A6;
-  --kayard-surface: #F6FAF9;
+  --kayard-navy: #073B46;
+  --kayard-deep-navy: #08636F;
+  --kayard-blue: #087780;
+  --kayard-cyan: #17BEB8;
+  --kayard-surface: #EFF9F9;
   --kayard-card: #FFFFFF;
-  --kayard-border: #D7E7E4;
-  --kayard-brand-deep: #0A3340;
-  --kayard-brand-dark: #12576D;
-  --kayard-brand: #176B87;
-  --kayard-brand-accent: #13B8A6;
-  --kayard-brand-muted: #5AAFA4;
-  --kayard-brand-soft: #DDF4F0;
+  --kayard-border: #CAE5E6;
+  --kayard-brand-deep: #073B46;
+  --kayard-brand-dark: #08636F;
+  --kayard-brand: #087780;
+  --kayard-brand-accent: #17BEB8;
+  --kayard-brand-muted: #429E9D;
+  --kayard-brand-soft: #CFF5F4;
 }
 
 @layer base {
@@ -114,8 +114,8 @@
     min-width: 0;
     margin: 0;
     overflow-x: clip;
-    background-color: #F6FAF9;
-    color: #1E293B;
+    background-color: #EFF9F9;
+    color: #102D3A;
     font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
   }
 
@@ -145,10 +145,10 @@
   height: 8px;
 }
 ::-webkit-scrollbar-track {
-  background: #F6FAF9;
+  background: #EFF9F9;
 }
 ::-webkit-scrollbar-thumb {
-  background: #d7e7e4;
+  background: #CAE5E6;
   border-radius: 4px;
 }
 ::-webkit-scrollbar-thumb:hover {
@@ -216,20 +216,20 @@
   min-height: 40px;
 }
 
-/* KAYARD Slate Teal visual system: softer than the previous electric-blue treatment. */
+/* KAYARD Classic Teal visual system: softer than the previous electric-blue treatment. */
 .kayard-homepage {
-  --kayard-navy: #0A3340;
-  --kayard-blue: #176B87;
-  --kayard-cyan: #13B8A6;
-  --kayard-surface: #F6FAF9;
-  --kayard-border: #D7E7E4;
-  --kayard-brand-deep: #0A3340;
-  --kayard-brand-dark: #12576D;
-  --kayard-brand: #176B87;
-  --kayard-brand-accent: #13B8A6;
-  --kayard-brand-muted: #5AAFA4;
-  --kayard-brand-soft: #DDF4F0;
-  color: #0A3340;
+  --kayard-navy: #073B46;
+  --kayard-blue: #087780;
+  --kayard-cyan: #17BEB8;
+  --kayard-surface: #EFF9F9;
+  --kayard-border: #CAE5E6;
+  --kayard-brand-deep: #073B46;
+  --kayard-brand-dark: #08636F;
+  --kayard-brand: #087780;
+  --kayard-brand-accent: #17BEB8;
+  --kayard-brand-muted: #429E9D;
+  --kayard-brand-soft: #CFF5F4;
+  color: #073B46;
 }
 .kayard-homepage .font-display {
   letter-spacing: -0.035em;
@@ -340,10 +340,10 @@
 
 /* Premium authentication experience: shared sign-in / sign-up surface. */
 .kayard-auth-page {
-  --auth-ink: #0A3340;
-  --auth-brand: #176B87;
-  --auth-accent: #13B8A6;
-  --auth-soft: #F6FAF9;
+  --auth-ink: #073B46;
+  --auth-brand: #087780;
+  --auth-accent: #17BEB8;
+  --auth-soft: #EFF9F9;
   min-height: 100vh;
   position: relative;
   overflow: hidden;
@@ -351,7 +351,7 @@
   background:
     radial-gradient(circle at 84% 16%, rgba(19,184,166,.13), transparent 27%),
     radial-gradient(circle at 8% 92%, rgba(23,107,135,.10), transparent 28%),
-    linear-gradient(135deg, #f9fcfb 0%, #f3f9f8 52%, #eef7f5 100%);
+    linear-gradient(135deg, #f9fcfb 0%, #f3f9f8 52%, #E2F5F5 100%);
   color: #172a32;
 }
 .kayard-auth-page::before {
@@ -391,8 +391,8 @@
 .kayard-auth-input:focus { border-color: var(--auth-brand); background: white; box-shadow: 0 0 0 4px rgba(23,107,135,.09); }
 .kayard-auth-password-wrap { position: relative; }
 .kayard-auth-password-wrap .kayard-auth-input { padding-right: 72px; }
-.kayard-auth-password-toggle { position: absolute; right: 9px; top: 7px; bottom: 7px; min-width: 54px; border: 0; border-radius: 10px; background: #eef7f5; color: var(--auth-brand); font-size: 11px; font-weight: 900; cursor: pointer; }
-.kayard-auth-submit { min-height: 54px; margin-top: 2px; border: 0; border-radius: 15px; background: linear-gradient(135deg, #0A3340 0%, #176B87 58%, #0e7c79 100%); color: white; font: inherit; font-size: 13px; font-weight: 900; letter-spacing: -.01em; cursor: pointer; box-shadow: 0 13px 28px rgba(10,51,64,.18); transition: transform .18s, box-shadow .18s, opacity .18s; }
+.kayard-auth-password-toggle { position: absolute; right: 9px; top: 7px; bottom: 7px; min-width: 54px; border: 0; border-radius: 10px; background: #E2F5F5; color: var(--auth-brand); font-size: 11px; font-weight: 900; cursor: pointer; }
+.kayard-auth-submit { min-height: 54px; margin-top: 2px; border: 0; border-radius: 15px; background: linear-gradient(135deg, #073B46 0%, #087780 58%, #0e7c79 100%); color: white; font: inherit; font-size: 13px; font-weight: 900; letter-spacing: -.01em; cursor: pointer; box-shadow: 0 13px 28px rgba(10,51,64,.18); transition: transform .18s, box-shadow .18s, opacity .18s; }
 .kayard-auth-submit:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 17px 32px rgba(10,51,64,.22); }
 .kayard-auth-submit:disabled { opacity: .62; cursor: wait; }
 .kayard-auth-spinner { display: inline-block; width: 15px; height: 15px; margin-right: 8px; border: 2px solid rgba(255,255,255,.35); border-top-color: white; border-radius: 50%; animation: kayard-auth-spin .7s linear infinite; vertical-align: -2px; }
@@ -404,10 +404,10 @@
 .kayard-auth-trust-row { display: flex; flex-wrap: wrap; gap: 14px 20px; margin-top: 23px; color: #70838a; font-size: 10px; font-weight: 800; }
 .kayard-auth-trust-row span { display: inline-flex; align-items: center; gap: 5px; }
 .kayard-auth-trust-row svg { color: var(--auth-brand); }
-.kayard-auth-alert { margin-bottom: 20px; padding: 15px; border: 1px solid #bde5de; border-radius: 15px; background: #f3faf9; color: #12576d; }
+.kayard-auth-alert { margin-bottom: 20px; padding: 15px; border: 1px solid #ADE7E7; border-radius: 15px; background: #F4FBFB; color: #08636F; }
 .kayard-auth-alert-title { font-size: 12px; font-weight: 900; }
-.kayard-auth-alert p { margin: 5px 0 11px; font-size: 11px; line-height: 1.55; color: #176b87; }
-.kayard-auth-alert-button { min-height: 39px; padding: 0 13px; border: 1px solid #91cec5; border-radius: 10px; background: white; color: #12576d; font-size: 11px; font-weight: 900; cursor: pointer; }
+.kayard-auth-alert p { margin: 5px 0 11px; font-size: 11px; line-height: 1.55; color: #087780; }
+.kayard-auth-alert-button { min-height: 39px; padding: 0 13px; border: 1px solid #85D5D4; border-radius: 10px; background: white; color: #08636F; font-size: 11px; font-weight: 900; cursor: pointer; }
 .kayard-auth-alert-button:disabled { opacity: .6; }
 .kayard-auth-footer { max-width: 1240px; margin: 17px auto 0; display: flex; justify-content: space-between; gap: 12px; color: #84969c; font-size: 9px; font-weight: 700; }
 .kayard-register-content { max-width: 720px; }
@@ -461,11 +461,11 @@
 
 /* 2026-10-02 — unified Marketplace / Auction / Escrow visual language.
    Presentation-only layer. Existing data, routes, actions and business rules remain authoritative. */
-.domain-premium-header{position:relative;overflow:hidden;display:flex;align-items:flex-end;justify-content:space-between;gap:24px;padding:28px 30px;border:1px solid #d9e9e6;border-radius:28px;background:linear-gradient(135deg,#fff 0%,#f4faf8 68%,#eaf7f4 100%);box-shadow:0 18px 48px rgba(7,57,68,.06);margin-bottom:12px}.domain-premium-header__glow{position:absolute;width:280px;height:280px;right:-120px;top:-170px;border-radius:50%;background:rgba(19,184,166,.13);filter:blur(8px);pointer-events:none}.domain-premium-header__copy,.domain-premium-header__action{position:relative;z-index:1}.domain-premium-header__copy{max-width:860px}.domain-premium-kicker{display:inline-flex;align-items:center;gap:7px;color:#0b716f;font-size:9px;font-weight:900;letter-spacing:.16em;text-transform:uppercase}.domain-premium-header h1{margin:6px 0 7px;color:#0a3340;font-family:var(--font-display,Inter,sans-serif);font-size:clamp(1.7rem,3.2vw,2.7rem);line-height:1.02;letter-spacing:-.045em}.domain-premium-header p{margin:0;color:#6e8389;font-size:12px;line-height:1.65;max-width:760px}.domain-premium-meta{display:flex;flex-wrap:wrap;gap:7px;margin-top:14px}.domain-premium-meta>*{display:inline-flex;align-items:center;min-height:29px;padding:0 10px;border:1px solid #dbeae7;border-radius:999px;background:#fff;color:#536c73;font-size:9px;font-weight:850}.domain-premium-header--marketplace{background:linear-gradient(135deg,#fff,#f5fafb)}.domain-premium-header--auction{background:linear-gradient(135deg,#fff,#f0faf7)}.domain-premium-header--escrow{background:linear-gradient(135deg,#fff,#EEF7F5)}
-.domain-premium-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:0 0 16px}.domain-premium-stat{min-width:0;padding:14px 15px;border:1px solid #dceae8;border-radius:17px;background:rgba(255,255,255,.9);box-shadow:0 9px 24px rgba(7,57,68,.035)}.domain-premium-stat span{display:block;color:#7d9096;font-size:8px;font-weight:900;letter-spacing:.11em;text-transform:uppercase}.domain-premium-stat strong{display:block;margin-top:4px;color:#0a3340;font-family:var(--font-display,Inter,sans-serif);font-size:18px;letter-spacing:-.035em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.domain-premium-stat small{display:block;margin-top:3px;color:#5B6F75;font-size:8px;line-height:1.35}.domain-premium-stats--auction .domain-premium-stat strong{color:#0b716f}.domain-premium-stats--escrow .domain-premium-stat strong{color:#176b87}.domain-premium-stats--marketplace .domain-premium-stat strong{color:#0a4c59}
-.domain-journey{display:flex;align-items:center;gap:6px;overflow:auto;scrollbar-width:none;padding:8px 2px 15px}.domain-journey::-webkit-scrollbar{display:none}.domain-journey__step{display:flex;align-items:center;gap:7px;flex:none;color:#87989d;font-size:9px;font-weight:850;white-space:nowrap}.domain-journey__icon{width:28px;height:28px;display:grid;place-items:center;border:1px solid #d9e8e5;border-radius:10px;background:#fff}.domain-journey__step.is-complete{color:#0b716f}.domain-journey__step.is-complete .domain-journey__icon{background:#e6f7f2;border-color:#b9e0d8}.domain-journey__step.is-current{color:#0a3340}.domain-journey__step.is-current .domain-journey__icon{background:#0b716f;border-color:#0b716f;color:#fff;box-shadow:0 7px 16px rgba(11,113,111,.18)}.domain-journey__line{height:1px;min-width:18px;flex:1;background:#dce9e7}.domain-journey__line.is-complete{background:#8bcfc3}.domain-journey--escrow .domain-journey__step.is-current .domain-journey__icon{background:#176b87;border-color:#176b87}.domain-journey--escrow .domain-journey__step.is-complete{color:#176b87}
-.domain-trust-strip{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}.domain-trust-strip span{display:inline-flex;align-items:center;gap:6px;padding:7px 10px;border:1px solid #dbe9e7;border-radius:999px;background:#fff;color:#6f848a;font-size:9px}.domain-trust-strip svg{color:#0b716f}.domain-trust-strip b{color:#3f5a62}.domain-trust-strip em{font-style:normal;color:#0b716f;font-weight:900}.domain-trust-strip--escrow svg{color:#176b87}.domain-trust-strip--escrow em{color:#176b87}
-.domain-next-step{width:100%;display:flex;align-items:center;justify-content:space-between;gap:16px;border:1px solid #d7e8e5;border-radius:16px;padding:13px 15px;background:#fff;color:#0a3340;cursor:pointer;text-align:left;transition:transform .18s,box-shadow .18s,border-color .18s}.domain-next-step:hover{transform:translateY(-1px);border-color:#9ecdc5;box-shadow:0 12px 28px rgba(7,57,68,.06)}.domain-next-step span{display:grid;gap:3px}.domain-next-step b{font-size:10px}.domain-next-step small{color:#5B6F75;font-size:8px}.domain-next-step--auction svg{color:#0b716f}.domain-next-step--escrow svg{color:#176b87}.domain-next-step--marketplace svg{color:#0a4c59}
+.domain-premium-header{position:relative;overflow:hidden;display:flex;align-items:flex-end;justify-content:space-between;gap:24px;padding:28px 30px;border:1px solid #d9e9e6;border-radius:28px;background:linear-gradient(135deg,#fff 0%,#f4faf8 68%,#eaf7f4 100%);box-shadow:0 18px 48px rgba(7,57,68,.06);margin-bottom:12px}.domain-premium-header__glow{position:absolute;width:280px;height:280px;right:-120px;top:-170px;border-radius:50%;background:rgba(19,184,166,.13);filter:blur(8px);pointer-events:none}.domain-premium-header__copy,.domain-premium-header__action{position:relative;z-index:1}.domain-premium-header__copy{max-width:860px}.domain-premium-kicker{display:inline-flex;align-items:center;gap:7px;color:#0b716f;font-size:9px;font-weight:900;letter-spacing:.16em;text-transform:uppercase}.domain-premium-header h1{margin:6px 0 7px;color:#073B46;font-family:var(--font-display,Inter,sans-serif);font-size:clamp(1.7rem,3.2vw,2.7rem);line-height:1.02;letter-spacing:-.045em}.domain-premium-header p{margin:0;color:#6e8389;font-size:12px;line-height:1.65;max-width:760px}.domain-premium-meta{display:flex;flex-wrap:wrap;gap:7px;margin-top:14px}.domain-premium-meta>*{display:inline-flex;align-items:center;min-height:29px;padding:0 10px;border:1px solid #dbeae7;border-radius:999px;background:#fff;color:#536c73;font-size:9px;font-weight:850}.domain-premium-header--marketplace{background:linear-gradient(135deg,#fff,#f5fafb)}.domain-premium-header--auction{background:linear-gradient(135deg,#fff,#f0faf7)}.domain-premium-header--escrow{background:linear-gradient(135deg,#fff,#E2F5F5)}
+.domain-premium-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:0 0 16px}.domain-premium-stat{min-width:0;padding:14px 15px;border:1px solid #dceae8;border-radius:17px;background:rgba(255,255,255,.9);box-shadow:0 9px 24px rgba(7,57,68,.035)}.domain-premium-stat span{display:block;color:#7d9096;font-size:8px;font-weight:900;letter-spacing:.11em;text-transform:uppercase}.domain-premium-stat strong{display:block;margin-top:4px;color:#073B46;font-family:var(--font-display,Inter,sans-serif);font-size:18px;letter-spacing:-.035em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.domain-premium-stat small{display:block;margin-top:3px;color:#5B6F75;font-size:8px;line-height:1.35}.domain-premium-stats--auction .domain-premium-stat strong{color:#0b716f}.domain-premium-stats--escrow .domain-premium-stat strong{color:#087780}.domain-premium-stats--marketplace .domain-premium-stat strong{color:#0a4c59}
+.domain-journey{display:flex;align-items:center;gap:6px;overflow:auto;scrollbar-width:none;padding:8px 2px 15px}.domain-journey::-webkit-scrollbar{display:none}.domain-journey__step{display:flex;align-items:center;gap:7px;flex:none;color:#87989d;font-size:9px;font-weight:850;white-space:nowrap}.domain-journey__icon{width:28px;height:28px;display:grid;place-items:center;border:1px solid #d9e8e5;border-radius:10px;background:#fff}.domain-journey__step.is-complete{color:#0b716f}.domain-journey__step.is-complete .domain-journey__icon{background:#e6f7f2;border-color:#b9e0d8}.domain-journey__step.is-current{color:#073B46}.domain-journey__step.is-current .domain-journey__icon{background:#0b716f;border-color:#0b716f;color:#fff;box-shadow:0 7px 16px rgba(11,113,111,.18)}.domain-journey__line{height:1px;min-width:18px;flex:1;background:#dce9e7}.domain-journey__line.is-complete{background:#8bcfc3}.domain-journey--escrow .domain-journey__step.is-current .domain-journey__icon{background:#087780;border-color:#087780}.domain-journey--escrow .domain-journey__step.is-complete{color:#087780}
+.domain-trust-strip{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}.domain-trust-strip span{display:inline-flex;align-items:center;gap:6px;padding:7px 10px;border:1px solid #dbe9e7;border-radius:999px;background:#fff;color:#6f848a;font-size:9px}.domain-trust-strip svg{color:#0b716f}.domain-trust-strip b{color:#3f5a62}.domain-trust-strip em{font-style:normal;color:#0b716f;font-weight:900}.domain-trust-strip--escrow svg{color:#087780}.domain-trust-strip--escrow em{color:#087780}
+.domain-next-step{width:100%;display:flex;align-items:center;justify-content:space-between;gap:16px;border:1px solid #d7e8e5;border-radius:16px;padding:13px 15px;background:#fff;color:#073B46;cursor:pointer;text-align:left;transition:transform .18s,box-shadow .18s,border-color .18s}.domain-next-step:hover{transform:translateY(-1px);border-color:#9ecdc5;box-shadow:0 12px 28px rgba(7,57,68,.06)}.domain-next-step span{display:grid;gap:3px}.domain-next-step b{font-size:10px}.domain-next-step small{color:#5B6F75;font-size:8px}.domain-next-step--auction svg{color:#0b716f}.domain-next-step--escrow svg{color:#087780}.domain-next-step--marketplace svg{color:#0a4c59}
 @media(max-width:900px){.domain-premium-header{padding:23px;border-radius:23px}.domain-premium-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.domain-premium-header{align-items:flex-start;flex-direction:column}.domain-premium-header__action{width:100%}}@media(max-width:560px){.domain-premium-header{padding:19px;border-radius:19px}.domain-premium-stats{gap:8px}.domain-premium-stat{padding:12px}.domain-premium-stat strong{font-size:16px}.domain-journey__step{font-size:8px}}
 @media(prefers-reduced-motion:reduce){.domain-next-step{transition:none}}
 
@@ -605,7 +605,7 @@
 .kayard-inspection-page .kayard-inspection-hero {
   background:
     radial-gradient(circle at 88% 12%, rgba(19,184,166,.18), transparent 30%),
-    linear-gradient(145deg, #073944 0%, #0A5963 58%, #176B87 100%);
+    linear-gradient(145deg, #073944 0%, #0A5963 58%, #087780 100%);
   border-radius: 0 0 28px 28px;
   box-shadow: 0 20px 55px rgba(7,57,68,.16);
 }
@@ -732,16 +732,16 @@
    Accent variants are intentionally derived from KAYARD's existing teal/mint family;
    they distinguish workflows without introducing unrelated brand palettes. */
 :root {
-  --kayard-public-bg: var(--kayard-brand-surface, #F6FAF9);
+  --kayard-public-bg: var(--kayard-brand-surface, #EFF9F9);
   --kayard-public-card: #FFFFFF;
-  --kayard-public-border: var(--kayard-brand-border, #D7E7E4);
-  --kayard-public-ink: var(--kayard-brand-deep, #0A3340);
+  --kayard-public-border: var(--kayard-brand-border, #CAE5E6);
+  --kayard-public-ink: var(--kayard-brand-deep, #073B46);
   --kayard-public-muted: #64748B;
-  --kayard-role-buyer: #176B87;
-  --kayard-role-seller: #13B8A6;
-  --kayard-role-dealer: #12576D;
-  --kayard-role-professional: #5AAFA4;
-  --kayard-role-operations: #0A3340;
+  --kayard-role-buyer: #087780;
+  --kayard-role-seller: #17BEB8;
+  --kayard-role-dealer: #08636F;
+  --kayard-role-professional: #429E9D;
+  --kayard-role-operations: #073B46;
 }
 .kayard-portal { --kayard-portal-accent: var(--kayard-role-buyer); --kayard-portal-accent-soft: rgba(23,107,135,.10); }
 .kayard-portal[data-kayard-portal="user"] { --kayard-portal-accent: var(--kayard-role-buyer); --kayard-portal-accent-soft: rgba(23,107,135,.10); }
@@ -750,38 +750,38 @@
 .kayard-portal--ghost_checker, .kayard-portal[data-kayard-portal="ghost_checker"] { --kayard-portal-accent: var(--kayard-role-professional); --kayard-portal-accent-soft: rgba(90,175,164,.14); }
 .kayard-portal--admin, .kayard-portal--superadmin, .kayard-portal--marketing, .kayard-portal--technical_support, .kayard-portal--hr, .kayard-portal--accounts, .kayard-portal--escrow_officer, .kayard-portal--ad_manager, .kayard-portal--moderator { --kayard-portal-accent: var(--kayard-role-operations); --kayard-portal-accent-soft: rgba(10,51,64,.08); }
 .auction-dashboard-experience .group > div > svg { color: var(--kayard-portal-accent) !important; }
-.auction-dashboard-experience .group:hover { border-color: color-mix(in srgb, var(--kayard-portal-accent) 24%, #D7E7E4); }
+.auction-dashboard-experience .group:hover { border-color: color-mix(in srgb, var(--kayard-portal-accent) 24%, #CAE5E6); }
 
 .kayard-sell-entry { width: 100%; max-width: 1160px; margin: 0 auto; padding: clamp(16px, 3vw, 32px) 0 44px; color: var(--kayard-public-ink); }
-.kayard-sell-entry__hero { position: relative; overflow: hidden; isolation: isolate; padding: clamp(28px, 5vw, 58px); border: 1px solid rgba(255,255,255,.14); border-radius: 30px; color: #fff; background: radial-gradient(circle at 88% 4%, rgba(19,184,166,.28), transparent 34%), linear-gradient(125deg, #0A3340 0%, #12576D 60%, #176B87 100%); box-shadow: 0 22px 55px rgba(10,51,64,.16); }
+.kayard-sell-entry__hero { position: relative; overflow: hidden; isolation: isolate; padding: clamp(28px, 5vw, 58px); border: 1px solid rgba(255,255,255,.14); border-radius: 30px; color: #fff; background: radial-gradient(circle at 88% 4%, rgba(19,184,166,.28), transparent 34%), linear-gradient(125deg, #073B46 0%, #08636F 60%, #087780 100%); box-shadow: 0 22px 55px rgba(10,51,64,.16); }
 .kayard-sell-entry__hero::after { content: ''; position: absolute; z-index: -1; right: -80px; bottom: -180px; width: 360px; height: 360px; border: 1px solid rgba(221,244,240,.18); border-radius: 50%; box-shadow: 0 0 0 38px rgba(221,244,240,.035), 0 0 0 76px rgba(221,244,240,.025); }
-.kayard-sell-entry__eyebrow { display: inline-flex; align-items: center; gap: 8px; padding: 7px 11px; border: 1px solid rgba(221,244,240,.24); border-radius: 999px; color: #BDE5DE; background: rgba(255,255,255,.07); font-size: 10px; font-weight: 900; letter-spacing: .15em; }
+.kayard-sell-entry__eyebrow { display: inline-flex; align-items: center; gap: 8px; padding: 7px 11px; border: 1px solid rgba(221,244,240,.24); border-radius: 999px; color: #ADE7E7; background: rgba(255,255,255,.07); font-size: 10px; font-weight: 900; letter-spacing: .15em; }
 .kayard-sell-entry__hero h1 { max-width: 760px; margin: 22px 0 12px; color: #fff; font-size: clamp(2rem, 5.3vw, 4.25rem); line-height: .99; letter-spacing: -.055em; font-weight: 900; }
-.kayard-sell-entry__hero > p { max-width: 690px; margin: 0; color: #DDF4F0; font-size: clamp(13px, 1.4vw, 16px); line-height: 1.8; }
+.kayard-sell-entry__hero > p { max-width: 690px; margin: 0; color: #CFF5F4; font-size: clamp(13px, 1.4vw, 16px); line-height: 1.8; }
 .kayard-sell-entry__trust-row { display: flex; flex-wrap: wrap; gap: 10px 20px; margin-top: 26px; }
 .kayard-sell-entry__trust-row span { display: inline-flex; align-items: center; gap: 7px; color: #EAF8F5; font-size: 12px; font-weight: 700; }
 .kayard-sell-entry__trust-row svg { color: #64D9C8; }
 .kayard-sell-entry__content { margin-top: 24px; padding: clamp(20px, 3.4vw, 36px); border: 1px solid var(--kayard-public-border); border-radius: 26px; background: var(--kayard-public-card); box-shadow: 0 12px 35px rgba(10,51,64,.055); }
-.kayard-sell-entry__intro > span { color: #176B87; font-size: 10px; font-weight: 900; letter-spacing: .16em; }
+.kayard-sell-entry__intro > span { color: #087780; font-size: 10px; font-weight: 900; letter-spacing: .16em; }
 .kayard-sell-entry__intro h2 { margin: 8px 0 7px; color: var(--kayard-public-ink); font-size: clamp(1.45rem, 3vw, 2rem); font-weight: 900; letter-spacing: -.04em; }
 .kayard-sell-entry__intro p { max-width: 680px; margin: 0; color: var(--kayard-public-muted); font-size: 13px; line-height: 1.7; }
 .kayard-sell-entry__choices { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 14px; margin-top: 24px; }
 .kayard-sell-choice { display: grid; grid-template-columns: 46px minmax(0,1fr) 24px; align-items: start; gap: 14px; min-height: 150px; padding: 20px; border: 1px solid var(--kayard-public-border); border-radius: 20px; background: #FAFDFC; color: var(--kayard-public-ink); text-align: left; cursor: pointer; transition: border-color .18s, background .18s, box-shadow .18s, transform .18s; }
 .kayard-sell-choice:hover { transform: translateY(-2px); border-color: #9CCBC3; box-shadow: 0 14px 28px rgba(10,51,64,.07); }
-.kayard-sell-choice.is-selected { border-color: #13B8A6; background: #F0FBF8; box-shadow: 0 0 0 2px rgba(19,184,166,.16); }
-.kayard-sell-choice--dealer.is-selected { border-color: #176B87; background: #F1F8FA; box-shadow: 0 0 0 2px rgba(23,107,135,.12); }
-.kayard-sell-choice__icon { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 15px; color: #13B8A6; background: #0A3340; }
-.kayard-sell-choice--dealer .kayard-sell-choice__icon { color: #fff; background: #176B87; }
+.kayard-sell-choice.is-selected { border-color: #17BEB8; background: #F0FBF8; box-shadow: 0 0 0 2px rgba(19,184,166,.16); }
+.kayard-sell-choice--dealer.is-selected { border-color: #087780; background: #F1F8FA; box-shadow: 0 0 0 2px rgba(23,107,135,.12); }
+.kayard-sell-choice__icon { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 15px; color: #17BEB8; background: #073B46; }
+.kayard-sell-choice--dealer .kayard-sell-choice__icon { color: #fff; background: #087780; }
 .kayard-sell-choice__copy { display: grid; gap: 7px; }
 .kayard-sell-choice__copy strong { color: var(--kayard-public-ink); font-size: 16px; font-weight: 900; }
 .kayard-sell-choice__copy small { color: #526A73; font-size: 12px; line-height: 1.6; }
-.kayard-sell-choice__copy em { color: #176B87; font-size: 10px; line-height: 1.5; font-style: normal; font-weight: 800; }
+.kayard-sell-choice__copy em { color: #087780; font-size: 10px; line-height: 1.5; font-style: normal; font-weight: 800; }
 .kayard-sell-choice__check { display: grid; place-items: center; width: 22px; height: 22px; border: 1px solid #B7D7D1; border-radius: 50%; color: #fff; font-size: 13px; font-weight: 900; }
-.kayard-sell-choice.is-selected .kayard-sell-choice__check { border-color: #13B8A6; background: #13B8A6; color: #0A3340; }
+.kayard-sell-choice.is-selected .kayard-sell-choice__check { border-color: #17BEB8; background: #17BEB8; color: #073B46; }
 .kayard-sell-entry__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 22px; margin-top: 24px; }
-.kayard-sell-entry__primary { display: inline-flex; align-items: center; justify-content: center; gap: 12px; min-height: 50px; padding: 0 22px; border: 0; border-radius: 14px; color: #fff; background: linear-gradient(120deg, #0A3340, #176B87); box-shadow: 0 10px 24px rgba(10,51,64,.16); font-size: 12px; font-weight: 900; cursor: pointer; transition: transform .18s, box-shadow .18s; }
+.kayard-sell-entry__primary { display: inline-flex; align-items: center; justify-content: center; gap: 12px; min-height: 50px; padding: 0 22px; border: 0; border-radius: 14px; color: #fff; background: linear-gradient(120deg, #073B46, #087780); box-shadow: 0 10px 24px rgba(10,51,64,.16); font-size: 12px; font-weight: 900; cursor: pointer; transition: transform .18s, box-shadow .18s; }
 .kayard-sell-entry__primary:hover { transform: translateY(-1px); box-shadow: 0 14px 28px rgba(10,51,64,.2); }
-.kayard-sell-entry__signin { color: #176B87; font-size: 12px; font-weight: 800; text-decoration: underline; text-underline-offset: 3px; }
+.kayard-sell-entry__signin { color: #087780; font-size: 12px; font-weight: 800; text-decoration: underline; text-underline-offset: 3px; }
 .kayard-sell-entry__disclaimer { margin: 20px 0 0; padding-top: 16px; border-top: 1px solid #E4EFEC; color: #64748B; font-size: 11px; line-height: 1.65; }
 .kayard-sell-entry button:focus-visible, .kayard-sell-entry a:focus-visible { outline: 3px solid #0F766E; outline-offset: 3px; }
 @media (max-width: 680px) { .kayard-sell-entry__hero { border-radius: 22px; } .kayard-sell-entry__content { border-radius: 20px; } .kayard-sell-entry__choices { grid-template-columns: 1fr; } .kayard-sell-choice { min-height: 0; padding: 16px; } .kayard-sell-entry__actions { align-items: stretch; flex-direction: column; } .kayard-sell-entry__primary { width: 100%; } .kayard-sell-entry__signin { text-align: center; } }
@@ -789,17 +789,17 @@
 
 /* Shared public-page shell: the marketplace keeps its full-bleed layout, while
    all other public modules inherit the same calm surface and brand tokens. */
-.kayard-public-shell { --public-ink: #0A3340; --public-brand: #176B87; --public-accent: #13B8A6; --public-surface: #FFFFFF; --public-surface-soft: #F6FAF9; --public-border: #D7E7E4; --public-muted: #64748B; min-width: 0; color: var(--public-ink); background-color: var(--public-surface-soft); }
+.kayard-public-shell { --public-ink: #073B46; --public-brand: #087780; --public-accent: #17BEB8; --public-surface: #FFFFFF; --public-surface-soft: #EFF9F9; --public-border: #CAE5E6; --public-muted: #64748B; min-width: 0; color: var(--public-ink); background-color: var(--public-surface-soft); }
 .kayard-public-shell :where(button, a, input, select, textarea):focus-visible { outline-color: #0F766E; outline-offset: 3px; box-shadow: 0 0 0 6px rgba(255, 255, 255, 0.9); }
 .kayard-public-shell :where(img, video, canvas) { max-width: 100%; }
 .kayard-public-shell :where(button, a, input, select, textarea) { scroll-margin-block: 5rem; }
 .kayard-public-shell :where(p, li) { overflow-wrap: anywhere; }
 @media (prefers-reduced-motion: reduce) { .kayard-public-shell :where(.transition-all, .transition-colors, .transition-transform, .animate-pulse, .animate-spin) { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; } }
-.kayard-public-shell[data-kayard-surface="marketplace"], .kayard-public-shell[data-kayard-surface="saved"] { background: #F6FAF9; }
-.kayard-portal[data-dashboard-role="dealer"] { --kayard-portal-accent: #12576D; --kayard-portal-accent-soft: rgba(18,87,109,.11); }
+.kayard-public-shell[data-kayard-surface="marketplace"], .kayard-public-shell[data-kayard-surface="saved"] { background: #EFF9F9; }
+.kayard-portal[data-dashboard-role="dealer"] { --kayard-portal-accent: #08636F; --kayard-portal-accent-soft: rgba(18,87,109,.11); }
 
-.kayard-portal[data-dashboard-role="ghost_checker"] { --kayard-portal-accent: #5AAFA4; --kayard-portal-accent-soft: rgba(90,175,164,.14); }
-.kayard-portal[data-dashboard-role="admin"], .kayard-portal[data-dashboard-role="superadmin"], .kayard-portal[data-dashboard-role="marketing"], .kayard-portal[data-dashboard-role="technical_support"], .kayard-portal[data-dashboard-role="hr"], .kayard-portal[data-dashboard-role="accounts"], .kayard-portal[data-dashboard-role="escrow_officer"], .kayard-portal[data-dashboard-role="ad_manager"], .kayard-portal[data-dashboard-role="moderator"] { --kayard-portal-accent: #5AAFA4; --kayard-portal-accent-soft: rgba(90,175,164,.14); }
+.kayard-portal[data-dashboard-role="ghost_checker"] { --kayard-portal-accent: #429E9D; --kayard-portal-accent-soft: rgba(90,175,164,.14); }
+.kayard-portal[data-dashboard-role="admin"], .kayard-portal[data-dashboard-role="superadmin"], .kayard-portal[data-dashboard-role="marketing"], .kayard-portal[data-dashboard-role="technical_support"], .kayard-portal[data-dashboard-role="hr"], .kayard-portal[data-dashboard-role="accounts"], .kayard-portal[data-dashboard-role="escrow_officer"], .kayard-portal[data-dashboard-role="ad_manager"], .kayard-portal[data-dashboard-role="moderator"] { --kayard-portal-accent: #429E9D; --kayard-portal-accent-soft: rgba(90,175,164,.14); }
 
 
 /* Stage 23 phone polish: keep the bottom dock out of modal/menu layering and
@@ -903,16 +903,16 @@
    Keep the established KAYARD identity while tightening mobile hierarchy and controls. */
 .kayard-homepage .kayard-public-hero {
   isolation: isolate;
-  --kayard-hero-ink: #0A3340;
+  --kayard-hero-ink: #073B46;
   --kayard-hero-teal: #0B817A;
-  --kayard-hero-accent: #13B8A6;
+  --kayard-hero-accent: #17BEB8;
 }
 .kayard-homepage .kayard-public-hero__mobile-card {
   border-color: rgba(255,255,255,.9);
   box-shadow: 0 18px 42px rgba(3,19,27,.2), 0 2px 8px rgba(10,51,64,.08);
 }
 .kayard-homepage .kayard-public-hero__mobile-card h1 {
-  color: #0A3340;
+  color: #073B46;
   text-wrap: balance;
 }
 .kayard-homepage .kayard-public-hero__mobile-card p {
@@ -931,7 +931,7 @@
 }
 .kayard-homepage .kayard-public-hero__secondary-cta {
   border-color: #C7DAD8;
-  color: #0A3340;
+  color: #073B46;
   transition: background-color .18s ease, border-color .18s ease, transform .18s ease;
 }
 .kayard-homepage .kayard-public-hero__secondary-cta:hover {
@@ -968,7 +968,7 @@
 .kayard-homepage .kayard-search-bridge select {
   min-height: 44px;
   border-radius: 10px;
-  color: #0A3340;
+  color: #073B46;
 }
 .kayard-homepage .kayard-search-bridge input::placeholder {
   color: #789099;
@@ -1064,7 +1064,7 @@
   }
   .kayard-homepage .kayard-market-toolbar label.kayard-toolbar-control > span { width: auto; flex: 0 0 auto; }
   .kayard-homepage .kayard-market-toolbar label.kayard-toolbar-control > select {
-    width: auto; flex: 1 1 0; min-width: 0; min-height: 0; height: 100%; text-align: left; color: #0A3340; font-size: 12px; text-overflow: ellipsis;
+    width: auto; flex: 1 1 0; min-width: 0; min-height: 0; height: 100%; text-align: left; color: #073B46; font-size: 12px; text-overflow: ellipsis;
   }
   .kayard-homepage .kayard-market-toolbar .kayard-market-toolbar-controls > [aria-label="Inventory view"] { flex: 0 0 auto; width: auto; height: 42px; min-height: 42px; }
   .kayard-homepage .kayard-market-toolbar [aria-label="Inventory view"] button { min-height: 0; height: 34px; width: 38px; padding: 0; justify-content: center; }
@@ -1087,7 +1087,7 @@
 /* Very narrow phones (320px): the title/price and the spec grid stack so nothing clips. */
 @media (max-width: 359px) {
   .kayard-homepage .kayard-vehicle-card .kayard-vc-main { grid-template-columns: minmax(0, 1fr); row-gap: .625rem; }
-  .kayard-homepage .kayard-vehicle-card .kayard-vc-specs { grid-column: 1; grid-row: auto; border-left: 0; padding-left: 0; padding-top: .625rem; border-top: 1px solid #D7E7E4; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem .75rem; }
+  .kayard-homepage .kayard-vehicle-card .kayard-vc-specs { grid-column: 1; grid-row: auto; border-left: 0; padding-left: 0; padding-top: .625rem; border-top: 1px solid #CAE5E6; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem .75rem; }
   .kayard-homepage .kayard-vehicle-card .kayard-vc-actions { grid-template-columns: minmax(0, 1fr); }
 }
 

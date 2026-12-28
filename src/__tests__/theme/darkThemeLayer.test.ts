@@ -12,8 +12,11 @@ describe('dark theme layer', () => {
     expect(rules.every((l) => l.startsWith(":root[data-theme='dark'][data-dark-ready='true']"))).toBe(true);
   });
   it('is up to date with the colour classes in src (regenerate with node scripts/generate-dark-theme.mjs)', () => {
+    const lightPath = path.join(root, 'src/styles/classic-teal.utilities.generated.css');
+    const lightBefore = fs.readFileSync(lightPath, 'utf8');
     const before = css; execFileSync('node', [path.join(root, 'scripts/generate-dark-theme.mjs')], { cwd: root });
     const after = fs.readFileSync(path.join(root, 'src/styles/dark-theme.generated.css'), 'utf8');
     expect(after).toBe(before);
+    expect(fs.readFileSync(lightPath, 'utf8')).toBe(lightBefore);
   });
 });

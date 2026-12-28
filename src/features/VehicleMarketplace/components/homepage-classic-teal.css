@@ -4,17 +4,15 @@
  background:var(--kt-page);color:var(--kt-ink);font-family:var(--kt-font);padding-bottom:24px!important;
 }
 .classic-teal-home .kk-hero.kk-hero--showcase{margin-top:8px;border-radius:18px;background:var(--kt-ocean);box-shadow:0 7px 22px #073f4626;--kk-vpcs-gutter:clamp(22px,3.8vw,58px);--kk-vpcs-cyan:var(--kt-highlight)}
-/* One continuous canvas beneath copy and photo. The masked photo reveals this
-   exact field, so there is no separately coloured rectangle at its left edge. */
+/* One continuous canvas beneath the copy and the sharp vehicle photo. */
 .kayard-homepage.classic-teal-home .kk-hero--showcase .kk-hero__bg{
  background:radial-gradient(ellipse 65% 125% at 48% 92%,#087f78aa 0%,#096b6740 45%,transparent 72%),
              radial-gradient(ellipse 42% 110% at 8% 0%,#096b6760 0%,transparent 78%),
-             linear-gradient(115deg,#073f46 0%,#073f46 32%,#096b67 75%,#087f78 100%);
+             linear-gradient(115deg,#073B46 0%,#073B46 32%,#08636F 75%,#087780 100%);
  border-radius:18px;
 }
 .kayard-homepage.classic-teal-home .kk-hero--showcase :is(.kk-hero__fade,.kk-hero__custom-bg){border-radius:18px;}
-/* Geometry deliberately extends the stage behind the copy. Mask ONLY image
-   pixels, never the controls or actual booking/listing information. */
+/* Separate decorative layer; do not mask catalogue images. */
 .kayard-homepage.classic-teal-home .kk-hero--showcase .kk-hero__fade{background:linear-gradient(110deg,#073f4630,transparent 58%);}
 .classic-teal-home .kk-hero--showcase .kk-hero__title{color:white;font-weight:900;letter-spacing:-.045em;line-height:1.02;}
 .classic-teal-home .kk-hero--showcase .kk-hero__accent{color:var(--kt-highlight);}
@@ -37,7 +35,7 @@
 .classic-teal-home .kayard-filter-panel > .kayard-filter-panel__header{background:linear-gradient(110deg,var(--kt-ocean),var(--kt-rich))!important;color:white;padding:12px 13px;}
 .classic-teal-home .kayard-filter-panel .kayard-filter-heading h3{color:#fff;}
 .classic-teal-home .kayard-filter-panel .kayard-filter-heading svg{color:var(--kt-highlight);}
-.classic-teal-home .kayard-filter-active{color:#DDF4EF;}
+.classic-teal-home .kayard-filter-active{color:#CFF5F4;}
 .classic-teal-home .kayard-filter-show{background:var(--kt-primary);color:white;border-radius:9px;}
 .classic-teal-home .kayard-filter-reset{min-height:42px;border:1px solid var(--kt-line);background:var(--kt-field);border-radius:9px;width:100%;color:var(--kt-ink);font-size:13px;font-weight:800;margin-top:6px;}
 .classic-teal-home .kayard-vehicle-card{border-color:var(--kt-line)!important;border-radius:12px!important;box-shadow:var(--kt-shadow);}
@@ -45,50 +43,33 @@
 .classic-teal-home .kayard-vehicle-card .kayard-vc-cta{min-height:44px;}
 .classic-teal-home :is(button,a,input,select):focus-visible{outline:2px solid var(--kt-focus);outline-offset:2px;}
 @media(min-width:900px){
- .classic-teal-home .kk-hero.kk-hero--showcase{margin-bottom:72px;--kk-vpcs-hero-height:clamp(320px,24vw,370px);}
- .classic-teal-home .kk-hero--showcase .kk-hero__stage{margin-left:-15%;width:115%;border-radius:0 18px 18px 0;}
- /* The base fallback uses a broad diagonal scrim. Modern browsers mask the
-    canvas with a multi-stop elliptical gradient: the arc varies across the
-    height without tinting the right-hand car. */
+ .classic-teal-home .kk-hero.kk-hero--showcase{margin-bottom:72px;--kk-vpcs-hero-height:clamp(290px,22vw,338px);}
+ .classic-teal-home .kk-hero--showcase .kk-hero__stage{margin-left:-16%;width:116%;border-radius:0 18px 18px 0;}
+ /* The geometric overlay is independent of the image. */
  .kayard-homepage.classic-teal-home .kk-hero--showcase .kk-hero__stage[data-presentation-state="featured"] .kk-hero__frame::after{
-   background:linear-gradient(104deg,#073f46 0%,#073f46 8%,#096b67a8 19%,#096b6745 32%,transparent 46%);
+   background:linear-gradient(104deg,#073B46 0%,#073B46 8%,#096b67a8 19%,#096b6745 32%,transparent 46%);
  }
- @supports (mask-image:linear-gradient(black,transparent)){
-   .kayard-homepage.classic-teal-home .kk-hero--showcase .kk-hero__stage[data-presentation-state="featured"] .kk-hero__image-canvas{
-     mask-image:radial-gradient(ellipse 102% 140% at 100% 46%,#000 60%,#000000e8 68%,#000000a0 77%,#00000035 87%,transparent 98%);
-   }
-   .kayard-homepage.classic-teal-home .kk-hero--showcase .kk-hero__stage[data-presentation-state="featured"] .kk-hero__frame::after{
-     background:none;
-   }
- }
+
  /* Contain/cover remains controlled by the original photo fitting logic.
     A shallow image-derived atmospheric extension retains unusual aspect ratios. */
  .classic-teal-home .kk-hero--showcase .kk-hero__photo-backdrop{filter:blur(5px) brightness(.82);transform:scale(1.025);opacity:.22;}
  .classic-teal-home .kk-hero--showcase .kk-hero__img--photo{filter:none;}
- /* Make the contained foreground's actual element match the photograph,
-    not the full stage. Feather its own left edge (including the point where
-    the sharp pixels meet the ambient extension); keep the far edge sharp. */
+ /* Contained photographs retain their complete native composition. */
  .kayard-homepage.classic-teal-home .kk-hero--showcase .kk-hero__image-canvas[data-image-fit="contain"] picture{
    justify-content:flex-end;
  }
  .kayard-homepage.classic-teal-home .kk-hero--showcase .kk-hero__image-canvas[data-image-fit="contain"] .kk-hero__img--photo{
    width:auto;height:auto;max-width:100%;max-height:100%;object-fit:contain;object-position:center;
  }
- @supports (mask-image:linear-gradient(black,transparent)){
-   .kayard-homepage.classic-teal-home .kk-hero--showcase .kk-hero__image-canvas[data-image-fit="contain"] .kk-hero__img--photo{
-     mask-image:radial-gradient(ellipse 100% 170% at 100% 50%,#000 82%,#000000d0 88%,#00000050 94%,transparent 99%);
-   }
- }
+
  /* Empty campaigns still use the same continuous visual field; no false
     listing is inserted and their existing text/actions remain unmasked. */
- .kayard-homepage.classic-teal-home .kk-hero--showcase .kk-hero__stage[data-presentation-state="empty"] .kk-hero__promo-art{
-   mask-image:radial-gradient(ellipse 102% 140% at 100% 46%,#000 60%,#00000090 77%,transparent 98%);
- }
+
  .kayard-homepage.classic-teal-home .kk-hero--showcase .kk-hero__stage[data-presentation-state="empty"] .kk-hero__frame::after{
    background:linear-gradient(90deg,transparent 12%,#073f4640 45%,#073f46c0 100%);
  }
  
- .classic-teal-home .kk-hero--showcase .kk-hero__title{font-size:clamp(38px,4.2vw,62px);}
+ .classic-teal-home .kk-hero--showcase .kk-hero__title{font-size:clamp(36px,3.9vw,60px);}
  .classic-teal-home .kk-hero--showcase .kk-hero__panel{left:25%;right:12px;bottom:10px;padding:5px 11px;gap:8px;}
  .kayard-homepage.classic-teal-home .kk-hero--showcase .kk-hero__panel-text{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"title price" "seller price";gap:2px 12px;align-items:center;}
  .kayard-homepage.classic-teal-home .kk-hero--showcase .kk-hero__panel-title{grid-area:title;font-size:clamp(13px,1.2vw,18px);white-space:normal;line-height:1.13;}
@@ -96,7 +77,7 @@
  .kayard-homepage.classic-teal-home .kk-hero--showcase .kk-hero__panel-price{grid-area:price;}
 
  .classic-teal-home .kk-hero--showcase .kk-hero__panel-price{font-size:clamp(14px,1.4vw,19px);}
- .classic-teal-home .kk-hero--showcase .kk-hero__ctl--prev{left:20%;}
+ .classic-teal-home .kk-hero--showcase .kk-hero__ctl--prev{left:25%;}
  .classic-teal-home .kk-hero--showcase .kk-hero__dots{top:auto;bottom:62px;background:#073f4690;}
  .classic-teal-home .kk-hero--showcase .kk-hero__count{display:none;}
  .classic-teal-home .kk-hero--showcase .kk-hero__shortcuts{inset:auto 0 -68px;}
@@ -110,7 +91,7 @@
  .classic-teal-home .kk-hero--showcase .kk-hero__ctas{display:flex;margin-top:9px;gap:7px;flex-wrap:wrap;}
  .classic-teal-home .kk-hero--showcase .kk-hero__cta{font-size:12px;padding-inline:10px;}
  .classic-teal-home .kk-hero--showcase .kk-hero__trust{margin:0 12px 2px;padding:5px 0;font-size:10px;border-bottom:0;}
- .classic-teal-home .kk-hero--showcase .kk-hero__stage{height:clamp(260px,60vw,420px);margin:0 0 8px;border-radius:0 0 14px 14px;}
+ .classic-teal-home .kk-hero--showcase .kk-hero__stage{height:clamp(212px,58vw,360px);margin:0 0 8px;border-radius:0 0 14px 14px;}
  .classic-teal-home .kk-hero--showcase .kk-hero__frame{border-radius:0 0 10px 10px;}
  .classic-teal-home .kk-hero--showcase .kk-hero__photo-backdrop{filter:blur(5px) brightness(.84);transform:scale(1.025);opacity:.28;}
  .classic-teal-home .kk-hero--showcase .kk-hero__img--photo{filter:none;}
@@ -119,16 +100,9 @@
  /* Mobile is a vertical composition: the photo gently emerges from the
     upper teal canvas, without fading the centre or the lower vehicle pixels. */
  .kayard-homepage.classic-teal-home .kk-hero--showcase .kk-hero__stage[data-presentation-state="featured"] .kk-hero__frame::after{
-   background:linear-gradient(169deg,#073f46 0%,#096b6770 13%,transparent 34%);
+   background:linear-gradient(169deg,#073B46 0%,#096b6770 13%,transparent 34%);
  }
- @supports (mask-image:linear-gradient(black,transparent)){
-   .kayard-homepage.classic-teal-home .kk-hero--showcase .kk-hero__stage[data-presentation-state="featured"] .kk-hero__image-canvas{
-     mask-image:radial-gradient(ellipse 138% 102% at 60% 100%,#000 62%,#000000e0 72%,#00000070 85%,transparent 98%);
-   }
-   .kayard-homepage.classic-teal-home .kk-hero--showcase .kk-hero__stage[data-presentation-state="featured"] .kk-hero__frame::after{
-     background:none;
-   }
- }
+
 
  .classic-teal-home .kk-hero--showcase .kk-hero__panel{inset:auto 7px 7px;align-items:center;gap:7px;}
  .classic-teal-home .kk-hero--showcase .kk-hero__panel-title{white-space:normal;font-size:14px;line-height:1.15;}
@@ -158,9 +132,6 @@
  .kayard-homepage.classic-teal-home .kk-hero--showcase .kk-hero__panel-detail{white-space:normal;overflow-wrap:anywhere;}
  .kayard-homepage.classic-teal-home .kk-hero--showcase .kk-hero__image-canvas[data-image-fit="contain"] picture{align-items:flex-end;}
  .kayard-homepage.classic-teal-home .kk-hero--showcase .kk-hero__image-canvas[data-image-fit="contain"] .kk-hero__img--photo{width:auto;height:auto;max-width:100%;max-height:100%;object-fit:contain;}
- @supports(mask-image:linear-gradient(black,transparent)){
-  .kayard-homepage.classic-teal-home .kk-hero--showcase .kk-hero__image-canvas[data-image-fit="contain"] .kk-hero__img--photo{mask-image:linear-gradient(180deg,transparent 0%,#000000a0 6%,#000 12%);}
- }
 
  .classic-teal-home .kk-hero--showcase .kk-hero__stage[data-show-info="true"] .kk-hero__ctl--prev,.classic-teal-home .kk-hero--showcase .kk-hero__stage[data-show-info="true"] .kk-hero__ctl--next{top:35%;}
 }
@@ -198,3 +169,47 @@
 .kayard-homepage.classic-teal-home .kayard-toolbar-control{background:var(--kt-field);border-color:var(--kt-line);}
 .kayard-homepage.classic-teal-home .kayard-inventory-search-field input::placeholder{color:var(--kt-muted);}
 .kayard-homepage.classic-teal-home .kayard-vehicle-card .kayard-vc-price{color:var(--kt-action);}
+
+/* Reference: crisp campaign diagonal, native image, no feathering. */
+.kayard-homepage.classic-teal-home .kk-hero--showcase :is(.kk-hero__image-canvas,.kk-hero__img--photo,.kk-hero__promo-art){filter:none;mask-image:none;}
+@media(min-width:900px){
+ .kayard-homepage.classic-teal-home .kk-hero--showcase .kk-hero__image-canvas[data-source-shape="landscape"]{left:13%;width:87%;}
+ .kayard-homepage.classic-teal-home .kk-hero--showcase .kk-hero__stage[data-presentation-state="featured"] .kk-hero__frame::after{
+   background:linear-gradient(106deg,#073B46 0%,#073B46 5%,#08636F 16%,#087780 19%,#17BEB8 19.2%,#17BEB8 21.5%,transparent 21.7%);
+ }
+ .kayard-homepage.classic-teal-home .kk-hero--showcase .kk-hero__image-canvas[data-source-shape="landscape"][data-image-fit="cover"] .kk-hero__img--photo{width:100%;height:100%;object-fit:cover;object-position:center;}
+ .kayard-homepage.classic-teal-home .kk-hero--showcase .kk-hero__image-canvas[data-source-shape="landscape"][data-image-fit="cover"] .kk-hero__photo-backdrop{display:none;}
+ .kayard-homepage.classic-teal-home .kk-hero--showcase .kk-hero__bg{background:linear-gradient(110deg,#073B46,#073B46 48%,#08636F);}
+ .kayard-homepage.classic-teal-home .kk-hero--showcase .kk-hero__fade{background:none;}
+ .kayard-homepage.classic-teal-home .kk-hero--showcase .kk-hero__copy{padding-top:12px;padding-bottom:3px;}
+ .kayard-homepage.classic-teal-home .kk-hero--showcase .kk-hero__lead{margin-top:8px;line-height:1.32;}
+ .kayard-homepage.classic-teal-home .kk-hero--showcase .kk-hero__ctas{margin-top:11px;}
+ .kayard-homepage.classic-teal-home .kk-hero--showcase .kk-hero__trust{padding-bottom:13px;}
+ .kayard-homepage.classic-teal-home .kk-hero--showcase .kk-hero__panel{left:24%;padding-block:2px;border-radius:12px;}
+ .kayard-homepage.classic-teal-home .kk-hero--showcase .kk-hero__dots{bottom:56px;}
+}
+@media(min-width:900px) and (max-width:1150px){
+ .kayard-homepage.classic-teal-home .kk-hero--showcase .kk-hero__copy{padding-left:26px;}
+ .kayard-homepage.classic-teal-home .kk-hero--showcase .kk-hero__ctas{flex-wrap:nowrap;gap:6px;}
+ .kayard-homepage.classic-teal-home .kk-hero--showcase .kk-hero__cta{padding-inline:8px;min-width:0;font-size:12px;}
+}
+@media(max-width:899px){
+ .kayard-homepage.classic-teal-home .kk-hero.kk-hero--showcase{margin-bottom:130px;}
+ .kayard-homepage.classic-teal-home .kk-hero--showcase .kk-hero__inner{grid-template-areas:'copy' 'trust' 'stage';grid-template-rows:auto auto auto;gap:0;padding:9px 10px 10px;}
+ .kayard-homepage.classic-teal-home .kk-hero--showcase .kk-hero__shortcuts{position:absolute;grid-area:auto;inset:calc(100% + 8px) 0 auto;padding:0;min-height:0;}
+ .kayard-homepage.classic-teal-home .kk-hero--showcase .kk-hero__shortcuts .kk-hero__shortcut{min-height:54px;}
+ .kayard-homepage.classic-teal-home .kk-hero--showcase .kk-hero__copy{padding:0 12px;}
+ .kayard-homepage.classic-teal-home .kk-hero--showcase .kk-hero__title{margin-top:4px;}
+ .kayard-homepage.classic-teal-home .kk-hero--showcase .kk-hero__trust{margin:2px 12px 4px;padding:4px 0 2px;}
+ .kayard-homepage.classic-teal-home .kk-hero--showcase .kk-hero__stage{margin-bottom:0;}
+ .kayard-homepage.classic-teal-home .kk-hero--showcase .kk-hero__stage[data-show-info="true"]{height:auto;grid-template-rows:clamp(140px,42vw,300px) auto;}
+ .kayard-homepage.classic-teal-home .kk-hero--showcase .kk-hero__stage[data-show-info="true"] .kk-hero__panel{min-height:0;padding:6px 8px;}
+ .kayard-homepage.classic-teal-home .kk-hero--showcase .kk-hero__stage[data-presentation-state="featured"] .kk-hero__frame::after{background:linear-gradient(154deg,#073B46 0%,#08636F 5%,#17BEB8 5.5%,#17BEB8 8%,transparent 8.4%);}
+ .kayard-homepage.classic-teal-home .kk-hero--showcase .kk-hero__shortcut-description{color:var(--kt-muted);}
+}
+@media(max-width:360px){
+ .kayard-homepage.classic-teal-home .kk-hero.kk-hero--showcase{margin-bottom:140px;}
+ .kayard-homepage.classic-teal-home .kk-hero--showcase .kk-hero__ctas{flex-wrap:nowrap;}
+ .kayard-homepage.classic-teal-home .kk-hero--showcase .kk-hero__cta{font-size:11px;gap:4px;padding-inline:6px;min-width:0;}
+ .kayard-homepage.classic-teal-home .kk-hero--showcase .kk-hero__cta svg{width:15px;}
+}

@@ -18,11 +18,12 @@ export function applyTheme(pref: ThemePreference): 'light' | 'dark' {
   const resolved = resolveTheme(pref);
   if (typeof document !== 'undefined') {
     const root = document.documentElement;
+    root.setAttribute('data-dark-ready', 'true');
     root.setAttribute('data-theme', resolved);
     root.classList.toggle('dark', resolved === 'dark');
     root.style.colorScheme = resolved;
     const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', '#0A3340'); // navy in both themes
+    if (meta) meta.setAttribute('content', '#073B46'); // navy in both themes
   }
   return resolved;
 }

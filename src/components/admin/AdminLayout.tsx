@@ -1,3 +1,4 @@
+import AppearanceToggle from '../ui/AppearanceToggle';
 import BrandMark from '../BrandMark';
 import { useState, useEffect, type ReactNode, useRef } from 'react';
 import { loginPathFor } from '../../utils/authIntent';
@@ -193,6 +194,7 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
             <Link to="/?nav=auctions">Auctions</Link>
             <Link to="/?nav=inspections">Vehicle inspections</Link>
           </nav>
+          <AppearanceToggle />
           <Link to="/admin#admin-alerts" className="kayard-admin-header__bell" aria-label={unreadAlerts ? `Notifications, ${unreadAlerts} unread` : 'Notifications'}>
             <Bell size={18} aria-hidden="true" />
             {unreadAlerts ? <b className="kayard-admin-header__bell-count" data-testid="header-bell-count">{unreadAlerts > 99 ? '99+' : unreadAlerts}</b> : null}

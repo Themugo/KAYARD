@@ -1,46 +1,48 @@
-/* Canonical public identity layer. Existing application theme is the only theme authority. */
-/* Classic Teal: public marketplace palette, independent of logo artwork.
+/* Canonical system-wide identity layer. Existing application theme is the only theme authority. */
+/* Classic Teal: shared marketplace and workspace palette, independent of logo artwork.
    Primary/rich support white text; brighter accent is paired with dark ink. */
 :root {
-  --kt-ocean: #073F46;
-  --kt-primary: #087F78;
-  --kt-rich: #096B67;
-  --kt-accent: #16B8AA;
-  --kt-highlight: #76E0CF;
-  --kt-soft: #DDF4EF;
-  --kt-page: #F0F8F6;
+  --kt-ocean: #073B46;
+  --kt-primary: #087780;
+  --kt-rich: #08636F;
+  --kt-accent: #17BEB8;
+  --kt-on-accent: #073B46;
+  --kt-on-brand: #FFFFFF;
+  --kt-highlight: #24D9DA;
+  --kt-soft: #CFF5F4;
+  --kt-page: #EFF9F9;
   --kt-surface: #FFFFFF;
-  --kt-field: #F0F8F6;
-  --kt-ink: #12343B;
-  --kt-muted: #536F72;
-  --kt-line: #CEE5DF;
-  --kt-focus: #087F78;
+  --kt-field: #EFF9F9;
+  --kt-ink: #102D3A;
+  --kt-muted: #45646D;
+  --kt-line: #CAE5E6;
+  --kt-focus: #087780;
   --kt-shadow: 0 5px 18px #073f4610;
   --kt-radius: 12px;
   --kt-space: 12px;
   --kt-font: inherit;
-  --kt-action: #096B67;
-  --kt-nav-start: #073F46;
-  --kt-nav-end: #096B67;
+  --kt-action: #08636F;
+  --kt-nav-start: #073B46;
+  --kt-nav-end: #08636F;
 }
 :root[data-theme="dark"][data-dark-ready="true"] {
-  --kt-page: #102926;
-  --kt-surface: #183733;
-  --kt-field: #122E2B;
-  --kt-ink: #E9F8F4;
-  --kt-muted: #B9D5CF;
-  --kt-line: #3A5D55;
-  --kt-soft: #245049;
-  --kt-primary: #087F78;
-  --kt-accent: #6DDFCB;
-  --kt-focus: #83EAD5;
+  --kt-page: #091F29;
+  --kt-surface: #14343E;
+  --kt-field: #102A34;
+  --kt-ink: #E9F8FA;
+  --kt-muted: #B5D5DA;
+  --kt-line: #345864;
+  --kt-soft: #204B55;
+  --kt-primary: #087780;
+  --kt-accent: #6DE4DE;
+  --kt-focus: #83EDE8;
   --kt-shadow: 0 5px 18px #0003;
-  --kt-action: #6DDFCB;
-  --kt-nav-start: #103F3D;
-  --kt-nav-end: #145C54;
+  --kt-action: #6DE4DE;
+  --kt-nav-start: #073541;
+  --kt-nav-end: #0D5564;
 }
 .kayard-header :is(button,a):focus-visible,.kayard-public-footer :is(button,a):focus-visible{outline:2px solid var(--kt-focus);outline-offset:3px;}
-.kayard-public-footer{background-image:linear-gradient(118deg,#073F46 0%,#09514E 64%,#096B67 100%);color:#e3f4f2;}
+.kayard-public-footer{background-image:linear-gradient(118deg,#073B46 0%,#09514E 64%,#08636F 100%);color:#e3f4f2;}
 .kayard-public-footer[data-footer-theme="midnight"]{background-image:none;}
 body:has(.classic-teal-home) .kayard-public-footer{margin-top:12px;padding-block:20px;}
 body:has(.classic-teal-home) .kayard-public-footer > div:first-child{max-width:1568px;align-items:flex-start;gap:22px;}
@@ -52,3 +54,32 @@ body:has(.classic-teal-home) .kayard-public-footer > div:first-child > div:has(i
  body:has(.classic-teal-home) .kayard-public-footer > div:first-child nav{width:100%;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 12px;}
  body:has(.classic-teal-home) .kayard-public-footer > div:first-child nav a{min-height:44px;}
 }
+
+:root {
+  --bg-base:var(--kt-page);--bg-card:var(--kt-surface);--bg-secondary:var(--kt-field);
+  --text-primary:var(--kt-ink);--text-secondary:var(--kt-muted);--border-soft:var(--kt-line);
+}
+:root[data-theme="dark"][data-dark-ready="true"]{
+  --bg:var(--kt-page)!important;--surface:var(--kt-field)!important;--card:var(--kt-surface)!important;
+  --text:var(--kt-ink)!important;--text-muted:var(--kt-muted)!important;--text-dim:var(--kt-muted)!important;
+  --border:var(--kt-line)!important;--kayard-theme-page:var(--kt-page);--kayard-theme-card:var(--kt-surface);
+  --kayard-theme-ink:var(--kt-ink);--kayard-theme-muted:var(--kt-muted);--kayard-theme-border:var(--kt-line);
+}
+.kayard-home-theme{display:inline-flex;align-items:center;justify-content:center;flex:none;gap:2px;border:1px solid var(--kt-line);background:var(--kt-surface);padding:2px;border-radius:10px}
+.kayard-home-theme button{display:grid;place-items:center;min-width:34px;height:36px;border:0;border-radius:7px;color:var(--kt-muted);background:transparent;cursor:pointer}
+.kayard-home-theme button[aria-pressed="true"]{background:var(--kt-soft);color:var(--kt-action)}
+.kayard-home-theme button:focus-visible{outline:2px solid var(--kt-focus);outline-offset:2px}
+@media(max-width:639px){.kayard-home-theme button{min-width:36px;height:36px}.kayard-home-theme button[aria-pressed="true"]{display:none}}
+.kayard-public-footer{background-image:linear-gradient(118deg,var(--kt-ocean),var(--kt-rich))}
+.kayard-public-footer[data-footer-theme="midnight"]{background-image:none}
+:root[data-theme="dark"][data-dark-ready="true"] .kayard-admin-shell{
+ --admin-status-success:#91E5AF;--admin-status-success-bg:#163E2A;
+ --admin-status-warning:#F9D58C;--admin-status-warning-bg:#483619;--admin-status-warning-border:#8B6B31;
+ --admin-status-danger:#FFB2B2;--admin-status-danger-bg:#48262A;--admin-status-danger-border:#875057;
+ --admin-status-info:#A3DFF7;--admin-status-info-bg:#193E50;--admin-status-info-border:#436D80;
+ --admin-status-neutral:#C0DBDF;--admin-status-neutral-bg:#25444D;--admin-status-neutral-border:var(--kt-line);
+}
+:root[data-theme] :is([class~="bg-[#13B8A6]"],[class~="bg-[#16B8AA]"],[class~="bg-[#17BEB8]"]):is([class~="text-[#0A3340]"],[class~="text-[#073B46]"],[class~="text-navy-900"],[class~="text-[#102D3A]"]){background-color:var(--kt-accent)!important;color:var(--kt-on-accent)!important;}
+
+[data-kayard-personal-banner]{background-image:linear-gradient(105deg,var(--kt-ocean),var(--kt-rich));color:#fff}
+[data-kayard-personal-banner] button[class~="bg-[#11B8A6]"]{background:var(--kt-highlight);color:var(--kt-on-accent)}

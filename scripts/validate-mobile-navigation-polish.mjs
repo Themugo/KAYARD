@@ -9,6 +9,10 @@ const navbar = read('src/components/Navbar.tsx');
 const navCss = read('src/styles/kayard-navigation.css');
 const indexCss = read('src/index.css');
 const bottom = read('src/components/MobileBottomNav.tsx');
+const navConfig = read('src/components/navigation/navConfig.ts');
+// Both desktop and mobile must use the shared selector, including the personal-only escrow guard.
+const roleAwareChildren = navbar.split("visibleChildren(item, signedIn, isRestrictedWorkspace || (item.id === 'escrow' && user?.role !== 'user'))").length - 1 === 2;
+const savedVehicleDestination = /id: 'saved', label: 'Saved vehicles'[^\n]*navId: 'saved'[^\n]*requiresAuth: true/.test(navConfig);
 const checks = [
   ['mobile menu remains the canonical Navbar drawer', navbar.includes('id="kayard-mobile-drawer"') && navbar.includes("kayard:open-mobile-menu")],
   ['drawer is an accessible modal dialog', navbar.includes('role="dialog" aria-modal="true"')],
@@ -40,10 +44,10 @@ const checks = [
   ['phone header reserves readable brand descriptor beside logo', indexCss.includes('.kayard-brand__tag--reserved { display:block!important;') && indexCss.includes('.kayard-brand > img { width:clamp(64px,19vw,92px);')],
   ['narrow header actions are compacted', navCss.includes('@media(max-width:380px)') && navCss.includes('.kayard-cta { min-height:44px')],
   ['focus ring uses the brand accent', menuCss.includes('outline: 2px solid var(--kmm-accent)') && menuCss.includes('--kmm-accent: #13B8A6')],
-  ['navigation still derives child destinations from role-aware visibleChildren', navbar.includes('visibleChildren(item, signedIn, isRestrictedWorkspace)')],
+  ['navigation still derives child destinations from role-aware visibleChildren', roleAwareChildren],
   ['navigation configuration remains admin-controlled', navbar.includes('applyNavigationConfig(navigation)')],
   ['seller CTA remains existing authenticated navigation action', navbar.includes("'dashboard:create-listing')") && navbar.includes('id="cta-sell-car"')],
-  ['saved vehicles remain in canonical Marketplace list and messages remain in workspace list', navbar.includes('visibleChildren(item, signedIn, isRestrictedWorkspace)') && navbar.includes("handleNavSelect('chat')") && !/Saved Vehicles<\/button>/.test(navbar)],
+  ['saved vehicles remain in canonical Marketplace list and messages remain in workspace list', roleAwareChildren && savedVehicleDestination && navbar.includes("handleNavSelect('chat')") && !/Saved Vehicles<\/button>/.test(navbar)],
   ['notifications remain reachable in the drawer', navbar.includes("navigate('/notifications')")],
   ['role-specific dealer workspace remains role-gated and unified', navbar.includes("user?.role === 'dealer'") && navbar.includes('Dealer workspace')],
   ['role-specific staff workspace remains role-gated and unified', navbar.includes('isStaffAccount &&') && navbar.includes('Admin Console')],

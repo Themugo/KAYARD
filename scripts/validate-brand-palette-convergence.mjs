@@ -65,6 +65,12 @@ for (const file of surfaceFiles) {
     content = content.replace(/const\s+COLOR_MAP\s*=\s*\{[\s\S]*?\n\};/, '/* vehicle paint swatches are product data, not UI theme */');
   }
 
+  // Generated compatibility selectors name the OLD utilities they override.
+  // Check every emitted declaration, not those incoming legacy class names.
+  if (['src/styles/dark-theme.generated.css', 'src/styles/classic-teal.utilities.generated.css'].includes(relative)) {
+    content = [...content.matchAll(/\{([^{}]+)\}/g)].map((match) => match[1]).join('\n');
+  }
+
   for (const [label, pattern] of forbidden) {
     const match = pattern.exec(content);
     if (match) violations.push(`${relative}: ${label} (${match[0]})`);
@@ -73,11 +79,20 @@ for (const file of surfaceFiles) {
 
 const indexCss = fs.readFileSync(path.join(sourceRoot, 'index.css'), 'utf8');
 for (const token of [
-  '--brand: #176B87', '--brand-light: #13B8A6', '--brand-dark: #0A3340',
-  '--brand-100: #DDF4F0', '--kayard-overlay: rgba(10, 51, 64, 0.72)',
+  '--brand: #087780', '--brand-light: #17BEB8', '--brand-dark: #073B46',
+  '--brand-100: #CFF5F4', '--kayard-overlay: rgba(10, 51, 64, 0.72)',
   '--blue: var(--brand)', '--orange: var(--brand)', '--gold: var(--brand)',
 ]) {
   if (!indexCss.includes(token)) violations.push(`src/index.css: missing canonical token ${token}`);
+}
+// The logo and previously applied migrations are historical artefacts; do not rewrite them.
+const classic = fs.readFileSync(path.join(sourceRoot, 'styles/classic-teal.css'), 'utf8');
+for (const token of [
+  '--kt-ocean: #073B46', '--kt-primary: #087780', '--kt-accent: #17BEB8',
+  '--kt-soft: #CFF5F4', '--kt-surface: #FFFFFF', '--kt-ink: #102D3A',
+  '--kt-page: #091F29', '--kt-surface: #14343E', '--kt-ink: #E9F8FA',
+]) {
+  if (!classic.includes(token)) violations.push(`src/styles/classic-teal.css: missing canonical token ${token}`);
 }
 const branding = fs.readFileSync(path.join(sourceRoot, 'context', 'BrandingContext.tsx'), 'utf8');
 for (const token of ['normalizeBrandingConfig(configBranding)', "'--brand-glow-strong'", "'--brand-900'"]) {
@@ -103,6 +118,6 @@ if (violations.length) {
   process.exitCode = 1;
 } else {
   console.log(`Brand palette convergence: PASS (${sourceFiles.length} frontend source files + ${surfaceFiles.length - sourceFiles.length} shared assets/service surfaces scanned)`);
-  console.log('Canonical palette: deep teal #0A3340 · slate teal #176B87 · accent #13B8A6 · mint surfaces #F6FAF9 / #DDF4F0');
+  console.log('Canonical palette: ocean #073B46 · accessible teal #087780 · accent #17BEB8 · surfaces #EFF9F9 / #CFF5F4');
   console.log('Legacy warm/dark visual palettes and unrelated blue/purple/pink accents are converged; legacy branding data and vehicle paint swatches are preserved as data.');
 }

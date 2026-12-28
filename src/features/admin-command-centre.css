@@ -594,3 +594,16 @@
   .kayard-command-hero-visual{display:none}
 }
 @media(min-width:1101px){[data-testid="admin-command-centre"] .kayard-command-actions{min-width:300px}}
+
+/* Fixed on-brand hero foregrounds must not follow dark card surfaces. */
+.kayard-command-hero{color:var(--kt-on-brand)}
+.kayard-command-hero :is(h1,.kayard-command-identity-copy strong,.kayard-command-meta-item time,.kayard-command-data-copy strong,.kayard-command-actions-heading strong){color:var(--kt-on-brand)}
+.kayard-command-hero h1 span,.kayard-command-hero .kayard-command-eyebrow,.kayard-command-hero .kayard-command-identity-mark{color:var(--kt-highlight)}
+.kayard-command-hero :is(.kayard-command-intro,.kayard-command-identity-copy small,.kayard-command-meta-label,.kayard-command-data-copy small,.kayard-command-actions-heading>span){color:#CFF5F4}
+:root[data-theme="dark"][data-dark-ready="true"] [data-testid="admin-command-centre"] .kayard-command-alert.is-warning{background:#483619;border-color:#8B6B31;color:#F9D58C}
+:root[data-theme="dark"][data-dark-ready="true"] [data-testid="admin-command-centre"] .kayard-command-alert.is-warning>svg{color:#F9D58C}
+:root[data-theme="dark"][data-dark-ready="true"] [data-testid="admin-command-centre"] .kayard-command-alert.is-error{background:#48262A;border-color:#875057;color:#FFB2B2}
+:root[data-theme="dark"][data-dark-ready="true"] [data-testid="admin-command-centre"] .kayard-command-alert.is-error>svg{color:#FFB2B2}
+:root[data-theme="dark"][data-dark-ready="true"] [data-testid="admin-command-centre"] .kayard-command-actions .kayard-command-actions-grid a{background:var(--kt-soft);border-color:var(--kt-line);color:var(--kt-ink)}
+:root[data-theme="dark"][data-dark-ready="true"] [data-testid="admin-command-centre"] .kayard-command-actions .kayard-command-actions-grid a svg,
+:root[data-theme="dark"][data-dark-ready="true"] [data-testid="admin-command-centre"] :is(.kayard-command-flow-icon,.kayard-command-kpi-icon,.kayard-command-specialists-toggle,.kayard-command-inline-link){color:var(--kt-action)}

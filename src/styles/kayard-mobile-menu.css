@@ -135,3 +135,9 @@ body.kayard-mobile-menu-is-open .kayard-mobile-bottom-nav__item.is-active { colo
 }
 .kmm-secondary__btn:active { background: rgba(47, 214, 196, .1); }
 .kmm-secondary__btn:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+
+/* Brand dock has a fixed-contrast foreground in both modes. */
+:root[data-theme][data-dark-ready="true"] body .kayard-mobile-bottom-nav,
+:root[data-theme][data-dark-ready="true"] body [data-kayard-page] .kayard-mobile-bottom-nav{background:var(--kt-ocean);border-color:var(--kt-rich)}
+:root[data-theme][data-dark-ready="true"] body .kayard-mobile-bottom-nav .kayard-mobile-bottom-nav__item{color:#DBF6F7}
+:root[data-theme][data-dark-ready="true"] body .kayard-mobile-bottom-nav .kayard-mobile-bottom-nav__item.is-active{color:var(--kt-highlight)}

@@ -2,18 +2,18 @@
    This layer standardizes reusable surface language without overriding domain
    states, route layouts, role accents, or the homepage's full-bleed composition. */
 :root {
-  --kayard-theme-hero: var(--kayard-brand-dark, #12576D);
-  --kayard-theme-hero-end: var(--kayard-brand, #176B87);
+  --kayard-theme-hero: var(--kayard-brand-dark, #08636F);
+  --kayard-theme-hero-end: var(--kayard-brand, #087780);
   --kayard-theme-hero-ink: #FFFFFF;
-  --kayard-theme-hero-muted: #EEF7F5;
-  --kayard-theme-hero-kicker: #BDE5DE;
-  --kayard-theme-page: var(--kayard-brand-surface, #F6FAF9);
+  --kayard-theme-hero-muted: #E2F5F5;
+  --kayard-theme-hero-kicker: #ADE7E7;
+  --kayard-theme-page: var(--kayard-brand-surface, #EFF9F9);
   --kayard-theme-card: #FFFFFF;
-  --kayard-theme-border: var(--kayard-brand-border, #D7E7E4);
-  --kayard-theme-ink: var(--kayard-brand-deep, #0A3340);
+  --kayard-theme-border: var(--kayard-brand-border, #CAE5E6);
+  --kayard-theme-ink: var(--kayard-brand-deep, #073B46);
   --kayard-theme-body: #334155;
   --kayard-theme-muted: #64748B;
-  --kayard-theme-accent: var(--kayard-brand-accent, #13B8A6);
+  --kayard-theme-accent: var(--kayard-brand-accent, #17BEB8);
   --kayard-theme-focus: rgba(19, 184, 166, .72);
 }
 
@@ -30,7 +30,7 @@
 /* Public page surfaces share readable ink, borders and focus without imposing a template. */
 .kayard-public-shell {
   --public-ink: var(--kayard-theme-ink);
-  --public-brand: var(--kayard-brand, #176B87);
+  --public-brand: var(--kayard-brand, #087780);
   --public-accent: var(--kayard-theme-accent);
   --public-surface: var(--kayard-theme-card);
   --public-surface-soft: var(--kayard-theme-page);
@@ -49,7 +49,7 @@
 
 /* Keep body copy comfortably readable while leaving status colors and role accents intact. */
 .kayard-public-shell :where(.text-\[\#64748B\], .text-\[\#64748b\]) { color: var(--kayard-theme-muted); }
-.kayard-public-shell :where(.border-\[\#D7E7E4\], .border-\[\#d7e7e4\]) { border-color: var(--kayard-theme-border); }
+.kayard-public-shell :where(.border-\[\#CAE5E6\], .border-\[\#CAE5E6\]) { border-color: var(--kayard-theme-border); }
 
 @media (prefers-reduced-motion: reduce) {
   .kayard-public-shell *, .kayard-brand-hero * {
@@ -120,7 +120,7 @@
   .kayard-market-toolbar .kayard-toolbar-control[aria-label="Results per page"] { width: 100%; justify-content: space-between; min-height: 46px; }
   .kayard-market-toolbar .kayard-toolbar-control[aria-label="Results per page"] button { min-width: 44px; min-height: 36px; }
   .kayard-market-toolbar label.kayard-toolbar-control { width: 100%; min-height: 48px; justify-content: space-between; gap: 10px; padding: 0 12px; }
-  .kayard-market-toolbar label.kayard-toolbar-control select { display: block; flex: 1 1 auto; width: 1%; min-width: 0; min-height: 42px; color: #0A3340; background-color: transparent; font-size: 13px; opacity: 1; }
+  .kayard-market-toolbar label.kayard-toolbar-control select { display: block; flex: 1 1 auto; width: 1%; min-width: 0; min-height: 42px; color: #073B46; background-color: transparent; font-size: 13px; opacity: 1; }
   .kayard-market-toolbar .kayard-toolbar-control[aria-label="Inventory view"] { width: 100%; min-height: 48px; }
   .kayard-market-toolbar .kayard-toolbar-control[aria-label="Inventory view"] button { flex: 1 1 50%; justify-content: center; min-height: 38px; }
   .kayard-market-toolbar button[aria-label="Filters"], .kayard-market-toolbar button:has(svg.lucide-sliders-horizontal) { min-height: 46px; }
@@ -140,7 +140,7 @@
   background-image:
     radial-gradient(circle at 88% 12%, rgba(19,184,166,.22), transparent 30%),
     radial-gradient(circle at 8% 100%, rgba(255,255,255,.07), transparent 38%),
-    linear-gradient(118deg, #0A3340 0%, #12576D 54%, #176B87 100%);
+    linear-gradient(118deg, #073B46 0%, #08636F 54%, #087780 100%);
 }
 .kayard-auto-services-view .kayard-auto-services-hero::after {
   content: "";
@@ -171,7 +171,7 @@
 .kayard-auto-services-view .kayard-service-lane {
   position: relative;
   overflow: hidden;
-  border-color: #D7E7E4;
+  border-color: #CAE5E6;
   box-shadow: 0 12px 32px rgba(10,51,64,.055);
   transition: border-color .18s ease, box-shadow .18s ease, transform .18s ease;
 }
@@ -180,10 +180,10 @@
   position: absolute;
   inset: 0 0 auto;
   height: 3px;
-  background: linear-gradient(90deg, #13B8A6, #176B87);
+  background: linear-gradient(90deg, #17BEB8, #087780);
 }
 .kayard-auto-services-view .kayard-service-lane:hover {
-  border-color: #BDE5DE;
+  border-color: #ADE7E7;
   box-shadow: 0 16px 38px rgba(10,51,64,.09);
 }
 .kayard-auto-services-view .kayard-service-lane button {
@@ -192,7 +192,7 @@
 .kayard-auto-services-marketplace .kayard-services-finder-hero {
   background-image:
     radial-gradient(circle at 92% 4%, rgba(19,184,166,.2), transparent 31%),
-    linear-gradient(118deg, #0A3340 0%, #12576D 58%, #176B87 100%) !important;
+    linear-gradient(118deg, #073B46 0%, #08636F 58%, #087780 100%) !important;
 }
 .kayard-auto-services-marketplace .kayard-services-finder-trust {
   border: 1px solid rgba(221,244,240,.2);
@@ -206,7 +206,7 @@
 .kayard-auto-services-marketplace button:focus-visible,
 .kayard-auto-services-marketplace select:focus-visible,
 .kayard-auto-services-marketplace input:focus-visible {
-  outline: 3px solid #13B8A6;
+  outline: 3px solid #17BEB8;
   outline-offset: 3px;
 }
 
@@ -214,7 +214,7 @@
    desktop layout, provider APIs, booking contracts and account flows stay canonical. */
 .kayard-auto-services-view .kayard-auto-services-hero,
 .kayard-auto-services-marketplace .kayard-services-finder-hero {
-  background-image: radial-gradient(circle at 92% 8%, rgba(19,184,166,.18), transparent 32%), linear-gradient(118deg, #12576D 0%, #176B87 100%);
+  background-image: radial-gradient(circle at 92% 8%, rgba(19,184,166,.18), transparent 32%), linear-gradient(118deg, #08636F 0%, #087780 100%);
 }
 .kayard-auto-services-view .kayard-service-lane,
 .kayard-auto-services-view .kayard-service-info,
@@ -233,9 +233,9 @@
   column-gap: 7px;
   row-gap: 2px;
   padding: 10px 9px;
-  border: 1px solid #D7E7E4;
+  border: 1px solid #CAE5E6;
   border-radius: 13px;
-  background: #F6FAF9;
+  background: #EFF9F9;
   color: #64748B;
 }
 .kayard-onboarding-steps li > span {
@@ -246,14 +246,14 @@
   width: 27px;
   height: 27px;
   border-radius: 50%;
-  background: #DDF4F0;
-  color: #12576D;
+  background: #CFF5F4;
+  color: #08636F;
   font-size: 12px;
   font-weight: 800;
 }
-.kayard-onboarding-steps li strong { min-width: 0; font-size: 12px; line-height: 1.25; color: #12576D; }
+.kayard-onboarding-steps li strong { min-width: 0; font-size: 12px; line-height: 1.25; color: #08636F; }
 .kayard-onboarding-steps li small { min-width: 0; font-size: 10px; line-height: 1.3; }
-.kayard-onboarding-steps li.is-current { border-color: #13B8A6; background: #E8F5F3; }
+.kayard-onboarding-steps li.is-current { border-color: #17BEB8; background: #E8F5F3; }
 
 @media (max-width: 639px) {
   .kayard-auto-services-view { gap: 20px !important; padding-bottom: calc(148px + env(safe-area-inset-bottom, 0px)) !important; }
@@ -294,7 +294,7 @@
   .kayard-auto-services-marketplace .kayard-provider-results > div:first-child p:last-child { font-size: 11px; line-height: 1.5; }
   .kayard-auto-services-marketplace .kayard-provider-results > div[aria-busy="true"] > div { min-height: 240px; }
   .kayard-auto-services-marketplace .kayard-provider-results > div.grid { gap: 16px !important; }
-  .kayard-auto-services-marketplace .kayard-provider-results .rounded-xl.shadow-md { border: 1px solid #D7E7E4; border-radius: 19px !important; box-shadow: 0 8px 24px rgba(10,51,64,.075) !important; }
+  .kayard-auto-services-marketplace .kayard-provider-results .rounded-xl.shadow-md { border: 1px solid #CAE5E6; border-radius: 19px !important; box-shadow: 0 8px 24px rgba(10,51,64,.075) !important; }
   .kayard-auto-services-marketplace .kayard-provider-results .rounded-xl.shadow-md > div:first-child { height: 92px !important; }
   .kayard-auto-services-marketplace .kayard-provider-results .rounded-xl.shadow-md > div:last-child { padding: 16px !important; padding-top: 39px !important; }
   .kayard-auto-services-marketplace .kayard-provider-results h3 { font-size: 17px !important; line-height: 1.3; overflow-wrap: anywhere; }
@@ -325,7 +325,7 @@
   min-width: 0;
 }
 .kayard-homepage .kayard-market-toolbar-controls select {
-  color: #0A3340;
+  color: #073B46;
   background-color: transparent;
 }
 .kayard-homepage .kayard-market-toolbar-controls button:focus-visible,
@@ -339,7 +339,7 @@
 .kayard-homepage .kayard-search-bridge select {
   min-height: 44px;
   min-width: 0;
-  color: #0A3340;
+  color: #073B46;
 }
 .kayard-homepage .kayard-inventory-results [role="status"] {
   scroll-margin-bottom: 9rem;
@@ -366,7 +366,7 @@
     min-width: 0;
     flex: 1 1 0;
     font-size: 13px;
-    color: #0A3340 !important;
+    color: #073B46 !important;
     opacity: 1 !important;
   }
   .kayard-homepage .kayard-market-toolbar-controls [aria-label="Inventory view"] {

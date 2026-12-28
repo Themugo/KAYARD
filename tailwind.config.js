@@ -11,51 +11,51 @@ export default {
         technical: ['Outfit', 'system-ui', 'sans-serif'],
       },
       colors: {
-        // KAYARD Slate Teal compatibility palette
+        // KAYARD Classic Teal compatibility palette
         charcoal: {
-          950: '#0A3340', 900: '#0A3340', 800: '#12576D', 700: '#12576D', 600: '#176B87',
+          950: '#073B46', 900: '#073B46', 800: '#08636F', 700: '#08636F', 600: '#087780',
         },
         cream: {
-          50: '#F6FAF9', 100: '#EEF7F5', 200: '#DDF4F0', 300: '#BDE5DE', 400: '#91CEC5',
+          50: '#EFF9F9', 100: '#E2F5F5', 200: '#CFF5F4', 300: '#ADE7E7', 400: '#85D5D4',
         },
         // Cool white and mint surface containers
         surface: {
-          base: '#F6FAF9', dim: '#D7E7E4', bright: '#F6FAF9', lowest: '#FFFFFF',
-          low: '#EEF7F5', DEFAULT: '#F6FAF9', high: '#DDF4F0', highest: '#BDE5DE',
+          base: '#EFF9F9', dim: '#CAE5E6', bright: '#EFF9F9', lowest: '#FFFFFF',
+          low: '#E2F5F5', DEFAULT: '#EFF9F9', high: '#CFF5F4', highest: '#ADE7E7',
         },
-        // Canonical KAYARD Slate Teal brand scale
+        // Canonical KAYARD Classic Teal brand scale
         brand: {
-          50: '#F3FAF9', 100: '#DDF4F0', 200: '#BDE5DE', 300: '#91CEC5',
-          400: '#5AAFA4', 500: '#2F8F87', 600: '#176B87', 700: '#12576D',
-          800: '#0E4655', 900: '#0A3340',
+          50: '#F4FBFB', 100: '#CFF5F4', 200: '#ADE7E7', 300: '#85D5D4',
+          400: '#429E9D', 500: '#0E8A8A', 600: '#087780', 700: '#08636F',
+          800: '#084B58', 900: '#073B46',
         },
-        // Deprecated gold utility names resolve to the original KAYARD Slate Teal palette.
+        // Deprecated gold utility names resolve to the original KAYARD Classic Teal palette.
         gold: {
-          50: '#F3FAF9', 100: '#DDF4F0', 200: '#BDE5DE', 300: '#91CEC5',
-          400: '#5AAFA4', 500: '#2F8F87', 600: '#176B87', 700: '#12576D',
-          800: '#0E4655', 900: '#0A3340',
+          50: '#F4FBFB', 100: '#CFF5F4', 200: '#ADE7E7', 300: '#85D5D4',
+          400: '#429E9D', 500: '#0E8A8A', 600: '#087780', 700: '#08636F',
+          800: '#084B58', 900: '#073B46',
         },
         // Accent aliases from the canonical brand scale
         accent: {
-          400: '#5AAFA4', 500: '#176B87', 600: '#12576D',
+          400: '#429E9D', 500: '#087780', 600: '#08636F',
         },
         warm: {
-          100: '#F6FAF9', 200: '#EEF7F5', 300: '#DDF4F0',
-          400: '#BDE5DE', 500: '#91CEC5', 600: '#5AAFA4', 700: '#176B87',
+          100: '#EFF9F9', 200: '#E2F5F5', 300: '#CFF5F4',
+          400: '#ADE7E7', 500: '#85D5D4', 600: '#429E9D', 700: '#087780',
         },
         // Semantic colors: status meaning remains distinct; warning/info use the brand palette
-        success: '#2F8F87',
+        success: '#0E8A8A',
         danger: '#EF4444',
-        warning: '#176B87',
-        info: '#176B87',
+        warning: '#087780',
+        info: '#087780',
       },
       backgroundImage: {
-        // Deep Slate Teal overlays for premium, brand-consistent hero surfaces
+        // Deep Classic Teal overlays for premium, brand-consistent hero surfaces
         'hero-gradient': 'linear-gradient(to right, rgba(10,51,64,0.95) 45%, rgba(10,51,64,0.5) 100%)',
         'dark-gradient': 'linear-gradient(180deg, rgba(10,51,64,0) 0%, rgba(10,51,64,0.85) 100%)',
         // Brand gradient
-        'brand-gradient': 'linear-gradient(135deg, #176B87, #12576D)',
-        'brand-gradient-light': 'linear-gradient(135deg, #13B8A6, #176B87)',
+        'brand-gradient': 'linear-gradient(135deg, #087780, #08636F)',
+        'brand-gradient-light': 'linear-gradient(135deg, #17BEB8, #087780)',
       },
       boxShadow: {
         'brand': '0 4px 14px 0 rgba(19, 184, 166, 0.25)',
