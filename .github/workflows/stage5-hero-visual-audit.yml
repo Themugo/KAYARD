@@ -11,7 +11,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 5
+          fetch-depth: 6
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
@@ -76,7 +76,12 @@ jobs:
                   if controls['x']+controls['width']>stage['x']+1: problems.append(f'Controls overlap photo {w}')
                   if after['diagonal']=='none' or after['accent']=='none': problems.append(f'Missing diagonal {w}')
                   if after['body']['width']>w: problems.append(f'Horizontal page overflow {w}')
-          Path('evidence/acceptance.json').write_text(json.dumps({'problems':problems,'baseline':'1c5e3742fd3693c11fc6bdfa7e50151ee337e1f8','candidate':'f3513f92c5fdac1ece49a3b94bda3712821a268a','fixture':'Actual PremiumHero using repository Mazda artwork and controlled identical listing fields; cropped portrait and panorama test fixtures. No production data.'},indent=2))
+                  copy=after['.kk-hero__copy']; trust=after['.kk-hero__trust']; ctas=after['.kk-hero__ctas']
+                  if ctas['y']+ctas['height']>trust['y']+1: problems.append(f'CTA and trust row overlap {w}')
+                  if copy['y']<hero['y']-1: problems.append(f'Copy protrudes from top {w}')
+                  for label in ('.kk-hero__cta--primary span','.kk-hero__cta--secondary span'):
+                      if after[label]['scrollWidth']>after[label]['clientWidth']+1: problems.append(f'Truncated CTA {w}: {label}')
+          Path('evidence/acceptance.json').write_text(json.dumps({'problems':problems,'baseline':'1c5e3742fd3693c11fc6bdfa7e50151ee337e1f8','candidate':'bb18a1cead606ebd01c5f30be11a2f5faab54cdd','fixture':'Actual PremiumHero using repository Mazda artwork and controlled identical listing fields; cropped portrait and panorama test fixtures. No production data.'},indent=2))
           assert not problems, problems
           PY
       - uses: actions/upload-artifact@v4
