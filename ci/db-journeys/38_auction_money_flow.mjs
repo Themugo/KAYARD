@@ -26,7 +26,7 @@ const car = (await A.raw('/api/cars', { method: 'POST', form: listingForm('Aucti
 check('SETUP: dealer A is approved and has a vehicle', !!car && q(`select status from users where id='${A.id}'`) === 'approved', car);
 
 // seed an ended auction with paid commitments (the Daraja step is out of scope here)
-const setup = q(`insert into auction_setups(car_id, organizer_id, publication_status, config) values ('${car}','${A.id}','published','{}') returning id`).split('\n')[0];
+const setup = q(`insert into auction_setups(car_id, organizer_id, publication_status, config) values ('${car}','${A.id}','published','{"reserveMode":"hard","reservePrice":1500000}') returning id`).split('\n')[0];
 q(`update cars set auction_status='ended', allow_bid=false where id='${car}'`);
 const hold = (u, custody, status) => q(`insert into auction_security_holds(auction_id,bidder_id,hold_type,amount,status,custody) values ('${car}','${u.id}','commitment',50000,'${status}','${custody}') returning id`).split('\n')[0];
 const h1 = hold(L1, 'dealer', 'refund_pending'); const h2 = hold(L2, 'kayard', 'refund_pending'); const hw = hold(W, 'dealer', 'applied');
@@ -70,29 +70,30 @@ check('DESK: totals move from owed to refunded', l2.j?.totals?.refunded === 5000
 
 // ---- success fee
 const p0 = await getAuctionPlatformPolicy();
-check('FEE: default success fee is OFF (0%) until the owner sets a rate', Number(p0.successFeePercent) === 0, p0.successFeePercent);
-check('FEE: computeSuccessFee percent / min / max', fee.computeSuccessFee(2500000, { successFeePercent: 3 }) === 75000 && fee.computeSuccessFee(100000, { successFeePercent: 3, successFeeMinKes: 5000 }) === 5000 && fee.computeSuccessFee(9000000, { successFeePercent: 3, successFeeMaxKes: 150000 }) === 150000 && fee.computeSuccessFee(2500000, { successFeePercent: 0 }) === 0);
-const badPol = await adm.raw('/api/auctions/platform/policy', { method: 'PUT', body: { ...p0, successFeePercent: 25 } });
-check('FEE: an absurd rate (25%) is refused', badPol.status === 400, badPol);
-const goodPol = await adm.raw('/api/auctions/platform/policy', { method: 'PUT', body: { ...p0, successFeePercent: 3, successFeeMinKes: 5000, successFeeMaxKes: 150000 } });
-check('FEE: admin sets 3% (min 5,000, max 150,000)', goodPol.status === 200, goodPol);
+check('FEE: default fee is inactive until approval', p0.successFeeActive === false, p0);
+const proposal = { ...p0, successFeeMode:'above_reserve', successFeeActive:true, successFeePercent:3, successFeeEffectiveAt:'2026-01-01T00:00:00Z', successFeeMinKes:5000, successFeeMaxKes:150000, feeChangeReason:'Disposable journey approval' };
+check('FEE: compute percentage of surplus only', fee.computeSuccessFee(2500000, proposal, 1500000) === 30000 && fee.computeSuccessFee(1500000,proposal,1500000) === 0 && fee.computeSuccessFee(2500000,proposal,null) === 0);
+const badPol = await adm.raw('/api/auctions/platform/policy', { method:'PUT', body:{...proposal,successFeePercent:25} });
+check('FEE: invalid rate refused', badPol.status === 400, badPol);
+const goodPol = await adm.raw('/api/auctions/platform/policy', { method:'PUT', body:proposal });
+check('FEE: approved rate saved', goodPol.status === 200, goodPol);
 const outcome = q(`insert into auction_outcomes(car_id,auction_setup_id,organizer_id,status,winner_user_id,winning_amount,reserve_met,settlement_mode) values ('${car}','${setup}','${A.id}','payment_due','${W.id}',2500000,true,'direct') returning id`).split('\n')[0];
-const rowOut = { id: outcome, status: 'payment_due', carId: car, organizerId: A.id, winnerUserId: W.id, winningAmount: 2500000 };
-const a1 = await fee.accrueSuccessFee({ outcome: rowOut });
-check('FEE: a sale accrues 3% = KES 75,000 to the dealer', a1?.feeAmount === 75000 && a1?.status === 'accrued', a1);
-const a2 = await fee.accrueSuccessFee({ outcome: rowOut });
-check('FEE: accrual is idempotent (one fee per outcome)', a2?.id === a1?.id && Number(q(`select count(*) from auction_platform_fees where outcome_id='${outcome}'`)) === 1);
-check('FEE: the dealer is told', nCount(A.id, 'success fee') >= 1, nCount(A.id, 'success fee'));
-const dFees = await A.raw('/api/dealer/auction-fees');
-check('FEE: dealer statement shows it as owed', dFees.status === 200 && dFees.j?.totals?.owed === 75000, dFees.j?.totals);
-check('FEE: another dealer cannot see it', (await Bd.raw('/api/dealer/auction-fees')).j?.fees?.length === 0);
-check('FEE: a personal account cannot open the dealer fee statement', [401, 403].includes((await L1.raw('/api/dealer/auction-fees')).status));
-await fee.voidFeeForOutcome(outcome, 'winner_defaulted');
-check('FEE: a defaulted sale voids the fee', q(`select status from auction_platform_fees where outcome_id='${outcome}'`) === 'void');
-const a3 = await fee.accrueSuccessFee({ outcome: { ...rowOut, winningAmount: 2000000 } });
-check('FEE: after a re-award the fee is re-opened at the NEW price (2,000,000 -> 60,000)', a3?.feeAmount === 60000 && a3?.status === 'accrued', a3);
-const noSale = await fee.accrueSuccessFee({ outcome: { ...rowOut, status: 'no_sale' } });
-check('FEE: no sale, no fee (an accrued fee is untouched by a no_sale call)', noSale === null);
+check('FEE: provisional winner owes no dealer fee', Number(q(`select count(*) from auction_platform_fees where outcome_id='${outcome}'`)) === 0);
+const p1 = await getAuctionPlatformPolicy();
+await adm.raw('/api/auctions/platform/policy', { method:'PUT', body:{...p1,successFeePercent:8,feeChangeReason:'Later policy version for fixture'} });
+// Fixture-only status transitions; the real re-award transaction is covered in its own journey.
+q(`update auction_outcomes set status='defaulted' where id='${outcome}'; update auction_outcomes set status='payment_due', winning_amount=2000000, reaward_count=1 where id='${outcome}'`);
+check('FEE: default and reaward before settlement do not accrue', Number(q(`select count(*) from auction_platform_fees where outcome_id='${outcome}'`)) === 0);
+q(`update auction_outcomes set status='completed',payment_status='paid',collection_status='collected',transfer_status='completed',completed_at=now() where id='${outcome}'`);
+const rowOut={id:outcome,status:'completed'};
+const a3=await fee.accrueSuccessFee({outcome:rowOut});
+check('FEE: frozen 3% of 500,000 after reaward = KES 15,000', a3?.feeAmount === 15000 && a3?.status === 'accrued', a3);
+const a2=await fee.accrueSuccessFee({outcome:rowOut});
+check('FEE: one fee per outcome', a2?.id===a3?.id && Number(q(`select count(*) from auction_platform_fees where outcome_id='${outcome}'`))===1);
+check('FEE: dealer notification', nCount(A.id,'dealer fee')>=1);
+check('FEE: dealer statement owed', (await A.raw('/api/dealer/auction-fees')).j?.totals?.owed===15000);
+check('FEE: another dealer cannot see it', (await Bd.raw('/api/dealer/auction-fees')).j?.fees?.length===0);
+check('FEE: personal account cannot open ledger', [401,403].includes((await L1.raw('/api/dealer/auction-fees')).status));
 const adminList = await adm.raw('/api/auction-admin/fees?status=accrued');
 const feeId = a3?.id;
 check('FEE: admin sees the accrued fee', adminList.status === 200 && (adminList.j?.fees || []).some((f) => f.id === feeId), adminList.status);
@@ -101,12 +102,12 @@ const paid = await adm.raw(`/api/auction-admin/fees/${feeId}/paid`, { method: 'P
 check('FEE: admin marks it paid', paid.status === 200 && paid.j?.fee?.status === 'paid', paid);
 const again = await adm.raw(`/api/auction-admin/fees/${feeId}/void`, { method: 'POST', body: {} });
 check('FEE: a settled fee cannot be changed again (409)', again.status === 409, again);
-check('FEE: dealer statement now shows paid, nothing owed', (await A.raw('/api/dealer/auction-fees')).j?.totals?.paid === 60000);
-await adm.raw('/api/auctions/platform/policy', { method: 'PUT', body: p0 });
+check('FEE: dealer statement now shows paid, nothing owed', (await A.raw('/api/dealer/auction-fees')).j?.totals?.paid === 15000);
+await adm.raw('/api/auctions/platform/policy', { method: 'PUT', body:{...p0,successFeePolicyVersion:(await getAuctionPlatformPolicy()).successFeePolicyVersion,feeChangeReason:'Restore disposable fixture policy'} });
 
 // ---- private sellers: no auctions yet
 const prop = await seller.raw('/api/private-seller-auctions/seller/proposals', { method: 'POST', body: { carId: car, note: 'x' } });
-check('PRIVATE: a personal account without an auction grant cannot start an auction proposal (403 PERSONAL_AUCTION_NOT_GRANTED)', prop.status === 403 && prop.j?.code === 'PERSONAL_AUCTION_NOT_GRANTED', prop);
+check('PRIVATE: global personal auction selling switch refuses an auction proposal (403 PERSONAL_AUCTION_SELLING_DISABLED)', prop.status === 403 && prop.j?.code === 'PERSONAL_AUCTION_SELLING_DISABLED', prop);
 const sSetup = await seller.raw(`/api/dealer/cars/${car}/auction/setup`);
 check('PRIVATE: a personal account cannot open the dealer auction setup', [401, 403].includes(sSetup.status), sSetup.status);
 

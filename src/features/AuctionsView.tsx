@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Clock3, Gavel, Heart, RefreshCw, Search, ShieldCheck, Radio, TimerReset, CheckCircle2, Lock, Home, ChevronRight, ArrowRight, Users, CreditCard, Trophy, CarFront, SlidersHorizontal, Flag, CalendarDays } from 'lucide-react';
+import { Clock3, Gavel, Heart, RefreshCw, Search, ShieldCheck, Radio, CheckCircle2, Lock, Home, ChevronRight, ArrowRight, Users, CreditCard, Trophy, CarFront, SlidersHorizontal } from 'lucide-react';
 import { UserProfile } from '../types';
 import { fetchList, type Auction } from '../services/auctionService';
 import { getFavorites, toggleFavorite, FavoriteApiError } from '../services/favoriteApi';
@@ -224,9 +224,20 @@ export const AuctionsView: React.FC<AuctionsViewProps> = ({ user, onOpenAuth }) 
   const pages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const visiblePage = Math.min(page, pages);
   const gridAuctions = filtered.slice((visiblePage - 1) * PAGE_SIZE, visiblePage * PAGE_SIZE);
-  const totalBids = all.every(a => Number.isSafeInteger(a.bidCount) && a.bidCount >= 0)
-    ? all.reduce((sum, a) => sum + a.bidCount, 0) : null;
   const anyFailed = failed.live || failed.scheduled || failed.ended;
+
+  const featured = [
+    ...(failed.live ? [] : live.filter(a => msRemaining(a.endTime) > 0)),
+    ...(failed.scheduled ? [] : scheduled.filter(a => msRemaining(a.startTime) > 0)),
+  ].find(a => Boolean(imageUrl(a.car?.images)));
+  const featuredImage = imageUrl(featured?.car?.images);
+  const liveNow = !failed.live && live.some(a => msRemaining(a.endTime) > 0);
+  const explore = () => {
+    setTab(liveNow ? 'live' : scheduled.length && !failed.scheduled ? 'scheduled' : 'all');
+    document.getElementById('auction-results-panel')?.scrollIntoView({
+      block: 'start', behavior: window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+    });
+  };
 
   const marketHeadline = useMemo(() => {
     if (loading && live.length === 0 && scheduled.length === 0 && ended.length === 0) return 'Loading auction activity…';
@@ -324,7 +335,7 @@ export const AuctionsView: React.FC<AuctionsViewProps> = ({ user, onOpenAuth }) 
           </div>
           <div className="flex items-end justify-between">
             <div><p className="text-xs text-[#64748B]">{(staleStatus || boundaryElapsed) ? 'Last known bid' : isLive && auction.bidCount > 0 ? 'Current bid' : isEnded && auction.bidCount > 0 ? 'Final bid' : 'Starting bid'}</p><p className="auction-card-price text-xl font-black text-[#0A3340]">{money(bidPrice(auction))}</p></div>
-            <div className="text-right">{verified && <span className="text-xs text-emerald-700 flex items-center gap-1"><ShieldCheck className="w-3 h-3" /> Verified organizer</span>}<Button onClick={() => openAuction(auction)} className="mt-2">{isEnded ? 'Show results' : 'Join auction'} <ArrowRight size={15} /></Button></div>
+            <div className="text-right">{verified && <span className="text-xs text-emerald-700 flex items-center gap-1"><ShieldCheck className="w-3 h-3" /> Verified organizer</span>}<Button onClick={() => openAuction(auction)} className="mt-2">{isEnded ? 'Show results' : isScheduled ? 'View upcoming auction' : 'View live auction'} <ArrowRight size={15} /></Button></div>
           </div>
         </div>
       </Card>
@@ -358,26 +369,32 @@ export const AuctionsView: React.FC<AuctionsViewProps> = ({ user, onOpenAuth }) 
     { id: 'saved' as const, label: 'Saved for you', value: !user || favoritesStatus !== 'success' ? '—' : all.filter(a => favorites.has(String(a.carId || a.id))).length },
   ];
   const journey = [
-    [Search, 'Explore', 'Find vehicles'], [Users, 'Register', 'Verify eligibility'], [CreditCard, 'Bidder pass', 'Confirm requirements'],
-    [Gavel, 'Bid', 'Join eligible room'], [Trophy, 'Win', 'Review the result'], [CarFront, 'Collect', 'Settle and fulfil'],
+    [Search, 'Explore', 'Find vehicles'], [Users, 'Register', 'Existing account'], [CreditCard, 'Deposit', 'Pay verified recipient'],
+    [Gavel, 'Join room', 'Eligible bidders'], [Trophy, 'Compete', 'Review the result'], [CarFront, 'Collect', 'Settle with seller'],
   ] as const;
 
   return (
     <div className="auction-premium-page auction-marketplace-redesign">
       <nav className="auction-breadcrumb" aria-label="Breadcrumb"><button onClick={() => navigate('/')}><Home size={16}/> Home</button><ChevronRight size={14}/><span>Auctions</span></nav>
       <section className="auction-new-hero" aria-labelledby="auction-page-title">
-        <div className="auction-new-hero-copy">
-          <h1 id="auction-page-title">KAYARD.KE Auctions</h1><h2>Bid. Win. Drive.</h2>
-          <p>Discover vehicle auctions and bid with confidence.</p>
-          <div className="auction-new-trust"><span><ShieldCheck size={19}/> Published listings</span><span><Lock size={19}/> Secure bidding</span><span><CheckCircle2 size={19}/> Settlement rules</span></div>
+        <div className="auction-new-hero-visual">
+          {featuredImage ? <img src={featuredImage} alt={title(featured!)} /> : <div className="auction-hero-unavailable" aria-hidden="true"><Gavel size={80} strokeWidth={1}/></div>}
         </div>
-        <div className="auction-new-hero-visual" aria-hidden="true"><img src="/hero/kayard-red-mazda-cx5-landscaped-reference.png" alt="" /></div>
-        <div className="auction-hero-action"><strong><Radio size={19}/> {failed.live ? 'Live status unavailable' : 'Live auctions'}</strong><p>{loading ? 'Checking the auction floor…' : failed.live ? 'Refresh to check live status.' : live.length ? 'Watch the live auction floor.' : 'Explore upcoming auctions.'}</p><button onClick={() => {setTab(live.length && !failed.live ? 'live' : 'scheduled'); document.getElementById('auction-results-panel')?.scrollIntoView({block:'start', behavior:'smooth'});}}> {live.length && !failed.live ? 'Browse live' : 'Explore auctions'} <ArrowRight size={17}/></button></div>
+        <div className="auction-new-hero-copy">
+          <h1 id="auction-page-title">KAYARD.KE Auctions</h1>
+          <h2>Bid. Win. <span>Drive.</span></h2>
+          <p className="auction-hero-subtitle">Premium vehicle auctions across Kenya</p>
+          <p className="auction-hero-description">Explore vehicles, register with your existing account and compete in scheduled auctions.</p>
+          <button className="auction-hero-cta" onClick={explore}>{liveNow ? 'Browse live' : 'Explore auctions'} <ArrowRight size={20}/></button>
+          <div className="auction-new-trust"><span><ShieldCheck size={23}/> Published rules</span><span><Lock size={23}/> Secure bidding</span><span><CheckCircle2 size={23}/> Dealer settlement</span></div>
+        </div>
+        {featured && <button className="auction-hero-lot" onClick={() => openAuction(featured)} aria-label={`View featured lot: ${title(featured)}`}>
+          <span className={`auction-hero-status ${featured.status === 'active' ? 'is-live' : ''}`}>{featured.status === 'active' ? <Radio size={17}/> : <Clock3 size={17}/>} {featured.status === 'active' ? 'Live auction' : 'Upcoming'}</span>
+          <span className="auction-hero-lot-name">{title(featured)} <ArrowRight size={16}/></span>
+        </button>}
+        {!featured && <span className="auction-hero-fallback-status">{loading ? 'Checking auction availability' : failed.live || failed.scheduled ? 'Auction status unavailable' : 'Explore published auctions'}</span>}
       </section>
-      <ol className="auction-new-journey" aria-label="How a KAYARD.KE auction works">{journey.map(([Icon,label,subtitle]) => <li key={label}><span className="auction-round-icon"><Icon size={24}/></span><div><strong>{label}</strong><small>{subtitle}</small></div><ArrowRight className="auction-journey-arrow" size={17}/></li>)}</ol>
-      <div className="auction-new-kpis" aria-label="Auction summary for loaded records">
-        {[[Gavel, 'Live auctions', failed.live ? '—' : loading && !live.length ? '—' : live.length], [CalendarDays, 'Upcoming auctions', failed.scheduled ? '—' : loading && !scheduled.length ? '—' : scheduled.length], [Flag, 'Completed auctions', failed.ended ? '—' : loading && !ended.length ? '—' : ended.length], [Users, 'Bids in loaded records', anyFailed || loading || totalBids === null ? '—' : totalBids]] .map(([Icon,label,value]) => { const StatIcon = Icon as React.ElementType; return <div key={String(label)} className="auction-new-kpi"><span className="auction-round-icon"><StatIcon size={27}/></span><div><strong>{typeof value === 'number' ? value.toLocaleString('en-KE') : String(value)}</strong><small>{String(label)}</small></div></div>; })}
-      </div>
+      <ol className="auction-new-journey" aria-label="How a KAYARD.KE auction works">{journey.map(([Icon,label,subtitle], index) => <li key={label}><span className="auction-round-icon"><Icon size={24}/></span><div><strong>{label}</strong><small>{subtitle}</small></div><ArrowRight className="auction-journey-arrow" size={17}/><span className="sr-only">Step {index + 1}</span></li>)}</ol>
       <div className="auction-discovery-toolbar">
         <div className="auction-new-search"><Search size={21}/><Input aria-label="Search auctions by vehicle, make, model or location" value={search} onChange={e => setSearch(e.target.value)} placeholder="Search make, model, or location…"/></div>
         <select aria-label="Vehicle category" value={category} onChange={e => setCategory(e.target.value)}><option value="">All categories</option>{categories.map(c => <option key={c}>{c}</option>)}</select>
@@ -391,7 +408,7 @@ export const AuctionsView: React.FC<AuctionsViewProps> = ({ user, onOpenAuth }) 
       {message && <div role="status" className="auction-discovery-note">{message}</div>}
       <div className="auction-discovery-layout">
         <section className="auction-new-results" id="auction-results-panel" role="tabpanel" aria-labelledby={`auction-tab-${tab}`} tabIndex={0} aria-busy={loading}>
-          <div className="auction-result-heading"><CarFront size={24}/><div><h2>{tab === 'ended' ? 'Completed auctions' : tab === 'scheduled' ? 'Upcoming auctions' : tab === 'saved' ? 'Saved auctions' : 'Current auctions'} {loading || tabFailed ? '' : `(${filtered.length})`}</h2><p>Explore the published auction records.</p></div>{hasFilters && <button onClick={clearFilters}>Clear filters</button>}</div>
+          <div className="auction-result-heading"><CarFront size={24}/><div><h2>{tab === 'ended' ? 'Completed auctions' : tab === 'scheduled' ? 'Upcoming auctions' : tab === 'saved' ? 'Saved auctions' : 'Featured auctions'} {loading || tabFailed ? '' : `(${filtered.length})`}</h2><p>Explore the published auction records.</p></div>{hasFilters && <button onClick={clearFilters}>Clear filters</button>}</div>
           {loading && current.length === 0 && <div className="auction-new-empty" role="status">Loading auctions…</div>}
           {!loading && !tabFailed && filtered.length === 0 && <div className="auction-new-empty"><Gavel size={30}/><strong>{hasFilters ? 'No matching auctions.' : tab === 'all' ? 'No auctions available yet.' : emptyStateCopy.title}</strong><p>{hasFilters ? 'Try different search or filter options.' : tab === 'all' ? 'Check back as new auctions are published.' : emptyStateCopy.body}</p>{hasFilters ? <Button onClick={clearFilters}>Clear filters</Button> : tab === 'saved' && (!user ? <Button onClick={() => onOpenAuth?.()}>Sign in to continue</Button> : <AuctionHistoryEmptyAction onExplore={() => setTab('live')}/>)}</div>}
           {!loading && tabFailed && filtered.length === 0 && <div className="auction-new-empty"><Gavel size={30}/><strong>Results unavailable</strong><p>Refresh to retrieve the latest auction records.</p><Button onClick={() => void load()}>Retry</Button></div>}

@@ -36,7 +36,7 @@ describe('admin audience panel', () => {
     expect(await screen.findByText(/Kenya Motors/)).toBeInTheDocument();
     fireEvent.click(screen.getByText('Verify'));
     await waitFor(() => expect(w.reviewAccount).toHaveBeenCalledWith('a1', 'verified'));
-    expect(await screen.findByText(/pay this dealer directly/)).toBeInTheDocument();
+    expect(await screen.findByText(/Direct collection still requires a published auction and enabled matching payment route/)).toBeInTheDocument();
     expect(screen.getByText(/2 reports/)).toBeInTheDocument();
     fireEvent.click(screen.getByText('Hide'));
     await waitFor(() => expect(e.removeComment).toHaveBeenCalledWith('x1', 'c1'));

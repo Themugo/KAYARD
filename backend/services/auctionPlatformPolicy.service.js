@@ -1,4 +1,7 @@
-import { findOne, create, update } from "../db/index.js";
+import { findOne, create } from "../db/index.js";
+import * as db from "../db/index.js";
+
+import { DEFAULT_FEE_POLICY, normalizeFeePolicy } from "./auctionFeePolicy.js";
 
 export const DEFAULT_AUCTION_PLATFORM_POLICY = {
   allowedSettlementModes: ["direct", "escrow"],
@@ -14,11 +17,7 @@ export const DEFAULT_AUCTION_PLATFORM_POLICY = {
   highValueDepositKes: 50000,
   commitmentCreditTowardWinningPayment: true,
   nonWinnerCommitmentRefundRequired: true,
-  // KAYARD.KE's charge to the DEALER for a successful (sold) auction. 0 = not charging yet; the owner sets the rate in the admin
-  // policy. successFeeMinKes / successFeeMaxKes clamp the fee (max 0 = no cap). Never charged to bidders.
-  successFeePercent: 0,
-  successFeeMinKes: 0,
-  successFeeMaxKes: 0,
+  ...DEFAULT_FEE_POLICY,
 };
 
 export async function getAuctionPlatformPolicy() {
@@ -26,8 +25,9 @@ export async function getAuctionPlatformPolicy() {
   return { ...DEFAULT_AUCTION_PLATFORM_POLICY, ...(row?.config || {}) };
 }
 
-export function enforceAuctionPlatformPolicy(config, policy) {
+export function enforceAuctionPlatformPolicy(config, policy, ownerRole) {
   const errors = [];
+  if (ownerRole === "dealer" && policy.successFeeActive === true && policy.successFeeMode === "above_reserve" && (config.reserveMode === "none" || !(Number(config.reservePrice) > 0))) errors.push("The active above-reserve dealer fee policy requires a published positive reserve price.");
   const settlementMode = config?.settlement?.mode || "direct";
   if (config?.biddingMode === "commitment_only") {
     if (policy.allowCommitmentOnlyDealerAuctions !== true || process.env.AUCTION_COMMITMENT_ONLY_CERTIFIED !== "true") errors.push("Commitment-only auctions are not yet enabled and certified.");
@@ -94,11 +94,12 @@ export async function setAuctionPlatformPolicy({ config, actorId }) {
       throw Object.assign(new Error(`Invalid auction platform policy: ${key} must be boolean`), { status: 400 });
     }
   }
-  const pct = Number(normalized.successFeePercent), min = Number(normalized.successFeeMinKes), max = Number(normalized.successFeeMaxKes);
-  if (![pct, min, max].every(Number.isFinite) || pct < 0 || pct > 20 || min < 0 || max < 0 || (max > 0 && max < min)) {
-    throw Object.assign(new Error("Invalid success fee: percent must be 0-20, minimum/maximum must be 0 or more, and maximum (when set) cannot be below the minimum"), { status: 400 });
-  }
   const existing = await findOne("auction_platform_policies", { id: 1 });
+  Object.assign(normalized, normalizeFeePolicy(normalized, existing?.config));
+  delete normalized.feeChangeReason;
   const payload = { id: 1, config: normalized, updated_by: actorId, updated_at: new Date().toISOString() };
-  return existing ? update("auction_platform_policies", 1, payload) : create("auction_platform_policies", payload);
+  if (!existing) return create("auction_platform_policies", payload);
+  const rows = await db.updateMany("auction_platform_policies", { id: 1, updated_at: existing.updatedAt || existing.updated_at }, payload);
+  if (!rows.length) throw Object.assign(new Error("Auction policy changed; reload before saving."), { status: 409 });
+  return rows[0];
 }

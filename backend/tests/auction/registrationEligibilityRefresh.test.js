@@ -12,7 +12,7 @@ jest.unstable_mockModule("../../utils/securityLogger.js", () => ({
   logActionFromReq: async (...args) => { state.actions.push(args); },
 }));
 
-const { refreshBidderEligibility } = await import("../../services/auctionRegistration.service.js");
+const { refreshBidderEligibility, evaluateEligibility } = await import("../../services/auctionRegistration.service.js");
 const future = new Date(Date.now() + 86400000).toISOString();
 const req = { headers: {}, ip: "127.0.0.1" };
 
@@ -20,7 +20,7 @@ beforeEach(() => {
   state.writes = []; state.events = []; state.actions = [];
   state.car = { id: "auction-1", auctionStatus: "draft", status: "available", dealer: "organizer-1" };
   state.setup = { publication_status: "published", config: { startsAt: future, termsVersion: "v1", bidderRequirements: { phoneVerified: true, emailVerified: true } } };
-  state.user = { id: "bidder-1", phone: "254700000000", phoneVerified: true, email: "member@example.test", emailVerified: true };
+  state.user = { id: "bidder-1", role: "user", phone: "254700000000", phoneVerified: true, email: "member@example.test", emailVerified: true };
   state.registration = { id: "reg-1", auction_id: "auction-1", bidder_id: "bidder-1", status: "pending_eligibility", eligibility_status: "pending", commitment_required: false };
 });
 
@@ -58,5 +58,14 @@ describe("refreshBidderEligibility", () => {
     const result = await refreshBidderEligibility({ auctionId: "auction-1", userId: "bidder-1", req });
     expect(result.unchanged).toBe(true);
     expect(state.writes).toHaveLength(0);
+  });
+});
+
+describe("Personal Account bidder policy", () => {
+  it.each(["dealer", "staff", "admin", "super_admin", undefined])("disallows role %s", role => {
+    expect(evaluateEligibility({ ...state.user, role }, state.setup.config).blockers).toContain("personal_account");
+  });
+  it.each(["user", "individual_seller"])("recognises existing personal identity %s", role => {
+    expect(evaluateEligibility({ ...state.user, role }, state.setup.config).eligible).toBe(true);
   });
 });

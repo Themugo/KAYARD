@@ -32,7 +32,7 @@ describe('canonical auction discovery', () => {
  });
  it('opens exact existing lot routes for upcoming and completed auctions and does not bid from discovery',async()=>{
   view();await screen.findByText('Showing 1–8 of 11 loaded auctions');
-  fireEvent.click(screen.getByRole('tab',{name:/Starting soon/}));fireEvent.click(screen.getByRole('button',{name:/Join auction/}));expect(screen.getByTestId('location').textContent).toBe('/auction/a10');
+  fireEvent.click(screen.getByRole('tab',{name:/Starting soon/}));fireEvent.click(screen.getByRole('button',{name:/View upcoming auction/}));expect(screen.getByTestId('location').textContent).toBe('/auction/a10');
   fireEvent.click(screen.getByRole('tab',{name:/Completed/}));fireEvent.click(screen.getByRole('button',{name:/Show results/}));expect(screen.getByTestId('location').textContent).toBe('/auction/a11');
  });
 });

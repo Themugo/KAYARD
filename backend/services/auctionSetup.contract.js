@@ -102,7 +102,8 @@ export function validateConfig(config, { ownerRole = 'dealer' } = {}) {
     if (config.commitment.type === 'fixed' && !(config.commitment.amount > 0)) errors.push('Commitment amount is required');
     if (config.commitment.type === 'percent' && !(config.commitment.percent > 0 && config.commitment.percent <= 100)) errors.push('Commitment percentage must be between 0 and 100');
     if (!config.commitment.recipient) errors.push('Commitment recipient is required');
-    // The destination is no longer typed per auction: it is the dealer's admin-verified collection account (Banking), or KAYARD-held when none is verified.
+    if (ownerRole === 'dealer' && config.commitment.recipient !== 'organizer') errors.push('Dealer deposits must be collected by the organising dealer; platform fallback is not enabled.');
+    // The receiving account is resolved from verified Banking configuration.
   }
   if (!(config.paymentDeadlineHours > 0 && config.paymentDeadlineHours <= 168)) errors.push('Winner payment deadline must be between 1 and 168 hours');
   if (!config.termsVersion || !config.termsAccepted) errors.push('Auction terms version must be accepted');

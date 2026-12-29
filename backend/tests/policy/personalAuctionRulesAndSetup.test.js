@@ -43,7 +43,7 @@ describe("fixed rules for personal accounts", () => {
     const c = rules.buildPersonalAuctionConfig(personalInput());
     expect(c).toMatchObject({ bidIncrement: 5000, antiSnipe: true, reserveMode: "hard", commitment: { required: true, recipient: "platform", type: "percent" }, settlement: { mode: "escrow", paymentMethod: "bank" } });
     const norm = contract.normalizeAuctionSetup(c);
-    expect(contract.validateConfig(norm)).toEqual([]);
+    expect(contract.validateConfig(norm, { ownerRole: "user" })).toEqual([]);
     expect(policy.enforceAuctionPlatformPolicy(norm, policy.DEFAULT_AUCTION_PLATFORM_POLICY)).toEqual([]);
   });
   test("no reserve -> reserveMode none; the commitment never goes to the seller", () => {
@@ -144,8 +144,13 @@ describe("dealers: per-unit auctions and rules, no grant needed", () => {
     tables.cars.push(goodCar("car-x", "other-dealer"));
     await expect(setupSvc.saveAuctionSetup({ carId: "car-x", userId: D, body: { config: dealerCfg({}) }, req: {} })).rejects.toMatchObject({ status: 403 });
   });
-  test("a published per-unit setup is immutable (changes only by controlled amendment)", async () => {
+  test("a required automated deposit cannot publish if dealer collection is disabled", async () => {
+    delete process.env.AUCTION_DEALER_DIRECT_COLLECTION_ENABLED;
     await setupSvc.saveAuctionSetup({ carId: "car-d1", userId: D, body: { config: dealerCfg({}) }, req: {} });
+    await expect(setupSvc.publishAuctionSetup({ carId: "car-d1", userId: D, req: {} })).rejects.toMatchObject({ status:422, details:{validationErrors:expect.arrayContaining([expect.stringMatching(/Automated dealer collection is not enabled/)])} });
+  });
+  test("a published per-unit setup is immutable (changes only by controlled amendment)", async () => {
+    await setupSvc.saveAuctionSetup({ carId: "car-d1", userId: D, body: { config: dealerCfg({commitment:{required:false}}) }, req: {} });
     await setupSvc.publishAuctionSetup({ carId: "car-d1", userId: D, req: {} });
     await expect(setupSvc.saveAuctionSetup({ carId: "car-d1", userId: D, body: { config: dealerCfg({ bidIncrement: 1 }) }, req: {} })).rejects.toMatchObject({ status: 409 });
   });

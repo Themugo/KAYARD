@@ -39,7 +39,7 @@ beforeEach(() => {
   };
   state.hold = { id: "hold-1", status: "pending", checkoutRequestId: "checkout-1" };
   state.registration = { id: "registration-1", auction_id: "auction-1", bidder_id: "bidder-1", status: "pending_commitment", eligibility_status: "eligible", commitment_status: "payment_pending" };
-  state.user = { id: "bidder-1", phone: "254700000000", phoneVerified: true, email: "bidder@example.test", emailVerified: true, status: "active" };
+  state.user = { id: "bidder-1", role: "user", phone: "254700000000", phoneVerified: true, email: "bidder@example.test", emailVerified: true, status: "active" };
   state.car = { id: "auction-1", auctionStatus: "draft", status: "available" };
   state.setup = { publication_status: "published", config: { startsAt: future, bidderRequirements: { phoneVerified: true, emailVerified: true } } };
 });
@@ -81,4 +81,11 @@ it("records a late verified commitment without activating a new bidder", async (
   expect(result.success).toBe(true);
   expect(state.registration).toMatchObject({ status: "expired", commitment_status: "satisfied" });
   expect(state.events.some(e => e.row.event_type === "commitment_confirmed_after_registration_closed")).toBe(true);
+});
+
+it.each([{providerAmount:null,mpesaReceipt:"RCP123"},{providerAmount:5000,mpesaReceipt:null}])("does not settle incomplete successful evidence: %j", async evidence => {
+  const result = await handleBidSecurityCallback({checkoutRequestID:"checkout-1",resultCode:0,...evidence});
+  expect(result).toMatchObject({success:false,code:"INCOMPLETE_PAYMENT_EVIDENCE"});
+  expect(state.transaction.status).toBe("pending");
+  expect(state.registration.status).toBe("pending_commitment");
 });

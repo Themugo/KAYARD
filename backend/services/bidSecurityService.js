@@ -30,12 +30,13 @@ export async function initiateBidSecurity({ auctionId, userId, phone, amount, re
   const securityAmount = Number(amount || auction.bidSecurityAmount);
   if (!Number.isFinite(securityAmount) || securityAmount <= 0) return { success: false, message: "Commitment amount is not configured for this auction" };
 
-  // Private sellers never control where commitment money goes (anti-scam): KAYARD collects and holds it,
-  // and any seller-supplied recipient account is ignored. Only dealers' configured recipient is recorded.
-  // Safe default if the seller type cannot be verified: treat as private (KAYARD-held).
-  let privateSeller = true;
-  try { privateSeller = (await evaluatePrivateSellerAuctionEligibility(auction)).scope !== "not_private_seller"; } catch (_) { privateSeller = true; }
-  const { recipient, destination, dealerCollection, custody } = await resolveAutomatedCommitmentRoute(setup, privateSeller);
+  // Seller classification must be positively verified before choosing custody.
+  let gate;
+  try { gate = await evaluatePrivateSellerAuctionEligibility(auction); } catch (_) { gate = null; }
+  if (!gate?.eligible || !["not_private_seller", "private_seller", "private_seller_proposal"].includes(gate.scope)) return { success: false, code: "COLLECTION_UNAVAILABLE", message: "Auction organiser or eligibility could not be verified. No payment has been initiated." };
+  const route = await resolveAutomatedCommitmentRoute(setup, gate.scope !== "not_private_seller");
+  if (route.blocked) return { success: false, code: "COLLECTION_UNAVAILABLE", message: route.reason };
+  const { recipient, destination, dealerCollection, custody } = route;
   // Every car gets its own M-Pesa account reference (Daraja allows 12 chars) so each payment is traceable to one auction.
   const accountReference = auction.paymentReference || auction.payment_reference;
   if (!accountReference) return { success: false, message: "Vehicle payment reference is not available" };
@@ -65,11 +66,7 @@ export async function initiateBidSecurity({ auctionId, userId, phone, amount, re
     phone,
     checkoutRequestId: checkoutID,
     metadata: {
-      description: holdType === "high_value_deposit"
-        ? `High-value bid security deposit for auction ${auctionId} — held by KAYARD.KE`
-        : recipient === "platform"
-          ? `Bid commitment for auction ${auctionId} — held by KAYARD.KE`
-          : custody === "dealer" ? `Bid commitment for auction ${auctionId} — paid directly to the organizer's verified account` : `Bid commitment for auction ${auctionId} — collected by KAYARD.KE (organizer account ${destination || "n/a"} recorded)`,
+      description: `${holdType === "high_value_deposit" ? "High-value bid security deposit" : "Bid commitment"} for auction ${auctionId} — ${custody === "dealer" ? "paid directly to the organiser's verified account" : "held by KAYARD.KE"}`,
       accountReference, custody, collectedBy: custody === "dealer" ? `dealer_${dealerCollection.kind}_${dealerCollection.shortcode}` : "kayard_shortcode",
       reference: `SEC-${auctionId}-${Date.now()}`,
       auctionRegistrationId: registrationId || null, auctionId, recipient, auctionSecurityHoldId: holdId || null, auctionSecurityHoldType: holdType,
@@ -114,9 +111,15 @@ export async function handleBidSecurityCallback({ checkoutRequestID, resultCode,
     // on provider retries instead of permanently stranding the bidder pass.
     if (transaction.status === "success" && transaction.type === "bid_commitment") {
       const { finalizeCommitmentRegistration } = await import("./auctionRegistration.service.js");
-      await finalizeCommitmentRegistration({ checkoutRequestID, success: true, receipt: mpesaReceipt || transaction.mpesaReceipt || null });
+      await finalizeCommitmentRegistration({ checkoutRequestID, success: true, receipt: transaction.mpesaReceipt || transaction.mpesa_receipt || null });
     }
     return { success: transaction.status === "success", transaction, duplicate: true };
+  }
+
+  // A success callback with no authoritative amount or receipt cannot
+  // settle a pending hold. Leave it retryable for provider reconciliation.
+  if (resultCode === 0 && (providerAmount === null || providerAmount === undefined || !Number.isFinite(Number(providerAmount)) || typeof mpesaReceipt !== "string" || !mpesaReceipt.trim())) {
+    return { success: false, code: "INCOMPLETE_PAYMENT_EVIDENCE", message: "Payment confirmation is incomplete; no bidder pass has been activated." };
   }
 
   const holdId = transaction.metadata?.auctionSecurityHoldId || null;
