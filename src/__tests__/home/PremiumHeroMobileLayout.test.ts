@@ -85,6 +85,20 @@ describe('PremiumHero responsive composition', () => {
     expect(marketplace).toContain('presentationState={heroPresentationState}');
   });
 
+  it('uses a distinct side-by-side tablet composition without changing the desktop height contract', () => {
+    expect(css).toMatch(/@media \(min-width: 600px\) and \(max-width: 899\.98px\)[\s\S]*?--kk-vpcs-hero-height:\s*420px/);
+    expect(css).toMatch(/@media \(min-width: 600px\) and \(max-width: 899\.98px\)[\s\S]*?grid-template-columns:\s*minmax\(0, 42%\) minmax\(0, 58%\)/);
+    expect(css).toContain("grid-template-areas: 'copy' 'trust' 'stage' 'actions'");
+    expect(css).toContain('--kk-vpcs-hero-height: 456px');
+  });
+
+  it('uses each active real listing image as its own soft ambient backdrop', () => {
+    expect(css).toMatch(/\.kk-hero__photo-backdrop\s*\{[^}]*display:\s*block/);
+    expect(css).toMatch(/\.kk-hero__img--photo\s*\{[^}]*object-fit:\s*contain/);
+    expect(component).toContain('"--kk-photo-desktop": cssUrl(v.imageSrc)');
+    expect(component).toContain('"--kk-photo-mobile": cssUrl(v.mobileSrc || v.imageSrc)');
+  });
+
   it('retains intrinsic dimensions and eager loading to avoid stage shifts', () => {
     expect(component).toMatch(/width=\{1200\}/);
     expect(component).toMatch(/height=\{720\}/);

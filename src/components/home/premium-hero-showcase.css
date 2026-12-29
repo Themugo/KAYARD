@@ -339,3 +339,192 @@
 @media (prefers-reduced-motion: reduce) {
   .kk-hero--showcase .kk-hero__promo-loader { animation: none; }
 }
+
+/* Premium Automotive Hero refinement — responsive composition and per-slide atmosphere.
+   The active listing photograph itself supplies both the foreground and its soft
+   ambient backdrop; no decorative vehicle asset or synthetic listing is introduced. */
+.kk-hero--showcase {
+  --kk-vpcs-ambient: #0b5963;
+  --kk-vpcs-highlight: #75eee0;
+  background: #031a23;
+}
+.kk-hero--showcase .kk-hero__bg {
+  background:
+    radial-gradient(ellipse at 78% 42%, rgba(18, 214, 203, .19), transparent 48%),
+    linear-gradient(112deg, #031a23 0%, #062b35 54%, #0a4650 100%);
+}
+.kk-hero--showcase .kk-hero__fade {
+  background: linear-gradient(90deg, #031a23 0%, rgba(3, 26, 35, .88) 27%, rgba(3, 26, 35, .1) 70%, rgba(3, 26, 35, .12) 100%);
+}
+.kk-hero--showcase .kk-hero__copy {
+  padding-top: 18px;
+  padding-bottom: 12px;
+}
+.kk-hero--showcase .kk-hero__title {
+  max-width: 12.5em;
+  font-size: clamp(2.25rem, 3.55vw, 3.85rem);
+  letter-spacing: -.045em;
+  line-height: 1.01;
+}
+.kk-hero--showcase .kk-hero__lead {
+  max-width: 27em;
+  color: rgba(242, 250, 250, .82);
+  font-size: clamp(14px, 1.05vw, 16px);
+  line-height: 1.5;
+}
+.kk-hero--showcase .kk-hero__cta {
+  min-height: 46px;
+  padding-inline: 17px;
+  border-radius: 7px;
+  transition: transform .18s ease, background-color .18s ease, border-color .18s ease;
+}
+.kk-hero--showcase .kk-hero__cta:hover { transform: translateY(-1px); }
+.kk-hero--showcase .kk-hero__stage {
+  background: radial-gradient(ellipse at 62% 45%, rgba(29, 143, 151, .28), transparent 60%);
+}
+.kk-hero--showcase .kk-hero__frame::after {
+  background:
+    linear-gradient(90deg, #062b35 0%, rgba(3, 26, 35, .55) 9%, transparent 31%),
+    linear-gradient(0deg, rgba(3, 26, 35, .12), transparent 30%);
+}
+.kk-hero--showcase .kk-hero__photo-backdrop {
+  display: block;
+  inset: -28px;
+  opacity: .62;
+  background-size: cover;
+  background-position: center;
+  filter: blur(25px) saturate(.86) brightness(.52);
+  transform: scale(1.08);
+  -webkit-mask-image: radial-gradient(ellipse at center, #000 34%, rgba(0,0,0,.8) 62%, transparent 100%);
+  mask-image: radial-gradient(ellipse at center, #000 34%, rgba(0,0,0,.8) 62%, transparent 100%);
+}
+.kk-hero--showcase .kk-hero__img--photo {
+  object-fit: contain;
+  object-position: center;
+  padding: 12px clamp(18px, 3.2vw, 54px) 66px;
+  filter: drop-shadow(0 20px 24px rgba(0, 10, 15, .34));
+}
+.kk-hero--showcase .kk-hero__image-canvas:is([data-source-shape="portrait"], [data-source-shape="square"], [data-source-shape="panorama"], [data-image-fit="contain"]) .kk-hero__img--photo {
+  object-fit: contain;
+}
+.kk-hero--showcase .kk-hero__panel {
+  inset-inline: clamp(26px, 4.2vw, 72px);
+  bottom: 25px;
+  gap: 20px;
+}
+.kk-hero--showcase .kk-hero__panel-title { letter-spacing: -.025em; }
+.kk-hero--showcase .kk-hero__panel-price { color: var(--kk-vpcs-highlight); }
+.kk-hero--showcase .kk-hero__shortcuts {
+  border-color: rgba(211, 232, 229, .95);
+  box-shadow: 0 12px 30px rgba(3, 26, 35, .1);
+}
+.kk-hero--showcase .kk-hero__shortcut { transition: background-color .18s ease; }
+
+/* Tablet: retain the premium side-by-side showroom composition, but give the
+   copy and vehicle stage breathing room at narrower landscape/tablet widths. */
+@media (min-width: 600px) and (max-width: 899.98px) {
+  .kk-hero--showcase {
+    --kk-vpcs-hero-height: 420px;
+    --kk-vpcs-gutter: clamp(20px, 3vw, 32px);
+    min-height: var(--kk-vpcs-hero-height);
+  }
+  .kk-hero--showcase .kk-hero__inner {
+    grid-template-columns: minmax(0, 42%) minmax(0, 58%);
+    grid-template-rows: minmax(0, 1fr) auto;
+    height: var(--kk-vpcs-hero-height);
+    padding: 0;
+  }
+  .kk-hero--showcase .kk-hero__copy {
+    grid-column: 1;
+    grid-row: 1;
+    align-self: center;
+    padding: 18px 8px 8px var(--kk-vpcs-gutter);
+  }
+  .kk-hero--showcase .kk-hero__title {
+    max-width: 10em;
+    font-size: clamp(2rem, 4.4vw, 2.65rem);
+    -webkit-line-clamp: 3;
+  }
+  .kk-hero--showcase .kk-hero__lead {
+    max-width: 25em;
+    font-size: 13px;
+    -webkit-line-clamp: 3;
+  }
+  .kk-hero--showcase .kk-hero__ctas { display: flex; gap: 7px; margin-top: 14px; }
+  .kk-hero--showcase .kk-hero__cta { min-height: 42px; padding-inline: 11px; font-size: 11px; }
+  .kk-hero--showcase .kk-hero__trust {
+    grid-column: 1;
+    grid-row: 2;
+    flex-wrap: wrap;
+    padding: 8px 8px 16px var(--kk-vpcs-gutter);
+    font-size: 10px;
+  }
+  .kk-hero--showcase .kk-hero__stage {
+    grid-column: 2;
+    grid-row: 1 / 3;
+    height: var(--kk-vpcs-hero-height);
+    margin: 0;
+  }
+  .kk-hero--showcase .kk-hero__frame { border-radius: 0; }
+  .kk-hero--showcase .kk-hero__panel { inset-inline: 22px; bottom: 22px; }
+  .kk-hero--showcase .kk-hero__panel-title { font-size: 19px; }
+  .kk-hero--showcase .kk-hero__panel-detail { font-size: 11px; }
+  .kk-hero--showcase .kk-hero__panel-price { font-size: 21px; }
+  .kk-hero--showcase .kk-hero__shortcuts { position: relative; inset: auto; grid-area: actions; }
+  .kk-hero--showcase .kk-hero__shortcut { min-height: 60px; }
+  .kk-hero--showcase + .kayard-home-category-strip { padding-top: 14px !important; }
+}
+
+/* Mobile: compact editorial introduction, full-width vehicle image, then
+   independent discovery cards. No two-column copy/image squeeze. */
+@media (max-width: 599.98px) {
+  .kk-hero--showcase .kk-hero__bg {
+    background:
+      radial-gradient(ellipse at 82% 55%, rgba(18, 214, 203, .13), transparent 52%),
+      linear-gradient(145deg, #031a23 0%, #07343e 100%);
+  }
+  .kk-hero--showcase .kk-hero__fade { background: linear-gradient(180deg, rgba(3,26,35,.05), rgba(3,26,35,.32)); }
+  .kk-hero--showcase .kk-hero__copy { padding-inline: 1px; }
+  .kk-hero--showcase .kk-hero__title {
+    max-width: 15em;
+    font-size: clamp(1.75rem, 7.8vw, 2.25rem);
+    line-height: 1.02;
+    letter-spacing: -.04em;
+  }
+  .kk-hero--showcase .kk-hero__lead { max-width: 34em; font-size: 12.5px; line-height: 1.38; }
+  .kk-hero--showcase .kk-hero__ctas { display: flex; gap: 8px; margin-top: 11px; }
+  .kk-hero--showcase .kk-hero__cta { min-height: 40px; padding-inline: 11px; font-size: 11px; }
+  .kk-hero--showcase .kk-hero__trust {
+    display: flex;
+    flex-wrap: nowrap;
+    justify-content: space-between;
+    gap: 4px;
+    margin: 8px 0 0;
+    padding: 6px 1px;
+    font-size: 9px;
+  }
+  .kk-hero--showcase .kk-hero__trust li { gap: 4px; }
+  .kk-hero--showcase .kk-hero__trust svg { width: 15px; height: 15px; }
+  .kk-hero--showcase .kk-hero__stage {
+    height: clamp(190px, 54vw, 258px);
+    margin-top: 10px;
+    margin-bottom: 8px;
+  }
+  .kk-hero--showcase .kk-hero__frame { border-radius: 13px; }
+  .kk-hero--showcase .kk-hero__frame::after {
+    background: linear-gradient(0deg, rgba(3,26,35,.96) 0%, rgba(3,26,35,.38) 24%, transparent 58%);
+  }
+  .kk-hero--showcase .kk-hero__photo-backdrop { opacity: .52; filter: blur(20px) saturate(.82) brightness(.48); }
+  .kk-hero--showcase .kk-hero__img--photo { padding: 8px 20px 58px; }
+  .kk-hero--showcase .kk-hero__panel { inset: auto 12px 11px; gap: 8px; }
+  .kk-hero--showcase .kk-hero__panel-title { font-size: 16px; }
+  .kk-hero--showcase .kk-hero__panel-detail { font-size: 10px; }
+  .kk-hero--showcase .kk-hero__panel-price { font-size: 17px; }
+  .kk-hero--showcase .kk-hero__panel-cta { min-height: 38px; padding-inline: 9px; font-size: 10px; }
+  .kk-hero--showcase .kk-hero__shortcuts { margin-top: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kk-hero--showcase .kk-hero__cta,
+  .kk-hero--showcase .kk-hero__shortcut { transition: none; }
+}

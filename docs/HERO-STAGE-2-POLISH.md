@@ -1,0 +1,2 @@
+# Stage 2 hero polish
+Replaced the conflicting detached-discovery mobile layout in homepage-classic-teal.css. Full-width 16:9 frame, integrated caption, independent controls, compact copy and actions, navy/teal background. Preserved existing React component, handlers, theme surface tokens and backend. Desktop layout otherwise unchanged. Browser/build/regression certification not performed. Review before merging.
