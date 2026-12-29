@@ -172,6 +172,30 @@ describe('PremiumHero (presentation only)', () => {
   });
 
 
+  it('shows Auto Services instead of Verified on phones only, keeping the same destination handler', () => {
+    const original = window.matchMedia;
+    const handler = vi.fn();
+    const shortcuts = [
+      { label: 'Find a Car', ariaLabel: 'Find a Car', icon: 'search', onClick: vi.fn() },
+      { label: 'Verified', ariaLabel: 'Verified', icon: 'shield', onClick: handler,
+        phone: { label: 'Auto Services', ariaLabel: 'Auto Services', icon: 'wrench' } },
+    ];
+    try {
+      window.matchMedia = ((query: string) => ({ matches: query.includes('599'), media: query, addEventListener: () => {}, removeEventListener: () => {}, addListener: () => {}, removeListener: () => {}, onchange: null, dispatchEvent: () => false })) as typeof window.matchMedia;
+      const { unmount } = render(<PremiumHero {...props({ shortcuts })} />);
+      const nav = screen.getByRole('navigation', { name: 'Marketplace shortcuts' });
+      expect(within(nav).queryByRole('button', { name: 'Verified' })).toBeNull();
+      fireEvent.click(within(nav).getByRole('button', { name: 'Auto Services' }));
+      expect(handler).toHaveBeenCalledTimes(1);
+      unmount();
+      window.matchMedia = ((query: string) => ({ matches: false, media: query, addEventListener: () => {}, removeEventListener: () => {}, addListener: () => {}, removeListener: () => {}, onchange: null, dispatchEvent: () => false })) as typeof window.matchMedia;
+      render(<PremiumHero {...props({ shortcuts })} />);
+      const desktopNav = screen.getByRole('navigation', { name: 'Marketplace shortcuts' });
+      expect(within(desktopNav).getByRole('button', { name: 'Verified' })).toBeTruthy();
+      expect(within(desktopNav).queryByRole('button', { name: 'Auto Services' })).toBeNull();
+    } finally { window.matchMedia = original; }
+  });
+
   describe('showcase composition (shortcut rail)', () => {
     const shortcuts = [1, 2, 3, 4].map((n) => ({ key: `s${n}`, label: `Shortcut ${n}`, ariaLabel: `Shortcut ${n}`, onClick: vi.fn(), icon: 'search' as never }));
     const showcase = (o: Partial<PremiumHeroProps> = {}) => props({ shortcuts: shortcuts as never, ...o });

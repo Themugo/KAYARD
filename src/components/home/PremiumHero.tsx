@@ -38,6 +38,8 @@ export type PremiumHeroShortcut = {
   icon: React.ReactNode;
   description?: string;
   onClick: () => void;
+  /** Phone-only replacement (<600px). Desktop and tablet keep the primary definition above. */
+  phone?: { label: string; ariaLabel: string; icon?: React.ReactNode; onClick?: () => void };
 };
 
 export type PremiumHeroPresentationState = 'loading' | 'featured' | 'empty' | 'error';
@@ -150,6 +152,7 @@ export default function PremiumHero(p: PremiumHeroProps) {
   const showControls = multi && (p.showArrows || p.showDots || p.autoplay);
   const showcase = Boolean(p.shortcuts?.length);
   const compactLayout = useMediaQuery('(max-width: 899px)');
+  const phoneLayout = useMediaQuery('(max-width: 599px)');
   const detailId = v ? `kk-hero-detail-${v.key}` : undefined;
   const browseAction = p.shortcuts?.find((item) => item.label === 'Find a Car')?.onClick ?? p.onPrimary;
   const sellAction = p.shortcuts?.find((item) => item.label === 'Sell a Car')?.onClick ?? p.onSecondary;
@@ -167,9 +170,11 @@ export default function PremiumHero(p: PremiumHeroProps) {
 
   const shortcutNav = (
 <nav className="kk-hero__shortcuts" aria-label="Marketplace shortcuts">
-            {p.shortcuts?.map((item) => {
+            {p.shortcuts?.map((base) => {
+              const item = phoneLayout && base.phone ? { ...base, ...base.phone, description: undefined } : base;
               const descriptions: Record<string, string> = {
                 'Find a Car': 'Discover your next vehicle',
+                'Auto Services': 'Inspections and care',
                 'Sell a Car': 'List and reach more buyers',
                 Auctions: 'Bid on great deals',
                 Verified: 'Buy with confidence',
