@@ -37,6 +37,7 @@ jobs:
         env:
           PHASE: ${{ matrix.phase }}
           HERO_BALANCE: ${{ github.ref_name == 'review/homepage-hero-balance-20261229' && '1' || '0' }}
+          HERO_BALANCE_HOME_ONLY: ${{ github.ref_name == 'review/homepage-hero-balance-20261229' && '1' || '0' }}
           VITE_API_URL: /api
           VITE_SOCKET_URL: http://127.0.0.1:5177
           BASE_URL: http://127.0.0.1:5177

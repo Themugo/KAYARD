@@ -8,6 +8,7 @@ const PHASE = process.env.PHASE || 'after';
 const OUT = process.env.EVIDENCE_DIR || 'design-visual-evidence';
 const ROOT = process.env.FIXTURE_ROOT || process.cwd();
 const widths = [320,360,375,390,430,600,768,1024,1280,1366,1440,1536,1920];
+const HOME_ONLY = process.env.HERO_BALANCE_HOME_ONLY === '1';
 const source = 'https://res.cloudinary.com/kayard/image/upload/phase1-fixture/';
 const photos = {
   'landscape.png':'public/hero/kayard-red-mazda-cx5-landscaped-reference.png',
@@ -98,6 +99,9 @@ async function measure(page,kind){
     const more=[...document.querySelectorAll('h2.kayard-catalogue-heading')].find(e=>e.textContent.trim()==='More vehicles');
     const moreGap=more&&more.nextElementSibling?more.nextElementSibling.getBoundingClientRect().top-more.getBoundingClientRect().bottom:null;
     const frame=document.querySelector('.kk-hero__frame');
+    const captionTitle=document.querySelector('.kk-hero__panel-title');
+    const captionSeller=document.querySelector('.kk-hero__panel-detail');
+    const clipped=e=>e?e.scrollWidth>e.clientWidth+1:null;
     const stage=document.querySelector('.kk-hero__stage');
     const seam=frame?getComputedStyle(frame,'::after'):null;
     const rectImg=rect(img);
@@ -108,7 +112,7 @@ async function measure(page,kind){
     const footer=document.querySelector('.kayard-public-footer');
     return {theme:document.documentElement.dataset.theme,darkReady:document.documentElement.dataset.darkReady,scrollWidth:document.documentElement.scrollWidth,viewport:innerWidth,
       hero:r(kind==='home'?'.kk-hero':kind==='services'?'.as01-hero':'.auction-new-hero'),copy:r('.kk-hero__copy'),frame:r('.kk-hero__frame'),image:rect(img),natural:img?[img.naturalWidth,img.naturalHeight]:null,fit:img?getComputedStyle(img).objectFit:null,
-      caption:r('.kk-hero__panel'),controls:r('.kk-hero__controls'),diagonal:kind==='home'?getComputedStyle(document.querySelector('.kk-hero__frame'),'::before').clipPath:null,
+      caption:r('.kk-hero__panel'),titleClipped:clipped(captionTitle),sellerClipped:clipped(captionSeller),controls:r('.kk-hero__controls'),diagonal:kind==='home'?getComputedStyle(document.querySelector('.kk-hero__frame'),'::before').clipPath:null,
       standalone:!!document.querySelector('[data-testid="homepage-featured-rail"]'),featuredHeading:!!featured,featuredGap,moreGap,cardIds,renderedPhoto,stageBackground:stage?getComputedStyle(stage).backgroundColor:null,seamLeft:seam?parseFloat(seam.left):null,seamWidth:seam?parseFloat(seam.width):null,frameBackground:frame?getComputedStyle(frame).backgroundColor:null,photoPosition:img?getComputedStyle(img).objectPosition:null,auctionPhotos,auctionCards:document.querySelectorAll('.auction-card').length,emptyStates:document.querySelectorAll('.auction-new-empty').length,breadcrumbs:document.querySelectorAll('.auction-breadcrumb').length,
       serviceCards:document.querySelectorAll('.as01-card').length,servicePhoto:r('.as01-hero-art'),footer:rect(footer),dock:r('.kayard-mobile-bottom-nav')};
   },kind);
@@ -123,7 +127,7 @@ async function measure(page,kind){
       await ctx.addInitScript(t=>localStorage.setItem('kayard_theme_preference',t),theme);
       const state={theme,auctions:'populated'};
       await fixtureRoute(ctx,state);
-      for(const kind of ['home','auction','empty','services']){
+      for(const kind of (HOME_ONLY?['home']:['home','auction','empty','services'])){
         state.auctions=kind==='empty'?'empty':'populated';
         const page=await ctx.newPage(),errors=[];
         page.on('pageerror',e=>errors.push(e.message));
@@ -171,6 +175,10 @@ async function measure(page,kind){
                   assert.ok(m.copy.x+m.copy.width<=m.image.x+2,'messaging does not overlap photo');
                   assert.ok(Math.abs(m.caption.x-m.image.x)<=2,'caption starts at actual photo edge');
                   assert.ok(m.seamWidth>=108,'angled edge has a visible diagonal slope');
+                  if(HOME_ONLY){
+                    assert.equal(m.titleClipped,false,'fixture vehicle model remains readable');
+                    assert.equal(m.sellerClipped,false,'fixture seller/location remains readable');
+                  }
                 }
               }
               await page.getByTestId('hero-listing-link').click();

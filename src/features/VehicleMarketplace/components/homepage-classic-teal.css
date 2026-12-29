@@ -412,7 +412,7 @@
  /* Slim metadata row outside the actual photograph; no wheel/bumper obstruction. */
  .kayard-homepage.classic-teal-home .kk-hero.kk-hero--showcase[data-detached-discovery="true"][data-hero-state="featured"] .kk-hero__stage .kk-hero__panel {
    position:absolute;inset:auto 0 0 var(--kk-photo-left);min-height:52px;margin:0;padding:0 10px;
-   border-radius:0 0 16px 0;gap:8px;align-items:center;z-index:6;
+   border-radius:0 0 16px 0;gap:8px;align-items:center;z-index:6;container-type:inline-size;
  }
  .kayard-homepage.classic-teal-home .kk-hero.kk-hero--showcase[data-detached-discovery="true"][data-hero-state="featured"] .kk-hero__panel-text {
    grid-template-columns:minmax(0,1fr) minmax(0,.95fr) auto;
@@ -429,6 +429,17 @@
  }
  .kayard-homepage.classic-teal-home .kk-hero.kk-hero--showcase[data-detached-discovery="true"][data-hero-state="featured"] .kk-hero__panel-cta {
    min-height:40px;padding-inline:6px;font-size:clamp(11px,.9vw,13px);
+ }
+ /* Narrow photographic panes keep a compact horizontal rail with the
+    identity grouped on the left. This prevents even short model names
+    being clipped merely to force seller and title into separate columns. */
+ @container (max-width: 720px) {
+   .kayard-homepage.classic-teal-home .kk-hero.kk-hero--showcase[data-detached-discovery="true"][data-hero-state="featured"] .kk-hero__panel-text {
+    grid-template-columns:minmax(0,1fr) auto;
+    grid-template-areas:"title price" "seller price";gap:2px 8px;align-items:center;
+  }
+   .kayard-homepage.classic-teal-home .kk-hero.kk-hero--showcase[data-detached-discovery="true"][data-hero-state="featured"] .kk-hero__panel-title {line-height:1.15;}
+   .kayard-homepage.classic-teal-home .kk-hero.kk-hero--showcase[data-detached-discovery="true"][data-hero-state="featured"] .kk-hero__panel-detail {border-left:0;padding-left:0;line-height:1.15;}
  }
  /* Keep the existing accessible controls wholly on the messaging surface,
     under the trust row. No controls cover the vehicle or reduce photo height. */
