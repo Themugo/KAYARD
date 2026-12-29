@@ -80,8 +80,9 @@ describe('PremiumHero responsive composition', () => {
     expect(marketplace).toMatch(/isPhoto:\s*!showcase/);
     expect(marketplace).toContain("setFeaturedFeedStatus('error')");
     expect(marketplace).toContain("setCampaignVehicles([]); setCampaignFeedStatus('error')");
-    expect(marketplace).toContain('heroSelection.vehicles.filter');
-    expect(marketplace).toContain('vehicle.id !== heroLeftVehicle?.id');
+    expect(marketplace).toContain('...campaignVehicles, ...selected, ...featuredVehicles');
+    expect(marketplace).toContain('matchingFeaturedIds.has(v.id)');
+    expect(marketplace).not.toContain('<FeaturedVehicleRail');
     expect(marketplace).toContain('presentationState={heroPresentationState}');
   });
 

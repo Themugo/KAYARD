@@ -270,28 +270,33 @@ describe('VehicleMarketplace - real inventory grid (redesigned layout)', () => {
     expect(screen.queryByText(/No vehicles match your filters/i)).toBeNull();
   });
 
-  it('a running Super Admin campaign takes over the hero, in the scheduled order (one vehicle per slide)', async () => {
+  it('prioritizes campaigns, includes every real featured car, and links to the normal catalogue without duplication', async () => {
     const car = (id: string, brand: string, model: string) => ({ id, title: `${brand} ${model}`, brand, model, year: 2022, price: 5000000, status: 'available', images: [{ url: `https://res.cloudinary.com/kayard/image/upload/${id}.png` }], location_city: 'Nairobi' });
     vehicleApiMocks.campaignIds.mockResolvedValue(['camp-a', 'camp-b']);
     const existing = await vehicleApiMocks.getCars();
+    const campaign = [car('camp-b', 'Campaign', 'Bravo'), car('camp-a', 'Campaign', 'Alpha')];
     vehicleApiMocks.getCars.mockImplementation(async (params: any) => params?.ids
-      ? { success: true, data: [car('camp-b', 'Campaign', 'Bravo'), car('camp-a', 'Campaign', 'Alpha')], pagination: { page: 1, limit: 100, total: 2, pages: 1 } }
-      : existing);
-    await renderMarketplace({ ...baseProps });
+      ? { success: true, data: [...campaign, ...existing.data].filter(c => params.ids.split(',').includes(c.id)), pagination: { page: 1, limit: 100, total: 2, pages: 1 } }
+      : { ...existing, data: [...campaign, ...existing.data] });
+    const onQuickView = vi.fn();
+    await renderMarketplace({ ...baseProps, onQuickView });
     const view = within(screen.getByTestId('premium-hero'));
     await waitFor(() => expect(view.getAllByText(/Campaign Alpha/)[0]).toBeTruthy());
     expect(view.queryByText(/Campaign Bravo/)).toBeNull();
-    const rail = screen.getByTestId('homepage-featured-rail');
-    expect(rail.querySelector('[data-featured-vehicle-id="camp-b"]')).toBeTruthy();
-    expect(rail.querySelector('[data-featured-vehicle-id="camp-a"]')).toBeNull();
+    expect(screen.queryByTestId('homepage-featured-rail')).toBeNull();
+    await waitFor(() => expect(screen.getByRole('heading', { name: 'Featured vehicles' })).toBeTruthy());
+    const grid = screen.getByTestId('inventory-grid');
+    expect(grid.querySelectorAll('[data-catalogue-vehicle="camp-a"]')).toHaveLength(1);
+    expect(grid.querySelectorAll('[data-catalogue-vehicle="camp-b"]')).toHaveLength(1);
     expect(vehicleApiMocks.getCarById).not.toHaveBeenCalled();
-    await waitFor(() => expect(view.getAllByRole('button', { name: /^Show featured vehicle \d+ of 2$/ }).length).toBe(2));
+    const count = INITIAL_VEHICLES.length + 2;
+    expect(view.getAllByRole('button', { name: new RegExp(`^Show featured vehicle \\d+ of ${count}$`) })).toHaveLength(count);
     fireEvent.click(view.getByRole('button', { name: 'Next featured vehicle' }));
     expect(view.getAllByText(/Campaign Bravo/)[0]).toBeTruthy();
-    expect(view.queryByText(/Campaign Alpha/)).toBeNull();
-    expect(rail.querySelector('[data-featured-vehicle-id="camp-a"]')).toBeTruthy();
-    expect(rail.querySelector('[data-featured-vehicle-id="camp-b"]')).toBeNull();
-    expect(view.queryByText(new RegExp(`${INITIAL_VEHICLES[0].make} ${INITIAL_VEHICLES[0].model}`))).toBeNull();
+    fireEvent.click(view.getByTestId('hero-listing-link'));
+    await waitFor(() => expect(document.activeElement).toBe(grid.querySelector('[data-catalogue-vehicle="camp-b"]')));
+    expect(onQuickView).not.toHaveBeenCalled();
+    expect(grid.querySelectorAll('[data-catalogue-vehicle]')).toHaveLength(count);
   });
 
   it('with no running campaign the hero keeps its normal featured selection', async () => {

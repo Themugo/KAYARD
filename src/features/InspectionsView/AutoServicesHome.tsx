@@ -1,5 +1,5 @@
 import type { ComponentType } from 'react';
-import { ArrowRight, CarFront, CalendarDays, CheckCircle2, Headphones, Handshake, MapPin, ShieldCheck, Store, Truck, UsersRound, Wrench, Star } from 'lucide-react';
+import { ArrowRight, CarFront, CalendarDays, CheckCircle2, Headphones, Handshake, MapPin, ShieldCheck, Store, Truck, UsersRound, Wrench } from 'lucide-react';
 import { usePublicContent } from '../../content/usePublicContent';
 import { DEFAULT_PARTNERS, type AutoServicesContent, type AutoServiceCardContent, type PartnersContent } from '../../content/publicContentDefaults';
 import { PartnersStripView } from '../../components/home/PartnersStrip';
@@ -20,7 +20,7 @@ function Action({ label, action, href, className = '', icon: IconComponent = Arr
     : <a className={'as01-cta '+className} href={href}>{label}<IconComponent aria-hidden={true}/></a>;
 }
 function ServiceCard({data,icon:IconComponent,intent,label,openFinder}: {data:AutoServiceCardContent;icon:Icon;intent:ServiceFinderIntent;label:string;openFinder?:AutoServicesActions['openFinder']}) {
-  return <article className={'as01-card as01-card--'+intent}>
+  return <article className={'as01-card as01-card--'+intent} id={'as-service-'+intent}>
     <div className="as01-card-photo"><img src={data.image} alt="" loading="lazy"/></div>
     <div className="as01-card-body"><IconComponent className="as01-icon" aria-hidden={true}/><h3>{data.title}</h3><p>{data.description}</p>
       <Action label={label} href={serviceFinderHref(intent)} action={openFinder ? ()=>openFinder(intent) : undefined}/>
@@ -34,28 +34,32 @@ export function AutoServicesHomeView({content,partners=DEFAULT_PARTNERS,actions=
   const steps=[{label:content.journey.first,Icon:CarFront},{label:content.journey.second,Icon:MapPin},{label:content.journey.third,Icon:UsersRound},{label:content.journey.fourth,Icon:CalendarDays},{label:content.journey.fifth,Icon:CheckCircle2}];
   return <div className="as01-home" data-testid="auto-services-home" data-preview={preview || undefined}>
     <header className="as01-hero" aria-labelledby="insp-title">
-      <img src={content.heroImage} className={'as01-hero-art as01-hero-art--'+content.heroPosition} alt="" fetchPriority="high"/>
+      <img src={content.heroImage} className={'as01-hero-art as01-hero-art--'+content.heroPosition} alt="" loading="lazy"/>
       <div className="as01-hero-copy">
-        <p className="as01-kicker">Auto Services</p>
-        <h1 id="insp-title">{content.headline}<span>{content.subheadline}</span></h1>
+        <h1 id="insp-title">Auto Services <span>{content.headline}</span></h1>
         <p className="as01-hero-intro">{content.intro}</p>
         <div className="as01-hero-trust" aria-label="Service information"><span><ShieldCheck aria-hidden/> Provider verification</span><span><MapPin aria-hidden/> Search across Kenya</span><span><Handshake aria-hidden/> Independent providers</span></div>
       </div>
-      <div className="as01-hero-motto" aria-hidden="true">Buy Smart.<br/>Drive Safe.<span/></div>
+
     </header>
+    <nav className="as01-category-nav" aria-label="Service categories">
+      <a href="#as-inspection-title"><ShieldCheck aria-hidden="true"/> Inspections</a>
+      <a href="#as-service-garage"><Wrench aria-hidden="true"/> Garages &amp; repairs</a>
+      <a href="#as-service-roadside"><Truck aria-hidden="true"/> Roadside assistance</a>
+    </nav>
     <div className="as01-content">
       <div className="as01-lanes" role="group" aria-label="Car services">
         <section className="as01-lane" aria-labelledby="as-inspection-title">
-          <header className="as01-lane-header"><span className="as01-number" aria-hidden="true">01</span><h2 id="as-inspection-title">Pre-Purchase Inspections</h2><span className="as01-lane-badge as01-lane-badge--flag"><Star aria-hidden="true"/> Flagship service</span></header>
-          <div className="as01-lane-inner"><div className="as01-lane-intro"><h3>{content.inspection.heading}</h3><p>{content.inspection.intro}</p></div>
+          <header className="as01-lane-header"><h2 id="as-inspection-title">Pre-Purchase Inspections</h2></header>
+          <div className="as01-lane-inner"><div className="as01-lane-intro"><p>{content.inspection.intro}</p></div>
           <div className="as01-lane-cards">
             <ServiceCard data={content.cards.match} icon={UsersRound} intent="match" label="Find a Provider" openFinder={a.openFinder}/>
             <ServiceCard data={content.cards.browse} icon={Store} intent="inspection" label="Browse Providers" openFinder={a.openFinder}/>
           </div></div>
         </section>
         <section className="as01-lane" aria-labelledby="as-garage-title">
-          <header className="as01-lane-header"><span className="as01-number" aria-hidden="true">02</span><h2 id="as-garage-title">Garage &amp; Roadside Assistance</h2><span className="as01-lane-badge"><MapPin aria-hidden="true"/> Local provider search</span></header>
-          <div className="as01-lane-inner"><div className="as01-lane-intro"><h3>{content.garage.heading}</h3><p>{content.garage.intro}</p></div>
+          <header className="as01-lane-header"><h2 id="as-garage-title">Garage &amp; Roadside Assistance</h2></header>
+          <div className="as01-lane-inner"><div className="as01-lane-intro"><p>{content.garage.intro}</p></div>
           <div className="as01-lane-cards">
             <ServiceCard data={content.cards.garage} icon={Wrench} intent="garage" label="Find a Garage" openFinder={a.openFinder}/>
             <ServiceCard data={content.cards.roadside} icon={Truck} intent="roadside" label="Find Help Near Me" openFinder={a.openFinder}/>
