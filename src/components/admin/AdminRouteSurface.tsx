@@ -1,7 +1,7 @@
 import React, { Suspense, lazy, useEffect, useState } from 'react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { RequireAdmin, RequireAdminPage, useAuth } from '../../context/AuthContext';
-import { SUPERADMIN_ONLY } from '../../utils/permissions';
+import { SUPERADMIN_ONLY, normalizeAdminPath, getEffectivePermissions } from '../../utils/permissions';
 import AdminLayout from './AdminLayout';
 import { getCars, mapBackendCarToVehicle } from '../../services/vehicleApi';
 import AdminSectionTabs from './AdminSectionTabs';
@@ -189,11 +189,13 @@ function RouteAccess({ superadminOnly, children }: { superadminOnly?: boolean; c
 
 export default function AdminRouteSurface() {
   const location = useLocation();
-  const path = location.pathname.replace(/\/$/, '') || '/';
+  const { user } = useAuth();
+  const scope = [user?._id || user?.id, user?.role, ...getEffectivePermissions(user).sort()].join("|");
+  const path = normalizeAdminPath(location.pathname);
 
   return (
     <RequireAdmin>
-      <AdminLayout>
+      <AdminLayout key={scope}>
         <Suspense fallback={<AdminLoading />}>
           {path === '/admin' || path === '/admin/dashboard' ? (
             <AdminCommandCentre />

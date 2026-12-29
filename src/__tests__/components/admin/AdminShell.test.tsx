@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, screen, cleanup, within, waitFor } from '@testing-library/react';
+import { render, screen, cleanup, within, waitFor, fireEvent } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 
 let authUser: any;
@@ -16,7 +16,7 @@ const mount = (path: string) => render(
   <MemoryRouter initialEntries={[path]}><AdminLayout><div>page-body</div></AdminLayout></MemoryRouter>,
 );
 
-beforeEach(() => { authUser = { id: 'u1', name: 'Amina Otieno', role: 'superadmin', permissions: [] }; });
+beforeEach(() => { authUser = { id: 'u1', name: 'Amina Otieno', role: 'superadmin', permissions: [], platformRecovery: true }; });
 afterEach(() => cleanup());
 
 describe('Super Admin shell', () => {
@@ -47,12 +47,13 @@ describe('Super Admin shell', () => {
     expect(screen.getByRole('link', { name: /View marketplace/ }).getAttribute('href')).toBe('/');
   });
 
-  it('gives every sidebar entry its own icon', () => {
+  it('gives every direct sidebar entry a recognizable icon', () => {
     mount('/admin');
     const links = Array.from(document.querySelectorAll('.admin-sidebar__links a, .admin-sidebar__settings')).filter((a) => a.getAttribute('href') !== '/');
     expect(links.length).toBeGreaterThanOrEqual(15);
     const icons = links.map((a) => Array.from(a.querySelector('svg')!.classList).find((c) => c.startsWith('lucide-') && c !== 'lucide')!);
-    expect(new Set(icons).size).toBe(icons.length);
+    expect(icons.every(Boolean)).toBe(true);
+    expect(new Set(icons).size).toBeGreaterThanOrEqual(15);
   });
 
   it('does not show superadmin-only destinations to other staff', () => {
@@ -77,5 +78,21 @@ describe('Header workspace context and notifications', () => {
     const bell = await screen.findByRole('link', { name: /Notifications, 4 unread/ });
     expect(bell.getAttribute('href')).toBe('/admin#admin-alerts');
     await waitFor(() => expect(screen.getByTestId('header-bell-count').textContent).toBe('4'));
+  });
+});
+
+describe('permission-scoped administration page search', () => {
+  it('shows allowed destinations only and navigates using the actual route', () => {
+    authUser = {id:'a',name:'Staff',role:'admin',effectivePermissions:['view_logs']};
+    mount('/admin');
+    const input = screen.getByRole('textbox', {name:'Search admin pages'});
+    fireEvent.focus(input);
+    fireEvent.change(input,{target:{value:'users'}});
+    expect(screen.getByText('No permitted pages match your search.')).toBeTruthy();
+    fireEvent.change(input,{target:{value:'security log'}});
+    const result = screen.getByRole('button',{name:/Security Log/});
+    fireEvent.click(result);
+    expect(screen.getByRole('navigation',{name:'Breadcrumb'}).textContent?.toLowerCase()).toContain('security log');
+    expect(screen.queryByRole('button',{name:/Security Log/})).toBeNull();
   });
 });

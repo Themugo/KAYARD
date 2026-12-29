@@ -185,7 +185,8 @@ describe('integration contracts', () => {
     expect(src).not.toContain('ACTIVATE GLOBAL MAINTENANCE');
   });
   test('the recovery page is permission-gated: no role opens it, only platform_recovery', () => {
-    expect(read('context/AuthContext.tsx')).toMatch(/'\/admin\/platform-recovery': \[\]/);
+    expect(read('context/AuthContext.tsx')).toContain('canOpenAdminPage(user, path)');
+    expect(read('utils/permissions.ts')).toContain("path === '/admin/platform-recovery'");
     expect(read('utils/permissions.ts')).toContain('"/admin/platform-recovery": PERM.PLATFORM_RECOVERY');
     expect(read('components/admin/AdminRouteSurface.tsx')).toMatch(/'\/admin\/platform-recovery': \{ component: PlatformRecovery \}/);
     expect(read('pages/admin/PlatformRecovery.jsx')).toContain('mode="recovery"');

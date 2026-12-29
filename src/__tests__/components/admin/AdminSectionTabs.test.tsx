@@ -16,16 +16,16 @@ const mount = (route: string) => render(<MemoryRouter initialEntries={[route]}><
 
 describe('section tabs', () => {
   it('superadmin sees every member of a section as a tab, with the current page marked', () => {
-    authUser = { id: 's', role: 'superadmin', permissions: [] };
+    authUser = { id: 's', role: 'superadmin', permissions: [], platformRecovery: true };
     mount('/admin/dealer-verifications');
     const nav = screen.getByRole('navigation', { name: 'Applications sections' });
     const labels = within(nav).getAllByRole('link').map((a) => a.textContent);
-    expect(labels).toEqual(['Registration', 'Dealer Verification', 'Personal Accounts', 'Inspectors']);
+    expect(labels).toEqual(['Applications', 'Dealer Verification', 'Personal Accounts', 'Inspector Applications']);
     expect(within(nav).getByRole('link', { name: 'Dealer Verification' }).getAttribute('aria-current')).toBe('page');
-    expect(within(nav).getByRole('link', { name: 'Registration' }).getAttribute('aria-current')).toBeNull();
+    expect(within(nav).getByRole('link', { name: 'Applications' }).getAttribute('aria-current')).toBeNull();
   });
   it('is not shown on the dashboard, on Settings (a single-destination section) or on an unknown path', () => {
-    authUser = { id: 's', role: 'superadmin', permissions: [] };
+    authUser = { id: 's', role: 'superadmin', permissions: [], platformRecovery: true };
     for (const route of ['/admin', '/admin/settings', '/admin/does-not-exist']) { mount(route); expect(screen.queryByTestId('admin-section-tabs')).toBeNull(); cleanup(); }
   });
   it('never offers a tab the administrator may not open (superadmin-only and danger members are hidden from other staff)', () => {

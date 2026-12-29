@@ -25,7 +25,7 @@ jest.unstable_mockModule("../../infrastructure/logging/index.js", () => ({ logEr
 jest.unstable_mockModule("../../utils/logger.js", () => ({ logError: jest.fn(), logWarn: jest.fn(), logInfo: jest.fn(), logDebug: jest.fn() }));
 jest.unstable_mockModule("../../utils/supabase.js", () => ({ getSupabase: jest.fn() }));
 
-const { updateProfile } = await import("../../controllers/authController.js");
+const { updateProfile, serializeAuthUser } = await import("../../controllers/authController.js");
 const mkRes = () => { const r = { code: 200, body: null }; r.status = (c) => { r.code = c; return r; }; r.json = (b) => { r.body = b; return r; }; return r; };
 const put = async (body, user = { id: "u1" }) => { const res = mkRes(); await updateProfile({ user, body, headers: {} }, res); return res; };
 
@@ -90,5 +90,23 @@ describe("PUT /auth/profile — phone verification", () => {
     const s = JSON.stringify(r.body);
     expect(s).not.toMatch(/HASH|password|tokenHash/i);
     expect(r.body.user.phoneVerified).toBe(false);
+  });
+});
+
+describe("own-session effective permission projection", () => {
+  test("honors revoked and granted duties without returning private grant records", async () => {
+    const user = await serializeAuthUser({ role: "admin", email: "staff@example.test", grantedPermissions: ["view_system_health"], revokedPermissions: ["manage_users"], password: "secret" });
+    expect(user.effectivePermissions).toContain("manage_cars");
+    expect(user.effectivePermissions).not.toContain("manage_users");
+    expect(user.effectivePermissions).not.toContain("view_system_health");
+    expect(user).not.toHaveProperty("grantedPermissions");
+    expect(user).not.toHaveProperty("revokedPermissions");
+    expect(user).not.toHaveProperty("password");
+  });
+  test("does not grant recovery by superadmin label or expose permission arrays to personal users", async () => {
+    const superadmin = await serializeAuthUser({ role: "superadmin", email: "ordinary-admin@example.test" });
+    expect(superadmin.effectivePermissions).not.toContain("platform_recovery");
+    const personal = await serializeAuthUser({ role: "user", email: "personal@example.test" });
+    expect(personal).not.toHaveProperty("effectivePermissions");
   });
 });

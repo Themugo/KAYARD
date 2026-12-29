@@ -9,12 +9,12 @@ const routePaths = new Set([...routes.matchAll(/^\s*'(\/admin[^']*)': \{ compone
 const missing = navRoutes.filter(r => r.path !== '/admin' && !routePaths.has(r.path));
 assert.equal(navRoutes.length, 41, 'expected 41 admin navigation destinations (the previous 38 plus Provider Governance, Messaging Rules and Owners, now reachable from section tabs)');
 assert.equal(missing.length, 0, `navigation destinations without route components: ${missing.map(x=>x.path).join(', ')}`);
-assert.ok(sidebar.includes('getEffectivePermissions') && sidebar.includes('canOpenAdminPage') && sidebar.includes('member.superadmin'), 'existing permission filtering retained');
+assert.ok(sidebar.includes('getEffectivePermissions') && sidebar.includes('canOpenAdminPage') && sidebar.includes('canOpenAdminPage(user, member.to, perms)'), 'existing permission filtering retained');
 assert.ok(sidebar.includes('group.id === activeGroup?.id'), 'mobile drawer opens only the current route group');
 assert.ok(sidebar.includes('navigation.scrollTop +='), 'active page scrolls into view in drawer');
 assert.ok(shell.includes('min-height: 0;') && shell.includes('overscroll-behavior-y: contain;') && shell.includes('-webkit-overflow-scrolling: touch;'), 'drawer has bounded touch scrolling');
 assert.ok(legacy.includes('overscroll-behavior-x: contain;') && legacy.includes('.tabs') && legacy.includes(':focus-visible'), 'specialist pages receive shared responsive table/tab/focus treatment');
-assert.ok(routes.includes('<AdminLayout>') && routes.includes('<RequireAdmin>'), 'all specialist routes remain inside canonical admin shell and guard');
+assert.ok(routes.includes('<AdminLayout key={scope}>') && routes.includes('<RequireAdmin>'), 'all specialist routes remain inside canonical admin shell and guard');
 console.log('PASS: 41/41 navigation destinations map to registered admin pages.');
 console.log('PASS: permission filtering and canonical AdminLayout/RequireAdmin guards remain present.');
 console.log('PASS: mobile active-group navigation, active-link reveal and touch scrolling are present.');

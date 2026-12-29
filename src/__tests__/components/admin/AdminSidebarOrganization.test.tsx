@@ -28,7 +28,7 @@ const INVENTORY: Record<string, string> = {
 const mount = (route = '/admin', props: Partial<{ mobileOpen: boolean }> = {}) =>
   render(<MemoryRouter initialEntries={[route]}><AdminSidebar mobileOpen={!!props.mobileOpen} onToggle={() => {}} /></MemoryRouter>);
 afterEach(() => cleanup());
-const superadmin = () => { authUser = { id: 's', role: 'superadmin', permissions: [] }; };
+const superadmin = () => { authUser = { id: 's', role: 'superadmin', permissions: [], platformRecovery: true }; };
 
 describe('destinations', () => {
   const members = ALL_ADMIN_SECTIONS.flatMap((section) => section.members.map((m) => m.to));
@@ -36,14 +36,12 @@ describe('destinations', () => {
     expect(members.filter((to, i) => members.indexOf(to) !== i)).toEqual([]);
     for (const to of Object.keys(INVENTORY)) expect(members, to).toContain(to);
   });
-  it('the sidebar shows one entry per section, each pointing at one of its members, never one entry per page', () => {
+  it('the sidebar has one direct link per registered navigation member, with none duplicated', () => {
     superadmin(); mount();
-    const hrefs = Array.from(document.querySelectorAll('aside a')).map((a) => a.getAttribute('href')).filter((h) => h !== '/');
-    expect(hrefs).toHaveLength(ALL_ADMIN_SECTIONS.length);
-    for (const section of ALL_ADMIN_SECTIONS) {
-      const link = screen.getByRole('link', { name: section.label });
-      expect(section.members.map((m) => m.to)).toContain(link.getAttribute('href'));
-    }
+    const hrefs = Array.from(document.querySelectorAll('aside a')).map(a => a.getAttribute('href')).filter(h => h !== '/');
+    expect(hrefs).toHaveLength(members.length);
+    expect(new Set(hrefs).size).toBe(hrefs.length);
+    for (const to of members) expect(hrefs).toContain(to);
   });
   it('every section member is registered with the admin route surface (no dead links)', () => {
     const surface = fs.readFileSync(path.resolve(process.cwd(), 'src/components/admin/AdminRouteSurface.tsx'), 'utf8');
@@ -57,16 +55,16 @@ describe('grouping', () => {
     superadmin(); mount();
     const labels = Array.from(document.querySelectorAll('.admin-sidebar__group-toggle')).map((b) => b.textContent!.trim());
     expect(labels).toEqual(ADMIN_NAVIGATION_GROUPS.map((g) => g.label));
-    expect(labels).toEqual(['Command Centre', 'Marketplace', 'Accounts & Onboarding', 'Finance', 'Customers & Growth', 'Platform & Security']);
+    expect(labels).toEqual(['Command Centre', 'Marketplace', 'Accounts & Businesses', 'Finance', 'Customers & Growth', 'Platform & Security']);
     for (const l of labels) expect(l.length).toBeLessThanOrEqual(24);
     for (const g of Array.from(document.querySelectorAll('.admin-sidebar__group'))) expect(g.querySelectorAll('a').length).toBeGreaterThan(0);
   });
   it('related work sits together (applications, people, money, customer care)', () => {
     superadmin(); mount();
     const group = (name: string) => within(screen.getByRole('button', { name: new RegExp(`^${name}`) }).closest('section') as HTMLElement);
-    expect(group('Accounts & Onboarding').getAllByRole('link').map((a) => a.textContent)).toEqual(['Applications', 'People & Businesses']);
-    expect(group('Finance').getAllByRole('link').map((a) => a.textContent)).toEqual(['Escrow & Payments']);
-    expect(group('Customers & Growth').getAllByRole('link').map((a) => a.textContent)).toEqual(['Support', 'Trust & Moderation', 'Marketing & Messaging']);
+    expect(group('Accounts & Businesses').getAllByRole('link').map((a) => a.textContent)).toEqual(['Applications', 'Dealer Verification', 'Personal Accounts', 'Inspector Applications', 'Users', 'Dealers', 'Businesses & Ownership']);
+    expect(group('Finance').getAllByRole('link').map((a) => a.textContent)).toEqual(['Escrow & Payments', 'Transactions']);
+    expect(group('Customers & Growth').getAllByRole('link').map((a) => a.textContent)).toEqual(['Support Tickets', 'Feedback', 'Reports', 'Chats', 'Reviews', 'Ad Manager', 'Broadcast', 'Messaging Rules', 'Referrals']);
   });
   it('the four application queues are one section whose tabs reach each of them', () => {
     const applications = ALL_ADMIN_SECTIONS.find((s) => s.id === 'applications')!;
@@ -77,9 +75,9 @@ describe('grouping', () => {
 describe('counters come only from verified stats', () => {
   it('shows verified non-zero counters, omits zero and unavailable ones (null is not 0) and sums only verified counters per group', async () => {
     superadmin(); mount();
-    expect((await screen.findByTestId('link-count-applications')).textContent).toBe('3');
-    expect(screen.queryByTestId('link-count-support')).toBeNull(); // a verified zero needs no badge
-    expect(screen.queryByTestId('link-count-money')).toBeNull();
+    expect((await screen.findByTestId('link-count-dealer-verifications')).textContent).toBe('3');
+    expect(screen.queryByTestId('link-count-support-tickets')).toBeNull(); // a verified zero needs no badge
+    expect(screen.queryByTestId('link-count-escrows')).toBeNull();
     expect(screen.getByTestId('group-count-accounts-onboarding').textContent).toBe('3');
     expect(screen.queryByTestId('group-count-finance')).toBeNull();
   });
@@ -120,8 +118,8 @@ describe('Settings is standalone and pinned last', () => {
     fireEvent.click(settings);
     expect(toggled).toHaveBeenCalled();
   });
-  it('is highlighted on /admin/settings and on a nested settings route', () => {
-    superadmin(); mount('/admin/settings/branding');
+  it('is highlighted on the canonical settings route with trailing slashes', () => {
+    superadmin(); mount('/admin/settings///');
     expect(screen.getByRole('link', { name: 'Settings' }).className).toContain('is-active');
   });
 });

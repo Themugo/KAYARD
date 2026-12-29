@@ -19,8 +19,8 @@ import { ShieldAlert, Lock } from 'lucide-react';
 import {
   getEffectivePermissions,
   userHasPermission,
-  PAGE_PERMISSIONS,
-  PAGE_ANY_PERMISSIONS,
+  canOpenAdminPage,
+  canonicalAdminPath,
   SUPERADMIN_ONLY,
   type Permission,
 } from '../utils/permissions';
@@ -436,86 +436,24 @@ export function RequireAdmin({ children }: RequireAuthProps) {
 }
 
 // Granular admin guard — restricts specific admin pages to allowed roles
-const ADMIN_PAGE_ROLES: Record<string, string[]> = {
-  '/admin/panic-room':     ['superadmin'],
-  '/admin/platform-recovery': [], // no role opens this page; only the explicit platform_recovery permission does (the server decides again)
-  '/admin/control-room':   ['superadmin', 'admin'],
-  '/admin/webhoist':       ['superadmin'],
-  '/admin/staff':          ['superadmin', 'admin', 'hr'],
-  '/admin/settings':       ['superadmin', 'admin'],
-  '/admin/site-designs':   ['superadmin', 'admin'],
-  '/admin/security-log':   ['superadmin', 'admin'],
-  '/admin/users':          ['superadmin', 'admin', 'technical_support', 'hr'], // moderator removed: server needs MANAGE_USERS, which the moderator does not hold
-  '/admin/private-seller-applications': ['superadmin', 'admin', 'technical_support', 'hr'],
-  '/admin/transactions':   ['superadmin', 'admin', 'accounts', 'escrow_officer'],
-  '/admin/escrows':        ['superadmin', 'admin', 'accounts', 'escrow_officer'],
-  '/admin/ads':            ['superadmin', 'admin', 'marketing', 'ad_manager'],
-  '/admin/moderation':     ['superadmin', 'admin'], // server: listing read needs MANAGE_CARS, decisions are admin/superadmin only
-  '/admin/cars':           ['superadmin', 'admin'], // server: GET /api/admin/cars needs MANAGE_CARS (admin/superadmin)
-  '/admin/sellers':        ['superadmin', 'admin', 'hr'],
-  '/admin/auctions':       ['superadmin', 'admin'],
-  '/admin/bids':           ['superadmin', 'admin'],
-  '/admin/inspections':    ['superadmin', 'admin', 'ghost_checker'],
-  '/admin/ntsa-queue':     ['superadmin', 'admin'],
-  '/admin/market-data':    ['superadmin', 'admin'],
-  '/admin/reviews':        ['superadmin', 'admin', 'moderator'],
-  '/admin/referrals':      ['superadmin', 'admin'],
-  '/admin/chats':          ['superadmin', 'admin', 'moderator'],
-  '/admin/feedback':       ['superadmin', 'admin'],
-  '/admin/config':         ['superadmin', 'admin'],
-  '/admin/public-platform': ['superadmin', 'admin'], // index of public management screens; each linked screen keeps its own server-side authorization
-  '/admin/broadcast':      ['superadmin', 'admin'],
-  '/admin/dealer-verifications': ['superadmin', 'admin'],
-  '/admin/businesses':     ['superadmin', 'admin'], // server: /api/admin/businesses is allowRoles(admin, superadmin)
-  '/admin/platform-governance': ['superadmin'], // server: /api/admin/governance/overview is allowRoles(superadmin)
-  '/admin/applications':   ['superadmin', 'admin'], // server: /api/admin/applications is allowRoles(admin, superadmin)
-  '/admin/support-tickets': ['superadmin', 'admin', 'technical_support'],
-  '/admin/support':        ['superadmin', 'admin', 'technical_support'],
-};
-
 interface RequireAdminPageProps extends RequireAuthProps {
   roles?: string[];
 }
 
 export function RequireAdminPage({ children, roles }: RequireAdminPageProps) {
-  const { user, isAdmin, isAuth, loading, can, sessionStatus } = useAuth();
+  const { user, isAdmin, isAuth, loading, sessionStatus } = useAuth();
   const loc = useLocation();
   if (loading) return <div className="loading-center"><div className="spinner"/></div>;
   if (!isAuth && sessionStatus === 'error') return <SessionRecovery />;
   if (!isAuth) return <Navigate to={loginPathFor(loc)} replace />;
   if (!isAdmin) return <Navigate to="/" replace />;
 
-  const path = loc.pathname;
-
-  // Superadmin sees everything
-  if (user?.role === 'superadmin') return children;
-
-  // Superadmin-only pages are never unlocked by a granted permission
-  if (SUPERADMIN_ONLY.has(path)) {
+  const path = canonicalAdminPath(loc.pathname);
+  if (!canOpenAdminPage(user, path) || (roles && !roles.includes(user?.role || ''))) {
     return (
       <div style={{ display:'flex', flexDirection:'column', alignItems:'center', justifyContent:'center', minHeight:'60vh', gap:'1rem', textAlign:'center', padding:'2rem' }}>
         <Lock size={64} aria-hidden="true" color="#12576D" />
-        <h1 style={{ fontSize:'1.5rem', fontWeight:'bold', color:'var(--admin-ink, #fff)' }}>Superadmin Only</h1>
-        <p style={{ color:'#64748b', maxWidth:'400px', fontSize: 14 }}>This area is restricted to the platform superadmin.</p>
-      </div>
-    );
-  }
-
-  // Access granted if: the role is in the page's allow-list, OR the user has been
-  // assigned the permission that unlocks this page.
-  const allowedRoles = roles || ADMIN_PAGE_ROLES[path];
-  const requiredPerm = PAGE_PERMISSIONS[path];
-  const anyOfPerms = PAGE_ANY_PERMISSIONS[path];
-  // A page that names a permission (or an any-of list) but has no role list used to be open to EVERY staff role. The permission is the rule.
-  const guardedByPermission = !!requiredPerm || !!anyOfPerms;
-  const roleAllows = allowedRoles ? allowedRoles.includes(user?.role || '') : !guardedByPermission;
-  const permAllows = anyOfPerms ? anyOfPerms.some((p) => can(p)) : requiredPerm ? can(requiredPerm) : false;
-
-  if (!roleAllows && !permAllows) {
-    return (
-      <div style={{ display:'flex', flexDirection:'column', alignItems:'center', justifyContent:'center', minHeight:'60vh', gap:'1rem', textAlign:'center', padding:'2rem' }}>
-        <Lock size={64} aria-hidden="true" color="#12576D" />
-        <h1 style={{ fontSize:'1.5rem', fontWeight:'bold', color:'var(--admin-ink, #fff)' }}>Insufficient Permissions</h1>
+        <h1 style={{ fontSize:'1.5rem', fontWeight:'bold', color:'var(--admin-ink, #fff)' }}>{SUPERADMIN_ONLY.has(path) ? "Superadmin Only" : "Insufficient Permissions"}</h1>
         <p style={{ color:'#64748b', maxWidth:'400px', fontSize: 14 }}>Your role (<strong>{user?.role}</strong>) does not have access to this page. Ask a superadmin to assign you the relevant duty.</p>
       </div>
     );

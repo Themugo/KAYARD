@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { renderHook, act } from '@testing-library/react';
-import { AuthProvider, useAuth } from '../../context/AuthContext';
+import { renderHook, act, render, screen, cleanup, waitFor } from '@testing-library/react';
+import { AuthProvider, useAuth, RequireAdminPage } from '../../context/AuthContext';
 import { MemoryRouter } from 'react-router-dom';
 
 const authMocks = vi.hoisted(() => ({
@@ -112,5 +112,25 @@ describe('AuthProvider auth-state race conditions', () => {
       await Promise.resolve();
     });
     expect(result.current.user).toBeNull();
+  });
+});
+
+describe('canonical administrator route security', () => {
+  it.each(['/admin/users', '/admin/users/', '/admin/users///', '/admin/cars/'])('denies restricted moderator route %s before mounting protected content', async (path) => {
+    authMocks.getMe.mockResolvedValue({ id: 'm1', role: 'moderator', effectivePermissions: ['manage_moderation', 'view_logs'] });
+    render(<MemoryRouter initialEntries={[path]}><AuthProvider><RequireAdminPage><div>PROTECTED CONTENT</div></RequireAdminPage></AuthProvider></MemoryRouter>);
+    await screen.findByRole('heading', { name: 'Insufficient Permissions' });
+    expect(screen.queryByText('PROTECTED CONTENT')).toBeNull();
+    cleanup();
+  });
+  it('denies revoked admin duty but permits a granted duty on a slash-normalized route', async () => {
+    authMocks.getMe.mockResolvedValue({ id: 'a1', role: 'admin', effectivePermissions: ['view_logs'] });
+    render(<MemoryRouter initialEntries={['/admin/users/']}><AuthProvider><RequireAdminPage><div>PROTECTED CONTENT</div></RequireAdminPage></AuthProvider></MemoryRouter>);
+    await screen.findByRole('heading', { name: 'Insufficient Permissions' });
+    expect(screen.queryByText('PROTECTED CONTENT')).toBeNull();
+    cleanup();
+    render(<MemoryRouter initialEntries={['/admin/security-log///']}><AuthProvider><RequireAdminPage><div>PROTECTED CONTENT</div></RequireAdminPage></AuthProvider></MemoryRouter>);
+    await waitFor(() => expect(screen.getByText('PROTECTED CONTENT')).toBeTruthy());
+    cleanup();
   });
 });

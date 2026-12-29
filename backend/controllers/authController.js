@@ -1,3 +1,4 @@
+import { STAFF_ROLES as PLATFORM_STAFF_ROLES, getEffectivePermissions, PERM } from "../config/roles.js";
 import { isEmailVerificationRequired } from "../utils/emailVerificationPolicy.js";
 import * as ownerMfa from "../services/ownerMfa.service.js";
 import User from "../models/User.js";
@@ -130,7 +131,12 @@ export const serializeAuthUser = async (user, authState = null) => {
       Object.assign(raw, { dealerApprovalStatus: "unavailable", dealerVerificationStatus: "unavailable", dealerCanPublish: false, dealerApprovalProjectionAvailable: false });
     }
   }
-  return serializeUser(raw, authState);
+  const safe = serializeUser(raw, authState);
+  // Own-session permission projection only; raw grant/revoke records stay private.
+  if (PLATFORM_STAFF_ROLES.includes(safe.role)) {
+    safe.effectivePermissions = (safe.isOwner ? Object.values(PERM) : getEffectivePermissions(raw)).filter(p => Object.values(PERM).includes(p) && (p !== PERM.PLATFORM_RECOVERY || safe.isOwner || safe.platformRecovery === true));
+  }
+  return safe;
 };
 
 // =============================

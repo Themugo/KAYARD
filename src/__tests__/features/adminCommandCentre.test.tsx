@@ -3,7 +3,7 @@ import { render, screen, cleanup, fireEvent, waitFor, within } from '@testing-li
 import { MemoryRouter } from 'react-router-dom';
 
 const api = vi.hoisted(() => ({
-  stats: vi.fn(), getStaff: vi.fn(), users: vi.fn(), cars: vi.fn(), getAuditLog: vi.fn(), toggleBan: vi.fn(), approveDealer: vi.fn(), verifyDealer: vi.fn(), moderateCar: vi.fn(), verifyCar: vi.fn(),
+  stats: vi.fn(), trafficSummary: vi.fn(), getStaff: vi.fn(), users: vi.fn(), cars: vi.fn(), getAuditLog: vi.fn(), toggleBan: vi.fn(), approveDealer: vi.fn(), verifyDealer: vi.fn(), moderateCar: vi.fn(), verifyCar: vi.fn(),
 }));
 vi.mock('../../api/api.exports', () => ({ adminAPI: api }));
 let authUser: any = { id: 'u1', role: 'admin', isOwner: false };
@@ -25,6 +25,7 @@ beforeEach(() => {
   authUser = { id: 'u1', role: 'admin', isOwner: false };
   Object.values(api).forEach((f) => f.mockReset());
   api.stats.mockResolvedValue({ stats: GOOD_STATS });
+  api.trafficSummary.mockResolvedValue({ daily: [], tracking: { hasData: false, begins: null } });
   api.users.mockResolvedValue({ users: [{ id: 'd1', name: 'Dealer One', email: 'd1@x.test', role: 'dealer', status: 'pending' }] });
   api.cars.mockResolvedValue({ cars: [{ id: 'c1', title: 'Pending Car', status: 'pending', price: 1000 }] });
   api.getAuditLog.mockResolvedValue({ entries: [] });
@@ -41,9 +42,9 @@ describe('Command centre — truthful figures', () => {
   it('shows real values, including a genuine zero', async () => {
     mount();
     await waitFor(() => expect(screen.getByText('120')).toBeTruthy());
-    expect(kpi('Total Users').textContent).toContain('120');
-    expect(kpi('Verified Dealers').textContent).toContain('0');
-    expect(kpi('Verified Dealers').textContent).not.toContain('Unavailable');
+    expect(kpi('Verified Accounts').textContent).toContain('120');
+    expect(kpi('Approved Dealers').textContent).toContain('0');
+    expect(kpi('Approved Dealers').textContent).not.toContain('Unavailable');
     expect(kpi('Live Auctions').textContent).toContain('3');
     expect(kpi('Open Escrows').textContent).toContain('2');
   });
@@ -60,8 +61,8 @@ describe('Command centre — truthful figures', () => {
     mount();
     await waitFor(() => expect(screen.getByText('120')).toBeTruthy());
     expect(kpi('Open Escrows').textContent).toContain('Unavailable');
-    expect(kpi('Vehicles').textContent).toContain('Unavailable');
-    expect(kpi('Total Users').textContent).not.toContain('Unavailable');
+    expect(kpi('Vehicle Records').textContent).toContain('Unavailable');
+    expect(kpi('Verified Accounts').textContent).not.toContain('Unavailable');
   });
   it('a failed stats call says Unavailable for every figure (no fabricated zeros)', async () => {
     api.stats.mockRejectedValue(new Error('500'));
@@ -72,8 +73,8 @@ describe('Command centre — truthful figures', () => {
   it('malformed negative or fractional count values are unavailable rather than displayed as counts', async () => {
     api.stats.mockResolvedValue({ stats: { ...GOOD_STATS, totalUsers: -1, totalCars: 2.5 } });
     mount();
-    await waitFor(() => expect(kpi('Total Users').textContent).toContain('Unavailable'));
-    expect(kpi('Vehicles').textContent).toContain('Unavailable');
+    await waitFor(() => expect(kpi('Verified Accounts').textContent).toContain('Unavailable'));
+    expect(kpi('Vehicle Records').textContent).toContain('Unavailable');
     expect(screen.queryByText('-1')).toBeNull();
     expect(screen.queryByText('2.5')).toBeNull();
   });
@@ -109,16 +110,16 @@ describe('Command centre — canonical destinations', () => {
     authUser = { id: 'u1', role: 'superadmin', isOwner: false };
     mount();
     await waitFor(() => expect(screen.getByText('120')).toBeTruthy());
-    expect(kpi('Total Users').getAttribute('href')).toBe('/admin/users');
+    expect(kpi('Verified Accounts').getAttribute('href')).toBe('/admin/users');
     expect(kpi('Active Staff').getAttribute('href')).toBe('/admin/staff');
-    expect(kpi('Verified Dealers').getAttribute('href')).toBe('/admin/dealer-verifications');
-    expect(kpi('Vehicles').getAttribute('href')).toBe('/admin/cars');
+    expect(kpi('Approved Dealers').getAttribute('href')).toBe('/admin/dealer-verifications');
+    expect(kpi('Vehicle Records').getAttribute('href')).toBe('/admin/cars');
     expect(kpi('Live Auctions').getAttribute('href')).toBe('/admin/auctions');
     expect(kpi('Open Escrows').getAttribute('href')).toBe('/admin/escrows');
     const workbench = screen.getByTestId('approval-workbench');
-    expect(screen.getByRole('link', { name: 'Open dealers review queue' }).textContent).toContain('4');
-    expect(screen.getByRole('link', { name: 'Open listing safety review queue' }).textContent).toContain('7');
-    expect(workbench.contains(screen.getByRole('link', { name: 'Open dealers review queue' }))).toBe(true);
+    expect(within(workbench).getByRole('link', { name: /Dealer Applications/ }).textContent).toContain('1');
+    expect(within(workbench).getByRole('link', { name: /Listing Safety/ }).textContent).toContain('7');
+    expect(workbench.contains(within(workbench).getByRole('link', { name: /Dealer Applications/ }))).toBe(true);
   });
   it('the Active Staff card shows the server-reported count and never a guess', async () => {
     authUser = { id: 'u1', role: 'superadmin', isOwner: false };
@@ -259,20 +260,9 @@ describe('Command centre — canonical approval workbench', () => {
     mount();
     await waitFor(() => expect(screen.getByText('120')).toBeTruthy());
     const workbench = screen.getByTestId('approval-workbench');
-    const routes = [
-      ['dealers', '/admin/dealer-verifications'],
-      ['dealer accounts', '/admin/sellers'],
-      ['inspectors', '/admin/inspector-applications'],
-      ['listing safety', '/admin/moderation'],
-      ['document verification', '/admin/ntsa-queue'],
-      ['inspections', '/admin/inspections'],
-    ];
-    for (const [label, href] of routes) {
-      const link = screen.getByRole('link', { name: `Open ${label} review queue` });
-      expect(link.getAttribute('href')).toBe(href);
-      expect(workbench.contains(link)).toBe(true);
-    }
-    expect(workbench.textContent).toContain('Each workflow retains its own domain rules');
+    const routes = ['/admin/dealer-verifications', '/admin/sellers', '/admin/inspector-applications', '/admin/moderation', '/admin/ntsa-queue', '/admin/inspections', '/admin/escrows', '/admin/support-tickets'];
+    for (const href of routes) expect(workbench.querySelector(`a[href="${href}"]`)).not.toBeNull();
+    expect(workbench.textContent).toContain('Priority Action Centre');
   });
 });
 
@@ -310,7 +300,8 @@ describe('Command centre — departmental capability convergence', () => {
 
 
 describe('Command centre — Phase 6 right-side administration panel', () => {
-  it('preserves the established account, department and provider destinations', async () => {
+  it('preserves the established account, department and provider destinations for Super Admin', async () => {
+    authUser = { id: 'u1', role: 'superadmin', isOwner: false };
     mount();
     await waitFor(() => expect(screen.getByTestId('admin-right-rail')).toBeTruthy());
     const rail = screen.getByTestId('admin-right-rail');
@@ -334,7 +325,7 @@ describe('Command centre — Phase 6 right-side administration panel', () => {
     await waitFor(() => expect(screen.getByTestId('admin-right-rail')).toBeTruthy());
     expect(screen.getByText('Account name unavailable')).toBeTruthy();
     expect(screen.getByText('Role unavailable')).toBeTruthy();
-    expect(screen.getByText(/Live connectivity is not verified in this summary/)).toBeTruthy();
+    expect(screen.queryByText(/Live connectivity is not verified in this summary/)).toBeNull();
     expect(screen.queryByText('Provider healthy')).toBeNull();
   });
 });
@@ -379,16 +370,15 @@ describe('Command centre — destinations follow the role', () => {
   it('a moderator is not offered links to pages the route guard would refuse', async () => {
     authUser = { id: 'u2', role: 'moderator', isOwner: false };
     mount();
-    await waitFor(() => expect(screen.getByText('120')).toBeTruthy());
+    await waitFor(() => expect(api.stats).toHaveBeenCalled());
     const quick = screen.getByLabelText('Quick Actions');
-    expect(quick.querySelector('a[href="/admin/staff"]')).toBeNull();
-    expect(quick.querySelector('a[href="/admin/cars"]')).toBeNull();
-    expect(quick.querySelector('a[href="/admin/dealer-verifications"]')).toBeNull(); // server: /api/verification/admin/* is admin/superadmin only
-    const staff = screen.getByText('Active Staff', { selector: 'small' }).closest('.kayard-command-kpi')!;
-    expect(staff.tagName).toBe('DIV');
-    expect(staff.textContent).not.toContain('View staff'); // restricted tile: not a link, no invented count
-    // the figure itself is still shown, only the link is withheld
-    expect(screen.getByText('Total Users', { selector: 'small' }).closest('.kayard-command-kpi')!.textContent).toContain('120');
+    for (const href of ['/admin/staff', '/admin/cars', '/admin/dealer-verifications', '/admin/users', '/admin/transactions']) {
+      expect(quick.querySelector(`a[href="${href}"]`)).toBeNull();
+      expect(document.querySelector(`[data-testid="admin-command-centre"] a[href="${href}"]`)).toBeNull();
+    }
+    expect(screen.queryByText('120')).toBeNull();
+    expect(screen.queryByText('Active Staff', { selector: 'small' })).toBeNull();
+    expect(screen.queryByText('Verified Accounts', { selector: 'small' })).toBeNull();
   });
   it('a super admin is offered every quick action', async () => {
     authUser = { id: 'u1', role: 'superadmin', isOwner: false };
@@ -410,7 +400,7 @@ describe('Command centre — hero identity', () => {
     cleanup();
     authUser = { id: 'u3', role: undefined, isOwner: false };
     mount();
-    await waitFor(() => expect(screen.getByText('120')).toBeTruthy());
+    await waitFor(() => expect(api.stats).toHaveBeenCalled());
     expect(document.querySelector('.kayard-command-identity small')!.textContent).toBe('Authorized Administrator');
   });
 });
@@ -489,13 +479,13 @@ describe('Command centre hero (reference design)', () => {
     expect(row.textContent).toMatch(/Nairobi time/i);
     expect(row.textContent).toMatch(/Operational data loaded|Loading operational data|unavailable or restricted/);
   });
-  it('shows exactly the four existing Quick Actions for a super admin, each a real link', async () => {
+  it('shows the six authorized Quick Actions for a super admin, each a real link', async () => {
     authUser = { id: 'u1', role: 'superadmin', isOwner: false };
     mount();
     await waitFor(() => expect(screen.getByText('120')).toBeTruthy());
     const links = Array.from(screen.getByLabelText('Quick Actions').querySelectorAll('a'));
-    expect(links.map((a) => a.textContent)).toEqual(['Add Staff', 'Review Dealers', 'View Vehicles', 'View Reports']);
-    expect(links.map((a) => a.getAttribute('href'))).toEqual(['/admin/staff', '/admin/dealer-verifications', '/admin/cars', '/admin/reports']);
+    expect(links.map((a) => a.textContent)).toEqual(['Add Staff', 'Review Dealers', 'View Vehicles', 'View Auctions', 'Check Escrow', 'View Reports']);
+    expect(links.map((a) => a.getAttribute('href'))).toEqual(['/admin/staff', '/admin/dealer-verifications', '/admin/cars', '/admin/auctions', '/admin/escrows', '/admin/reports']);
   });
 });
 
@@ -534,13 +524,13 @@ describe('Command centre — authoritative team, role and vehicle panels (no sam
     expect(rbac.querySelector('.kayard-command-role-summary')!.textContent).not.toMatch(/dealer|\buser\b/i);
     expect(screen.getByTestId('team-panel').textContent).not.toContain('Dealer One');
   });
-  it('non-Super-Admin roles: the staff list is not requested and the panels say it is restricted (no counts)', async () => {
-    authUser = { id: 'u1', role: 'admin', isOwner: false };
+  it('non-Super-Admin roles: staff and role-membership panels are not mounted and staff list is not requested', async () => {
+    authUser = { id: 'a1', role: 'admin', isOwner: false };
     mount();
-    await waitFor(() => expect(screen.getByTestId('team-panel').textContent).toMatch(/restricted to the Super Admin/));
+    await waitFor(() => expect(screen.getByText('120')).toBeTruthy());
     expect(api.getStaff).not.toHaveBeenCalled();
-    expect(screen.getByTestId('rbac-scope-note').textContent).toMatch(/restricted to the Super Admin; none are shown/);
-    expect(screen.getByTestId('rbac-panel').querySelector('.kayard-command-role-summary')).toBeNull();
+    expect(screen.queryByTestId('team-panel')).toBeNull();
+    expect(screen.queryByTestId('rbac-panel')).toBeNull();
   });
   it('a failed staff request is unavailable, never an empty team or zero counts', async () => {
     authUser = { id: 'u1', role: 'superadmin', isOwner: true };
@@ -564,5 +554,30 @@ describe('Command centre — authoritative team, role and vehicle panels (no sam
   it('without a server total the panel says the total is unavailable', async () => {
     mount();
     await waitFor(() => expect(screen.getByTestId('vehicles-scope-note').textContent).toContain('total unavailable'));
+  });
+});
+
+describe('recorded marketplace performance', () => {
+  it('uses selected period and excludes pre-tracking zero buckets; unauthorized roles do not request traffic', async () => {
+    authUser = { id: 's', role: 'superadmin' };
+    api.trafficSummary.mockResolvedValue({ tracking: { hasData: true, begins: '2026-12-15T08:00:00Z', partialPeriod: true }, daily: [
+      {date:'2026-12-14',visits:0,uniqueVisitors:0,registrations:0},
+      {date:'2026-12-15',visits:8,uniqueVisitors:4,registrations:1},
+      {date:'2026-12-16',visits:15,uniqueVisitors:10,registrations:2},
+    ] });
+    mount();
+    const panel = screen.getByTestId('marketplace-performance');
+    await waitFor(() => expect(within(panel).getByRole('img')).toBeTruthy());
+    expect(panel.textContent).toContain('earlier days are excluded');
+    expect(panel.textContent).not.toContain('2026-12-14');
+    expect(api.trafficSummary).toHaveBeenCalledWith({range:'30d'});
+    fireEvent.click(within(panel).getByRole('button', {name:'7D'}));
+    await waitFor(() => expect(api.trafficSummary).toHaveBeenCalledWith({range:'7d'}));
+    cleanup();
+    api.trafficSummary.mockClear();
+    authUser = {id:'m',role:'marketing'};
+    mount();
+    expect(screen.queryByTestId('marketplace-performance')).toBeNull();
+    expect(api.trafficSummary).not.toHaveBeenCalled();
   });
 });
