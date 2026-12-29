@@ -5,10 +5,12 @@ import { loginPathFor } from '../../utils/authIntent';
 import AdminAccountMenu from './AdminAccountMenu';
 import AdminSidebar from './AdminSidebar';
 import { useAuth, SessionRecovery } from '../../context/AuthContext';
-import { Link, useLocation, useNavigationType, Navigate } from 'react-router-dom';
-import { Bell, ChevronRight, Menu } from 'lucide-react';
+import { Link, useLocation, useNavigationType, Navigate, useNavigate } from 'react-router-dom';
+import { Bell, ChevronRight, Menu, Search } from 'lucide-react';
 import { adminAPI } from '../../api/api';
 import { ADMIN_ROLE_LABELS as ROLE_LABELS } from './adminRoleLabels';
+import { ALL_ADMIN_SECTIONS, permittedAdminPaths } from './adminNavigation';
+import { getEffectivePermissions } from '../../utils/permissions';
 import '../../styles/kayard-admin-shell.css';
 import '../../styles/kayard-admin-legacy-surface.css';
 import PageJourneyNavigation from '../navigation/PageJourneyNavigation';
@@ -27,6 +29,19 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
   useAdminModalBehavior();
   const { user, isAuth, loading, sessionStatus } = useAuth();
   const location = useLocation();
+  const navigate = useNavigate();
+  const [query, setQuery] = useState('');
+  const [searchOpen, setSearchOpen] = useState(false);
+  const searchRef = useRef<HTMLFormElement>(null);
+  const allowed = permittedAdminPaths(user);
+  const matches = ALL_ADMIN_SECTIONS.flatMap(section => section.members.filter(m => allowed.has(m.to)).map(m => ({ ...m, section: section.label }))).filter(m => (m.label + ' ' + m.section + ' ' + m.to).toLowerCase().includes(query.trim().toLowerCase())).slice(0, 8);
+  const openResult = (to: string) => { setQuery(''); setSearchOpen(false); navigate(to); };
+  useEffect(() => { setSearchOpen(false); setQuery(''); }, [location.pathname]);
+  useEffect(() => {
+    const close = (event: PointerEvent) => { if (!searchRef.current?.contains(event.target as Node)) setSearchOpen(false); };
+    document.addEventListener('pointerdown', close);
+    return () => document.removeEventListener('pointerdown', close);
+  }, []);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const sidebarToggleRef = useRef<HTMLButtonElement>(null);
   const mainRef = useRef<HTMLDivElement>(null);
@@ -36,20 +51,22 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
   const activeKey = useRef(location.key);
   const closeSidebar = () => setSidebarOpen(false);
   // Unread admin alerts for the bell. Only a verified number is shown; a failed request keeps the last verified value (never a fake zero).
+  const permissionScope = [user?._id || user?.id, user?.role, ...getEffectivePermissions(user).sort()].join("|");
   const [unreadAlerts, setUnreadAlerts] = useState<number | null>(null);
   useEffect(() => {
+    setUnreadAlerts(null);
     if (!isAuth) return undefined;
     let active = true;
     const refresh = () => {
       if (document.visibilityState !== 'visible') return;
       Promise.resolve(adminAPI.alerts?.({ limit: 1, read: 'false' }))
         .then((data: any) => { if (active && Number.isFinite(Number(data?.unreadCount))) setUnreadAlerts(Math.max(0, Number(data.unreadCount))); })
-        .catch(() => { /* keep last verified value */ });
+        .catch(error => { if (active && error?.response?.status === 403) setUnreadAlerts(null); });
     };
     refresh();
     const timer = window.setInterval(refresh, 60_000);
     return () => { active = false; window.clearInterval(timer); };
-  }, [isAuth]);
+  }, [isAuth, permissionScope]);
 
   // The document is the single vertical scroll owner at every breakpoint.
   // While the mobile drawer is open, lock the body without losing a pre-existing inline value.
@@ -188,6 +205,11 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
               </span>
             ))}
           </nav>
+          <form ref={searchRef} className="kayard-admin-page-search" role="search" aria-label="Search administration pages" onSubmit={e => { e.preventDefault(); if (matches.length) openResult(matches[0].to); }}>
+            <Search size={17} aria-hidden="true" />
+            <input aria-label="Search admin pages" placeholder="Search admin pages…" value={query} onFocus={() => setSearchOpen(true)} onChange={e => { setQuery(e.target.value); setSearchOpen(true); }} onKeyDown={e => { if (e.key === 'Escape') setSearchOpen(false); }} autoComplete="off" aria-expanded={searchOpen} aria-controls="admin-page-search-results"/>
+            {searchOpen && <div id="admin-page-search-results" className="kayard-admin-page-search__results">{matches.length ? matches.map(m => <button type="button" key={m.to} onClick={() => openResult(m.to)}><strong>{m.label}</strong><small>{m.section}</small></button>) : <p>No permitted pages match your search.</p>}</div>}
+          </form>
           <nav className="kayard-admin-header__context" aria-label="Workspaces">
             <span className="kayard-admin-header__workspace" aria-current="true">Admin Console</span>
             <Link to="/">Marketplace</Link>

@@ -607,3 +607,83 @@
 :root[data-theme="dark"][data-dark-ready="true"] [data-testid="admin-command-centre"] .kayard-command-actions .kayard-command-actions-grid a{background:var(--kt-soft);border-color:var(--kt-line);color:var(--kt-ink)}
 :root[data-theme="dark"][data-dark-ready="true"] [data-testid="admin-command-centre"] .kayard-command-actions .kayard-command-actions-grid a svg,
 :root[data-theme="dark"][data-dark-ready="true"] [data-testid="admin-command-centre"] :is(.kayard-command-flow-icon,.kayard-command-kpi-icon,.kayard-command-specialists-toggle,.kayard-command-inline-link){color:var(--kt-action)}
+
+/* Premium Command Centre: compact welcome, readable operational grids and permission-scoped data. */
+[data-testid="admin-command-centre"] { --command-gap: 12px; width:100%; max-width:1800px; }
+[data-testid="admin-command-centre"] .kayard-command-hero { min-height:220px; padding:18px 20px; border-radius:16px; background:linear-gradient(118deg,#062F3A 8%,#075467 53%,#098B92 100%); }
+[data-testid="admin-command-centre"] .kayard-command-hero-content { max-width:54%; }
+[data-testid="admin-command-centre"] .kayard-command-hero h1 { font-size:clamp(25px,3vw,39px); line-height:1.12; margin:8px 0; }
+[data-testid="admin-command-centre"] .kayard-command-statusrow { flex-wrap:wrap; white-space:normal; gap:8px; align-items:flex-start; }
+[data-testid="admin-command-centre"] .kayard-command-statusrow>* { flex:0 1 auto; min-width:0; max-width:100%; }
+[data-testid="admin-command-centre"] .kayard-command-data-state, [data-testid="admin-command-centre"] .kayard-command-data-copy { white-space:normal; overflow-wrap:anywhere; }
+[data-testid="admin-command-centre"] .kayard-command-meta { flex-wrap:wrap; min-width:0; }
+[data-testid="admin-command-centre"] .kayard-command-actions { width: min(238px, 26%); position:relative; z-index:4; align-self:stretch; border-radius:12px; padding:12px; background:rgba(2,42,51,.79); }
+[data-testid="admin-command-centre"] .kayard-command-actions-grid { grid-template-columns:minmax(0,1fr); gap:6px; }
+[data-testid="admin-command-centre"] .kayard-command-actions-grid a { min-height:30px; padding:6px 9px; background:#effcfc; color:#073d4b; font-size:11px; border-radius:7px; }
+[data-testid="admin-command-centre"] .kayard-command-actions-grid a:hover { background:#bcefee; color:#073d4b; }
+[data-testid="admin-command-centre"] .kayard-command-hero-visual { width:43%; right:23%; top:10px; bottom:6px; }
+[data-testid="admin-command-centre"] .kayard-command-hero-car.is-front { width:70%; left:28%; bottom:6px; }
+[data-testid="admin-command-centre"] .kayard-command-hero-car.is-back { display:none; }
+[data-testid="admin-command-centre"] .kayard-command-overview { display:grid; grid-template-columns:minmax(0,1fr); gap:var(--command-gap); }
+[data-testid="admin-command-centre"] .kayard-command-kpis { grid-column:1/-1; grid-template-columns:repeat(auto-fit,minmax(135px,1fr)); gap:var(--command-gap); }
+[data-testid="admin-command-centre"] .kayard-command-kpi { min-height:88px; padding:12px; border-radius:12px; border:1px solid var(--admin-divider); box-shadow:0 2px 10px #003b4210; }
+[data-testid="admin-command-centre"] .kayard-command-kpi strong { font-size:clamp(19px,2vw,27px); line-height:1.2; }
+[data-testid="admin-command-centre"] .kayard-command-kpi small { font-size:12px; line-height:1.3; }
+[data-testid="admin-command-centre"] .kayard-command-main-grid { display:grid; grid-column:1/-1; grid-template-columns:repeat(12,minmax(0,1fr)); gap:var(--command-gap); align-items:stretch; }
+[data-testid="admin-command-centre"] .kayard-command-main-grid > section { grid-column:span 6; min-width:0; border-radius:12px; padding:14px; box-shadow:0 2px 10px #003b420c; }
+[data-testid="admin-command-centre"] .kayard-command-main-grid > section.kayard-priority-panel { grid-column:span 4; order:-10; }
+[data-testid="admin-command-centre"] .kayard-command-main-grid > section.kayard-performance-panel { grid-column:span 5; order:-9; }
+[data-testid="admin-command-centre"] .kayard-command-main-grid > section[aria-labelledby="system-health-heading"] { grid-column:span 3; order:-8; }
+[data-testid="admin-command-centre"] .kayard-command-main-grid > section[aria-labelledby="recent-activity-heading"] { grid-column:span 4; order:-7; }
+[data-testid="admin-command-centre"] .kayard-command-main-grid > section.kayard-top-actions { grid-column:span 8; order:-6; }
+[data-testid="admin-command-centre"] .kayard-command-main-grid > section[aria-labelledby="recent-submissions-heading"] { grid-column:span 8; order:-5; }
+[data-testid="admin-command-centre"] .kayard-command-main-grid > section[aria-labelledby="customer-risk-heading"] { grid-column:span 4; order:-4; }
+[data-testid="admin-command-centre"] .kayard-command-main-grid > section[aria-labelledby="live-auctions-heading"] { grid-column:span 4; }
+[data-testid="admin-command-centre"] .kayard-command-main-grid > section[aria-labelledby="team-heading"], [data-testid="admin-command-centre"] .kayard-command-main-grid > section[aria-labelledby="rbac-heading"] { grid-column:span 4; }
+[data-testid="admin-command-centre"] .kayard-command-panel header h2 { font-size:15px; line-height:1.3; }
+[data-testid="admin-command-centre"] .kayard-command-panel header a { display:inline-flex; align-items:center; gap:3px; }
+.kayard-priority-list { display:grid; }
+.kayard-priority-list a { display:flex; align-items:center; gap:9px; padding:8px 0; border-bottom:1px solid var(--admin-divider); min-width:0; }
+.kayard-priority-list a:last-child { border-bottom:0; }
+.kayard-priority-icon { flex:none; display:grid; place-items:center; width:32px; height:32px; border-radius:50%; background:var(--admin-surface-soft); color:var(--admin-brand); }
+.kayard-priority-copy { flex:1; min-width:0; color:var(--admin-ink); }
+.kayard-priority-copy strong,.kayard-priority-copy small { display:block; overflow-wrap:anywhere; font-size:12px; }
+.kayard-priority-copy small { font-weight:400; font-size:10px; color:var(--admin-muted-content); }
+.kayard-priority-list b { font-size:11px; border-radius:30px; padding:4px 9px; background:var(--admin-surface-soft); color:var(--admin-ink); }
+.kayard-priority-details { margin-top:9px; font-size:11px; color:var(--admin-muted-content); }
+.kayard-priority-details summary { cursor:pointer; font-weight:650; }
+.kayard-performance-range { display:flex; gap:3px; }
+.kayard-performance-range button { border-radius:20px; padding:5px 8px; color:var(--admin-muted-content); font-size:10px; font-weight:700; }
+.kayard-performance-range button[aria-pressed="true"] { background:var(--admin-surface-soft); color:var(--admin-brand); outline:1px solid var(--admin-divider); }
+.kayard-performance-legend { display:flex; flex-wrap:wrap; justify-content:center; gap:12px; color:var(--admin-muted-content); font-size:10px; margin:12px 0 4px; }
+.kayard-performance-legend span::before { content:""; width:8px; height:8px; display:inline-block; border-radius:50%; background:#0F9FAD; margin-right:4px; }
+.kayard-performance-legend span:nth-child(2)::before { background:#2589D4; }
+.kayard-performance-legend span:nth-child(3)::before { background:#8964D9; }
+.kayard-performance-empty { display:grid; place-items:center; min-height:145px; border-radius:8px; background:var(--admin-surface-soft); padding:12px; text-align:center; }
+.kayard-top-actions>div { display:grid; grid-template-columns:repeat(auto-fit,minmax(85px,1fr)); gap:8px; }
+.kayard-top-actions>div>a { display:flex; flex-direction:column; gap:8px; align-items:center; justify-content:center; min-height:94px; text-align:center; padding:10px; border-radius:9px; background:var(--admin-surface-soft); border:1px solid var(--admin-divider); color:var(--admin-brand); }
+.kayard-top-actions>div>a strong { color:var(--admin-ink); font-size:11px; }
+[data-testid="admin-command-centre"] .kayard-command-business-flow { grid-column:1/-1; }
+[data-testid="admin-command-centre"] .kayard-command-rail { grid-column:1/-1; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); align-items:start; }
+@media(max-width:1250px) {
+ [data-testid="admin-command-centre"] .kayard-command-main-grid > section.kayard-priority-panel, [data-testid="admin-command-centre"] .kayard-command-main-grid > section.kayard-performance-panel { grid-column:span 6; }
+ [data-testid="admin-command-centre"] .kayard-command-main-grid > section[aria-labelledby="system-health-heading"] { grid-column:span 4; }
+ [data-testid="admin-command-centre"] .kayard-command-main-grid > section[aria-labelledby="recent-activity-heading"] { grid-column:span 8; }
+ [data-testid="admin-command-centre"] .kayard-command-main-grid > section.kayard-top-actions { grid-column:1/-1; }
+}
+@media(max-width:980px) {
+ [data-testid="admin-command-centre"] .kayard-command-hero-content { max-width:68%; }
+ [data-testid="admin-command-centre"] .kayard-command-hero-visual { display:none; }
+ [data-testid="admin-command-centre"] .kayard-command-actions { width:30%; }
+ [data-testid="admin-command-centre"] .kayard-command-main-grid > section { grid-column:span 6!important; }
+}
+@media(max-width:700px) {
+ [data-testid="admin-command-centre"] .kayard-command-hero { flex-direction:column; min-height:0; padding:15px; }
+ [data-testid="admin-command-centre"] .kayard-command-hero-content, [data-testid="admin-command-centre"] .kayard-command-actions { max-width:100%; width:100%; }
+ [data-testid="admin-command-centre"] .kayard-command-actions-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+ [data-testid="admin-command-centre"] .kayard-command-main-grid > section { grid-column:1/-1!important; }
+ [data-testid="admin-command-centre"] .kayard-command-kpis { grid-template-columns:repeat(2,minmax(0,1fr)); }
+ [data-testid="admin-command-centre"] .kayard-command-rail { grid-template-columns:1fr; }
+}
+
+.kayard-priority-list a:focus-visible, .kayard-top-actions a:focus-visible, .kayard-performance-range button:focus-visible, .kayard-priority-details summary:focus-visible { outline:2px solid var(--admin-accent); outline-offset:3px; border-radius:6px; }

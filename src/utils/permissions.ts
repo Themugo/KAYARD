@@ -127,6 +127,8 @@ export const PERM_LABELS: Record<Permission, PermLabel> = {
  */
 export interface UserPermissions {
   role?: string;
+  isOwner?: boolean;
+  effectivePermissions?: string[];
   grantedPermissions?: string[];
   revokedPermissions?: string[];
   /** Server-derived hint: the account holds the explicit platform_recovery grant (granted permissions are not otherwise sent to the browser). */
@@ -145,7 +147,9 @@ export function isPermissionEligibleForRole(role: string | undefined, permission
 
 export function getEffectivePermissions(user: UserPermissions | null | undefined): Permission[] {
   if (!user) return [];
-  if (user.role === "superadmin") return Object.values(PERM);
+  if (Array.isArray(user.effectivePermissions)) return user.effectivePermissions.filter((p): p is Permission => (Object.values(PERM) as string[]).includes(p) && isPermissionEligibleForRole(user.role, p as Permission));
+  if (user.isOwner === true && user.role === "superadmin") return Object.values(PERM);
+  if (user.role === "superadmin") return ROLE_PERMISSIONS.superadmin.filter(p => p !== PERM.PLATFORM_RECOVERY || user.platformRecovery === true);
   const base = new Set<Permission>(ROLE_PERMISSIONS[user.role || ""] || []);
   for (const p of (user.grantedPermissions || [])) base.add(p as Permission);
   for (const p of (user.revokedPermissions || [])) base.delete(p as Permission);
@@ -155,7 +159,6 @@ export function getEffectivePermissions(user: UserPermissions | null | undefined
 
 export function userHasPermission(user: UserPermissions | null | undefined, permission: Permission): boolean {
   if (!user) return false;
-  if (user.role === "superadmin") return true;
   return getEffectivePermissions(user).includes(permission);
 }
 
@@ -208,15 +211,30 @@ export const PAGE_ANY_PERMISSIONS: Record<string, Permission[]> = {
   "/admin/communications":  [PERM.MANAGE_PLATFORM, PERM.MANAGE_SUPPORT],
 };
 
-/** Display/route-guard mirror of the server's page access. Superadmin always opens everything; the server still enforces every call. */
-export function canOpenAdminPage(user: { role?: string; permissions?: string[] } | null | undefined, path: string, perms: string[]): boolean {
-  if (user?.role === "superadmin") return true;
-  if (SUPERADMIN_ONLY.has(path)) return false;
-  if (ADMIN_ROLE_ONLY.has(path)) return user?.role === "admin";
+/** Normalize the same pathname in routing, navigation and authentication. */
+export function normalizeAdminPath(path: string): string {
+  return path.replace(/\/+$/, '') || '/';
+}
+export function canonicalAdminPath(path: string): string {
+  const clean = normalizeAdminPath(path);
+  return clean === '/admin/dashboard' ? '/admin' : clean === '/admin/support' ? '/admin/support-tickets' : clean;
+}
+export const ADMIN_STAFF_ROLES = ['admin', 'superadmin', 'marketing', 'technical_support', 'hr', 'accounts', 'escrow_officer', 'ad_manager', 'moderator', 'ghost_checker'] as const;
+
+/** Explicit page access rules. Unknown paths and non-staff fail closed. */
+export function canOpenAdminPage(user: UserPermissions | null | undefined, path: string, perms: string[] = getEffectivePermissions(user)): boolean {
+  if (!user || !(ADMIN_STAFF_ROLES as readonly string[]).includes(user.role || '')) return false;
+  path = canonicalAdminPath(path);
+  const superadmin = user.role === 'superadmin';
+  if (SUPERADMIN_ONLY.has(path)) return superadmin;
+  if (ADMIN_ROLE_ONLY.has(path)) return superadmin || user.role === 'admin';
+  if (path === '/admin/platform-recovery') return user.isOwner === true && superadmin || user.platformRecovery === true || (!superadmin && perms.includes(PERM.PLATFORM_RECOVERY));
+  if (path === '/admin/reports') return superadmin || user.role === 'admin' || user.role === 'moderator';
+  if (['/admin', '/admin/cms', '/admin/automation'].includes(path)) return true;
   const anyOf = PAGE_ANY_PERMISSIONS[path];
-  if (anyOf) return anyOf.some((p) => perms.includes(p));
+  if (anyOf) return superadmin || anyOf.some((p) => perms.includes(p));
   const required = PAGE_PERMISSIONS[path];
-  return !required || perms.includes(required);
+  return !!required && (superadmin || perms.includes(required));
 }
 
 // Superadmin-only pages — never unlocked by a granted permission.
@@ -228,4 +246,17 @@ export const SUPERADMIN_ONLY = new Set([
   "/admin/panic-room",
   "/admin/webhoist",
   "/admin/traffic-analytics",
+  "/admin/lowcode",
+  "/admin/vxp",
+  "/admin/xos",
+  "/admin/ai",
+  "/admin/digital-twin",
+  "/admin/control-center",
+  "/admin/integration",
+  "/admin/governance",
+  "/admin/intelligence",
+  "/admin/command-center",
+  "/admin/improvement",
+  "/admin/platform-factory",
+  "/admin/owners",
 ]);

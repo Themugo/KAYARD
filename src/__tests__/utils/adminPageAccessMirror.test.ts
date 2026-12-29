@@ -1,4 +1,4 @@
-import { describe, test, expect } from 'vitest';
+import { describe, test, it, expect } from 'vitest';
 import { canOpenAdminPage, getEffectivePermissions } from '../../utils/permissions';
 
 // The UI mirror must agree with the server guards proven by ci/db-journeys/29_permission_matrix.mjs (the server stays the authority).
@@ -22,5 +22,26 @@ describe('admin page access mirrors the server guards', () => {
     for (const p of ['/admin/moderation', '/admin/feedback', '/admin/broadcast', '/admin/dealer-verifications', '/admin/support-tickets']) { expect(open('admin', p)).toBe(true); expect(open('superadmin', p)).toBe(true); }
     expect(open('admin', '/admin/staff')).toBe(false);
     expect(open('superadmin', '/admin/staff')).toBe(true);
+  });
+});
+
+describe('canonical admin page access and effective permission projection', () => {
+  it('fails closed for trailing-slash variants and non-staff identities', () => {
+    for (const path of ['/admin/users', '/admin/users/', '/admin/users///', '/admin/cars/']) {
+      expect(canOpenAdminPage({ role: 'moderator' }, path, [])).toBe(false);
+      expect(canOpenAdminPage({ role: 'dealer' }, path, ['manage_users', 'manage_cars'])).toBe(false);
+    }
+    expect(canOpenAdminPage({ role: 'superadmin' }, '/admin/unknown', [])).toBe(false);
+  });
+  it('does not restore revoked administrator permissions, even when the route is directly entered', () => {
+    const user = { role: 'admin', effectivePermissions: ['view_logs'] };
+    for (const path of ['/admin/users', '/admin/users/', '/admin/cars', '/admin/settings']) expect(canOpenAdminPage(user, path)).toBe(false);
+    expect(canOpenAdminPage(user, '/admin/security-log/')).toBe(true);
+  });
+  it('preserves alias and specialist boundaries', () => {
+    expect(canOpenAdminPage({ role: 'technical_support' }, '/admin/support/')).toBe(true);
+    expect(canOpenAdminPage({ role: 'admin' }, '/admin/owners')).toBe(false);
+    expect(canOpenAdminPage({ role: 'superadmin' }, '/admin/owners/')).toBe(true);
+    expect(canOpenAdminPage({ role: 'escrow_officer' }, '/admin/transactions/')).toBe(false);
   });
 });

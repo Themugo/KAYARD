@@ -8,7 +8,7 @@ import express from "express";
 import { protect, adminOnly } from "../middleware/auth.js";
 import protectAccount from "../middleware/protectAccount.js";
 import { authorize, requirePermission, hasPermission, PERMISSIONS } from "../middleware/role.js";
-import { ASSIGNABLE_PERMISSIONS, PERM_LABELS, PERMISSION_ROLE_ELIGIBILITY, isPermissionEligibleForRole, ROLE_PERMISSIONS, STAFF_ROLES, getEffectivePermissions } from "../config/roles.js";
+import { PERM, ASSIGNABLE_PERMISSIONS, PERM_LABELS, PERMISSION_ROLE_ELIGIBILITY, isPermissionEligibleForRole, ROLE_PERMISSIONS, STAFF_ROLES, getEffectivePermissions } from "../config/roles.js";
 import asyncHandler from "../middleware/asyncHandler.js";
 import { validate, validateObjectId, validateQuery, userListQuerySchema, carListQuerySchema, paymentListQuerySchema, reviewListQuerySchema, chatListQuerySchema, messageListQuerySchema } from "../middleware/validate.js";
 import { auditLog } from "../middleware/auditLog.js";
@@ -269,34 +269,63 @@ const getPagination = (req) => {
 // =============================
 // 📊 DASHBOARD STATS (FULL AGGREGATION)
 // =============================
+// Dashboard results are authorization-scoped before any query runs. A denied metric is not an outage.
+const dashboardMetricAccess = (user) => ({
+    totalUsers: hasPermission(user, PERM.MANAGE_USERS),
+    totalCars: hasPermission(user, PERM.MANAGE_CARS),
+    activeAuctions: hasPermission(user, PERM.MANAGE_AUCTIONS),
+    totalEscrows: hasPermission(user, PERM.VIEW_ESCROW),
+    totalDealers: hasPermission(user, PERM.MANAGE_USERS),
+    verifiedDealers: hasPermission(user, PERM.MANAGE_USERS),
+    bidsTodayCount: hasPermission(user, PERM.MANAGE_AUCTIONS),
+    totalPayments: hasPermission(user, PERM.MANAGE_FINANCE),
+    pendingDealers: hasPermission(user, PERM.MANAGE_USERS),
+    pendingCars: hasPermission(user, PERM.MANAGE_CARS),
+    openEscrows: hasPermission(user, PERM.VIEW_ESCROW),
+    disputedEscrows: hasPermission(user, PERM.VIEW_ESCROW),
+    revenueAgg: hasPermission(user, PERM.MANAGE_FINANCE),
+    totalBidsAll: hasPermission(user, PERM.MANAGE_AUCTIONS),
+    totalFavorites: hasPermission(user, PERM.MANAGE_CARS),
+    pendingReviews: hasPermission(user, PERM.MANAGE_MODERATION),
+    activeAlerts: true,
+    carsSold: hasPermission(user, PERM.MANAGE_CARS),
+    pendingReports: hasPermission(user, PERM.VIEW_ESCROW),
+    verificationQueue: ["admin", "superadmin"].includes(user.role) || isOwnerUser(user),
+    supportQueue: hasPermission(user, PERM.SUPPORT_AGENT) || hasPermission(user, PERM.SUPPORT_OVERSIGHT),
+    fraudAlerts: hasPermission(user, PERM.MANAGE_AUCTIONS),
+    activeListings: hasPermission(user, PERM.MANAGE_CARS),
+    activeStaff: hasPermission(user, PERM.MANAGE_STAFF),
+});
 router.get(
   "/stats",
   staffRole,
-  cacheMiddleware(CACHE_TTL.STATS, () => "cache:GET:/api/admin/stats"),
+  (req, res, next) => { res.set("Cache-Control", "private, no-store"); next(); },
+  cacheMiddleware(CACHE_TTL.STATS, (req) => "cache:GET:/api/admin/stats:v2:" + Object.values(dashboardMetricAccess(req.user)).map(v => v ? "1" : "0").join("")),
   asyncHandler(async (req, res) => {
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
+    const eastAfricaOffset = 3 * 60 * 60 * 1000;
+    const today = new Date(Math.floor((Date.now() + eastAfricaOffset) / 86400000) * 86400000 - eastAfricaOffset);
+    const access = dashboardMetricAccess(req.user);
 
     // STAGE 5F.5 (D-8): one unreadable source used to reject Promise.all and blank EVERY dashboard tile (the hosted-database
     // symptom). Each metric is now settled on its own: a source that cannot be read is `null` and named in `unavailable`;
     // a real zero stays 0. Nothing is defaulted to 0.
     const metricNames = ["totalUsers", "totalCars", "activeAuctions", "totalEscrows", "totalDealers", "verifiedDealers", "bidsTodayCount", "totalPayments", "pendingDealers", "pendingCars", "openEscrows", "disputedEscrows", "revenueAgg", "totalBidsAll", "totalFavorites", "pendingReviews", "activeAlerts", "carsSold", "pendingReports", "verificationQueue", "supportQueue", "fraudAlerts", "activeListings", "activeStaff"];
-    const settledMetrics = await Promise.allSettled([
-      User.countDocuments(withVerifiedOnly()),                                        // totalUsers (unverified signups are not users yet)
-      Car.countDocuments(),                                                           // totalCars
-      Car.countDocuments({ auctionStatus: "live" }),                                  // activeAuctions
-      Escrow.countDocuments(),                                                        // totalEscrows
-      User.countDocuments(withVerifiedOnly({ role: "dealer" })),                      // totalDealers
-      User.countDocuments(withVerifiedOnly({ role: "dealer", status: "approved" })),  // verifiedDealers  (STAGE 5A: users has no `approved` column; status is the account gate)
-      Bid.countDocuments({ createdAt: { $gte: today } }),                             // bidsTodayCount
-      Payment.countDocuments({ status: "success" }),                                  // totalPayments
-      User.countDocuments(withVerifiedOnly({ role: "dealer", status: "pending" })),   // pendingDealers (verified email only)
-      Car.countDocuments({ status: "pending" }),                                      // pendingCars
-      Escrow.countDocuments({ status: { $in: ["funded", "vehicle_confirmed", "delivered"] } }),                                      // openEscrows
-      Escrow.countDocuments({ status: "disputed" }),                                  // disputedEscrows
-      Escrow.aggregate([{ $match: { status: "released" } }, { $group: { _id: null, total: { $sum: "$commission" } } }]), // revenueAgg
-      Bid.countDocuments(),                                                           // totalBidsAll
-      Car.aggregate([{ $group: { _id: null, total: { $sum: "$favoritesCount" } } }]),  // totalFavorites
+    const queries = [
+      () => User.countDocuments(withVerifiedOnly()),                                        // totalUsers (unverified signups are not users yet)
+      () => Car.countDocuments(),                                                           // totalCars
+      () => Car.countDocuments({ auctionStatus: "live" }),                                  // activeAuctions
+      () => Escrow.countDocuments(),                                                        // totalEscrows
+      () => User.countDocuments(withVerifiedOnly({ role: "dealer" })),                      // totalDealers
+      () => User.countDocuments(withVerifiedOnly({ role: "dealer", status: "approved" })),  // verifiedDealers  (STAGE 5A: users has no `approved` column; status is the account gate)
+      () => Bid.countDocuments({ createdAt: { $gte: today } }),                             // bidsTodayCount
+      () => Payment.countDocuments({ status: "success" }),                                  // totalPayments
+      () => User.countDocuments(withVerifiedOnly({ role: "dealer", status: "pending" })),   // pendingDealers (verified email only)
+      () => Car.countDocuments({ status: "pending" }),                                      // pendingCars
+      () => Escrow.countDocuments({ status: { $in: ["funded", "vehicle_confirmed", "delivered"] } }),                                      // openEscrows
+      () => Escrow.countDocuments({ status: "disputed" }),                                  // disputedEscrows
+      () => Escrow.aggregate([{ $match: { status: "released" } }, { $group: { _id: null, total: { $sum: "$commission" } } }]), // revenueAgg
+      () => Bid.countDocuments(),                                                           // totalBidsAll
+      () => Car.aggregate([{ $group: { _id: null, total: { $sum: "$favoritesCount" } } }]),  // totalFavorites
       // Fixed from a pre-existing bug: these two positions were
       // pointed at the wrong models entirely (pendingReviews was
       // counting pending BIDS; pendingReports was counting unread
@@ -304,18 +333,20 @@ router.get(
       // reference is actually a generated-analytics-file table with
       // no "pending" concept, so `disputes` is the real "reports
       // needing admin action" source instead).
-      listAdminReviews({ status: "pending", page: 1, limit: 1 }).then((r) => r.total), // pendingReviews
-      AdminAlert.countDocuments({ read: false }),                                      // activeAlerts
-      Car.countDocuments({ status: "sold" }),                                          // carsSold
-      Escrow.countDocuments({ status: "disputed" }),          // pendingReports
-      DealerVerification.countDocuments({ verificationStatus: { $in: ["pending", "under_review"] } }), // verificationQueue
-      SupportTicket.countDocuments({ status: { $in: ["open", "in_progress", "waiting_on_user", "waiting_on_internal", "escalated"] } }), // supportQueue
-      FraudDetection.countDocuments({ severity: { $in: ["critical", "high"] }, status: { $nin: ["dismissed", "action_taken"] } }), // fraudAlerts
-      Car.countDocuments({ status: "available" }),                                    // activeListings
+      () => listAdminReviews({ status: "pending", page: 1, limit: 1 }).then((r) => r.total), // pendingReviews
+      () => AdminAlert.countDocuments({ read: false }),                                      // activeAlerts
+      () => Car.countDocuments({ status: "sold" }),                                          // carsSold
+      () => Escrow.countDocuments({ status: "disputed" }),          // pendingReports
+      () => DealerVerification.countDocuments({ verificationStatus: { $in: ["pending", "under_review"] } }), // verificationQueue
+      () => SupportTicket.countDocuments({ status: { $in: ["open", "in_progress", "waiting_on_user", "waiting_on_internal", "escalated"] } }), // supportQueue
+      () => FraudDetection.countDocuments({ severity: { $in: ["critical", "high"] }, status: { $nin: ["dismissed", "action_taken"] } }), // fraudAlerts
+      () => Car.countDocuments({ status: "available" }),                                    // activeListings
       // KAYARD platform staff only (never dealer-team members, who live in dealer_teams). Active = not banned.
-      User.countDocuments({ role: { $in: STAFF_ROLES }, isBanned: false }),            // activeStaff
-    ]);
-    const unavailable = metricNames.filter((_, i) => settledMetrics[i].status !== "fulfilled");
+      () => User.countDocuments({ role: { $in: STAFF_ROLES }, isBanned: false }),            // activeStaff
+    ];
+    const settledMetrics = await Promise.allSettled(queries.map((query, i) => access[metricNames[i]] ? Promise.resolve().then(query) : Promise.resolve(null)));
+    const restricted = metricNames.filter(name => !access[name]);
+    const unavailable = metricNames.filter((name, i) => access[name] && settledMetrics[i].status !== "fulfilled");
     const [totalUsers, totalCars, activeAuctions, totalEscrows, totalDealers, verifiedDealers, bidsTodayCount, totalPayments, pendingDealers, pendingCars, openEscrows, disputedEscrows, revenueAgg, totalBidsAll, totalFavorites, pendingReviews, activeAlerts, carsSold, pendingReports, verificationQueue, supportQueue, fraudAlerts, activeListings, activeStaff] = settledMetrics.map((r) => (r.status === "fulfilled" ? r.value : null));
 
     const totalRevenue = revenueAgg === null ? null : (revenueAgg[0]?.total || 0);
@@ -353,6 +384,7 @@ router.get(
         activeStaff,
       },
       unavailable,
+      restricted,
     });
   }),
 );

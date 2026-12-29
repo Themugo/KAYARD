@@ -1,5 +1,6 @@
 import { NavLink, useLocation } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
+import { canonicalAdminPath } from '../../utils/permissions';
 import { permittedAdminPaths, sectionForPath } from './adminNavigation';
 
 /**
@@ -24,8 +25,8 @@ export default function AdminSectionTabs() {
             <NavLink
               to={member.to}
               end
-              className={({ isActive }) => `admin-section-tabs__tab${isActive ? ' is-active' : ''}${member.danger ? ' is-danger' : ''}`}
-              aria-current={location.pathname.replace(/\/$/, '') === member.to ? 'page' : undefined}
+              className={() => `admin-section-tabs__tab${canonicalAdminPath(location.pathname) === member.to ? ' is-active' : ''}${member.danger ? ' is-danger' : ''}`}
+              aria-current={canonicalAdminPath(location.pathname) === member.to ? 'page' : undefined}
             >
               {member.label}
             </NavLink>

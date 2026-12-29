@@ -14,7 +14,7 @@ const SECRET = process.env.JWT_SECRET;
 
 const chain = (value) => { const q = { select: jest.fn(() => q), sort: jest.fn(() => q), skip: jest.fn(() => q), limit: jest.fn(() => q), populate: jest.fn(() => q), lean: jest.fn(() => q), catch: jest.fn(() => q), then: (res, rej) => Promise.resolve(value).then(res, rej) }; return q; };
 const users = {};
-let userCounts; let broken; const userFilters = [];
+let userCounts; let broken; const userFilters = []; const statsCache = new Map();
 const countFor = (name) => jest.fn(async (filter) => { if (broken.has(name)) throw new Error(`${name} unavailable`); const k = `${name}|${JSON.stringify(filter ?? {})}`; return k in userCounts ? userCounts[k] : (userCounts[`${name}|*`] ?? 0); });
 const UserM = { findById: jest.fn((id) => chain(users[id] || null)), findOne: jest.fn(() => chain(null)), findByIdAndUpdate: jest.fn(() => chain({})), countDocuments: countFor("User"), find: jest.fn((f) => { userFilters.push(f); return chain([]); }) };
 jest.unstable_mockModule("../../models/User.js", () => ({ default: UserM }));
@@ -24,7 +24,14 @@ jest.unstable_mockModule("../../models/PlatformConfig.js", () => ({ default: { f
 jest.unstable_mockModule("../../models/AuditLog.js", () => ({ default: { create: jest.fn(async () => ({})) } }));
 jest.unstable_mockModule("../../middleware/auditLog.js", () => ({ auditLog: () => (req, res, next) => next() }));
 jest.unstable_mockModule("../../services/notification.service.js", () => ({ sendNotification: jest.fn(async () => {}) }));
-jest.unstable_mockModule("../../utils/cache.js", () => ({ cacheMiddleware: () => (req, res, next) => next(), CACHE_TTL: { STATS: 1 }, cacheDelPattern: jest.fn(), cacheGet: jest.fn(), cacheSet: jest.fn() }));
+jest.unstable_mockModule("../../utils/cache.js", () => ({ cacheMiddleware: (_ttl, keyFn) => (req, res, next) => {
+  if (req.headers.authorization) return next();
+  const key = keyFn(req);
+  if (statsCache.has(key)) return res.json(statsCache.get(key));
+  const json = res.json.bind(res);
+  res.json = data => { if (res.statusCode === 200) statsCache.set(key, data); return json(data); };
+  next();
+}, CACHE_TTL: { STATS: 1 }, cacheDelPattern: jest.fn(), cacheGet: jest.fn(), cacheSet: jest.fn() }));
 for (const [file, name] of [["Car", "Car"], ["Escrow", "Escrow"], ["Bid", "Bid"], ["Payment", "Payment"], ["AdminAlert", "AdminAlert"], ["SupportTicket", "SupportTicket"], ["FraudDetection", "FraudDetection"], ["DealerVerification", "DealerVerification"]]) {
   jest.unstable_mockModule(`../../models/${file}.js`, () => ({ default: { countDocuments: countFor(name), aggregate: jest.fn(async () => { if (broken.has(`${name}.aggregate`)) throw new Error("agg"); return [{ total: 77 }]; }), find: jest.fn(() => chain([])) } }));
 }
@@ -38,12 +45,45 @@ users[roles.admin] = { _id: roles.admin, id: roles.admin, email: "admin@example.
 users[roles.marketing] = { _id: roles.marketing, id: roles.marketing, email: "m@example.test", role: "marketing", name: "m", status: "approved", emailVerified: true };
 const token = (id) => jwt.sign({ id, tokenVersion: 0 }, SECRET, { expiresIn: "1h" });
 let server; let base;
-beforeAll(async () => { const app = express(); app.use(express.json()); app.use("/api/admin", adminRoutes); app.use((e, q, r, _n) => r.status(e.statusCode || 500).json({ success: false, message: e.message })); server = http.createServer(app); await new Promise((r) => server.listen(0, "127.0.0.1", r)); base = `http://127.0.0.1:${server.address().port}`; });
+beforeAll(async () => { const app = express(); app.use(express.json()); app.use((req, res, next) => { req.cookies = Object.fromEntries((req.headers.cookie || "").split("; ").filter(x => x.includes("=")).map(x => x.split("="))); next(); }); app.use("/api/admin", adminRoutes); app.use((e, q, r, _n) => r.status(e.statusCode || 500).json({ success: false, message: e.message })); server = http.createServer(app); await new Promise((r) => server.listen(0, "127.0.0.1", r)); base = `http://127.0.0.1:${server.address().port}`; });
 afterAll(() => new Promise((r) => server.close(r)));
-beforeEach(() => { userCounts = {}; broken = new Set(); userFilters.length = 0; });
+beforeEach(() => { userCounts = {}; broken = new Set(); userFilters.length = 0; statsCache.clear(); users[roles.admin].revokedPermissions = []; UserM.countDocuments.mockClear(); });
 const get = (path, who = "admin") => fetch(base + path, { headers: { authorization: `Bearer ${token(roles[who])}` } }).then(async (r) => ({ status: r.status, body: await r.json().catch(() => ({})) }));
 
 describe("D-8 /stats", () => {
+  test("departmental accounts never query or receive protected user, finance or vehicle counts", async () => {
+    userCounts["User|*"] = 987;
+    const { status, body } = await get("/api/admin/stats", "marketing");
+    expect(status).toBe(200);
+    expect(body.stats.totalUsers).toBeNull();
+    expect(body.stats.totalRevenue).toBeNull();
+    expect(body.stats.totalCars).toBeNull();
+    expect(body.stats.totalPayments).toBeNull();
+    expect(body.restricted).toEqual(expect.arrayContaining(["totalUsers", "revenueAgg", "totalCars", "totalPayments"]));
+    expect(body.unavailable).toEqual([]);
+    expect(UserM.countDocuments).not.toHaveBeenCalled();
+  });
+  test("cookie sessions cannot reuse a broader scope's cached response", async () => {
+    userCounts["User|*"] = 987;
+    const cookieGet = async (who) => {
+      const res = await fetch(base + "/api/admin/stats", { headers: { cookie: "token=" + token(roles[who]) } });
+      expect(res.status).toBe(200);
+      expect(res.headers.get("cache-control")).toContain("no-store");
+      return res.json();
+    };
+    expect((await cookieGet("admin")).stats.totalUsers).toBe(987);
+    expect((await cookieGet("marketing")).stats.totalUsers).toBeNull();
+    expect(statsCache.size).toBe(2);
+    expect((await cookieGet("admin")).stats.totalRevenue).toBe(77);
+  });
+  test("revoked duties are not restored by the administrator role default", async () => {
+    users[roles.admin].revokedPermissions = ["manage_users", "manage_finance", "manage_cars"];
+    const result = await get("/api/admin/stats");
+    expect(result.status).toBe(200);
+    for (const metric of ["totalUsers", "totalRevenue", "totalCars"]) expect(result.body.stats[metric]).toBeNull();
+    expect((await get("/api/admin/users")).status).toBe(403);
+    expect((await get("/api/admin/cars")).status).toBe(403);
+  });
   test("all sources healthy ⇒ numbers, empty unavailable list, real zeros preserved", async () => {
     userCounts['User|{"role":"dealer","status":"pending"}'] = 0;
     const { status, body } = await get("/api/admin/stats");

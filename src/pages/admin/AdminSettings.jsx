@@ -63,7 +63,8 @@ const Field = ({ label, hint, children }) => (
 export default function AdminSettings() {
   const { user, isSuperAdmin } = useAuth();
   const { toast } = useToast();
-  const [tab, setTab] = useState(() => { try { const t = new URLSearchParams(window.location.search).get('tab'); return ['general', 'onboarding', 'listing', 'branding', 'auctions', 'payments', 'reconciliation', 'audit'].includes(t) ? t : 'general'; } catch { return 'general'; } }); // ?tab= lets other screens link to a settings tab
+  const [selectedTab, setTab] = useState(() => { try { const t = new URLSearchParams(window.location.search).get('tab'); return ['general', 'onboarding', 'listing', 'branding', 'auctions', 'payments', 'reconciliation', 'audit'].includes(t) ? t : 'general'; } catch { return 'general'; } }); // ?tab= lets other screens link to a settings tab
+  const tab = !isSuperAdmin && ['listing', 'reconciliation', 'audit'].includes(selectedTab) ? 'general' : selectedTab;
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
 

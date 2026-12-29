@@ -1,18 +1,7 @@
 import { safeNextPath } from './authIntent';
-import { canOpenAdminPage, getEffectivePermissions } from './permissions';
+import { canOpenAdminPage, getEffectivePermissions, ADMIN_STAFF_ROLES } from './permissions';
 
-export const STAFF_ROLES = [
-  'admin',
-  'superadmin',
-  'marketing',
-  'technical_support',
-  'hr',
-  'accounts',
-  'escrow_officer',
-  'ad_manager',
-  'moderator',
-  'ghost_checker',
-] as const;
+export const STAFF_ROLES = ADMIN_STAFF_ROLES;
 
 export const SELLER_ROLES = ['dealer', 'user'] as const;
 
@@ -28,6 +17,9 @@ export interface User {
   approved?: boolean;
   mustChangePassword?: boolean;
   role?: UserRole;
+  effectivePermissions?: string[];
+  isOwner?: boolean;
+  platformRecovery?: boolean;
   status?: string;
   accessState?: string;
   dealerApprovalStatus?: 'approved' | 'pending' | 'rejected' | 'suspended' | 'restricted' | 'unavailable';
@@ -92,7 +84,7 @@ export function getPostAuthPath(user: User | undefined, fallback = '/'): string 
     if (isPersonalWorkspacePath(next)) hasNext = false;
     else if (isAdminPath(next)) {
       const adminPath = next.split(/[?#]/)[0].replace(/\/+$/, '') || '/admin';
-      if (user?.role !== 'superadmin' && !canOpenAdminPage(user as never, adminPath, getEffectivePermissions(user as never))) hasNext = false;
+      if (!canOpenAdminPage(user as never, adminPath, getEffectivePermissions(user as never))) hasNext = false;
     }
   } else if (hasNext && isAdminPath(next)) {
     hasNext = false;

@@ -1,21 +1,22 @@
 import BrandMark from '../BrandMark';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
-import { Settings, PanelRight, ChevronLeft, Bell, X, ChevronDown, Store, type LucideIcon } from 'lucide-react';
+import { Settings, PanelRight, ChevronLeft, Bell, X, ChevronDown, Store, ChartNoAxesCombined, ChartColumn, ShieldCheck, Star, Gavel, ClipboardPen, Globe, LayoutTemplate, UserRound, Building2, BadgeCheck, ContactRound, FileCheck2, CreditCard, MessageSquareText, MessagesSquare, Flag, ClipboardList, Send, Mail, Share2, ShieldAlert, KeyRound, UsersRound, Fingerprint, UserCog, Server, type LucideIcon } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import { adminAPI } from '../../api/api';
 import { ADMIN_NAVIGATION_GROUPS, ADMIN_SETTINGS_SECTION, permittedAdminPaths } from './adminNavigation';
+import { canonicalAdminPath, getEffectivePermissions } from '../../utils/permissions';
 import { useSocket } from '../../context/SocketContext';
 
 interface LinkItem {
-  /** Section id (stable, used for counters and test ids). */
+  /** Stable route id for counters and test ids. */
   id: string;
-  /** Destination of the entry: the first member this administrator may open. */
+  /** Direct page destination. */
   to: string;
   icon: LucideIcon;
   label: string;
   danger?: boolean;
-  /** Every permitted member path of the section: the entry is active on any of them, and its badge sums their counters. */
+  /** Canonical path used for active state and counts. */
   memberPaths: string[];
 }
 
@@ -26,11 +27,25 @@ interface NavigationGroup {
   links: LinkItem[];
 }
 
-const isOnPath = (pathname: string, to: string) => (to === '/admin' ? pathname === '/admin' : pathname === to || pathname.startsWith(`${to}/`));
+const isOnPath = (pathname: string, to: string) => canonicalAdminPath(pathname) === to;
 
 // Badges render only for a verified count above zero (a verified zero needs no badge; an unavailable metric never becomes a zero).
 // Link counters come only from the authoritative /admin/stats response. A metric the server reports as unavailable (null) shows no
 // counter at all: unavailable is never rendered as zero. Group counters sum only the verified link counters inside the group.
+// Distinct semantic icons for direct links; section icon remains a fallback.
+const PAGE_ICONS: Record<string, LucideIcon> = {
+  '/admin/traffic-analytics': ChartNoAxesCombined, '/admin/market-data': ChartColumn,
+  '/admin/moderation': ShieldCheck, '/admin/featured-vehicles': Star,
+  '/admin/auctions': Gavel, '/admin/bids': ClipboardPen,
+  '/admin/public-platform': Globe, '/admin/site-designs': LayoutTemplate,
+  '/admin/users': UserRound, '/admin/sellers': Building2, '/admin/dealer-verifications': BadgeCheck,
+  '/admin/private-seller-applications': ContactRound, '/admin/inspector-applications': FileCheck2,
+  '/admin/transactions': CreditCard, '/admin/feedback': MessageSquareText, '/admin/chats': MessagesSquare,
+  '/admin/reports': Flag, '/admin/reviews': ClipboardList, '/admin/broadcast': Send,
+  '/admin/communications': Mail, '/admin/referrals': Share2, '/admin/security-log': ShieldAlert,
+  '/admin/platform-recovery': KeyRound, '/admin/staff': UsersRound, '/admin/staff-permissions': Fingerprint,
+  '/admin/owners': UserCog, '/admin/webhoist': Server,
+};
 const LINK_COUNTERS: Record<string, string> = {
   '/admin/dealer-verifications': 'verificationQueue',
   '/admin/escrows': 'openEscrows',
@@ -65,19 +80,22 @@ export default function AdminSidebar({ mobileOpen, onToggle }: AdminSidebarProps
   const [alertCount, setAlertCount] = useState(0);
   const [navStats, setNavStats] = useState<Record<string, unknown> | null>(null);
 
+  const permissionScope = [user?._id || user?.id, user?.role, ...getEffectivePermissions(user).sort()].join("|");
   useEffect(() => {
+    setNavStats(null);
+    setAlertCount(0);
     let active = true;
     const refreshAlerts = () => {
       if (document.visibilityState !== 'visible') return;
       adminAPI.alerts({ limit: 1, read: 'false' })
         .then(data => { if (active && Number.isFinite(Number(data?.unreadCount))) setAlertCount(Math.max(0, Number(data.unreadCount))); })
-        .catch(() => { /* Keep the last verified count; a failed request is not zero alerts. */ });
+        .catch(error => { if (active && error?.response?.status === 403) setAlertCount(0); });
     };
     const refreshCounters = () => {
       if (document.visibilityState !== 'visible') return;
       Promise.resolve(adminAPI.stats?.())
         .then(data => { if (active && data?.stats && typeof data.stats === 'object') setNavStats(data.stats); })
-        .catch(() => { /* Keep the last verified counters; a failed request is not zero. */ });
+        .catch(error => { if (active && error?.response?.status === 403) setNavStats(null); });
     };
     refreshAlerts();
     refreshCounters();
@@ -92,25 +110,24 @@ export default function AdminSidebar({ mobileOpen, onToggle }: AdminSidebarProps
       offAlert?.();
       offControlPlane?.();
     };
-  }, [realtimeConnected, on]);
+  }, [realtimeConnected, on, permissionScope]);
 
   useEffect(() => {
     if (mobileOpen) setCollapsed(false);
   }, [mobileOpen]);
 
-  // One entry per section (a family of related destinations). Entries appear only when the administrator may open at least one member.
+  // Each authorized destination has its own link. Section tabs remain contextual shortcuts.
   const permittedPaths = permittedAdminPaths(user);
-  const toLink = (section: (typeof ADMIN_SETTINGS_SECTION)): LinkItem | null => {
-    const memberPaths = section.members.filter(m => permittedPaths.has(m.to)).map(m => m.to);
-    if (!memberPaths.length) return null;
-    const current = memberPaths.find(path => isOnPath(location.pathname, path));
-    return { id: section.id, to: current ?? memberPaths[0], icon: section.icon, label: section.label, memberPaths, danger: section.members.every(m => m.danger) };
-  };
+  const toLinks = (section: typeof ADMIN_SETTINGS_SECTION): LinkItem[] =>
+    section.members.filter(m => permittedPaths.has(m.to)).map(m => ({
+      id: m.to === '/admin' ? 'dashboard' : m.to.split('/').pop()!,
+      to: m.to, icon: PAGE_ICONS[m.to] || section.icon, label: m.label, memberPaths: [m.to], danger: m.danger,
+    }));
   const visibleGroups: NavigationGroup[] = ADMIN_NAVIGATION_GROUPS.map(group => ({
     id: group.id, label: group.label, icon: group.icon,
-    links: group.sections.map(toLink).filter((link): link is LinkItem => link !== null),
+    links: group.sections.flatMap(toLinks),
   })).filter(group => group.links.length > 0);
-  const settingsLink = toLink(ADMIN_SETTINGS_SECTION);
+  const settingsLink = toLinks(ADMIN_SETTINGS_SECTION)[0] ?? null;
 
   // Keep the group containing the current route discoverable, including nested routes.
   const activeGroup = visibleGroups.find(group => group.links.some(link => link.memberPaths.some(path => isOnPath(location.pathname, path))));
