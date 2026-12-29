@@ -304,7 +304,9 @@
    --kk-caption-height:0px;
    --kk-photo-height:calc(var(--kk-vpcs-hero-height) - var(--kk-caption-height));
    --kk-fit-ratio:var(--kk-photo-ratio,1.777778);
-   --kk-vpcs-gutter:clamp(24px,4vw,64px);
+   --kk-hero-width:min(calc(100vw - 48px),1552px);
+   --kk-photo-ideal-width:min(calc(var(--kk-hero-width) * .62),calc(var(--kk-photo-height) * var(--kk-fit-ratio)));
+   --kk-vpcs-gutter:clamp(24px,calc((var(--kk-hero-width) - var(--kk-photo-ideal-width) - clamp(330px,33vw,500px)) / 2),190px);
    --kk-desktop-seam:#00616b;
    border-radius:16px;overflow:hidden;
  }
@@ -324,7 +326,7 @@
    padding:12px 24px 4px var(--kk-vpcs-gutter);max-width:none;align-self:center;
  }
  .kayard-homepage.classic-teal-home .kk-hero.kk-hero--showcase[data-detached-discovery="true"][data-hero-state="featured"] .kk-hero__title {
-   font-size:clamp(32px,3.55vw,60px);line-height:1.01;margin-top:5px;
+   font-size:clamp(32px,3.8vw,64px);line-height:1.01;margin-top:5px;
  }
  .kayard-homepage.classic-teal-home .kk-hero.kk-hero--showcase[data-detached-discovery="true"][data-hero-state="featured"] .kk-hero__lead {
    font-size:clamp(13px,1.05vw,16px);line-height:1.3;margin-top:8px;
@@ -361,6 +363,7 @@
    overflow:visible;background:transparent;border-radius:0 16px 16px 0;
    --kk-photo-width:min(88.5714%,calc(var(--kk-photo-height) * var(--kk-fit-ratio)));
    --kk-photo-left:calc(100% - var(--kk-photo-width));
+   --kk-seam-slope:clamp(48px,5vw,92px);
  }
  .kayard-homepage.classic-teal-home .kk-hero.kk-hero--showcase[data-detached-discovery="true"][data-hero-state="featured"] .kk-hero__stage .kk-hero__frame {
    position:absolute;inset:0 0 auto;width:100%;height:var(--kk-photo-height);min-height:0;
@@ -394,21 +397,21 @@
  .kayard-homepage.classic-teal-home .kk-hero.kk-hero--showcase[data-detached-discovery="true"][data-hero-state="featured"] .kk-hero__stage .kk-hero__frame::after,
  .kayard-homepage.classic-teal-home .kk-hero.kk-hero--showcase[data-detached-discovery="true"][data-hero-state="featured"] .kk-hero__stage[data-show-info="true"] .kk-hero__frame::after {
    content:"";position:absolute;inset:0 auto 0 calc(var(--kk-photo-left) - 48px);
-   width:84px;height:100%;z-index:5;pointer-events:none;
+   width:calc(60px + var(--kk-seam-slope));height:100%;z-index:5;pointer-events:none;
  }
  .kayard-homepage.classic-teal-home .kk-hero.kk-hero--showcase[data-detached-discovery="true"][data-hero-state="featured"] .kk-hero__stage .kk-hero__frame::before {
    background:linear-gradient(90deg,transparent 0%,#007b8590 70%,#007b8540 100%);
-   clip-path:polygon(0 0,85.714% 0,57.143% 100%,0 100%);
+   clip-path:polygon(0 0,calc(48px + var(--kk-seam-slope)) 0,48px 100%,0 100%);
  }
  .kayard-homepage.classic-teal-home .kk-hero.kk-hero--showcase[data-detached-discovery="true"][data-hero-state="featured"] .kk-hero__stage .kk-hero__frame::after,
  .kayard-homepage.classic-teal-home .kk-hero.kk-hero--showcase[data-detached-discovery="true"][data-hero-state="featured"] .kk-hero__stage[data-show-info="true"] .kk-hero__frame::after {
    background:linear-gradient(180deg,#31dce0b0,#12b4bf68);
-   clip-path:polygon(85.714% 0,100% 0,71.429% 100%,57.143% 100%);
+   clip-path:polygon(calc(48px + var(--kk-seam-slope)) 0,100% 0,60px 100%,48px 100%);
  }
 
  /* Slim metadata row outside the actual photograph; no wheel/bumper obstruction. */
  .kayard-homepage.classic-teal-home .kk-hero.kk-hero--showcase[data-detached-discovery="true"][data-hero-state="featured"] .kk-hero__stage .kk-hero__panel {
-   position:absolute;inset:auto 0 0 min(var(--kk-photo-left),30%);min-height:52px;margin:0;padding:0 10px;
+   position:absolute;inset:auto 0 0 var(--kk-photo-left);min-height:52px;margin:0;padding:0 10px;
    border-radius:0 0 16px 0;gap:8px;align-items:center;z-index:6;
  }
  .kayard-homepage.classic-teal-home .kk-hero.kk-hero--showcase[data-detached-discovery="true"][data-hero-state="featured"] .kk-hero__panel-text {
@@ -431,7 +434,7 @@
     under the trust row. No controls cover the vehicle or reduce photo height. */
  .kayard-homepage.classic-teal-home .kk-hero.kk-hero--showcase[data-detached-discovery="true"][data-hero-state="featured"] .kk-hero__stage .kk-hero__controls {
    position:absolute;inset:auto auto 6px calc(-42.857% + var(--kk-vpcs-gutter));
-   width:calc(42.857% - var(--kk-vpcs-gutter) - 8px);min-height:32px;height:32px;
+   width:calc(100% - var(--kk-photo-width) + 42.857% - var(--kk-vpcs-gutter) - 8px);min-height:32px;height:32px;
    justify-content:flex-start;padding:0;background:transparent;gap:2px;
  }
  .kayard-homepage.classic-teal-home .kk-hero.kk-hero--showcase[data-detached-discovery="true"][data-hero-state="featured"] .kk-hero__stage .kk-hero__controls .kk-hero__ctl {

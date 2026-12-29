@@ -169,6 +169,8 @@ async function measure(page,kind){
                   assert.equal(m.frameBackground,'rgba(0, 0, 0, 0)','no separate dark frame background');
                   assert.ok(Math.abs(m.frame.x+m.seamLeft+48-m.image.x)<=2,'diagonal tracks actual photograph edge');
                   assert.ok(m.copy.x+m.copy.width<=m.image.x+2,'messaging does not overlap photo');
+                  assert.ok(Math.abs(m.caption.x-m.image.x)<=2,'caption starts at actual photo edge');
+                  assert.ok(m.seamWidth>=108,'angled edge has a visible diagonal slope');
                 }
               }
               await page.getByTestId('hero-listing-link').click();
