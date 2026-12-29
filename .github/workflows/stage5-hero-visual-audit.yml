@@ -1,0 +1,84 @@
+name: Stage 5 hero visual audit (evidence only)
+on:
+  push:
+    branches: [audit/hero-stage5-visual-20261229]
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 3
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.22.2'
+      - name: Install isolated browser audit dependencies
+        run: |
+          npm ci
+          npm install --no-save --package-lock=false playwright
+          npx playwright install --with-deps chromium
+          python3 -m pip install --user Pillow
+      - name: Capture identical listing data in actual Chromium
+        env:
+          DISABLE_HMR: 'true'
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          CSS=src/features/VehicleMarketplace/components/homepage-classic-teal.css
+          cp "$CSS" /tmp/hero-stage5.css
+          git show 1c5e3742fd3693c11fc6bdfa7e50151ee337e1f8:"$CSS" > "$CSS"
+          python3 - <<'PY'
+          from PIL import Image
+          from pathlib import Path
+          p=Path('public/hero')
+          im=Image.open(p/'kayard-red-mazda-cx5-landscaped-reference.png').convert('RGB')
+          im.crop((530,0,1280,941)).save(p/'audit-portrait.jpg')
+          im.crop((0,250,1672,760)).save(p/'audit-panorama.jpg')
+          PY
+          capture() {
+            ./node_modules/.bin/vite --host 127.0.0.1 --port 5177 --strictPort > "/tmp/hero-$1.log" 2>&1 &
+            PID=$!
+            for i in {1..60}; do if curl -fs http://127.0.0.1:5177/hero-stage5-audit.html >/dev/null; then break; fi; sleep 1; done
+            node scripts/hero-stage5-audit.cjs "$1" || { cat "/tmp/hero-$1.log"; kill "$PID" || true; return 1; }
+            kill "$PID" || true
+            wait "$PID" || true
+          }
+          capture before
+          cp /tmp/hero-stage5.css "$CSS"
+          capture after
+          python3 - <<'PY'
+          from PIL import Image, ImageChops
+          import json
+          from pathlib import Path
+          b=json.load(open('evidence/before-measurements.json'))
+          a=json.load(open('evidence/after-measurements.json'))
+          problems=[]
+          for before, after in zip(b,a):
+              w=after['w']; slide=after['slide']
+              print(w,slide,after['.kk-hero__img']['fit'],after['.kk-hero__frame']['width'],after['.kk-hero__frame']['height'])
+              if w<1024:
+                  aa=Image.open(f'evidence/after-{w}-{slide}.png').convert('RGB')
+                  bb=Image.open(f'evidence/before-{w}-{slide}.png').convert('RGB')
+                  if aa.size!=bb.size or ImageChops.difference(aa,bb).getbbox():
+                      problems.append(f'Mobile pixel mismatch {w}')
+              else:
+                  frame=after['.kk-hero__frame']; img=after['.kk-hero__img']; stage=after['.kk-hero__stage']; controls=after['.kk-hero__controls']; hero=after['.kk-hero']
+                  if abs(frame['height']-hero['height'])>1: problems.append(f'Frame not full height {w}')
+                  if slide!=1 and (img['fit']!='cover' or abs(img['width']-frame['width'])>1 or abs(img['height']-frame['height'])>1): problems.append(f'Landscape canvas mismatch {w}')
+                  if slide==1 and img['fit']!='contain': problems.append('Portrait fallback missed')
+                  if controls['x']+controls['width']>stage['x']+1: problems.append(f'Controls overlap photo {w}')
+                  if after['diagonal']=='none' or after['accent']=='none': problems.append(f'Missing diagonal {w}')
+                  if after['body']['width']>w: problems.append(f'Horizontal page overflow {w}')
+          Path('evidence/acceptance.json').write_text(json.dumps({'problems':problems,'baseline':'1c5e3742fd3693c11fc6bdfa7e50151ee337e1f8','candidate':'f3513f92c5fdac1ece49a3b94bda3712821a268a','fixture':'Actual PremiumHero using repository Mazda artwork and controlled identical listing fields; cropped portrait and panorama test fixtures. No production data.'},indent=2))
+          assert not problems, problems
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: stage5-hero-browser-evidence
+          path: evidence/
+          retention-days: 14
