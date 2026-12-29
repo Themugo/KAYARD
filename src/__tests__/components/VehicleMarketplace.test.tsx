@@ -338,6 +338,23 @@ describe('VehicleMarketplace - real inventory grid (redesigned layout)', () => {
     expect(hero.getByRole('button', { name: 'Browse Vehicles' })).toBeTruthy();
   });
 
+  it('shows an honest error if the campaign feed fails and the promoted fallback is empty', async () => {
+    vehicleApiMocks.getCars.mockResolvedValue({ success: true, data: [], pagination: { page: 1, limit: 24, total: 0, pages: 1 } });
+    vehicleApiMocks.campaignIds.mockRejectedValueOnce(new Error('Campaign feed unavailable'));
+    await renderMarketplace({ ...baseProps, vehicles: [] });
+    const hero = within(screen.getByTestId('premium-hero'));
+    await waitFor(() => expect(hero.getByTestId('hero-error-state')).toBeTruthy());
+    expect(hero.queryByTestId('hero-empty-state')).toBeNull();
+  });
+
+  it('preserves real promoted fallback when the campaign feed is unavailable', async () => {
+    vehicleApiMocks.campaignIds.mockRejectedValueOnce(new Error('Campaign feed unavailable'));
+    await renderMarketplace({ ...baseProps });
+    const hero = within(screen.getByTestId('premium-hero'));
+    expect(await hero.findByTestId('hero-vehicle')).toBeTruthy();
+    expect(hero.queryByTestId('hero-error-state')).toBeNull();
+  });
+
   it('the hero vehicle is eager-loaded, contained and its controls sit outside the vehicle button', async () => {
     await renderMarketplace({ ...baseProps });
     const stage = screen.getByTestId('hero-stage');

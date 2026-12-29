@@ -1,6 +1,6 @@
 // Homepage featured-vehicle campaigns.
 //  - default export: ADMIN API (administrators only; every change audited; destructive actions need confirm:true)
-//  - publicRouter:   GET /current -> vehicle ids to feature right now (no login; never errors the homepage)
+//  - publicRouter:   GET /current -> vehicle ids to feature right now (no login; explicit unavailable state)
 import express from "express";
 import { z } from "zod";
 import { protect } from "../middleware/auth.js";
@@ -77,9 +77,10 @@ publicRouter.get("/current", async (req, res) => {
     res.set("Cache-Control", "public, max-age=30");
     res.json({ success: true, ...r });
   } catch {
-    // The homepage must keep working when campaigns are not set up or the store is briefly unavailable.
+    // An unavailable store is not an empty schedule. Older clients still fall back on
+    // request failure; the current homepage distinguishes the error from a true empty list.
     res.set("Cache-Control", "no-store");
-    res.json({ success: true, carIds: [], serverTime: new Date().toISOString() });
+    res.status(503).json({ success: false, code: "FEATURED_CAMPAIGNS_UNAVAILABLE", message: "Featured campaigns are temporarily unavailable.", carIds: [], serverTime: new Date().toISOString() });
   }
 });
 

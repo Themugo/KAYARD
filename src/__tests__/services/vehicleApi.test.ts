@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { getCars, getCarById, getMyListings, createCar, updateCar, addCarImages, deleteCarImage, deleteCar, mapBackendCarToVehicle, VehicleApiError, BackendCar } from '../../services/vehicleApi';
+import { getCurrentFeaturedCampaignCarIds, getCars, getCarById, getMyListings, createCar, updateCar, addCarImages, deleteCarImage, deleteCar, mapBackendCarToVehicle, VehicleApiError, BackendCar } from '../../services/vehicleApi';
 import { HttpRequestError, request } from '../../api/httpRequest';
 
 vi.mock('../../api/httpRequest', async () => {
@@ -33,6 +33,28 @@ describe('vehicleApi.getMyListings - preserve actual inventory / distinguish err
   it('accepts a verified empty collection', async () => {
     requestMock.mockResolvedValueOnce({ success: true, data: [] });
     expect(await getMyListings()).toEqual([]);
+  });
+});
+
+describe('vehicleApi.getCurrentFeaturedCampaignCarIds', () => {
+  afterEach(() => { requestMock.mockReset(); });
+  const ids = ['11111111-1111-4111-8111-111111111111', '22222222-2222-4222-8222-222222222222'];
+  it('preserves the server campaign order', async () => {
+    requestMock.mockResolvedValueOnce({ success: true, carIds: ids });
+    expect(await getCurrentFeaturedCampaignCarIds()).toEqual(ids);
+    expect(requestMock).toHaveBeenCalledWith('/api/featured-campaigns/current', { method: 'GET' });
+  });
+  it('accepts an explicitly successful empty schedule', async () => {
+    requestMock.mockResolvedValueOnce({ success: true, carIds: [] });
+    expect(await getCurrentFeaturedCampaignCarIds()).toEqual([]);
+  });
+  it.each([null, {}, { success: false, carIds: [] }, { success: true, carIds: null }, { success: true, carIds: ['not-a-uuid'] }])('rejects malformed or unsuccessful response %j', async body => {
+    requestMock.mockResolvedValueOnce(body);
+    await expect(getCurrentFeaturedCampaignCarIds()).rejects.toBeInstanceOf(VehicleApiError);
+  });
+  it('propagates network failure instead of misreporting an empty schedule', async () => {
+    requestMock.mockRejectedValueOnce(new HttpRequestError('Unavailable'));
+    await expect(getCurrentFeaturedCampaignCarIds()).rejects.toBeInstanceOf(VehicleApiError);
   });
 });
 
