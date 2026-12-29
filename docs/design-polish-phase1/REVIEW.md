@@ -15,3 +15,9 @@ The branch-only workflow captures actual Chromium screenshots at 320, 360, 375, 
 
 ## Open issues
 Review image containment gutters against the reference on real seller photographs. The ordinary catalogue pages can be sparse under the current API; packed pages require a separately approved backend sort/exclusion contract. Visual/manual approval remains mandatory, including portrait fallback and actual mobile screenshots. No production deployment.
+
+## Browser review follow-up (29 December 2026)
+
+The first real Chromium run 52598986503 exposed a collapsed 600/768px tablet photo in both baseline and candidate, longer caption wrapping on narrow phones, desktop trust-row interception of the carousel arrows, a full-height blank catalogue heading row from the historical equal-height grid tracks, and unconstrained auction lazy-image wrappers. These are acceptance blockers, not approved mobile changes. The corrective review branch retains the original phone copy/photo geometry, slots the new compact action into the previous caption footprint, restores the stacked tablet frame, reserves physical spacing for desktop controls, uses natural-height catalogue heading tracks, constrains auction image wrappers, and increases the desktop photographic surface proportional to the actual panoramic area. The new browser audit checks those failures directly, including real image loads, both photo and CTA navigation, loading state and separate tablet recovery versus protected phone pixel comparison.
+
+Initial GitHub evidence: [run 52598986503](https://github.com/Themugo/KAYARD/actions/runs/52598986503). PR #377 was merged by the repository account before visual certification was complete; this follow-up is review-branch-only. No action to merge or deploy is included.

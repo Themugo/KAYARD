@@ -91,12 +91,17 @@ async function measure(page,kind){
   return page.evaluate(kind=>{
     const rect=e=>{if(!e)return null;const {x,y,width,height}=e.getBoundingClientRect();return{x,y,width,height}};
     const r=s=>rect(document.querySelector(s)), img=document.querySelector(kind==='home'?'.kk-hero__img--photo':'.auction-new-hero-visual img');
-    const cardIds=[...document.querySelectorAll('[data-catalogue-vehicle]')].map(e=>e.dataset.catalogueVehicle);
+    const cards=[...document.querySelectorAll('[data-catalogue-vehicle]')];
+    const cardIds=cards.map(e=>e.dataset.catalogueVehicle);
+    const featured=document.getElementById('featured-vehicles');
+    const firstFeatured=featured?.nextElementSibling;
+    const featuredGap=featured&&firstFeatured?firstFeatured.getBoundingClientRect().top-featured.getBoundingClientRect().bottom:null;
+    const auctionPhotos=[...document.querySelectorAll('.auction-card-media img')].map(im=>({image:rect(im),frame:rect(im.closest('.auction-card-media')),natural:[im.naturalWidth,im.naturalHeight],fit:getComputedStyle(im).objectFit}));
     const footer=document.querySelector('.kayard-public-footer');
     return {theme:document.documentElement.dataset.theme,darkReady:document.documentElement.dataset.darkReady,scrollWidth:document.documentElement.scrollWidth,viewport:innerWidth,
       hero:r(kind==='home'?'.kk-hero':kind==='services'?'.as01-hero':'.auction-new-hero'),copy:r('.kk-hero__copy'),frame:r('.kk-hero__frame'),image:rect(img),natural:img?[img.naturalWidth,img.naturalHeight]:null,fit:img?getComputedStyle(img).objectFit:null,
       caption:r('.kk-hero__panel'),controls:r('.kk-hero__controls'),diagonal:kind==='home'?getComputedStyle(document.querySelector('.kk-hero__frame'),'::before').clipPath:null,
-      standalone:!!document.querySelector('[data-testid="homepage-featured-rail"]'),featuredHeading:!!document.getElementById('featured-vehicles'),cardIds,auctionCards:document.querySelectorAll('.auction-card').length,emptyStates:document.querySelectorAll('.auction-new-empty').length,breadcrumbs:document.querySelectorAll('.auction-breadcrumb').length,
+      standalone:!!document.querySelector('[data-testid="homepage-featured-rail"]'),featuredHeading:!!featured,featuredGap,cardIds,auctionPhotos,auctionCards:document.querySelectorAll('.auction-card').length,emptyStates:document.querySelectorAll('.auction-new-empty').length,breadcrumbs:document.querySelectorAll('.auction-breadcrumb').length,
       serviceCards:document.querySelectorAll('.as01-card').length,servicePhoto:r('.as01-hero-art'),footer:rect(footer),dock:r('.kayard-mobile-bottom-nav')};
   },kind);
 }
@@ -120,7 +125,7 @@ async function measure(page,kind){
           await page.goto(BASE+urls[kind],{waitUntil:'domcontentloaded'});
           await page.locator(selectors[kind]).waitFor({timeout:30000});
           if(kind==='home'){
-            await page.locator('.kk-hero__img--photo').waitFor({timeout:20000});
+            await page.locator('.kk-hero__img--photo').waitFor({timeout:20000,state:PHASE==='before'?'attached':'visible'});
             await page.locator('.kk-hero__img--photo').evaluate(im=>im.decode());
             if(PHASE==='after')await page.locator('#featured-vehicles').waitFor({timeout:20000});
           }else if(kind==='auction')await page.locator('.auction-card').first().waitFor({timeout:20000});
@@ -134,11 +139,13 @@ async function measure(page,kind){
           assert.equal(m.theme,theme,'actual theme');
           assert.equal(m.darkReady,'true');
           assert.ok(m.scrollWidth<=width+1,'no page overflow');
+          if(kind==='home')assert.ok(m.image?.height>0 && m.image?.width>0,'featured photo must be visible (known baseline tablet defect)');
           if(PHASE==='after'){
             if(kind==='home'){
               assert.ok(m.natural[0]>0);assert.ok(!m.standalone);assert.ok(m.featuredHeading);
               assert.equal(new Set(m.cardIds).size,m.cardIds.length,'no repeated catalogue card');
               assert.equal(m.cardIds.length,cars.length);
+              assert.ok(m.featuredGap!==null && m.featuredGap>=0 && m.featuredGap<40,'featured heading must be directly followed by normal cards');
               if(width>=1024){
                 assert.equal(m.fit,'contain');assert.ok(m.frame.width>=m.hero.width*.60);
                 assert.ok(m.image.y+m.image.height<=m.caption.y+2,'caption does not cover photo');
@@ -147,9 +154,18 @@ async function measure(page,kind){
               await page.getByTestId('hero-listing-link').click();
               await page.waitForFunction(()=>document.activeElement?.hasAttribute('data-catalogue-vehicle'),null,{timeout:5000});
               assert.equal(await page.evaluate(()=>document.activeElement.dataset.catalogueVehicle),id(0));
+              await page.getByTestId('hero-vehicle').click();
+              await page.waitForFunction(()=>document.activeElement?.hasAttribute('data-catalogue-vehicle'),null,{timeout:5000});
+              assert.equal(await page.evaluate(()=>document.activeElement.dataset.catalogueVehicle),id(0));
             }else if(kind==='auction'){
               assert.equal(m.auctionCards,3); assert.ok(m.natural[0]>0);
               assert.equal(m.fit,'contain');assert.equal(m.breadcrumbs,1);
+              assert.equal(m.auctionPhotos.length,3,'all real lazy auction photographs loaded after scrolling');
+              for(const p of m.auctionPhotos){
+                assert.ok(p.natural[0]>0 && p.natural[1]>0);
+                assert.equal(p.fit,'contain');
+                assert.ok(Math.abs(p.image.width-p.frame.width)<=2 && Math.abs(p.image.height-p.frame.height)<=2,'image and lazy wrapper fill exactly the media frame');
+              }
             }else if(kind==='empty'){
               assert.equal(m.image,null);assert.equal(m.emptyStates,1);assert.ok(m.hero.height<340,'compact empty hero');
             }else{
@@ -177,6 +193,8 @@ async function measure(page,kind){
           await page.getByRole('button',{name:'Next featured vehicle'}).click();
           await page.locator('.kk-hero__img--photo').evaluate(im=>im.decode());
           const m=await measure(page,'home');assert.equal(m.fit,'contain');assert.ok(m.natural[0]>0);
+          assert.equal(await page.getByTestId('hero-vehicle').getAttribute('data-vehicle-id'),id(i));
+          assert.ok(i===1?m.natural[0]/m.natural[1]<.85:m.natural[0]/m.natural[1]>2.7,'fixture is the requested portrait/panorama source');
           await page.locator('.kk-hero').screenshot({path:path.join(OUT,'hero-shape-'+i+'.png')});
         }
       });
@@ -189,6 +207,15 @@ async function measure(page,kind){
         await page.getByLabel(/Search auctions/).fill('unmatched-fixture');await page.getByText('No matching auctions.').waitFor();
         state.auctions='error';await page.getByRole('button',{name:'Refresh'}).click();await page.getByText(/could not be|could not retrieve|unavailable/i).first().waitFor();
         await page.screenshot({path:path.join(OUT,'auction-error.png'),fullPage:true});
+      });
+      await check('auction loading state distinct from empty and error',async()=>{
+        state.auctions='loading';await page.goto(BASE+urls.auction);
+        await page.getByText('Loading auctions…',{exact:true}).waitFor();
+        assert.equal(await page.locator('#auction-results-panel').getAttribute('aria-busy'),'true');
+        await page.screenshot({path:path.join(OUT,'auction-loading.png'),fullPage:true});
+        await page.locator('.auction-card').first().waitFor();
+        assert.equal(await page.locator('#auction-results-panel').getAttribute('aria-busy'),'false');
+        state.auctions='populated';
       });
       for(const [label,intent] of [['Find a Provider','match'],['Browse Providers','inspection'],['Find a Garage','garage'],['Find Help Near Me','roadside']])await check('services route '+intent,async()=>{
         await page.goto(BASE+urls.services);await page.getByRole('button',{name:label,exact:true}).click();

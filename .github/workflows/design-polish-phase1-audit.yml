@@ -1,7 +1,7 @@
 name: Phase 1 responsive design review
 on:
   push:
-    branches: [review/design-polish-phase1-20261229]
+    branches: [review/design-polish-phase1-20261229, review/design-polish-phase1-corrections-20261229]
 permissions:
   contents: read
 concurrency:
@@ -103,6 +103,16 @@ jobs:
               record={'theme':theme,'width':w,'regions':[]}
               if not old or not new:
                   record['status']='FAIL';outcomes.append(record);continue
+              if 600<=w<1024:
+                  # A hidden baseline tablet photo is a documented defect, not
+                  # part of the approved phone hero. Require it to be recovered.
+                  record['baselineImageHeight']=old['image']['height']
+                  record['candidateImageHeight']=new['image']['height']
+                  record['status']='PASS' if new['image']['height']>0 and new['natural'][0]>0 else 'FAIL'
+                  record['check']='tablet photo visibility recovery'
+                  outcomes.append(record);continue
+              record['sameHeroGeometry']=all(abs(old['hero'][k]-new['hero'][k])<=.1 for k in ('width','height'))
+              record['sameCaptionGeometry']=all(abs(old['caption'][k]-new['caption'][k])<=.1 for k in ('width','height'))
               bm=Image.open(f'before/home-{theme}-{w}-hero.png').convert('RGB')
               am=Image.open(f'after/home-{theme}-{w}-hero.png').convert('RGB')
               for region in ('copy','frame'):
@@ -112,7 +122,7 @@ jobs:
                   x,y=crop(bm,old),crop(am,new)
                   diff=None if x.size!=y.size else sum(1 for pixel in ImageChops.difference(x,y).getdata() if pixel!=(0,0,0))/max(1,x.width*x.height)
                   record['regions'].append({'region':region,'before':x.size,'after':y.size,'changedPixelFraction':diff,'pass':diff is not None and diff<=0.005})
-              record['status']='PASS' if all(r['pass'] for r in record['regions']) else 'FAIL'
+              record['status']='PASS' if record['sameHeroGeometry'] and record['sameCaptionGeometry'] and all(r['pass'] for r in record['regions']) else 'FAIL'
               outcomes.append(record)
           Path('mobile-comparison.json').write_text(json.dumps(outcomes,indent=2))
           print(json.dumps(outcomes,indent=2))

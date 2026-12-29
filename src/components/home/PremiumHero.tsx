@@ -86,6 +86,8 @@ export interface PremiumHeroProps {
   separateDiscovery?: boolean;
   /** Label of the panel's listing action (rendered only for a real, non-illustrative listing). */
   listingLabel?: string;
+  /** Compact label for the approved phone caption; the accessible name still describes the full destination. */
+  compactListingLabel?: string;
   /** Opens the existing dealer featuring request flow; never submits a request or creates a charge. */
   onRequestFeaturing?: () => void;
 }
@@ -312,7 +314,7 @@ export default function PremiumHero(p: PremiumHeroProps) {
               {!v.illustrative && (
                 <>
                   <span className="kk-hero__panel-rule" aria-hidden="true" />
-                  <button type="button" onClick={p.onVehicleSelect} className="kk-hero__panel-cta" aria-label={v.ariaLabel} data-testid="hero-listing-link">{p.listingLabel ?? 'View Listing'}<ArrowRight aria-hidden="true" /></button>
+                  <button type="button" onClick={p.onVehicleSelect} className="kk-hero__panel-cta" aria-label={v.ariaLabel} data-testid="hero-listing-link">{phoneLayout && p.compactListingLabel ? <span className="kk-hero__compact-listing-label" aria-hidden="true"><span>{p.compactListingLabel}</span></span> : (p.listingLabel ?? 'View Listing')}<ArrowRight aria-hidden="true" /></button>
                 </>
               )}
             </div>

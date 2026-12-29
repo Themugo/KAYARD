@@ -322,7 +322,7 @@ export const AuctionsView: React.FC<AuctionsViewProps> = ({ user, onOpenAuth }) 
       <Card key={auction.id} className="auction-card overflow-hidden group auction-touch-card auction-interaction-glow">
         <div className="auction-card-photo-wrap"><button onClick={() => openAuction(auction)} className="block w-full text-left" aria-label={`Open ${title(auction)}`}>
           <div className="auction-card-media relative h-52 bg-[#EEF7F5] overflow-hidden">
-            {image ? <LazyImage src={image} alt={title(auction)} className="w-full h-full object-contain" /> : <div className="h-full flex items-center justify-center text-[#94A3B8]">No image supplied</div>}
+            {image ? <LazyImage src={image} alt={title(auction)} wrapperClassName="w-full h-full" className="block w-full h-full object-contain" /> : <div className="h-full flex items-center justify-center text-[#94A3B8]">No image supplied</div>}
           </div>
         </button></div>
         <div className="auction-card-body p-5 space-y-4">
