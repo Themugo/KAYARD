@@ -149,4 +149,5 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run validate:homepage-convergence
+      - run: npm run validate:release
       - run: npm run build

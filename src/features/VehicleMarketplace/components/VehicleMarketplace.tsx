@@ -824,7 +824,7 @@ export const VehicleMarketplace: React.FC<VehicleMarketplaceProps> = ({
     }
     return [...byId.values()];
   }, [heroConfigResolved, campaignFeedStatus, campaignVehicles, featuredVehicles, heroFeaturedIds, heroFeaturedMode, heroPresentation.vehicleSource]);
-  const heroPairs = useMemo(() => heroSourceVehicles.map(vehicle => [vehicle]), [heroSourceVehicles]);
+  const heroPairs = useMemo(() => heroSourceVehicles.map((vehicle) => [vehicle]), [heroSourceVehicles]);
   const heroPairCount = Math.max(1, heroPairs.length);
   const [heroPairIndex, setHeroPairIndex] = useState(0);
   /** Failed hero photos are suppressed so the selected slide shows the truthful no-photo board, never a broken icon or fabricated vehicle. */
