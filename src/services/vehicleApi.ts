@@ -397,15 +397,16 @@ export async function getCarById(id: string): Promise<BackendCar | null> {
   }
 }
 
-/** GET /api/featured-campaigns/current - vehicle ids the Super Admin is featuring right now, in display order.
- * Never throws: when campaigns are unavailable the homepage keeps using its normal featured selection. */
+/** GET /api/featured-campaigns/current - vehicle ids in authoritative campaign display order.
+ * Empty success is distinct from unavailable or malformed data. The homepage owns the
+ * promoted-inventory fallback and its loading/error presentation. */
 export async function getCurrentFeaturedCampaignCarIds(): Promise<string[]> {
-  try {
-    const res = await vehicleFetch<{ carIds?: unknown }>('/api/featured-campaigns/current', { method: 'GET' });
-    return Array.isArray(res?.carIds) ? res.carIds.filter((id): id is string => typeof id === 'string') : [];
-  } catch {
-    return [];
+  const res = await vehicleFetch<{ success?: boolean; carIds?: unknown }>('/api/featured-campaigns/current', { method: 'GET' });
+  if (!res || res.success !== true || !Array.isArray(res.carIds) ||
+    res.carIds.some(id => typeof id !== 'string' || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id))) {
+    throw new VehicleApiError('Featured campaign response was unavailable or invalid.', 'server');
   }
+  return res.carIds;
 }
 
 /** GET /api/cars/my-listings - the real, signed-in seller's own

@@ -155,7 +155,7 @@ describe("HTTP", () => {
     base = `http://127.0.0.1:${server.address().port}`;
   });
   afterAll(() => new Promise((r) => server.close(r)));
-  const call = async (method, path, body) => { const r = await fetch(base + path, { method, headers: { "content-type": "application/json" }, body: body ? JSON.stringify(body) : undefined }); return { status: r.status, body: await r.json().catch(() => ({})) }; };
+  const call = async (method, path, body) => { const r = await fetch(base + path, { method, headers: { "content-type": "application/json" }, body: body ? JSON.stringify(body) : undefined }); return { status: r.status, headers: r.headers, body: await r.json().catch(() => ({})) }; };
 
   test("admin API refuses anonymous visitors and non-admin roles", async () => {
     expect((await call("GET", "/api/admin/featured-campaigns")).status).toBe(401);
@@ -182,12 +182,19 @@ describe("HTTP", () => {
     expect((await call("DELETE", `/api/admin/featured-campaigns/${id}`, { confirm: true })).status).toBe(200);
     expect((await call("POST", "/api/admin/featured-campaigns", { carId: CAR_A })).status).toBe(400);
   });
-  test("a missing table gives admins a clear 503 and the public feed an empty list", async () => {
+  test("a valid empty schedule is a successful and cacheable response", async () => {
+    const p = await call("GET", "/api/featured-campaigns/current");
+    expect(p.status).toBe(200);
+    expect(p.body).toMatchObject({ success: true, carIds: [] });
+    expect(p.headers.get("cache-control")).toBe("public, max-age=30");
+  });
+  test("a missing table gives both admin and public callers a clear unavailable response", async () => {
     auth.user = { id: "u1", role: "admin" };
     fake.state.failTable = "featured_vehicle_campaigns";
     const a = await call("GET", "/api/admin/featured-campaigns");
     expect(a.status).toBe(503); expect(a.body.code).toBe("FEATURED_CAMPAIGNS_NOT_SET_UP");
     const p = await call("GET", "/api/featured-campaigns/current");
-    expect(p.status).toBe(200); expect(p.body.carIds).toEqual([]);
+    expect(p.status).toBe(503); expect(p.body).toMatchObject({ success: false, code: "FEATURED_CAMPAIGNS_UNAVAILABLE", carIds: [] });
+    expect(p.headers.get("cache-control")).toBe("no-store");
   });
 });
