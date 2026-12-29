@@ -11,7 +11,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 3
+          fetch-depth: 4
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
@@ -19,14 +19,17 @@ jobs:
       - name: Install isolated browser audit dependencies
         run: |
           npm ci
-          npm install --no-save --package-lock=false playwright
-          npx playwright install --with-deps chromium
-          python3 -m pip install --user Pillow
+          npm install --prefix "$RUNNER_TEMP/hero-browser" --no-audit --no-fund playwright@1.62.1
+          "$RUNNER_TEMP/hero-browser/node_modules/.bin/playwright" install --with-deps chromium
+          python3 -m venv "$RUNNER_TEMP/hero-python"
+          "$RUNNER_TEMP/hero-python/bin/pip" install Pillow
       - name: Capture identical listing data in actual Chromium
         env:
           DISABLE_HMR: 'true'
         run: |
           set -euo pipefail
+          export NODE_PATH="$RUNNER_TEMP/hero-browser/node_modules"
+          source "$RUNNER_TEMP/hero-python/bin/activate"
           mkdir -p evidence
           CSS=src/features/VehicleMarketplace/components/homepage-classic-teal.css
           cp "$CSS" /tmp/hero-stage5.css
