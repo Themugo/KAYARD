@@ -165,6 +165,11 @@ if [ -z "${ONLY_JOURNEYS:-}" ] || case " $ONLY_JOURNEYS " in *" 80_authenticated
 if [ -z "${ONLY_JOURNEYS:-}" ] || case " $ONLY_JOURNEYS " in *" 83_inspection_appointment_integrity "*) true;; *) false;; esac; then KAYARD_CI_OUT="$OUT" run_j 83_inspection_appointment_integrity "$HERE" 83_inspection_appointment_integrity.mjs; fi
 # Actual dealer inventory capacity, page-scoped bulk and truthful marketing workflows.
 if [ "${KAYARD_CI_BROWSER:-0}" = 1 ] && { [ -z "${ONLY_JOURNEYS:-}" ] || case " $ONLY_JOURNEYS " in *" 81_inventory_marketing_browser "*) true;; *) false;; esac; }; then JOURNEY_TIMEOUT=600 KAYARD_CI_OUT="$OUT" run_j 81_inventory_marketing_browser "$HERE" 81_inventory_marketing_browser.mjs; fi
+# Auction dual-control contract. All fixture changes are rolled back by the SQL.
+if [ -z "${ONLY_JOURNEYS:-}" ] || case " $ONLY_JOURNEYS " in *" 82_auction_dual_control "*) true;; *) false;; esac; then
+  $P -d "$DB" -f "$HERE/82_auction_dual_control.sql" >"$OUT/82_auction_dual_control.log" 2>&1
+  rc=$?; echo "82_auction_dual_control exit=$rc" | tee -a "$OUT/summary.txt"; [ "$rc" = 0 ] || RC=1
+fi
 # MUST run last: it drops the objects that are absent on the hosted project (a hosted-shaped schema) and then drives the whole owner lifecycle.
 [ -n "${ONLY_JOURNEYS:-}" ] || run_j 08_personal_listing_hosted_schema "$HERE" 08_personal_listing_hosted_schema.mjs
 echo "overall=$([ $RC = 0 ] && [ $FAILED_MIG = 0 ] && echo PASS || echo FAIL)" | tee -a "$OUT/summary.txt"

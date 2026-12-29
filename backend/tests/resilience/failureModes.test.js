@@ -40,6 +40,12 @@ const dbMock = {
   count: jest.fn(),
 };
 jest.unstable_mockModule("../../db/index.js", () => dbMock);
+// These resilience tests isolate provider availability after positive seller
+// eligibility. Unknown/disabled/unverified dealer routes are covered by
+// bidSecurityRouting.test.js and must never reach the provider.
+jest.unstable_mockModule("../../services/privateSellerAuctionEligibility.service.js", () => ({
+  evaluatePrivateSellerAuctionEligibility: jest.fn().mockResolvedValue({ eligible: true, scope: "private_seller_proposal" }),
+}));
 
 jest.unstable_mockModule("../../utils/logger.js", () => ({
   logInfo: jest.fn(),

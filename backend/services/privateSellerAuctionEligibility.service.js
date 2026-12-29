@@ -16,11 +16,18 @@ const carIdOf = (carOrId) => {
 };
 
 const normalise = (gate, carId) => {
-  const eligible = gate?.eligible === true;
+  // The authoritative PostgreSQL function returns dealer_exempt. Normalize
+  // only known scopes; a missing or unrecognized classification never grants
+  // eligibility or silently selects any collection route.
+  const rawScope = gate?.scope;
+  const scope = rawScope === "dealer_exempt" || rawScope === "not_private_seller"
+    ? "not_private_seller"
+    : ["private_seller", "private_seller_proposal"].includes(rawScope) ? rawScope : "unknown";
+  const eligible = gate?.eligible === true && scope !== "unknown";
   const blockers = Array.isArray(gate?.blockers) ? gate.blockers : [];
   return {
     eligible,
-    scope: gate?.scope || (eligible ? "not_private_seller" : "private_seller_proposal"),
+    scope,
     carId,
     proposalId: gate?.proposal_id ?? null,
     proposalVersion: gate?.proposal_version ?? null,

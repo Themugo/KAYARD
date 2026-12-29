@@ -15,6 +15,16 @@ describe("private-seller eligibility service (DB gate client)", () => {
     expect(rpc).toHaveBeenCalledWith("kayard_private_seller_gate", { p_car_id: ID, p_lock: false });
     expect(r.eligible).toBe(true);
   });
+  test("normalizes the actual PostgreSQL dealer_exempt scope without treating it as private custody", async () => {
+    rpc.mockResolvedValue({ data: { eligible: true, scope: "dealer_exempt", blockers: [] }, error: null });
+    expect(await svc.evaluatePrivateSellerAuctionEligibility(ID)).toMatchObject({ eligible: true, scope: "not_private_seller" });
+  });
+  test("an eligible flag without a recognized seller classification is never eligible", async () => {
+    for (const scope of [undefined, "unrecognized"]) {
+      rpc.mockResolvedValue({ data: { eligible: true, scope }, error: null });
+      expect(await svc.evaluatePrivateSellerAuctionEligibility(ID)).toMatchObject({ eligible: false, scope: "unknown" });
+    }
+  });
   test("blocked vehicle -> 409 PRIVATE_SELLER_AUCTION_NOT_ELIGIBLE with blockers", async () => {
     rpc.mockResolvedValue({ data: { eligible: false, scope: "private_seller_proposal", blockers: ["Admin approval is not current"] }, error: null });
     await expect(svc.assertPrivateSellerAuctionEligible(ID)).rejects.toMatchObject({ status: 409, code: "PRIVATE_SELLER_AUCTION_NOT_ELIGIBLE", details: { blockers: ["Admin approval is not current"] } });

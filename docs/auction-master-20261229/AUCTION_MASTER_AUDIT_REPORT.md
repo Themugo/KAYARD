@@ -13,3 +13,5 @@ Baseline: Themugo/KAYARD main 9feaf9e28dbf928efb687bc29b7d5f68b8dadee2. Working 
 |Public discovery design|PARTIAL|Canonical visual composition replaced; 22 viewport/theme fixture captures queued.|
 |All other surfaces|NOT TESTED|Existing components mapped; 38-surface redesign not complete.|
 |Notifications / inspection|NOT TESTED|Existing link and delivery paths retained; actual provider selection, provider acceptance, reminder delivery pending.|
+
+First isolated DB runner: 284/284 migrations replayed; journey 75 passed, fee-specific checks passed, two older assertions failed as detailed in the test report. Actual DB dealer_exempt scope normalized explicitly; unknown scope fails closed. Chromium installer failed before screenshots; retry using pinned separate installation. Release remains blocked.

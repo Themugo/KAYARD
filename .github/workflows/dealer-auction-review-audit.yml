@@ -57,7 +57,7 @@ jobs:
           node --test ci/db-journeys/stack-readiness.test.mjs
       - name: Run journeys
         env:
-          ONLY_JOURNEYS: '38_auction_money_flow 39_auction_comms_delivery 75_manual_auction_http'
+          ONLY_JOURNEYS: '38_auction_money_flow 39_auction_comms_delivery 75_manual_auction_http 82_auction_dual_control'
         run: bash ci/db-journeys/run.sh
       - name: Upload logs
         if: always()
@@ -90,8 +90,12 @@ jobs:
       - name: Install isolated browser dependencies
         run: |
           npm ci
-          npm install --no-save --package-lock=false playwright
-          npx playwright install --with-deps chromium
+          browser_dir="$RUNNER_TEMP/kayard-browser"
+          mkdir -p "$browser_dir"
+          printf '%s\n' '{"private":true,"dependencies":{"playwright":"1.66.1"}}' > "$browser_dir/package.json"
+          npm --prefix "$browser_dir" install --ignore-scripts --no-audit --no-fund
+          echo "NODE_PATH=$browser_dir/node_modules" >> "$GITHUB_ENV"
+          node "$browser_dir/node_modules/playwright/cli.js" install --with-deps chromium
       - name: Frontend checks
         run: |
           npm run typecheck

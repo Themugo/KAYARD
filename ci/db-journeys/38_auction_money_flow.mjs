@@ -107,7 +107,7 @@ await adm.raw('/api/auctions/platform/policy', { method: 'PUT', body:{...p0,succ
 
 // ---- private sellers: no auctions yet
 const prop = await seller.raw('/api/private-seller-auctions/seller/proposals', { method: 'POST', body: { carId: car, note: 'x' } });
-check('PRIVATE: a personal account without an auction grant cannot start an auction proposal (403 PERSONAL_AUCTION_NOT_GRANTED)', prop.status === 403 && prop.j?.code === 'PERSONAL_AUCTION_NOT_GRANTED', prop);
+check('PRIVATE: global personal auction selling switch refuses an auction proposal (403 PERSONAL_AUCTION_SELLING_DISABLED)', prop.status === 403 && prop.j?.code === 'PERSONAL_AUCTION_SELLING_DISABLED', prop);
 const sSetup = await seller.raw(`/api/dealer/cars/${car}/auction/setup`);
 check('PRIVATE: a personal account cannot open the dealer auction setup', [401, 403].includes(sSetup.status), sSetup.status);
 
