@@ -95,13 +95,21 @@ async function measure(page,kind){
     const cardIds=cards.map(e=>e.dataset.catalogueVehicle);
     const featured=document.getElementById('featured-vehicles');
     const firstFeatured=featured?.nextElementSibling;
+    const more=[...document.querySelectorAll('h2.kayard-catalogue-heading')].find(e=>e.textContent.trim()==='More vehicles');
+    const moreGap=more&&more.nextElementSibling?more.nextElementSibling.getBoundingClientRect().top-more.getBoundingClientRect().bottom:null;
+    const frame=document.querySelector('.kk-hero__frame');
+    const stage=document.querySelector('.kk-hero__stage');
+    const seam=frame?getComputedStyle(frame,'::after'):null;
+    const rectImg=rect(img);
+    const scale=img?.naturalWidth&&rectImg?Math.min(rectImg.width/img.naturalWidth,rectImg.height/img.naturalHeight):0;
+    const renderedPhoto=scale&&getComputedStyle(img).objectFit==='contain'?{width:img.naturalWidth*scale,height:img.naturalHeight*scale,right:rectImg.x+rectImg.width}:null;
     const featuredGap=featured&&firstFeatured?firstFeatured.getBoundingClientRect().top-featured.getBoundingClientRect().bottom:null;
     const auctionPhotos=[...document.querySelectorAll('.auction-card-media img')].map(im=>({image:rect(im),frame:rect(im.closest('.auction-card-media')),natural:[im.naturalWidth,im.naturalHeight],fit:getComputedStyle(im).objectFit}));
     const footer=document.querySelector('.kayard-public-footer');
     return {theme:document.documentElement.dataset.theme,darkReady:document.documentElement.dataset.darkReady,scrollWidth:document.documentElement.scrollWidth,viewport:innerWidth,
       hero:r(kind==='home'?'.kk-hero':kind==='services'?'.as01-hero':'.auction-new-hero'),copy:r('.kk-hero__copy'),frame:r('.kk-hero__frame'),image:rect(img),natural:img?[img.naturalWidth,img.naturalHeight]:null,fit:img?getComputedStyle(img).objectFit:null,
       caption:r('.kk-hero__panel'),controls:r('.kk-hero__controls'),diagonal:kind==='home'?getComputedStyle(document.querySelector('.kk-hero__frame'),'::before').clipPath:null,
-      standalone:!!document.querySelector('[data-testid="homepage-featured-rail"]'),featuredHeading:!!featured,featuredGap,cardIds,auctionPhotos,auctionCards:document.querySelectorAll('.auction-card').length,emptyStates:document.querySelectorAll('.auction-new-empty').length,breadcrumbs:document.querySelectorAll('.auction-breadcrumb').length,
+      standalone:!!document.querySelector('[data-testid="homepage-featured-rail"]'),featuredHeading:!!featured,featuredGap,moreGap,cardIds,renderedPhoto,stageBackground:stage?getComputedStyle(stage).backgroundColor:null,seamLeft:seam?parseFloat(seam.left):null,seamWidth:seam?parseFloat(seam.width):null,frameBackground:frame?getComputedStyle(frame).backgroundColor:null,photoPosition:img?getComputedStyle(img).objectPosition:null,auctionPhotos,auctionCards:document.querySelectorAll('.auction-card').length,emptyStates:document.querySelectorAll('.auction-new-empty').length,breadcrumbs:document.querySelectorAll('.auction-breadcrumb').length,
       serviceCards:document.querySelectorAll('.as01-card').length,servicePhoto:r('.as01-hero-art'),footer:rect(footer),dock:r('.kayard-mobile-bottom-nav')};
   },kind);
 }
@@ -146,10 +154,22 @@ async function measure(page,kind){
               assert.equal(new Set(m.cardIds).size,m.cardIds.length,'no repeated catalogue card');
               assert.equal(m.cardIds.length,cars.length);
               assert.ok(m.featuredGap!==null && m.featuredGap>=0 && m.featuredGap<40,'featured heading must be directly followed by normal cards');
+              assert.ok(m.moreGap!==null && m.moreGap>=0 && m.moreGap<40,'more vehicles heading must be directly followed by normal cards');
               if(width>=1024){
                 assert.equal(m.fit,'contain');assert.ok(m.frame.width>=m.hero.width*.60);
                 assert.ok(m.image.y+m.image.height<=m.caption.y+2,'caption does not cover photo');
                 assert.notEqual(m.diagonal,'none');
+                if(process.env.HERO_BALANCE==='1'){
+                  const target=Math.min(490,Math.max(350,width*.26));
+                  assert.ok(Math.abs(m.hero.height-target)<=2,'restore previous desktop height');
+                  assert.ok(Math.abs(m.image.x+m.image.width-m.hero.x-m.hero.width)<=2,'picture flush with right outer edge');
+                  assert.ok(Math.abs(m.renderedPhoto.width-m.image.width)<=2,'landscape native width fills the actual photo pane');
+                  assert.ok(Math.abs(m.renderedPhoto.height-m.frame.height)<=2,'landscape native height fills the frame');
+                  assert.equal(m.stageBackground,'rgba(0, 0, 0, 0)','no separate dark stage background');
+                  assert.equal(m.frameBackground,'rgba(0, 0, 0, 0)','no separate dark frame background');
+                  assert.ok(Math.abs(m.frame.x+m.seamLeft+48-m.image.x)<=2,'diagonal tracks actual photograph edge');
+                  assert.ok(m.copy.x+m.copy.width<=m.image.x+2,'messaging does not overlap photo');
+                }
               }
               await page.getByTestId('hero-listing-link').click();
               await page.waitForFunction(()=>document.activeElement?.hasAttribute('data-catalogue-vehicle'),null,{timeout:5000});

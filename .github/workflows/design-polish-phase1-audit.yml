@@ -1,7 +1,7 @@
 name: Phase 1 responsive design review
 on:
   push:
-    branches: [review/design-polish-phase1-20261229, review/design-polish-phase1-corrections-20261229]
+    branches: [review/design-polish-phase1-20261229, review/design-polish-phase1-corrections-20261229, review/homepage-hero-balance-20261229]
 permissions:
   contents: read
 concurrency:
@@ -36,6 +36,7 @@ jobs:
       - name: Capture actual application at all widths and themes
         env:
           PHASE: ${{ matrix.phase }}
+          HERO_BALANCE: ${{ github.ref_name == 'review/homepage-hero-balance-20261229' && '1' || '0' }}
           VITE_API_URL: /api
           VITE_SOCKET_URL: http://127.0.0.1:5177
           BASE_URL: http://127.0.0.1:5177
@@ -57,7 +58,9 @@ jobs:
           export FIXTURE_PANORAMA="$EVIDENCE_DIR/fixture-panorama.png"
           script="$PWD/e2e/design-polish/responsive_audit.cjs"
           if [ "$PHASE" = before ]; then
-            git worktree add --detach "$RUNNER_TEMP/kayard-before" a14dd478593e9b0a800ba896439e53bc6dc2b537
+            baseline=a14dd478593e9b0a800ba896439e53bc6dc2b537
+            if [ "$HERO_BALANCE" = 1 ]; then baseline=3160014e785a44b37108c49ae0928961a6af9b38; fi
+            git worktree add --detach "$RUNNER_TEMP/kayard-before" "$baseline"
             ln -s "$PWD/node_modules" "$RUNNER_TEMP/kayard-before/node_modules"
             cd "$RUNNER_TEMP/kayard-before"
           fi
@@ -87,11 +90,13 @@ jobs:
           name: design-visual-after
           path: after
       - name: Compare mobile hero protected regions
+        env:
+          HERO_BALANCE: ${{ github.ref_name == 'review/homepage-hero-balance-20261229' && '1' || '0' }}
         run: |
           python3 -m pip install --user Pillow
           python3 - <<'PYCOMPARE'
           from PIL import Image, ImageChops
-          import json
+          import json, os
           from pathlib import Path
           def data(phase):
               return {(r['theme'],r['width']):r for r in json.load(open(f'{phase}/measurements.json'))['results'] if r.get('kind')=='home' and r['width']<1024}
@@ -103,7 +108,7 @@ jobs:
               record={'theme':theme,'width':w,'regions':[]}
               if not old or not new:
                   record['status']='FAIL';outcomes.append(record);continue
-              if 600<=w<1024:
+              if 600<=w<1024 and os.environ.get('HERO_BALANCE')!='1':
                   # A hidden baseline tablet photo is a documented defect, not
                   # part of the approved phone hero. Require it to be recovered.
                   record['baselineImageHeight']=old['image']['height']
@@ -149,4 +154,5 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run validate:homepage-convergence
+      - run: npm run validate:release
       - run: npm run build
