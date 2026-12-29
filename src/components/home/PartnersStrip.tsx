@@ -49,6 +49,7 @@ export function PartnersStripView({content,preview=false,device,variant='default
       </Modal>}
     </section>;
   }
+  if (!entries.length && !preview) return null;
   return <section className={`kayard-partners-strip ${!preview && !content.showDesktop?'partners-mobile-only':''} ${!preview && !content.showMobile?'partners-desktop-only':''}`} aria-label={content.heading}>
     <h2>{content.heading}</h2>
     {entries.length > 0 && <ul>{entries.map(p=>{

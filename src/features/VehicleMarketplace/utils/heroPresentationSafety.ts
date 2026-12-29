@@ -39,6 +39,10 @@ export function sanitizeHeroPresentation<T extends Record<string, any>>(input: T
   for (const key of HERO_COLOR_KEYS) {
     if (key in out && out[key] !== '' && !isSafeHeroColor(out[key])) out[key] = (defaults as any)[key] ?? '';
   }
+  if ('showFeaturedRail' in out && typeof out.showFeaturedRail !== 'boolean') {
+    if (typeof defaults.showFeaturedRail === 'boolean') out.showFeaturedRail = defaults.showFeaturedRail;
+    else delete out.showFeaturedRail;
+  }
   if ('backgroundUrl' in out && out.backgroundUrl !== '' && !isSafeHeroImageUrl(out.backgroundUrl)) out.backgroundUrl = '';
   if (Array.isArray(out.showcaseVehicles)) {
     out.showcaseVehicles = out.showcaseVehicles.slice(0, 6).filter((v: any) => v && isSafeHeroImageUrl(v.image) && (!v.mobileImage || isSafeHeroImageUrl(v.mobileImage)));

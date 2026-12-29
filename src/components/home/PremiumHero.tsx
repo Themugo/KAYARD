@@ -1,5 +1,6 @@
 import React, { useRef, useCallback, useEffect } from 'react';
 import { ArrowRight, ChevronLeft, ChevronRight, Car, CarFront, Pause, Play, ShieldCheck, Handshake, Lock, Star } from 'lucide-react';
+import useMediaQuery from '../../hooks/useMediaQuery';
 import './premium-hero.css';
 import './premium-hero-showcase.css';
 
@@ -78,6 +79,9 @@ export interface PremiumHeroProps {
   environment: 'custom' | 'brand';
   /** Optional canonical marketplace actions rendered inside the hero instead of large CTAs. */
   shortcuts?: PremiumHeroShortcut[];
+  /** Homepage discovery content is rendered outside the fixed hero canvas. */
+  discoveryContent?: React.ReactNode;
+  separateDiscovery?: boolean;
   /** Label of the panel's listing action (rendered only for a real, non-illustrative listing). */
   listingLabel?: string;
   /** Opens the existing dealer featuring request flow; never submits a request or creates a charge. */
@@ -145,6 +149,7 @@ export default function PremiumHero(p: PremiumHeroProps) {
   }, [p.slideIndex, p.slideCount, p.showDots]);
   const showControls = multi && (p.showArrows || p.showDots || p.autoplay);
   const showcase = Boolean(p.shortcuts?.length);
+  const compactLayout = useMediaQuery('(max-width: 899px)');
   const detailId = v ? `kk-hero-detail-${v.key}` : undefined;
   const browseAction = p.shortcuts?.find((item) => item.label === 'Find a Car')?.onClick ?? p.onPrimary;
   const sellAction = p.shortcuts?.find((item) => item.label === 'Sell a Car')?.onClick ?? p.onSecondary;
@@ -160,13 +165,38 @@ export default function PremiumHero(p: PremiumHeroProps) {
     </div>
   ) : null;
 
+  const shortcutNav = (
+<nav className="kk-hero__shortcuts" aria-label="Marketplace shortcuts">
+            {p.shortcuts?.map((item) => {
+              const descriptions: Record<string, string> = {
+                'Find a Car': 'Discover your next vehicle',
+                'Sell a Car': 'List and reach more buyers',
+                Auctions: 'Bid on great deals',
+                Verified: 'Buy with confidence',
+              };
+              return (
+                <button key={item.label} type="button" onClick={item.onClick} aria-label={item.ariaLabel} className="kk-hero__shortcut">
+                  <span className="kk-hero__shortcut-icon" aria-hidden="true">{item.icon}</span>
+                  <span className="kk-hero__shortcut-label">{item.label}</span>
+                  <span className="kk-hero__shortcut-description">{item.description ?? descriptions[item.label] ?? item.ariaLabel}</span>
+                  <span className="kk-hero__shortcut-arrow" aria-hidden="true"><ArrowRight /></span>
+                </button>
+              );
+            })}
+          </nav>
+  );
+
   return (
+    <>
     <section
       className={`kayard-public-hero kk-hero ${showcase ? 'kk-hero--showcase' : ''} relative left-1/2 w-screen -translate-x-1/2 overflow-hidden text-white`}
       aria-roledescription={multi ? "carousel" : undefined}
       aria-label="Featured vehicles"
       data-hero-environment={p.environment}
       data-testid="premium-hero"
+      data-hero-state={state}
+      data-detached-discovery={p.separateDiscovery || undefined}
+      data-vehicle-id={v?.key}
     >
       <div className="kk-hero__bg" aria-hidden="true" />
       {p.backgroundUrl && <div className="kk-hero__custom-bg" style={p.backgroundStyle} aria-hidden="true" />}
@@ -205,7 +235,7 @@ export default function PremiumHero(p: PremiumHeroProps) {
           <div className="kk-hero__frame" data-testid="hero-image-frame" data-vehicle-kind={v ? (v.isPhoto ? 'photograph' : 'cutout') : 'placeholder'}>
             <div key={v?.key ?? state} ref={canvasRef} className="kk-hero__image-canvas" data-testid="vehicle-presentation-canvas" data-image-kind={v ? (v.isPhoto ? 'photograph' : 'cutout') : 'placeholder'}>
             {v && (
-              <button type="button" onClick={p.onVehicleSelect} className="kk-hero__vehicle group" aria-label={v.ariaLabel} aria-describedby={p.showVehicleInfo && v.detail ? detailId : undefined} data-testid="hero-vehicle" data-illustrative={v.illustrative ? 'true' : undefined} key={v.key}>
+              <button type="button" onClick={p.onVehicleSelect} className="kk-hero__vehicle group" aria-label={v.ariaLabel} aria-describedby={p.showVehicleInfo && v.detail ? detailId : undefined} data-testid="hero-vehicle" data-vehicle-id={v.key} data-illustrative={v.illustrative ? 'true' : undefined} key={v.key}>
                 <span key={`photo-${v.key}`} className="kk-hero__photo-shell" data-image-kind={v.isPhoto ? 'photograph' : 'cutout'}>
                   {v.isPhoto && <span aria-hidden="true" className="kk-hero__photo-backdrop" style={{ "--kk-photo-desktop": cssUrl(v.imageSrc), "--kk-photo-mobile": cssUrl(v.mobileSrc || v.imageSrc) } as React.CSSProperties} />}
                   <picture>
@@ -287,28 +317,15 @@ export default function PremiumHero(p: PremiumHeroProps) {
           {controls}
         </div>
 
-        {showcase && (
-          <nav className="kk-hero__shortcuts" aria-label="Marketplace shortcuts">
-            {p.shortcuts!.map((item) => {
-              const descriptions: Record<string, string> = {
-                'Find a Car': 'Discover your next vehicle',
-                'Sell a Car': 'List and reach more buyers',
-                Auctions: 'Bid on great deals',
-                Verified: 'Buy with confidence',
-              };
-              return (
-                <button key={item.label} type="button" onClick={item.onClick} aria-label={item.ariaLabel} className="kk-hero__shortcut">
-                  <span className="kk-hero__shortcut-icon" aria-hidden="true">{item.icon}</span>
-                  <span className="kk-hero__shortcut-label">{item.label}</span>
-                  <span className="kk-hero__shortcut-description">{item.description ?? descriptions[item.label] ?? item.ariaLabel}</span>
-                  <span className="kk-hero__shortcut-arrow" aria-hidden="true"><ArrowRight /></span>
-                </button>
-              );
-            })}
-          </nav>
-        )}
+        {showcase && !p.separateDiscovery && shortcutNav}
+
       </div>
       <p className="sr-only" aria-live={p.paused || !p.autoplay ? 'polite' : 'off'} aria-atomic="true">{v ? `Featured vehicle ${p.slideIndex + 1} of ${Math.max(1, p.slideCount)}: ${v.title}` : state === 'empty' ? 'No featured vehicle at the moment.' : state === 'error' ? 'Featured vehicles are temporarily unavailable.' : state === 'loading' ? 'Loading featured vehicles.' : ''}</p>
     </section>
+    {showcase && p.separateDiscovery && <div className="kk-home-discovery">
+      {(compactLayout ? ['featured', 'shortcuts'] : ['shortcuts', 'featured']).map(key =>
+        <React.Fragment key={key}>{key === 'featured' ? p.discoveryContent : shortcutNav}</React.Fragment>)}
+    </div>}
+    </>
   );
 }

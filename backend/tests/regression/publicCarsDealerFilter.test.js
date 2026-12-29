@@ -37,3 +37,22 @@ describe("getCars dealer filter", () => {
     expect(lastQuery.status).toBe("available");
   });
 });
+
+describe("getCars bounded batch filter", () => {
+  const a = "11111111-1111-4111-8111-111111111111";
+  const b = "22222222-2222-4222-8222-222222222222";
+  it("deduplicates UUIDs, retains public eligibility filters, and never broadens scope", async () => {
+    const res = await run({ ids: [a, b, a].join(",") });
+    expect(res.statusCode).toBe(200);
+    expect(lastQuery.id).toEqual({ $in: [a, b] });
+    expect(lastQuery.status).toBe("available");
+    expect(lastQuery.deletedAt).toEqual({ $exists: false });
+  });
+  it("rejects malformed, oversized and non-string inputs before reading the model", async () => {
+    for (const ids of ["", "bad", a + ",", Array(101).fill(a).join(","), [a]]) {
+      lastQuery = null;
+      expect((await run({ ids })).statusCode).toBe(400);
+      expect(lastQuery).toBeNull();
+    }
+  });
+});

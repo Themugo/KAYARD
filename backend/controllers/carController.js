@@ -101,6 +101,7 @@ export const getCars = async (req, res) => {
       category,
       sort,
       featured,
+      ids,
       auctionStatus,
       dealerType,
       dealer,
@@ -122,6 +123,17 @@ export const getCars = async (req, res) => {
     // Phase C.1: Car.softDelete() stamps deleted_at but keeps status, so "available" alone would keep a
     // deleted listing in the public marketplace. Soft-deleted vehicles are never public.
     query = { status: "available", deletedAt: { $exists: false } };
+    // Bounded public catalogue batch lookup (e.g. homepage campaign hydration).
+    // Use the same public query, projection, auction gates and caches; never
+    // call the detail endpoint just to paint a carousel (it records views).
+    if (ids !== undefined) {
+      const values = typeof ids === "string" ? ids.split(",") : [];
+      if (!values.length || values.length > 100 || values.some(id => !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id))) {
+        return res.status(400).json({ success: false, message: "Invalid vehicle ids." });
+      }
+      query.id = { $in: [...new Set(values)] };
+    }
+
 
     if (keyword) {
       const trimmed = keyword.trim();

@@ -33,7 +33,10 @@ export const carListQuerySchema = z.object({
   sortBy: z.enum(["createdAt", "price", "views", "clicks"]).optional(),
   sortOrder: z.enum(["asc", "desc"]).optional(),
   seller: z.string().optional(),
-  ids: z.string().optional(),
+  ids: z.string().max(3699).refine(value => {
+    const ids = value.split(",");
+    return ids.length <= 100 && ids.every(id => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id));
+  }, "Expected up to 100 comma-separated vehicle UUIDs").optional(),
   dealerType: z.enum(["dealer", "private"]).optional(),
   vin: z.string().optional(),
   engine: z.string().optional(),

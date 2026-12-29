@@ -130,6 +130,13 @@ describe("public feed", () => {
     expect((await svc.currentPublic({ now: NOW })).carIds).toEqual([]);
     void a;
   });
+  test("excludes unapproved and sold records even if status still says available", async () => {
+    await svc.createCampaign({ carId: CAR_A, startsAt: at("2026-11-12"), endsAt: at("2026-11-20"), now: NOW });
+    await svc.createCampaign({ carId: CAR_B, startsAt: at("2026-11-12"), endsAt: at("2026-11-20"), now: NOW });
+    fake.tables.cars.find(c => c.id === CAR_A).approved = false;
+    fake.tables.cars.find(c => c.id === CAR_B).sold = true;
+    expect((await svc.currentPublic({ now: new Date(at("2026-11-13")) })).carIds).toEqual([]);
+  });
   test("an upcoming or expired campaign is never public", async () => {
     await svc.createCampaign({ carId: CAR_A, startsAt: at("2026-11-12"), endsAt: at("2026-11-20"), now: NOW });
     expect((await svc.currentPublic({ now: NOW })).carIds).toEqual([]);
