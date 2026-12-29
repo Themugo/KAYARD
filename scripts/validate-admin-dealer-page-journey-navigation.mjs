@@ -13,7 +13,7 @@ const adminRouteBlock = adminSurface.match(/export const ADMIN_ROUTE_COMPONENTS:
 assert.ok(adminRouteBlock, 'canonical standalone admin route registry exists');
 const adminRoutes = [...adminRouteBlock[1].matchAll(/^\s*'([^']+)'\s*:/gm)].map((m) => m[1]);
 assert.ok(adminRoutes.length >= 40, `expected broad admin page coverage, found ${adminRoutes.length}`);
-assert.match(adminSurface, /<AdminLayout>[\s\S]*?<Suspense/, 'all registered admin pages render inside shared AdminLayout');
+assert.match(adminSurface, /<AdminLayout(?:\s[^>]*)?>[\s\S]*?<Suspense/, 'all registered admin pages render inside shared AdminLayout');
 assert.match(adminLayout, /<PageJourneyNavigation fallbackHref="\/admin"[^>]*\/>/, 'admin shell provides shared journey navigation and admin fallback');
 
 const dealerRouteLines = app.split('\n').filter((line) => line.includes('/dealer/') && /if \(path/.test(line));

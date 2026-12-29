@@ -35,7 +35,7 @@ import type { HeroPresentationConfig, HeroShowcaseVehicle } from '../types/heroP
 import { HERO_EXTRAS_DEFAULTS, normalizeHeroExtras, resolveHeroVehicleDwellMs } from '../types/heroPresentation';
 import { sanitizeHeroPresentation } from '../utils/heroPresentationSafety';
 import { selectHeroVehicles, safeHeroCtaLabel, heroImageFor } from '../utils/heroSelection';
-import { Pause, Play } from 'lucide-react';
+import { Pause, Play, Wrench } from 'lucide-react';
 
 const kenyaOnlyCopy = (value: string) => value.replace(/East Africa/gi, 'Kenya');
 
@@ -1243,7 +1243,8 @@ const heroAutoplayAllowed = !prefersReducedMotion && heroRotationSwitchOn && (he
             { label: 'Find a Car', ariaLabel: 'Find a car — browse vehicle inventory', icon: <Search size={25} strokeWidth={2} />, onClick: () => { document.getElementById('market-results')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); } },
             { label: 'Sell a Car', ariaLabel: 'Sell a car — create a vehicle listing', icon: <CarFront size={25} strokeWidth={2} />, onClick: () => onNavigate?.('dashboard:create-listing') },
             { label: 'Auctions', ariaLabel: 'Auctions — browse vehicle auctions', icon: <Gavel size={25} strokeWidth={2} />, onClick: () => onNavigate?.('discovery') },
-            { label: 'Verified', ariaLabel: 'Verified vehicles — view inspection information', icon: <ShieldCheck size={25} strokeWidth={2} />, onClick: () => onNavigate?.('inspections') },
+            { label: 'Verified', ariaLabel: 'Verified vehicles — view inspection information', icon: <ShieldCheck size={25} strokeWidth={2} />, onClick: () => onNavigate?.('inspections'),
+              phone: { label: 'Auto Services', ariaLabel: 'Auto Services — inspections and vehicle services', icon: <Wrench size={25} strokeWidth={2} /> } },
           ]}
           eyebrow={heroEyebrowDisplay}
           headline={heroHeadlineNode}

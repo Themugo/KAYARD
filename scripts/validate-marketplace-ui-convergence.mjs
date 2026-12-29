@@ -15,7 +15,8 @@ check('feature CartyGrid is compatibility-only',/Compatibility export/.test(read
 // than asserting the old compatibility-wrapper shape, which no longer
 // exists by design. See STAGE11_UX_HARDENING_AUDIT_20261008.md Phase E.
 check('mobile card dead-code removal held (Stage 11 Phase E)',!fs.existsSync(path.join(root,'src/components/mobile/MobileCarCard.jsx'))&&!fs.existsSync(path.join(root,'src/components/VehicleCard/VehicleCard.jsx'))&&!fs.existsSync(path.join(root,'src/components/VehicleCard/index.js'))&&!/export.*from ['"]\.\/MobileCarCard['"]/.test(read('src/components/mobile/index.js')));
-check('Marketplace uses canonical VehicleCard',/import VehicleCard from ['"]\.\.\/\.\.\/\.\.\/components\/VehicleCard['"]/.test(read('src/features/VehicleMarketplace/components/VehicleMarketplace.tsx')));
+// The catalogue card is rendered inline by the marketplace (phone/grid/list layouts) and shares its media block through the canonical InventoryCardMedia.
+check('Marketplace catalogue cards use the canonical InventoryCardMedia',/import InventoryCardMedia from ['"]\.\/InventoryCardMedia['"]/.test(read('src/features/VehicleMarketplace/components/VehicleMarketplace.tsx')));
 check('SimilarCars reuses canonical grid path',/import CartyGrid from ['"]\.\.\/\.\.\/\.\.\/components\/CartyGrid['"]/.test(read('src/components/features/car/SimilarCars.tsx')));
 check('no Marketplace purchase API was duplicated in UI',!/(createEscrow|initiatePayment\(|atomicSettlePurchasePayment)/.test(read('src/features/VehicleMarketplace/components/VehicleMarketplace.tsx')));
 let pass=0; for(const [n,ok] of checks){console.log(`${ok?'PASS':'FAIL'} ${n}`); if(ok)pass++;}

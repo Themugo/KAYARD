@@ -314,6 +314,16 @@
   .kk-hero--showcase .kk-hero__shortcut-description { font-size: 9.5px; white-space: normal; line-height: 1.15; }
   .kk-hero--showcase .kk-hero__shortcut-arrow svg { width: 14px; height: 14px; }
 }
+/* Phone-only: four compact stacked shortcuts in one row. Tablet/desktop rules above are untouched. */
+@media (max-width: 599.98px) {
+  .kk-hero--showcase .kk-hero__shortcuts { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .kk-hero--showcase .kk-hero__shortcut { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'icon' 'title'; justify-items: center; text-align: center; gap: 3px; padding: 8px 2px; min-height: 58px; }
+  .kk-hero--showcase .kk-hero__shortcut:nth-child(n) { border-top: 0; }
+  .kk-hero--showcase .kk-hero__shortcut + .kk-hero__shortcut { border-left: 1px solid #e0ebe9; }
+  .kk-hero--showcase .kk-hero__shortcut-description,
+  .kk-hero--showcase .kk-hero__shortcut-arrow { display: none; }
+  .kk-hero--showcase .kk-hero__shortcut-label { font-size: 11px; line-height: 1.15; overflow-wrap: anywhere; }
+}
 @media (max-width: 374.98px) {
   .kk-hero--showcase .kk-hero__inner { padding-inline: 11px; }
   .kk-hero--showcase .kk-hero__promo-title { font-size: 20px; }
