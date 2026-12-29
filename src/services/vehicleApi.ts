@@ -250,6 +250,8 @@ export interface GetCarsParams {
   condition?: string;
   category?: 'auction' | 'fixed';
   featured?: boolean;
+  /** Public batch lookup: comma-separated catalogue vehicle IDs. */
+  ids?: string;
   dealerType?: 'dealer' | 'private';
   /** One seller's showroom: that seller's id (UUID). */
   dealer?: string;

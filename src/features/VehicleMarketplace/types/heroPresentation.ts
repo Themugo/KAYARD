@@ -56,6 +56,8 @@ export interface HeroPresentationConfig {
   vehicleTopPct: number;
   vehicleWidthPct: number;
   showVehicleInfoCards: boolean;
+  /** Public, admin-owned visibility for additional featured vehicles. */
+  showFeaturedRail?: boolean;
   showVehicleLabels: boolean;
   primaryButtonColor: string;
   secondaryButtonBorderColor: string;

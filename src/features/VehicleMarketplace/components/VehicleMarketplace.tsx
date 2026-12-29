@@ -9,7 +9,6 @@ import { CONDITIONS } from '../../../constants/vehicleOptions';
 import { Vehicle, UserProfile } from '../../../types';
 import InventoryCardMedia from './InventoryCardMedia';
 import ContactSellerSheet from './ContactSellerSheet';
-import VehicleCard from '../../../components/VehicleCard';
 import { SlidersHorizontal, Search, RotateCcw, Grid, List as ListIcon, ArrowRightLeft, X, ChevronLeft, ChevronRight, Gavel, ShieldCheck, CheckCircle2, Lock, Landmark, Clock, Bell, PanelLeftOpen, LayoutGrid, Settings, AlertTriangle, Megaphone, Image as ImageIcon, Gauge, Fuel, MapPin, PlayCircle, Heart, CarFront, Phone } from 'lucide-react';
 import { usePrefersReducedMotion } from '../../../hooks/useMediaQuery';
 import { Select, Button, Card, SkeletonGrid } from '../../../components/ui';
@@ -19,7 +18,7 @@ import MarketingCard, { MarketingCardData } from '../../../components/MarketingC
 import FloatingAdRail from '../../../components/FloatingAdRail';
 import { getVisibleHeroSlides, HeroSlide } from '../../../services/heroApi';
 import { adminAPI } from '../../../api/api';
-import { getCars, peekCars, getCarById, getCurrentFeaturedCampaignCarIds, mapBackendCarToVehicle, VehicleApiError, type GetCarsParams } from '../../../services/vehicleApi';
+import { getCars, peekCars, getCurrentFeaturedCampaignCarIds, mapBackendCarToVehicle, VehicleApiError, type GetCarsParams } from '../../../services/vehicleApi';
 import { classifyInventoryFailure, type InventoryFailure } from '../utils/inventoryAvailability';
 import { formatListingPrice } from '../../../utils/listingPrice';
 import { readCatalogueUrl, writeCatalogueUrl } from '../utils/catalogueUrlState';
@@ -30,6 +29,7 @@ import { useHomePageConfig, ACCENT_THEME_CLASSES, DEFAULT_HOME_PAGE_CONFIG } fro
 import HomePageAdminPanel from './HomePageAdminPanel';
 import AdManagerPanel from '../../AdManager/AdManagerPanel';
 import HeroEditorPanel from '../../HeroEditor/HeroEditorPanel';
+import FeaturedVehicleRail from '../../../components/home/FeaturedVehicleRail';
 import PremiumHero from '../../../components/home/PremiumHero';
 import type { HeroPresentationConfig, HeroShowcaseVehicle } from '../types/heroPresentation';
 import { HERO_EXTRAS_DEFAULTS, normalizeHeroExtras, resolveHeroVehicleDwellMs } from '../types/heroPresentation';
@@ -710,20 +710,28 @@ export const VehicleMarketplace: React.FC<VehicleMarketplaceProps> = ({
       return;
     }
     let cancelled = false;
-    getCars({ page: 1, limit: 24, featured: true, sort: 'newest' })
-      .then((res) => {
+    const refresh = async () => {
+      try {
+        const first = await getCars({ page: 1, limit: 100, featured: true, sort: 'newest' }, { force: true });
+        const cars = [...(first.data || first.cars || [])];
+        for (let page = 2; page <= (first.pagination?.pages || 1) && !cancelled; page++) {
+          const next = await getCars({ page, limit: 100, featured: true, sort: 'newest' }, { force: true });
+          cars.push(...(next.data || next.cars || []));
+        }
         if (!cancelled) {
-          setFeaturedVehicles((res.data || res.cars || []).map(mapBackendCarToVehicle));
+          setFeaturedVehicles(cars.filter(car => !car.status || car.status === 'available').map(mapBackendCarToVehicle));
           setFeaturedFeedStatus('success');
         }
-      })
-      .catch(() => {
+      } catch {
         if (!cancelled) {
           setFeaturedVehicles([]);
           setFeaturedFeedStatus('error');
         }
-      });
-    return () => { cancelled = true; };
+      }
+    };
+    void refresh();
+    const timer = window.setInterval(() => { void refresh(); }, 5 * 60 * 1000);
+    return () => { cancelled = true; window.clearInterval(timer); };
   }, [savedOnly]);
 
   // Super Admin featured campaigns: vehicles scheduled to be featured right now (empty when none or unavailable).
@@ -741,12 +749,19 @@ export const VehicleMarketplace: React.FC<VehicleMarketplaceProps> = ({
           }
           return;
         }
-        const cars = await Promise.all(ids.slice(0, 12).map((id) => getCarById(id).catch(() => null)));
+        // Hydrate through the public inventory list, not by-ID detail reads,
+        // which record views. Preserve canonical campaign order regardless of
+        // the order returned by the inventory query.
+        const orderedIds = [...new Set(ids)].slice(0, 12);
+        const response = await getCars({ page: 1, limit: 100, ids: orderedIds.join(',') }, { force: true });
         if (cancelled) return;
-        setCampaignVehicles(cars.filter((c): c is NonNullable<typeof c> => !!c).map(mapBackendCarToVehicle).filter((v) => v.status !== 'sold'));
+        const byId = new Map((response.data || response.cars || [])
+          .filter(car => !car.status || car.status === 'available')
+          .map(car => [car.id || car._id, mapBackendCarToVehicle(car)]));
+        setCampaignVehicles(orderedIds.flatMap(id => byId.has(id) ? [byId.get(id)!] : []));
         setCampaignFeedStatus('success');
       } catch {
-        if (!cancelled) setCampaignFeedStatus((status) => status === 'loading' ? 'error' : status);
+        if (!cancelled) { setCampaignVehicles([]); setCampaignFeedStatus('error'); }
       }
     };
     void refresh();
@@ -964,7 +979,7 @@ const heroAutoplayAllowed = !prefersReducedMotion && heroRotationSwitchOn && (he
   const heroEyebrowDisplay = kenyaOnlyCopy(/^KAYA?RD? (KE|EA) · PREMIUM AUTOMOTIVE MARKETPLACE$/i.test(heroEyebrow) ? "KENYA'S VEHICLE MARKETPLACE" : heroEyebrow);
   // Only the canonical default headline gets the designed line break; any admin-authored headline renders exactly as written.
   const heroHeadlineNode: React.ReactNode = heroHeadline === 'Drive Your Dream Today' ? <>Drive Your <span className="kk-hero__accent">Dream Today</span></> : heroHeadline;
-  const heroSubheadline = kenyaOnlyCopy(activeHeroSlide?.subheadline?.trim() || 'Find, compare and buy verified vehicles from trusted sellers across Kenya.');
+  const heroSubheadline = kenyaOnlyCopy(activeHeroSlide?.subheadline?.trim() || 'Find, compare and buy vehicles from sellers across Kenya.');
   // Only an allow-listed administrator image replaces the built-in showroom; empty means the procedural showroom.
   const heroAdminBackgroundUrl = heroPresentation.backgroundUrl || KENYA_ROAD_HERO_BACKGROUND;
   const heroBackgroundStyle: React.CSSProperties = {
@@ -985,7 +1000,7 @@ const heroAutoplayAllowed = !prefersReducedMotion && heroRotationSwitchOn && (he
     return heroImageFor(vehicle ? { heroImage: valid, images: vehicle.images, image: vehicle.image } : vehicle);
   };
   // Mobile carousel image: the optional high-resolution mobile asset, else the same image desktop uses.
-  const heroMobileImageForVehicle = (vehicle?: Vehicle) => vehicle?.heroMobileImage && vehicle.images?.includes(vehicle.heroMobileImage) ? vehicle.heroMobileImage : heroImageForVehicle(vehicle);
+  const heroMobileImageForVehicle = (vehicle?: Vehicle) => heroImageForVehicle(vehicle);
 
   // Warm the complete hero artwork before it is ever displayed. This is
   // intentionally limited to hero assets so the rest of the marketplace is
@@ -1015,7 +1030,7 @@ const heroAutoplayAllowed = !prefersReducedMotion && heroRotationSwitchOn && (he
   };
 
   const activeHeroCard = heroLeftVehicle ? heroCardContent[heroLeftVehicle.id] : undefined;
-  const heroSupportCopy = kenyaOnlyCopy(activeHeroCard?.message || (heroSubheadline === 'Discover quality vehicles across Kenya. Find the right car, make your move, and drive with confidence.' ? 'Find, compare and buy verified vehicles from trusted sellers across Kenya.' : heroSubheadline));
+  const heroSupportCopy = kenyaOnlyCopy(activeHeroCard?.message || (heroSubheadline === 'Discover quality vehicles across Kenya. Find the right car, make your move, and drive with confidence.' ? 'Find, compare and buy vehicles from sellers across Kenya.' : heroSubheadline));
   // CTA labels: vehicle card content first (existing behaviour), then the admin hero slide's own button text, then the default.
   const heroPrimaryLabel = kenyaOnlyCopy(activeHeroCard?.ctaLabel || activeHeroSlide?.ctaPrimaryText?.trim() || 'Explore Vehicles');
   const heroSecondaryLabel = kenyaOnlyCopy(activeHeroSlide?.ctaSecondaryText?.trim() || 'Sell Your Vehicle');
@@ -1097,31 +1112,18 @@ const heroAutoplayAllowed = !prefersReducedMotion && heroRotationSwitchOn && (he
     };
   })();
 
-  // FEATURED PICKS — a small curated strip built from real inventory.
-  // It is rendered after the main inventory so the approved homepage
-  // path from category navigation into the filterable catalogue stays
-  // direct. Reuses existing marketPriceAvg, viewsCount and auctionEndsAt
-  // fields; no mock or separately curated vehicle data is introduced.
-  const featuredPicks = useMemo(() => {
-    const picks: { vehicle: Vehicle; reason: string }[] = [];
+  // The same canonical collection powers both responsive hero presentations
+  // and the additional featured rail. Single-slide mode does not hide the
+  // remaining eligible campaign records. Never repeat the active hero card.
+  const additionalFeatured = useMemo(() => heroSelection.vehicles.filter(vehicle =>
+    !heroSelection.illustrative && (!homeConfig.sectionVisibility.searchTrustCard || vehicle.id !== heroLeftVehicle?.id)
+  ), [heroSelection, heroLeftVehicle?.id, homeConfig.sectionVisibility.searchTrustCard]);
 
-    const biggestSaving = [...serverVehicles]
-      .filter((v) => v.marketPriceAvg && v.price < v.marketPriceAvg)
-      .sort((a, b) => (b.marketPriceAvg! - b.price) - (a.marketPriceAvg! - a.price))[0];
-    if (biggestSaving) picks.push({ vehicle: biggestSaving, reason: 'Biggest Saving' });
-
-    const mostViewed = [...serverVehicles]
-      .filter((v) => v.id !== biggestSaving?.id && (v.viewsCount || 0) > 0)
-      .sort((a, b) => (b.viewsCount || 0) - (a.viewsCount || 0))[0];
-    if (mostViewed) picks.push({ vehicle: mostViewed, reason: 'Most Viewed' });
-
-    const endingSoon = [...serverVehicles]
-      .filter((v) => v.isAuction && v.auctionEndsAt && !picks.some((p) => p.vehicle.id === v.id))
-      .sort((a, b) => new Date(a.auctionEndsAt!).getTime() - new Date(b.auctionEndsAt!).getTime())[0];
-    if (endingSoon) picks.push({ vehicle: endingSoon, reason: 'Auction Ending Soon' });
-
-    return picks;
-  }, [serverVehicles]);
+  const featuredRail = (heroPresentation.showFeaturedRail ?? homeConfig.sectionVisibility.featuredPicks) && additionalFeatured.length > 0 ? (
+    <FeaturedVehicleRail vehicles={additionalFeatured} savedVehicles={savedVehicles}
+      onToggleSave={onToggleSave} onView={handleVehicleSelect}
+      onViewAll={() => document.getElementById('market-results')?.scrollIntoView({ behavior: 'smooth', block: 'start' })} />
+  ) : null;
 
   const homepageLiveAuctionCount = useMemo(
     () => serverVehicles.filter((vehicle) => vehicle.isAuction).length,
@@ -1234,6 +1236,8 @@ const heroAutoplayAllowed = !prefersReducedMotion && heroRotationSwitchOn && (he
       {/* This legacy config key intentionally controls the combined hero/search discovery surface. */}
       {!savedOnly && homeConfig.sectionVisibility.searchTrustCard && (
         <PremiumHero
+          separateDiscovery
+          discoveryContent={featuredRail}
           environment={heroPresentation.backgroundUrl ? 'custom' : 'brand'}
           shortcuts={[
             { label: 'Find a Car', ariaLabel: 'Find a car — browse vehicle inventory', icon: <Search size={25} strokeWidth={2} />, onClick: () => { document.getElementById('market-results')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); } },
@@ -1297,6 +1301,8 @@ const heroAutoplayAllowed = !prefersReducedMotion && heroRotationSwitchOn && (he
           }}
         />
       )}
+
+      {!savedOnly && !homeConfig.sectionVisibility.searchTrustCard && featuredRail}
 
       <div className="w-full min-w-0 px-0 pt-5 flex gap-0 lg:gap-4 items-start" id="market-results">
         {/* Left floating ad rail - its own column, never overlapping
@@ -1842,34 +1848,6 @@ const heroAutoplayAllowed = !prefersReducedMotion && heroRotationSwitchOn && (he
         <div className="hidden 2xl:block shrink-0 w-16"><FloatingAdRail placement="right_rail" /></div>
       </div>
 
-      {!savedOnly && featuredPicks.length > 0 && !serverError && (
-        <section className="mx-auto w-full max-w-[1480px] px-4 pt-7 sm:px-6 lg:px-8" aria-labelledby="featured-vehicles-heading">
-          <div className="mb-3 flex items-end justify-between gap-4">
-            <div>
-              <span className="text-[10px] font-black uppercase tracking-[0.2em] text-navy-600">KAYARD.KE SELECT</span>
-              <h2 id="featured-vehicles-heading" className="mt-1 font-display text-xl font-black tracking-[-0.025em] text-navy-900">Featured vehicles</h2>
-              <p className="mt-0.5 text-xs text-[#64748B]">Real listings worth a closer look, selected from the live catalogue.</p>
-            </div>
-            <button type="button" onClick={() => document.getElementById('market-results')?.scrollIntoView({ behavior: 'smooth', block: 'start' })} className="hidden text-[11px] font-extrabold text-navy-600 sm:block">View all →</button>
-          </div>
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {featuredPicks.map(({ vehicle, reason }) => (
-              <div key={vehicle.id} className="relative">
-                <span className="absolute left-3 top-3 z-20 rounded-full border border-white/30 bg-navy-900/85 px-2.5 py-1 text-[9px] font-black uppercase tracking-[0.12em] text-[#BDF5EE] shadow-md backdrop-blur">{reason}</span>
-                <VehicleCard
-                  vehicle={vehicle}
-                  isSaved={savedVehicles.includes(vehicle.id)}
-                  isCompared={comparedVehicles.includes(vehicle.id)}
-                  onToggleSave={onToggleSave}
-                  onToggleCompare={onToggleCompare}
-                  onQuickView={handleVehicleSelect}
-                  onStartEscrow={onStartEscrow}
-                />
-              </div>
-            ))}
-          </div>
-        </section>
-      )}
 
       {!savedOnly && <div className="w-full px-3 sm:px-5 lg:px-7 2xl:px-10">
         {/* 7. CTA BANDS */}
@@ -1890,7 +1868,7 @@ const heroAutoplayAllowed = !prefersReducedMotion && heroRotationSwitchOn && (he
           <div className="bg-[#F4F8FC] p-8 sm:p-9 flex flex-col justify-center">
             <h3 className="text-lg font-bold text-navy-900 mb-2 max-w-xs">Ready to sell your vehicle?</h3>
             <p className="text-xs text-[#58717B] mb-4 max-w-xs">Reach interested buyers through the KAYARD.KE marketplace and manage your listing through the existing Seller Studio.</p>
-            <button onClick={() => onNavigate('dashboard:my-vehicles')} className="self-start bg-navy-900 hover:bg-navy-700 text-white text-sm font-bold px-5 py-2.5 rounded-full">
+            <button onClick={() => onNavigate('dashboard:create-listing')} className="self-start bg-navy-900 hover:bg-navy-700 text-white text-sm font-bold px-5 py-2.5 rounded-full">
               Sell Your Vehicle →
             </button>
           </div>
@@ -1947,6 +1925,7 @@ const heroAutoplayAllowed = !prefersReducedMotion && heroRotationSwitchOn && (he
           onClose={() => setShowAdminPanel(false)}
           adminUser={{ id: user!.id, name: user!.name }}
           featuredVehicles={featuredVehicles}
+          campaignVehicles={campaignVehicles}
           heroFeaturedMode={heroFeaturedMode}
           heroFeaturedIds={heroFeaturedIds}
           heroPresentation={heroPresentation}

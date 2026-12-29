@@ -62,14 +62,14 @@ const view = (r, car, now) => ({
 async function loadCars(ids) {
   const uniq = [...new Set(ids)].filter(Boolean);
   if (!uniq.length) return new Map();
-  const rows = check(await db().from("cars").select("id,title,brand,model,year,price,status,images,deleted_at").in("id", uniq), "read vehicles") || [];
+  const rows = check(await db().from("cars").select("id,title,brand,model,year,price,status,images,deleted_at,approved,sold").in("id", uniq), "read vehicles") || [];
   return new Map(rows.map((c) => [c.id, c]));
 }
 async function assertCarFeaturable(carId) {
   if (!UUID.test(String(carId))) throw fail(400, "CAMPAIGN_CAR_INVALID", "Choose a vehicle.");
   const car = (await loadCars([carId])).get(carId);
   if (!car || car.deleted_at) throw fail(404, "CAMPAIGN_CAR_NOT_FOUND", "That vehicle was not found.");
-  if (car.status !== "available") throw fail(409, "CAMPAIGN_CAR_UNAVAILABLE", "Only available vehicles can be featured.");
+  if (car.status !== "available" || car.approved === false || car.sold === true) throw fail(409, "CAMPAIGN_CAR_UNAVAILABLE", "Only available vehicles can be featured.");
   return car;
 }
 async function assertNoOverlap(carId, s, e, exceptId) {
@@ -100,7 +100,7 @@ export async function listCampaigns({ now = new Date() } = {}) {
 
 export async function searchVehicles(q, { limit = 8 } = {}) {
   const term = String(q || "").trim().replace(/[%,()]/g, " ").slice(0, 60);
-  let query = db().from("cars").select("id,title,brand,model,year,price,status,images,deleted_at").is("deleted_at", null).order("created_at", { ascending: false }).limit(Math.min(Math.max(Number(limit) || 8, 1), 20));
+  let query = db().from("cars").select("id,title,brand,model,year,price,status,images,deleted_at,approved,sold").is("deleted_at", null).order("created_at", { ascending: false }).limit(Math.min(Math.max(Number(limit) || 8, 1), 20));
   if (term) query = query.or(`title.ilike.%${term}%,brand.ilike.%${term}%,model.ilike.%${term}%`);
   return (check(await query, "search vehicles") || []).map(carView);
 }
@@ -176,7 +176,7 @@ export async function currentPublic({ now = new Date() } = {}) {
   const carIds = [];
   for (const r of rows) {
     const c = cars.get(r.car_id);
-    if (!c || c.deleted_at || c.status !== "available" || seen.has(r.car_id)) continue;
+    if (!c || c.deleted_at || c.status !== "available" || c.approved === false || c.sold === true || seen.has(r.car_id)) continue;
     seen.add(r.car_id); carIds.push(r.car_id);
     if (carIds.length >= PUBLIC_LIMIT) break;
   }

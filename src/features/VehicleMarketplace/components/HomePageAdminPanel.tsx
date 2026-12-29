@@ -24,6 +24,7 @@ interface HomePageAdminPanelProps {
    * this panel otherwise. */
   adminUser: { id: string; name: string };
   featuredVehicles: Vehicle[];
+  campaignVehicles?: Vehicle[];
   heroFeaturedMode: 'all' | 'selected';
   heroFeaturedIds: string[];
   heroPresentation: HeroPresentationConfig;
@@ -34,7 +35,7 @@ interface HomePageAdminPanelProps {
 
 const SECTION_LABELS: Record<keyof HomePageConfig['sectionVisibility'], string> = {
   searchTrustCard: 'Hero & Search Discovery',
-  featuredPicks: 'Featured Picks Slider',
+  featuredPicks: 'Additional Featured Vehicles (local preview default)',
   savedSearchesAndInventoryHeader: 'Saved Searches, Inventory Count & Sort Controls',
   sponsorCardsInGrid: 'Sponsor/Partner Cards in Grid',
   recentlyViewed: 'Recently Viewed Carousel',
@@ -58,7 +59,7 @@ function formatAdminPrice(value: number) {
 }
 
 export const HomePageAdminPanel: React.FC<HomePageAdminPanelProps> = ({
-  config, onUpdate, onReset, onClose, adminUser, featuredVehicles, heroFeaturedMode, heroFeaturedIds, heroPresentation, heroCardContent, onSaveHeroVehicleSelection, onSaveHeroPresentation
+  config, onUpdate, onReset, onClose, adminUser, featuredVehicles, campaignVehicles = [], heroFeaturedMode, heroFeaturedIds, heroPresentation, heroCardContent, onSaveHeroVehicleSelection, onSaveHeroPresentation
 }) => {
   // Escrow rules have their own separate config/storage/audit-log
   // mechanism from HomePageConfig (readEscrowRulesConfig/
@@ -76,11 +77,23 @@ export const HomePageAdminPanel: React.FC<HomePageAdminPanelProps> = ({
   const [savingHeroSelection, setSavingHeroSelection] = useState(false);
   const [heroLayout, setHeroLayout] = useState(heroPresentation);
   const [heroCopy, setHeroCopy] = useState(heroCardContent);
-  const [heroCopyVehicleId, setHeroCopyVehicleId] = useState<string>(heroFeaturedIds[0] || featuredVehicles[0]?.id || '');
+  const editorialVehicles = [...new Map([...campaignVehicles, ...featuredVehicles].map(vehicle => [vehicle.id, vehicle])).values()];
+  const timingVehicles = campaignVehicles.length ? campaignVehicles : heroMode === 'selected' ? featuredVehicles.filter(v => heroIds.includes(v.id)) : featuredVehicles;
+  const [heroCopyVehicleId, setHeroCopyVehicleId] = useState<string>(campaignVehicles[0]?.id || heroFeaturedIds[0] || featuredVehicles[0]?.id || '');
   const [savingHeroPresentation, setSavingHeroPresentation] = useState(false);
 
   const toggleHeroVehicle = (id: string) => {
     setHeroIds((prev) => prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]);
+  };
+
+  const moveHeroVehicle = (id: string, offset: number) => {
+    setHeroIds(prev => {
+      const from = prev.indexOf(id), to = from + offset;
+      if (from < 0 || to < 0 || to >= prev.length) return prev;
+      const next = [...prev];
+      [next[from], next[to]] = [next[to], next[from]];
+      return next;
+    });
   };
 
   const saveHeroSelection = async () => {
@@ -97,6 +110,7 @@ export const HomePageAdminPanel: React.FC<HomePageAdminPanelProps> = ({
     try {
       const clamped: HeroPresentationConfig = {
         ...heroLayout,
+        showFeaturedRail: heroLayout.showFeaturedRail ?? config.sectionVisibility.featuredPicks,
         stageHeightPct: Math.max(70, Math.min(120, Number(heroLayout.stageHeightPct) || 100)),
         stageMaxWidthPct: Math.max(90, Math.min(100, Number(heroLayout.stageMaxWidthPct) || 100)),
         cardScalePct: 100,
@@ -199,7 +213,7 @@ export const HomePageAdminPanel: React.FC<HomePageAdminPanelProps> = ({
           {/* Section visibility */}
           <div className="space-y-2">
             <h3 className="font-bold text-[#12576D] uppercase text-[10px] tracking-wide">Sections</h3>
-            {(Object.keys(SECTION_LABELS) as (keyof HomePageConfig['sectionVisibility'])[]).map((key) => (
+            {(Object.keys(SECTION_LABELS) as (keyof HomePageConfig['sectionVisibility'])[]).filter(key => key !== 'featuredPicks').map((key) => (
               <button
                 key={key}
                 onClick={() => toggleSection(key)}
@@ -240,10 +254,15 @@ export const HomePageAdminPanel: React.FC<HomePageAdminPanelProps> = ({
               <CarFront className="mt-0.5 h-4 w-4 text-[#176B87] shrink-0" />
               <div>
                 <h3 className="font-bold text-[#0A3340] uppercase text-[10px] tracking-wide">Hero Featured Vehicles</h3>
-                <p className="text-[11px] leading-relaxed text-[#64748B] mt-1">The hero pulls real vehicles marked Featured/Promoted. Choose all featured vehicles or a selective set.</p>
+                <p className="text-[11px] leading-relaxed text-[#64748B] mt-1">Scheduled campaigns take precedence. Select the promoted fallback vehicles here; manage campaign timing and ordering in Featured Vehicles.</p>
               </div>
             </div>
 
+            {campaignVehicles.length > 0 && <div className="rounded-xl border border-[#B8D9D6] bg-white p-2.5">
+              <p className="text-xs font-bold">Active campaign order</p>
+              <ol className="mt-1 space-y-1 text-[11px]">{campaignVehicles.map((v,i) => <li key={v.id}>{i+1}. {v.year} {v.make} {v.model}</li>)}</ol>
+              <a href="/admin/featured-vehicles" className="mt-2 inline-block text-xs font-bold text-[#176B87] underline">Manage featured campaigns</a>
+            </div>}
             <div className="grid grid-cols-2 gap-2">
               <button type="button" onClick={() => setHeroMode('all')} className={`rounded-xl border p-2.5 text-left ${heroMode === 'all' ? 'border-[#176B87] bg-white text-[#12576D]' : 'border-[#D7E7E4] bg-white text-[#64748B]'}`}>
                 <span className="block text-xs font-black">All featured</span>
@@ -272,10 +291,25 @@ export const HomePageAdminPanel: React.FC<HomePageAdminPanelProps> = ({
               </div>
             )}
 
+            {heroMode === 'selected' && heroIds.length > 0 && (
+              <div className="space-y-1 rounded-xl border border-[#D7E7E4] bg-white p-2.5">
+                <h4 className="text-[11px] font-bold text-[#0A3340]">Selected order (promoted fallback)</h4>
+                {heroIds.map((id, index) => {
+                  const vehicle = featuredVehicles.find(v => v.id === id);
+                  const name = vehicle ? [vehicle.year, vehicle.make, vehicle.model].join(' ') : 'Unavailable selection';
+                  return <div key={id} className="flex items-center gap-2 text-[11px]">
+                    <span className="min-w-0 flex-1 truncate">{index + 1}. {name}</span>
+                    <button type="button" aria-label={`Move ${name} up`} disabled={index === 0} onClick={() => moveHeroVehicle(id, -1)} className="rounded border px-2 py-1 disabled:opacity-40">↑</button>
+                    <button type="button" aria-label={`Move ${name} down`} disabled={index === heroIds.length - 1} onClick={() => moveHeroVehicle(id, 1)} className="rounded border px-2 py-1 disabled:opacity-40">↓</button>
+                  </div>;
+                })}
+              </div>
+            )}
+
             <div className="space-y-1.5 rounded-xl border border-[#D7E7E4] bg-white p-2.5" data-testid="hero-per-car-timing">
               <div className="text-[10px] font-black uppercase tracking-wide text-[#176B87]">Screen time per car (seconds)</div>
               <p className="text-[10px] leading-relaxed text-[#64748B]">Each car stays on the hero for its own time. Leave a box empty to use the default ({heroLayout.rotationSeconds > 0 ? `${heroLayout.rotationSeconds}s` : '6.5s'}). Saved with “Save hero presentation” below. Rotation only runs when automatic rotation is on and two or more cars are shown.</p>
-              {(heroMode === 'selected' ? featuredVehicles.filter((v) => heroIds.includes(v.id)) : featuredVehicles).map((vehicle) => (
+              {timingVehicles.map((vehicle) => (
                 <label key={vehicle.id} className="flex items-center gap-2 rounded-lg bg-[#F6FAF9] p-1.5">
                   <span className="min-w-0 flex-1 truncate text-[11px] font-bold text-[#0A3340]">{vehicle.year} {vehicle.make} {vehicle.model}</span>
                   <input
@@ -355,7 +389,7 @@ export const HomePageAdminPanel: React.FC<HomePageAdminPanelProps> = ({
                 <label className="rounded-lg border border-[#D7E7E4] bg-white p-2"><span className="block text-[9px] font-bold uppercase text-[#64748B]">Card border</span><input type="color" value={heroLayout.cardBorderColor} onChange={(e) => setHeroLayout((p) => ({ ...p, cardBorderColor: e.target.value }))} className="mt-1 h-8 w-full rounded-md border border-[#D7E7E4]" /></label>
               </div>
               <div className="grid grid-cols-2 gap-2">
-                {([['showVehicleInfoCards','Vehicle info cards'],['showVehicleLabels','Vehicle labels'],['arrowEnabled','Navigation arrows'],['dotsEnabled','Rotation dots']] as const).map(([key,label]) => <label key={key} className="flex items-center justify-between rounded-lg border border-[#D7E7E4] bg-white p-2.5"><span className="text-[10px] font-bold text-[#64748B]">{label}</span><input type="checkbox" checked={Boolean((heroLayout as any)[key])} onChange={(e) => setHeroLayout((p) => ({ ...p, [key]: e.target.checked }))} className="accent-[#176B87]" /></label>)}
+                {([['showVehicleInfoCards','Vehicle info cards'],['showFeaturedRail','Additional featured vehicles'],['showVehicleLabels','Vehicle labels'],['arrowEnabled','Navigation arrows'],['dotsEnabled','Rotation dots']] as const).map(([key,label]) => <label key={key} className="flex items-center justify-between rounded-lg border border-[#D7E7E4] bg-white p-2.5"><span className="text-[10px] font-bold text-[#64748B]">{label}</span><input type="checkbox" checked={key === 'showFeaturedRail' ? (heroLayout.showFeaturedRail ?? config.sectionVisibility.featuredPicks) : Boolean((heroLayout as any)[key])} onChange={(e) => setHeroLayout((p) => ({ ...p, [key]: e.target.checked }))} className="accent-[#176B87]" /></label>)}
               </div>
               <div className="grid grid-cols-2 gap-2 rounded-lg border border-[#D7E7E4] bg-[#F3FBF9] p-2" data-testid="hero-rotation-controls">
                 <label className="flex items-center justify-between rounded-lg border border-[#D7E7E4] bg-white p-2.5"><span className="text-[10px] font-bold text-[#64748B]">Automatic rotation enabled (keeps the duration and all campaigns)</span><input type="checkbox" data-testid="hero-rotation-enabled" checked={heroLayout.rotationEnabled !== false} onChange={(e) => setHeroLayout((p) => ({ ...p, rotationEnabled: e.target.checked }))} className="accent-[#176B87]" /></label>
@@ -397,7 +431,7 @@ export const HomePageAdminPanel: React.FC<HomePageAdminPanelProps> = ({
               <div className="text-[10px] font-black uppercase tracking-wide text-[#64748B]">Per-vehicle hero card message</div>
               <select value={heroCopyVehicleId} onChange={(e) => setHeroCopyVehicleId(e.target.value)} className="w-full rounded-lg border border-[#D7E7E4] px-2.5 py-2 text-xs">
                 <option value="">Select featured vehicle</option>
-                {featuredVehicles.map((vehicle) => <option key={vehicle.id} value={vehicle.id}>{vehicle.year} {vehicle.make} {vehicle.model}{vehicle.isAuction ? ' · Auction' : ''}</option>)}
+                {editorialVehicles.map((vehicle) => <option key={vehicle.id} value={vehicle.id}>{vehicle.year} {vehicle.make} {vehicle.model}{vehicle.isAuction ? ' · Auction' : ''}</option>)}
               </select>
               {heroCopyVehicleId && <div className="space-y-2">
                 <label className="block rounded-lg border border-[#D7E7E4] bg-[#F6FAF9] p-2.5">
@@ -433,7 +467,7 @@ export const HomePageAdminPanel: React.FC<HomePageAdminPanelProps> = ({
                 </div>
                 {(() => {
                   // R-10: choose which of the listing's OWN gallery photos is used in the hero. The listing and its gallery order are never changed.
-                  const gallery = featuredVehicles.find((vehicle) => vehicle.id === heroCopyVehicleId)?.images || [];
+                  const gallery = editorialVehicles.find((vehicle) => vehicle.id === heroCopyVehicleId)?.images || [];
                   if (gallery.length < 2) return <p className="text-[10px] text-[#64748B]">Hero photo: this listing has one photo, so it is used as is.</p>;
                   return (
                     <fieldset className="rounded-xl border border-[#D7E7E4] bg-white p-2.5">

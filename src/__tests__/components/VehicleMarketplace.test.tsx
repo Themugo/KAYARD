@@ -273,15 +273,24 @@ describe('VehicleMarketplace - real inventory grid (redesigned layout)', () => {
   it('a running Super Admin campaign takes over the hero, in the scheduled order (one vehicle per slide)', async () => {
     const car = (id: string, brand: string, model: string) => ({ id, title: `${brand} ${model}`, brand, model, year: 2022, price: 5000000, status: 'available', images: [{ url: `https://res.cloudinary.com/kayard/image/upload/${id}.png` }], location_city: 'Nairobi' });
     vehicleApiMocks.campaignIds.mockResolvedValue(['camp-a', 'camp-b']);
-    vehicleApiMocks.getCarById.mockImplementation(async (id: string) => (id === 'camp-a' ? car('camp-a', 'Campaign', 'Alpha') : car('camp-b', 'Campaign', 'Bravo')));
+    const existing = await vehicleApiMocks.getCars();
+    vehicleApiMocks.getCars.mockImplementation(async (params: any) => params?.ids
+      ? { success: true, data: [car('camp-b', 'Campaign', 'Bravo'), car('camp-a', 'Campaign', 'Alpha')], pagination: { page: 1, limit: 100, total: 2, pages: 1 } }
+      : existing);
     await renderMarketplace({ ...baseProps });
     const view = within(screen.getByTestId('premium-hero'));
     await waitFor(() => expect(view.getAllByText(/Campaign Alpha/)[0]).toBeTruthy());
-    expect(view.queryByText(/Campaign Bravo/)).toBeNull();          // compact hero: the second campaign vehicle is the next slide
+    expect(view.queryByText(/Campaign Bravo/)).toBeNull();
+    const rail = screen.getByTestId('homepage-featured-rail');
+    expect(rail.querySelector('[data-featured-vehicle-id="camp-b"]')).toBeTruthy();
+    expect(rail.querySelector('[data-featured-vehicle-id="camp-a"]')).toBeNull();
+    expect(vehicleApiMocks.getCarById).not.toHaveBeenCalled();
     await waitFor(() => expect(view.getAllByRole('button', { name: /^Show featured vehicle \d+ of 2$/ }).length).toBe(2));
     fireEvent.click(view.getByRole('button', { name: 'Next featured vehicle' }));
     expect(view.getAllByText(/Campaign Bravo/)[0]).toBeTruthy();
     expect(view.queryByText(/Campaign Alpha/)).toBeNull();
+    expect(rail.querySelector('[data-featured-vehicle-id="camp-a"]')).toBeTruthy();
+    expect(rail.querySelector('[data-featured-vehicle-id="camp-b"]')).toBeNull();
     expect(view.queryByText(new RegExp(`${INITIAL_VEHICLES[0].make} ${INITIAL_VEHICLES[0].model}`))).toBeNull();
   });
 
@@ -484,7 +493,7 @@ describe('VehicleMarketplace - real inventory grid (redesigned layout)', () => {
         expect(view.getByText('Admin supporting copy.')).toBeTruthy();
         // Approved 2026-11-19 composition: the hero carries the four functional shortcuts instead of two CTA buttons, so the
         // admin CTA labels are not rendered here (tracked as a Super Admin control gap, see the failure register).
-        const shortcuts = view.getByRole('navigation', { name: 'Marketplace shortcuts' });
+        const shortcuts = screen.getByRole('navigation', { name: 'Marketplace shortcuts' });
         expect(within(shortcuts).getAllByRole('button')).toHaveLength(4);
         expect(view.queryByText('How It Works')).toBeNull();
       });
@@ -493,7 +502,7 @@ describe('VehicleMarketplace - real inventory grid (redesigned layout)', () => {
         await renderMarketplace({ ...baseProps });
         const view = within(mobileHero());
         expect(view.getByRole('heading', { level: 1 }).textContent).toBe('Drive Your Dream Today');
-        const shortcuts = within(view.getByRole('navigation', { name: 'Marketplace shortcuts' }));
+        const shortcuts = within(screen.getByRole('navigation', { name: 'Marketplace shortcuts' }));
         for (const label of [/Find a car/, /Sell a car/, /^Auctions/, /Verified vehicles/]) expect(shortcuts.getByRole('button', { name: label })).toBeTruthy();
       });
 
@@ -646,23 +655,23 @@ describe('VehicleMarketplace - real inventory grid (redesigned layout)', () => {
     }));
 
     await renderMarketplace({ ...baseProps });
-    await waitFor(() => expect(vehicleApiMocks.getCars.mock.calls.at(-1)?.[0]).toEqual(expect.objectContaining({ page: 1, limit: 24 })));
+    await waitFor(() => expect(vehicleApiMocks.getCars.mock.calls.filter(([query]) => !(query as Record<string, unknown>)?.featured && !(query as Record<string, unknown>)?.ids).at(-1)?.[0]).toEqual(expect.objectContaining({ page: 1, limit: 24 })));
 
     fireEvent.click(screen.getByRole('button', { name: 'Next page' }));
-    await waitFor(() => expect(vehicleApiMocks.getCars.mock.calls.at(-1)?.[0]).toEqual(expect.objectContaining({ page: 2, limit: 24 })));
+    await waitFor(() => expect(vehicleApiMocks.getCars.mock.calls.filter(([query]) => !(query as Record<string, unknown>)?.featured && !(query as Record<string, unknown>)?.ids).at(-1)?.[0]).toEqual(expect.objectContaining({ page: 2, limit: 24 })));
 
     const beforeSort = vehicleApiMocks.getCars.mock.calls.length;
     fireEvent.change(screen.getByLabelText('Sort inventory'), { target: { value: 'price-asc' } });
-    await waitFor(() => expect(vehicleApiMocks.getCars.mock.calls.at(-1)?.[0]).toEqual(expect.objectContaining({ page: 1, limit: 24, sort: 'price_asc' })));
+    await waitFor(() => expect(vehicleApiMocks.getCars.mock.calls.filter(([query]) => !(query as Record<string, unknown>)?.featured && !(query as Record<string, unknown>)?.ids).at(-1)?.[0]).toEqual(expect.objectContaining({ page: 1, limit: 24, sort: 'price_asc' })));
     const sortCalls = vehicleApiMocks.getCars.mock.calls.slice(beforeSort).map(([query]) => query as Record<string, unknown>);
     expect(sortCalls.some((query) => query.page === 2 && query.sort === 'price_asc')).toBe(false);
 
     fireEvent.click(screen.getByRole('button', { name: 'Next page' }));
-    await waitFor(() => expect(vehicleApiMocks.getCars.mock.calls.at(-1)?.[0]).toEqual(expect.objectContaining({ page: 2, limit: 24, sort: 'price_asc' })));
+    await waitFor(() => expect(vehicleApiMocks.getCars.mock.calls.filter(([query]) => !(query as Record<string, unknown>)?.featured && !(query as Record<string, unknown>)?.ids).at(-1)?.[0]).toEqual(expect.objectContaining({ page: 2, limit: 24, sort: 'price_asc' })));
 
     const beforePageSize = vehicleApiMocks.getCars.mock.calls.length;
     fireEvent.click(screen.getByRole('button', { name: '48' }));
-    await waitFor(() => expect(vehicleApiMocks.getCars.mock.calls.at(-1)?.[0]).toEqual(expect.objectContaining({ page: 1, limit: 48, sort: 'price_asc' })));
+    await waitFor(() => expect(vehicleApiMocks.getCars.mock.calls.filter(([query]) => !(query as Record<string, unknown>)?.featured && !(query as Record<string, unknown>)?.ids).at(-1)?.[0]).toEqual(expect.objectContaining({ page: 1, limit: 48, sort: 'price_asc' })));
     const pageSizeCalls = vehicleApiMocks.getCars.mock.calls.slice(beforePageSize).map(([query]) => query as Record<string, unknown>);
     expect(pageSizeCalls.some((query) => query.page === 2 && query.limit === 48)).toBe(false);
   });

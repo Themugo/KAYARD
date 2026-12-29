@@ -7,9 +7,9 @@ vi.mock('../../api/api',()=>({api:{get:vi.fn()}}));
 const now='2026-12-27T12:00:00.000Z';
 const entry=(i:number,over:Partial<PartnerEntry>={}):PartnerEntry=>({id:`123e4567-e89b-42d3-a456-42661417400${i}`,name:`Fixture ${i}`,logoUrl:'/api/public-content/partners/logo/'+String(i).repeat(64)+'.png',websiteUrl:'https://example.com',order:i,published:true,createdAt:now,updatedAt:now,...over});
 describe('homepage partners',()=>{
- it('defaults to a blank strip with no invented entries',()=>{
+ it('hides an empty public strip with no invented entries',()=>{
   render(<PartnersStripView content={DEFAULT_PARTNERS}/>);
-  expect(screen.getByRole('region',{name:'Our partners'})).toBeTruthy();
+  expect(screen.queryByRole('region',{name:'Our partners'})).toBeNull();
   expect(screen.queryByRole('img')).toBeNull();
   expect(validatePublicContent('partners',DEFAULT_PARTNERS).ok).toBe(true);
  });

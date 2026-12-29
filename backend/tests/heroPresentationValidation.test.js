@@ -1,4 +1,5 @@
 import { describe, it, expect } from "vitest";
+import { carListQuerySchema } from "../validation/query.schema.js";
 import { validateHeroPresentation, validateHeroCardContent, HERO_NUMERIC_LIMITS, isSafeHeroImageUrl } from "../utils/heroPresentation.js";
 
 describe("hero presentation validation (R-04 / R-08)", () => {
@@ -93,9 +94,24 @@ describe("hero rotation settings (admin-controlled)", () => {
     expect(errors).toEqual([]);
     expect(value).toMatchObject({ rotationEnabled: false, rotationSeconds: 12 });
   });
+  it("accepts an explicitly hidden featured rail and rejects non-booleans", () => {
+    expect(validateHeroPresentation({ showFeaturedRail: false }).value).toMatchObject({ showFeaturedRail: false });
+    expect(validateHeroPresentation({ showFeaturedRail: "false" }).errors.join(" ")).toMatch(/showFeaturedRail/);
+  });
   it("still clamps the slide duration into 3-60 seconds (0 = off)", () => {
     expect(validateHeroPresentation({ rotationSeconds: 1 }).value.rotationSeconds).toBe(3);
     expect(validateHeroPresentation({ rotationSeconds: 900 }).value.rotationSeconds).toBe(60);
     expect(validateHeroPresentation({ rotationSeconds: 0 }).value.rotationSeconds).toBe(0);
+  });
+});
+
+describe("public catalogue batch lookup", () => {
+  const a = "11111111-1111-4111-8111-111111111111";
+  const b = "22222222-2222-4222-8222-222222222222";
+  it("accepts bounded UUID lists only", () => {
+    expect(carListQuerySchema.safeParse({ ids: a + "," + b }).success).toBe(true);
+    for (const ids of ["", "invalid", a + ",", Array(101).fill(a).join(","), [a]]) {
+      expect(carListQuerySchema.safeParse({ ids }).success).toBe(false);
+    }
   });
 });
