@@ -1,0 +1,142 @@
+name: Phase 1 responsive design review
+on:
+  push:
+    branches: [review/design-polish-phase1-20261229]
+permissions:
+  contents: read
+concurrency:
+  group: design-polish-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  visual:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        phase: [before, after]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.22.2'
+          cache: npm
+      - name: Install isolated browser tooling
+        run: |
+          npm ci
+          browser_dir="$RUNNER_TEMP/kayard-browser"
+          mkdir -p "$browser_dir"
+          printf '%s\n' '{"private":true,"dependencies":{"playwright":"1.66.1"}}' > "$browser_dir/package.json"
+          npm --prefix "$browser_dir" install --ignore-scripts --no-audit --no-fund
+          echo "NODE_PATH=$browser_dir/node_modules" >> "$GITHUB_ENV"
+          node "$browser_dir/node_modules/playwright/cli.js" install --with-deps chromium
+      - name: Capture actual application at all widths and themes
+        env:
+          PHASE: ${{ matrix.phase }}
+          VITE_API_URL: /api
+          VITE_SOCKET_URL: http://127.0.0.1:5177
+          BASE_URL: http://127.0.0.1:5177
+        run: |
+          set -euo pipefail
+          mkdir -p design-visual-evidence
+          export EVIDENCE_DIR="$PWD/design-visual-evidence"
+          export FIXTURE_ROOT="$PWD"
+          python3 -m pip install --user Pillow
+          python3 - <<'PYFIX'
+          from PIL import Image
+          from pathlib import Path
+          im=Image.open('public/hero/kayard-red-mazda-cx5-landscaped-reference.png').convert('RGB')
+          # Only test fixture source ratios are changed. Production images remain unmodified.
+          im.crop((540,0,1240,941)).save('design-visual-evidence/fixture-portrait.png')
+          im.crop((0,250,1672,760)).save('design-visual-evidence/fixture-panorama.png')
+          PYFIX
+          export FIXTURE_PORTRAIT="$EVIDENCE_DIR/fixture-portrait.png"
+          export FIXTURE_PANORAMA="$EVIDENCE_DIR/fixture-panorama.png"
+          script="$PWD/e2e/design-polish/responsive_audit.cjs"
+          if [ "$PHASE" = before ]; then
+            git worktree add --detach "$RUNNER_TEMP/kayard-before" a14dd478593e9b0a800ba896439e53bc6dc2b537
+            ln -s "$PWD/node_modules" "$RUNNER_TEMP/kayard-before/node_modules"
+            cd "$RUNNER_TEMP/kayard-before"
+          fi
+          ./node_modules/.bin/vite --host 127.0.0.1 --port 5177 --strictPort >/tmp/design-vite.log 2>&1 &
+          PID=$!
+          trap 'kill "$PID" || true' EXIT
+          for i in {1..60}; do if curl -fs http://127.0.0.1:5177/ >/dev/null; then break; fi; sleep 1; done
+          node "$script"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: design-visual-${{ matrix.phase }}
+          path: design-visual-evidence/
+          retention-days: 14
+          if-no-files-found: warn
+  compare-mobile:
+    if: always()
+    needs: visual
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: design-visual-before
+          path: before
+      - uses: actions/download-artifact@v4
+        with:
+          name: design-visual-after
+          path: after
+      - name: Compare mobile hero protected regions
+        run: |
+          python3 -m pip install --user Pillow
+          python3 - <<'PYCOMPARE'
+          from PIL import Image, ImageChops
+          import json
+          from pathlib import Path
+          def data(phase):
+              return {(r['theme'],r['width']):r for r in json.load(open(f'{phase}/measurements.json'))['results'] if r.get('kind')=='home' and r['width']<1024}
+          b,a=data('before'),data('after')
+          outcomes=[]
+          for key in sorted(set(b)|set(a)):
+              theme,w=key
+              old,new=b.get(key,{}).get('measurements'),a.get(key,{}).get('measurements')
+              record={'theme':theme,'width':w,'regions':[]}
+              if not old or not new:
+                  record['status']='FAIL';outcomes.append(record);continue
+              bm=Image.open(f'before/home-{theme}-{w}-hero.png').convert('RGB')
+              am=Image.open(f'after/home-{theme}-{w}-hero.png').convert('RGB')
+              for region in ('copy','frame'):
+                  def crop(im,m):
+                      x,y=m[region]['x']-m['hero']['x'],m[region]['y']-m['hero']['y']
+                      return im.crop((round(x),round(y),round(x+m[region]['width']),round(y+m[region]['height'])))
+                  x,y=crop(bm,old),crop(am,new)
+                  diff=None if x.size!=y.size else sum(1 for pixel in ImageChops.difference(x,y).getdata() if pixel!=(0,0,0))/max(1,x.width*x.height)
+                  record['regions'].append({'region':region,'before':x.size,'after':y.size,'changedPixelFraction':diff,'pass':diff is not None and diff<=0.005})
+              record['status']='PASS' if all(r['pass'] for r in record['regions']) else 'FAIL'
+              outcomes.append(record)
+          Path('mobile-comparison.json').write_text(json.dumps(outcomes,indent=2))
+          print(json.dumps(outcomes,indent=2))
+          assert len(outcomes)==14 and all(r['status']=='PASS' for r in outcomes),'Mobile protected regions need visual review'
+          PYCOMPARE
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mobile-hero-comparison
+          path: mobile-comparison.json
+          if-no-files-found: warn
+  quality:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.22.2'
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run validate:homepage-convergence
+      - run: npm run build

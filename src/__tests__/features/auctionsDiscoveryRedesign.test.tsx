@@ -30,6 +30,15 @@ describe('canonical auction discovery', () => {
   fireEvent.change(screen.getByLabelText('Maximum bid (KES)'),{target:{value:'150'}});
   expect(container.querySelectorAll('.auction-card')).toHaveLength(1);
  });
+ it('renders a compact truthful empty state without a photographic placeholder',async()=>{
+  svc.fetchList.mockResolvedValue({auctions:[],pagination:{pages:1}});
+  const {container}=view();
+  await screen.findByText('No auctions available yet.');
+  expect(container.querySelector('.auction-new-hero')?.getAttribute('data-has-photo')).toBe('false');
+  expect(container.querySelector('.auction-new-hero-visual')).toBeNull();
+  expect(container.querySelectorAll('.auction-new-empty')).toHaveLength(1);
+  expect(screen.getByRole('button',{name:/Browse marketplace/})).toBeTruthy();
+ });
  it('opens exact existing lot routes for upcoming and completed auctions and does not bid from discovery',async()=>{
   view();await screen.findByText('Showing 1–8 of 11 loaded auctions');
   fireEvent.click(screen.getByRole('tab',{name:/Starting soon/}));fireEvent.click(screen.getByRole('button',{name:/View upcoming auction/}));expect(screen.getByTestId('location').textContent).toBe('/auction/a10');

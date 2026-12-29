@@ -652,7 +652,7 @@ function AppInner() {
             Keep page-history controls on internal routes, but do not insert a
             second navigation band above the homepage hero. */}
         {/* The dealer workspace is full-bleed and carries its own page-history controls in its header. */}
-        {activeNav !== 'marketplace' && activeNav !== 'dealer-dashboard' && activeNav !== 'support' && activeNav !== 'inspections' && <PageJourneyNavigation adminHref={isAdmin ? '/admin' : undefined} />}
+        {activeNav !== 'marketplace' && activeNav !== 'dealer-dashboard' && activeNav !== 'support' && activeNav !== 'inspections' && activeNav !== 'auctions' && activeNav !== 'discovery' && <PageJourneyNavigation adminHref={isAdmin ? '/admin' : undefined} />}
         <Suspense fallback={
           <div className="min-h-[420px] flex items-center justify-center px-6" role="status" aria-live="polite">
             <div className="text-center">

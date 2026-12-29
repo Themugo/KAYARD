@@ -29,12 +29,11 @@ import { useHomePageConfig, ACCENT_THEME_CLASSES, DEFAULT_HOME_PAGE_CONFIG } fro
 import HomePageAdminPanel from './HomePageAdminPanel';
 import AdManagerPanel from '../../AdManager/AdManagerPanel';
 import HeroEditorPanel from '../../HeroEditor/HeroEditorPanel';
-import FeaturedVehicleRail from '../../../components/home/FeaturedVehicleRail';
 import PremiumHero from '../../../components/home/PremiumHero';
 import type { HeroPresentationConfig, HeroShowcaseVehicle } from '../types/heroPresentation';
 import { HERO_EXTRAS_DEFAULTS, normalizeHeroExtras, resolveHeroVehicleDwellMs } from '../types/heroPresentation';
 import { sanitizeHeroPresentation } from '../utils/heroPresentationSafety';
-import { selectHeroVehicles, safeHeroCtaLabel, heroImageFor } from '../utils/heroSelection';
+import { safeHeroCtaLabel, heroImageFor } from '../utils/heroSelection';
 import { Pause, Play, Wrench } from 'lucide-react';
 
 const kenyaOnlyCopy = (value: string) => value.replace(/East Africa/gi, 'Kenya');
@@ -174,7 +173,7 @@ export const VehicleMarketplace: React.FC<VehicleMarketplaceProps> = ({
   // Rotation is timed only in 'auto' mode and only while the admin switch is on; the stored duration is never lost by switching it off.
   // The admin ON/OFF + mode decide whether the hero rotates at all. HOW LONG each car stays is decided per car (heroCardContent[id].displaySeconds),
   // falling back to the global default, and finally to the built-in default so a car can never get stuck on screen with no timer.
-  const heroRotationSwitchOn = heroPresentation.rotationEnabled && heroPresentation.rotationMode === 'auto';
+  const heroRotationSwitchOn = heroPresentation.rotationEnabled;
   const heroRotationMs = heroPresentation.rotationSeconds > 0 ? Math.round(heroPresentation.rotationSeconds * 1000) : 0;
   const [heroCardContent, setHeroCardContent] = useState<Record<string, { eyebrow?: string; message?: string; detail?: string; ctaLabel?: string; ctaLink?: string; heroImage?: string; displaySeconds?: number }>>({});
 
@@ -752,7 +751,7 @@ export const VehicleMarketplace: React.FC<VehicleMarketplaceProps> = ({
         // Hydrate through the public inventory list, not by-ID detail reads,
         // which record views. Preserve canonical campaign order regardless of
         // the order returned by the inventory query.
-        const orderedIds = [...new Set(ids)].slice(0, 12);
+        const orderedIds = [...new Set(ids)];
         const response = await getCars({ page: 1, limit: 100, ids: orderedIds.join(',') }, { force: true });
         if (cancelled) return;
         const byId = new Map((response.data || response.cars || [])
@@ -812,55 +811,20 @@ export const VehicleMarketplace: React.FC<VehicleMarketplaceProps> = ({
     return () => { cancelled = true; };
   }, []);
 
-  const heroVehicles = useMemo(() => {
-    if (!featuredVehicles.length) return [];
-    if (heroFeaturedMode === 'selected') {
-      const selected = heroFeaturedIds
-        .map((id) => featuredVehicles.find((vehicle) => vehicle.id === id))
-        .filter((vehicle): vehicle is Vehicle => Boolean(vehicle));
-      return selected;
+  // One public featured collection. Campaign order and the admin's selected
+  // IDs are priorities, not a second feed or a reason to hide eligible listings.
+  // Wait for selection/campaign resolution before releasing ordinary featured cars.
+  const heroSourceVehicles = useMemo(() => {
+    if (!heroConfigResolved || campaignFeedStatus === 'loading') return [];
+    const byId = new Map<string, Vehicle>();
+    const selected = heroFeaturedMode === 'selected' || heroPresentation.vehicleSource === 'selected'
+      ? heroFeaturedIds.flatMap(id => featuredVehicles.filter(vehicle => vehicle.id === id)) : [];
+    for (const vehicle of [...campaignVehicles, ...selected, ...featuredVehicles]) {
+      if (!byId.has(vehicle.id)) byId.set(vehicle.id, vehicle);
     }
-    return featuredVehicles;
-  }, [featuredVehicles, heroFeaturedIds, heroFeaturedMode]);
-
-  // Curated hero artwork is stored in the existing admin-managed platform_config.hero_presentation
-  // JSON contract. It is presentation-only and is never inserted into cars/listings, counted as
-  // inventory, priced, or sent through a vehicle transaction. Real featured listings take priority;
-  // the curated artwork is used ONLY when there is no real eligible vehicle, and is always labelled illustrative.
-  const heroShowcaseVehicles = useMemo(() => (heroPresentation.showcaseVehicles || [])
-    .filter((item) => item.enabled !== false && Boolean(item.image))
-    .slice(0, 6)
-    .map((item, index) => ({
-      id: item.id || `showcase-vehicle-${index + 1}`,
-      title: `${item.make || 'KAYARD.KE'} ${item.model || 'Showcase'}`.trim(),
-      make: item.make || 'KAYARD.KE', model: item.model || 'Showcase', year: Number(item.year) || 0,
-      vin: '', price: 0, mileage: 0, location: '', bodyStyle: 'SUV' as const,
-      transmission: 'Automatic' as const, fuelType: 'Petrol' as const, engine: '', horsepower: 0,
-      exteriorColor: '', interiorColor: '', condition: 'Locally Used' as const, listingType: 'fixed' as const,
-      images: [item.image], image: item.image, heroMobileImage: item.mobileImage || item.image,
-      description: item.tagline || 'KAYARD.KE visual showcase · not a live listing', features: [],
-      sellerId: '', sellerName: 'KAYARD.KE Visual Showcase', sellerRating: 0, isDealerCertified: false,
-      savedCount: 0, status: 'active' as const, createdAt: '', badge: item.eyebrow || 'VISUAL SHOWCASE',
-      isShowcaseHeroVehicle: true,
-    } as Vehicle & { isShowcaseHeroVehicle: boolean })), [heroPresentation.showcaseVehicles]);
-
-  // Hero source policy: a running campaign, otherwise real featured/selected inventory; absence of eligible inventory has an honest empty state.
-  const heroSelection = useMemo(() => selectHeroVehicles<Vehicle>({
-    campaign: campaignVehicles,
-    // Wait for the admin's public selection and campaign order before exposing ordinary featured inventory.
-    inventory: heroConfigResolved && campaignFeedStatus !== 'loading'
-      ? (heroPresentation.vehicleSource === 'selected' || heroFeaturedMode === 'selected') ? heroVehicles.filter((vehicle) => heroFeaturedIds.includes(vehicle.id)) : heroVehicles
-      : [],
-    // Legacy configuration remains stored; the public home does not display illustrative replacements.
-    showcase: heroConfigResolved && featuredFeedStatus === 'success' && campaignFeedStatus === 'success' ? heroShowcaseVehicles : [],
-    // The new homepage design explicitly requires real listing photos. Legacy artwork stays stored but is not rendered here.
-    showcaseFallbackEnabled: false, // Homepage must show actual listings or an honest empty state.
-  }), [campaignVehicles, campaignFeedStatus, featuredFeedStatus, heroVehicles, heroFeaturedIds, heroShowcaseVehicles, heroConfigResolved, heroPresentation.vehicleSource, heroPresentation.showcaseFallbackEnabled]);
-  // 'single' mode shows only the first eligible vehicle (campaign display order); the server still decides eligibility and order.
-  const heroSourceVehicles = heroPresentation.rotationMode === 'single' ? heroSelection.vehicles.slice(0, 1) : heroSelection.vehicles;
-  // Single-vehicle hero rotation: each campaign/inventory/showcase vehicle gets its own slide.
-  // Source precedence and ordering are still owned by selectHeroVehicles().
-  const heroPairs = useMemo(() => heroSourceVehicles.map((vehicle) => [vehicle]), [heroSourceVehicles]);
+    return [...byId.values()];
+  }, [heroConfigResolved, campaignFeedStatus, campaignVehicles, featuredVehicles, heroFeaturedIds, heroFeaturedMode, heroPresentation.vehicleSource]);
+  const heroPairs = useMemo(() => heroSourceVehicles.map(vehicle => [vehicle]), [heroSourceVehicles]);
   const heroPairCount = Math.max(1, heroPairs.length);
   const [heroPairIndex, setHeroPairIndex] = useState(0);
   /** Failed hero photos are suppressed so the selected slide shows the truthful no-photo board, never a broken icon or fabricated vehicle. */
@@ -1001,6 +965,36 @@ const heroAutoplayAllowed = !prefersReducedMotion && heroRotationSwitchOn && (he
   };
   // Mobile carousel image: the optional high-resolution mobile asset, else the same image desktop uses.
   const heroMobileImageForVehicle = (vehicle?: Vehicle) => heroImageForVehicle(vehicle);
+  // Prefer a real landscape gallery photo for desktop if the existing
+  // editorial/default photo is portrait or square. Mobile retains its exact
+  // original source. Limit preflight to the active slide and own gallery.
+  const [desktopPhoto, setDesktopPhoto] = useState<{ id: string; source: string; url: string } | null>(null);
+  const primaryHeroPhoto = heroImageForVehicle(heroLeftVehicle);
+  useEffect(() => {
+    if (!heroLeftVehicle || !primaryHeroPhoto || !window.matchMedia('(min-width: 1024px)').matches) return;
+    let cancelled = false;
+    const measure = (url: string) => new Promise<number>(resolve => {
+      const photo = new Image();
+      photo.onload = () => resolve(photo.naturalHeight ? photo.naturalWidth / photo.naturalHeight : 0);
+      photo.onerror = () => resolve(0);
+      photo.src = url;
+    });
+    const preferred = async () => {
+      const ratio = await measure(primaryHeroPhoto);
+      if (cancelled || ratio >= 1.35 || heroCardContent[heroLeftVehicle.id]?.heroImage === primaryHeroPhoto) return;
+      for (const url of [...new Set(heroLeftVehicle.images || [])].filter(url => url !== primaryHeroPhoto).slice(0, 8)) {
+        const candidateRatio = await measure(url);
+        if (cancelled) return;
+        if (candidateRatio >= 1.35) {
+          setDesktopPhoto({ id: heroLeftVehicle.id, source: primaryHeroPhoto, url });
+          return;
+        }
+      }
+    };
+    void preferred();
+    return () => { cancelled = true; };
+  }, [heroLeftVehicle?.id, primaryHeroPhoto, heroCardContent]);
+
 
   // Warm the complete hero artwork before it is ever displayed. This is
   // intentionally limited to hero assets so the rest of the marketplace is
@@ -1057,7 +1051,7 @@ const heroAutoplayAllowed = !prefersReducedMotion && heroRotationSwitchOn && (he
       : heroCardContent[vehicle.id]?.detail || vehicle.description || 'Premium vehicle showcase';
   };
 
-  const heroCandidateImage = heroImageForVehicle(heroLeftVehicle);
+  const heroCandidateImage = desktopPhoto && desktopPhoto.id === heroLeftVehicle?.id && desktopPhoto.source === primaryHeroPhoto ? desktopPhoto.url : primaryHeroPhoto;
   const heroHasUsablePhoto = Boolean(heroLeftVehicle && heroCandidateImage && !brokenHeroImages[heroLeftVehicle.id]);
   const heroSourcesPending = !heroConfigResolved || featuredFeedStatus === 'loading' || campaignFeedStatus === 'loading';
   const heroSourcesFailed = featuredFeedStatus === 'error' || campaignFeedStatus === 'error';
@@ -1071,11 +1065,8 @@ const heroAutoplayAllowed = !prefersReducedMotion && heroRotationSwitchOn && (he
 
   const isShowcaseHeroVehicle = (vehicle?: Vehicle) => Boolean((vehicle as (Vehicle & { isShowcaseHeroVehicle?: boolean }) | undefined)?.isShowcaseHeroVehicle);
   const handleHeroVehicleSelect = (vehicle: Vehicle) => {
-    if (isShowcaseHeroVehicle(vehicle)) {
-      document.getElementById('market-results')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      return;
-    }
-    handleVehicleSelect(vehicle);
+    setCurrentPage(1);
+    setFeaturedDestination(vehicle.id);
   };
 
   const heroVehicleEyebrow = (vehicle: Vehicle) => {
@@ -1112,18 +1103,66 @@ const heroAutoplayAllowed = !prefersReducedMotion && heroRotationSwitchOn && (he
     };
   })();
 
-  // The same canonical collection powers both responsive hero presentations
-  // and the additional featured rail. Single-slide mode does not hide the
-  // remaining eligible campaign records. Never repeat the active hero card.
-  const additionalFeatured = useMemo(() => heroSelection.vehicles.filter(vehicle =>
-    !heroSelection.illustrative && (!homeConfig.sectionVisibility.searchTrustCard || vehicle.id !== heroLeftVehicle?.id)
-  ), [heroSelection, heroLeftVehicle?.id, homeConfig.sectionVisibility.searchTrustCard]);
-
-  const featuredRail = (heroPresentation.showFeaturedRail ?? homeConfig.sectionVisibility.featuredPicks) && additionalFeatured.length > 0 ? (
-    <FeaturedVehicleRail vehicles={additionalFeatured} savedVehicles={savedVehicles}
-      onToggleSave={onToggleSave} onView={handleVehicleSelect}
-      onViewAll={() => document.getElementById('market-results')?.scrollIntoView({ behavior: 'smooth', block: 'start' })} />
-  ) : null;
+  // Match featured IDs against the SAME server-side filters as the inventory.
+  // The endpoint supports bounded ID batches but not arbitrary exclusions.
+  // Promote matching records once on page 1, removing them from ordinary pages
+  // only after successful hydration. Server pagination remains authoritative.
+  const featuredIdsKey = !savedOnly && !dealerScope?.id ? heroSourceVehicles.map(v => v.id).join(',') : '';
+  const featuredQueryKey = JSON.stringify({ ...serverQuery, page: 1, limit: 100 });
+  const featuredRequestKey = featuredIdsKey + '|' + featuredQueryKey;
+  const [featuredMatch, setFeaturedMatch] = useState<{ key: string; vehicles: Vehicle[]; failed: boolean }>({ key: '', vehicles: [], failed: false });
+  useEffect(() => {
+    if (!featuredIdsKey) return;
+    let cancelled = false;
+    const ids = featuredIdsKey.split(',');
+    const fetchMatching = async () => {
+      try {
+        const byId = new Map<string, Vehicle>();
+        const query = JSON.parse(featuredQueryKey) as GetCarsParams;
+        for (let offset = 0; offset < ids.length && !cancelled; offset += 100) {
+          const batch = ids.slice(offset, offset + 100);
+          const result = await getCars({ ...query, ids: batch.join(',') });
+          for (const car of result.data || result.cars || []) {
+            const vehicle = mapBackendCarToVehicle(car);
+            if (batch.includes(vehicle.id) && (!car.status || car.status === 'available')) byId.set(vehicle.id, vehicle);
+          }
+        }
+        if (!cancelled) {
+          // Within a featured group retain campaign priority for the default
+          // sort; explicit sort choices order the group as well as inventory.
+          const ordered = query.sort === 'newest' ? ids.flatMap(id => byId.has(id) ? [byId.get(id)!] : []) : [...byId.values()];
+          const byNumber = (a: Vehicle, b: Vehicle) => {
+            if (query.sort === 'price_asc') return a.price - b.price;
+            if (query.sort === 'price_desc') return b.price - a.price;
+            if (query.sort === 'year_desc') return b.year - a.year;
+            if (query.sort === 'mileage_asc') return a.mileage - b.mileage;
+            return 0; // the existing endpoint supplies other sort orders
+          };
+          setFeaturedMatch({ key: featuredRequestKey, vehicles: ordered.sort(byNumber), failed: false });
+        }
+      } catch {
+        // Do not suppress any catalogue rows when promotion hydration fails.
+        if (!cancelled) setFeaturedMatch({ key: featuredRequestKey, vehicles: [], failed: true });
+      }
+    };
+    void fetchMatching();
+    return () => { cancelled = true; };
+  }, [featuredIdsKey, featuredQueryKey, featuredRequestKey, serverRetryKey]);
+  const matchingFeatured = featuredIdsKey && featuredMatch.key === featuredRequestKey ? featuredMatch.vehicles : [];
+  const matchingFeaturedIds = useMemo(() => new Set(matchingFeatured.map(v => v.id)), [matchingFeatured]);
+  const ordinaryVehicles = useMemo(() => paginatedVehicles.filter(v => !matchingFeaturedIds.has(v.id)), [paginatedVehicles, matchingFeaturedIds]);
+  const featuredOnPage = currentPage === 1 ? matchingFeatured : [];
+  const [featuredDestination, setFeaturedDestination] = useState<string | null>(null);
+  useEffect(() => {
+    if (!featuredDestination || currentPage !== 1 || refreshing || isLoading || (featuredIdsKey && featuredMatch.key !== featuredRequestKey)) return;
+    const selected = Array.from(document.querySelectorAll<HTMLElement>('[data-catalogue-vehicle]')).find(el => el.dataset.catalogueVehicle === featuredDestination);
+    const destination = selected || document.getElementById('featured-vehicles') || document.getElementById('market-results');
+    if (destination) {
+      destination.focus({ preventScroll: true });
+      destination.scrollIntoView?.({ behavior: prefersReducedMotion ? 'auto' : 'smooth', block: 'start' });
+    }
+    setFeaturedDestination(null);
+  }, [featuredDestination, currentPage, refreshing, isLoading, featuredIdsKey, featuredMatch.key, featuredRequestKey, matchingFeatured, prefersReducedMotion]);
 
   const homepageLiveAuctionCount = useMemo(
     () => serverVehicles.filter((vehicle) => vehicle.isAuction).length,
@@ -1202,9 +1241,14 @@ const heroAutoplayAllowed = !prefersReducedMotion && heroRotationSwitchOn && (he
   });
 
   const gridItemsWithSponsors = useMemo(() => {
-    const items: ({ type: 'vehicle'; vehicle: Vehicle } | { type: 'sponsor'; sponsor: MarketingCardData })[] = [];
+    const items: ({ type: 'vehicle'; vehicle: Vehicle } | { type: 'sponsor'; sponsor: MarketingCardData } | { type: 'heading'; featured: boolean })[] = [];
     let sponsorIndex = 0;
-    paginatedVehicles.forEach((v, i) => {
+    if (featuredOnPage.length) {
+      items.push({ type: 'heading', featured: true });
+      featuredOnPage.forEach(vehicle => items.push({ type: 'vehicle', vehicle }));
+      if (ordinaryVehicles.length) items.push({ type: 'heading', featured: false });
+    }
+    ordinaryVehicles.forEach((v, i) => {
       if (homeConfig.sectionVisibility.sponsorCardsInGrid && i > 0 && i % 4 === 0 && midGridAds.length > 0) {
         items.push({ type: 'sponsor', sponsor: mapAdSlotToMarketingCard(midGridAds[sponsorIndex % midGridAds.length]) });
         sponsorIndex += 1;
@@ -1212,7 +1256,7 @@ const heroAutoplayAllowed = !prefersReducedMotion && heroRotationSwitchOn && (he
       items.push({ type: 'vehicle', vehicle: v });
     });
     return items;
-  }, [paginatedVehicles, homeConfig.sectionVisibility.sponsorCardsInGrid, midGridAds]);
+  }, [featuredOnPage, ordinaryVehicles, homeConfig.sectionVisibility.sponsorCardsInGrid, midGridAds]);
 
   return (
     <div className="kayard-homepage classic-teal-home w-full min-w-0 space-y-0 pb-32 sm:pb-20">
@@ -1237,7 +1281,6 @@ const heroAutoplayAllowed = !prefersReducedMotion && heroRotationSwitchOn && (he
       {!savedOnly && homeConfig.sectionVisibility.searchTrustCard && (
         <PremiumHero
           separateDiscovery
-          discoveryContent={featuredRail}
           environment={heroPresentation.backgroundUrl ? 'custom' : 'brand'}
           shortcuts={[
             { label: 'Find a Car', ariaLabel: 'Find a car — browse vehicle inventory', icon: <Search size={25} strokeWidth={2} />, onClick: () => { document.getElementById('market-results')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); } },
@@ -1274,9 +1317,10 @@ const heroAutoplayAllowed = !prefersReducedMotion && heroRotationSwitchOn && (he
               // Price of the same record, shown only when it carries a valid one; auctions show their bid state in the detail line instead.
               price: !showcase && !v.isAuction && v.price > 0 ? formatPriceM(v.price) : undefined,
               broken: false,
-              ariaLabel: showcase ? `Browse vehicles. ${v.make} ${v.model} is illustrative artwork, not a listing` : `View ${v.year} ${v.make} ${v.model}`,
+              ariaLabel: showcase ? `Browse vehicles. ${v.make} ${v.model} is illustrative artwork, not a listing` : `View featured cars — ${v.year} ${v.make} ${v.model}`,
             };
           })() : undefined}
+          listingLabel="View featured cars"
           onVehicleSelect={() => heroLeftVehicle && handleHeroVehicleSelect(heroLeftVehicle)}
           onVehicleBroken={() => heroLeftVehicle && setBrokenHeroImages((prev) => (prev[heroLeftVehicle.id] ? prev : { ...prev, [heroLeftVehicle.id]: true }))}
           slideCount={heroPairCount}
@@ -1285,7 +1329,7 @@ const heroAutoplayAllowed = !prefersReducedMotion && heroRotationSwitchOn && (he
           onNext={() => changeHeroPair(heroPairIndex + 1)}
           onGo={changeHeroPair}
           showArrows={heroPresentation.arrowEnabled && heroPairCount > 1}
-          showDots={heroPresentation.dotsEnabled}
+          showDots={heroPresentation.dotsEnabled || (!heroPresentation.arrowEnabled && !heroAutoplayAllowed)}
           autoplay={heroAutoplayAllowed}
           paused={heroUserPaused}
           onTogglePause={() => setHeroUserPaused((paused) => !paused)}
@@ -1303,9 +1347,7 @@ const heroAutoplayAllowed = !prefersReducedMotion && heroRotationSwitchOn && (he
         />
       )}
 
-      {!savedOnly && !homeConfig.sectionVisibility.searchTrustCard && featuredRail}
-
-      <div className="w-full min-w-0 px-0 pt-5 flex gap-0 lg:gap-4 items-start" id="market-results">
+      <div className="w-full min-w-0 px-0 pt-5 flex gap-0 lg:gap-4 items-start" id="market-results" tabIndex={-1}>
         {/* Left floating ad rail - its own column, never overlapping
             the search/filter/grid content next to it. */}
         <FloatingAdRail placement="left_rail" />
@@ -1589,7 +1631,7 @@ const heroAutoplayAllowed = !prefersReducedMotion && heroRotationSwitchOn && (he
                   Retry inventory
                 </button>
               </div>
-            ) : filteredVehicles.length === 0 ? (
+            ) : filteredVehicles.length === 0 && featuredOnPage.length === 0 ? (
               <div className="text-center py-16 bg-white border border-dashed border-[#D7E7E4] rounded-2xl">
                 <Search className="w-8 h-8 text-[#BDE5DE] mx-auto mb-3" />
                 {!savedOnly && serverTotal === 0 && !Object.entries(serverQuery).some(([key, value]) => !['page', 'limit', 'sort'].includes(key) && !(key === 'minPrice' && value === 50000)) ? (
@@ -1637,7 +1679,13 @@ const heroAutoplayAllowed = !prefersReducedMotion && heroRotationSwitchOn && (he
                     </button>
                   </div>
                 )}
+                {ordinaryVehicles.length === 0 && !featuredOnPage.length && matchingFeatured.length > 0 && (
+                  <p className="kayard-catalogue-heading">The featured cars on this page are shown at the start of the catalogue. <button className="underline" onClick={() => { setFeaturedDestination(matchingFeatured[0].id); setCurrentPage(1); }}>View featured cars</button></p>
+                )}
                 {gridItemsWithSponsors.map((item, idx) => {
+                  if (item.type === 'heading') {
+                    return <h2 key={item.featured ? 'featured-heading' : 'inventory-heading'} id={item.featured ? 'featured-vehicles' : undefined} tabIndex={item.featured ? -1 : undefined} className="kayard-catalogue-heading">{item.featured ? 'Featured vehicles' : 'More vehicles'}</h2>;
+                  }
                   if (item.type === 'sponsor') {
                     return <MarketingCard key={`sponsor-${idx}`} data={item.sponsor} />;
                   }
@@ -1668,6 +1716,8 @@ const heroAutoplayAllowed = !prefersReducedMotion && heroRotationSwitchOn && (he
                   return (
                     <article
                       key={v.id}
+                      data-catalogue-vehicle={v.id}
+                      tabIndex={-1}
                       data-layout={viewMode}
                       className={`kayard-vehicle-card group bg-white border border-[#D7E7E4] rounded-2xl overflow-hidden flex shadow-[0_6px_22px_rgba(11,29,58,0.055)] hover:shadow-[0_14px_34px_rgba(11,29,58,0.12)] hover:-translate-y-0.5 hover:border-[#176B87]/45 transition-all duration-200 ${viewMode === 'list' ? 'flex-col md:flex-row' : 'flex-col'}`}
                     >
@@ -1797,7 +1847,7 @@ const heroAutoplayAllowed = !prefersReducedMotion && heroRotationSwitchOn && (he
                 data-testid="inventory-pagination"
               >
                 <p className="text-xs font-medium text-[#64748B]" aria-live="polite" data-testid="pagination-summary">
-                  Showing <strong className="font-extrabold text-navy-900">{Math.min((currentPage - 1) * pageSize + 1, serverTotal)}–{Math.min(currentPage * pageSize, serverTotal)}</strong> of <strong className="font-extrabold text-navy-900">{serverTotal.toLocaleString()}</strong> vehicles
+                  {matchingFeatured.length > 0 ? <>Page <strong>{currentPage}</strong> of <strong>{totalPages}</strong> · {serverTotal.toLocaleString()} matching vehicles · {featuredOnPage.length + ordinaryVehicles.length} shown here</> : <>Showing <strong className="font-extrabold text-navy-900">{Math.min((currentPage - 1) * pageSize + 1, serverTotal)}–{Math.min(currentPage * pageSize, serverTotal)}</strong> of <strong className="font-extrabold text-navy-900">{serverTotal.toLocaleString()}</strong> vehicles</>}
                 </p>
                 {totalPages > 1 && (
                   <div className="flex items-center justify-between gap-1.5 sm:justify-end" data-testid="pagination-controls">
@@ -1894,7 +1944,7 @@ const heroAutoplayAllowed = !prefersReducedMotion && heroRotationSwitchOn && (he
           vehicleId={contactVehicle.id}
           title={contactVehicle.title}
           onClose={() => setContactVehicle(null)}
-          onOpenListing={() => { const v = [...filteredVehicles, ...vehicles].find((x) => x.id === contactVehicle.id); setContactVehicle(null); if (v) handleVehicleSelect(v); }}
+          onOpenListing={() => { const v = [...matchingFeatured, ...filteredVehicles, ...vehicles].find((x) => x.id === contactVehicle.id); setContactVehicle(null); if (v) handleVehicleSelect(v); }}
         />
       )}
 

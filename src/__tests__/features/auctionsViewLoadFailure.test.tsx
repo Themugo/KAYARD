@@ -37,7 +37,7 @@ describe('AuctionsView load failure handling', () => {
     svc.fetchList.mockRejectedValue(boom());
     renderView();
     await screen.findByText('Live auctions are temporarily unavailable');
-    expect(screen.queryByText(/The auction floor is quiet right now/)).toBeNull();
+    expect(screen.queryByText(/No live auctions right now/i)).toBeNull();
     expect(screen.queryByText('Nothing live this moment.')).toBeNull();
     expect(screen.getByText(/Live auctions are temporarily unavailable/)).toBeTruthy();
   });
@@ -72,10 +72,10 @@ describe('AuctionsView load failure handling', () => {
     expect(screen.queryByText(/Internal server error/)).toBeNull();
   });
 
-  it('a genuinely empty, healthy backend still says the floor is quiet', async () => {
+  it('a genuinely empty, healthy feed reports no live auctions', async () => {
     svc.fetchList.mockResolvedValue({ auctions: [] });
     renderView();
-    await waitFor(() => expect(screen.getAllByText(/auction floor is quiet right now/i).length).toBeGreaterThan(0));
+    await waitFor(() => expect(screen.getAllByText(/no live auctions right now/i).length).toBeGreaterThan(0));
     expect(screen.queryByText(/could not be loaded/)).toBeNull();
   });
 
@@ -86,7 +86,7 @@ describe('AuctionsView load failure handling', () => {
     renderView();
     await screen.findByText(/Live auction data could not be loaded/);
     expect(screen.getByRole('tab', { name: /Live now/ }).textContent).toContain('—');
-    expect(screen.queryByText('The auction floor is quiet right now.')).toBeNull();
+    expect(screen.queryByText('No live auctions right now.')).toBeNull();
     // The live failure must not blank the completed list: switch tab and confirm its real record is still present.
     fireEvent.click(screen.getByRole('tab', { name: /Completed/ }));
     expect((await screen.findAllByText('Nissan X-Trail')).length).toBeGreaterThan(0);
