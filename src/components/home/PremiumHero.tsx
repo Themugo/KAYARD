@@ -123,6 +123,9 @@ export default function PremiumHero(p: PremiumHeroProps) {
     const shape = ratio > 2.7 ? 'panorama' : ratio > 1.35 ? 'landscape' : ratio < 0.85 ? 'portrait' : 'square';
     image.dataset.sourceShape = shape;
     canvas.dataset.sourceShape = shape;
+    // Only the desktop marketplace stylesheet consumes this value. Keep the
+    // photo's native ratio available to its layout, not to the phone fitting.
+    canvas.closest<HTMLElement>('.kk-hero')?.style.setProperty('--kk-photo-ratio', String(ratio));
     const frameRatio = canvas.clientWidth && canvas.clientHeight ? canvas.clientWidth / canvas.clientHeight : ratio;
     const mismatch = Math.max(ratio / frameRatio, frameRatio / ratio);
     canvas.dataset.imageFit = shape !== 'landscape' || mismatch > 1.28 ? 'contain' : 'cover';
