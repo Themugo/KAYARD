@@ -80,16 +80,17 @@ check('REFUND: no one else is e-mailed when the dealer records it', mails().slic
 // ---- 4. success fee -> dealer told (once)
 const { setAuctionPlatformPolicy, getAuctionPlatformPolicy } = await import('../../backend/services/auctionPlatformPolicy.service.js');
 const p0 = await getAuctionPlatformPolicy();
-await setAuctionPlatformPolicy({ config: { ...p0, successFeePercent: 3 }, actorId: adm.id });
+await setAuctionPlatformPolicy({ config: { ...p0, successFeeMode:"fixed", successFeeActive:true, successFeeFixedKes:8000, successFeeEffectiveAt:"2026-01-01T00:00:00Z", feeChangeReason:"Disposable communications fixture" }, actorId: adm.id });
 const setupId = q(`select id from auction_setups where car_id='${car}'`);
 const outcome = q(`insert into auction_outcomes(car_id,auction_setup_id,organizer_id,status,winner_user_id,winning_amount,reserve_met,settlement_mode) values ('${car}','${setupId}','${A.id}','payment_due','${W.id}',2500000,true,'direct') returning id`).split('\n')[0];
 const { accrueSuccessFee } = await import('../../backend/services/auctionSuccessFee.service.js');
 await sleep(1500); m0 = mails().length;
-const fee = await accrueSuccessFee({ outcome: { id: outcome, status: 'payment_due', carId: car, organizerId: A.id, winnerUserId: W.id, winningAmount: 2500000 } });
+q(`update auction_outcomes set status='completed',payment_status='paid',collection_status='collected',transfer_status='completed',completed_at=now() where id='${outcome}'`);
+const fee = await accrueSuccessFee({ outcome: { id: outcome, status: 'completed' } });
 await sleep(2500);
-check('FEE: 3% of 2,500,000 = 75,000 accrued', fee?.feeAmount === 75000, fee);
+check('FEE: fixed fee = 8,000 accrued after completed sale', fee?.feeAmount === 8000, fee);
 check('FEE: the dealer is e-mailed once about the fee, and nobody else', mailsTo(A.email, m0).length === 1 && mails().slice(m0).every((m) => to(m) === A.email), mails().slice(m0).map(to));
-await setAuctionPlatformPolicy({ config: p0, actorId: adm.id });
+await setAuctionPlatformPolicy({ config: {...p0,successFeePolicyVersion:(await getAuctionPlatformPolicy()).successFeePolicyVersion,feeChangeReason:"Restore disposable fixture policy"}, actorId: adm.id });
 
 
 // ---- 6. LIVE ROOM: registrants told at start; only the displaced leader is told outbid (manual and proxy); insiders are blocked

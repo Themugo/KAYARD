@@ -36,17 +36,17 @@ describe("bid commitment routing", () => {
     expect(r.destination).toBeNull();
     expect(stk).toHaveBeenCalledWith("0712345678", 5000, { accountReference: "KY0000000123", transactionDesc: "Bid commitment" });
   });
-  it("unverifiable seller type fails safe to KAYARD-held", async () => {
+  it("unverifiable seller type refuses payment without initiating an STK", async () => {
     gate.mockRejectedValue(new Error("down"));
     const r = await initiateBidSecurity({ auctionId: CAR, userId: "u1", phone: "0712345678", amount: 5000 });
-    expect(r.recipient).toBe("platform");
+    expect(r).toMatchObject({ success: false, code: "COLLECTION_UNAVAILABLE" });
+    expect(stk).not.toHaveBeenCalled();
   });
-  it("dealer: recipient account recorded, still a per-car reference", async () => {
+  it("dealer: refuses an unverified destination instead of relying on configured account text", async () => {
     gate.mockResolvedValue({ eligible: true, scope: "not_private_seller" });
     const r = await initiateBidSecurity({ auctionId: CAR, userId: "u1", phone: "0712345678", amount: 5000 });
-    expect(r.recipient).toBe("organizer");
-    expect(r.destination).toBe("SCAMMER-TILL");
-    expect(r.accountReference).toBe("KY0000000123");
+    expect(r).toMatchObject({ success: false, code: "COLLECTION_UNAVAILABLE" });
+    expect(stk).not.toHaveBeenCalled();
   });
   it("manual collection never initiates an automated STK", async () => {
     db.findOne.mockResolvedValueOnce({publication_status:"published",config:{commitment:{collectionMode:"manual"}}});
@@ -67,9 +67,9 @@ describe("dealer-direct collection", () => {
     gate.mockResolvedValue({ eligible: true, scope: "not_private_seller" });
     dealerCollection.mockResolvedValueOnce({ overrides, kind: "till", shortcode: "174379" });
     const r = await initiateBidSecurity({ auctionId: CAR, userId: "u1", phone: "0712345678", amount: 5000, holdId: null });
-    expect(r.custody).toBe("kayard");
+    expect(r).toMatchObject({ success: false, code: "COLLECTION_UNAVAILABLE" });
     expect(dealerCollection).not.toHaveBeenCalled();
-    expect(stk).toHaveBeenCalledWith("0712345678", 5000, { accountReference: "KY0000000123", transactionDesc: "Bid commitment" });
+    expect(stk).not.toHaveBeenCalled();
   });
   it("verified dealer account: STK uses dealer credentials only when owner enables the migrated flow", async () => {
     process.env.AUCTION_DEALER_DIRECT_COLLECTION_ENABLED = "true";
@@ -77,17 +77,35 @@ describe("dealer-direct collection", () => {
     dealerCollection.mockResolvedValueOnce({ overrides, kind: "till", shortcode: "174379" });
     const r = await initiateBidSecurity({ auctionId: CAR, userId: "u1", phone: "0712345678", amount: 5000, holdId: null });
     expect(r.custody).toBe("dealer");
+    expect(r.destination).toBe("522522");
+    expect(r.accountReference).toBe("KY0000000123");
     expect(stk).toHaveBeenCalledWith("0712345678", 5000, { ...overrides, accountReference: "KY0000000123", transactionDesc: "Bid commitment" });
   });
   it("exposes the same effective custody to the public room as the STK route", async () => {
     const setup = { organizer_id: "d1", config: { commitment: { recipient: "organizer" } } };
-    expect((await resolveAutomatedCommitmentRoute(setup, false)).custody).toBe("kayard");
+    expect(await resolveAutomatedCommitmentRoute(setup, false)).toMatchObject({ blocked: true, custody: null });
     process.env.AUCTION_DEALER_DIRECT_COLLECTION_ENABLED = "true";
     dealerCollection.mockResolvedValueOnce({ overrides, kind: "till", shortcode: "174379" });
     expect((await resolveAutomatedCommitmentRoute(setup, false)).custody).toBe("dealer");
     expect((await resolveAutomatedCommitmentRoute(setup, true)).custody).toBe("kayard");
     dealerCollection.mockResolvedValueOnce(null);
-    expect((await resolveAutomatedCommitmentRoute(setup, false)).custody).toBe("kayard");
+    expect(await resolveAutomatedCommitmentRoute(setup, false)).toMatchObject({ blocked: true, custody: null });
+  });
+  it("missing and unreadable dealer accounts never launch an STK", async () => {
+    process.env.AUCTION_DEALER_DIRECT_COLLECTION_ENABLED = "true";
+    gate.mockResolvedValue({ eligible: true, scope: "not_private_seller" });
+    for (const bad of [() => dealerCollection.mockResolvedValueOnce(null), () => dealerCollection.mockRejectedValueOnce(new Error("storage unavailable"))]) {
+      bad();
+      const r = await initiateBidSecurity({ auctionId: CAR, userId: "u1", phone: "0712345678", amount: 5000 });
+      expect(r).toMatchObject({ success: false, code: "COLLECTION_UNAVAILABLE" });
+      expect(stk).not.toHaveBeenCalled();
+    }
+  });
+  it("explicit platform recipient is not authorised for a dealer auction", async () => {
+    process.env.AUCTION_DEALER_DIRECT_COLLECTION_ENABLED = "true";
+    const route = await resolveAutomatedCommitmentRoute({ organizer_id: "dealer", config: { commitment: { recipient: "platform" } } }, false);
+    expect(route).toMatchObject({ blocked: true, custody: null });
+    expect(dealerCollection).not.toHaveBeenCalled();
   });
   it("private seller never reaches the dealer account lookup", async () => {
     gate.mockResolvedValue({ eligible: true, scope: "private_seller_proposal" });

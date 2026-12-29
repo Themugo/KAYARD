@@ -5,6 +5,7 @@ import { getAuctionPlatformPolicy, enforceAuctionPlatformPolicy, getDealerAuctio
 import { assertPrivateSellerAuctionEligible } from './privateSellerAuctionEligibility.service.js';
 import { getDealerPaymentAccount } from "./dealerPaymentAccount.service.js";
 import { listForBuyer } from './dealerBalancePaymentMethods.service.js';
+import { resolveAutomatedCommitmentRoute } from "./auctionCollectionRouting.service.js";
 import { assertOwnerMayAuction } from './personalAuctionGrant.service.js';
 
 // Phase 14.9: an auction configuration may only be created or changed while the vehicle is a live, unsold, unreserved listing with no
@@ -45,7 +46,7 @@ export async function saveAuctionSetup({ carId, userId, body, req }) {
 
   const config = normalizeAuctionSetup(body.config || body);
   const owner = await findById("users", userId);
-  const validationErrors = [...validateConfig(config, { ownerRole: owner?.role ?? null }), ...enforceAuctionPlatformPolicy(config, await getAuctionPlatformPolicy())];
+  const validationErrors = [...validateConfig(config, { ownerRole: owner?.role ?? null }), ...enforceAuctionPlatformPolicy(config, await getAuctionPlatformPolicy(), owner?.role)];
   const readiness = vehicleReadiness(car, config);
   const status = validationErrors.length === 0 && readiness.publishable ? "ready" : "draft";
   const payload = {
@@ -74,13 +75,17 @@ export async function publishAuctionSetup({ carId, userId, req }) {
   assertAuctionSetupAllowed(car);
   const config = normalizeAuctionSetup(setup.config || {});
   const owner = await findById("users", userId);
-  const validationErrors = [...validateConfig(config, { ownerRole: owner?.role ?? null }), ...enforceAuctionPlatformPolicy(config, await getAuctionPlatformPolicy())];
+  const validationErrors = [...validateConfig(config, { ownerRole: owner?.role ?? null }), ...enforceAuctionPlatformPolicy(config, await getAuctionPlatformPolicy(), owner?.role)];
   if (car.status !== "available") validationErrors.push("Publish the vehicle listing before publishing its auction.");
   if (!(Date.parse(config.startsAt) > Date.now())) validationErrors.push("Auction start must be in the future.");
   if (config.registrationDeadline && !(Date.parse(config.registrationDeadline) > Date.now())) validationErrors.push("Registration deadline must be in the future.");
   if (config.biddingMode === "commitment_only") {
     if (owner?.role !== "dealer") validationErrors.push("Commitment-only bidding is available to dealerships only.");
     if (config.commitment?.collectionMode !== "manual" && config.settlement?.mode === "direct" && !(await listForBuyer(userId)).length) validationErrors.push("Configure an enabled dealer balance payment method in Banking first.");
+  }
+  if (owner?.role === "dealer" && config.commitment?.required && config.commitment?.collectionMode !== "manual") {
+    const route = await resolveAutomatedCommitmentRoute({ organizer_id: userId, config }, false);
+    if (route.blocked) validationErrors.push(route.reason);
   }
   if (config.commitment?.collectionMode === "manual") {
     const account = await getDealerPaymentAccount(userId);

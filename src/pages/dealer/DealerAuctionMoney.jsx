@@ -133,7 +133,7 @@ export default function DealerAuctionMoney() {
       {fees?.fees.map((f) => (
         <div key={f.id} style={card}>
           <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap' }}>
-            <div><strong>{f.carTitle || 'Auction sale'}</strong><div style={{ fontSize: 13, color: '#64748b' }}>Sold at {formatKES(f.winningAmount)} · {f.ratePercent}% platform fee</div></div>
+            <div><strong>{f.carTitle || 'Auction sale'}</strong><div style={{ fontSize: 13, color: '#64748b' }}>Sold at {formatKES(f.winningAmount)} · {f.calculation?.policy?.successFeeMode === 'fixed' ? 'Fixed dealer fee' : f.calculation?.policy?.successFeeMode === 'above_reserve' ? `${f.ratePercent}% above reserve` : `${f.ratePercent}% legacy fee`}</div></div>
             <div style={{ textAlign: 'right' }}><strong>{formatKES(f.feeAmount)}</strong><div><Status s={f.status} /></div></div>
           </div>
         </div>

@@ -1,6 +1,6 @@
 import { assertRegistrationWindow, registrationWindowOpen } from "./auctionWindow.js";
 import { bidderNumber } from "../utils/bidderIdentity.js";
-import { assertNotDealershipInsider } from "./auctionConflictOfInterest.service.js";
+import { assertNotDealershipInsider, isDealershipInsider } from "./auctionConflictOfInterest.service.js";
 import crypto from "crypto";
 import { findById, findOne, create, update } from "../db/index.js";
 import { logActionFromReq } from "../utils/securityLogger.js";
@@ -26,6 +26,7 @@ async function getContext(auctionId, userId) {
 export function evaluateEligibility(user, config) {
   const req = config.bidderRequirements || {};
   const checks = [
+    { id: "personal_account", required: true, ok: ["user", "individual_seller"].includes(user?.role) },
     { id: "phone_verified", required: req.phoneVerified !== false, ok: Boolean(user?.phone && user?.phoneVerified) },
     { id: "email_verified", required: Boolean(req.emailVerified), ok: Boolean(user?.email && user?.emailVerified) },
     { id: "identity_verified", required: Boolean(req.identityVerified), ok: String(user?.verificationStatus || "").toLowerCase() === "verified" || Boolean(user?.identityVerified) },
@@ -64,6 +65,7 @@ export async function registerForAuction({ auctionId, userId, body, req }) {
   if (!car || !setup) throw Object.assign(new Error("Auction is not configured"), { status: 404 });
   if (setup.publication_status !== "published") throw Object.assign(new Error("Auction registration is not open"), { status: 409 });
   const config = normalizeAuctionSetup(setup.config || {});
+  if (!["user", "individual_seller"].includes(user?.role)) throw Object.assign(new Error("An existing Personal Account is required to register for bidding"), { status: 403, code: "PERSONAL_ACCOUNT_REQUIRED" });
   assertRegistrationWindow(car, setup);
   if (String(car.dealer || car.dealer_id) === String(userId)) throw Object.assign(new Error("Auction organizer cannot register as a bidder"), { status: 403 });
   await assertNotDealershipInsider({ dealerId: car.dealer || car.dealer_id, userId });
@@ -104,6 +106,7 @@ export async function refreshBidderEligibility({ auctionId, userId, req }) {
   if (registration.status !== "pending_eligibility") {
     return { registration, unchanged: true };
   }
+  await assertNotDealershipInsider({ dealerId: car.dealer || car.dealer_id, userId });
   const eligibility = evaluateEligibility(user, config);
   if (!eligibility.eligible) {
     const updated = await update("auction_registrations", registration.id, {
@@ -140,6 +143,7 @@ export async function initiateRegistrationCommitment({ auctionId, userId, req })
   if (registration.status !== "pending_commitment") throw Object.assign(new Error("Registration is not awaiting commitment"), { status: 409 });
   assertRegistrationWindow(car, setup);
   const config = normalizeAuctionSetup(setup?.config || {});
+  await assertNotDealershipInsider({ dealerId: car.dealer || car.dealer_id, userId });
   if (!evaluateEligibility(user, config).eligible) throw Object.assign(new Error("Complete current account verification before paying commitment"), { status: 403 });
   if (config.commitment?.collectionMode === "manual") throw Object.assign(new Error("Use manual payment instructions and submit your receipt"), { status: 409, code: "MANUAL_COLLECTION_REQUIRED" });
   const amount = commitmentAmount(config);
@@ -159,7 +163,7 @@ export async function initiateRegistrationCommitment({ auctionId, userId, req })
   if (!result.success) {
     const latest = await findById("auction_registrations", registration.id);
     if (latest?.commitment_status === "payment_pending") await update("auction_registrations", registration.id, { commitment_status: "failed" });
-    throw Object.assign(new Error(result.message || "Unable to initiate commitment"), { status: 502 });
+    throw Object.assign(new Error(result.message || "Unable to initiate commitment"), { status: result.code === "COLLECTION_UNAVAILABLE" ? 409 : 502, code: result.code });
   }
   await create("auction_registration_events", { registration_id: registration.id, event_type: "commitment_initiated", actor_id: userId, metadata: { amount, checkoutID: result.checkoutID } });
   return { ...result, registration: await findById("auction_registrations", registration.id) };
@@ -204,8 +208,13 @@ export async function finalizeCommitmentRegistration({ checkoutRequestID, succes
     return expired;
   }
   const eligibility = evaluateEligibility(user, normalizeAuctionSetup(setup.config || {}));
+  const insider = await isDealershipInsider(car.dealer || car.dealer_id, registration.bidder_id);
+  if (insider) {
+    eligibility.eligible = false;
+    eligibility.blockers.push("auction_insider");
+  }
   if (!eligibility.eligible) {
-    const blockedStatus = eligibility.blockers.includes("account_not_banned") ? "suspended" : "pending_eligibility";
+    const blockedStatus = eligibility.blockers.some(b => ["account_not_banned", "personal_account", "auction_insider"].includes(b)) ? "suspended" : "pending_eligibility";
     const updatedBlocked = await update("auction_registrations", registration.id, {
       commitment_status: "satisfied",
       commitment_transaction_id: tx.id,
@@ -228,8 +237,9 @@ export async function finalizeCommitmentRegistration({ checkoutRequestID, succes
 }
 
 export async function assertBidderAuthorized({ auctionId, userId }) {
-  const { setup, user } = await getContext(auctionId, userId);
+  const { car, setup, user } = await getContext(auctionId, userId);
   if (!setup || setup.publication_status !== "published") throw Object.assign(new Error("Auction is not published"), { status: 409, code: "AUCTION_NOT_PUBLISHED" });
+  await assertNotDealershipInsider({ dealerId: car?.dealer || car?.dealer_id, userId });
   const currentEligibility = evaluateEligibility(user, normalizeAuctionSetup(setup.config || {}));
   if (!currentEligibility.eligible) throw Object.assign(new Error("Current bidder account eligibility is not satisfied"), { status: 403, code: "BIDDER_NOT_ELIGIBLE", blockers: currentEligibility.blockers });
   const registration = await findOne("auction_registrations", { auction_id: auctionId, bidder_id: userId });

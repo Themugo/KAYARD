@@ -39,21 +39,27 @@ export async function reviewDealerPaymentAccount({ accountId, adminId, decision 
   return publicView(await update("dealer_payment_accounts", accountId, { status: decision, verified_by: adminId, verified_at: decision === "verified" ? new Date().toISOString() : null }));
 }
 
-/** STK overrides for dealer-direct collection, or null (=> KAYARD collects). Never returns credentials to callers outside payment initiation. */
+/** STK overrides for dealer-direct collection, or null (=> dealer collection must be blocked). Never returns credentials to callers outside payment initiation. */
 export async function resolveDealerCollection(dealerUserId) {
   if (!dealerUserId) return null;
   const row = await findOne("dealer_payment_accounts", { user_id: dealerUserId, status: "verified" });
   if (!row || (row.collectionMode || row.collection_mode) === "manual") return null;
   try {
-    const c = decryptJson(row.credentialsEnc);
+    const c = decryptJson(row.credentialsEnc || row.credentials_enc);
+    const till = row.tillNumber || row.till_number;
+    if (!["paybill", "till"].includes(row.kind) || !SHORTCODE_RE.test(String(row.shortcode || "")) ||
+        (row.kind === "till" && !SHORTCODE_RE.test(String(till || ""))) ||
+        ![c?.consumerKey, c?.consumerSecret, c?.passkey].every(v => typeof v === "string" && v.trim())) return null;
     return {
       overrides: {
         consumerKey: c.consumerKey, consumerSecret: c.consumerSecret, passkey: c.passkey, shortCode: row.shortcode,
-        ...(row.kind === "till" ? { transactionType: "CustomerBuyGoodsOnline", partyB: row.tillNumber } : {}),
+        // Always override both fields; platform defaults must never leak into a dealer STK.
+        transactionType: row.kind === "till" ? "CustomerBuyGoodsOnline" : "CustomerPayBillOnline",
+        partyB: row.kind === "till" ? till : row.shortcode,
       },
       accountId: row.id, kind: row.kind, shortcode: row.shortcode,
     };
-  } catch { return null; } // unreadable credentials: fall back to KAYARD-held, never to a guess
+  } catch { return null; } // unreadable credentials: return unavailable; caller fails closed
 }
 
 /** Admin queue. Never includes credentials; includes the owner's name so staff can check it against the dealer's KYC before verifying. */

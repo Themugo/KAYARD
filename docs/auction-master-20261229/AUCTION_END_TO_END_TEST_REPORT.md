@@ -1,0 +1,8 @@
+# Verification record
+Executed locally:
+- TypeScript `npm run typecheck`: PASS.
+- Focused backend Jest: 21 suites, 162 tests PASS (auction, personal-auction policy, payment routing and wallet/dealer-account regression).
+- Targeted frontend: see latest branch run; initial run 44 PASS, 1 failed due to old unconditional "pay this dealer directly" success message. Assertion updated to require the new fail-closed wording, then rerun: **7 files, 45 tests PASS**.
+- New fee calculator tests include above-reserve and fixed calculation, zero basis, effective date and version.
+- `git diff --check`: PASS prior to reports.
+Pending: real migration replay (including additive fee migration), focused DB journeys 38, 39, 75, direct SQL journey 82, full browser journey on a real disposable backend and database, release validators and broad regressions. Chromium and PostgreSQL/PostgREST unavailable locally. The branch-only audit will run migration replay, three existing HTTP/DB tests and public real Chromium screenshot matrix. No hosted or production actions. Real Daraja and email acceptance NOT TESTED.

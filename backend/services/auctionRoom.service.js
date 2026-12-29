@@ -39,11 +39,11 @@ export async function getAuctionRoomState(auctionId) {
   // What the commitment is, never where to send money (the STK prompt does that): amount, who collects it, and whether it is refundable.
   const c = config.commitment || {};
   const manual = c.collectionMode === "manual";
-  // Do not advertise the configured recipient if the actual automated route falls back to platform custody.
-  // Only expose the collector category, not the account or credentials.
-  const route = c.required && !manual ? await resolveAutomatedCommitmentRoute(setup, gate.scope !== "not_private_seller") : null;
+  // Public projection uses the same actual routing decision as payment initiation.
+  // Never expose private collection credentials.
+  const route = c.required && !manual ? await resolveAutomatedCommitmentRoute(setup, gate.scope === "not_private_seller" ? false : ["private_seller", "private_seller_proposal"].includes(gate.scope) ? true : null) : null;
   const commitment = c.required ? {
-    required: true, collectionMode: manual ? "manual" : "automated", collectedBy: manual ? "dealer" : route.custody === "dealer" ? "dealer" : "platform", type: c.type || "fixed", amount: c.type === "percent" ? Math.round(Number(config.startingBid || 0) * Number(c.percent || 0) / 100) : Number(c.amount) || 0, percent: Number(c.percent) || 0,
+    required: true, collectionMode: manual ? "manual" : "automated", collectedBy: manual ? "dealer" : route.blocked ? null : route.custody === "dealer" ? "dealer" : "platform", collectionBlocked: Boolean(route?.blocked), collectionBlockReason: route?.reason || null, type: c.type || "fixed", amount: c.type === "percent" ? Math.round(Number(config.startingBid || 0) * Number(c.percent || 0) / 100) : Number(c.amount) || 0, percent: Number(c.percent) || 0,
     refundable: c.refundable !== false,
   } : { required: false };
 

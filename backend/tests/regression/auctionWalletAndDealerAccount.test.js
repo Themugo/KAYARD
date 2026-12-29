@@ -97,8 +97,14 @@ describe("dealer collection account", () => {
     const r = await resolveDealerCollection("d");
     expect(r.overrides).toMatchObject({ shortCode: "174379", partyB: "522522", transactionType: "CustomerBuyGoodsOnline", consumerKey: "k" });
   });
-  it("corrupt credentials fall back to KAYARD-held (null), never throw", async () => {
+  it("corrupt credentials return unavailable (null) so dealer collection blocks", async () => {
     dbRows.accounts = { id: "a", kind: "paybill", shortcode: "174379", status: "verified", credentialsEnc: "v1.bad.bad.bad" };
+    expect(await resolveDealerCollection("d")).toBeNull();
+  });
+  it("paybill credentials explicitly override the platform transaction type and receiving account", async () => {
+    dbRows.accounts = { id: "a", kind: "paybill", shortcode: "174379", status: "verified", credentialsEnc: encryptJson({ consumerKey: "k", consumerSecret: "s", passkey: "p" }) };
+    expect((await resolveDealerCollection("d")).overrides).toMatchObject({ partyB: "174379", shortCode: "174379", transactionType: "CustomerPayBillOnline" });
+    dbRows.accounts.credentialsEnc = encryptJson({ consumerKey: "k", consumerSecret: "s" });
     expect(await resolveDealerCollection("d")).toBeNull();
   });
   it("review accepts only verified/disabled", async () => {

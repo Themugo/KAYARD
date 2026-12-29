@@ -1,0 +1,118 @@
+# No production secrets, payments, database or deployment. Review branch only.
+name: Dealer auction review (isolated evidence only)
+on:
+  push:
+    branches: [review/dealer-led-auctions-20261229]
+permissions:
+  contents: read
+concurrency:
+  group: dealer-auction-review-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  journeys:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: ci-disposable-only
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      PGHOST: 127.0.0.1
+      PGPORT: '5432'
+      PGUSER: postgres
+      PGPASSWORD: ci-disposable-only
+      POSTGREST_VERSION: v12.2.3
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.22.2'
+          cache: 'npm'
+          cache-dependency-path: backend/package-lock.json
+      - name: Initialize certification evidence
+        run: |
+          mkdir -p ci/db-journeys/out
+          printf '%s\n' 'Certification setup started; inspect workflow steps for setup failures.' > ci/db-journeys/out/setup.log
+      - name: Install backend dependencies
+        working-directory: backend
+        run: npm ci
+      - name: Install redis and psql client
+        run: sudo apt-get update && sudo apt-get install -y redis-server postgresql-client
+      - name: Install PostgREST (pinned)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # Resolve the Linux static build by pattern so a change in the release's file naming (x64 vs x86-64) cannot 404 the job.
+          gh release download "${POSTGREST_VERSION}" --repo PostgREST/postgrest --pattern 'postgrest-*linux-static-x*64*.tar.xz' --output postgrest.tar.xz --clobber
+          tar -xJf postgrest.tar.xz && sudo mv postgrest /usr/local/bin/postgrest && postgrest --version
+      - name: Validate journey runner syntax
+        run: |
+          bash -n ci/db-journeys/run.sh
+          node --test ci/db-journeys/stack-readiness.test.mjs
+      - name: Run journeys
+        env:
+          ONLY_JOURNEYS: '38_auction_money_flow 39_auction_comms_delivery 75_manual_auction_http'
+        run: bash ci/db-journeys/run.sh
+      - name: Upload logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: db-journey-logs
+          path: |
+            ci/db-journeys/out/*.log
+            ci/db-journeys/out/summary.txt
+            ci/db-journeys/out/migrations.txt
+            ci/db-journeys/out/cleanup.txt
+            ci/db-journeys/out/stack.txt
+            ci/db-journeys/out/35_write_register.json
+            ci/db-journeys/out/35_any_staff_routes.json
+            ci/db-journeys/out/35_write_routes.csv
+            ci/db-journeys/out/browser*/**/*.png
+          retention-days: 7
+          if-no-files-found: error
+
+  public-browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.22.2'
+      - name: Install isolated browser dependencies
+        run: |
+          npm ci
+          npm install --no-save --package-lock=false playwright
+          npx playwright install --with-deps chromium
+      - name: Frontend checks
+        run: |
+          npm run typecheck
+          npm test -- --run src/__tests__/features/auctionsDiscoveryRedesign.test.tsx src/__tests__/features/auctionsViewLoadFailure.test.tsx src/__tests__/pages/AuctionLivePage.test.jsx src/__tests__/pages/ManualAuctionCollection.test.jsx src/__tests__/pages/AuctionMoneySurfaces.test.jsx src/__tests__/components/AuctionAudienceAdmin.test.tsx src/__tests__/components/AuctionDetailsPanel.test.tsx
+          npm run build
+      - name: Browser viewport audit (fixture API only)
+        env:
+          VITE_API_URL: http://127.0.0.1:5177
+          VITE_API_BASE_URL: http://127.0.0.1:5177
+        run: |
+          set -euo pipefail
+          mkdir -p auction-visual-evidence
+          ./node_modules/.bin/vite --host 127.0.0.1 --port 5177 --strictPort >/tmp/auction-review-vite.log 2>&1 &
+          PID=$!
+          trap 'kill "$PID" || true' EXIT
+          for i in {1..60}; do curl -fs http://127.0.0.1:5177/ >/dev/null && break; sleep 1; done
+          BASE_URL=http://127.0.0.1:5177 node e2e/auction-journey/auction_reference_visual.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: auction-visual-evidence
+          path: auction-visual-evidence/
+          retention-days: 14
+          if-no-files-found: warn

@@ -87,6 +87,7 @@ function AuctionLiveRoom() {
   // ReferenceError on every render, which previously made this page crash
   // unconditionally (see AUCTION_360_AUDIT_REPORT).
   const auctionLive = car?.auctionStatus === 'live';
+  const automatedCollectionBlocked = roomState?.commitment?.collectionBlocked === true;
   const manualCollection = roomState?.commitment?.collectionMode === 'manual' || registrationSetup?.config?.commitment?.collectionMode === 'manual';
   const refreshManualState = useCallback(() => { if (!id || !isAuth) return; auctionRegistrationAPI.get(id).then(d=>setRegistration(d.registration||null)).catch(()=>{}); auctionRegistrationAPI.securityPolicy(id).then(d=>setHighValueHold(d.hold||null)).catch(()=>{}); }, [id,isAuth]);
   const commitmentOnly = roomState?.biddingMode === 'commitment_only' || registrationSetup?.config?.biddingMode === 'commitment_only';
@@ -713,7 +714,7 @@ function AuctionLiveRoom() {
                     </p>
                     {manualCollection ? <ManualAuctionDeposit auctionId={id} type="high_value_deposit" onChange={refreshManualState}/> : String(highValueHold?.status || '').toLowerCase() === 'pending'
                       ? <p style={{ fontSize: 12, color: 'var(--text-muted)' }}>Awaiting M-Pesa confirmation. Bids above the threshold remain blocked.</p>
-                      : <button className="btn btn-gold btn-full" onClick={handleHighValueDeposit} disabled={registrationLoading || !user?.phone || user?.phoneVerified !== true}>
+                      : <button className="btn btn-gold btn-full" onClick={handleHighValueDeposit} disabled={automatedCollectionBlocked || registrationLoading || !user?.phone || user?.phoneVerified !== true}>
                           {registrationLoading ? 'Starting payment…' : `Pay ${formatKES(Number(securityPolicy?.highValueDepositKes))} security deposit`}
                         </button>}
                   </div>
@@ -788,7 +789,8 @@ function AuctionLiveRoom() {
                         <div style={{ padding: 12, marginBottom: 10, borderRadius: 10, background: 'var(--surface)', border: '1px solid var(--border)', fontSize: 11, color: 'var(--text-muted)' }}>
                           <strong style={{ color: 'var(--text)' }}>Bidder commitment:</strong> {formatKES(Number(registration.commitment_amount || 0))} · {(roomState?.commitment ?? registrationSetup?.config?.commitment)?.refundable === false ? 'non-refundable' : 'refundable according to the published terms'}
                         </div>
-                        {manualCollection ? <ManualAuctionDeposit auctionId={id} onChange={refreshManualState}/> : <button className="btn btn-gold btn-full" onClick={handleCommitment} disabled={registrationLoading || registration.commitment_status === 'payment_pending'}>
+                        {automatedCollectionBlocked && !manualCollection && <p role="alert" className="auction-payment-blocked">{roomState.commitment.collectionBlockReason || 'Dealer payment is not available. Do not send a deposit.'}</p>}
+                        {manualCollection ? <ManualAuctionDeposit auctionId={id} onChange={refreshManualState}/> : <button className="btn btn-gold btn-full" onClick={handleCommitment} disabled={automatedCollectionBlocked || registrationLoading || registration.commitment_status === 'payment_pending'}>
                           {registration.commitment_status === 'payment_pending' ? 'Awaiting M-Pesa confirmation…' : 'Pay bidder commitment'}
                         </button>}
                       </>

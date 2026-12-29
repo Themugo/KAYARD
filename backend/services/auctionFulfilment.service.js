@@ -106,7 +106,7 @@ export async function markTransfer({ outcomeId, actorId, status = "completed", t
   const isWinner = String(outcome.winner_user_id) === String(actorId);
   if (!isOrganizer && !isWinner) throw error("Not authorized for this ownership transfer", 403);
   if (outcome.status === "completed") {
-    if (status === "completed" && outcome.transfer_status === "completed") return outcome;
+    if (status === "completed" && outcome.transfer_status === "completed") { await accrueSuccessFee({ outcome }); return outcome; }
     throw error("Completed fulfilment cannot be changed");
   }
   const allowed = ["initiated", "completed", "failed"];
@@ -156,6 +156,7 @@ export async function markTransfer({ outcomeId, actorId, status = "completed", t
   const updated = guarded[0];
 
   if (completed) {
+    await accrueSuccessFee({ outcome: updated });
     await update("cars", outcome.car_id, {
       sold: true,
       status: "sold",

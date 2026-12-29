@@ -1,14 +1,18 @@
-// Canonical automated commitment routing. The public room only projects the custody
-// category; account data/credentials remain internal to payment initiation.
+// Canonical automated commitment routing. A dealer-direct auction must
+// never fall through to the platform's collection credentials.
 import { resolveDealerCollection } from "./dealerPaymentAccount.service.js";
 
+const blocked = (reason) => ({ recipient: "organizer", destination: null, dealerCollection: null, custody: null, blocked: true, reason });
+
 export async function resolveAutomatedCommitmentRoute(setup, privateSeller) {
+  // Preserve the established custody route for positively identified personal
+  // sellers; an unavailable seller classification is not a personal seller.
+  if (privateSeller === true) return { recipient: "platform", destination: null, dealerCollection: null, custody: "kayard", blocked: false };
+  if (privateSeller !== false) return blocked("Auction organiser could not be verified.");
   const commitment = setup?.config?.commitment || {};
-  const recipient = privateSeller ? "platform" : (commitment.recipient || "organizer");
-  const destination = privateSeller ? null : (commitment.recipientAccount || null);
-  const dealerDirectEnabled = process.env.AUCTION_DEALER_DIRECT_COLLECTION_ENABLED === "true";
-  const dealerCollection = dealerDirectEnabled && !privateSeller && recipient === "organizer"
-    ? await resolveDealerCollection(setup.organizerId || setup.organizer_id).catch(() => null)
-    : null;
-  return { recipient, destination, dealerCollection, custody: dealerCollection ? "dealer" : "kayard" };
+  if ((commitment.recipient || "organizer") !== "organizer") return blocked("Dealer-direct collection requires the organising dealer's verified account.");
+  if (process.env.AUCTION_DEALER_DIRECT_COLLECTION_ENABLED !== "true") return blocked("Automated dealer collection is not enabled. Contact the auction organiser.");
+  const dealerCollection = await resolveDealerCollection(setup?.organizerId || setup?.organizer_id).catch(() => null);
+  if (!dealerCollection) return blocked("The organising dealer's automated collection account is unavailable or unverified. Do not send a deposit.");
+  return { recipient: "organizer", destination: dealerCollection.overrides.partyB, dealerCollection, custody: "dealer", blocked: false };
 }
