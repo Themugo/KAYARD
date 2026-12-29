@@ -284,14 +284,23 @@
 .kayard-homepage.classic-teal-home .kk-hero.kk-hero--showcase[data-hero-state="featured"] .kk-hero__stage .kk-hero__image-canvas{animation:kk-clean-photo-enter .48s ease-out both;}
 @keyframes kk-clean-photo-enter{from{opacity:.55;transform:translateX(6px)}to{opacity:1;transform:translateX(0)}}
 @media(prefers-reduced-motion:reduce){.kayard-homepage.classic-teal-home .kk-hero.kk-hero--showcase[data-hero-state="featured"] .kk-hero__stage .kk-hero__image-canvas{animation:none;}}
-@media(max-width:599.98px){.kayard-homepage.classic-teal-home .kk-hero.kk-hero--showcase[data-hero-state="featured"] .kk-hero__stage{height:auto;}.kayard-homepage.classic-teal-home .kk-hero.kk-hero--showcase[data-hero-state="featured"] .kk-hero__stage .kk-hero__frame{flex:0 0 auto;aspect-ratio:16/9;height:auto;}}
+/* The stage has auto height throughout the stacked layout; a zero flex-basis collapses an absolutely populated frame. */
+@media(max-width:899px){.kayard-homepage.classic-teal-home .kk-hero.kk-hero--showcase[data-hero-state="featured"] .kk-hero__stage{height:auto;}.kayard-homepage.classic-teal-home .kk-hero.kk-hero--showcase[data-hero-state="featured"] .kk-hero__stage .kk-hero__frame{flex:0 0 auto;aspect-ratio:16/9;height:auto;}}
 
-/* Stage 5: featured desktop composition. The phone/tablet and non-featured
-   cascade above is intentionally retained byte-for-byte. The photo canvas is
-   the complete showcase, not a flex item squeezed by the caption/controls. */
+/* The approved phone layout retains its original action footprint. The new
+   destination label is shorter and lives in the same caption, not on the photo. */
+@media(max-width:599.98px){
+ .kk-hero__compact-listing-label{position:relative;display:inline-block;}
+ .kk-hero__compact-listing-label::before{content:"View Listing";visibility:hidden;}
+ .kk-hero__compact-listing-label>span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:11px;white-space:nowrap;}
+}
+
+/* Desktop composition: the photo canvas is the complete showcase, not a
+   flex item squeezed by the caption/controls. The bounded height follows
+   the actual landscape image aspect ratio to avoid unnecessary side gutters. */
 @media (min-width: 1024px) {
  .kayard-homepage.classic-teal-home .kk-hero.kk-hero--showcase[data-detached-discovery="true"][data-hero-state="featured"] {
-   --kk-vpcs-hero-height:clamp(350px,26vw,490px);
+   --kk-vpcs-hero-height:clamp(390px,35vw,565px);
    --kk-vpcs-gutter:clamp(24px,3.2vw,50px);
    --kk-desktop-seam:#004653;
    border-radius:16px;overflow:hidden;
@@ -327,11 +336,11 @@
  .kayard-homepage.classic-teal-home .kk-hero.kk-hero--showcase[data-detached-discovery="true"][data-hero-state="featured"] .kk-hero__trust svg {width:16px;height:16px;}
  .kayard-homepage.classic-teal-home .kk-hero.kk-hero--showcase[data-detached-discovery="true"][data-hero-state="featured"] .kk-hero__cta svg {width:16px;height:16px;}
  .kayard-homepage.classic-teal-home .kk-hero.kk-hero--showcase[data-detached-discovery="true"][data-hero-state="featured"]:has(.kk-hero__controls) .kk-hero__trust {
-   padding-bottom:44px;
+   padding-bottom:6px;margin-bottom:38px;
  }
 
- /* The stage begins at 30% of the hero; its photo continues underneath the
-    full-height diagonal, leaving approximately 63% visible on average. */
+ /* The stage begins at 30% of the hero. The full-height diagonal occupies
+    12% of the stage, keeping a 61.6% unobstructed photographic rectangle. */
  .kayard-homepage.classic-teal-home .kk-hero.kk-hero--showcase[data-detached-discovery="true"][data-hero-state="featured"] .kk-hero__stage {
    position:relative;display:block;grid-column:2;grid-row:1 / 3;
    margin:0 0 0 -7.6923077%;width:107.6923077%;height:100%;min-height:0;
@@ -352,6 +361,11 @@
  .kayard-homepage.classic-teal-home .kk-hero.kk-hero--showcase[data-detached-discovery="true"][data-hero-state="featured"] .kk-hero__stage .kk-hero__image-canvas .kk-hero__img--photo {
    display:block;width:100%;height:100%;max-width:none;max-height:none;
    padding:0;object-fit:contain;object-position:center;
+ }
+ /* Align a contained landscape photograph directly against the teal seam;
+    portrait and unusual aspect ratios retain centred, complete visibility. */
+ .kayard-homepage.classic-teal-home .kk-hero.kk-hero--showcase[data-detached-discovery="true"][data-hero-state="featured"] .kk-hero__stage .kk-hero__image-canvas[data-source-shape="landscape"] .kk-hero__img--photo {
+   object-position:left center;
  }
  /* Listing photos are not art-directed studio images: aspect mismatch alone
     cannot establish safe cropping. Contain the complete original on a quiet

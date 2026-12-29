@@ -1321,6 +1321,7 @@ const heroAutoplayAllowed = !prefersReducedMotion && heroRotationSwitchOn && (he
             };
           })() : undefined}
           listingLabel="View featured cars"
+          compactListingLabel="Featured cars"
           onVehicleSelect={() => heroLeftVehicle && handleHeroVehicleSelect(heroLeftVehicle)}
           onVehicleBroken={() => heroLeftVehicle && setBrokenHeroImages((prev) => (prev[heroLeftVehicle.id] ? prev : { ...prev, [heroLeftVehicle.id]: true }))}
           slideCount={heroPairCount}
