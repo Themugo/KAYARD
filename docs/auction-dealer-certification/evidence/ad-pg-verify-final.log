@@ -1,8 +1,0 @@
-(node:26) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
-(Use `node --trace-warnings ...` to show where the warning was created)
-PASS: personal global off blocks direct writes; approved free dealer starts; ordinary listing edit survives
-PASS: dual lock, idempotent global writes, blocking new evidence, existing withdrawal and dealer live access
-PASS: paid mode missing and expired entitlement denied, active entitlement allowed, free mode restored
-PASS: dealer permission independent, existing live close and deterministic highest bid
-PASS: global switch RPC server-only
-PASS actual transaction fixture

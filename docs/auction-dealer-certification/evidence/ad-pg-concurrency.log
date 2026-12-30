@@ -1,2 +1,0 @@
-PASS concurrent disable wins: no setup after committed OFF
-PASS concurrent grant revocation waits; subsequent changes refused
