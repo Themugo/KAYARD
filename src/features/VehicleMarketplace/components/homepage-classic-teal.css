@@ -372,7 +372,9 @@
    --kk-photo-left:calc(100% - var(--kk-photo-width));
    --kk-seam-slope:clamp(48px,5vw,92px);
  }
- .kayard-homepage.classic-teal-home .kk-hero.kk-hero--showcase[data-detached-discovery="true"][data-hero-state="featured"]:has(.kk-hero__image-canvas:is([data-source-shape="portrait"],[data-image-kind="cutout"])) .kk-hero__stage {
+ .kayard-homepage.classic-teal-home .kk-hero.kk-hero--showcase[data-detached-discovery="true"][data-hero-state="featured"]:has(.kk-hero__image-canvas:is([data-source-shape="portrait"],[data-source-shape="square"],[data-image-kind="cutout"])) .kk-hero__stage {
+   /* Centre narrow/4:3 media in the existing showcase instead of isolating
+      it at the far-right edge. The matte remains the continuous hero surface. */
    --kk-render-width:var(--kk-photo-width);
  }
  .kayard-homepage.classic-teal-home .kk-hero.kk-hero--showcase[data-detached-discovery="true"][data-hero-state="featured"] .kk-hero__stage .kk-hero__frame {
