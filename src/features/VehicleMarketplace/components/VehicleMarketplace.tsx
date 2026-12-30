@@ -1451,7 +1451,7 @@ const heroAutoplayAllowed = !prefersReducedMotion && heroRotationSwitchOn && (he
                   enterKeyHint="search"
                   value={searchQuery}
                   onChange={(event) => { setCurrentPage(1); onSearchChange(event.target.value); }}
-                  placeholder="Make, model or keyword…"
+                  placeholder={phoneCatalogue ? "Make, model, location…" : "Make, model or keyword…"}
                   aria-label="Search vehicles by make, model or keyword"
                 />
               </label>
@@ -1807,7 +1807,7 @@ const heroAutoplayAllowed = !prefersReducedMotion && heroRotationSwitchOn && (he
                           {!phoneCatalogue && v.verified && (showLiveAuction || showUpcomingAuction || showEndedAuction) && <span className="inline-flex shrink-0 items-center gap-1 text-xs font-semibold text-emerald-700"><ShieldCheck className="h-4 w-4" aria-hidden="true" />Verified dealer</span>}
                         </div>
 
-                        <div className={`kayard-vc-price mt-2 ${inventoryDensity.price} font-black tracking-tight text-navy-900 max-md:text-[30px] max-md:leading-none max-md:!text-[#176B87]`}>{phoneCatalogue && Number.isFinite(v.price) ? `KSh ${v.price.toLocaleString("en-KE", {maximumFractionDigits:2})}` : formatPriceM(v.price)}</div>
+                        <div className={`kayard-vc-price mt-2 ${inventoryDensity.price} font-black tracking-tight text-navy-900 max-md:text-[30px] max-md:leading-none ${phoneCatalogue ? "" : "max-md:!text-[#176B87]"}`}>{phoneCatalogue && Number.isFinite(v.price) ? `KSh ${v.price.toLocaleString("en-KE", {maximumFractionDigits:2})}` : formatPriceM(v.price)}</div>
 
                         <div className={`kayard-vc-specs mt-2.5 grid grid-cols-2 ${viewMode === 'list' ? 'md:grid-cols-4' : ''} gap-x-2 gap-y-1.5 ${inventoryDensity.meta} font-medium text-[#64748B] max-md:grid-cols-1 max-md:col-start-2 max-md:row-start-1 max-md:row-span-2 max-md:mt-0 max-md:border-l max-md:border-[#D7E7E4] max-md:pl-3 max-md:gap-y-2.5 max-md:text-[13px] max-md:text-[#334155]`}>
                           {v.mileage > 0 && <span className="inline-flex items-center gap-1.5 min-w-0"><Gauge className="w-3 h-3 text-navy-600 shrink-0" />{v.mileage.toLocaleString()} km</span>}

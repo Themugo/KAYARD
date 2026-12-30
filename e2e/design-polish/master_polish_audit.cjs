@@ -8,7 +8,6 @@ const PHASE = process.env.PHASE || 'after';
 const OUT = process.env.EVIDENCE_DIR || 'design-visual-evidence';
 const ROOT = process.env.FIXTURE_ROOT || process.cwd();
 const widths = [360,375,390,430,480,768,1024,1280,1366,1440,1600,1920];
-const HOME_ONLY = process.env.HERO_BALANCE_HOME_ONLY === '1';
 const source = 'https://res.cloudinary.com/kayard/image/upload/phase1-fixture/';
 const photos = {
   'landscape.png':'public/hero/kayard-red-mazda-cx5-landscaped-reference.png',
@@ -160,15 +159,18 @@ async function measure(page,kind){
            overlays:[...media.querySelectorAll('.absolute button,.absolute span')].filter(visible).map(x=>x.textContent.trim()||x.getAttribute('aria-label')),
            actions:[...e.querySelectorAll('.kayard-vc-actions button')].map(x=>({text:x.textContent.trim(),rect:rect(x),visible:visible(x),clipped:x.scrollWidth>x.clientWidth+1})),
            specs:e.querySelector('.kayard-vc-specs')?.innerText,badges:[...e.querySelectorAll('.kayard-mobile-card-status span')].filter(visible).map(x=>x.innerText),
-           title:e.querySelector('h3')?.innerText,price:e.querySelector('.kayard-vc-price')?.innerText,overflow:e.scrollWidth>e.clientWidth+1};
+           title:e.querySelector('h3')?.innerText,price:e.querySelector('.kayard-vc-price')?.innerText,priceColor:getComputedStyle(e.querySelector('.kayard-vc-price')).color,background:getComputedStyle(e).backgroundColor,overflow:e.scrollWidth>e.clientWidth+1};
        });
        const cat=document.querySelector('.kayard-home-category-strip'),dock=document.querySelector('.kayard-mobile-bottom-nav');
-       return {cards,category:rect(cat),search:rect(document.querySelector('.kayard-inventory-search-row')),toolbar:rect(document.querySelector('.kayard-market-toolbar')),dock:rect(dock),pageOverflow:document.documentElement.scrollWidth>innerWidth+1};
+       return {cards,category:rect(cat),search:rect(document.querySelector('.kayard-inventory-search-row')),toolbar:rect(document.querySelector('.kayard-market-toolbar')),dock:rect(dock),sortColor:getComputedStyle(document.querySelector('[aria-label="Sort inventory"]')).color,sortBackground:getComputedStyle(document.querySelector('[aria-label="Sort inventory"]').parentElement).backgroundColor,pageOverflow:document.documentElement.scrollWidth>innerWidth+1};
      });
      result.measurements=m;result.catalogue=c;
      await page.locator('.kk-hero').screenshot({path:path.join(OUT,name+'-hero.png'),animations:'disabled'});
-     // Screenshot this catalogue region with its filters, first row and all listing cards.
-     await page.locator('.kayard-inventory-column').screenshot({path:path.join(OUT,name+'-catalogue.png'),animations:'disabled'});
+     // Mask only fixed navigation during the region capture. Sticky chrome is
+     // inspected separately in the untouched browse screenshot; its scroll-
+     // dependent position must not contaminate the protected catalogue pixels.
+     const fixedChrome='.kayard-header,.kayard-header *, .kayard-mobile-bottom-nav,.kayard-mobile-bottom-nav * {visibility:hidden!important}';
+     await page.locator('.kayard-inventory-column').screenshot({path:path.join(OUT,name+'-catalogue.png'),animations:'disabled',style:fixedChrome});
      await page.locator('[data-catalogue-vehicle]').first().scrollIntoViewIfNeeded();
      await page.screenshot({path:path.join(OUT,name+'-browse.png'),animations:'disabled'});
      assert.ok(!c.pageOverflow,'no horizontal page overflow');
@@ -179,6 +181,12 @@ async function measure(page,kind){
          assert.equal(card.overlays.length,1,'only heart overlays the photograph');
          assert.ok(card.actions.every(x=>x.visible&&!x.clipped&&x.rect.height>=43),'both accessible buyer actions');
          assert.ok(!card.overflow);
+       }
+       if(theme==='dark'){
+         const luminance=color=>{const rgb=color.match(/[0-9.]+/g).slice(0,3).map(n=>Number(n)/255).map(n=>n<=.04045?n/12.92:((n+.055)/1.055)**2.4);return .2126*rgb[0]+.7152*rgb[1]+.0722*rgb[2];};
+         const contrast=(a,b)=>{const [l,h]=[luminance(a),luminance(b)].sort((a,b)=>a-b);return (h+.05)/(l+.05);};
+         assert.ok(c.cards.every(card=>contrast(card.priceColor,card.background)>=4.5),'dark price contrast');
+         assert.ok(contrast(c.sortColor,c.sortBackground)>=4.5,'dark sort contrast');
        }
        assert.ok(c.cards.find(x=>x.id===id(3)).badges.some(x=>x.includes('Live auction')),'confirmed live status');
        assert.ok(!c.cards.find(x=>x.id===id(1)).badges.some(x=>/auction/i.test(x)),'draft not advertised as public');

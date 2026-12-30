@@ -17,10 +17,12 @@ describe('PremiumHero responsive composition', () => {
   it('fills the stage without stretching; protects unusual photo proportions with a same-source decorative fill', () => {
     expect(css).toMatch(/\.kk-hero__img--photo\s*\{[^}]*object-fit:\s*cover/);
     expect(css).toMatch(/\.kk-hero__img--cutout\s*\{[^}]*object-fit:\s*contain/);
-    expect(css).toMatch(/\[data-source-shape="portrait"\][^}]*\.kk-hero__img--photo\s*\{[^}]*object-fit:\s*contain/);
-    expect(css).toMatch(/\[data-source-shape="panorama"\][^}]*\.kk-hero__photo-backdrop\s*\{[^}]*background-image:\s*var\(--kk-photo-desktop\)/);
+    expect(css).toMatch(/\[data-image-fit="contain"\][^}]*\.kk-hero__img--photo\s*\{[^}]*object-fit:\s*contain/);
+    expect(css).toMatch(/\[data-image-fit="contain"\][^}]*\.kk-hero__photo-backdrop\s*\{[^}]*background-image:\s*var\(--kk-photo-desktop\)/);
     expect(css).toMatch(/@media \(max-width: 1023\.98px\)[\s\S]*?background-image:\s*var\(--kk-photo-mobile\)/);
     expect(component).toContain('cssUrl(v.mobileSrc || v.imageSrc)');
+    expect(component).toContain('applyHeroPhotoFit(image, pane)');
+    expect(readFileSync(resolve(home, 'heroPhotoFit.ts'), 'utf8')).toContain('cropFraction > HERO_MAX_CROP_FRACTION');
     expect(component).not.toContain('getImageData(');
     expect(css).not.toMatch(/data-photo-shape|--kk-photo-fit|--kk-ratio|naturalWidth|naturalHeight/);
   });

@@ -39,6 +39,24 @@ describe('canonical auction discovery', () => {
   expect(container.querySelectorAll('.auction-new-empty')).toHaveLength(1);
   expect(screen.getByRole('button',{name:/Browse marketplace/})).toBeTruthy();
  });
+ it('fits the existing featured lot photograph without changing its source or action',async()=>{
+  const existing = vehicle(1);
+  svc.fetchList.mockImplementation(async ({status})=>({auctions:status==='live'?[{...existing,car:{...existing.car,images:['/hero/original.jpg']}}]:[],pagination:{pages:1}}));
+  const {container}=view();
+  await waitFor(()=>expect(container.querySelector('.auction-new-hero-visual img')).toBeTruthy());
+  const img = container.querySelector<HTMLImageElement>('.auction-new-hero-visual img')!;
+  Object.defineProperties(img,{naturalWidth:{value:1600},naturalHeight:{value:900},clientWidth:{configurable:true,value:640},clientHeight:{configurable:true,value:320}});
+  fireEvent.load(img);
+  expect(img.dataset.heroPhotoFit).toBe('cover');
+  expect(img.getAttribute('src')).toBe('/hero/original.jpg');
+  expect(img.alt).toBeTruthy();
+  expect(img.style.width).toBe('');expect(img.style.height).toBe('');
+  Object.defineProperty(img,'clientWidth',{configurable:true,value:200});
+  fireEvent.load(img);
+  expect(img.dataset.heroPhotoFit).toBe('contain');
+  fireEvent.click(screen.getByRole('button',{name:/View featured lot/}));
+  expect(screen.getByTestId('location').textContent).toBe('/auction/a1');
+ });
  it('opens exact existing lot routes for upcoming and completed auctions and does not bid from discovery',async()=>{
   view();await screen.findByText('Showing 1–8 of 11 loaded auctions');
   fireEvent.click(screen.getByRole('tab',{name:/Starting soon/}));fireEvent.click(screen.getByRole('button',{name:/View upcoming auction/}));expect(screen.getByTestId('location').textContent).toBe('/auction/a10');
