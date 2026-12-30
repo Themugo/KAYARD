@@ -1,7 +1,7 @@
 name: Mobile homepage polish review
 on:
   push:
-    branches: [review/mobile-homepage-polish-20261230]
+    branches: [review/mobile-homepage-polish-20261230, review/mobile-catalogue-image-height-20261230]
 permissions:
   contents: read
 concurrency:
@@ -37,6 +37,7 @@ jobs:
         env:
           PHASE: ${{ matrix.phase }}
           MOBILE_HOME_POLISH: "1"
+          MOBILE_CARD_ROW_FILL: "1"
           VITE_API_URL: /api
           VITE_SOCKET_URL: http://127.0.0.1:5177
           BASE_URL: http://127.0.0.1:5177
@@ -47,7 +48,7 @@ jobs:
           export FIXTURE_ROOT="$PWD"
           script="$PWD/e2e/design-polish/catalogue_photo_fit_audit.cjs"
           if [ "$PHASE" = before ]; then
-            baseline=b3c736a6f550dbaf72a83c3c43de66f33ad721ec
+            baseline=bf2422197e9a9e1fc3d65656e27117fbc41c1fff
             git worktree add --detach "$RUNNER_TEMP/kayard-before" "$baseline"
             ln -s "$PWD/node_modules" "$RUNNER_TEMP/kayard-before/node_modules"
             cd "$RUNNER_TEMP/kayard-before"
@@ -83,6 +84,7 @@ jobs:
       - name: Certify unchanged hero geometry, copy and controls and identical catalogue sources
         env:
           MOBILE_HOME_POLISH: "1"
+          MOBILE_CARD_ROW_FILL: "1"
         run: |
           node e2e/design-polish/compare_catalogue_photo_fit.cjs
       - uses: actions/upload-artifact@v4
