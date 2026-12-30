@@ -1,6 +1,7 @@
 import React, { useRef, useCallback, useEffect } from 'react';
 import { ArrowRight, ChevronLeft, ChevronRight, Car, CarFront, Pause, Play, ShieldCheck, Handshake, Lock, Star } from 'lucide-react';
 import useMediaQuery from '../../hooks/useMediaQuery';
+import { applyHeroPhotoFit } from './heroPhotoFit';
 import './premium-hero.css';
 import './premium-hero-showcase.css';
 
@@ -114,8 +115,8 @@ export default function PremiumHero(p: PremiumHeroProps) {
   const v = state === 'featured' ? requestedVehicle : undefined;
   const canvasRef = useRef<HTMLDivElement>(null);
   // Fitting changes the photo inside the viewport, never the viewport dimensions.
-  // A large aspect-ratio mismatch would crop too much of the vehicle. Extend the
-  // same photograph behind a contained foreground instead, including on resize.
+  // Measure the actual picture, not the larger stage (which starts beneath
+  // the diagonal). Retain the existing geometry and protect severe mismatches.
   const updatePhotoFit = useCallback((image: HTMLImageElement) => {
     const canvas = image.closest<HTMLDivElement>('.kk-hero__image-canvas');
     if (!canvas || !image.naturalWidth || !image.naturalHeight) return;
@@ -126,9 +127,11 @@ export default function PremiumHero(p: PremiumHeroProps) {
     // Only the desktop marketplace stylesheet consumes this value. Keep the
     // photo's native ratio available to its layout, not to the phone fitting.
     canvas.closest<HTMLElement>('.kk-hero')?.style.setProperty('--kk-photo-ratio', String(ratio));
-    const frameRatio = canvas.clientWidth && canvas.clientHeight ? canvas.clientWidth / canvas.clientHeight : ratio;
-    const mismatch = Math.max(ratio / frameRatio, frameRatio / ratio);
-    canvas.dataset.imageFit = shape !== 'landscape' || mismatch > 1.28 ? 'contain' : 'cover';
+    if (!image.classList.contains('kk-hero__img--photo')) return;
+    const picture = image.closest('picture');
+    const pane = picture?.clientWidth && picture.clientHeight ? picture : canvas;
+    const result = applyHeroPhotoFit(image, pane);
+    if (result) canvas.dataset.imageFit = result.fit;
   }, []);
   const onVehicleImageLoad = (event: React.SyntheticEvent<HTMLImageElement>) => updatePhotoFit(event.currentTarget);
   useEffect(() => {
@@ -138,6 +141,8 @@ export default function PremiumHero(p: PremiumHeroProps) {
     syncFit();
     const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(syncFit);
     observer?.observe(canvas);
+    const picture = canvas.querySelector('picture');
+    if (picture) observer?.observe(picture);
     if (!observer) window.addEventListener('resize', syncFit);
     return () => { observer?.disconnect(); if (!observer) window.removeEventListener('resize', syncFit); };
   }, [v?.key, v?.imageSrc, v?.mobileSrc, updatePhotoFit]);

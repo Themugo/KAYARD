@@ -5,6 +5,7 @@ import { fetchList, type Auction } from '../services/auctionService';
 import { getFavorites, toggleFavorite, FavoriteApiError } from '../services/favoriteApi';
 import { Card, Badge, Button, LazyImage, Input } from '../components/ui';
 import { useNavigate } from 'react-router-dom';
+import { applyHeroPhotoFit } from '../components/home/heroPhotoFit';
 import { AuctionSavedPulse, AuctionHistoryEmptyAction } from '../components/auction/AuctionInteractionLayer';
 
 interface AuctionsViewProps {
@@ -231,6 +232,19 @@ export const AuctionsView: React.FC<AuctionsViewProps> = ({ user, onOpenAuth }) 
     ...(failed.scheduled ? [] : scheduled.filter(a => msRemaining(a.startTime) > 0)),
   ].find(a => Boolean(imageUrl(a.car?.images)));
   const featuredImage = imageUrl(featured?.car?.images);
+  // The actual auction photo row is smaller than the hero/card. Only the
+  // replaced image's fitting changes; the lot action and grid stay intact.
+  const featuredPhotoRef = useRef<HTMLImageElement>(null);
+  useEffect(() => {
+    const image = featuredPhotoRef.current;
+    if (!image) return;
+    const sync = () => { applyHeroPhotoFit(image); };
+    sync();
+    const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(sync);
+    observer?.observe(image);
+    if (!observer) window.addEventListener('resize', sync);
+    return () => { observer?.disconnect(); if (!observer) window.removeEventListener('resize', sync); };
+  }, [featuredImage]);
   const liveNow = !failed.live && live.some(a => msRemaining(a.endTime) > 0);
   const explore = () => {
     setTab(liveNow ? 'live' : scheduled.length && !failed.scheduled ? 'scheduled' : 'all');
@@ -387,7 +401,7 @@ export const AuctionsView: React.FC<AuctionsViewProps> = ({ user, onOpenAuth }) 
       <nav className="auction-breadcrumb" aria-label="Breadcrumb"><button onClick={() => navigate('/')}><Home size={16}/> Home</button><ChevronRight size={14}/><span>Auctions</span></nav>
       <section className="auction-new-hero" data-has-photo={Boolean(featuredImage)} aria-labelledby="auction-page-title">
         {featuredImage && featured && <div className="auction-new-hero-visual">
-          <img src={featuredImage} alt={title(featured)} />
+          <img key={featuredImage} ref={featuredPhotoRef} src={featuredImage} alt={title(featured)} onLoad={event => applyHeroPhotoFit(event.currentTarget)} />
           <button className="auction-hero-lot" onClick={() => openAuction(featured)} aria-label={`View featured lot: ${title(featured)}`}>
             <span className={`auction-hero-status ${featured.status === 'active' ? 'is-live' : ''}`}>{featured.status === 'active' ? <Radio size={15}/> : <Clock3 size={15}/>} {featured.status === 'active' ? 'Live auction' : 'Upcoming'}</span>
             <span className="auction-hero-lot-name">{title(featured)} <ArrowRight size={16}/></span>
