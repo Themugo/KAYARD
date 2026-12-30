@@ -1,0 +1,108 @@
+name: Hero photo fitting review
+on:
+  push:
+    branches: [review/hero-photo-fit-20261230]
+permissions:
+  contents: read
+concurrency:
+  group: hero-photo-fit-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  visual:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        phase: [before, after]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.22.2'
+          cache: npm
+      - name: Install isolated browser tooling
+        run: |
+          npm ci
+          browser_dir="$RUNNER_TEMP/kayard-browser"
+          mkdir -p "$browser_dir"
+          printf '%s\n' '{"private":true,"dependencies":{"playwright":"1.66.1"}}' > "$browser_dir/package.json"
+          npm --prefix "$browser_dir" install --ignore-scripts --no-audit --no-fund
+          echo "NODE_PATH=$browser_dir/node_modules" >> "$GITHUB_ENV"
+          node "$browser_dir/node_modules/playwright/cli.js" install --with-deps chromium
+      - name: Capture actual hero pages across source ratios
+        env:
+          PHASE: ${{ matrix.phase }}
+          VITE_API_URL: /api
+          VITE_SOCKET_URL: http://127.0.0.1:5177
+          BASE_URL: http://127.0.0.1:5177
+        run: |
+          set -euo pipefail
+          mkdir -p hero-fit-evidence
+          export EVIDENCE_DIR="$PWD/hero-fit-evidence"
+          export FIXTURE_ROOT="$PWD"
+          script="$PWD/e2e/design-polish/hero_photo_fit_audit.cjs"
+          if [ "$PHASE" = before ]; then
+            baseline=4d242a8f896f2d0043a136f078d44180d383270f
+            git worktree add --detach "$RUNNER_TEMP/kayard-before" "$baseline"
+            ln -s "$PWD/node_modules" "$RUNNER_TEMP/kayard-before/node_modules"
+            cd "$RUNNER_TEMP/kayard-before"
+          fi
+          ./node_modules/.bin/vite --host 127.0.0.1 --port 5177 --strictPort >/tmp/hero-vite.log 2>&1 &
+          PID=$!
+          trap 'kill "$PID" || true' EXIT
+          for i in {1..60}; do if curl -fs http://127.0.0.1:5177/ >/dev/null; then break; fi; sleep 1; done
+          node "$script"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: hero-fit-${{ matrix.phase }}
+          path: hero-fit-evidence/
+          retention-days: 14
+          if-no-files-found: warn
+  compare:
+    if: always()
+    needs: visual
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: hero-fit-before
+          path: before
+      - uses: actions/download-artifact@v4
+        with:
+          name: hero-fit-after
+          path: after
+      - name: Certify unchanged hero geometry, copy and controls
+        run: |
+          python3 -m pip install --user Pillow
+          python3 e2e/design-polish/compare_hero_photo_fit.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: hero-fit-comparison
+          path: hero-fit-comparison.json
+          if-no-files-found: warn
+  quality:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.22.2'
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run validate:homepage-convergence
+      - run: npm run validate:release
+      - run: npm run build

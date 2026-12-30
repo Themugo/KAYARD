@@ -83,6 +83,19 @@ describe('PremiumHero (presentation only)', () => {
     expect(canvas.dataset.imageFit).toBe('cover');
     expect(screen.getByTestId('hero-image-frame').getAttribute('style')).toBeNull();
   });
+  it('fits against the actual picture pane rather than the larger stage', () => {
+    render(<PremiumHero {...props()} />);
+    const canvas = screen.getByTestId('vehicle-presentation-canvas');
+    const img = screen.getByTestId('hero-vehicle').querySelector('img')!;
+    const picture = img.closest('picture')!;
+    Object.defineProperties(img, { naturalWidth: { value: 1600 }, naturalHeight: { value: 900 } });
+    Object.defineProperties(canvas, { clientWidth: { value: 1100 }, clientHeight: { value: 320 } });
+    Object.defineProperties(picture, { clientWidth: { value: 640 }, clientHeight: { value: 320 } });
+    fireEvent.load(img);
+    expect(canvas.dataset.imageFit).toBe('cover');
+    expect(img.style.getPropertyValue('--hero-photo-focus')).toBe('50% 56%');
+    expect(screen.getByTestId('hero-image-frame').getAttribute('style')).toBeNull();
+  });
   it('keeps long vehicle titles and dealer details inside the information rail content region', () => {
     render(<PremiumHero {...props({ vehicle: { ...vehicle, title: '2026 Mercedes-Benz GLE 450 4MATIC AMG Line Premium Executive Edition', detail: 'Premium Motors and Commercial Vehicle Specialists, Nairobi Kenya' } })} />);
     const rail = screen.getByTestId('hero-caption');
