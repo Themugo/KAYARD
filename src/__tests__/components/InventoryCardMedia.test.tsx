@@ -54,3 +54,25 @@ describe('InventoryCardMedia overlays can be switched off for the inventory card
     expect(screen.queryByTestId('card-photo-counter')).toBeNull();
   });
 });
+
+describe('public list photo integrity', () => {
+  it.each([[1600, 900], [900, 1600], [1200, 1200], [2400, 900]])('retains the original %i × %i photo', (width, height) => {
+    render(<InventoryCardMedia title="Vehicle" images={['/seller-photo.jpg']} className="" onOpen={() => {}} top={<button>Save</button>} compactCatalogue />);
+    const image = screen.getByAltText('Vehicle') as HTMLImageElement;
+    Object.defineProperties(image, { complete: { value: true }, naturalWidth: { value: width }, naturalHeight: { value: height } });
+    fireEvent.load(image);
+    expect(image.getAttribute('data-status')).toBe('loaded');
+    expect(image.getAttribute('data-fit')).toBe('contain');
+    expect(image.closest('.kayard-vc-media')?.getAttribute('data-natural-photo')).toBe('true');
+    expect(image.getAttribute('src')).toBe('/seller-photo.jpg');
+    expect(screen.getAllByRole('img')).toHaveLength(1);
+    expect(screen.getByRole('button', { name: 'Save' })).toBeTruthy();
+  });
+  it('preserves the default grid fitting and the existing missing-photo fallback', () => {
+    const { rerender } = render(<InventoryCardMedia title="Vehicle" images={['/seller-photo.jpg']} className="" onOpen={() => {}} top={null} />);
+    expect(screen.getByAltText('Vehicle').getAttribute('data-fit')).toBe('cover');
+    rerender(<InventoryCardMedia title="Vehicle" images={['/seller-photo.jpg']} className="" onOpen={() => {}} top={null} preservePhoto />);
+    fireEvent.error(screen.getByAltText('Vehicle'));
+    expect(screen.getByText('Photo not available')).toBeTruthy();
+  });
+});

@@ -21,7 +21,7 @@ describe('PremiumHero responsive composition', () => {
     expect(css).toMatch(/\[data-image-fit="contain"\][^}]*\.kk-hero__photo-backdrop\s*\{[^}]*background-image:\s*var\(--kk-photo-desktop\)/);
     expect(css).toMatch(/@media \(max-width: 1023\.98px\)[\s\S]*?background-image:\s*var\(--kk-photo-mobile\)/);
     expect(component).toContain('cssUrl(v.mobileSrc || v.imageSrc)');
-    expect(component).toContain('applyHeroPhotoFit(image, pane)');
+    expect(component).toContain("applyHeroPhotoFit(image, pane, 'complete')");
     expect(readFileSync(resolve(home, 'heroPhotoFit.ts'), 'utf8')).toContain('cropFraction > HERO_MAX_CROP_FRACTION');
     expect(component).not.toContain('getImageData(');
     expect(css).not.toMatch(/data-photo-shape|--kk-photo-fit|--kk-ratio|naturalWidth|naturalHeight/);
