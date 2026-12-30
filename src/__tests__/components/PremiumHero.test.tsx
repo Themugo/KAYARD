@@ -80,7 +80,7 @@ describe('PremiumHero (presentation only)', () => {
     Object.defineProperty(canvas, 'clientWidth', { configurable: true, value: 864 });
     Object.defineProperty(canvas, 'clientHeight', { configurable: true, value: 456 });
     fireEvent.load(img);
-    expect(canvas.dataset.imageFit).toBe('cover');
+    expect(canvas.dataset.imageFit).toBe('contain');
     expect(screen.getByTestId('hero-image-frame').getAttribute('style')).toBeNull();
   });
   it('fits against the actual picture pane rather than the larger stage', () => {
@@ -90,10 +90,10 @@ describe('PremiumHero (presentation only)', () => {
     const picture = img.closest('picture')!;
     Object.defineProperties(img, { naturalWidth: { value: 1600 }, naturalHeight: { value: 900 } });
     Object.defineProperties(canvas, { clientWidth: { value: 1100 }, clientHeight: { value: 320 } });
-    Object.defineProperties(picture, { clientWidth: { value: 640 }, clientHeight: { value: 320 } });
+    Object.defineProperties(picture, { clientWidth: { value: 640 }, clientHeight: { value: 360 } });
     fireEvent.load(img);
     expect(canvas.dataset.imageFit).toBe('cover');
-    expect(img.style.getPropertyValue('--hero-photo-focus')).toBe('50% 56%');
+    expect(img.style.getPropertyValue('--hero-photo-focus')).toBe('50% 50%');
     expect(screen.getByTestId('hero-image-frame').getAttribute('style')).toBeNull();
   });
   it('keeps long vehicle titles and dealer details inside the information rail content region', () => {

@@ -21,6 +21,8 @@ interface Props {
   showCounter?: boolean;
   /** Phone catalogue only: keep just the favourite overlay and preserve unusual photo ratios. */
   compactCatalogue?: boolean;
+  /** Public list rows: preserve every source pixel in an intrinsic-ratio photo. */
+  preservePhoto?: boolean;
 }
 
 const MAX_THUMBS = 4;
@@ -31,7 +33,7 @@ const MAX_THUMBS = 4;
  * an expand control opens the gallery, and a thumbnail strip with a "+N More" tile
  * sits beneath it. Presentation only: it shows the listing's own photos.
  */
-const InventoryCardMedia: React.FC<Props> = ({ title, images = [], thumbs, className, onOpen, top, bottom, priority = false, showThumbnails = true, showCounter = true, compactCatalogue = false }) => {
+const InventoryCardMedia: React.FC<Props> = ({ title, images = [], thumbs, className, onOpen, top, bottom, priority = false, showThumbnails = true, showCounter = true, compactCatalogue = false, preservePhoto = compactCatalogue }) => {
   const [index, setIndex] = useState(0);
   const [failed, setFailed] = useState(false);
   const total = images.length;
@@ -40,13 +42,14 @@ const InventoryCardMedia: React.FC<Props> = ({ title, images = [], thumbs, class
 
   return (
     <>
-      <div className={`kayard-vc-media relative bg-[#EEF2F3] shrink-0 overflow-hidden ${className}`}>
+      <div data-natural-photo={preservePhoto ? "true" : undefined} className={`kayard-vc-media relative bg-[#EEF2F3] shrink-0 overflow-hidden ${className}`}>
         <VehicleImage
+          key={images[current]}
           src={images[current]}
           alt={title}
-          sizes="(max-width: 639px) 45vw, (max-width: 1023px) 340px, 300px"
+          sizes={preservePhoto ? "(max-width: 359px) 92vw, (max-width: 767px) 44vw, 260px" : "(max-width: 639px) 45vw, (max-width: 1023px) 340px, 300px"}
           priority={priority}
-          fit={compactCatalogue ? "auto" : "cover"}
+          fit={preservePhoto ? "contain" : "cover"}
           onStatusChange={(st) => setFailed(st === 'failed')}
           className="transition-none"
         />

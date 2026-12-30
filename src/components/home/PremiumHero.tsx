@@ -130,7 +130,7 @@ export default function PremiumHero(p: PremiumHeroProps) {
     if (!image.classList.contains('kk-hero__img--photo')) return;
     const picture = image.closest('picture');
     const pane = picture?.clientWidth && picture.clientHeight ? picture : canvas;
-    const result = applyHeroPhotoFit(image, pane);
+    const result = applyHeroPhotoFit(image, pane, 'complete');
     if (result) canvas.dataset.imageFit = result.fit;
   }, []);
   const onVehicleImageLoad = (event: React.SyntheticEvent<HTMLImageElement>) => updatePhotoFit(event.currentTarget);

@@ -15,6 +15,18 @@ describe('hero photo fitting (fixed pane)', () => {
   ] as const)('fits %i × %i into %i × %i with %s', (sw, sh, pw, ph, fit) => {
     expect(getHeroPhotoFit(sw, sh, pw, ph).fit).toBe(fit);
   });
+  it.each([
+    [1600, 900, 1872, 900, 'contain'], // previous 17% expansion
+    [1200, 900, 640, 360, 'contain'],
+    [900, 1600, 640, 360, 'contain'],
+    [1200, 1200, 640, 360, 'contain'],
+    [2400, 900, 800, 360, 'contain'],
+    [1600, 900, 640, 360, 'cover'],
+  ] as const)('marketplace retains the complete %i × %i photograph in %i × %i', (sw, sh, pw, ph, fit) => {
+    const result = getHeroPhotoFit(sw, sh, pw, ph, 'complete');
+    expect(result.fit).toBe(fit);
+    expect(result.position).toBe('50% 50%');
+  });
   it('only biases vertical cropping toward the wheels', () => {
     expect(getHeroPhotoFit(1600, 900, 720, 360).position).toBe('50% 56%');
     expect(getHeroPhotoFit(1600, 900, 540, 360).position).toBe('50% 50%');

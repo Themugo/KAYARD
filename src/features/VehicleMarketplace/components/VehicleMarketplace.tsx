@@ -1730,6 +1730,7 @@ const heroAutoplayAllowed = !prefersReducedMotion && heroRotationSwitchOn && (he
                         showThumbnails={false}
                         showCounter={viewMode !== 'list'}
                         compactCatalogue={phoneCatalogue}
+                        preservePhoto={viewMode === 'list' && !savedOnly && !dealerScope?.id}
                         priority={idx < 3}
                         onOpen={() => handleVehicleSelect(v)}
                         className={viewMode === 'list' ? 'aspect-[16/10] w-full md:aspect-[4/3] md:h-auto md:w-[260px] md:shrink-0 md:self-stretch' : 'aspect-[16/11] w-full md:aspect-[4/3]'}
