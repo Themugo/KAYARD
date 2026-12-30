@@ -1,3 +1,4 @@
+import './lib/finalSchemaView.mjs';
 import fs from 'node:fs';
 const read = (p) => fs.readFileSync(p, 'utf8');
 const migration = read('supabase/migrations/20261110120000_canonical_offer_negotiation_workflow.sql');

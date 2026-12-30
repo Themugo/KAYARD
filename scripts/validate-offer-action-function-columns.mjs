@@ -1,3 +1,4 @@
+import './lib/finalSchemaView.mjs';
 // Regression guard (2026-11-21 journey verification): kayard_offer_action must never filter
 // marketplace_offers by a column that table does not have. Static check of the migration chain; the
 // executable proof is docs/handover/.../evidence/journeys/j4_offers.mjs against a migrated database.

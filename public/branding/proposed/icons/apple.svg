@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="0" fill="#FFFFFF"/><g transform="translate(51.2 51.2) scale(0.8)">
+<defs><clipPath id="inner"><circle cx="256" cy="256" r="196"/></clipPath></defs>
+
+<circle cx="256" cy="256" r="213" fill="none" stroke="#021F3E" stroke-width="42"/>
+<g clip-path="url(#inner)">
+ <path d="M118 466L128 440C176 352 232 282 322 214L404 214C348 262 330 304 346 354C352 380 362 408 392 466Z" fill="#021F3E"/>
+ <path d="M118 466L128 440C176 352 232 282 322 214L350 214C262 286 214 352 172 466Z" fill="#027070"/>
+ <path d="M404 214C350 262 330 304 346 354C352 380 362 408 392 466L356 466C340 420 318 384 312 346C304 296 336 252 376 214Z" fill="#FF0000"/>
+ <g><rect x="-6.5" y="-15.0" width="13" height="30" rx="1.5" fill="#FFFFFF" transform="translate(257.8 400.0) rotate(15.5)"/><rect x="-5.0" y="-12.0" width="10" height="24" rx="1.5" fill="#FFFFFF" transform="translate(279.5 343.1) rotate(26.2)"/><rect x="-3.8" y="-9.0" width="7.5" height="18" rx="1.5" fill="#FFFFFF" transform="translate(310.0 292.2) rotate(35.5)"/></g>
+</g>
+<path d="M60 232C112 190 184 174 256 174s144 16 196 58v26c-48-30-120-44-196-44S108 228 60 258z" fill="#021F3E" clip-path="url(#inner)"/>
+<circle cx="256" cy="200" r="34" fill="#021F3E" stroke="#FFFFFF" stroke-width="10"/>
+<circle cx="256" cy="200" r="13" fill="#FFFFFF"/>
+</g></svg>

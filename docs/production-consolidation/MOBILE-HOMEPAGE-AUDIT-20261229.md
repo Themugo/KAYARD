@@ -32,3 +32,6 @@ Screenshots, touch-swipe on a device, and the 360/375/390/430px and desktop befo
 ## Known issue
 
 `VehicleCard.tsx` is still used by Gallery, Dashboard and DealerProfile while the marketplace renders cards inline via `InventoryCardMedia` (two card sources).
+
+## Correction (2026-12-30)
+The four-column phone CSS block added in #371 was dead code: Classic Teal's more specific rule keeps a two-column shortcut grid on phones, and existing tests assert two columns. The block was removed; only the phone label swap to "Auto Services" remains. Real-device verification of the phone shortcut layout is still **untested**.

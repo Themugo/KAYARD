@@ -1,3 +1,4 @@
+import './lib/finalSchemaView.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 const migrationPath = 'supabase/migrations/20261020160000_private_seller_auction_custody_contract.sql';

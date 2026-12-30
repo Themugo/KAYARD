@@ -1,3 +1,4 @@
+import './lib/finalSchemaView.mjs';
 // Static guard for GAP-OFFER-TXN (P2). Executable proof: ci/db-journeys/05_offer_payment.mjs on a migrated disposable database.
 import fs from 'node:fs';
 const rd = (p) => fs.readFileSync(p, 'utf8');

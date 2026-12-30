@@ -13,7 +13,10 @@ assert.match(service, /registration\.status !== "pending_eligibility"/);
 assert.match(service, /const eligibility = evaluateEligibility\(user, config\)/);
 assert.ok(service.includes('const nextStatus = commitmentRequired(config) && !commitmentSatisfied ? "pending_commitment" : ACTIVE'));
 assert.match(service, /eligibility_status: "eligible"/);
-assert.match(service, /AUCTION_REGISTRATION_CLOSED/);
+// The registration-window rule lives in the shared auctionWindow helper, which throws AUCTION_REGISTRATION_CLOSED.
+const windowHelper = fs.readFileSync('backend/services/auctionWindow.js', 'utf8');
+assert.match(windowHelper, /AUCTION_REGISTRATION_CLOSED/);
+assert.match(service, /export async function refreshBidderEligibility[\s\S]*?assertRegistrationWindow\(car, setup\)/);
 assert.match(routes, /router\.post\("\/:id\/registration\/refresh-eligibility", protect, validateObjectId/);
 assert.match(api, /refreshEligibility: \(auctionId: string\) => api\.post\(`\/auctions\/\$\{auctionId\}\/registration\/refresh-eligibility`\)/);
 assert.match(page, /const handleRefreshEligibility = async/);

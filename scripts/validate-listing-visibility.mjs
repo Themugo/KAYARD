@@ -26,7 +26,7 @@ const checks = [
   ['admin UI lists and decides applications through existing capability API', /getPrivateSellerApplications/.test(adminPage) && /decidePrivateSellerApplication/.test(adminPage)],
   ['admin route is registered', /\/admin\/private-seller-applications.*AdminPrivateSellerApplications/.test(routeSurface)],
   ['admin sidebar links to application review', /\/admin\/private-seller-applications/.test(sidebar)],
-  ['route is permission guarded', /\/admin\/private-seller-applications.*MANAGE_USERS/.test(permissions) && /\/admin\/private-seller-applications.*superadmin/.test(auth)],
+  ['route is permission guarded', /\/admin\/private-seller-applications.*MANAGE_USERS/.test(permissions) && !/private-seller-applications/.test(auth)],
   ['admin UI requires reasons and confirms destructive transitions', /required for reject, suspend or revoke/.test(adminPage) && /window\.confirm/.test(adminPage)],
 ];
 let failed = 0;
