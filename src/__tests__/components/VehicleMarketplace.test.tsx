@@ -821,6 +821,12 @@ describe('VehicleMarketplace - real inventory grid (redesigned layout)', () => {
       expect(screen.getByLabelText('Sort inventory')).toBeInTheDocument();
       const card = inventory.querySelector('.kayard-vehicle-card') as HTMLElement;
       expect(card).toHaveAttribute('data-layout', 'list');
+      const media = card.querySelector('.kayard-vc-media') as HTMLElement;
+      expect(within(media).getAllByRole('button')).toHaveLength(1);
+      expect(within(media).getByRole('button', { name: /Save /i })).toBeInTheDocument();
+      expect(within(media).queryByTestId('card-photo-counter')).not.toBeInTheDocument();
+      expect(card.querySelector('.kayard-vc-price')?.textContent).toBe(`KSh ${INITIAL_VEHICLES[0].price.toLocaleString('en-KE', { maximumFractionDigits: 2 })}`);
+      expect(within(card).getByRole('button', { name: 'View vehicle details' })).toHaveTextContent('View Details');
       fireEvent.click(within(card).getByRole('button', { name: /View vehicle details/i }));
       expect(onQuickView).toHaveBeenCalledWith(expect.objectContaining({ id: INITIAL_VEHICLES[0].id }));
       fireEvent.click(within(card).getByRole('button', { name: /Save /i }));

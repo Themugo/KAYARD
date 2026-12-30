@@ -19,6 +19,8 @@ interface Props {
   showThumbnails?: boolean;
   /** The "1/4" photo counter over the photo (off for the list view so it never covers the car). */
   showCounter?: boolean;
+  /** Phone catalogue only: keep just the favourite overlay and preserve unusual photo ratios. */
+  compactCatalogue?: boolean;
 }
 
 const MAX_THUMBS = 4;
@@ -29,7 +31,7 @@ const MAX_THUMBS = 4;
  * an expand control opens the gallery, and a thumbnail strip with a "+N More" tile
  * sits beneath it. Presentation only: it shows the listing's own photos.
  */
-const InventoryCardMedia: React.FC<Props> = ({ title, images = [], thumbs, className, onOpen, top, bottom, priority = false, showThumbnails = true, showCounter = true }) => {
+const InventoryCardMedia: React.FC<Props> = ({ title, images = [], thumbs, className, onOpen, top, bottom, priority = false, showThumbnails = true, showCounter = true, compactCatalogue = false }) => {
   const [index, setIndex] = useState(0);
   const [failed, setFailed] = useState(false);
   const total = images.length;
@@ -44,11 +46,12 @@ const InventoryCardMedia: React.FC<Props> = ({ title, images = [], thumbs, class
           alt={title}
           sizes="(max-width: 639px) 45vw, (max-width: 1023px) 340px, 300px"
           priority={priority}
+          fit={compactCatalogue ? "auto" : "cover"}
           onStatusChange={(st) => setFailed(st === 'failed')}
           className="transition-none"
         />
-        <div className="absolute inset-x-0 top-0 flex items-start justify-between p-2.5">{top}</div>
-        {showCounter && total > 0 && !failed && (
+        <div className={`absolute inset-x-0 top-0 flex items-start ${compactCatalogue ? "justify-end" : "justify-between"} p-2.5`}>{top}</div>
+        {!compactCatalogue && showCounter && total > 0 && !failed && (
           <span
             data-testid="card-photo-counter"
             className="absolute bottom-2.5 left-2.5 z-[2] hidden items-center gap-1.5 rounded-full bg-[#071F2A]/80 px-2.5 py-1 text-[12px] font-bold text-white max-md:inline-flex"
@@ -56,18 +59,18 @@ const InventoryCardMedia: React.FC<Props> = ({ title, images = [], thumbs, class
             <Camera className="h-3.5 w-3.5" aria-hidden="true" /> {current + 1}/{total}
           </span>
         )}
-        <button
+        {!compactCatalogue && <button
           type="button"
           onClick={onOpen}
           aria-label={`Open ${title}`}
           className="absolute bottom-2.5 right-2.5 z-[2] hidden h-10 w-10 items-center justify-center rounded-full bg-[#071F2A]/80 text-white max-md:flex"
         >
           <Maximize2 className="h-4 w-4" aria-hidden="true" />
-        </button>
-        {bottom}
+        </button>}
+        {!compactCatalogue && bottom}
       </div>
 
-      {showThumbnails && total > 1 && (
+      {!compactCatalogue && showThumbnails && total > 1 && (
         <div data-testid="card-thumbnails" className="hidden grid-cols-4 gap-2 px-3 pt-2.5 max-md:grid" role="group" aria-label="Vehicle photos">
           {images.slice(0, MAX_THUMBS).map((src, i) => {
             const isMore = extra > 0 && i === MAX_THUMBS - 1;

@@ -9,7 +9,7 @@ import { CONDITIONS } from '../../../constants/vehicleOptions';
 import { Vehicle, UserProfile } from '../../../types';
 import InventoryCardMedia from './InventoryCardMedia';
 import ContactSellerSheet from './ContactSellerSheet';
-import { SlidersHorizontal, Search, RotateCcw, Grid, List as ListIcon, ArrowRightLeft, X, ChevronLeft, ChevronRight, Gavel, ShieldCheck, CheckCircle2, Lock, Landmark, Clock, Bell, PanelLeftOpen, LayoutGrid, Settings, AlertTriangle, Megaphone, Image as ImageIcon, Gauge, Fuel, MapPin, PlayCircle, Heart, CarFront, Phone } from 'lucide-react';
+import { SlidersHorizontal, Search, RotateCcw, Grid, List as ListIcon, ArrowRightLeft, X, ChevronLeft, ChevronRight, Gavel, ShieldCheck, CheckCircle2, Lock, Landmark, Clock, Bell, PanelLeftOpen, LayoutGrid, Settings, AlertTriangle, Megaphone, Image as ImageIcon, Gauge, Fuel, MapPin, PlayCircle, Heart, CarFront, Phone, Truck } from 'lucide-react';
 import { usePrefersReducedMotion } from '../../../hooks/useMediaQuery';
 import { Select, Button, Card, SkeletonGrid } from '../../../components/ui';
 import { isEscrowApplicable } from '../../../utils/escrow';
@@ -245,6 +245,7 @@ export const VehicleMarketplace: React.FC<VehicleMarketplaceProps> = ({
     };
   }, [phoneQuery]);
   const viewMode = phoneLayout ? 'list' : desktopViewMode;
+  const phoneCatalogue = phoneLayout && !savedOnly && !dealerScope?.id;
 
   useEffect(() => {
     const element = inventoryResultsRef.current;
@@ -1348,7 +1349,7 @@ const heroAutoplayAllowed = !prefersReducedMotion && heroRotationSwitchOn && (he
         />
       )}
 
-      <div className="w-full min-w-0 px-0 pt-5 flex gap-0 lg:gap-4 items-start" id="market-results" tabIndex={-1}>
+      <div className="w-full min-w-0 px-0 pt-5 flex gap-0 lg:gap-4 items-start" id="market-results" tabIndex={-1} data-phone-catalogue={phoneCatalogue ? "true" : undefined}>
         {/* Left floating ad rail - its own column, never overlapping
             the search/filter/grid content next to it. */}
         <FloatingAdRail placement="left_rail" />
@@ -1433,7 +1434,7 @@ const heroAutoplayAllowed = !prefersReducedMotion && heroRotationSwitchOn && (he
               onClick={action as () => void}
               className={`shrink-0 min-h-10 rounded-full border px-4 py-2 text-[11px] font-extrabold transition ${(label === 'All' ? selectedBodyStyle === 'All' && selectedFuel === 'All' : label === 'Electric' || label === 'Hybrid' ? selectedFuel === label : selectedBodyStyle === label) ? 'border-navy-600 bg-navy-600 text-white shadow-sm' : 'border-[#D7E7E4] bg-white text-[#64748B] hover:border-navy-600 hover:text-navy-600'}`}
             >
-              {label as string}
+              {phoneCatalogue && <span className="kayard-category-phone-icon inline-flex" aria-hidden="true">{label === 'Pickup' || label === 'Truck' ? <Truck /> : <CarFront />}</span>}{label as string}
             </button>
           ))}
           <div className="kayard-other-category"><ComboField id="category-other-type" label="Other vehicle types" ariaLabel="Other vehicle types" compact value={['SUV','Sedan','Pickup','Hatchback','Truck'].includes(selectedBodyStyle) ? ANY : selectedBodyStyle} suggestions={filterOptionLists.bodies.filter(b=>!['All','SUV','Sedan','Pickup','Hatchback','Truck'].includes(b))} placeholder="Other types…" onCommit={(body)=>{setCurrentPage(1);setSelectedBodyStyle(body);setSelectedFuel(ANY);}}/></div>
@@ -1728,11 +1729,12 @@ const heroAutoplayAllowed = !prefersReducedMotion && heroRotationSwitchOn && (he
                         thumbs={v.imageThumbs}
                         showThumbnails={false}
                         showCounter={viewMode !== 'list'}
+                        compactCatalogue={phoneCatalogue}
                         priority={idx < 3}
                         onOpen={() => handleVehicleSelect(v)}
                         className={viewMode === 'list' ? 'aspect-[16/10] w-full md:aspect-[4/3] md:h-auto md:w-[260px] md:shrink-0 md:self-stretch' : 'aspect-[16/11] w-full md:aspect-[4/3]'}
                         top={<>
-                          <div className="flex flex-wrap gap-1 max-w-[78%]">
+                          {!phoneCatalogue && <div className="flex flex-wrap gap-1 max-w-[78%]">
                             {v.reserved && (
                               <span data-testid="reserved-badge" className="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-1 rounded-full text-white shadow-sm bg-[#9A5B13]">
                                 <Lock className="w-3 h-3" aria-hidden="true" />Reserved
@@ -1763,7 +1765,7 @@ const heroAutoplayAllowed = !prefersReducedMotion && heroRotationSwitchOn && (he
                                 <ShieldCheck className="w-3 h-3" />Inspected
                               </span>
                             )}
-                          </div>
+                          </div>}
                           <button
                             onClick={() => onToggleSave(v.id)}
                             aria-pressed={isSaved}
@@ -1779,7 +1781,7 @@ const heroAutoplayAllowed = !prefersReducedMotion && heroRotationSwitchOn && (he
                             the isAuction capability flag — a scheduled or ended
                             auction must never show a "current bid, live now"
                             banner implying it is bid-ready. */}
-                        {showLiveAuction && v.currentBid && (
+                        {!phoneCatalogue && showLiveAuction && v.currentBid && (
                           <div className="absolute bottom-0 left-0 right-0 bg-navy-900/90 backdrop-blur-sm text-white text-[10px] px-3 py-2 flex items-center justify-between gap-2">
                             <span className="font-semibold text-[#DDF4F0]">Current bid</span>
                             <span className="font-black">{formatPriceM(v.currentBid)}</span>
@@ -1789,7 +1791,7 @@ const heroAutoplayAllowed = !prefersReducedMotion && heroRotationSwitchOn && (he
                       />
 
                       <div className={`kayard-vc-body ${inventoryDensity.body} flex-1 flex flex-col min-w-0`}>
-                        {v.location && (
+                        {!phoneCatalogue && v.location && (
                           <p className="kayard-vc-loc mb-2 hidden items-center gap-1.5 text-[14px] font-semibold text-[#0A3340] max-md:flex">
                             <MapPin className="h-4 w-4 text-[#176B87] shrink-0" aria-hidden="true" /><span className="truncate">{v.location}</span>
                           </p>
@@ -1797,15 +1799,15 @@ const heroAutoplayAllowed = !prefersReducedMotion && heroRotationSwitchOn && (he
                         <div className="kayard-vc-main flex flex-col max-md:grid max-md:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] max-md:items-center max-md:gap-x-3">
                         <div className="flex items-start justify-between gap-3">
                           <div className="min-w-0">
-                            <p className="kayard-vc-kicker text-[11px] font-bold text-[#176B87] mb-1">{showLiveAuction ? 'Live auction' : showUpcomingAuction ? 'Upcoming auction' : showEndedAuction ? 'Auction ended' : v.verified ? 'Verified dealer' : v.isFeatured ? 'Featured vehicle' : 'Marketplace listing'}</p>
+                            {!phoneCatalogue && <p className="kayard-vc-kicker text-[11px] font-bold text-[#176B87] mb-1">{showLiveAuction ? 'Live auction' : showUpcomingAuction ? 'Upcoming auction' : showEndedAuction ? 'Auction ended' : v.verified ? 'Verified dealer' : v.isFeatured ? 'Featured vehicle' : 'Marketplace listing'}</p>}
                             <h3 className={`${inventoryDensity.title} font-extrabold leading-snug tracking-[-0.01em] text-navy-900 line-clamp-2 max-md:text-[18px] max-md:uppercase ${viewMode === 'grid' ? 'md:min-h-[2.6em]' : ''}`}>
                               {v.year} {v.make} {v.model}
                             </h3>
                           </div>
-                          {v.verified && (showLiveAuction || showUpcomingAuction || showEndedAuction) && <span className="inline-flex shrink-0 items-center gap-1 text-xs font-semibold text-emerald-700"><ShieldCheck className="h-4 w-4" aria-hidden="true" />Verified dealer</span>}
+                          {!phoneCatalogue && v.verified && (showLiveAuction || showUpcomingAuction || showEndedAuction) && <span className="inline-flex shrink-0 items-center gap-1 text-xs font-semibold text-emerald-700"><ShieldCheck className="h-4 w-4" aria-hidden="true" />Verified dealer</span>}
                         </div>
 
-                        <div className={`kayard-vc-price mt-2 ${inventoryDensity.price} font-black tracking-tight text-navy-900 max-md:text-[30px] max-md:leading-none max-md:!text-[#176B87]`}>{formatPriceM(v.price)}</div>
+                        <div className={`kayard-vc-price mt-2 ${inventoryDensity.price} font-black tracking-tight text-navy-900 max-md:text-[30px] max-md:leading-none max-md:!text-[#176B87]`}>{phoneCatalogue && Number.isFinite(v.price) ? `KSh ${v.price.toLocaleString("en-KE", {maximumFractionDigits:2})}` : formatPriceM(v.price)}</div>
 
                         <div className={`kayard-vc-specs mt-2.5 grid grid-cols-2 ${viewMode === 'list' ? 'md:grid-cols-4' : ''} gap-x-2 gap-y-1.5 ${inventoryDensity.meta} font-medium text-[#64748B] max-md:grid-cols-1 max-md:col-start-2 max-md:row-start-1 max-md:row-span-2 max-md:mt-0 max-md:border-l max-md:border-[#D7E7E4] max-md:pl-3 max-md:gap-y-2.5 max-md:text-[13px] max-md:text-[#334155]`}>
                           {v.mileage > 0 && <span className="inline-flex items-center gap-1.5 min-w-0"><Gauge className="w-3 h-3 text-navy-600 shrink-0" />{v.mileage.toLocaleString()} km</span>}
@@ -1813,6 +1815,18 @@ const heroAutoplayAllowed = !prefersReducedMotion && heroRotationSwitchOn && (he
                           {v.transmission && <span className="inline-flex items-center gap-1.5 min-w-0"><ArrowRightLeft className="w-3 h-3 text-[#94A3B8] shrink-0" />{v.transmission}</span>}
                           {v.location && <span className="inline-flex items-center gap-1.5 min-w-0"><MapPin className="w-3 h-3 text-[#94A3B8] shrink-0" /><span className="truncate">{v.location}</span></span>}
                         </div>
+                        {phoneCatalogue && (v.reserved || (v.isAuction && (showLiveAuction || showEndedAuction)) || v.verified || showEscrow || showInspected) && (
+                          <div className="kayard-mobile-card-status">
+                            {v.reserved && <span data-testid="reserved-badge"><Lock aria-hidden="true" />Reserved</span>}
+                            {/* Public cars only return live auctions after the backend eligibility gate.
+                                A draft status alone does not establish a published upcoming auction. */}
+                            {v.isAuction && showLiveAuction && <span><Gavel aria-hidden="true" />Live auction{v.currentBid ? ` · ${formatPriceM(v.currentBid)} bid` : ''}</span>}
+                            {v.isAuction && showEndedAuction && <span><Gavel aria-hidden="true" />Auction ended</span>}
+                            {v.verified && <span><ShieldCheck aria-hidden="true" />Verified dealer</span>}
+                            {showEscrow && <span><Lock aria-hidden="true" />Escrow</span>}
+                            {showInspected && <span><ShieldCheck aria-hidden="true" />Inspected</span>}
+                          </div>
+                        )}
 
                         </div>
 
@@ -1820,9 +1834,10 @@ const heroAutoplayAllowed = !prefersReducedMotion && heroRotationSwitchOn && (he
                           <button
                             type="button"
                             onClick={() => handleVehicleSelect(v)}
+                            aria-label="View vehicle details"
                             className={`kayard-vc-cta w-full max-md:capitalize max-md:min-h-12 max-md:text-[14px] inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#B8D9D6] bg-white hover:bg-[#DDF4F0] hover:border-navy-600/40 py-2.5 text-xs font-extrabold text-navy-700 transition-colors ${viewMode === 'list' ? 'md:w-auto md:px-6' : ''}`}
                           >
-                            View vehicle details <ChevronRight className="w-3.5 h-3.5" />
+                            {phoneCatalogue ? "View Details" : "View vehicle details"} <ChevronRight className="w-3.5 h-3.5" />
                           </button>
                           <button
                             type="button"
