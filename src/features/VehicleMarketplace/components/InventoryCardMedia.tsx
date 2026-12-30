@@ -23,6 +23,8 @@ interface Props {
   compactCatalogue?: boolean;
   /** Public list rows: preserve every source pixel in an intrinsic-ratio photo. */
   preservePhoto?: boolean;
+  /** Mobile homepage list only: size the frame to the original photo ratio. */
+  adaptivePhonePhoto?: boolean;
 }
 
 const MAX_THUMBS = 4;
@@ -33,24 +35,31 @@ const MAX_THUMBS = 4;
  * an expand control opens the gallery, and a thumbnail strip with a "+N More" tile
  * sits beneath it. Presentation only: it shows the listing's own photos.
  */
-const InventoryCardMedia: React.FC<Props> = ({ title, images = [], thumbs, className, onOpen, top, bottom, priority = false, showThumbnails = true, showCounter = true, compactCatalogue = false, preservePhoto = compactCatalogue }) => {
+const InventoryCardMedia: React.FC<Props> = ({ title, images = [], thumbs, className, onOpen, top, bottom, priority = false, showThumbnails = true, showCounter = true, compactCatalogue = false, preservePhoto = compactCatalogue, adaptivePhonePhoto = false }) => {
   const [index, setIndex] = useState(0);
   const [failed, setFailed] = useState(false);
   const total = images.length;
   const current = Math.min(index, Math.max(total - 1, 0));
   const extra = total > MAX_THUMBS ? total - MAX_THUMBS : 0;
+  // Tie the measurement to the actual source: a refreshed listing must never
+  // inherit the previous photograph's ratio. No new asset or cropping service.
+  const [natural, setNatural] = useState<{ src: string | undefined; ratio: number }>();
+  const naturalRatio = adaptivePhonePhoto && !failed && natural?.src === images[current] ? natural?.ratio : undefined;
 
   return (
     <>
-      <div data-natural-photo={preservePhoto ? "true" : undefined} className={`kayard-vc-media relative bg-[#EEF2F3] shrink-0 overflow-hidden ${className}`}>
+      <div data-natural-photo={preservePhoto ? "true" : undefined} data-adaptive-phone-photo={adaptivePhonePhoto ? "true" : undefined} style={naturalRatio ? { "--phone-photo-ratio": naturalRatio } as React.CSSProperties : undefined} className={`kayard-vc-media relative bg-[#EEF2F3] shrink-0 overflow-hidden ${className}`}>
         <VehicleImage
           key={images[current]}
           src={images[current]}
           alt={title}
-          sizes={preservePhoto ? "(max-width: 359px) 92vw, (max-width: 767px) 44vw, 260px" : "(max-width: 639px) 45vw, (max-width: 1023px) 340px, 300px"}
+          sizes={adaptivePhonePhoto ? "(max-width: 767px) 48vw, 260px" : preservePhoto ? "(max-width: 359px) 92vw, (max-width: 767px) 44vw, 260px" : "(max-width: 639px) 45vw, (max-width: 1023px) 340px, 300px"}
           priority={priority}
           fit={preservePhoto ? "contain" : "cover"}
           onStatusChange={(st) => setFailed(st === 'failed')}
+          onNaturalSize={(width, height) => {
+            if (width > 0 && height > 0) setNatural({ src: images[current], ratio: width / height });
+          }}
           className="transition-none"
         />
         <div className={`absolute inset-x-0 top-0 flex items-start ${compactCatalogue ? "justify-end" : "justify-between"} p-2.5`}>{top}</div>

@@ -7,7 +7,9 @@ const BASE = process.env.BASE_URL || 'http://127.0.0.1:5177';
 const PHASE = process.env.PHASE || 'after';
 const OUT = process.env.EVIDENCE_DIR || 'design-visual-evidence';
 const ROOT = process.env.FIXTURE_ROOT || process.cwd();
+const MOBILE_HOME_POLISH = process.env.MOBILE_HOME_POLISH === '1';
 const sizes = [[320,700],[360,800],[390,844],[430,932],[844,390],[768,1024],[1024,768],[1280,800],[1366,768],[1440,900],[1536,960],[1920,1080]];
+if (MOBILE_HOME_POLISH) sizes.push([375,812],[414,896],[767,900]);
 const cases = sizes.map(([width,height])=>({width,height,theme:'light'})).concat([{width:390,height:844,theme:'dark'},{width:1440,height:900,theme:'dark'}]);
 const source = 'https://res.cloudinary.com/kayard/image/upload/phase1-fixture/';
 const photos = {
@@ -107,7 +109,7 @@ async function measureCards(page) {
       const style=getComputedStyle(img), image=rect(img), holder=rect(media), cardRect=rect(card);
       return {id:card.dataset.catalogueVehicle,original:img.getAttribute('src'),source:img.currentSrc,natural:[img.naturalWidth,img.naturalHeight],
         image,holder,card:cardRect,fit:style.objectFit,matte:getComputedStyle(media).backgroundColor,
-        status:img.dataset.status,mode:media.dataset.naturalPhoto,alt:img.alt,actionRects:[...card.querySelectorAll('.kayard-vc-actions button')].map(rect)};
+        status:img.dataset.status,mode:media.dataset.naturalPhoto,alt:img.alt,info:rect(card.querySelector('.kayard-vc-main')),actions:rect(card.querySelector('.kayard-vc-actions')),adaptive:media.dataset.adaptivePhonePhoto,actionRects:[...card.querySelectorAll('.kayard-vc-actions button')].map(rect)};
     });
   });
 }
@@ -181,10 +183,38 @@ async function measureCards(page) {
           assert.ok(m.matte==='rgba(0, 0, 0, 0)'||m.matte==='transparent','no coloured matte');
           assert.ok(m.image.x>=m.card.x-1&&m.image.x+m.image.width<=m.card.x+m.card.width+1,'photo inside card');
           for(const a of m.actionRects)assert.ok(a.x>=m.card.x-1&&a.x+a.width<=m.card.x+m.card.width+1,'actions inside card');
+          if(MOBILE_HOME_POLISH && width<=767){
+            assert.equal(m.adaptive,'true');
+            assert.ok(Math.abs(m.holder.width-m.image.width)<=2,'no empty horizontal photo holder');
+            assert.ok(m.holder.x+m.holder.width<=m.info.x+1,'photo and details remain side by side');
+            assert.ok(m.actions.y>=Math.max(m.holder.y+m.holder.height,m.info.y+m.info.height)-1,'buttons below photo and details');
+            assert.ok(m.actionRects.every(a=>a.height>=39&&a.height<=41),'both buttons compact and accessible');
+          }
+
         }
       }
       for(let i=0;i<count;i++){
         await cards.nth(i).screenshot({path:path.join(OUT,prefix+'-list-'+i+'.png'),animations:'disabled'});
+      }
+      if(MOBILE_HOME_POLISH){
+        await page.locator('.kk-home-discovery').scrollIntoViewIfNeeded();
+        await page.evaluate(()=>{const e=document.querySelector('.kk-home-discovery');window.scrollBy(0,e.getBoundingClientRect().top-105)});
+        await page.screenshot({path:path.join(OUT,prefix+'-discover.png'),animations:'disabled'});
+        await page.locator('.kayard-catalogue-heading').first().scrollIntoViewIfNeeded();
+        await page.evaluate(()=>{const e=document.querySelector('.kayard-catalogue-heading');window.scrollBy(0,e.getBoundingClientRect().top-105)});
+        await page.screenshot({path:path.join(OUT,prefix+'-catalogue.png'),animations:'disabled'});
+        if(PHASE==='after' && width<=767){
+          const layout=await page.evaluate(()=>{
+            const root=document.querySelector('[data-mobile-home-polish="true"]');
+            const search=root.querySelector('.kayard-inventory-search-row'),categories=root.querySelector('.kayard-home-category-strip');
+            const row=categories.firstElementChild;
+            return {overflow:document.documentElement.scrollWidth>innerWidth+1,clippedCategories:row.scrollWidth>row.clientWidth+1,searchFirst:!!(search.compareDocumentPosition(categories)&Node.DOCUMENT_POSITION_FOLLOWING)};
+          });
+          assert.deepEqual(layout,{overflow:false,clippedCategories:false,searchFirst:true});
+          const more=page.getByRole('button',{name:'More vehicle categories'});
+          await more.click();await page.getByRole('button',{name:'Hybrid category'}).waitFor();
+          await more.click();assert.equal(await more.getAttribute('aria-expanded'),'false');
+        }
       }
       assert.deepEqual(errors,[]);
       results.push({name:prefix+'-catalogue',kind:'catalogue',width,height,theme,measurements:measured,status:'PASS'});

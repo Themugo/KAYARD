@@ -16,6 +16,8 @@ export interface VehicleImageProps {
   className?: string;
   /** Reports success/failure so a parent can avoid showing e.g. a photo counter for an image that did not load. */
   onStatusChange?: (status: 'loaded' | 'failed') => void;
+  /** Optional natural-size notification for an adaptive presentation surface. */
+  onNaturalSize?: (width: number, height: number) => void;
   /** Width/height hints that reserve space; the parent stage normally fixes the aspect ratio instead. */
   width?: number;
   height?: number;
@@ -26,7 +28,7 @@ export interface VehicleImageProps {
  * Full opacity, no filters or blur, neutral stage, srcset sized to the rendered width, lazy/priority loading, and a clean
  * fallback (no broken-image icon, no retry loop) when a photo is missing or fails. The parent supplies the stage box.
  */
-export const VehicleImage: React.FC<VehicleImageProps> = ({ src, alt, sizes, priority = false, fit = 'cover', className = '', onStatusChange, width, height }) => {
+export const VehicleImage: React.FC<VehicleImageProps> = ({ src, alt, sizes, priority = false, fit = 'cover', className = '', onStatusChange, onNaturalSize, width, height }) => {
   const [status, setStatus] = useState<'loading' | 'loaded' | 'failed'>('loading');
   const [autoFit, setAutoFit] = useState<VehicleImageFit>('cover');
 
@@ -44,6 +46,7 @@ export const VehicleImage: React.FC<VehicleImageProps> = ({ src, alt, sizes, pri
   const settle = (el: HTMLImageElement | null) => {
     if (!el || !el.complete || el.naturalWidth === 0 || status === 'loaded') return;
     setAutoFit(fitForImage(el.naturalWidth, el.naturalHeight));
+    onNaturalSize?.(el.naturalWidth, el.naturalHeight);
     setStatus('loaded');
     onStatusChange?.('loaded');
   };

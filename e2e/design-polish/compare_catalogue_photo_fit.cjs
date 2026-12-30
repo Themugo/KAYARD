@@ -15,6 +15,14 @@ for(const original of before){
    }
   }else if(original.kind==='catalogue'){
    assert.deepEqual(original.measurements.map(x=>[x.id,x.original]),next.measurements.map(x=>[x.id,x.original]));
+   if(process.env.MOBILE_HOME_POLISH==='1' && original.width>=768){
+    for(let i=0;i<original.measurements.length;i++){
+     const a=original.measurements[i],b=next.measurements[i];
+     for(const region of ['card','holder','image','info','actions']){
+      for(const dim of ['width','height'])assert.ok(Math.abs(a[region][dim]-b[region][dim])<=2,region+'.'+dim+' changed on desktop/tablet');
+     }
+    }
+   }
   }
   report.checked++;
  }catch(e){report.failures.push({name:original.name,error:String(e)});}

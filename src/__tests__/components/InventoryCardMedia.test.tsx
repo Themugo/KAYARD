@@ -76,3 +76,25 @@ describe('public list photo integrity', () => {
     expect(screen.getByText('Photo not available')).toBeTruthy();
   });
 });
+
+describe('mobile homepage adaptive photo window', () => {
+  const props = { title: 'Car', images: ['/seller-photo.jpg'], className: '', onOpen: () => {}, top: null, compactCatalogue: true };
+  it.each([[1600, 900], [900, 1600], [1200, 1200], [2400, 900]])('measures %i × %i without altering the original', (width, height) => {
+    const { rerender } = render(<InventoryCardMedia {...props} adaptivePhonePhoto />);
+    const image = screen.getByAltText('Car') as HTMLImageElement;
+    Object.defineProperties(image, { complete: { value: true }, naturalWidth: { value: width }, naturalHeight: { value: height } });
+    fireEvent.load(image);
+    const media = image.closest('.kayard-vc-media') as HTMLElement;
+    expect(media).toHaveAttribute('data-adaptive-phone-photo', 'true');
+    expect(Number(media.style.getPropertyValue('--phone-photo-ratio'))).toBeCloseTo(width / height, 5);
+    expect(image).toHaveAttribute('data-fit', 'contain');
+    expect(image).toHaveAttribute('src', '/seller-photo.jpg');
+    rerender(<InventoryCardMedia {...props} />);
+    expect(media).not.toHaveAttribute('data-adaptive-phone-photo');
+    expect(media.style.getPropertyValue('--phone-photo-ratio')).toBe('');
+    rerender(<InventoryCardMedia {...props} adaptivePhonePhoto />);
+    expect(Number(media.style.getPropertyValue('--phone-photo-ratio'))).toBeCloseTo(width / height, 5);
+    rerender(<InventoryCardMedia {...props} images={['/different.jpg']} adaptivePhonePhoto />);
+    expect(media.style.getPropertyValue('--phone-photo-ratio')).toBe('');
+  });
+});
