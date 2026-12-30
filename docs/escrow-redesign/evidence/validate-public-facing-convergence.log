@@ -1,0 +1,40 @@
+(node:25) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+(Use `node --trace-warnings ...` to show where the warning was created)
+PASS canonical public palette remains centralized
+PASS public shell uses shared soft surface and avoids width overflow
+PASS public controls retain visible keyboard focus
+PASS public shell respects reduced-motion preferences
+PASS shared loading spinner uses KAYARD.KE mint instead of legacy amber
+PASS public dealer destination is a visitor-first backend-backed directory
+PASS public directory does not expose dealer management controls
+PASS App connects the directory showroom action to the dealer-scoped marketplace filter
+PASS public dealer copy limits approval claims to approved account status
+PASS empty directory does not fabricate seller profiles
+PASS dealer management remains in the existing protected dealer workspace
+PASS vehicle detail no longer creates client-only escrow records
+PASS purchase CTA routes eligible listings to escrow explainer and other listings to seller chat
+PASS purchase CTA says it does not initiate payment
+PASS purchase CTA avoids claiming all listings are escrow-protected
+PASS escrow badge includes the current preview/live label
+PASS inspection score uses its actual 0–100 scale
+PASS vehicle inspection panel avoids fabricated certificate/pass claims
+PASS vehicle trust panel gives verification steps rather than guarantees
+PASS inspection CTA copy defers scope and pricing to the selected provider
+PASS marketplace inventory copy avoids universal verified-listing claims
+PASS marketplace auction teaser asks visitors to review listing details
+PASS inspection marketing does not promise permanent report sharing
+PASS seller CTA describes the existing Seller Studio workflow
+PASS legacy gallery removes guaranteed escrow claims
+PASS dealer profile language avoids guaranteed or instant transfer promises
+PASS dealer profile metrics no longer fabricate escrow counts, satisfaction or fraud guarantees
+PASS dealer profile no longer invents KRA credentials, response rates or service details
+PASS test-drive modal does not claim to submit a booking without a service
+PASS seller follow state is not simulated as a persisted subscription
+PASS public escrow explainer preserves eligibility and non-bank disclosures
+PASS public breadcrumbs do not label escrow as a bank product
+PASS public financing remains public-mode and does not render lender offers
+PASS support public entry remains the existing Support workflow
+PASS admin-managed ticker and homepage commercial controls remain intact
+PASS validator is registered as a package script
+
+Public-facing convergence: 36/36 PASS

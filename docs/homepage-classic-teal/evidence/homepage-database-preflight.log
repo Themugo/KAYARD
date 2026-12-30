@@ -1,0 +1,27 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> kayard@0.0.0 preflight:database-contract
+> node scripts/verify-migration-integrity.mjs && node scripts/validate-supabase-migrations.mjs && node scripts/validate-database-contract-alignment.mjs && node scripts/validate-migration-hygiene.mjs
+
+KAYARD migration integrity verification passed (281 migrations inspected).
+Static checks only: run a clean PostgreSQL replay and compare hosted migration history before production certification.
+KAYARD Supabase migration preflight: 281 migration files, 281 unique versions
+
+PASS: migration filenames, versions, required production DDL, and forbidden-content checks passed.
+Next required validation is a real PostgreSQL/Supabase migration reset.
+PASS required system tables are migration-backed — all present
+PASS migration foreign-key references resolve to migration-backed tables — no unresolved references
+PASS hero_slides is created before its premium ALTER contract
+PASS Phase 22 service-job reference domains are created before service_jobs
+PASS registration atomic identity RPC is migration-backed
+PASS dealer identity has canonical one-to-one constraint
+PASS inspector application has pending concurrency protection
+PASS communication delivery supports dead-letter terminal state
+
+Duplicate table definitions retained for historical compatibility: 0
+
+DATABASE CONTRACT ALIGNMENT: 8/8 PASS
+Migration hygiene: 281 migration files scanned.
+PASS exact duplicate migration bodies: none
+PASS duplicate table creators: none
+Migration hygiene gate: PASS
