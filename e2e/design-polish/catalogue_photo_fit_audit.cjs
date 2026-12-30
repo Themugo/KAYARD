@@ -105,7 +105,7 @@ async function measureCards(page) {
     return [...document.querySelectorAll('[data-catalogue-vehicle][data-layout="list"]')].map(card=>{
       const media=card.querySelector('.kayard-vc-media'), img=media.querySelector('img');
       const style=getComputedStyle(img), image=rect(img), holder=rect(media), cardRect=rect(card);
-      return {id:card.dataset.catalogueVehicle,source:img.currentSrc,natural:[img.naturalWidth,img.naturalHeight],
+      return {id:card.dataset.catalogueVehicle,original:img.getAttribute('src'),source:img.currentSrc,natural:[img.naturalWidth,img.naturalHeight],
         image,holder,card:cardRect,fit:style.objectFit,matte:getComputedStyle(media).backgroundColor,
         status:img.dataset.status,mode:media.dataset.naturalPhoto,alt:img.alt,actionRects:[...card.querySelectorAll('.kayard-vc-actions button')].map(rect)};
     });
@@ -172,6 +172,8 @@ async function measureCards(page) {
       const measured=await measureCards(page);
       for(const m of measured){
         assert.ok(m.natural.every(n=>n>0)&&m.alt,'real original photo loaded');
+        assert.equal(new URL(m.source).pathname.split('/').pop(),new URL(m.original).pathname.split('/').pop(),'rendition belongs to the original photo');
+        assert.ok(!/\/c_(?:crop|fill|thumb|scale)(?:,|\/)/.test(new URL(m.source).pathname),'no cropped or stretched CDN rendition');
         if(PHASE==='after'){
           assert.equal(m.mode,'true');assert.equal(m.fit,'contain');assert.equal(m.status,'loaded');
           assert.ok(Math.abs(m.image.width/m.image.height/(m.natural[0]/m.natural[1])-1)<.025,'no image-box letterboxing or stretching');

@@ -14,7 +14,7 @@ for(const original of before){
     for(const dim of ['x','y','width','height'])assert.ok(Math.abs(a.geometry[key][dim]-b.geometry[key][dim])<=2,key+'.'+dim+' changed');
    }
   }else if(original.kind==='catalogue'){
-   assert.deepEqual(original.measurements.map(x=>[x.id,x.source]),next.measurements.map(x=>[x.id,x.source]));
+   assert.deepEqual(original.measurements.map(x=>[x.id,x.original]),next.measurements.map(x=>[x.id,x.original]));
   }
   report.checked++;
  }catch(e){report.failures.push({name:original.name,error:String(e)});}
