@@ -15,6 +15,22 @@ for(const original of before){
    }
   }else if(original.kind==='catalogue'){
    assert.deepEqual(original.measurements.map(x=>[x.id,x.original]),next.measurements.map(x=>[x.id,x.original]));
+   if(process.env.MOBILE_CARD_ROW_FILL==='1' && original.width<=767){
+    for(let i=0;i<original.measurements.length;i++){
+     const a=original.measurements[i],b=next.measurements[i];
+     const ratio=b.natural[0]/b.natural[1];
+     if(ratio>=1.55){
+      assert.ok(b.holder.height>a.holder.height+2,'wide image window did not grow');
+      assert.ok(b.actions.y-b.holder.y-b.holder.height<=a.actions.y-a.holder.y-a.holder.height+2,'gap below photo increased');
+     }
+     if(ratio<1.15){
+      assert.ok(Math.abs(a.holder.height-b.holder.height)<=2,'portrait/square height changed');
+      assert.ok(Math.abs(a.holder.width-b.holder.width)<=2,'portrait/square width changed');
+     }
+     assert.ok(Math.abs(a.card.width-b.card.width)<=2,'card width changed');
+     assert.ok(Math.abs(a.actionRects[0].height-b.actionRects[0].height)<=2,'button height changed');
+    }
+   }
    if(process.env.MOBILE_HOME_POLISH==='1' && original.width>=768){
     for(let i=0;i<original.measurements.length;i++){
      const a=original.measurements[i],b=next.measurements[i];
