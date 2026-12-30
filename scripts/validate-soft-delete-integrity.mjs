@@ -27,7 +27,10 @@ if (!/v\.\$ne\s*===\s*null\s*\?\s*q\.not\(col,\s*"is",\s*null\)/.test(model)) fa
 const read = (rel) => fs.readFileSync(path.join(backend, rel), 'utf8');
 const carController = read('controllers/carController.js');
 if (!/query\s*=\s*\{\s*status:\s*"available",\s*deletedAt:\s*\{\s*\$exists:\s*false\s*\}\s*\}/.test(carController)) failures.push('backend/controllers/carController.js getCars: public listing must exclude soft-deleted vehicles');
-if (!/softDeleted\s*\|\|\s*\(car\.status\s*!==\s*"available"/.test(carController)) failures.push('backend/controllers/carController.js getCar: soft-deleted vehicle must 404 for non-owner, non-staff viewers');
+// getCar delegates visibility to the shared isPublicListing() guard; that guard (not the controller) owns the soft-delete rule.
+const publicListingGuard = read('middleware/publicListingVisibility.js');
+if (!/!isPublicListing\(car\)\s*&&\s*!isOwner\s*&&\s*!isAdmin/.test(carController)) failures.push('backend/controllers/carController.js getCar: must 404 non-public listings for non-owner, non-staff viewers');
+if (!/isPublicListing\s*=\s*\(car\)\s*=>[^\n]*!car\.deleted_at[^\n]*!car\.deletedAt/.test(publicListingGuard)) failures.push('backend/middleware/publicListingVisibility.js: isPublicListing must exclude soft-deleted vehicles');
 const sitemap = read('services/sitemapService.js');
 if (!/filters:\s*\{\s*status:\s*"available",\s*deletedAt:\s*\{\s*\$exists:\s*false\s*\}\s*\}/.test(sitemap)) failures.push('backend/services/sitemapService.js generateVehicleSitemap: sitemap must exclude soft-deleted vehicles');
 const search = read('services/searchService.js');

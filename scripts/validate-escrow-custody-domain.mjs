@@ -1,3 +1,4 @@
+import './lib/finalSchemaView.mjs';
 import fs from 'fs';
 
 const checks = [

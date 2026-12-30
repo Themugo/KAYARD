@@ -7,7 +7,7 @@ const css = fs.readFileSync(cssFile, 'utf8');
 const select = fs.readFileSync(selection, 'utf8');
 const presentation = fs.readFileSync('src/components/home/premium-hero-showcase.css', 'utf8');
 const checks = [
-  ['canonical campaign-first selection remains in place', source.includes('campaign: campaignVehicles') && source.includes('inventory: heroConfigResolved') && source.includes('heroPresentation.vehicleSource === \'selected\'') && source.includes('showcaseFallbackEnabled:')],
+  ['canonical campaign-first selection remains in place (campaign, then admin-selected, then featured; de-duplicated by id)', source.includes('[...campaignVehicles, ...selected, ...featuredVehicles]') && source.includes('if (!byId.has(vehicle.id))') && source.includes("heroPresentation.vehicleSource === 'selected'") && source.includes('showcaseFallbackEnabled:')],
   ['each selected vehicle is now an individual hero slide', source.includes('heroSourceVehicles.map((vehicle) => [vehicle])')],
   ['single featured vehicle remains data-driven', source.includes('heroLeftVehicle') && source.includes('heroImageForVehicle(heroLeftVehicle)')],
   ['illustrative artwork remains truthfully labelled', source.includes('ILLUSTRATIVE · NOT A LISTING') && source.includes('is illustrative artwork, not a listing')],

@@ -7,7 +7,7 @@ const premiumHero = fs.readFileSync('src/components/home/PremiumHero.tsx', 'utf8
 const css = fs.readFileSync(cssPath, 'utf8');
 const checks = [
   ['canonical VehicleMarketplace hero remains in place', hero.includes('<PremiumHero') && hero.includes('heroSourceVehicles') && premiumHero.includes('kayard-public-hero')],
-  ['real featured inventory remains the hero source', hero.includes('const heroSourceVehicles = heroPresentation.rotationMode') && hero.includes(': heroSelection.vehicles;') && hero.includes("getCars({ page: 1, limit: 100, featured: true")],
+  ['real featured inventory remains the hero source (every featured page is read; only available listings are used; no hardcoded vehicles)', hero.includes('const heroSourceVehicles = useMemo') && hero.includes("getCars({ page: 1, limit: 100, featured: true") && hero.includes('first.pagination?.pages') && hero.includes("car.status === 'available'") && !/Golf|Ranger/.test(hero.match(/const heroSourceVehicles[\s\S]*?\n  \}, \[/)?.[0] || '')],
   ['hero copy remains admin-configurable', hero.includes('{heroHeadlineNode}') && hero.includes('{heroEyebrowDisplay}') && hero.includes('{heroSupportCopy}')],
   ['hero shortcuts are real buttons with accessible names (the two CTAs were replaced by the four-shortcut rail)', premiumHero.includes('<button key={item.label} type="button" onClick={item.onClick} aria-label={item.ariaLabel} className="kk-hero__shortcut"') && (hero.match(/ariaLabel: '/g) || []).length >= 4],
   ['legacy hero CTAs (non-shortcut consumers) keep accessible names', premiumHero.includes('aria-label={p.primaryAria}') && premiumHero.includes('aria-label={p.secondaryAria}') && hero.includes('primaryAria={`${heroPrimaryLabel} — browse KAYARD.KE inventory`}')],

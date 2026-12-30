@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="t"><title id="t">KAYARD.KE emblem, black</title>
+<defs><clipPath id="inner"><circle cx="256" cy="256" r="196"/></clipPath></defs>
+
+<circle cx="256" cy="256" r="213" fill="none" stroke="#000000" stroke-width="42"/>
+<g clip-path="url(#inner)">
+ <path d="M118 466L128 440C176 352 232 282 322 214L404 214C348 262 330 304 346 354C352 380 362 408 392 466Z" fill="#000000"/>
+ <path d="M118 466L128 440C176 352 232 282 322 214L350 214C262 286 214 352 172 466Z" fill="#000000" stroke="#FFFFFF" stroke-width="5"/>
+ <path d="M404 214C350 262 330 304 346 354C352 380 362 408 392 466L356 466C340 420 318 384 312 346C304 296 336 252 376 214Z" fill="#000000" stroke="#FFFFFF" stroke-width="5"/>
+ <g><rect x="-6.5" y="-15.0" width="13" height="30" rx="1.5" fill="#FFFFFF" transform="translate(257.8 400.0) rotate(15.5)"/><rect x="-5.0" y="-12.0" width="10" height="24" rx="1.5" fill="#FFFFFF" transform="translate(279.5 343.1) rotate(26.2)"/><rect x="-3.8" y="-9.0" width="7.5" height="18" rx="1.5" fill="#FFFFFF" transform="translate(310.0 292.2) rotate(35.5)"/></g>
+</g>
+<path d="M60 232C112 190 184 174 256 174s144 16 196 58v26c-48-30-120-44-196-44S108 228 60 258z" fill="#000000" clip-path="url(#inner)"/>
+<circle cx="256" cy="200" r="34" fill="#000000" stroke="#FFFFFF" stroke-width="10"/>
+<circle cx="256" cy="200" r="13" fill="#FFFFFF"/>
+</svg>
