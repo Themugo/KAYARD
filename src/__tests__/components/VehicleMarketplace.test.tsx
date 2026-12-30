@@ -842,6 +842,45 @@ describe('VehicleMarketplace - real inventory grid (redesigned layout)', () => {
     } finally { window.matchMedia = originalMatchMedia; }
   });
 
+  it('polishes only the mobile homepage and keeps all previously available categories', async () => {
+    let phone = true;
+    let changed: (() => void) | undefined;
+    const originalMatchMedia = window.matchMedia;
+    window.matchMedia = (query) => ({
+      media: query, get matches() { return query.includes('max-width: 767px') && phone; },
+      onchange: null, addListener: vi.fn(), removeListener: vi.fn(),
+      addEventListener: (_type: string, handler: EventListenerOrEventListenerObject) => { if (query.includes('max-width: 767px')) changed = handler as () => void; },
+      removeEventListener: vi.fn(), dispatchEvent: () => true,
+    }) as MediaQueryList;
+    try {
+      await renderMarketplace({ ...baseProps, isHomePage: true });
+      const root = document.querySelector('.kayard-homepage')!;
+      expect(root).toHaveAttribute('data-mobile-home-polish', 'true');
+      const search = screen.getByTestId('mobile-search-row');
+      const categories = screen.getByRole('region', { name: 'Vehicle categories' });
+      expect(search.compareDocumentPosition(categories) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+      expect(screen.getAllByRole('searchbox')).toHaveLength(1);
+      const more = screen.getByRole('button', { name: 'More vehicle categories' });
+      expect(more).toHaveAttribute('aria-expanded', 'false');
+      expect(screen.queryByRole('button', { name: 'Hybrid category' })).not.toBeInTheDocument();
+      fireEvent.click(more);
+      expect(more).toHaveAttribute('aria-expanded', 'true');
+      expect(screen.getByRole('button', { name: 'Truck category' })).toBeVisible();
+      fireEvent.click(screen.getByRole('button', { name: 'Hybrid category' }));
+      expect(more).toHaveAttribute('aria-expanded', 'false');
+      expect(more).toHaveAttribute('data-category-active', 'true');
+      expect(more).toHaveFocus();
+      const grid = await screen.findByTestId('inventory-grid');
+      expect(grid.querySelector('[data-adaptive-phone-photo="true"]')).toBeTruthy();
+      act(() => { phone = false; changed?.(); });
+      expect(root).not.toHaveAttribute('data-mobile-home-polish');
+      expect(screen.queryByRole('button', { name: 'More vehicle categories' })).not.toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Hybrid category' })).toBeInTheDocument();
+      expect(grid.querySelector('[data-adaptive-phone-photo="true"]')).toBeNull();
+      expect(screen.getByRole('button', { name: 'Grid view' })).toBeInTheDocument();
+    } finally { window.matchMedia = originalMatchMedia; }
+  });
+
   it('mobile filter drawer reuses the shared filter state and preserves values when closed and reopened', async () => {
     await renderMarketplace({ ...baseProps });
     await screen.findByTestId('inventory-grid');

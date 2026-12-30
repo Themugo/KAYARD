@@ -246,6 +246,9 @@ export const VehicleMarketplace: React.FC<VehicleMarketplaceProps> = ({
   }, [phoneQuery]);
   const viewMode = phoneLayout ? 'list' : desktopViewMode;
   const phoneCatalogue = phoneLayout && !savedOnly && !dealerScope?.id;
+  const mobileHomePolish = phoneCatalogue && isHomePage;
+  const [moreCategoriesOpen, setMoreCategoriesOpen] = useState(false);
+  const moreCategoriesButton = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     const element = inventoryResultsRef.current;
@@ -1259,8 +1262,68 @@ const heroAutoplayAllowed = !prefersReducedMotion && heroRotationSwitchOn && (he
     return items;
   }, [featuredOnPage, ordinaryVehicles, homeConfig.sectionVisibility.sponsorCardsInGrid, midGridAds]);
 
+  const categoryActions = [
+    ['All', () => { setCurrentPage(1); setSelectedBodyStyle('All'); setSelectedFuel('All'); }],
+    ['SUV', () => { setCurrentPage(1); setSelectedBodyStyle('SUV'); setSelectedFuel('All'); }],
+    ['Sedan', () => { setCurrentPage(1); setSelectedBodyStyle('Sedan'); setSelectedFuel('All'); }],
+    ['Pickup', () => { setCurrentPage(1); setSelectedBodyStyle('Pickup'); setSelectedFuel('All'); }],
+    ['Hatchback', () => { setCurrentPage(1); setSelectedBodyStyle('Hatchback'); setSelectedFuel('All'); }],
+    ['Truck', () => { setCurrentPage(1); setSelectedBodyStyle('Truck'); setSelectedFuel('All'); }],
+    ['Electric', () => { setCurrentPage(1); setSelectedBodyStyle('All'); setSelectedFuel('Electric'); }],
+    ['Hybrid', () => { setCurrentPage(1); setSelectedBodyStyle('All'); setSelectedFuel('Hybrid'); }],
+  ] as const;
+  const categoryButton = ([label, action]: typeof categoryActions[number]) => (
+    <button
+      key={label as string}
+      aria-pressed={
+        label === 'All' ? selectedBodyStyle === 'All' && selectedFuel === 'All'
+        : label === 'Electric' || label === 'Hybrid' ? selectedFuel === label
+        : selectedBodyStyle === label
+      }
+      aria-label={label === 'All' ? 'All vehicle categories (does not clear other filters)' : `${label} category`}
+      type="button"
+      onClick={() => {
+        action();
+        if (mobileHomePolish) {
+          setMoreCategoriesOpen(false);
+          if (['Hatchback', 'Truck', 'Electric', 'Hybrid'].includes(label)) moreCategoriesButton.current?.focus();
+        }
+      }}
+      className={`shrink-0 min-h-10 rounded-full border px-4 py-2 text-[11px] font-extrabold transition ${(label === 'All' ? selectedBodyStyle === 'All' && selectedFuel === 'All' : label === 'Electric' || label === 'Hybrid' ? selectedFuel === label : selectedBodyStyle === label) ? 'border-navy-600 bg-navy-600 text-white shadow-sm' : 'border-[#D7E7E4] bg-white text-[#64748B] hover:border-navy-600 hover:text-navy-600'}`}
+    >
+      {phoneCatalogue && <span className="kayard-category-phone-icon inline-flex" aria-hidden="true">{label === 'Pickup' || label === 'Truck' ? <Truck /> : <CarFront />}</span>}{label as string}
+    </button>
+  );
+  const otherCategory = (
+    <div className="kayard-other-category"><ComboField id="category-other-type" label="Other vehicle types" ariaLabel="Other vehicle types" compact value={['SUV','Sedan','Pickup','Hatchback','Truck'].includes(selectedBodyStyle) ? ANY : selectedBodyStyle} suggestions={filterOptionLists.bodies.filter(b=>!['All','SUV','Sedan','Pickup','Hatchback','Truck'].includes(b))} placeholder="Other types…" onCommit={(body)=>{setCurrentPage(1);setSelectedBodyStyle(body);setSelectedFuel(ANY);}}/></div>
+  );
+  const mobileMoreSelected = !['All', 'SUV', 'Sedan', 'Pickup'].includes(selectedBodyStyle)
+    || ['Electric', 'Hybrid'].includes(selectedFuel);
+  const categoryStrip = (
+    <section className="kayard-home-category-strip border-y border-[#D7E7E4] bg-white" aria-label="Vehicle categories">
+      <div className="mx-auto flex max-w-[1480px] items-center gap-2 overflow-x-auto px-4 py-3 sm:px-6 lg:px-8">
+        {mobileHomePolish ? <>
+          {categoryActions.slice(0, 4).map(categoryButton)}
+          <button ref={moreCategoriesButton} type="button" className="kayard-mobile-more-categories" aria-label="More vehicle categories"
+            aria-expanded={moreCategoriesOpen} aria-controls="mobile-home-more-categories"
+            data-category-active={mobileMoreSelected || undefined}
+            onClick={() => setMoreCategoriesOpen(open => !open)}>
+            More <ChevronRight className="kayard-mobile-more-chevron" aria-hidden="true" />
+          </button>
+          <div id="mobile-home-more-categories" className="kayard-mobile-extra-categories" hidden={!moreCategoriesOpen}>
+            {categoryActions.slice(4).map(categoryButton)}
+            {otherCategory}
+          </div>
+        </> : <>
+          {categoryActions.map(categoryButton)}
+          {otherCategory}
+        </>}
+      </div>
+    </section>
+  );
+
   return (
-    <div className="kayard-homepage classic-teal-home w-full min-w-0 space-y-0 pb-32 sm:pb-20">
+    <div className="kayard-homepage classic-teal-home w-full min-w-0 space-y-0 pb-32 sm:pb-20" data-mobile-home-polish={mobileHomePolish ? "true" : undefined}>
       {/* TOAST NOTIFICATION FLOATER */}
       {toastMessage && (
         <div className="fixed top-20 right-4 z-50 bg-navy-900 text-white px-4 py-3 rounded-xl shadow-2xl border border-white/20 flex items-center gap-2.5 text-xs font-bold animate-slide-down">
@@ -1410,37 +1473,9 @@ const heroAutoplayAllowed = !prefersReducedMotion && heroRotationSwitchOn && (he
           {/* RESULTS */}
           <div className="kayard-inventory-column min-w-0">
 {/* Marketplace categories: the visual bridge from hero to inventory, matching the original discovery concept without adding a second dashboard. */}
-      {!savedOnly && <section className="kayard-home-category-strip border-y border-[#D7E7E4] bg-white" aria-label="Vehicle categories">
-        <div className="mx-auto flex max-w-[1480px] items-center gap-2 overflow-x-auto px-4 py-3 sm:px-6 lg:px-8">
-          {[
-            ['All', () => { setCurrentPage(1); setSelectedBodyStyle('All'); setSelectedFuel('All'); }],
-            ['SUV', () => { setCurrentPage(1); setSelectedBodyStyle('SUV'); setSelectedFuel('All'); }],
-            ['Sedan', () => { setCurrentPage(1); setSelectedBodyStyle('Sedan'); setSelectedFuel('All'); }],
-            ['Pickup', () => { setCurrentPage(1); setSelectedBodyStyle('Pickup'); setSelectedFuel('All'); }],
-            ['Hatchback', () => { setCurrentPage(1); setSelectedBodyStyle('Hatchback'); setSelectedFuel('All'); }],
-            ['Truck', () => { setCurrentPage(1); setSelectedBodyStyle('Truck'); setSelectedFuel('All'); }],
-            ['Electric', () => { setCurrentPage(1); setSelectedBodyStyle('All'); setSelectedFuel('Electric'); }],
-            ['Hybrid', () => { setCurrentPage(1); setSelectedBodyStyle('All'); setSelectedFuel('Hybrid'); }],
-          ].map(([label, action]) => (
-            <button
-              key={label as string}
-              aria-pressed={
-                label === 'All' ? selectedBodyStyle === 'All' && selectedFuel === 'All'
-                : label === 'Electric' || label === 'Hybrid' ? selectedFuel === label
-                : selectedBodyStyle === label
-              }
-              aria-label={label === 'All' ? 'All vehicle categories (does not clear other filters)' : `${label} category`}
-              type="button"
-              onClick={action as () => void}
-              className={`shrink-0 min-h-10 rounded-full border px-4 py-2 text-[11px] font-extrabold transition ${(label === 'All' ? selectedBodyStyle === 'All' && selectedFuel === 'All' : label === 'Electric' || label === 'Hybrid' ? selectedFuel === label : selectedBodyStyle === label) ? 'border-navy-600 bg-navy-600 text-white shadow-sm' : 'border-[#D7E7E4] bg-white text-[#64748B] hover:border-navy-600 hover:text-navy-600'}`}
-            >
-              {phoneCatalogue && <span className="kayard-category-phone-icon inline-flex" aria-hidden="true">{label === 'Pickup' || label === 'Truck' ? <Truck /> : <CarFront />}</span>}{label as string}
-            </button>
-          ))}
-          <div className="kayard-other-category"><ComboField id="category-other-type" label="Other vehicle types" ariaLabel="Other vehicle types" compact value={['SUV','Sedan','Pickup','Hatchback','Truck'].includes(selectedBodyStyle) ? ANY : selectedBodyStyle} suggestions={filterOptionLists.bodies.filter(b=>!['All','SUV','Sedan','Pickup','Hatchback','Truck'].includes(b))} placeholder="Other types…" onCommit={(body)=>{setCurrentPage(1);setSelectedBodyStyle(body);setSelectedFuel(ANY);}}/></div>
-        </div>
-      </section>}
+      {!savedOnly && !mobileHomePolish && categoryStrip}
           <div ref={inventoryResultsRef} className="kayard-inventory-results kayard-inventory-panel relative min-h-[400px] min-w-0" aria-busy={refreshing || undefined}>
+          {mobileHomePolish && <h2 className="kayard-mobile-discovery-title">Explore vehicles</h2>}
           {!savedOnly && homeConfig.sectionVisibility.searchTrustCard && (
             <div className="kayard-inventory-search-row" data-testid="mobile-search-row">
               <label className="kayard-inventory-search-field">
@@ -1468,6 +1503,7 @@ const heroAutoplayAllowed = !prefersReducedMotion && heroRotationSwitchOn && (he
             </div>
           )}
 
+        {mobileHomePolish && categoryStrip}
         {filterRangeError && <div role="alert" aria-live="polite" className="mb-3 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-semibold text-rose-800">{filterRangeError}</div>}
         <div className="kayard-inventory-controls-stack">
         {/* 5. MARKET HEAD */}
@@ -1730,6 +1766,7 @@ const heroAutoplayAllowed = !prefersReducedMotion && heroRotationSwitchOn && (he
                         showThumbnails={false}
                         showCounter={viewMode !== 'list'}
                         compactCatalogue={phoneCatalogue}
+                        adaptivePhonePhoto={mobileHomePolish && viewMode === 'list'}
                         preservePhoto={viewMode === 'list' && !savedOnly && !dealerScope?.id}
                         priority={idx < 3}
                         onOpen={() => handleVehicleSelect(v)}
