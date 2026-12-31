@@ -953,6 +953,7 @@ function AppInner() {
         onClose={handleCloseVehicleDetails}
         onStartEscrow={handleStartEscrow}
         onContactSeller={handleContactFromDetail}
+        onMessageSeller={handleContactSeller}
         onRequestInspection={handleRequestInspection}
         onViewMyInspections={(tab) => { handleCloseVehicleDetails(); launchInspections({ tab }); }}
         isSaved={quickViewVehicle ? savedVehicles.includes(quickViewVehicle.id) : false}

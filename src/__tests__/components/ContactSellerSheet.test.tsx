@@ -31,6 +31,14 @@ describe('ContactSellerSheet (no account needed)', () => {
     expect(wa.getAttribute('href')).toContain('https://wa.me/254712345678?text=');
   });
 
+  it('preserves canonical international contact digits returned by the server', async () => {
+    api.getCarById.mockResolvedValue(car('+44 7700 900000'));
+    api.getListingContactOptions.mockResolvedValue({ sellerId: 'd', phone: '447700900000', whatsapp: '447700900000' });
+    open();
+    expect((await screen.findByRole('link', { name: /Call/ })).getAttribute('href')).toBe('tel:+447700900000');
+    expect(screen.getByRole('link', { name: /WhatsApp/ }).getAttribute('href')).toContain('https://wa.me/447700900000?text=');
+  });
+
   it('does not assume a published phone is WhatsApp enabled', async () => {
     api.getCarById.mockResolvedValue(car('0712345678'));
     open();

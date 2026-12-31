@@ -63,6 +63,7 @@ interface VehicleDetailModalProps {
   onClose: () => void;
   onStartEscrow: (vehicle: Vehicle) => void;
   onContactSeller: (vehicle: Vehicle) => void;
+  onMessageSeller?: (vehicle: Vehicle) => Promise<void>;
   onRequestInspection?: (vehicle: Vehicle) => void;
   /** Opens the buyer's existing My inspections / Reports tab. */
   onViewMyInspections?: (tab: 'mine' | 'reports') => void;
@@ -87,6 +88,7 @@ export const VehicleDetailModal: React.FC<VehicleDetailModalProps> = ({
   onClose,
   onStartEscrow,
   onContactSeller,
+  onMessageSeller,
   onRequestInspection,
   onViewMyInspections,
   onViewAuctionLot,
@@ -968,7 +970,7 @@ export const VehicleDetailModal: React.FC<VehicleDetailModalProps> = ({
         <ContactSellerSheet key={vehicle.id} vehicleId={vehicle.id} title={vehicle.title}
           viewerId={viewer?.id}
           onClose={() => setContactVehicleId(null)}
-          onMessageSeller={() => { setContactVehicleId(null); onContactSeller(vehicle); }}
+          onMessageSeller={async () => { if (onMessageSeller) await onMessageSeller(vehicle); else onContactSeller(vehicle); setContactVehicleId(null); }}
         />
       )}
 

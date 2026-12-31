@@ -3,7 +3,7 @@ Never follows telephone/WhatsApp URLs, sends a message, or connects to productio
 """
 import json, os, pathlib, statistics
 from urllib.parse import urlparse
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import sync_playwright, expect
 from PIL import Image, ImageDraw
 import catalogue_fixed_frame_audit as fixture
 
@@ -77,7 +77,7 @@ def snapshot(page,key):
             check(c['actionsContained'],label+' action containment/size')
             check(not c['overflow'],label+' text overflow')
             check(not c['actionTextOverlap'],label+' action/text overlap')
-    if any(key.startswith(str(w)+'-') for w in (390,1440)):
+    if any(key.startswith(str(w)+'-') for w in (320,360,390,1440)):
         page.locator('#market-results').screenshot(path=str(OUT/(key+'-catalogue.png')),animations='disabled')
         page.locator('[data-catalogue-vehicle]').first.scroll_into_view_if_needed()
         page.screenshot(path=str(OUT/(key+'-viewport.png')),animations='disabled')
@@ -121,6 +121,90 @@ def interactions(page, events):
     page.wait_for_timeout(500)
     check('contact%3Dchat' in page.url or 'contact=chat' in page.url,'guest enquiry preserves explicit vehicle context')
 
+def signed_in_interactions(browser):
+    """A synthetic authenticated buyer; every request is intercepted, never a real customer."""
+    events=[]; requests=[]; saved=set(); start_requests=[]; transcript_requests=[]
+    buyer_id=fixture.ID(200); thread_id=fixture.ID(201); other_id=fixture.ID(202)
+    car=fixture.CARS[0]; seller_id=car['dealer_id']
+    ctx=browser.new_context(viewport={'width':390,'height':860},is_mobile=True,has_touch=True,device_scale_factor=1,service_workers='block')
+    setup(ctx,'light',events)
+    def auth(r):
+        path=urlparse(r.request.url).path.rstrip('/')
+        method=r.request.method
+        if path.endswith('/auth/me'):
+            return r.fulfill(json={'success':True,'user':{'id':buyer_id,'name':'Fixture Buyer','role':'user','status':'approved','email':'buyer@example.test','emailVerified':True,'phoneVerified':True}})
+        if path.endswith('/favorites') and method=='GET':
+            rows=[c for c in fixture.CARS if c['id'] in saved]
+            return r.fulfill(json={'success':True,'favorites':rows,'total':len(rows),'pagination':{'page':1,'limit':100,'total':len(rows),'pages':1}})
+        if path.endswith('/favorites/'+car['id']) and method in ('POST','DELETE'):
+            requests.append(method)
+            if method=='POST': saved.add(car['id'])
+            else: saved.discard(car['id'])
+            return r.fulfill(json={'success':True,'favorited':method=='POST'})
+        if path.endswith('/chat') and method=='POST':
+            start_requests.append(r.request.post_data_json)
+            return r.fulfill(status=201,json={'success':True,'chat':{'id':thread_id}})
+        if path.endswith('/chat') and method=='GET':
+            def thread(id,seller,vehicle):
+                return {'id':id,'participants':[{'id':buyer_id,'name':'Fixture Buyer'},{'id':seller,'name':vehicle+' seller','publicRole':'Dealer'}],'car':{'id':car['id'],'title':vehicle,'price':car['price'],'images':[]},'lastMessageAt':'2026-12-31T08:00:00Z','updatedAt':'2026-12-31T08:00:00Z','unreadCount':0}
+            return r.fulfill(json={'success':True,'chats':[thread(other_id,fixture.ID(91),'Other'),thread(thread_id,seller_id,'Requested Golf')] if start_requests else []})
+        if path.endswith('/chat/unread'): return r.fulfill(json={'success':True,'unread':0})
+        if '/chat/' in path and path.endswith('/messages'):
+            transcript_requests.append(path.split('/')[-2])
+            return r.fulfill(json={'success':True,'messages':[]})
+        if '/chat/' in path and path.endswith('/seen'): return r.fulfill(json={'success':True})
+        return r.fallback()
+    ctx.route('**/*',auth)
+    page=ctx.new_page()
+    with page.expect_response(lambda response: urlparse(response.url).path.rstrip('/').endswith('/favorites') and response.request.method=='GET',timeout=25000):
+        page.goto(BASE,wait_until='domcontentloaded')
+    heart=page.locator('[data-catalogue-vehicle="'+car['id']+'"] .kayard-vc-favorite')
+    # Wait for authenticated favorites bootstrap before changing state.
+    expect(heart).to_have_attribute('aria-pressed','false',timeout=25000)
+    heart.click()
+    page.get_by_text('Vehicle saved',exact=True).wait_for(timeout=15000)
+    check(requests==['POST'],'signed-in favorite writes desired state')
+    check(not start_requests,'ordinary authenticated favorite never creates an enquiry')
+    page.get_by_role('button',name='Continue browsing').click()
+    page.reload(wait_until='domcontentloaded')
+    expect(heart).to_have_attribute('aria-pressed','true',timeout=15000)
+    heart.click()
+    expect(heart).to_have_attribute('aria-pressed','false',timeout=15000)
+    check(requests==['POST','DELETE'],'signed-in unfavorite persists')
+    heart.click()
+    page.get_by_text('Vehicle saved',exact=True).wait_for(timeout=15000)
+    page.get_by_role('button',name='Chat with seller').click()
+    page.wait_for_url('**thread='+thread_id,timeout=15000)
+    page.wait_for_timeout(1200)
+    check(start_requests==[{'carId':car['id'],'recipientId':seller_id}],'explicit chat starts one owner-bound enquiry')
+    check(thread_id in transcript_requests and other_id not in transcript_requests,'correct requested conversation loads, not first inbox row')
+    page.screenshot(path=str(OUT/'390-signed-in-chat.png'),animations='disabled')
+    page.reload(wait_until='domcontentloaded')
+    page.wait_for_timeout(1600)
+    check(start_requests==[{'carId':car['id'],'recipientId':seller_id}],'conversation refresh does not create another lead')
+    check(other_id not in transcript_requests,'conversation refresh does not open unrelated thread')
+    ctx.close()
+
+def desktop_interactions(page):
+    car=fixture.CARS[0]
+    first=page.locator('[data-catalogue-vehicle="'+car['id']+'"]')
+    first.locator('.kayard-vc-call').click()
+    sheet=page.get_by_role('dialog',name='Call seller')
+    sheet.get_by_role('link',name='Call seller').wait_for()
+    check(sheet.get_by_role('link',name='WhatsApp seller').count()==0,'desktop call opens only call channel')
+    sheet.get_by_role('button',name='Close').click()
+    first.locator('.kayard-vc-whatsapp').click()
+    sheet=page.get_by_role('dialog',name='WhatsApp seller')
+    sheet.get_by_role('link',name='WhatsApp seller').wait_for()
+    check(sheet.get_by_role('link',name='Call seller').count()==0,'desktop WhatsApp opens only WhatsApp channel')
+    sheet.get_by_role('button',name='Close').click()
+    first.locator('.kayard-vc-cta').click()
+    page.get_by_text('Back to results',exact=True).wait_for()
+    check(car['id'] in page.url,'desktop details uses correct listing URL')
+    page.get_by_text('Back to results',exact=True).click()
+    expect(page.get_by_text('Back to results',exact=True)).to_be_hidden()
+    check(car['id'] not in page.url,'desktop back to results restores catalogue')
+
 def main():
     with sync_playwright() as p:
         browser=p.chromium.launch(executable_path=fixture.CHROME,args=['--no-sandbox'])
@@ -136,10 +220,16 @@ def main():
                     if AFTER and w==390 and theme=='light': interactions(page,events)
                 else:
                     snapshot(page,f'{w}-{theme}-grid')
+                    if AFTER and w==1440 and theme=='light':
+                        try: desktop_interactions(page)
+                        except Exception as exc: failures.append('desktop browser interaction: '+str(exc))
                     page.get_by_role('button',name='List view').click()
                     page.wait_for_selector('[data-catalogue-vehicle][data-layout=list]')
                     snapshot(page,f'{w}-{theme}-list')
                 ctx.close()
+        if AFTER:
+            try: signed_in_interactions(browser)
+            except Exception as exc: failures.append('signed-in browser interaction: '+str(exc))
         browser.close()
     (OUT/'report.json').write_text(json.dumps({'measurements':report,'failures':failures},indent=2))
     if failures:

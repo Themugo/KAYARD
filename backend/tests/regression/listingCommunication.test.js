@@ -2,27 +2,30 @@ import { jest, describe, it, beforeEach, expect } from '@jest/globals';
 
 const from = jest.fn();
 jest.unstable_mockModule('../../utils/supabase.js', () => ({ getSupabase: () => ({ from }) }));
-const { contactOptions, interestEventId, recordListingInterest, setListingWhatsApp, getListingContactOptions } = await import('../../services/listingCommunication.service.js');
+const { contactOptions, normalizeContactPhone, interestEventId, recordListingInterest, setListingWhatsApp, getListingContactOptions } = await import('../../services/listingCommunication.service.js');
 
 const CAR = '00000000-0000-4000-8000-000000000001';
 const OWNER = '00000000-0000-4000-8000-000000000002';
 const OTHER = '00000000-0000-4000-8000-000000000003';
 const EVENT = '00000000-0000-4000-8000-000000000004';
-let car, seller, writes, filters;
+let car, seller, writes, filters, missingWhatsAppColumn;
 const response = () => ({ statusCode: 200, body: null, set: jest.fn(), status(code) { this.statusCode = code; return this; }, json(body) { this.body = body; return this; } });
 
 beforeEach(() => {
   car = { id: CAR, dealer_id: OWNER, status: 'available', approved: true, deleted_at: null, public_whatsapp_number: null };
   seller = { id: OWNER, role: 'dealer', status: 'approved', access_state: 'active', phone: '0712345678', phone_verified: true };
-  writes = []; filters = [];
+  writes = []; filters = []; missingWhatsAppColumn = false;
   from.mockReset();
   from.mockImplementation(table => {
+    let fields;
     const q = {
-      select: () => q,
+      select: (value) => { fields=value; return q; },
       eq: (field, value) => { filters.push([table, field, value]); return q; },
       is: () => q,
       update: (data) => { writes.push([table, data]); return q; },
-      maybeSingle: async () => ({ data: table === 'cars' ? car : seller, error: null }),
+      maybeSingle: async () => table === 'cars' && missingWhatsAppColumn && fields?.includes('public_whatsapp_number')
+        ? { data:null,error:{ code:'42703',message:'column cars.public_whatsapp_number does not exist' } }
+        : { data: table === 'cars' ? (missingWhatsAppColumn ? {...car,public_whatsapp_number:undefined} : car) : seller, error: null },
       upsert: async (data, options) => { writes.push([table, data, options]); return { error: null }; },
     };
     return q;
@@ -30,6 +33,13 @@ beforeEach(() => {
 });
 
 describe('public listing communication authorization', () => {
+  it('normalizes a supported international published number without accepting malformed extensions', () => {
+    expect(normalizeContactPhone('+44 7700 900000')).toBe('447700900000');
+    expect(normalizeContactPhone('00254 712 345 678')).toBe('254712345678');
+    expect(normalizeContactPhone('(0712) 345-678')).toBe('254712345678');
+    expect(normalizeContactPhone('0712345678 ext 2')).toBeNull();
+    expect(normalizeContactPhone('+254 000 000 000')).toBeNull();
+  });
   it('returns the authorized public call number, not an assumed WhatsApp number', () => {
     expect(contactOptions(car, seller)).toEqual({ sellerId: OWNER, phone: '254712345678', whatsapp: null });
     car.public_whatsapp_number = '254712345678';
@@ -71,6 +81,16 @@ describe('public listing communication authorization', () => {
     await getListingContactOptions({params:{id:CAR}},contact);
     expect(contact.set).toHaveBeenCalledWith('Cache-Control','no-store');
     expect(contact.body.data.whatsapp).toBeNull();
+  });
+  it('keeps authorized telephone contact working before the opt-in schema is activated', async () => {
+    missingWhatsAppColumn = true;
+    const contact = response();
+    await getListingContactOptions({params:{id:CAR}},contact);
+    expect(contact.body.data).toEqual({sellerId:OWNER,phone:'254712345678',whatsapp:null});
+    const update = response();
+    await setListingWhatsApp({params:{id:CAR},user:{id:OWNER},body:{enabled:true}},update);
+    expect(update.statusCode).toBe(503);
+    expect(writes).toHaveLength(0);
   });
   it('anonymous interest has stable retry identity, no visitor identity and an authoritative seller', async () => {
     const req = { params:{id:CAR}, user:{id:OTHER}, body:{eventId:EVENT,kind:'guest_saved',userId:OTHER,sellerId:OTHER,ip:'private'} };

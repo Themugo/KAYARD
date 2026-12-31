@@ -16,9 +16,10 @@ for key,old in before['measurements'].items():
         for name in ('fit','position','transform','src'):
             if a[name]!=b[name]: errors.append(key+' '+id+' '+name+' changed')
         if key.endswith('mobile'):
-            eq(a['card'],b['card'],key+' '+id+' mobile density')
+            if abs(a['card']['w']-b['card']['w'])>1 or b['card']['h']>a['card']['h']+1:
+                errors.append(key+' '+id+' mobile density '+str(round(a['card']['h'],1))+' -> '+str(round(b['card']['h'],1)))
     ha=statistics.mean(c['card']['h'] for c in old_cards.values());hb=statistics.mean(c['card']['h'] for c in new_cards.values())
     reductions[key]=round(100*(ha-hb)/ha,2)
-    if key.endswith('grid') and hb>ha+1: errors.append(key+' desktop average card height increased')
+    if key.endswith(('grid','list')) and hb>ha+1: errors.append(key+' desktop average card height increased')
 print(json.dumps({'height_reduction_percent':reductions,'failures':errors},indent=2))
 if errors: sys.exit(1)
