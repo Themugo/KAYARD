@@ -714,21 +714,30 @@
     the already-rendered metadata, not the photo pixels. */
  .kayard-homepage.classic-teal-home[data-mobile-home-polish="true"] #market-results .kayard-vehicle-card[data-layout="list"] :is(.kayard-vc-identity,.kayard-vc-context) {display:contents;}
  .kayard-homepage.classic-teal-home[data-mobile-home-polish="true"] #market-results .kayard-vehicle-card[data-layout="list"]:has(> .kayard-vc-media[data-phone-photo-wide="true"]) {
-   grid-template-columns:minmax(0,53%) minmax(0,1fr);grid-template-rows:auto auto auto;
+   grid-template-columns:minmax(0,53%) minmax(0,1fr);grid-template-rows:auto auto;
    gap:6px 8px;
  }
  .kayard-homepage.classic-teal-home[data-mobile-home-polish="true"] #market-results .kayard-vehicle-card[data-layout="list"]:has(> .kayard-vc-media[data-phone-photo-wide="true"]) > .kayard-vc-media {
    align-self:center;
  }
- .kayard-homepage.classic-teal-home[data-mobile-home-polish="true"] #market-results .kayard-vehicle-card[data-layout="list"]:has(> .kayard-vc-media[data-phone-photo-wide="true"]) .kayard-vc-main {display:contents!important;}
- .kayard-homepage.classic-teal-home[data-mobile-home-polish="true"] #market-results .kayard-vehicle-card[data-layout="list"]:has(> .kayard-vc-media[data-phone-photo-wide="true"]) .kayard-vc-identity {
-   grid-column:2;grid-row:1;display:flex;flex-direction:column;align-self:center;gap:4px;min-width:0;
+ /* Narrow phones benefit from the shared metadata line; on wider phones
+    the intrinsically taller/wider image already leaves room for those details
+    beside it, and no additional row is needed. */
+ @media(max-width:540px) {
+  .kayard-homepage.classic-teal-home[data-mobile-home-polish="true"] #market-results .kayard-vehicle-card[data-layout="list"]:has(> .kayard-vc-media[data-phone-photo-wide="true"]) {grid-template-rows:auto auto auto;}
+  .kayard-homepage.classic-teal-home[data-mobile-home-polish="true"] #market-results .kayard-vehicle-card[data-layout="list"]:has(> .kayard-vc-media[data-phone-photo-wide="true"]) .kayard-vc-main {display:contents!important;}
+  .kayard-homepage.classic-teal-home[data-mobile-home-polish="true"] #market-results .kayard-vehicle-card[data-layout="list"]:has(> .kayard-vc-media[data-phone-photo-wide="true"]) .kayard-vc-identity {
+    grid-column:2;grid-row:1;display:flex;flex-direction:column;align-self:center;gap:4px;min-width:0;
+  }
+  .kayard-homepage.classic-teal-home[data-mobile-home-polish="true"] #market-results .kayard-vehicle-card[data-layout="list"]:has(> .kayard-vc-media[data-phone-photo-wide="true"]) .kayard-vc-context {
+    grid-column:1/-1;grid-row:2;display:flex;flex-wrap:wrap;align-items:center;gap:3px 10px;min-width:0;
+  }
+  .kayard-homepage.classic-teal-home[data-mobile-home-polish="true"] #market-results .kayard-vehicle-card[data-layout="list"]:has(> .kayard-vc-media[data-phone-photo-wide="true"]) .kayard-vc-context > * {max-width:100%;}
+  .kayard-homepage.classic-teal-home[data-mobile-home-polish="true"] #market-results .kayard-vehicle-card[data-layout="list"]:has(> .kayard-vc-media[data-phone-photo-wide="true"]) .kayard-vc-actions {grid-row:3;}
  }
- .kayard-homepage.classic-teal-home[data-mobile-home-polish="true"] #market-results .kayard-vehicle-card[data-layout="list"]:has(> .kayard-vc-media[data-phone-photo-wide="true"]) .kayard-vc-context {
-   grid-column:1/-1;grid-row:2;display:flex;flex-wrap:wrap;align-items:center;gap:3px 10px;min-width:0;
+ @media(min-width:541px) {
+  .kayard-homepage.classic-teal-home[data-mobile-home-polish="true"] #market-results .kayard-vehicle-card[data-layout="list"]:has(> .kayard-vc-media[data-phone-photo-wide="true"]) .kayard-vc-main {align-self:center;}
  }
- .kayard-homepage.classic-teal-home[data-mobile-home-polish="true"] #market-results .kayard-vehicle-card[data-layout="list"]:has(> .kayard-vc-media[data-phone-photo-wide="true"]) .kayard-vc-context > * {max-width:100%;}
- .kayard-homepage.classic-teal-home[data-mobile-home-polish="true"] #market-results .kayard-vehicle-card[data-layout="list"]:has(> .kayard-vc-media[data-phone-photo-wide="true"]) .kayard-vc-actions {grid-row:3;}
  .kayard-homepage.classic-teal-home[data-mobile-home-polish="true"] #market-results .kayard-vehicle-card[data-layout="list"] > .kayard-vc-media[data-adaptive-phone-photo="true"] > div.absolute.inset-x-0.top-0 {padding:6px;}
  .kayard-homepage.classic-teal-home[data-mobile-home-polish="true"] #market-results .kayard-vehicle-card[data-layout="list"] .kayard-vc-media button[aria-pressed] {min-height:32px!important;position:relative;}
  .kayard-homepage.classic-teal-home[data-mobile-home-polish="true"] #market-results .kayard-vehicle-card[data-layout="list"] .kayard-vc-main {

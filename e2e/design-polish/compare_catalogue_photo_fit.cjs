@@ -23,10 +23,15 @@ for(const original of before){
      assert.equal(a.content.replace(/\s+/g,' ').trim(),b.content.replace(/\s+/g,' ').trim(),'all listing text retained');
      if(ratio>=1.65){
       assert.ok(b.holder.width>a.holder.width+2,'wide photo column did not expand');
-      assert.ok(b.context.width>b.holder.width,'secondary information was not redistributed');
-      const rowBottom=Math.max(b.holder.y+b.holder.height,b.info.y+b.info.height);
-      assert.ok(b.context.y-rowBottom<=9,'unnecessary space below the top row');
-      assert.ok(b.actions.y-b.context.y-b.context.height<=9,'unnecessary space above actions');
+      if(original.width<=540){
+       assert.ok(b.context.width>b.holder.width,'secondary information was not redistributed');
+       const rowBottom=Math.max(b.holder.y+b.holder.height,b.info.y+b.info.height);
+       assert.ok(b.context.y-rowBottom<=9,'unnecessary space below the top row');
+       assert.ok(b.actions.y-b.context.y-b.context.height<=9,'unnecessary space above actions');
+      }else{
+       assert.equal(b.context,null,'wider phone must keep all details beside the photo');
+       assert.ok(b.actions.y-Math.max(b.holder.y+b.holder.height,b.info.y+b.info.height)<=9,'unnecessary space above actions');
+      }
      }
      if(ratio<1.15){
       assert.ok(Math.abs(a.holder.height-b.holder.height)<=2,'portrait/square height changed');

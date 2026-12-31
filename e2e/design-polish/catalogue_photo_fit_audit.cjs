@@ -10,7 +10,7 @@ const ROOT = process.env.FIXTURE_ROOT || process.cwd();
 const MOBILE_HOME_POLISH = process.env.MOBILE_HOME_POLISH === '1';
 const MOBILE_FULL_PHOTO = process.env.MOBILE_FULL_PHOTO === '1';
 const sizes = [[320,700],[360,800],[390,844],[430,932],[844,390],[768,1024],[1024,768],[1280,800],[1366,768],[1440,900],[1536,960],[1920,1080]];
-if (MOBILE_HOME_POLISH) sizes.push([375,812],[414,896],[767,900]);
+if (MOBILE_HOME_POLISH) sizes.push([375,812],[414,896],[540,900],[541,900],[767,900]);
 const cases = sizes.map(([width,height])=>({width,height,theme:'light'})).concat([{width:390,height:844,theme:'dark'},{width:1440,height:900,theme:'dark'}]);
 const source = 'https://res.cloudinary.com/kayard/image/upload/phase1-fixture/';
 const photos = {
@@ -121,10 +121,12 @@ async function measureCards(page) {
     return [...document.querySelectorAll('[data-catalogue-vehicle][data-layout="list"]')].map(card=>{
       const media=card.querySelector('.kayard-vc-media'), img=media.querySelector('img');
       const style=getComputedStyle(img), image=rect(img), holder=rect(media), cardRect=rect(card);
+      const identity=card.querySelector('.kayard-vc-identity');
+      const compact=identity && getComputedStyle(identity).display!=='contents';
       return {id:card.dataset.catalogueVehicle,original:img.getAttribute('src'),source:img.currentSrc,natural:[img.naturalWidth,img.naturalHeight],
         image,holder,card:cardRect,fit:style.objectFit,matte:getComputedStyle(media).backgroundColor,
-        status:img.dataset.status,mode:media.dataset.naturalPhoto,alt:img.alt,info:rect(card.querySelector(media.dataset.phonePhotoWide==='true'?'.kayard-vc-identity':'.kayard-vc-main')),
-        context:media.dataset.phonePhotoWide==='true'?rect(card.querySelector('.kayard-vc-context')):null,
+        status:img.dataset.status,mode:media.dataset.naturalPhoto,alt:img.alt,info:rect(compact?identity:card.querySelector('.kayard-vc-main')),
+        context:compact?rect(card.querySelector('.kayard-vc-context')):null,
         actions:rect(card.querySelector('.kayard-vc-actions')),adaptive:media.dataset.adaptivePhonePhoto,wide:media.dataset.phonePhotoWide,
         content:card.querySelector('.kayard-vc-main').textContent,
         overflow:[...card.querySelectorAll('h3,.kayard-vc-price,.kayard-vc-specs,.kayard-mobile-card-status')].some(el=>el.scrollWidth>el.clientWidth+2),
@@ -209,14 +211,15 @@ async function measureCards(page) {
             assert.ok(Math.abs(m.holder.width-m.image.width)<=2,'no empty horizontal photo holder');
             assert.ok(m.holder.x+m.holder.width<=m.info.x+1,'photo and details remain side by side');
             const topBottom=Math.max(m.holder.y+m.holder.height,m.info.y+m.info.height);
-            if(ratio>=1.65){
-              assert.equal(m.wide,'true','wide image triggers the compact layout');
+            if(ratio>=1.65) assert.equal(m.wide,'true','wide image triggers the wider photo column');
+            else assert.notEqual(m.wide,'true');
+            if(ratio>=1.65 && width<=540){
               assert.ok(m.context && m.context.width>m.holder.width,'metadata uses the whole card width');
               assert.ok(m.context.y>=topBottom-1 && m.context.y<=topBottom+9,'metadata starts directly below the top row');
               assert.ok(m.actions.y>=m.context.y+m.context.height-1 && m.actions.y<=m.context.y+m.context.height+9,'actions follow metadata without a gap');
               assert.ok(!m.overflow,'model, price and metadata remain within their layout');
             }else{
-              assert.notEqual(m.wide,'true');
+              assert.equal(m.context,null,'metadata remains beside the photo where room permits');
               assert.ok(m.actions.y>=topBottom-1,'buttons below photo and details');
             }
             assert.ok(m.actionRects.every(a=>a.height>=39&&a.height<=41),'both buttons compact and accessible');
