@@ -1839,7 +1839,9 @@ const heroAutoplayAllowed = !prefersReducedMotion && heroRotationSwitchOn && (he
                           <div className="min-w-0">
                             {!phoneCatalogue && <p className="kayard-vc-kicker text-[11px] font-bold text-[#176B87] mb-1">{showLiveAuction ? 'Live auction' : showUpcomingAuction ? 'Upcoming auction' : showEndedAuction ? 'Auction ended' : v.verified ? 'Verified dealer' : v.isFeatured ? 'Featured vehicle' : 'Marketplace listing'}</p>}
                             <h3 className={`${inventoryDensity.title} font-extrabold leading-snug tracking-[-0.01em] text-navy-900 line-clamp-2 max-md:text-[18px] max-md:uppercase ${viewMode === 'grid' ? 'md:min-h-[2.6em]' : ''}`}>
-                              {v.year} {v.make} {v.model}
+                              {phoneCatalogue ? (
+                                <button type="button" className="kayard-vc-title-link" aria-label="View vehicle details" onClick={() => handleVehicleSelect(v)}>{v.year} {v.make} {v.model}</button>
+                              ) : <>{v.year} {v.make} {v.model}</>}
                             </h3>
                           </div>
                           {!phoneCatalogue && v.verified && (showLiveAuction || showUpcomingAuction || showEndedAuction) && <span className="inline-flex shrink-0 items-center gap-1 text-xs font-semibold text-emerald-700"><ShieldCheck className="h-4 w-4" aria-hidden="true" />Verified dealer</span>}
@@ -1855,7 +1857,9 @@ const heroAutoplayAllowed = !prefersReducedMotion && heroRotationSwitchOn && (he
                           {v.transmission && <span data-spec="transmission" className="inline-flex items-center gap-1.5 min-w-0"><ArrowRightLeft className="w-3 h-3 text-[#94A3B8] shrink-0" />{v.transmission}</span>}
                           {v.location && <span data-spec="location" className="inline-flex items-center gap-1.5 min-w-0"><MapPin className="w-3 h-3 text-[#94A3B8] shrink-0" /><span className="truncate">{v.location}</span></span>}
                         </div>
-                        {phoneCatalogue && (v.reserved || (v.isAuction && (showLiveAuction || showEndedAuction)) || v.verified || showEscrow || showInspected) && (
+                        {phoneCatalogue && <div className="kayard-vc-phone-footer">
+                          <div className="kayard-vc-phone-seller">
+                        {(v.reserved || (v.isAuction && (showLiveAuction || showEndedAuction)) || v.verified || showEscrow || showInspected) && (
                           <div className="kayard-mobile-card-status">
                             {v.reserved && <span data-testid="reserved-badge"><Lock aria-hidden="true" />Reserved</span>}
                             {/* Public cars only return live auctions after the backend eligibility gate.
@@ -1867,18 +1871,24 @@ const heroAutoplayAllowed = !prefersReducedMotion && heroRotationSwitchOn && (he
                             {showInspected && <span><ShieldCheck aria-hidden="true" />Inspected</span>}
                           </div>
                         )}
+                        {v.sellerName && v.sellerName !== 'Unknown Seller' && (
+                          <p className="kayard-mobile-card-seller" title={v.sellerName}>{v.sellerName}</p>
+                        )}
+                          </div>
+                          <button type="button" data-testid="phone-contact-seller" className="kayard-vc-phone-contact" onClick={() => setContactVehicle({ id: v.id, title: v.title })} aria-label={`Contact seller about ${v.title}`} title="Contact seller"><Phone aria-hidden="true" /></button>
+                        </div>}
                         </>
 
                         </div>
 
-                        <div className={`kayard-vc-actions mt-auto pt-3 flex flex-col gap-2 ${viewMode === 'list' ? 'md:flex-row md:justify-end' : ''} max-md:mt-4 max-md:grid max-md:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]`}>
+                        {!phoneCatalogue && <div className={`kayard-vc-actions mt-auto pt-3 flex flex-col gap-2 ${viewMode === 'list' ? 'md:flex-row md:justify-end' : ''} max-md:mt-4 max-md:grid max-md:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]`}>
                           <button
                             type="button"
                             onClick={() => handleVehicleSelect(v)}
                             aria-label="View vehicle details"
                             className={`kayard-vc-cta w-full max-md:capitalize max-md:min-h-12 max-md:text-[14px] inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#B8D9D6] bg-white hover:bg-[#DDF4F0] hover:border-navy-600/40 py-2.5 text-xs font-extrabold text-navy-700 transition-colors ${viewMode === 'list' ? 'md:w-auto md:px-6' : ''}`}
                           >
-                            {phoneCatalogue ? "View Details" : "View vehicle details"} <ChevronRight className="w-3.5 h-3.5" />
+                            View vehicle details <ChevronRight className="w-3.5 h-3.5" />
                           </button>
                           <button
                             type="button"
@@ -1888,7 +1898,7 @@ const heroAutoplayAllowed = !prefersReducedMotion && heroRotationSwitchOn && (he
                           >
                             <Phone className="h-4 w-4" aria-hidden="true" /> Contact Seller
                           </button>
-                        </div>
+                        </div>}
                       </div>
                     </article>
                   );

@@ -18,14 +18,16 @@ for(const original of before){
    if(process.env.MOBILE_FULL_PHOTO==='1' && original.width<=767){
     for(let i=0;i<original.measurements.length;i++){
      const a=original.measurements[i],b=next.measurements[i];
-     assert.equal(b.fit,'contain','all original pixels remain visible');
-     assert.equal(a.content.replace(/\s+/g,' ').trim(),b.content.replace(/\s+/g,' ').trim(),'all listing text retained');
+     assert.equal(b.fit,'cover','phone preview fills its square');
+     assert.ok(b.content.replace(/\s+/g,' ').trim().startsWith(a.content.replace(/\s+/g,' ').trim()),'all prior listing text retained; actual seller may follow');
      // Fixed-frame contract: every card on a phone has the identical photo frame.
      assert.equal(b.fixed,'true','phone card uses the fixed frame');
      assert.ok(Math.abs(b.holder.width-next.measurements[0].holder.width)<=1&&Math.abs(b.holder.height-next.measurements[0].holder.height)<=1,'frame differs between cards');
      assert.ok(b.image.width<=b.holder.width+1&&b.image.height<=b.holder.height+1,'photo exceeds its frame');
      assert.ok(Math.abs(a.card.width-b.card.width)<=2,'card width changed');
-     assert.ok(Math.abs(a.actionRects[0].height-b.actionRects[0].height)<=2,'button height changed');
+     assert.ok(b.actionRects.every(r=>r.height>=43),'action touch targets retained');
+     assert.ok(b.contentGap<=6,'no unnecessary whitespace in metadata');
+     assert.ok(b.card.height<=Math.max(a.card.height,b.holder.height+18)+2,'no density regression relative to previous mobile card');
     }
    }
    if(process.env.MOBILE_HOME_POLISH==='1' && original.width>=768){

@@ -17,7 +17,7 @@ PHASE = os.environ.get('PHASE', 'after')
 OUT = pathlib.Path(os.environ.get('OUT', 'catalogue-evidence'))
 ROOT = pathlib.Path(os.environ.get('FIXTURE_ROOT', '.')).resolve()
 CHROME = os.environ.get('CHROME', '/usr/bin/google-chrome')
-WIDTHS = [360, 375, 390, 430, 480]
+WIDTHS = [320, 360, 375, 390, 430, 480, 767]
 SRC = 'https://res.cloudinary.com/kayard/image/upload/phase1-fixture/'
 PHOTOS = {
     'landscape.png': 'public/hero/kayard-land-cruiser.png',
@@ -91,7 +91,7 @@ MEASURE = """() => {
     const mr = R(media), ir = img ? R(img) : null;
     let painted = null;
     if (img && img.naturalWidth) {
-      const s = Math.min(ir.w / img.naturalWidth, ir.h / img.naturalHeight);
+      const s = getComputedStyle(img).objectFit === 'cover' ? Math.max(ir.w / img.naturalWidth, ir.h / img.naturalHeight) : Math.min(ir.w / img.naturalWidth, ir.h / img.naturalHeight);
       painted = {w: img.naturalWidth * s, h: img.naturalHeight * s, cover: Math.max(ir.w / img.naturalWidth, ir.h / img.naturalHeight) * 0 + s};
     }
     const cs = img ? getComputedStyle(img) : null;
@@ -101,7 +101,7 @@ MEASURE = """() => {
       fit: cs && cs.objectFit, fallback: !!fallback, fallbackBox: fallback ? R(fallback) : null,
       overlays: [...media.querySelectorAll('[data-testid="card-photo-counter"]')].length + [...media.querySelectorAll('span')].filter(s => /verified|photos?\\b|\\d+\\/\\d+/i.test(s.textContent) && !s.closest('button') && !s.closest('[data-testid="vehicle-image-fallback"]')).length,
       favourite: media.querySelectorAll('button[aria-pressed]').length, mediaButtons: media.querySelectorAll('button').length,
-      actions: [...card.querySelectorAll('.kayard-vc-actions button')].map(R),
+      actions: [...card.querySelectorAll('.kayard-vc-actions button,[data-testid=phone-contact-seller],[data-testid=phone-open-photo]')].map(R),
       main: R(card.querySelector('.kayard-vc-main')),
       textOverflow: [...card.querySelectorAll('h3,.kayard-vc-price,.kayard-vc-specs,.kayard-vc-specs > span')].some(el => el.scrollWidth > el.clientWidth + 2),
       specs: [...card.querySelectorAll('.kayard-vc-specs > span')].map(s => s.textContent.trim())};
@@ -151,15 +151,16 @@ def main():
                             m = c['media']
                             chk(abs(m['w'] - ref['w']) <= 1 and abs(m['h'] - ref['h']) <= 1, 'frame differs for %s: %.0fx%.0f vs %.0fx%.0f' % (c['title'], m['w'], m['h'], ref['w'], ref['h']))
                             chk(c['overlays'] == 0, 'photo count / verified overlay on %s' % c['title'])
-                            chk(c['favourite'] == 1 and c['mediaButtons'] == 1, 'exactly one favourite button on %s' % c['title'])
+                            chk(c['favourite'] == 1 and c['mediaButtons'] == 2, 'one favourite and one photo-details button on %s' % c['title'])
                             chk(not c['textOverflow'], 'text overflow on %s' % c['title'])
                             for a in c['actions']:
                                 chk(a['x'] >= c['card']['x'] - 1 and a['x'] + a['w'] <= c['card']['x'] + c['card']['w'] + 1, 'action outside card on %s' % c['title'])
                                 chk(a['h'] >= 40, 'action too short on %s' % c['title'])
                             if c['img'] and c['natural'] and c['natural'][0]:
-                                chk(c['fit'] == 'contain', 'object-fit %s on %s' % (c['fit'], c['title']))
+                                chk(c['fit'] == 'cover', 'object-fit %s on %s' % (c['fit'], c['title']))
                                 ratio_box = c['img']['w'] / c['img']['h']
-                                chk(c['painted']['w'] <= c['img']['w'] + 1 and c['painted']['h'] <= c['img']['h'] + 1, 'painted exceeds box on %s' % c['title'])
+                                chk(c['painted']['w'] >= c['img']['w'] - 1 and c['painted']['h'] >= c['img']['h'] - 1, 'preview does not fill box on %s' % c['title'])
+                                chk(abs(c['img']['w'] - c['img']['h']) <= 1, 'preview is not square on %s' % c['title'])
                             elif not c['fallback']:
                                 failures.append('%s: neither photo nor fallback on %s' % (tag, c['title']))
                             if c['fallback']:

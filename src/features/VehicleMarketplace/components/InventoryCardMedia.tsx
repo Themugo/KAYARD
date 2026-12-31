@@ -19,7 +19,7 @@ interface Props {
   showThumbnails?: boolean;
   /** The "1/4" photo counter over the photo (off for the list view so it never covers the car). */
   showCounter?: boolean;
-  /** Phone catalogue only: keep just the favourite overlay and preserve unusual photo ratios. */
+  /** Phone catalogue only: fixed square cover preview; full photo remains in listing details. */
   compactCatalogue?: boolean;
   /** Public list rows: preserve every source pixel in an intrinsic-ratio photo. */
   preservePhoto?: boolean;
@@ -28,12 +28,9 @@ interface Props {
 const MAX_THUMBS = 4;
 
 /**
- * Photo stage for an inventory card. On the phone catalogue every card gets the
- * identical, reserved frame (CSS owns its size) and the photo is always
- * `contain`ed inside it: never cropped, stretched or resized per photograph. The desktop look is unchanged (cover-filled
- * stage). On phones photos also fill the entire frame, without distortion;
- * an expand control opens the gallery, and a thumbnail strip with a "+N More" tile
- * sits beneath it. Presentation only: it shows the listing's own photos.
+ * Phone catalogue: a reserved square teaser fills its window using cover,
+ * without stretching or modifying the original. Other surfaces keep their
+ * existing fitting, overlays and source selection.
  */
 const InventoryCardMedia: React.FC<Props> = ({ title, images = [], thumbs, className, onOpen, top, bottom, priority = false, showThumbnails = true, showCounter = true, compactCatalogue = false, preservePhoto = compactCatalogue }) => {
   const [index, setIndex] = useState(0);
@@ -48,12 +45,15 @@ const InventoryCardMedia: React.FC<Props> = ({ title, images = [], thumbs, class
           key={images[current]}
           src={images[current]}
           alt={title}
-          sizes={compactCatalogue ? "(max-width: 767px) 46vw, 260px" : preservePhoto ? "(max-width: 359px) 92vw, (max-width: 767px) 44vw, 260px" : "(max-width: 639px) 45vw, (max-width: 1023px) 340px, 300px"}
+          sizes={compactCatalogue ? "(max-width: 767px) 40vw, 260px" : preservePhoto ? "(max-width: 359px) 92vw, (max-width: 767px) 44vw, 260px" : "(max-width: 639px) 45vw, (max-width: 1023px) 340px, 300px"}
           priority={priority}
-          fit={preservePhoto ? "contain" : "cover"}
+          fit={compactCatalogue ? "cover" : preservePhoto ? "contain" : "cover"}
           onStatusChange={(st) => setFailed(st === 'failed')}
           className="transition-none"
         />
+        {compactCatalogue && (
+          <button type="button" onClick={onOpen} aria-label={`Open ${title} details`} data-testid="phone-open-photo" className="kayard-vc-photo-open" />
+        )}
         <div className={`absolute inset-x-0 top-0 flex items-start ${compactCatalogue ? "justify-end" : "justify-between"} p-2.5`}>{top}</div>
         {!compactCatalogue && showCounter && total > 0 && !failed && (
           <span
