@@ -1,0 +1,84 @@
+name: Mobile catalogue edge-to-edge density review
+on:
+  push:
+    branches: [review/mobile-catalogue-edge-density-v2-20261231]
+permissions:
+  contents: read
+jobs:
+  visual:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        phase: [before, after]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.22.2'
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          npm ci
+          python -m pip install playwright pillow
+          python -m playwright install --with-deps chromium
+      - name: Real Chromium catalogue audit
+        env:
+          PHASE: ${{ matrix.phase }}
+          VITE_API_URL: /api
+          VITE_SOCKET_URL: http://127.0.0.1:5178
+          BASE_URL: http://127.0.0.1:5178
+        run: |
+          set -euo pipefail
+          export OUT="$PWD/catalogue-edge-evidence"
+          mkdir -p "$OUT"
+          export FIXTURE_ROOT="$PWD"
+          script="$PWD/e2e/design-polish/catalogue_fixed_frame_audit.py"
+          if [ "$PHASE" = before ]; then
+            git worktree add --detach "$RUNNER_TEMP/kayard-before" "24b6c8533ad5ad8afe81058fd584b9f73fc35c75"
+            ln -s "$PWD/node_modules" "$RUNNER_TEMP/kayard-before/node_modules"
+            cd "$RUNNER_TEMP/kayard-before"
+          fi
+          ./node_modules/.bin/vite --host 127.0.0.1 --port 5178 --strictPort >"$OUT/vite.log" 2>&1 &
+          PID=$!
+          trap 'kill "$PID" || true' EXIT
+          for i in {1..60}; do if curl -fs http://127.0.0.1:5178/ >/dev/null; then break; fi; sleep 1; done
+          python "$script"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: catalogue-edge-${{ matrix.phase }}
+          path: catalogue-edge-evidence/
+          retention-days: 14
+  compare:
+    needs: visual
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: catalogue-edge-before
+          path: before
+      - uses: actions/download-artifact@v4
+        with:
+          name: catalogue-edge-after
+          path: after
+      - name: Assert density improvement and preserved listing data
+        run: |
+          python - <<'PY'
+          import json
+          b = {r['tag']:r for r in json.load(open('before/report-before.json'))}
+          a = {r['tag']:r for r in json.load(open('after/report-after.json'))}
+          assert b.keys() == a.keys()
+          for tag in a:
+              assert [(c['id'],c['title'],c['price'],c['specs']) for c in b[tag]['cards']] == [(c['id'],c['title'],c['price'],c['specs']) for c in a[tag]['cards']], tag
+              old,new=b[tag]['firstFourSpan'],a[tag]['firstFourSpan']
+              print(tag, 'first four span',old,'->',new)
+              if a[tag]['viewport'] in (390,414):
+                  assert new < old, (tag, old, new)
+          PY
