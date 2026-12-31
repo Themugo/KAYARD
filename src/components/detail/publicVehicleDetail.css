@@ -18,6 +18,9 @@
 .vd-key-specs svg { color:var(--kt-action);flex:none; }
 .vd-seller,.vd-finance,.vd-safeguards { background:var(--kt-surface);border-color:var(--kt-line); color:var(--kt-ink); }
 .vd-primary-contact {display:none!important;}
+.vd-seller-avatar {background:var(--kt-field);color:var(--kt-action);border:1px solid var(--kt-line);}
+.vd-seller-actions > button {min-height:44px;}
+.vd-seller-contact {grid-column:1/-1;}
 .vd-seller-actions > * {min-width:0;white-space:normal;overflow-wrap:anywhere;}
 .vd-seller-status { color:var(--kt-action); }.vd-location,.vd-muted { color:var(--kt-muted);overflow-wrap:anywhere; }
 .vd-directions { display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:44px;padding:4px 8px;border:1px solid var(--kt-line);border-radius:9px;color:var(--kt-action);font-size:12px;font-weight:700; text-align:center; }

@@ -548,7 +548,7 @@ export const VehicleDetailModal: React.FC<VehicleDetailModalProps> = ({
                 <div className="vd-seller p-3 rounded-xl border space-y-2 min-w-0">
                   <div className="flex items-center justify-between">
                     <div className="flex items-start gap-2 min-w-0">
-                      <div className="shrink-0 w-11 h-11 rounded-2xl bg-[#176B87] text-[#13B8A6] font-black flex items-center justify-center font-display text-base shadow-xs">
+                      <div className="vd-seller-avatar shrink-0 w-11 h-11 rounded-xl font-black flex items-center justify-center font-display text-base">
                         {vehicle.verified && !isPrivateSeller && vehicle.sellerAvatar ? <LazyImage src={vehicle.sellerAvatar} alt="" wrapperClassName="w-full h-full rounded-2xl overflow-hidden" className="w-full h-full object-contain"/> : (vehicle.sellerName || 'Seller').charAt(0)}
                       </div>
                       <div className="min-w-0">
