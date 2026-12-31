@@ -1,0 +1,50 @@
+/* Public vehicle detail sheet only. The approved hero photo frame and media rules are untouched. */
+.kayard-public-vehicle-detail { color:var(--kt-ink); background:var(--kt-surface); max-width:100%; min-width:0; }
+[role="dialog"]:has(> div > .kayard-public-vehicle-detail) { scrollbar-width:thin; }
+[role="dialog"]:has(> div > .kayard-public-vehicle-detail) > div:first-child { padding-block:8px; }
+.kayard-public-vehicle-detail .vd-overview { min-width:0; }
+.kayard-public-vehicle-detail .vd-identity h1 { color:var(--kt-ink); overflow-wrap:anywhere; }
+.kayard-public-vehicle-detail .vd-price-panel { border-color:var(--kt-line);background:var(--kt-field); box-shadow:none; }
+.kayard-public-vehicle-detail .vd-gallery-toolbar { display:flex;align-items:center;gap:6px;min-width:0;color:var(--kt-action); }
+.vd-gallery-toolbar button { display:grid;place-items:center;width:44px;height:44px;border:1px solid var(--kt-line);border-radius:8px;background:var(--kt-field); flex:none; }
+.vd-gallery-toolbar button:disabled { opacity:.45;cursor:default; }
+.vd-gallery-toolbar span { display:flex;align-items:center;justify-content:center;gap:5px;flex:1;font-size:12px;font-weight:700; }
+.kayard-public-vehicle-detail .vd-thumbnails { display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;min-width:0;max-width:100%; }
+.vd-thumbnail { min-width:0;aspect-ratio:3/2;border-radius:8px;overflow:hidden;border:2px solid transparent;background:var(--kt-field); }
+.vd-thumbnail[aria-pressed="true"] { border-color:var(--kt-action); }
+.vd-thumbnail:focus-visible,.vd-gallery-toolbar button:focus-visible,.vd-directions:focus-visible { outline:2px solid var(--kt-focus);outline-offset:2px; }
+.vd-key-specs { display:flex; flex-wrap:wrap; gap:6px 12px; color:var(--kt-muted); font-size:12px; line-height:1.35; }
+.vd-key-specs > span { display:inline-flex;align-items:center;gap:4px;min-width:0;overflow-wrap:anywhere;max-width:100%; }
+.vd-key-specs svg { color:var(--kt-action);flex:none; }
+.vd-seller,.vd-finance,.vd-safeguards { background:var(--kt-surface);border-color:var(--kt-line); color:var(--kt-ink); }
+.vd-primary-contact {display:none!important;}
+.vd-seller-avatar {background:var(--kt-field);color:var(--kt-action);border:1px solid var(--kt-line);}
+.vd-seller-actions > button {min-height:44px;}
+.vd-seller-contact {grid-column:1/-1;}
+.vd-seller-actions > * {min-width:0;white-space:normal;overflow-wrap:anywhere;}
+.vd-seller-status { color:var(--kt-action); }.vd-location,.vd-muted { color:var(--kt-muted);overflow-wrap:anywhere; }
+.vd-directions { display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:44px;padding:4px 8px;border:1px solid var(--kt-line);border-radius:9px;color:var(--kt-action);font-size:12px;font-weight:700; text-align:center; }
+.vd-finance-summary { display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer;font-size:14px;font-weight:750;color:var(--kt-action); }
+.vd-finance-summary > .vd-muted {margin-left:auto;font-weight:500;}.vd-finance-summary::-webkit-details-marker {display:none;}
+.vd-finance-result,.vd-safeguard-item { background:var(--kt-field);border-color:var(--kt-line);color:var(--kt-ink); }
+.vd-finance-result > div > p:nth-child(2) {color:var(--kt-action);}
+.vd-mobile-action-bar { background:var(--kt-surface);border-color:var(--kt-line);padding-bottom:max(8px,env(safe-area-inset-bottom)); }
+.vd-mobile-action-bar > div {flex:1;}
+.vd-mobile-action-bar > div > p:last-child {white-space:normal;overflow-wrap:anywhere;}
+@media(min-width:1024px) {
+  .vd-overview { column-gap:2rem;row-gap:12px;grid-template-areas:"gallery gallery gallery gallery gallery gallery gallery identity identity identity identity identity" "gallery gallery gallery gallery gallery gallery gallery purchase purchase purchase purchase purchase"; grid-template-rows:auto 1fr; }
+  .vd-gallery {grid-area:gallery;} .vd-identity {grid-area:identity;} .vd-purchase {grid-area:purchase;}
+}
+@media(max-width:1023px) {
+ .vd-overview { grid-template-columns:minmax(0,1fr);gap:10px;}
+ .vd-identity {grid-row:1;} .vd-gallery {grid-row:2;} .vd-purchase {grid-row:3;}
+ .vd-price-panel {padding:0!important;background:transparent!important;border:none!important;}
+ .vd-price-panel p {font-size:10px;}
+ .vd-primary-contact,.vd-seller-contact {display:none!important;}
+ .vd-safeguards {padding:10px;}
+}
+@media(max-width:360px) {
+ .vd-mobile-action-bar {gap:4px;padding-inline:12px;}
+ .vd-mobile-action-bar button {padding-inline:8px;font-size:12px;}
+ .vd-mobile-action-bar > div > p:last-child {font-size:15px;}
+}

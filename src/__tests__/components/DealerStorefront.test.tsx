@@ -21,7 +21,7 @@ describe('public dealer storefront', () => {
     expect(await screen.findByRole('heading', { name: /Amani Motors/ })).toBeTruthy();
     expect(screen.getByText('Verified dealer')).toBeTruthy();
     expect(screen.getByText('Family-run showroom.')).toBeTruthy();
-    const link = screen.getByRole('link', { name: /2019 Toyota Prado/ });
+    const link = await screen.findByRole('link', { name: /2019 Toyota Prado/ });
     expect(link.getAttribute('href')).toBe('/cars/c1');
     expect(apiGet).toHaveBeenCalledWith('/cars', { params: { dealer: 'd1', limit: 48 } });
     const spy = vi.spyOn(vehicleApi, 'getCarById').mockResolvedValue({ id: 'c1', dealer: { name: 'Amani Motors', phone: '0712345678' } } as any);
@@ -31,13 +31,24 @@ describe('public dealer storefront', () => {
       expect(spy).toHaveBeenCalledWith('c1');
     } finally { spy.mockRestore(); }
   });
+  it('always scopes inventory filters to the published dealer and uses the public location for directions', async () => {
+    getDealerProfile.mockResolvedValue(profile);
+    apiGet.mockResolvedValue({data:{data:[],pagination:{total:0,pages:1}}});
+    render(<DealerProfilePage dealerId="d1" />);
+    await screen.findByRole('heading',{name:/Amani Motors/});
+    expect(screen.getByRole('link',{name:/directions/i})).toHaveAttribute('href','https://www.google.com/maps/dir/?api=1&destination=Westlands%2C%20Nairobi');
+    fireEvent.change(screen.getByLabelText('Fuel'),{target:{value:'Diesel'}});
+    fireEvent.change(screen.getByLabelText('Transmission'),{target:{value:'Automatic'}});
+    fireEvent.change(screen.getByLabelText('Sort'),{target:{value:'price_asc'}});
+    await waitFor(()=>expect(apiGet).toHaveBeenLastCalledWith('/cars',{params:{dealer:'d1',limit:48,fuel:'Diesel',transmission:'Automatic',sort:'price_asc'}}));
+  });
   it('does not show the verified badge for an unverified preview', async () => {
     getDealerProfile.mockResolvedValue({ ...profile, data: { ...profile.data, verified: false } });
     apiGet.mockResolvedValue({ data: { data: [] } });
     render(<DealerProfilePage dealerId="d1" />);
     await screen.findByRole('heading', { name: /Amani Motors/ });
     expect(screen.queryByText('Verified dealer')).toBeNull();
-    expect(screen.getByText(/No vehicles are listed/)).toBeTruthy();
+    expect(await screen.findByText(/No vehicles are listed/)).toBeTruthy();
     expect((screen.getByRole('button', { name: 'Contact dealer' }) as HTMLButtonElement).disabled).toBe(true);
   });
   it('renders a calm not-available page for a 404 (pending, suspended or unknown dealer)', async () => {

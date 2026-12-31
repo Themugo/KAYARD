@@ -22,7 +22,7 @@ describe('VehicleDetailModal', () => {
         onSelectVehicle={() => {}}
       />
     );
-    expect(screen.getByText(vehicle.title)).toBeTruthy();
+    expect(screen.getByRole('heading', { level: 1, name: [vehicle.make, vehicle.model, vehicle.year].join(' ') })).toBeTruthy();
   });
 
   it('renders every vehicle in INITIAL_VEHICLES without throwing', () => {
@@ -116,7 +116,7 @@ describe('VehicleDetailModal', () => {
       rerender(<VehicleDetailModal vehicle={vehicle} notFoundId={null} {...props} />);
     }).not.toThrow();
 
-    expect(screen.getByText(vehicle.title)).toBeTruthy();
+    expect(screen.getByRole('heading', { level: 1, name: [vehicle.make, vehicle.model, vehicle.year].join(' ') })).toBeTruthy();
 
     // And closing it again (open -> closed on the same instance) must
     // also not throw, for the same reason in reverse.
@@ -539,6 +539,23 @@ describe('VehicleDetailModal gallery and reservation accuracy', () => {
     expect(screen.getByTestId('vehicle-gallery-empty').textContent).toContain('Photo not available');
     expect(screen.queryByLabelText('View photos fullscreen')).toBeNull();
     expect(document.body.textContent).not.toContain('0 / 0');
+  });
+
+  it('keeps controls outside the main image and navigates to every thumbnail in bounded groups', () => {
+    const images = Array.from({length: 9}, (_, i) => '/gallery-' + i + '.jpg');
+    render(<VehicleDetailModal vehicle={{...INITIAL_VEHICLES[0], image: images[0], images, additionalImages: []} as any} {...props} />);
+    const gallery = screen.getByTestId('vehicle-gallery-main');
+    const strip = screen.getByTestId('vehicle-thumbnail-strip');
+    expect(gallery.querySelectorAll('button')).toHaveLength(0);
+    expect(strip.querySelectorAll('button')).toHaveLength(4);
+    for (let i=0;i<4;i++) fireEvent.click(screen.getByRole('button',{name:'Next photo'}));
+    expect(screen.getByRole('button',{name:'Show photo 5 of 9'})).toHaveAttribute('aria-pressed','true');
+    fireEvent.click(screen.getByRole('button',{name:'Show photo 8 of 9'}));
+    fireEvent.click(screen.getByRole('button',{name:'Next photo'}));
+    expect(strip.querySelectorAll('button')).toHaveLength(1);
+    expect(screen.getByRole('button',{name:'Show photo 9 of 9'})).toHaveAttribute('aria-pressed','true');
+    fireEvent.click(screen.getByRole('button',{name:'View photos fullscreen'}));
+    expect(screen.getByRole('dialog',{name:'Fullscreen vehicle photos'})).toBeInTheDocument();
   });
 
   it('switching vehicle never keeps the previous vehicle\'s photo', () => {

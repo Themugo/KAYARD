@@ -74,6 +74,7 @@ const EscrowView = React.lazy(() => import('./features/EscrowView'));
 const EscrowOperationsDesk = React.lazy(() => import('./features/escrow/EscrowOperationsDesk'));
 import AppInstallPrompt from './components/features/common/AppInstallPrompt';
 import { parseServiceIntent, serviceFinderHref, serviceFinderFilters, type ServiceFinderIntent } from './features/InspectionsView/serviceFinderIntent';
+import { inspectionListingHref } from './features/InspectionMarketplace/utils/listingInspectionContext';
 const InspectionsView = React.lazy(() => import('./features/InspectionsView'));
 const DealerProfilePage = React.lazy(() => import('./components/dealer/DealerProfilePage').then((m) => ({ default: m.DealerProfilePage })));
 const DealersView = React.lazy(() => import('./features/DealersView'));
@@ -537,8 +538,8 @@ function AppInner() {
   }, [setActiveNav]);
   const handleRequestInspection = useCallback((vehicle: Vehicle) => {
     handleCloseVehicleDetails();
-    launchInspections({ vehicle, action: 'request' });
-  }, [handleCloseVehicleDetails, launchInspections]);
+    navigate(inspectionListingHref(vehicle.id));
+  }, [handleCloseVehicleDetails, navigate]);
 
   // Contact Seller Handler
   const handleContactSeller = useCallback((vehicle: Vehicle) => {
@@ -756,13 +757,25 @@ function AppInner() {
                 navigate({ pathname: location.pathname, search: params.toString(), hash: location.hash });
               }}
               onReturnToServices={() => setActiveNav('inspections')}
+              listingReference={new URLSearchParams(location.search).get('inspectionVehicle')}
+              packageReference={new URLSearchParams(location.search).get('packageRef')}
+              onPackageReference={(reference) => {
+                const params = new URLSearchParams(location.search);
+                if (reference) params.set('packageRef', reference); else params.delete('packageRef');
+                navigate({ pathname: location.pathname, search: params.toString() });
+              }}
               providerReference={providerReference}
               onProviderReference={(reference) => {
                 const params = new URLSearchParams(location.search);
                 if (reference) params.set('providerRef', reference); else params.delete('providerRef');
+                params.delete('packageRef');
                 navigate({ pathname: location.pathname, search: params.toString() });
               }}
-              onRequireAuth={!user?.id ? () => navigate(buildAuthPath('login', { next: location.pathname + location.search })) : undefined}
+              onRequireAuth={!user?.id ? (packageId) => {
+                const params = new URLSearchParams(location.search);
+                if (packageId) params.set('packageRef', packageId);
+                navigate(buildAuthPath('login', { next: location.pathname + '?' + params.toString() }));
+              } : undefined}
               initialFilters={serviceFinderFilters(finderIntent)}
               serviceIntent={finderIntent}
               onViewMyInspections={() => launchInspections({ tab: 'mine' })}
@@ -776,7 +789,7 @@ function AppInner() {
 
           {activeNav === 'dealers' && (
             <DealersView
-              onSelectDealerVehicles={handleSelectDealerVehicles}
+              onSelectDealerVehicles={(name, id) => id ? navigate(`/showroom/${encodeURIComponent(id)}`) : handleSelectDealerVehicles(name)}
             />
           )}
 

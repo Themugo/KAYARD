@@ -1,5 +1,7 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { Vehicle } from '../types';
+import './detail/publicVehicleDetail.css';
+import { publicDealerDirections } from '../utils/publicDealerDirections';
 import { isEscrowApplicable, getEscrowBadgeLabel, isEscrowLive } from '../utils/escrow';
 import {
   CheckCircle2,
@@ -148,16 +150,18 @@ export const VehicleDetailModal: React.FC<VehicleDetailModalProps> = ({
     utility: false
   });
 
-  // Expandable Spec Sections State
-  const [openSpecSections, setOpenSpecSections] = useState<Record<string, boolean>>({
-    powertrain: true,
-    chassis: false,
-    registration: false
-  });
-
   // Financing Calculator State
   const [depositPercent, setDepositPercent] = useState<number>(20);
   const [loanTermMonths, setLoanTermMonths] = useState<number>(36);
+
+  useEffect(() => {
+    if (!isLightboxOpen) return;
+    const intercept = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') { event.preventDefault(); event.stopImmediatePropagation(); setIsLightboxOpen(false); }
+    };
+    document.addEventListener('keydown', intercept, true);
+    return () => document.removeEventListener('keydown', intercept, true);
+  }, [isLightboxOpen]);
 
   // Sync active image when vehicle changes
   useEffect(() => {
@@ -263,7 +267,7 @@ export const VehicleDetailModal: React.FC<VehicleDetailModalProps> = ({
   const isAuction = Boolean(vehicle.isAuction);
   const isEscrowActive = isEscrowApplicable(vehicle);
   const isInspectionActive = Boolean(vehicle.inspectionPassed);
-  const isFinanceActive = Boolean(vehicle.financeAvailable);
+  const isFinanceActive = Boolean(vehicle.financeAvailable) && !isPrivateSeller;
 
   // Fixed (Final Integration Phase 3): displayPrice previously looked
   // up the live auction session by vehicle ID for the
@@ -342,17 +346,11 @@ export const VehicleDetailModal: React.FC<VehicleDetailModalProps> = ({
     setOpenFeatureCategories(prev => ({ ...prev, [key]: !prev[key] }));
   };
 
-  const toggleSpecSection = (key: string) => {
-    setOpenSpecSections(prev => ({ ...prev, [key]: !prev[key] }));
-  };
-
   // Header Title Component
   const modalTitle = (
-    <div className="flex items-center justify-between gap-2 w-full pr-8 min-w-0">
+    <div className="flex items-center justify-between gap-2 w-full min-w-0">
       <div className="flex min-w-0 flex-col sm:flex-row sm:items-baseline sm:gap-x-2">
-        <span className="min-w-0 truncate text-[#176B87] font-black text-base sm:text-lg font-display tracking-tight">
-          {vehicle.year} {vehicle.make} {vehicle.model}
-        </span>
+        <span className="text-sm font-bold text-[#176B87]">Vehicle details</span>
         <span className="text-[#94A3B8] font-medium text-[11px] sm:text-xs" title={`Reference ${vehicle.id}`}>Ref {String(vehicle.id).slice(0, 8)}</span>
       </div>
 
@@ -384,7 +382,7 @@ export const VehicleDetailModal: React.FC<VehicleDetailModalProps> = ({
   return (
     <>
       <Modal isOpen={!!vehicle} onClose={onClose} title={modalTitle} maxWidth="5xl" presentation="sheet">
-        <div className="space-y-8 sm:space-y-10 pb-28 lg:pb-8 relative bg-white">
+        <div className="kayard-public-vehicle-detail space-y-4 sm:space-y-5 relative min-w-0">
 
           {/* ==========================================
               0. NAVIGATION STRIP (everyone) + ROLE TOOLS (owner dealer / admin / owner)
@@ -414,10 +412,54 @@ export const VehicleDetailModal: React.FC<VehicleDetailModalProps> = ({
           {/* ==========================================
               1. HERO AREA (Near-Full First Screen Showroom)
               ========================================== */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          <div className="vd-overview grid grid-cols-1 lg:grid-cols-12 gap-4 items-start min-w-0">
+
+            <div className="vd-identity min-w-0 space-y-2">
+                {/* Vehicle Title & Condition */}
+                <div className="space-y-1">
+                  <h1 className="text-xl sm:text-2xl font-black text-[#176B87] font-display tracking-tight leading-snug">
+                    {[vehicle.make, vehicle.model, vehicle.year].filter(Boolean).join(' ') || vehicle.title}
+                  </h1>
+                </div>
+
+                {/* ==========================================
+                    2. PREMIUM PRICE PANEL
+                    ========================================== */}
+                <Card className="vd-price-panel p-3 space-y-2">
+                  <div className="flex items-baseline justify-between flex-wrap gap-2">
+                    <div>
+                      <p className="text-[10px] font-extrabold vd-muted uppercase tracking-wider">
+                        {isAuction ? 'Current Highest Bid' : 'Listed Price'}
+                      </p>
+                      <span className="text-2xl font-black text-[#176B87] font-display tracking-tight">
+                        Ksh {displayPrice.toLocaleString()}
+                      </span>
+                    </div>
+
+                    {marketDiff && (
+                      <span className={`text-xs font-extrabold px-3 py-1 rounded-xl border ${
+                        marketDiff.isBelow
+                          ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                          : 'bg-[#EEF7F5] text-[#12576D] border-[#D7E7E4]'
+                      }`}>
+                        {marketDiff.isBelow ? `Ksh ${marketDiff.amount.toLocaleString()} Below Market` : 'Fair Market Price'}
+                      </span>
+                    )}
+                  </div>
+
+                </Card>
+                  <div className="flex items-center gap-2 flex-wrap mb-1">
+                    <Badge variant={statusChip.variant} size="sm">
+                      {statusChip.label === 'Available' && <CheckCircle2 className="w-3 h-3" aria-hidden="true" />}
+                      {statusChip.label}
+                    </Badge>
+                  </div>
+
+
+            </div>
 
             {/* Gallery Column (7 Cols) */}
-            <div className="lg:col-span-7 space-y-4">
+            <div className="vd-gallery lg:col-span-7 min-w-0 space-y-2">
               {/* Primary Large Image Viewer */}
               <div
                 onClick={() => { if (allImages.length) setIsLightboxOpen(true); }}
@@ -434,11 +476,11 @@ export const VehicleDetailModal: React.FC<VehicleDetailModalProps> = ({
                 aria-label={`${vehicle.title} photos`}
                 tabIndex={0}
                 onKeyDown={(e) => {
+                  if (e.key === 'Enter' && e.target === e.currentTarget && allImages.length) { setIsLightboxOpen(true); return; }
                   if (allImages.length < 2) return;
                   const i = allImages.indexOf(activeImage);
                   if (e.key === 'ArrowRight') { e.preventDefault(); setActiveImage(allImages[(i + 1) % allImages.length]); }
                   if (e.key === 'ArrowLeft') { e.preventDefault(); setActiveImage(allImages[(i - 1 + allImages.length) % allImages.length]); }
-                  if (e.key === 'Enter' && e.target === e.currentTarget) setIsLightboxOpen(true);
                 }}
                 data-testid="vehicle-gallery-main"
                 className="aspect-[4/3] sm:aspect-[16/10] lg:max-h-[460px] w-full rounded-2xl overflow-hidden bg-[#EEF7F5] border border-[#D7E7E4] relative group shadow-md cursor-zoom-in focus:outline-none focus-visible:ring-2 focus-visible:ring-[#176B87] focus-visible:ring-offset-2"
@@ -456,91 +498,25 @@ export const VehicleDetailModal: React.FC<VehicleDetailModalProps> = ({
                 />
                 )}
 
-                {/* Overlays: Condition & Interactive Media Chips */}
-                <div className="absolute top-4 left-4 flex items-center gap-2 flex-wrap z-10">
-                  {vehicle.condition ? (
-                  <Badge variant="verified" size="sm" className="shadow-xs">
-                    <ShieldCheck className="w-3.5 h-3.5 text-[#13B8A6]" />
-                    {vehicle.condition}
-                  </Badge>
-                  ) : null}
-
-                </div>
-
-                {/* Floating Location Overlay */}
-                <div className="absolute bottom-4 left-4 bg-[#176B87]/90 text-white text-xs font-extrabold px-3.5 py-1.5 rounded-xl flex items-center gap-1.5 backdrop-blur-md shadow-md z-10">
-                  <MapPin className="w-3.5 h-3.5 text-[#13B8A6] shrink-0" />
-                  <span>{[vehicle.location, vehicle.county].filter(Boolean).join(', ')}</span>
-                </div>
-
-                {/* Counter & Fullscreen Controls */}
-                {allImages.length > 0 && (
-                <div className="absolute bottom-4 right-4 flex items-center gap-2 z-10">
-                  <span className="bg-[#0A3340]/75 text-white text-[11px] font-extrabold px-3 py-1.5 rounded-xl backdrop-blur-md border border-white/10">
-                    <Camera className="inline w-3.5 h-3.5 -mt-0.5 mr-1" aria-hidden="true" />{allImages.indexOf(activeImage) + 1} / {allImages.length}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      setIsLightboxOpen(true);
-                    }}
-                    className="p-2 bg-[#0A3340]/75 hover:bg-[#0A3340] text-white rounded-xl backdrop-blur-md transition-colors border border-white/10 cursor-pointer"
-                    title="View fullscreen"
-                    aria-label="View photos fullscreen"
-                  >
-                    <Maximize2 className="w-4 h-4" aria-hidden="true" />
-                  </button>
-                </div>
-                )}
-
-                {/* Touch Previous / Next Controls */}
-                {allImages.length > 1 && (
-                  <div className="absolute inset-x-3 top-1/2 -translate-y-1/2 flex justify-between pointer-events-none opacity-100 lg:opacity-0 lg:group-hover:opacity-100 lg:group-focus-within:opacity-100 transition-opacity z-10">
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        const currentIdx = allImages.indexOf(activeImage);
-                        const prevIdx = (currentIdx - 1 + allImages.length) % allImages.length;
-                        setActiveImage(allImages[prevIdx]);
-                      }}
-                      aria-label="Previous photo"
-                      className="pointer-events-auto w-11 h-11 rounded-full bg-[#0A3340]/60 hover:bg-[#0A3340]/90 text-white flex items-center justify-center backdrop-blur-md transition-colors cursor-pointer focus-visible:ring-2 focus-visible:ring-white"
-                    >
-                      <ChevronLeft className="w-5 h-5" aria-hidden="true" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        const currentIdx = allImages.indexOf(activeImage);
-                        const nextIdx = (currentIdx + 1) % allImages.length;
-                        setActiveImage(allImages[nextIdx]);
-                      }}
-                      aria-label="Next photo"
-                      className="pointer-events-auto w-11 h-11 rounded-full bg-[#0A3340]/60 hover:bg-[#0A3340]/90 text-white flex items-center justify-center backdrop-blur-md transition-colors cursor-pointer focus-visible:ring-2 focus-visible:ring-white"
-                    >
-                      <ChevronRight className="w-5 h-5" aria-hidden="true" />
-                    </button>
-                  </div>
-                )}
               </div>
 
-              {/* Smooth Thumbnail Carousel */}
+              {/* Gallery controls are deliberately outside the unchanged photo frame. */}
+              {allImages.length > 0 && (
+                <div className="vd-gallery-toolbar" data-testid="vehicle-gallery-toolbar">
+                  <button type="button" aria-label="Previous photo" disabled={allImages.length < 2}
+                    onClick={() => setActiveImage(allImages[(allImages.indexOf(activeImage) - 1 + allImages.length) % allImages.length])}><ChevronLeft size={18} /></button>
+                  <span aria-live="polite"><Camera size={15} aria-hidden="true" /> {Math.max(0, allImages.indexOf(activeImage)) + 1} / {allImages.length}</span>
+                  <button type="button" aria-label="Next photo" disabled={allImages.length < 2}
+                    onClick={() => setActiveImage(allImages[(allImages.indexOf(activeImage) + 1) % allImages.length])}><ChevronRight size={18} /></button>
+                  <button type="button" aria-label="View photos fullscreen" title="View fullscreen" onClick={() => setIsLightboxOpen(true)}><Maximize2 size={17} /></button>
+                </div>
+              )}
               {allImages.length > 1 && (
-                <div className="flex gap-2.5 overflow-x-auto pb-1 scrollbar-none">
-                  {allImages.map((img, idx) => (
-                    <button
-                      key={idx}
-                      type="button"
-                      onClick={() => setActiveImage(img)}
-                      aria-label={`Show photo ${idx + 1} of ${allImages.length}`}
-                      aria-pressed={activeImage === img}
-                      className={`h-16 w-24 sm:h-20 sm:w-28 shrink-0 rounded-xl overflow-hidden border-2 transition-[opacity,border-color,box-shadow] cursor-pointer focus-visible:ring-2 focus-visible:ring-[#176B87] ${
-                        activeImage === img ? 'border-[#176B87] ring-2 ring-[#176B87]/25 shadow-xs' : 'border-transparent opacity-70 hover:opacity-100'
-                      }`}
-                    >
+                <div className="vd-thumbnails" data-testid="vehicle-thumbnail-strip">
+                  {allImages.slice(Math.floor(Math.max(0, allImages.indexOf(activeImage)) / 4) * 4, Math.floor(Math.max(0, allImages.indexOf(activeImage)) / 4) * 4 + 4).map((img) => (
+                    <button key={img} type="button" onClick={() => setActiveImage(img)}
+                      aria-label={`Show photo ${allImages.indexOf(img) + 1} of ${allImages.length}`} aria-pressed={activeImage === img}
+                      className="vd-thumbnail">
                       <LazyImage src={img} alt="" wrapperClassName="w-full h-full" className="w-full h-full object-cover object-center bg-[#EEF7F5]" />
                     </button>
                   ))}
@@ -549,100 +525,65 @@ export const VehicleDetailModal: React.FC<VehicleDetailModalProps> = ({
             </div>
 
             {/* Right Side: Title, Price Block, Dealer Preview & Primary Actions (5 Cols) */}
-            <div className="lg:col-span-5 flex flex-col justify-between space-y-6 lg:sticky lg:top-2">
+            <div className="vd-purchase lg:col-span-5 min-w-0 flex flex-col space-y-3">
 
-              <div className="space-y-4">
+              <div className="space-y-2">
 
-                {/* Vehicle Title & Condition */}
-                <div className="space-y-1">
-                  <div className="flex items-center gap-2 flex-wrap mb-1">
-                    <Badge variant={statusChip.variant} size="sm">
-                      {statusChip.label === 'Available' && <CheckCircle2 className="w-3 h-3" aria-hidden="true" />}
-                      {statusChip.label}
-                    </Badge>
-                  </div>
-                  <h1 className="text-2xl sm:text-3xl font-black text-[#176B87] font-display tracking-tight leading-snug">
-                    {vehicle.title}
-                  </h1>
+                <div className="vd-key-specs" aria-label="Vehicle specifications">
+                  {[
+                    { label: 'Fuel', value: vehicle.fuelType, icon: <Fuel size={15} /> },
+                    { label: 'Transmission', value: vehicle.transmission, icon: <Sliders size={15} /> },
+                    { label: 'Mileage', value: Number(vehicle.mileage) > 0 ? `${Number(vehicle.mileage).toLocaleString('en-KE')} km` : '', icon: <Gauge size={15} /> },
+                    { label: 'Condition', value: vehicle.condition, icon: <Car size={15} /> },
+                    { label: 'Location', value: vehicle.location || vehicle.county, icon: <MapPin size={15} /> },
+                    { label: 'Engine', value: vehicle.engineSize, icon: <Zap size={15} /> },
+                    { label: 'Drive', value: vehicle.driveType, icon: <Car size={15} /> }
+                  ].filter(item => item.value && !/^(not specified|unknown|n\/a)$/i.test(String(item.value).trim())).map(item => (
+                    <span key={item.label} title={item.label}>{item.icon}{item.value}</span>
+                  ))}
                 </div>
-
-                {/* ==========================================
-                    2. PREMIUM PRICE PANEL
-                    ========================================== */}
-                <Card className="p-5 bg-gradient-to-br from-[#F6FAF9] via-[#F3FAF9]/30 to-[#F6FAF9] border-[#BDE5DE]/80 shadow-xs space-y-3">
-                  <div className="flex items-baseline justify-between flex-wrap gap-2">
-                    <div>
-                      <p className="text-[10px] font-extrabold text-[#94A3B8] uppercase tracking-wider">
-                        {isAuction ? 'Current Highest Bid' : 'Listed Price'}
-                      </p>
-                      <span className="text-3xl font-black text-[#176B87] font-display tracking-tight">
-                        Ksh {displayPrice.toLocaleString()}
-                      </span>
-                    </div>
-
-                    {marketDiff && (
-                      <span className={`text-xs font-extrabold px-3 py-1 rounded-xl border ${
-                        marketDiff.isBelow
-                          ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
-                          : 'bg-[#EEF7F5] text-[#12576D] border-[#D7E7E4]'
-                      }`}>
-                        {marketDiff.isBelow ? `Ksh ${marketDiff.amount.toLocaleString()} Below Market` : 'Fair Market Price'}
-                      </span>
-                    )}
-                  </div>
-
-                  {/* Monthly Finance Estimate Indicator */}
-                  {isFinanceActive && (
-                    <div className="pt-3 border-t border-[#D7E7E4]/80 flex items-center justify-between text-xs">
-                      <span className="text-[#64748B] font-bold flex items-center gap-1.5">
-                        <Landmark className="w-4 h-4 text-[#176B87]" /> Estimated Monthly Finance:
-                      </span>
-                      <span className="font-black text-[#176B87] text-sm font-display">
-                        Ksh {Math.round(monthlyPayment).toLocaleString()} / mo
-                      </span>
-                    </div>
-                  )}
-                </Card>
-
                 {/* ==========================================
                     3. SELLER SUMMARY CARD
                     ========================================== */}
-                <div className="p-4 bg-white rounded-2xl border border-[#D7E7E4] shadow-xs space-y-3">
+                <div className="vd-seller p-3 rounded-xl border space-y-2 min-w-0">
                   <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-3">
-                      <div className="w-11 h-11 rounded-2xl bg-[#176B87] text-[#13B8A6] font-black flex items-center justify-center font-display text-base shadow-xs">
-                        {vehicle.sellerName.charAt(0)}
+                    <div className="flex items-start gap-2 min-w-0">
+                      <div className="vd-seller-avatar shrink-0 w-11 h-11 rounded-xl font-black flex items-center justify-center font-display text-base">
+                        {vehicle.verified && !isPrivateSeller && vehicle.sellerAvatar ? <LazyImage src={vehicle.sellerAvatar} alt="" wrapperClassName="w-full h-full rounded-2xl overflow-hidden" className="w-full h-full object-contain"/> : (vehicle.sellerName || 'Seller').charAt(0)}
                       </div>
-                      <div>
-                        <div className="flex items-center gap-1.5">
-                          <h4 className="font-extrabold text-[#176B87] text-sm font-display">{vehicle.sellerName}</h4>
-                          <ShieldCheck className="w-4 h-4 text-[#176B87]" />
-                        </div>
-                        <p className="text-[11px] text-[#64748B] font-medium">
-                          {vehicle.sellerRating ? `★ ${vehicle.sellerRating} Rating • ` : ''}{vehicle.sellerType || 'Seller'}{vehicle.responseTime ? ` • Response: ${vehicle.responseTime}` : ''}
+                      <div className="min-w-0">
+                        <h4 className="font-extrabold text-[#176B87] text-sm font-display break-words">{vehicle.sellerName}</h4>
+                        <p className="vd-seller-status text-xs font-semibold flex items-center gap-1">
+                          {vehicle.verified && !isPrivateSeller && <ShieldCheck size={15} aria-hidden="true" />}
+                          {isPrivateSeller ? 'Personal seller' : vehicle.verified ? 'Verified dealer' : vehicle.sellerType === 'Verified Dealer' ? 'Dealer' : 'Seller'}
                         </p>
+                        {vehicle.location && <p className="vd-location text-xs flex items-start gap-1"><MapPin size={14} className="shrink-0" aria-hidden="true" />{vehicle.location}</p>}
                       </div>
                     </div>
                   </div>
 
                   {/* Dealer Primary & Secondary CTAs */}
-                  <div className="grid grid-cols-2 gap-2 pt-1 border-t border-[#D7E7E4]">
-                    <Button
+                  <div className="vd-seller-actions grid grid-cols-2 gap-2 pt-1 border-t border-[#D7E7E4]">
+                    {!isPrivateSeller && vehicle.sellerId && onViewShowroom && <Button
                       variant="primary"
                       size="sm"
-                      onClick={() => (onViewShowroom && vehicle.sellerName ? onViewShowroom(vehicle.sellerName, vehicle) : setContactVehicleId(vehicle.id))}
+                      onClick={() => vehicle.sellerName ? onViewShowroom(vehicle.sellerName, vehicle) : setContactVehicleId(vehicle.id)}
                     >
                       <Building2 className="w-3.5 h-3.5 text-[#13B8A6]" />
                       <span>View Showroom</span>
-                    </Button>
+                    </Button>}
 
+                    {publicDealerDirections(vehicle.verified && !isPrivateSeller, vehicle.location) && (
+                      <a className="vd-directions" href={publicDealerDirections(true, vehicle.location)} target="_blank" rel="noopener noreferrer"><MapPin size={15} /> Get directions</a>
+                    )}
                     <Button
-                      variant="secondary"
+                      variant="primary"
                       size="sm"
+                      className="vd-seller-contact"
                       onClick={() => setContactVehicleId(vehicle.id)}
                     >
                       <MessageSquare className="w-3.5 h-3.5 text-[#176B87]" />
-                      <span>Contact Dealer</span>
+                      <span>{isPrivateSeller ? 'Contact seller' : 'Contact Dealer'}</span>
                     </Button>
                   </div>
                 </div>
@@ -652,7 +593,7 @@ export const VehicleDetailModal: React.FC<VehicleDetailModalProps> = ({
               {isAuction && <AuctionDetailsPanel vehicleId={String(vehicle.id)} onOpenRoom={onViewAuctionLot ? () => onViewAuctionLot(vehicle) : undefined} />}
 
               {/* PRIMARY PURCHASE ACTIONS */}
-              <div className="space-y-2.5">
+              <div className="space-y-2">
                 {isAuction ? (
                   <Button
                     variant="accent"
@@ -681,7 +622,7 @@ export const VehicleDetailModal: React.FC<VehicleDetailModalProps> = ({
                     size="lg"
                     fullWidth
                     onClick={() => setContactVehicleId(vehicle.id)}
-                    className="shadow-md font-black text-sm"
+                    className="vd-primary-contact shadow-md font-black text-sm"
                   >
                     <MessageSquare className="w-5 h-5 text-white" />
                     <span>Contact seller</span>
@@ -710,33 +651,6 @@ export const VehicleDetailModal: React.FC<VehicleDetailModalProps> = ({
           </div>
 
           {/* ==========================================
-              4. VEHICLE HIGHLIGHTS (Elegant Specification Chips)
-              ========================================== */}
-          <div className="space-y-3 pt-2">
-            <h3 className="text-xs font-extrabold text-[#176B87] uppercase tracking-wider font-display">
-              Vehicle Highlights
-            </h3>
-            <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2.5 text-xs">
-              {[
-                { label: 'Year', val: vehicle.year, icon: <Calendar className="w-4 h-4 text-[#176B87]" /> },
-                { label: 'Mileage', val: Number.isFinite(Number(vehicle.mileage)) && Number(vehicle.mileage) > 0 ? `${Number(vehicle.mileage).toLocaleString()} km` : '', icon: <Gauge className="w-4 h-4 text-[#176B87]" /> },
-                { label: 'Fuel', val: vehicle.fuelType, icon: <Fuel className="w-4 h-4 text-[#176B87]" /> },
-                { label: 'Transmission', val: (vehicle.transmission || ''), icon: <Sliders className="w-4 h-4 text-[#176B87]" /> },
-                { label: 'Drive', val: vehicle.driveType, icon: <Car className="w-4 h-4 text-[#176B87]" /> },
-                { label: 'Engine', val: vehicle.engineSize, icon: <Zap className="w-4 h-4 text-[#176B87]" /> },
-                { label: 'Condition', val: vehicle.condition, icon: <Award className="w-4 h-4 text-[#176B87]" /> },
-                { label: 'Dealer', val: vehicle.verified ? 'Verified' : '', icon: <ShieldCheck className="w-4 h-4 text-emerald-600" /> }
-              ].filter((chip) => chip.val !== undefined && chip.val !== null && String(chip.val).trim() !== '').map((chip, idx) => (
-                <div key={idx} className="p-3 sm:p-3.5 bg-[#F6FAF9] hover:bg-[#EEF7F5]/80 rounded-2xl border border-[#D7E7E4]/80 text-center space-y-1 transition-colors min-w-0">
-                  <div className="flex justify-center">{chip.icon}</div>
-                  <p className="text-[10px] text-[#94A3B8] font-bold uppercase tracking-wider">{chip.label}</p>
-                  <p className="font-black text-[#0A3340] text-xs truncate">{chip.val}</p>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* ==========================================
               5. BUYER ASSURANCE (KAYARD.KE Transaction Safeguards)
               ========================================== */}
           {(() => {
@@ -744,7 +658,7 @@ export const VehicleDetailModal: React.FC<VehicleDetailModalProps> = ({
               { enabled: Boolean(vehicle.verified), title: '✓ Verified Dealer', desc: 'The seller is a KAYARD.KE verified dealer' },
               { enabled: Boolean(vehicle.isDealerCertified), title: '✓ Dealer Certified', desc: 'Seller has a dealer certification record' },
               { enabled: Boolean(vehicle.inspectionPassed || vehicle.inspection), title: '✓ Inspection Report', desc: 'Inspection data is available' },
-              { enabled: Boolean(vehicle.financeAvailable), title: '✓ Finance Available', desc: 'Financing is offered for this listing' },
+              { enabled: isFinanceActive, title: '✓ Finance Available', desc: 'Financing is offered for this listing' },
               { enabled: Boolean(vehicle.escrowEligible || isEscrowActive), title: `✓ ${getEscrowBadgeLabel(vehicle)}`, desc: 'Escrow workflow is available for this listing' },
               ...(vehicle.vin ? [{ enabled: true, title: '✓ Vehicle Identity', desc: 'VIN is recorded on the listing' }] : []),
             ].filter((item) => item.enabled);
@@ -757,18 +671,18 @@ export const VehicleDetailModal: React.FC<VehicleDetailModalProps> = ({
               );
             }
             return (
-              <div className="p-5 sm:p-6 bg-gradient-to-r from-[#0A3340] via-[#176B87] to-[#0A3340] text-white rounded-3xl shadow-md space-y-4 border border-[#91CEC5]/20">
+              <div className="vd-safeguards p-3 rounded-xl space-y-2 border">
                 <div className="flex items-center justify-between flex-wrap gap-2">
-                  <span className="text-sm font-black text-[#13B8A6] uppercase tracking-wider font-display flex items-center gap-2">
+                  <span className="text-sm font-bold font-display flex items-center gap-2">
                     <ShieldCheck className="w-5 h-5 text-[#13B8A6]" /> KAYARD.KE Transaction Safeguards
                   </span>
-                  <span className="text-xs text-[#BDE5DE] font-semibold">Only recorded safeguards are shown</span>
+                  <span className="text-xs vd-muted font-semibold">Only recorded safeguards are shown</span>
                 </div>
                 <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 text-xs">
                   {safeguardItems.map((item, idx) => (
-                    <div key={idx} className="p-3 rounded-2xl backdrop-blur-md border space-y-0.5 bg-white/10 border-white/15">
-                      <p className="font-extrabold text-white text-xs">{item.title}</p>
-                      <p className="text-[10px] text-[#BDE5DE] font-medium">{item.desc}</p>
+                    <div key={idx} className="vd-safeguard-item p-2 rounded-lg border space-y-0.5">
+                      <p className="font-extrabold text-xs">{item.title}</p>
+                      <p className="text-xs vd-muted">{item.desc}</p>
                     </div>
                   ))}
                 </div>
@@ -932,24 +846,11 @@ export const VehicleDetailModal: React.FC<VehicleDetailModalProps> = ({
           {/* ==========================================
               9. ASSET FINANCING ESTIMATOR MODULE
               ========================================== */}
-          <div className="bg-[#F3FAF9]/60 border border-[#D7E7E4] rounded-3xl p-6 space-y-6">
-            <div className="flex items-center justify-between border-b border-[#D7E7E4] pb-4">
-              <div className="flex items-center gap-3">
-                <div className="p-3 bg-[#176B87] text-white rounded-2xl shadow-xs">
-                  <Calculator className="w-6 h-6" />
-                </div>
-                <div>
-                  <h3 className="font-extrabold text-[#0A3340] text-base font-display">Financing Marketplace Estimator</h3>
-                  <p className="text-xs text-[#0E4655]">Compare pre-approval offers from multiple lenders</p>
-                </div>
-              </div>
-              <Badge variant="success" size="md">
-                Estimate only
-              </Badge>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 text-xs">
-              <div className="space-y-4 bg-white p-5 rounded-2xl border border-[#D7E7E4] shadow-xs">
+          {isFinanceActive && !isPrivateSeller && <details className="vd-finance rounded-xl border p-3 space-y-3">
+            <summary className="vd-finance-summary"><Calculator size={19} aria-hidden="true" /> Financing estimate <span className="vd-muted text-xs">Estimate only</span><ChevronDown size={16}/></summary>
+            <p className="text-xs vd-muted">Illustrative estimate at 13% p.a.; actual terms and approval depend on the lender.</p>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+              <div className="space-y-3 bg-white p-3 rounded-xl border border-[#D7E7E4] shadow-xs">
                 <div className="space-y-2">
                   <div className="flex justify-between font-bold text-[#12576D]">
                     <span>Down Payment Deposit</span>
@@ -983,13 +884,13 @@ export const VehicleDetailModal: React.FC<VehicleDetailModalProps> = ({
                 </div>
               </div>
 
-              <div className="bg-gradient-to-br from-[#176B87] to-[#0A3340] text-white p-6 rounded-2xl space-y-4 flex flex-col justify-between shadow-md">
+              <div className="vd-finance-result p-3 rounded-xl space-y-3 flex flex-col justify-between">
                 <div>
-                  <p className="text-[10px] text-[#13B8A6] font-extrabold uppercase tracking-wider">Estimated Monthly Payment</p>
-                  <p className="text-3xl font-black text-white font-display mt-1">
-                    Ksh {Math.round(monthlyPayment).toLocaleString()} <span className="text-xs font-normal text-[#BDE5DE]">/ mo</span>
+                  <p className="text-[11px] vd-muted font-extrabold uppercase tracking-wider">Estimated Monthly Payment</p>
+                  <p className="text-2xl font-black font-display mt-1">
+                    Ksh {Math.round(monthlyPayment).toLocaleString()} <span className="text-xs font-normal vd-muted">/ mo</span>
                   </p>
-                  <p className="text-[11px] text-[#BDE5DE] mt-2">
+                  <p className="text-xs vd-muted mt-2">
                     Financed Principal: Ksh {loanPrincipal.toLocaleString()}
                   </p>
                 </div>
@@ -1005,48 +906,7 @@ export const VehicleDetailModal: React.FC<VehicleDetailModalProps> = ({
                 </Button>
               </div>
             </div>
-          </div>
-
-          {/* ==========================================
-              10. TECHNICAL SPECIFICATIONS (Moved Further Down)
-              ========================================== */}
-          <div className="space-y-3">
-            <h3 className="text-sm font-black text-[#176B87] uppercase tracking-wider font-display">
-              Technical Specifications & Chassis Data
-            </h3>
-
-            <div className="border border-[#D7E7E4] rounded-2xl overflow-hidden bg-white shadow-xs">
-              <button
-                onClick={() => toggleSpecSection('powertrain')}
-                className="w-full p-4 bg-[#F6FAF9] flex items-center justify-between font-black text-xs text-[#176B87] cursor-pointer"
-              >
-                <span className="flex items-center gap-2">
-                  <Zap className="w-4 h-4 text-[#176B87]" /> Powertrain & Engine Specifications
-                </span>
-                {openSpecSections.powertrain ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
-              </button>
-              {openSpecSections.powertrain && (
-                <div className="p-4 grid grid-cols-2 sm:grid-cols-4 gap-4 text-xs border-t border-[#D7E7E4]">
-                  <div>
-                    <p className="text-[#94A3B8] font-bold uppercase text-[10px]">Engine Capacity</p>
-                    <p className="font-extrabold text-[#0A3340] mt-0.5">{vehicle.engineSize || 'Not specified'}</p>
-                  </div>
-                  <div>
-                    <p className="text-[#94A3B8] font-bold uppercase text-[10px]">Transmission</p>
-                    <p className="font-extrabold text-[#0A3340] mt-0.5">{vehicle.transmission}</p>
-                  </div>
-                  <div>
-                    <p className="text-[#94A3B8] font-bold uppercase text-[10px]">Drive System</p>
-                    <p className="font-extrabold text-[#0A3340] mt-0.5">{vehicle.driveType || 'Not specified'}</p>
-                  </div>
-                  <div>
-                    <p className="text-[#94A3B8] font-bold uppercase text-[10px]">Fuel Type</p>
-                    <p className="font-extrabold text-[#0A3340] mt-0.5">{vehicle.fuelType}</p>
-                  </div>
-                </div>
-              )}
-            </div>
-          </div>
+          </details>}
 
           {/* ==========================================
               11. SIMILAR VEHICLES SHOWROOM
@@ -1055,7 +915,7 @@ export const VehicleDetailModal: React.FC<VehicleDetailModalProps> = ({
             <div className="pt-6 border-t border-[#D7E7E4] space-y-4">
               <h4 className="text-sm font-black text-[#176B87] uppercase tracking-wider font-display flex items-center gap-2">
                 <Sparkles className="w-4 h-4 text-[#176B87]" />
-                Similar Verified Showroom Vehicles
+                Similar vehicles
               </h4>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 {relatedVehicles.map((rel) => (
@@ -1066,7 +926,7 @@ export const VehicleDetailModal: React.FC<VehicleDetailModalProps> = ({
                   >
                     <LazyImage src={rel.image} alt={rel.title} wrapperClassName="w-20 h-16 rounded-xl shrink-0 overflow-hidden" className="w-full h-full object-cover object-center bg-[#EEF7F5] group-hover:scale-[1.01] transition-transform" />
                     <div className="min-w-0 flex-1 space-y-0.5">
-                      <p className="font-extrabold text-[#176B87] truncate group-hover:text-[#0A3340]">{rel.title}</p>
+                      <p className="font-extrabold text-[#176B87] truncate group-hover:text-[#0A3340]">{[rel.make, rel.model, rel.year].filter(Boolean).join(' ') || rel.title}</p>
                       <p className="text-xs font-black text-[#0A3340]">Ksh {rel.price.toLocaleString()}</p>
                       <p className="text-[10px] text-[#94A3B8] font-medium">{rel.location}</p>
                     </div>
@@ -1077,7 +937,7 @@ export const VehicleDetailModal: React.FC<VehicleDetailModalProps> = ({
           )}
 
           {/* Phone-only sticky action bar: price + the primary action stay reachable while scrolling. */}
-          <div className="lg:hidden sticky bottom-0 -mx-4 sm:-mx-6 px-4 sm:px-6 py-3 bg-white/95 backdrop-blur border-t border-[#D7E7E4] flex items-center gap-3 z-20" data-testid="mobile-action-bar">
+          <div className="vd-mobile-action-bar lg:hidden sticky bottom-0 -mx-4 sm:-mx-6 px-4 sm:px-6 py-2 border-t flex items-center gap-2 z-20" data-testid="mobile-action-bar">
             <div className="min-w-0">
               <p className="text-[10px] font-bold uppercase tracking-wider text-[#94A3B8]">{isAuction ? 'Current bid' : 'Price'}</p>
               <p className="text-lg font-black text-[#176B87] font-display leading-tight truncate">Ksh {displayPrice.toLocaleString()}</p>
@@ -1115,7 +975,7 @@ export const VehicleDetailModal: React.FC<VehicleDetailModalProps> = ({
           FULLSCREEN LIGHTBOX MODAL
           ========================================== */}
       {isLightboxOpen && (
-        <div className="fixed inset-0 z-50 bg-[#0A3340]/95 backdrop-blur-md flex flex-col justify-between p-4 animate-fade-in">
+        <div role="dialog" aria-modal="true" aria-label="Fullscreen vehicle photos" className="fixed inset-0 z-50 bg-[#0A3340]/95 backdrop-blur-md flex flex-col min-w-0 justify-between p-3 animate-fade-in">
           <div className="flex justify-between items-center text-white px-2 pt-2">
             <span className="font-bold text-xs">
               {vehicle.title} (Photo {allImages.indexOf(activeImage) + 1} of {allImages.length})
@@ -1128,12 +988,12 @@ export const VehicleDetailModal: React.FC<VehicleDetailModalProps> = ({
             </button>
           </div>
 
-          <div className="relative flex-1 flex items-center justify-center p-4">
+          <div className="relative flex-1 min-h-0 min-w-0 flex items-center justify-center p-2">
             <LazyImage
               src={activeImage}
               alt={vehicle.title}
               wrapperClassName="max-h-full max-w-full"
-              className="max-h-[80vh] max-w-full object-contain rounded-xl"
+              className="max-h-[70dvh] max-w-full object-contain rounded-xl"
             />
 
             {allImages.length > 1 && (
@@ -1166,7 +1026,7 @@ export const VehicleDetailModal: React.FC<VehicleDetailModalProps> = ({
             )}
           </div>
 
-          <div className="flex gap-2 overflow-x-auto justify-center pb-2">
+          <div className="flex gap-2 min-w-0 max-w-full overflow-x-auto justify-start pb-2">
             {allImages.map((img, idx) => (
               <button
                 key={idx}
