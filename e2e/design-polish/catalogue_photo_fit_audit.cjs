@@ -205,6 +205,7 @@ async function measureCards(page) {
       }
       await page.waitForTimeout(200);
       const measured=await measureCards(page);
+      fs.writeFileSync(path.join(OUT,prefix+'-card-metrics.json'),JSON.stringify(measured,null,2));
       for(const m of measured){
         assert.ok(m.natural.every(n=>n>0)&&m.alt,'real original photo loaded');
         assert.equal(new URL(m.source).pathname.split('/').pop(),new URL(m.original).pathname.split('/').pop(),'rendition belongs to the original photo');

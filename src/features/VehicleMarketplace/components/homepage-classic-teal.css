@@ -534,7 +534,7 @@
    gap:7px;
  }
  .kayard-homepage.classic-teal-home #market-results[data-phone-catalogue="true"] .kayard-vehicle-card[data-layout="list"] {
-   display:grid!important;grid-template-columns:minmax(0,40%) minmax(0,1fr);grid-template-rows:auto;align-items:start;align-content:start;gap:9px;padding:8px;min-height:0!important;height:auto!important;
+   display:grid!important;grid-template-columns:minmax(0,42%) minmax(0,1fr);grid-template-rows:auto;align-items:start;align-content:start;gap:9px;padding:8px;min-height:0!important;height:auto!important;
    border:1px solid var(--kt-line);border-radius:12px;background:var(--kt-surface);box-shadow:none;transform:none;
  }
  .kayard-homepage.classic-teal-home #market-results[data-phone-catalogue="true"] .kayard-vehicle-card[data-layout="list"] > .kayard-vc-media {
@@ -565,7 +565,7 @@
    inset:-7px;
  }
  .kayard-homepage.classic-teal-home #market-results[data-phone-catalogue="true"] .kayard-vehicle-card[data-layout="list"] .kayard-vc-body {
-   grid-column:2;grid-row:1;display:flex!important;flex:0 0 auto;flex-direction:column!important;align-self:start;align-items:stretch;justify-content:flex-start;min-width:0;width:100%;min-height:0;height:auto!important;padding:0;margin:0;gap:0;
+   grid-column:2;grid-row:1;display:flex!important;flex:0 0 auto;flex-direction:column!important;align-self:start;align-items:stretch;justify-content:flex-start;min-width:0;width:100%;min-height:0;height:auto!important;padding:0!important;margin:0;gap:0;
  }
  .kayard-homepage.classic-teal-home #market-results[data-phone-catalogue="true"] .kayard-vc-main {
    display:flex!important;flex:0 0 auto;flex-direction:column!important;align-items:flex-start!important;justify-content:flex-start!important;align-content:start;min-width:0;width:100%;min-height:0;height:auto!important;padding:0;margin:0;gap:3px!important;
@@ -574,7 +574,7 @@
    flex:0 0 auto;min-height:0;min-width:0;max-width:100%;justify-content:flex-start;
  }
  .kayard-homepage.classic-teal-home #market-results[data-phone-catalogue="true"] .kayard-vc-main h3 {
-   display:block;min-height:0!important;font-size:clamp(13px,3.6vw,16px)!important;line-height:1.22;font-weight:750;text-transform:none!important;overflow-wrap:anywhere;letter-spacing:-.01em;color:var(--kt-ink);
+   display:block;min-height:0!important;font-size:clamp(13px,3.6vw,16px)!important;line-height:1.22;font-weight:750;text-transform:none!important;overflow-wrap:anywhere;letter-spacing:-.01em;color:var(--kt-ink);overflow:visible;-webkit-line-clamp:unset;
  }
  .kayard-homepage.classic-teal-home #market-results[data-phone-catalogue="true"] .kayard-vc-price {
    order:-1;margin:0!important;font-size:clamp(15px,4.2vw,19px)!important;line-height:1.18;letter-spacing:-.025em;color:var(--kt-action)!important;text-align:left!important;overflow-wrap:anywhere;
