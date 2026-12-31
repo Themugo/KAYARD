@@ -9,12 +9,23 @@ const restrictedStates = new Set(["suspended", "banned", "deactivated", "deleted
 const kinds = new Set(["guest_saved", "guest_removed", "call_intent", "whatsapp_intent"]);
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
+export function normalizeContactPhone(value) {
+  const local = formatPhone(String(value || "").replace(/[\s()-]/g, ""));
+  if (local) return local;
+  const raw = String(value || "").trim();
+  if (!/^(?:\+|00)?[0-9 ()-]+$/.test(raw)) return null;
+  let digits = raw.replace(/[^0-9]/g, "");
+  if (raw.startsWith("00")) digits = digits.slice(2);
+  if (/^[71]\d{8}$/.test(digits)) digits = "254" + digits;
+  return /^[1-9]\d{7,14}$/.test(digits) ? digits : null;
+}
+
 export function contactOptions(car, seller) {
   if (!car || car.status !== "available" || car.deleted_at || car.approved === false ||
       !seller || car.dealer_id !== seller.id || !sellerRoles.has(seller.role) ||
       seller.status !== "approved" || restrictedStates.has(seller.status) || seller.is_banned || seller.deleted_at || seller.deactivated_at ||
       (seller.access_state && seller.access_state !== "active")) return null;
-  const phone = PUBLIC_VEHICLE_POLICY.exposeSellerPhoneOnDetail ? formatPhone(seller.phone) : null;
+  const phone = PUBLIC_VEHICLE_POLICY.exposeSellerPhoneOnDetail ? normalizeContactPhone(seller.phone) : null;
   // A verified, specifically opted-in phone is required. Never infer WhatsApp from the telephone.
   const whatsapp = phone && seller.phone_verified === true && car.public_whatsapp_number === phone ? phone : null;
   return { sellerId: seller.id, phone, whatsapp };

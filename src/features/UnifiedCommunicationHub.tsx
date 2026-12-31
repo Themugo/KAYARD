@@ -97,6 +97,7 @@ export const UnifiedCommunicationHub: React.FC<UnifiedCommunicationHubProps> = (
   const selectedThreadIdRef = useRef<string>('');
   selectedThreadIdRef.current = selectedThreadId;
   const appliedInitialThreadIdRef = useRef<string | null>(null);
+  const requestedThreadMissingRef = useRef(false);
   const [requestedThreadUnavailable, setRequestedThreadUnavailable] = useState(false);
   const [threadsReloadKey, setThreadsReloadKey] = useState(0);
   const currentUserId = user?.id ? String(user.id) : null;
@@ -107,6 +108,8 @@ export const UnifiedCommunicationHub: React.FC<UnifiedCommunicationHubProps> = (
 
   useEffect(() => {
     if (!currentUserId) {
+      appliedInitialThreadIdRef.current = null;
+      requestedThreadMissingRef.current = false;
       setThreads([]);
       setThreadsOwnerId(null);
       setSelectedThreadId('');
@@ -122,8 +125,9 @@ export const UnifiedCommunicationHub: React.FC<UnifiedCommunicationHubProps> = (
       return;
     }
     let cancelled = false;
-    const initialSelectionChanged = initialThreadId !== appliedInitialThreadIdRef.current;
-    if (initialSelectionChanged) appliedInitialThreadIdRef.current = initialThreadId;
+    const sameOwner = threadsOwnerId === currentUserId;
+    const previousSelection = sameOwner ? selectedThreadIdRef.current : "";
+    const applyRequestedThread = Boolean(initialThreadId && (!sameOwner || initialThreadId !== appliedInitialThreadIdRef.current || requestedThreadMissingRef.current));
     // Clear the previous identity's inbox immediately. Never leave another
     // account's conversations visible while the next account is loading.
     setThreads([]);
@@ -138,9 +142,11 @@ export const UnifiedCommunicationHub: React.FC<UnifiedCommunicationHubProps> = (
         const mapped = chats.map((c) => mapBackendChatToThread(c, currentUserId));
         setThreads(mapped);
         setThreadsOwnerId(currentUserId);
-        const requestedThread = initialSelectionChanged && initialThreadId ? mapped.find((thread) => thread.id === initialThreadId) : undefined;
-        const preservedThread = !initialSelectionChanged ? mapped.find((thread) => thread.id === selectedThreadIdRef.current) : undefined;
-        const requestedMissing = Boolean(initialSelectionChanged && initialThreadId && !requestedThread);
+        const requestedThread = applyRequestedThread ? mapped.find((thread) => thread.id === initialThreadId) : undefined;
+        const preservedThread = !applyRequestedThread ? mapped.find((thread) => thread.id === previousSelection) : undefined;
+        const requestedMissing = Boolean(applyRequestedThread && !requestedThread);
+        if (!requestedMissing) appliedInitialThreadIdRef.current = initialThreadId;
+        requestedThreadMissingRef.current = requestedMissing;
         setRequestedThreadUnavailable(requestedMissing);
         setSelectedThreadId(requestedMissing ? '' : (requestedThread?.id || preservedThread?.id || mapped[0]?.id || ''));
         if (requestedThread) setMobileView('chat');
@@ -172,6 +178,16 @@ export const UnifiedCommunicationHub: React.FC<UnifiedCommunicationHubProps> = (
         const mapped = chats.map((c) => mapBackendChatToThread(c, currentUserId));
         setThreadsOwnerId(currentUserId);
         setThreadsError(null);
+        if (initialThreadId && (initialThreadId !== appliedInitialThreadIdRef.current || requestedThreadMissingRef.current)) {
+          const requested = mapped.find(thread => thread.id === initialThreadId);
+          requestedThreadMissingRef.current = !requested;
+          setRequestedThreadUnavailable(!requested);
+          setSelectedThreadId(requested?.id || '');
+          if (requested) {
+            appliedInitialThreadIdRef.current = initialThreadId;
+            setMobileView('chat');
+          }
+        }
         setThreads(prev => mapped.map(next => {
           const existing = prev.find(t => t.id === next.id);
           return existing && existing.id === selectedThreadId ? { ...next, messages: existing.messages } : next;
@@ -213,9 +229,9 @@ export const UnifiedCommunicationHub: React.FC<UnifiedCommunicationHubProps> = (
 
   // Active Selected Thread
   const activeThread = useMemo(() => {
-    if (requestedThreadUnavailable) return undefined;
+    if (requestedThreadUnavailable || (initialThreadId && initialThreadId !== appliedInitialThreadIdRef.current)) return undefined;
     return visibleThreads.find((t) => t.id === selectedThreadId) || visibleThreads[0];
-  }, [visibleThreads, selectedThreadId, requestedThreadUnavailable]);
+  }, [visibleThreads, selectedThreadId, requestedThreadUnavailable, initialThreadId]);
 
 
 
@@ -260,6 +276,8 @@ export const UnifiedCommunicationHub: React.FC<UnifiedCommunicationHubProps> = (
   }, [activeThread?.messages.length, selectedThreadId]);
 
   const handleSelectThread = (threadId: string) => {
+    requestedThreadMissingRef.current = false;
+    appliedInitialThreadIdRef.current = initialThreadId;
     setRequestedThreadUnavailable(false);
     setSelectedThreadId(threadId);
     setMobileView('chat');

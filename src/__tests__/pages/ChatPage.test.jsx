@@ -1,16 +1,15 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { render, screen, cleanup, fireEvent } from '@testing-library/react';
+import { render, screen, cleanup, fireEvent, waitFor } from '@testing-library/react';
 import { MemoryRouter, useLocation } from 'react-router-dom';
 import ChatView from '../../features/ChatView';
+import { getMyChats, getChatMessages } from '../../services/chatApi';
 
-vi.mock('../../services/chatApi', () => ({
+vi.mock('../../services/chatApi', async (importOriginal) => ({
+  ...await importOriginal(),
   getMyChats: vi.fn().mockResolvedValue([]),
   getChatMessages: vi.fn().mockResolvedValue([]),
   sendChatMessage: vi.fn(),
-  markChatSeen: vi.fn(),
-  mapBackendChatToThread: vi.fn(),
-  mapBackendMessagesToUnified: vi.fn(),
-  ChatApiError: class ChatApiError extends Error {},
+  markChatSeen: vi.fn().mockResolvedValue(undefined),
 }));
 
 vi.mock('../../context/SocketContext', () => ({
@@ -45,6 +44,22 @@ describe('Canonical ChatView', () => {
   it('provides an explicit inbox refresh control in the unified chat surface', async () => {
     render(<MemoryRouter><ChatView embedded user={{ id: 'u1', name: 'Test User', role: 'user' }} /></MemoryRouter>);
     expect(await screen.findByRole('button', { name: /Refresh inbox/i })).toBeInTheDocument();
+  });
+
+  it('retries the exact enquiry conversation instead of selecting a different seller', async () => {
+    const ts = '2026-12-31T12:00:00Z';
+    const thread = (id, name) => ({ id, participants:[{id:'u1',name:'Buyer'},{id:name,name,publicRole:'Dealer'}],car:{id:'car-'+id,title:name+' vehicle',price:1250000,images:[]},lastMessageAt:ts,updatedAt:ts,unreadCount:0 });
+    const previousScroll = HTMLElement.prototype.scrollIntoView;
+    HTMLElement.prototype.scrollIntoView = vi.fn();
+    getChatMessages.mockClear();
+    getMyChats.mockRejectedValueOnce(new Error('temporary network failure')).mockResolvedValueOnce([thread('other','Other seller'),thread('requested','Requested seller')]);
+    try {
+      render(<MemoryRouter><ChatView user={{ id:'u1',name:'Buyer',role:'user' }} initialThreadId="requested" /></MemoryRouter>);
+      await screen.findByText(/Conversations could not be loaded right now/);
+      fireEvent.click(screen.getByRole('button',{name:/Refresh inbox/i}));
+      await waitFor(() => expect(getChatMessages).toHaveBeenCalledWith('requested'));
+      expect(getChatMessages).not.toHaveBeenCalledWith('other');
+    } finally { HTMLElement.prototype.scrollIntoView = previousScroll; }
   });
 
   it('shows a private sign-in gate without empty inbox counts to signed-out visitors', () => {

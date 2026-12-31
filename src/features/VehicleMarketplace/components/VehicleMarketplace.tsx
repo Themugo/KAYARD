@@ -1777,6 +1777,7 @@ const heroAutoplayAllowed = !prefersReducedMotion && heroRotationSwitchOn && (he
                       data-catalogue-vehicle={v.id}
                       tabIndex={-1}
                       data-layout={viewMode}
+                      data-long-title={phoneCatalogue && `${v.make} ${v.model} ${v.year}`.length > 34 ? "true" : undefined}
                       className={`kayard-vehicle-card group bg-white border border-[#D7E7E4] rounded-2xl overflow-hidden flex shadow-[0_6px_22px_rgba(11,29,58,0.055)] hover:shadow-[0_14px_34px_rgba(11,29,58,0.12)] hover:-translate-y-0.5 hover:border-[#176B87]/45 transition-all duration-200 ${viewMode === 'list' ? 'flex-col md:flex-row' : 'flex-col'}`}
                     >
                       <InventoryCardMedia

@@ -2,7 +2,7 @@ import { jest, describe, it, beforeEach, expect } from '@jest/globals';
 
 const from = jest.fn();
 jest.unstable_mockModule('../../utils/supabase.js', () => ({ getSupabase: () => ({ from }) }));
-const { contactOptions, interestEventId, recordListingInterest, setListingWhatsApp, getListingContactOptions } = await import('../../services/listingCommunication.service.js');
+const { contactOptions, normalizeContactPhone, interestEventId, recordListingInterest, setListingWhatsApp, getListingContactOptions } = await import('../../services/listingCommunication.service.js');
 
 const CAR = '00000000-0000-4000-8000-000000000001';
 const OWNER = '00000000-0000-4000-8000-000000000002';
@@ -30,6 +30,12 @@ beforeEach(() => {
 });
 
 describe('public listing communication authorization', () => {
+  it('normalizes a supported international published number without accepting malformed extensions', () => {
+    expect(normalizeContactPhone('+44 7700 900000')).toBe('447700900000');
+    expect(normalizeContactPhone('00254 712 345 678')).toBe('254712345678');
+    expect(normalizeContactPhone('(0712) 345-678')).toBe('254712345678');
+    expect(normalizeContactPhone('0712345678 ext 2')).toBeNull();
+  });
   it('returns the authorized public call number, not an assumed WhatsApp number', () => {
     expect(contactOptions(car, seller)).toEqual({ sellerId: OWNER, phone: '254712345678', whatsapp: null });
     car.public_whatsapp_number = '254712345678';
