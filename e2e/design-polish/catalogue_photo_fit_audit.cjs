@@ -128,7 +128,7 @@ async function measureCards(page) {
       const media=card.querySelector('.kayard-vc-media'), img=media.querySelector('img');
       const style=getComputedStyle(img), image=rect(img), holder=rect(media), cardRect=rect(card);
       const main=card.querySelector('.kayard-vc-main');
-      const contentRects=[...main.children].filter(el=>getComputedStyle(el).display!=='none').map(rect);
+      const contentRects=[...main.children].flatMap(el=>getComputedStyle(el).display==='contents'?[...el.children]:[el]).filter(el=>getComputedStyle(el).display!=='none').map(rect);
       const sorted=contentRects.sort((a,b)=>a.y-b.y);
       const contentGap=Math.max(0,...sorted.slice(1).map((r,i)=>r.y-(sorted[i].y+sorted[i].height)));
       const padding=[style.paddingTop,style.paddingRight,style.paddingBottom,style.paddingLeft].map(parseFloat);
@@ -139,7 +139,7 @@ async function measureCards(page) {
         image,holder,card:cardRect,fit:style.objectFit,ambient:!!media.querySelector('.vehicle-photo-ambient'),transform:style.transform,matte:getComputedStyle(media).backgroundColor,
         status:img.dataset.status,mode:media.dataset.naturalPhoto,alt:img.alt,info:rect(compact?identity:card.querySelector('.kayard-vc-main')),
         context:compact?rect(card.querySelector('.kayard-vc-context')):null,
-        actions:rect(card.querySelector('.kayard-vc-actions,.kayard-vc-phone-footer')),fixed:media.dataset.fixedFrame,contentGap,padding,priceRect,titleRect,
+        actions:rect(card.querySelector('.kayard-vc-actions,.kayard-vc-phone-contact')),fixed:media.dataset.fixedFrame,contentGap,padding,priceRect,titleRect,
         content:card.querySelector('.kayard-vc-main').textContent,
         overflow:[...card.querySelectorAll('h3,.kayard-vc-price,.kayard-vc-specs,.kayard-mobile-card-status')].some(el=>el.scrollWidth>el.clientWidth+2),
         actionRects:[...card.querySelectorAll('.kayard-vc-actions button,[data-testid=phone-contact-seller],[data-testid=phone-open-photo]')].map(rect),phoneContact:rect(card.querySelector('[data-testid=phone-contact-seller]')),phoneOpen:rect(card.querySelector('[data-testid=phone-open-photo]'))};
@@ -223,7 +223,7 @@ async function measureCards(page) {
             assert.ok(Math.abs(m.holder.width-m.holder.height)<=1,'square preview window');
             assert.ok(Math.abs(m.image.width-m.holder.width)<=1&&Math.abs(m.image.height-m.holder.height)<=1,'image box equals its square window');
             assert.ok(m.padding.every(n=>n===0),'no letterbox padding');
-            assert.ok(Math.abs(m.holder.width-Math.max(width<360?92:96,Math.min(136,(m.card.width-12)*.32)))<=3,'compact square width');
+            assert.ok(Math.abs(m.holder.width-Math.max(width<360?92:96,Math.min(width<=425?116:136,(m.card.width-10)*.32)))<=3,'compact square width');
             assert.ok(!m.ambient&&m.transform==='none','no blurred matte or extra zoom');
             assert.ok(Math.abs(m.holder.y-m.info.y)<=2,'photo and details start together');
             assert.ok(m.contentGap<=6,'no stretched or empty gaps between populated metadata');
