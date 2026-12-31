@@ -574,7 +574,7 @@
    grid-column:2;grid-row:1;display:flex!important;flex:0 0 auto;flex-direction:column!important;align-self:start;align-items:stretch;justify-content:flex-start;min-width:0;width:100%;min-height:0;height:auto!important;padding:0!important;margin:0;gap:0;
  }
  .kayard-homepage.classic-teal-home #market-results[data-phone-catalogue="true"] .kayard-vc-main {
-   display:flex!important;flex:0 0 auto;flex-direction:column!important;align-items:flex-start!important;justify-content:flex-start!important;align-content:start;min-width:0;width:100%;min-height:0;height:auto!important;padding:0;margin:0;gap:3px!important;
+   display:flex!important;flex:0 0 auto;flex-direction:column!important;align-items:flex-start!important;justify-content:flex-start!important;align-content:start;min-width:0;width:100%;min-height:0;height:auto!important;padding:0;margin:0;gap:2px!important;
  }
  .kayard-homepage.classic-teal-home #market-results[data-phone-catalogue="true"] .kayard-vc-main > div {
    flex:0 0 auto;min-height:0;min-width:0;max-width:100%;justify-content:flex-start;
@@ -586,7 +586,7 @@
    order:-1;margin:0!important;font-size:clamp(15px,4.2vw,19px)!important;line-height:1.18;letter-spacing:-.025em;color:var(--kt-action)!important;text-align:left!important;overflow-wrap:anywhere;
  }
  .kayard-homepage.classic-teal-home #market-results[data-phone-catalogue="true"] .kayard-vc-specs {
-   display:flex!important;flex:0 0 auto;flex-wrap:wrap;align-items:flex-start;align-content:start;justify-content:flex-start;grid-column:auto!important;grid-row:auto!important;width:100%;height:auto!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;gap:2px 7px!important;font-size:12px!important;line-height:1.35;color:var(--kt-muted);
+   display:flex!important;flex:0 0 auto;flex-wrap:wrap;align-items:flex-start;align-content:start;justify-content:flex-start;grid-column:auto!important;grid-row:auto!important;width:100%;height:auto!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;gap:1px 6px!important;font-size:12px!important;line-height:1.28;color:var(--kt-muted);
  }
  .kayard-homepage.classic-teal-home #market-results[data-phone-catalogue="true"] .kayard-vc-specs > [data-spec="location"] {
    order:-1;flex:0 1 auto;
@@ -625,7 +625,8 @@
    font-size:12px;line-height:1.3;color:var(--kt-muted);margin:0;max-width:100%;overflow-wrap:anywhere;
  }
  .kayard-homepage.classic-teal-home #market-results[data-phone-catalogue="true"] .kayard-vc-title-link {
-   text-align:left;display:block;padding:0;line-height:inherit;font:inherit;color:inherit;white-space:normal;overflow-wrap:anywhere;cursor:pointer;
+   /* Duplicate of the full-size photo action; do not impose another 44px row. */
+   text-align:left;display:block;min-height:0!important;height:auto;padding:0;font:inherit;line-height:inherit;color:inherit;white-space:normal;overflow-wrap:anywhere;cursor:pointer;
  }
  .kayard-homepage.classic-teal-home #market-results[data-phone-catalogue="true"] .kayard-vc-phone-footer {
    display:flex;align-items:center;justify-content:space-between;gap:5px;min-width:0;width:100%;margin:0;
