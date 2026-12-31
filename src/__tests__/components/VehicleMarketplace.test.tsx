@@ -872,11 +872,17 @@ describe('VehicleMarketplace - real inventory grid (redesigned layout)', () => {
       expect(more).toHaveFocus();
       const grid = await screen.findByTestId('inventory-grid');
       expect(grid.querySelector('[data-adaptive-phone-photo="true"]')).toBeTruthy();
+      expect(grid.querySelector('.kayard-vc-identity h3')).toBeTruthy();
+      expect(grid.querySelector('.kayard-vc-identity .kayard-vc-price')).toBeTruthy();
+      expect(grid.querySelector('.kayard-vc-context .kayard-vc-specs')).toBeTruthy();
+      expect(grid.querySelector('[data-adaptive-phone-photo="true"] img')).toHaveAttribute('data-fit', 'contain');
       act(() => { phone = false; changed?.(); });
       expect(root).not.toHaveAttribute('data-mobile-home-polish');
       expect(screen.queryByRole('button', { name: 'More vehicle categories' })).not.toBeInTheDocument();
       expect(screen.getByRole('button', { name: 'Hybrid category' })).toBeInTheDocument();
       expect(grid.querySelector('[data-adaptive-phone-photo="true"]')).toBeNull();
+      expect(grid.querySelector('.kayard-vc-identity')).toBeNull();
+      expect(grid.querySelector('.kayard-vc-context')).toBeNull();
       expect(screen.getByRole('button', { name: 'Grid view' })).toBeInTheDocument();
     } finally { window.matchMedia = originalMatchMedia; }
   });

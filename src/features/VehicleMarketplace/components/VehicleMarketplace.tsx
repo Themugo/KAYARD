@@ -1751,6 +1751,11 @@ const heroAutoplayAllowed = !prefersReducedMotion && heroRotationSwitchOn && (he
                   const showEndedAuction = v.auctionLifecycle === 'ended';
                   const showEscrow = isEscrowApplicable(v);
                   const showInspected = Boolean(v.inspectionPassed);
+                  // Add layout groups only to the existing mobile homepage list.
+                  // The desktop, grid and non-homepage card DOM remain identical.
+                  const adaptivePhoneRow = mobileHomePolish && viewMode === 'list';
+                  const phoneGroup = (className: string, children: React.ReactNode) =>
+                    adaptivePhoneRow ? <div className={className}>{children}</div> : children;
                   return (
                     <article
                       key={v.id}
@@ -1766,7 +1771,7 @@ const heroAutoplayAllowed = !prefersReducedMotion && heroRotationSwitchOn && (he
                         showThumbnails={false}
                         showCounter={viewMode !== 'list'}
                         compactCatalogue={phoneCatalogue}
-                        adaptivePhonePhoto={mobileHomePolish && viewMode === 'list'}
+                        adaptivePhonePhoto={adaptivePhoneRow}
                         preservePhoto={viewMode === 'list' && !savedOnly && !dealerScope?.id}
                         priority={idx < 3}
                         onOpen={() => handleVehicleSelect(v)}
@@ -1835,6 +1840,7 @@ const heroAutoplayAllowed = !prefersReducedMotion && heroRotationSwitchOn && (he
                           </p>
                         )}
                         <div className="kayard-vc-main flex flex-col max-md:grid max-md:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] max-md:items-center max-md:gap-x-3">
+                        {phoneGroup("kayard-vc-identity", <>
                         <div className="flex items-start justify-between gap-3">
                           <div className="min-w-0">
                             {!phoneCatalogue && <p className="kayard-vc-kicker text-[11px] font-bold text-[#176B87] mb-1">{showLiveAuction ? 'Live auction' : showUpcomingAuction ? 'Upcoming auction' : showEndedAuction ? 'Auction ended' : v.verified ? 'Verified dealer' : v.isFeatured ? 'Featured vehicle' : 'Marketplace listing'}</p>}
@@ -1846,7 +1852,9 @@ const heroAutoplayAllowed = !prefersReducedMotion && heroRotationSwitchOn && (he
                         </div>
 
                         <div className={`kayard-vc-price mt-2 ${inventoryDensity.price} font-black tracking-tight text-navy-900 max-md:text-[30px] max-md:leading-none ${phoneCatalogue ? "" : "max-md:!text-[#176B87]"}`}>{phoneCatalogue && Number.isFinite(v.price) ? `KSh ${v.price.toLocaleString("en-KE", {maximumFractionDigits:2})}` : formatPriceM(v.price)}</div>
+                        </>)}
 
+                        {phoneGroup("kayard-vc-context", <>
                         <div className={`kayard-vc-specs mt-2.5 grid grid-cols-2 ${viewMode === 'list' ? 'md:grid-cols-4' : ''} gap-x-2 gap-y-1.5 ${inventoryDensity.meta} font-medium text-[#64748B] max-md:grid-cols-1 max-md:col-start-2 max-md:row-start-1 max-md:row-span-2 max-md:mt-0 max-md:border-l max-md:border-[#D7E7E4] max-md:pl-3 max-md:gap-y-2.5 max-md:text-[13px] max-md:text-[#334155]`}>
                           {v.mileage > 0 && <span className="inline-flex items-center gap-1.5 min-w-0"><Gauge className="w-3 h-3 text-navy-600 shrink-0" />{v.mileage.toLocaleString()} km</span>}
                           {v.fuelType && <span className="inline-flex items-center gap-1.5 min-w-0"><Fuel className="w-3 h-3 text-[var(--kayard-cyan)] shrink-0" />{v.fuelType}</span>}
@@ -1865,6 +1873,7 @@ const heroAutoplayAllowed = !prefersReducedMotion && heroRotationSwitchOn && (he
                             {showInspected && <span><ShieldCheck aria-hidden="true" />Inspected</span>}
                           </div>
                         )}
+                        </>)}
 
                         </div>
 

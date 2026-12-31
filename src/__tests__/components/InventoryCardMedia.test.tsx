@@ -79,7 +79,7 @@ describe('public list photo integrity', () => {
 
 describe('mobile homepage adaptive photo window', () => {
   const props = { title: 'Car', images: ['/seller-photo.jpg'], className: '', onOpen: () => {}, top: null, compactCatalogue: true };
-  it.each([[1600, 900], [900, 1600], [1200, 1200], [2400, 900]])('measures %i × %i without altering the original', (width, height) => {
+  it.each([[1600, 900], [900, 1600], [1200, 1200], [2400, 900], [1400, 646], [416, 900], [1600, 1200]])('measures %i × %i without altering the original', (width, height) => {
     const { rerender } = render(<InventoryCardMedia {...props} adaptivePhonePhoto />);
     const image = screen.getByAltText('Car') as HTMLImageElement;
     Object.defineProperties(image, { complete: { value: true }, naturalWidth: { value: width }, naturalHeight: { value: height } });
@@ -87,20 +87,21 @@ describe('mobile homepage adaptive photo window', () => {
     const media = image.closest('.kayard-vc-media') as HTMLElement;
     expect(media).toHaveAttribute('data-adaptive-phone-photo', 'true');
     expect(Number(media.style.getPropertyValue('--phone-photo-ratio'))).toBeCloseTo(width / height, 5);
-    const landscape = width / height >= 1.15;
-    expect(image).toHaveAttribute('data-fit', landscape ? 'cover' : 'contain');
-    if (landscape) expect(media).toHaveAttribute('data-phone-photo-fill', 'true');
-    else expect(media).not.toHaveAttribute('data-phone-photo-fill');
+    const wide = width / height >= 1.65;
+    expect(image).toHaveAttribute('data-fit', 'contain');
+    if (wide) expect(media).toHaveAttribute('data-phone-photo-wide', 'true');
+    else expect(media).not.toHaveAttribute('data-phone-photo-wide');
+    expect(media).not.toHaveAttribute('data-phone-photo-fill');
     expect(image).toHaveAttribute('src', '/seller-photo.jpg');
     rerender(<InventoryCardMedia {...props} />);
     expect(media).not.toHaveAttribute('data-adaptive-phone-photo');
-    expect(media).not.toHaveAttribute('data-phone-photo-fill');
+    expect(media).not.toHaveAttribute('data-phone-photo-wide');
     expect(image).toHaveAttribute('data-fit', 'contain');
     expect(media.style.getPropertyValue('--phone-photo-ratio')).toBe('');
     rerender(<InventoryCardMedia {...props} adaptivePhonePhoto />);
     expect(Number(media.style.getPropertyValue('--phone-photo-ratio'))).toBeCloseTo(width / height, 5);
     rerender(<InventoryCardMedia {...props} images={['/different.jpg']} adaptivePhonePhoto />);
-    expect(media).not.toHaveAttribute('data-phone-photo-fill');
+    expect(media).not.toHaveAttribute('data-phone-photo-wide');
     expect(screen.getByAltText('Car')).toHaveAttribute('data-fit', 'contain');
     expect(media.style.getPropertyValue('--phone-photo-ratio')).toBe('');
   });
