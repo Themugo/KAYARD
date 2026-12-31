@@ -62,7 +62,7 @@ describe('public list source photo integrity', () => {
     Object.defineProperties(image, { complete: { value: true }, naturalWidth: { value: width }, naturalHeight: { value: height } });
     fireEvent.load(image);
     expect(image.getAttribute('data-status')).toBe('loaded');
-    expect(image.getAttribute('data-fit')).toBe('cover');
+    expect(image.getAttribute('data-fit')).toBe('contain');
     expect(image.closest('.kayard-vc-media')?.getAttribute('data-fixed-frame')).toBe('true');
     expect(image.getAttribute('src')).toBe('/seller-photo.jpg');
     expect(screen.getAllByRole('img')).toHaveLength(1);
@@ -79,7 +79,7 @@ describe('public list source photo integrity', () => {
 
 describe('phone catalogue square photo preview', () => {
   const props = { title: 'Car', images: ['/seller-photo.jpg'], className: '', onOpen: () => {}, top: null, compactCatalogue: true };
-  it.each([[1600, 900], [900, 1600], [1200, 1200], [2400, 900], [1400, 646], [416, 900], [1600, 1200]])('covers the same square frame for a %i × %i source without distorting it', (width, height) => {
+  it.each([[1600, 900], [900, 1600], [1200, 1200], [2400, 900], [1400, 646], [416, 900], [1600, 1200]])('contains a %i × %i source inside the same square window without cropping or distorting it', (width, height) => {
     render(<InventoryCardMedia {...props} />);
     const image = screen.getByAltText('Car') as HTMLImageElement;
     Object.defineProperties(image, { complete: { value: true }, naturalWidth: { value: width }, naturalHeight: { value: height } });
@@ -91,7 +91,8 @@ describe('phone catalogue square photo preview', () => {
     expect(media).not.toHaveAttribute('data-adaptive-phone-photo');
     expect(media).not.toHaveAttribute('data-phone-photo-wide');
     expect(media.style.getPropertyValue('--phone-photo-ratio')).toBe('');
-    expect(image).toHaveAttribute('data-fit', 'cover');
+    // No crop metadata exists for listing photos, so the safe default is contain for every ratio.
+    expect(image).toHaveAttribute('data-fit', 'contain');
     expect(image).toHaveAttribute('src', '/seller-photo.jpg');
   });
   it('keeps the photo itself tappable with no photo counter, expand icon or bottom overlay', () => {
