@@ -127,7 +127,7 @@ async function measureCards(page) {
         image,holder,card:cardRect,fit:style.objectFit,matte:getComputedStyle(media).backgroundColor,
         status:img.dataset.status,mode:media.dataset.naturalPhoto,alt:img.alt,info:rect(compact?identity:card.querySelector('.kayard-vc-main')),
         context:compact?rect(card.querySelector('.kayard-vc-context')):null,
-        actions:rect(card.querySelector('.kayard-vc-actions')),adaptive:media.dataset.adaptivePhonePhoto,wide:media.dataset.phonePhotoWide,
+        actions:rect(card.querySelector('.kayard-vc-actions')),fixed:media.dataset.fixedFrame,
         content:card.querySelector('.kayard-vc-main').textContent,
         overflow:[...card.querySelectorAll('h3,.kayard-vc-price,.kayard-vc-specs,.kayard-mobile-card-status')].some(el=>el.scrollWidth>el.clientWidth+2),
         actionRects:[...card.querySelectorAll('.kayard-vc-actions button')].map(rect)};
@@ -198,33 +198,26 @@ async function measureCards(page) {
         assert.equal(new URL(m.source).pathname.split('/').pop(),new URL(m.original).pathname.split('/').pop(),'rendition belongs to the original photo');
         assert.ok(!/\/c_(?:crop|fill|thumb|scale)(?:,|\/)/.test(new URL(m.source).pathname),'no cropped or stretched CDN rendition');
         if(PHASE==='after'){
-          assert.equal(m.mode,'true');assert.equal(m.status,'loaded');
-          const ratio=m.natural[0]/m.natural[1];
+          assert.equal(m.status,'loaded');
           assert.equal(m.fit,'contain','never crop a vehicle listing photo');
-          assert.ok(Math.abs(m.image.width/m.image.height/ratio-1)<.025,'no image-box letterboxing or stretching');
-          assert.ok(Math.abs(m.holder.height-m.image.height)<=2,'no empty vertical photo holder');
-          assert.ok(m.matte==='rgba(0, 0, 0, 0)'||m.matte==='transparent','no coloured matte');
           assert.ok(m.image.x>=m.card.x-1&&m.image.x+m.image.width<=m.card.x+m.card.width+1,'photo inside card');
           for(const a of m.actionRects)assert.ok(a.x>=m.card.x-1&&a.x+a.width<=m.card.x+m.card.width+1,'actions inside card');
-          if(MOBILE_HOME_POLISH && width<=767){
-            assert.equal(m.adaptive,'true');
-            assert.ok(Math.abs(m.holder.width-m.image.width)<=2,'no empty horizontal photo holder');
+          if(width<=767){
+            // Phone catalogue: one identical reserved frame, photo contained inside it.
+            assert.equal(m.fixed,'true','phone cards use the fixed frame');
+            assert.equal(m.mode,undefined,'no per-photo natural-ratio mode on phones');
+            assert.ok(Math.abs(m.holder.width-measured[0].holder.width)<=1&&Math.abs(m.holder.height-measured[0].holder.height)<=1,'identical frame on every card');
+            assert.ok(m.image.width<=m.holder.width+1&&m.image.height<=m.holder.height+1,'photo within its frame');
             assert.ok(m.holder.x+m.holder.width<=m.info.x+1,'photo and details remain side by side');
-            const topBottom=Math.max(m.holder.y+m.holder.height,m.info.y+m.info.height);
-            if(ratio>=1.65) assert.equal(m.wide,'true','wide image triggers the wider photo column');
-            else assert.notEqual(m.wide,'true');
-            if(ratio>=1.65 && width<=540){
-              assert.ok(m.context && m.context.width>m.holder.width,'metadata uses the whole card width');
-              assert.ok(m.context.y>=topBottom-1 && m.context.y<=topBottom+9,'metadata starts directly below the top row');
-              assert.ok(m.actions.y>=m.context.y+m.context.height-1 && m.actions.y<=m.context.y+m.context.height+9,'actions follow metadata without a gap');
-              assert.ok(!m.overflow,'model, price and metadata remain within their layout');
-            }else{
-              assert.equal(m.context,null,'metadata remains beside the photo where room permits');
-              assert.ok(m.actions.y>=topBottom-1,'buttons below photo and details');
-            }
-            assert.ok(m.actionRects.every(a=>a.height>=39&&a.height<=41),'both buttons compact and accessible');
+            assert.ok(!m.overflow,'model, price and metadata stay within their layout');
+            assert.ok(m.actionRects.every(a=>a.height>=43),'accessible action height');
+          }else{
+            assert.equal(m.mode,'true');
+            const ratio=m.natural[0]/m.natural[1];
+            assert.ok(Math.abs(m.image.width/m.image.height/ratio-1)<.025,'no image-box letterboxing or stretching');
+            assert.ok(Math.abs(m.holder.height-m.image.height)<=2,'no empty vertical photo holder');
+            assert.ok(m.matte==='rgba(0, 0, 0, 0)'||m.matte==='transparent','no coloured matte');
           }
-
         }
       }
       for(let i=0;i<count;i++){

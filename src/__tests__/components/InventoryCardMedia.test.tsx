@@ -63,7 +63,7 @@ describe('public list photo integrity', () => {
     fireEvent.load(image);
     expect(image.getAttribute('data-status')).toBe('loaded');
     expect(image.getAttribute('data-fit')).toBe('contain');
-    expect(image.closest('.kayard-vc-media')?.getAttribute('data-natural-photo')).toBe('true');
+    expect(image.closest('.kayard-vc-media')?.getAttribute('data-fixed-frame')).toBe('true');
     expect(image.getAttribute('src')).toBe('/seller-photo.jpg');
     expect(screen.getAllByRole('img')).toHaveLength(1);
     expect(screen.getByRole('button', { name: 'Save' })).toBeTruthy();
@@ -77,32 +77,34 @@ describe('public list photo integrity', () => {
   });
 });
 
-describe('mobile homepage adaptive photo window', () => {
+describe('phone catalogue fixed photo frame', () => {
   const props = { title: 'Car', images: ['/seller-photo.jpg'], className: '', onOpen: () => {}, top: null, compactCatalogue: true };
-  it.each([[1600, 900], [900, 1600], [1200, 1200], [2400, 900], [1400, 646], [416, 900], [1600, 1200]])('measures %i × %i without altering the original', (width, height) => {
-    const { rerender } = render(<InventoryCardMedia {...props} adaptivePhonePhoto />);
+  it.each([[1600, 900], [900, 1600], [1200, 1200], [2400, 900], [1400, 646], [416, 900], [1600, 1200]])('contains a %i × %i photo in the same frame without measuring it', (width, height) => {
+    render(<InventoryCardMedia {...props} />);
     const image = screen.getByAltText('Car') as HTMLImageElement;
     Object.defineProperties(image, { complete: { value: true }, naturalWidth: { value: width }, naturalHeight: { value: height } });
     fireEvent.load(image);
     const media = image.closest('.kayard-vc-media') as HTMLElement;
-    expect(media).toHaveAttribute('data-adaptive-phone-photo', 'true');
-    expect(Number(media.style.getPropertyValue('--phone-photo-ratio'))).toBeCloseTo(width / height, 5);
-    const wide = width / height >= 1.65;
-    expect(image).toHaveAttribute('data-fit', 'contain');
-    if (wide) expect(media).toHaveAttribute('data-phone-photo-wide', 'true');
-    else expect(media).not.toHaveAttribute('data-phone-photo-wide');
-    expect(media).not.toHaveAttribute('data-phone-photo-fill');
-    expect(image).toHaveAttribute('src', '/seller-photo.jpg');
-    rerender(<InventoryCardMedia {...props} />);
+    // The frame never depends on the photograph: no per-photo ratio, no wide/adaptive modes.
+    expect(media).toHaveAttribute('data-fixed-frame', 'true');
+    expect(media).not.toHaveAttribute('data-natural-photo');
     expect(media).not.toHaveAttribute('data-adaptive-phone-photo');
     expect(media).not.toHaveAttribute('data-phone-photo-wide');
+    expect(media.style.getPropertyValue('--phone-photo-ratio')).toBe('');
     expect(image).toHaveAttribute('data-fit', 'contain');
-    expect(media.style.getPropertyValue('--phone-photo-ratio')).toBe('');
-    rerender(<InventoryCardMedia {...props} adaptivePhonePhoto />);
-    expect(Number(media.style.getPropertyValue('--phone-photo-ratio'))).toBeCloseTo(width / height, 5);
-    rerender(<InventoryCardMedia {...props} images={['/different.jpg']} adaptivePhonePhoto />);
-    expect(media).not.toHaveAttribute('data-phone-photo-wide');
-    expect(screen.getByAltText('Car')).toHaveAttribute('data-fit', 'contain');
-    expect(media.style.getPropertyValue('--phone-photo-ratio')).toBe('');
+    expect(image).toHaveAttribute('src', '/seller-photo.jpg');
+  });
+  it('shows no photo counter, expand control or bottom overlay, only the favourite slot', () => {
+    render(<InventoryCardMedia {...props} images={['/a.jpg', '/b.jpg', '/c.jpg']} top={<button>Save</button>} bottom={<span>Verified dealer</span>} />);
+    expect(screen.queryByTestId('card-photo-counter')).toBeNull();
+    expect(screen.queryByText('Verified dealer')).toBeNull();
+    expect(screen.queryByRole('button', { name: /Open Car/ })).toBeNull();
+    expect(screen.getAllByRole('button')).toHaveLength(1);
+  });
+  it('keeps the desktop and tablet list behaviour outside the phone catalogue', () => {
+    render(<InventoryCardMedia title="Car" images={['/seller-photo.jpg']} className="" onOpen={() => {}} top={null} preservePhoto />);
+    const media = screen.getByAltText('Car').closest('.kayard-vc-media') as HTMLElement;
+    expect(media).not.toHaveAttribute('data-fixed-frame');
+    expect(media).toHaveAttribute('data-natural-photo', 'true');
   });
 });

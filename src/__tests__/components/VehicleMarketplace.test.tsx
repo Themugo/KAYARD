@@ -871,18 +871,17 @@ describe('VehicleMarketplace - real inventory grid (redesigned layout)', () => {
       expect(more).toHaveAttribute('data-category-active', 'true');
       expect(more).toHaveFocus();
       const grid = await screen.findByTestId('inventory-grid');
-      expect(grid.querySelector('[data-adaptive-phone-photo="true"]')).toBeTruthy();
-      expect(grid.querySelector('.kayard-vc-identity h3')).toBeTruthy();
-      expect(grid.querySelector('.kayard-vc-identity .kayard-vc-price')).toBeTruthy();
-      expect(grid.querySelector('.kayard-vc-context .kayard-vc-specs')).toBeTruthy();
-      expect(grid.querySelector('[data-adaptive-phone-photo="true"] img')).toHaveAttribute('data-fit', 'contain');
+      expect(grid.querySelector('[data-fixed-frame="true"]')).toBeTruthy();
+      expect(grid.querySelector('.kayard-vc-main h3')).toBeTruthy();
+      expect(grid.querySelector('.kayard-vc-main .kayard-vc-price')).toBeTruthy();
+      expect(grid.querySelector('.kayard-vc-main .kayard-vc-specs')).toBeTruthy();
+      expect(grid.querySelector('[data-fixed-frame="true"] img')).toHaveAttribute('data-fit', 'contain');
+      expect(grid.querySelector('[data-testid="card-photo-counter"]')).toBeNull();
       act(() => { phone = false; changed?.(); });
       expect(root).not.toHaveAttribute('data-mobile-home-polish');
       expect(screen.queryByRole('button', { name: 'More vehicle categories' })).not.toBeInTheDocument();
       expect(screen.getByRole('button', { name: 'Hybrid category' })).toBeInTheDocument();
-      expect(grid.querySelector('[data-adaptive-phone-photo="true"]')).toBeNull();
-      expect(grid.querySelector('.kayard-vc-identity')).toBeNull();
-      expect(grid.querySelector('.kayard-vc-context')).toBeNull();
+      expect(grid.querySelector('[data-fixed-frame="true"]')).toBeNull();
       expect(screen.getByRole('button', { name: 'Grid view' })).toBeInTheDocument();
     } finally { window.matchMedia = originalMatchMedia; }
   });

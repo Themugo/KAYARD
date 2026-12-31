@@ -72,6 +72,7 @@ const DealerAuctionOperationCase = React.lazy(() => import('./pages/dealer/Deale
 const AuctionsView = React.lazy(() => import('./features/AuctionsView'));
 const EscrowView = React.lazy(() => import('./features/EscrowView'));
 const EscrowOperationsDesk = React.lazy(() => import('./features/escrow/EscrowOperationsDesk'));
+import AppInstallPrompt from './components/features/common/AppInstallPrompt';
 import { parseServiceIntent, serviceFinderHref, serviceFinderFilters, type ServiceFinderIntent } from './features/InspectionsView/serviceFinderIntent';
 const InspectionsView = React.lazy(() => import('./features/InspectionsView'));
 const DealerProfilePage = React.lazy(() => import('./components/dealer/DealerProfilePage').then((m) => ({ default: m.DealerProfilePage })));
@@ -618,6 +619,7 @@ function AppInner() {
 
       {/* 1. Header Navigation */}
       <SkipLink />
+      {!privateWorkspaceNavs.has(activeNav) && <AppInstallPrompt />}
 
       {!privateWorkspaceNavs.has(activeNav) && <Navbar
         user={user}

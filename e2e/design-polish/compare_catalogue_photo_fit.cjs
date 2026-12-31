@@ -18,25 +18,12 @@ for(const original of before){
    if(process.env.MOBILE_FULL_PHOTO==='1' && original.width<=767){
     for(let i=0;i<original.measurements.length;i++){
      const a=original.measurements[i],b=next.measurements[i];
-     const ratio=b.natural[0]/b.natural[1];
      assert.equal(b.fit,'contain','all original pixels remain visible');
      assert.equal(a.content.replace(/\s+/g,' ').trim(),b.content.replace(/\s+/g,' ').trim(),'all listing text retained');
-     if(ratio>=1.65){
-      assert.ok(b.holder.width>a.holder.width+2,'wide photo column did not expand');
-      if(original.width<=540){
-       assert.ok(b.context.width>b.holder.width,'secondary information was not redistributed');
-       const rowBottom=Math.max(b.holder.y+b.holder.height,b.info.y+b.info.height);
-       assert.ok(b.context.y-rowBottom<=9,'unnecessary space below the top row');
-       assert.ok(b.actions.y-b.context.y-b.context.height<=9,'unnecessary space above actions');
-      }else{
-       assert.equal(b.context,null,'wider phone must keep all details beside the photo');
-       assert.ok(b.actions.y-Math.max(b.holder.y+b.holder.height,b.info.y+b.info.height)<=9,'unnecessary space above actions');
-      }
-     }
-     if(ratio<1.15){
-      assert.ok(Math.abs(a.holder.height-b.holder.height)<=2,'portrait/square height changed');
-      assert.ok(Math.abs(a.holder.width-b.holder.width)<=2,'portrait/square width changed');
-     }
+     // Fixed-frame contract: every card on a phone has the identical photo frame.
+     assert.equal(b.fixed,'true','phone card uses the fixed frame');
+     assert.ok(Math.abs(b.holder.width-next.measurements[0].holder.width)<=1&&Math.abs(b.holder.height-next.measurements[0].holder.height)<=1,'frame differs between cards');
+     assert.ok(b.image.width<=b.holder.width+1&&b.image.height<=b.holder.height+1,'photo exceeds its frame');
      assert.ok(Math.abs(a.card.width-b.card.width)<=2,'card width changed');
      assert.ok(Math.abs(a.actionRects[0].height-b.actionRects[0].height)<=2,'button height changed');
     }

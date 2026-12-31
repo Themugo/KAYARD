@@ -13,11 +13,11 @@ const sw = read('public/sw.js');
 
 check('viewport prevents browser width drift', /name="viewport"[^>]+width=device-width/.test(index));
 check('manifest is linked', index.includes('href="/manifest.webmanifest"'));
-check('Apple touch icon exists in HTML', index.includes('href="/icons/icon-192.png"') && fs.existsSync('public/icons/icon-192.png'));
-check('192px maskable PNG exists', fs.existsSync('public/icons/icon-192.png'));
-check('512px maskable PNG exists', fs.existsSync('public/icons/icon-512.png'));
+check('Apple touch icon exists in HTML (180px)', index.includes('href="/icons/apple-touch-icon-180.png"') && fs.existsSync('public/icons/apple-touch-icon-180.png'));
+check('192px and 512px standard PNG icons exist', fs.existsSync('public/icons/icon-192.png') && fs.existsSync('public/icons/icon-512.png'));
+check('192px and 512px maskable PNG icons exist as separate files', fs.existsSync('public/icons/maskable-192.png') && fs.existsSync('public/icons/maskable-512.png'));
 check('push badge asset exists', fs.existsSync('public/icons/badge-72.png'));
-check('manifest has exactly two canonical PNG icons', manifest.icons?.length === 2 && manifest.icons.every(i => /icon-(192|512)\.png$/.test(i.src) && i.type === 'image/png'));
+check('manifest declares standard and maskable PNG icons separately', manifest.icons?.length === 4 && manifest.icons.filter(i => i.purpose === 'any').length === 2 && manifest.icons.filter(i => i.purpose === 'maskable').length === 2 && manifest.icons.every(i => /(icon|maskable)-(192|512)\.png$/.test(i.src) && i.type === 'image/png'));
 check('manifest shortcuts target App state navigation',
   manifest.shortcuts?.some(s => s.url.includes('nav=marketplace')) &&
   manifest.shortcuts?.some(s => s.url.includes('nav=auctions')) &&
