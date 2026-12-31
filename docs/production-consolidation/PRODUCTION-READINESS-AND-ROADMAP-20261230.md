@@ -12,9 +12,9 @@
 | Hero photo-fit work from the zip | **Partial** | integrated on this branch, unit tests pass; visual result **untested** |
 | Hosted DB parity | **Blocked** | 155 repo migrations not applied; `hero_slides`, `public_content_documents` absent; approval required |
 | `/api/hero` 500, partners 404 | **Blocked** (root cause known) | needs approved migrations |
-| Validators | **Partial** | ~30 fixed with proof; final tree: tsc clean, build OK, vitest 285 files / 2546 passed, release + marketplace-release-gate pass; 43 open and unclassified |
+| Validators | **Partial** | ~30 fixed with proof; final tree: tsc clean, build OK, vitest 286 files / 2553 passed, release + marketplace-release-gate pass; 43 open and unclassified |
 | People & Businesses | **Audit done**, implementation not started | PEOPLE-BUSINESSES-AUDIT |
-| PWA / emblem | **Audit + proposal done**, nothing adopted | PWA-BRAND-BASELINE-AUDIT |
+| PWA / emblem | **Icons, manifest, favicons and install prompt wired** (unit-tested); SW registration blocked; device install **untested** | PWA-BRAND-BASELINE-AUDIT |
 | Browser / device / responsive | **Untested** | no browser available here |
 | GitHub Actions status | **Unknown** | not reachable from here |
 | DB journeys on new main | **Untested this round** | |
