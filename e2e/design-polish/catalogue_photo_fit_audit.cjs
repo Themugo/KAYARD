@@ -8,7 +8,7 @@ const PHASE = process.env.PHASE || 'after';
 const OUT = process.env.EVIDENCE_DIR || 'design-visual-evidence';
 const ROOT = process.env.FIXTURE_ROOT || process.cwd();
 const MOBILE_HOME_POLISH = process.env.MOBILE_HOME_POLISH === '1';
-const MOBILE_CARD_ROW_FILL = process.env.MOBILE_CARD_ROW_FILL === '1';
+const MOBILE_FULL_PHOTO = process.env.MOBILE_FULL_PHOTO === '1';
 const sizes = [[320,700],[360,800],[390,844],[430,932],[844,390],[768,1024],[1024,768],[1280,800],[1366,768],[1440,900],[1536,960],[1920,1080]];
 if (MOBILE_HOME_POLISH) sizes.push([375,812],[414,896],[767,900]);
 const cases = sizes.map(([width,height])=>({width,height,theme:'light'})).concat([{width:390,height:844,theme:'dark'},{width:1440,height:900,theme:'dark'}]);
@@ -24,13 +24,19 @@ const photoKeys=Object.keys(photos);
 const id = i => '00000000-0000-4000-8000-'+String(i+1).padStart(12,'0');
 const cars = photoKeys.map((photo,i)=>({id:id(i),title:'Fixture vehicle '+(i+1),brand:'Toyota',model:'Prado '+(i+1),year:2020,price:2450000+i*100000,mileage:50000,fuel:'Petrol',transmission:'Automatic',body_type:'SUV',condition:'Used',location_city:'Nairobi',status:'available',is_promoted:true,featured:true,images:[{url:source+photo}],dealer:{id:id(8),name:'Fixture seller',businessName:'Fixture Motors',role:'dealer'},description:'Test fixture listing — not live inventory'}));
 // Match the long model/location rows in the user's mobile screenshot.
-if(MOBILE_CARD_ROW_FILL){
+if(MOBILE_FULL_PHOTO){
   cars[0].model='Land Cruiser Prado 2.8 Diesel';
   cars[0].location_city='Northern Bypass Near Marurui';
   cars[4].model='Ranger Double Cab 2.2 TDCi';
   cars[4].location_city='Northern Bypass Near Marurui';
 }
 cars.push({...cars[2],id:id(5),model:'Ordinary portrait',title:'Ordinary portrait fixture',is_promoted:false,featured:false});
+if(MOBILE_FULL_PHOTO){
+  // Exact landscape ratio observed on the live catalogue, but a deterministic
+  // local test image with conspicuous edge markers, not production inventory.
+  photos['dealer-wide.png']='scripts/fixtures/hero/dealer-wide-1400x646.svg';
+  cars.push({...cars[0],id:id(6),brand:'Volkswagen',model:'Golf TSI',title:'Dealer ratio fixture',is_promoted:false,featured:false,images:[{url:source+'dealer-wide.png'}]});
+}
 const now = Date.now(), past = new Date(now-3600000).toISOString(), start = new Date(now+7200000).toISOString(), end = new Date(now+14400000).toISOString();
 const lot=(i,status)=>({id:id(i),carId:id(i),status,startingBid:cars[i].price,highestBid:cars[i].price+10000,startTime:status==='draft'?start:past,endTime:status==='ended'?past:end,bidIncrement:10000,bidCount:status==='draft'?0:2,allowBid:status==='active',allowBuy:false,car:{...cars[i],images:[source+photoKeys[i]],location:'Nairobi'}});
 const data={live:[lot(0,'active')],draft:[lot(1,'draft')],ended:[lot(2,'ended')]};
@@ -111,13 +117,18 @@ async function measureHero(page) {
 }
 async function measureCards(page) {
   return page.evaluate(()=>{
-    const rect=e=>{const{x,y,width,height}=e.getBoundingClientRect();return{x,y,width,height}};
+    const rect=e=>{if(!e)return null;const{x,y,width,height}=e.getBoundingClientRect();return{x,y,width,height}};
     return [...document.querySelectorAll('[data-catalogue-vehicle][data-layout="list"]')].map(card=>{
       const media=card.querySelector('.kayard-vc-media'), img=media.querySelector('img');
       const style=getComputedStyle(img), image=rect(img), holder=rect(media), cardRect=rect(card);
       return {id:card.dataset.catalogueVehicle,original:img.getAttribute('src'),source:img.currentSrc,natural:[img.naturalWidth,img.naturalHeight],
         image,holder,card:cardRect,fit:style.objectFit,matte:getComputedStyle(media).backgroundColor,
-        status:img.dataset.status,mode:media.dataset.naturalPhoto,alt:img.alt,info:rect(card.querySelector('.kayard-vc-main')),actions:rect(card.querySelector('.kayard-vc-actions')),adaptive:media.dataset.adaptivePhonePhoto,rowFill:media.dataset.phonePhotoFill,actionRects:[...card.querySelectorAll('.kayard-vc-actions button')].map(rect)};
+        status:img.dataset.status,mode:media.dataset.naturalPhoto,alt:img.alt,info:rect(card.querySelector(media.dataset.phonePhotoWide==='true'?'.kayard-vc-identity':'.kayard-vc-main')),
+        context:media.dataset.phonePhotoWide==='true'?rect(card.querySelector('.kayard-vc-context')):null,
+        actions:rect(card.querySelector('.kayard-vc-actions')),adaptive:media.dataset.adaptivePhonePhoto,wide:media.dataset.phonePhotoWide,
+        content:card.querySelector('.kayard-vc-main').textContent,
+        overflow:[...card.querySelectorAll('h3,.kayard-vc-price,.kayard-vc-specs,.kayard-mobile-card-status')].some(el=>el.scrollWidth>el.clientWidth+2),
+        actionRects:[...card.querySelectorAll('.kayard-vc-actions button')].map(rect)};
     });
   });
 }
@@ -187,21 +198,8 @@ async function measureCards(page) {
         if(PHASE==='after'){
           assert.equal(m.mode,'true');assert.equal(m.status,'loaded');
           const ratio=m.natural[0]/m.natural[1];
-          const rowFill=MOBILE_CARD_ROW_FILL && MOBILE_HOME_POLISH && width<=767 && ratio>=1.15;
-          if(rowFill){
-            assert.equal(m.rowFill,'true');assert.equal(m.fit,'cover');
-            const nativeHeight=m.holder.width/ratio;
-            const cropCap=nativeHeight/.72;
-            const expectedHeight=Math.min(Math.max(m.info.height,nativeHeight,m.holder.width/1.5),cropCap);
-            assert.ok(Math.abs(m.holder.height-expectedHeight)<=2,
-              'window fills the details row up to the crop cap: '+JSON.stringify({actual:m.holder.height,expectedHeight,details:m.info.height}));
-            assert.ok(m.holder.height>=nativeHeight-1,'no vertical crop of roof or wheels');
-            assert.ok(m.holder.height<=cropCap+1,'at least 72% of original width retained');
-            if(m.info.height<=cropCap+1) assert.ok(m.actions.y-m.holder.y-m.holder.height<=9,'photo almost touches buttons');
-          }else{
-            assert.equal(m.fit,'contain');
-            assert.ok(Math.abs(m.image.width/m.image.height/ratio-1)<.025,'no image-box letterboxing or stretching');
-          }
+          assert.equal(m.fit,'contain','never crop a vehicle listing photo');
+          assert.ok(Math.abs(m.image.width/m.image.height/ratio-1)<.025,'no image-box letterboxing or stretching');
           assert.ok(Math.abs(m.holder.height-m.image.height)<=2,'no empty vertical photo holder');
           assert.ok(m.matte==='rgba(0, 0, 0, 0)'||m.matte==='transparent','no coloured matte');
           assert.ok(m.image.x>=m.card.x-1&&m.image.x+m.image.width<=m.card.x+m.card.width+1,'photo inside card');
@@ -210,7 +208,17 @@ async function measureCards(page) {
             assert.equal(m.adaptive,'true');
             assert.ok(Math.abs(m.holder.width-m.image.width)<=2,'no empty horizontal photo holder');
             assert.ok(m.holder.x+m.holder.width<=m.info.x+1,'photo and details remain side by side');
-            assert.ok(m.actions.y>=Math.max(m.holder.y+m.holder.height,m.info.y+m.info.height)-1,'buttons below photo and details');
+            const topBottom=Math.max(m.holder.y+m.holder.height,m.info.y+m.info.height);
+            if(ratio>=1.65){
+              assert.equal(m.wide,'true','wide image triggers the compact layout');
+              assert.ok(m.context && m.context.width>m.holder.width,'metadata uses the whole card width');
+              assert.ok(m.context.y>=topBottom-1 && m.context.y<=topBottom+9,'metadata starts directly below the top row');
+              assert.ok(m.actions.y>=m.context.y+m.context.height-1 && m.actions.y<=m.context.y+m.context.height+9,'actions follow metadata without a gap');
+              assert.ok(!m.overflow,'model, price and metadata remain within their layout');
+            }else{
+              assert.notEqual(m.wide,'true');
+              assert.ok(m.actions.y>=topBottom-1,'buttons below photo and details');
+            }
             assert.ok(m.actionRects.every(a=>a.height>=39&&a.height<=41),'both buttons compact and accessible');
           }
 

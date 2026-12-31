@@ -23,7 +23,7 @@ interface Props {
   compactCatalogue?: boolean;
   /** Public list rows: preserve every source pixel in an intrinsic-ratio photo. */
   preservePhoto?: boolean;
-  /** Mobile homepage list only: fill the detail row with a bounded landscape crop; preserve portraits. */
+  /** Mobile homepage list only: measure the photo and adapt the row without cropping. */
   adaptivePhonePhoto?: boolean;
 }
 
@@ -46,21 +46,21 @@ const InventoryCardMedia: React.FC<Props> = ({ title, images = [], thumbs, class
   const [natural, setNatural] = useState<{ src: string | undefined; ratio: number }>();
   const naturalRatio = adaptivePhonePhoto && !failed && natural?.src === images[current] ? natural?.ratio : undefined;
 
-  // A phone landscape can use the unused space next to the listing details.
-  // Portraits and squares keep the intrinsic frame so the roof/wheels are not
-  // cut off. The stylesheet limits landscape cropping to the horizontal axis.
-  const fillPhoneRow = naturalRatio !== undefined && naturalRatio >= 1.15;
+  // Wide dealer photos often already frame the entire vehicle tightly.
+  // Move secondary metadata into the full-width row instead of zooming into
+  // the picture; the image itself always keeps its complete intrinsic ratio.
+  const widePhonePhoto = naturalRatio !== undefined && naturalRatio >= 1.65;
 
   return (
     <>
-      <div data-phone-photo-fill={fillPhoneRow ? "true" : undefined} data-natural-photo={preservePhoto ? "true" : undefined} data-adaptive-phone-photo={adaptivePhonePhoto ? "true" : undefined} style={naturalRatio ? { "--phone-photo-ratio": naturalRatio } as React.CSSProperties : undefined} className={`kayard-vc-media relative bg-[#EEF2F3] shrink-0 overflow-hidden ${className}`}>
+      <div data-phone-photo-wide={widePhonePhoto ? "true" : undefined} data-natural-photo={preservePhoto ? "true" : undefined} data-adaptive-phone-photo={adaptivePhonePhoto ? "true" : undefined} style={naturalRatio ? { "--phone-photo-ratio": naturalRatio } as React.CSSProperties : undefined} className={`kayard-vc-media relative bg-[#EEF2F3] shrink-0 overflow-hidden ${className}`}>
         <VehicleImage
           key={images[current]}
           src={images[current]}
           alt={title}
-          sizes={adaptivePhonePhoto ? "(max-width: 767px) 48vw, 260px" : preservePhoto ? "(max-width: 359px) 92vw, (max-width: 767px) 44vw, 260px" : "(max-width: 639px) 45vw, (max-width: 1023px) 340px, 300px"}
+          sizes={adaptivePhonePhoto ? "(max-width: 767px) 53vw, 260px" : preservePhoto ? "(max-width: 359px) 92vw, (max-width: 767px) 44vw, 260px" : "(max-width: 639px) 45vw, (max-width: 1023px) 340px, 300px"}
           priority={priority}
-          fit={preservePhoto && !fillPhoneRow ? "contain" : "cover"}
+          fit={preservePhoto || adaptivePhonePhoto ? "contain" : "cover"}
           onStatusChange={(st) => setFailed(st === 'failed')}
           onNaturalSize={(width, height) => {
             if (width > 0 && height > 0) setNatural({ src: images[current], ratio: width / height });

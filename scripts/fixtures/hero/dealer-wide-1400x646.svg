@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="646" viewBox="0 0 1400 646">
+  <title>Dealer photo geometry fixture — 1400 × 646, full vehicle close to edges</title>
+  <rect width="1400" height="646" fill="#bfccca"/>
+  <rect y="430" width="1400" height="216" fill="#737e80"/>
+  <path d="M40 530 V370 Q40 325 130 320 L290 290 430 112 H1010 L1170 292 1320 320 Q1360 336 1360 380 V530 Z" fill="#3a515c"/>
+  <path d="M475 130 H970 L1090 280 H355 Z" fill="#a5d6e6" stroke="#243a43" stroke-width="10"/>
+  <circle cx="265" cy="520" r="95" fill="#172629"/><circle cx="265" cy="520" r="42" fill="#b9c3c4"/>
+  <circle cx="1140" cy="520" r="95" fill="#172629"/><circle cx="1140" cy="520" r="42" fill="#b9c3c4"/>
+  <path d="M35 375 H120 M1280 375 H1365" stroke="#ffe4a1" stroke-width="16"/>
+  <rect x="6" y="6" width="1388" height="634" fill="none" stroke="#ff2d55" stroke-width="12"/>
+  <path d="M0 0 H48 V48 H0Z M1352 0 H1400 V48 H1352Z M0 598 H48 V646 H0Z M1352 598 H1400 V646 H1352Z" fill="#ff2d55"/>
+</svg>

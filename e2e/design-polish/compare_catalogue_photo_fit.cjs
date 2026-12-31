@@ -15,13 +15,18 @@ for(const original of before){
    }
   }else if(original.kind==='catalogue'){
    assert.deepEqual(original.measurements.map(x=>[x.id,x.original]),next.measurements.map(x=>[x.id,x.original]));
-   if(process.env.MOBILE_CARD_ROW_FILL==='1' && original.width<=767){
+   if(process.env.MOBILE_FULL_PHOTO==='1' && original.width<=767){
     for(let i=0;i<original.measurements.length;i++){
      const a=original.measurements[i],b=next.measurements[i];
      const ratio=b.natural[0]/b.natural[1];
-     if(ratio>=1.55){
-      assert.ok(b.holder.height>a.holder.height+2,'wide image window did not grow');
-      assert.ok(b.actions.y-b.holder.y-b.holder.height<=a.actions.y-a.holder.y-a.holder.height+2,'gap below photo increased');
+     assert.equal(b.fit,'contain','all original pixels remain visible');
+     assert.equal(a.content.replace(/\s+/g,' ').trim(),b.content.replace(/\s+/g,' ').trim(),'all listing text retained');
+     if(ratio>=1.65){
+      assert.ok(b.holder.width>a.holder.width+2,'wide photo column did not expand');
+      assert.ok(b.context.width>b.holder.width,'secondary information was not redistributed');
+      const rowBottom=Math.max(b.holder.y+b.holder.height,b.info.y+b.info.height);
+      assert.ok(b.context.y-rowBottom<=9,'unnecessary space below the top row');
+      assert.ok(b.actions.y-b.context.y-b.context.height<=9,'unnecessary space above actions');
      }
      if(ratio<1.15){
       assert.ok(Math.abs(a.holder.height-b.holder.height)<=2,'portrait/square height changed');
