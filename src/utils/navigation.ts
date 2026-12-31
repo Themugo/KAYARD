@@ -83,6 +83,7 @@ export function setVehicleDetailUrl(vehicleId: string | null, pushState: boolean
   const hadVehicle = onVehiclePath || url.searchParams.has(VEHICLE_PARAM) || url.searchParams.has('v');
 
   if (vehicleId) {
+    if (getVehicleIdFromUrl() !== vehicleId) url.searchParams.delete('contact');
     if (onVehiclePath) url.pathname = `/cars/${encodeURIComponent(vehicleId)}`;
     else url.searchParams.set(VEHICLE_PARAM, vehicleId);
   } else {
@@ -97,6 +98,7 @@ export function setVehicleDetailUrl(vehicleId: string | null, pushState: boolean
     if (onVehiclePath) url.pathname = '/';
     url.searchParams.delete(VEHICLE_PARAM);
     url.searchParams.delete('v');
+    url.searchParams.delete('contact');
     if (url.hash.startsWith('#vehicle')) {
       url.hash = '';
     }

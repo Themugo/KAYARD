@@ -132,7 +132,7 @@ export const UnifiedCommunicationHub: React.FC<UnifiedCommunicationHubProps> = (
     setRequestedThreadUnavailable(false);
     setThreadsLoading(true);
     setThreadsError(null);
-    getMyChats()
+    getMyChats(initialThreadId)
       .then((chats) => {
         if (cancelled || currentUserIdRef.current !== currentUserId) return;
         const mapped = chats.map((c) => mapBackendChatToThread(c, currentUserId));
@@ -143,6 +143,7 @@ export const UnifiedCommunicationHub: React.FC<UnifiedCommunicationHubProps> = (
         const requestedMissing = Boolean(initialSelectionChanged && initialThreadId && !requestedThread);
         setRequestedThreadUnavailable(requestedMissing);
         setSelectedThreadId(requestedMissing ? '' : (requestedThread?.id || preservedThread?.id || mapped[0]?.id || ''));
+        if (requestedThread) setMobileView('chat');
       })
       .catch((err) => {
         if (cancelled || currentUserIdRef.current !== currentUserId) return;
@@ -166,7 +167,7 @@ export const UnifiedCommunicationHub: React.FC<UnifiedCommunicationHubProps> = (
     let cancelled = false;
     const timer = window.setInterval(async () => {
       try {
-        const chats = await getMyChats();
+        const chats = await getMyChats(selectedThreadId || initialThreadId);
         if (cancelled || currentUserIdRef.current !== currentUserId) return;
         const mapped = chats.map((c) => mapBackendChatToThread(c, currentUserId));
         setThreadsOwnerId(currentUserId);
@@ -178,7 +179,7 @@ export const UnifiedCommunicationHub: React.FC<UnifiedCommunicationHubProps> = (
       } catch { /* keep the last authoritative snapshot on transient failures */ }
     }, 10000);
     return () => { cancelled = true; window.clearInterval(timer); };
-  }, [currentUserId, selectedThreadId]);
+  }, [currentUserId, selectedThreadId, initialThreadId]);
 
   // Filter & Search State
   const [activeCategory, setActiveCategory] = useState<string>('all');

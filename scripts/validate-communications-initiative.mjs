@@ -11,7 +11,7 @@ const checks = [
   ["preferences use canonical db", fs.readFileSync(path.join(root,"backend/controllers/userPreferenceController.js"),"utf8").includes('user_preferences')],
   ["frontend notifications do not synthesize domain IDs", !fs.readFileSync(path.join(root,"src/context/NotificationContext.tsx"),"utf8").includes('local_escrow_released_')],
   ["canonical chat surface has no simulated dealer response", !fs.readFileSync(path.join(root,"src/features/UnifiedCommunicationHub.tsx"),"utf8").includes('Simulate dealer response')],
-  ["communications polling is API-backed", fs.readFileSync(path.join(root,"src/features/UnifiedCommunicationHub.tsx"),"utf8").includes('getMyChats()')],
+  ["communications polling is API-backed", fs.readFileSync(path.join(root,"src/features/UnifiedCommunicationHub.tsx"),"utf8").includes('getMyChats(selectedThreadId || initialThreadId)') && fs.readFileSync(path.join(root,'src/services/chatApi.ts'),'utf8').includes('/api/chat')],
 ];
 for (const [name, ok] of checks) { console.log(`${ok ? "PASS" : "FAIL"} ${name}`); if (!ok) process.exitCode = 1; }
 const syntax = [

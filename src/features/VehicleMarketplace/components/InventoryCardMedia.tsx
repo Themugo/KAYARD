@@ -21,6 +21,7 @@ interface Props {
   showCounter?: boolean;
   /** Phone catalogue only: uniform square, edge-to-edge preview; the original photo remains in details. */
   compactCatalogue?: boolean;
+  openPhotoOnDesktop?: boolean;
   /** Public list rows: preserve every source pixel in an intrinsic-ratio photo. */
   preservePhoto?: boolean;
 }
@@ -34,7 +35,7 @@ const MAX_THUMBS = 4;
  * remains unmodified and the full photo is available in vehicle details.
  * Other surfaces keep their existing fitting, overlays and source selection.
  */
-const InventoryCardMedia: React.FC<Props> = ({ title, images = [], thumbs, className, onOpen, top, bottom, priority = false, showThumbnails = true, showCounter = true, compactCatalogue = false, preservePhoto = compactCatalogue }) => {
+const InventoryCardMedia: React.FC<Props> = ({ title, images = [], thumbs, className, onOpen, top, bottom, priority = false, showThumbnails = true, showCounter = true, compactCatalogue = false, openPhotoOnDesktop = false, preservePhoto = compactCatalogue }) => {
   const [index, setIndex] = useState(0);
   const [failed, setFailed] = useState(false);
   const total = images.length;
@@ -53,8 +54,8 @@ const InventoryCardMedia: React.FC<Props> = ({ title, images = [], thumbs, class
           onStatusChange={(st) => setFailed(st === 'failed')}
           className="transition-none"
         />
-        {compactCatalogue && (
-          <button type="button" onClick={onOpen} aria-label={`Open ${title} details`} data-testid="phone-open-photo" className="kayard-vc-photo-open" />
+        {(compactCatalogue || openPhotoOnDesktop) && (
+          <button type="button" onClick={onOpen} aria-label={`Open ${title} details`} data-testid={compactCatalogue ? "phone-open-photo" : "desktop-open-photo"} className="kayard-vc-photo-open" />
         )}
         <div className={`absolute inset-x-0 top-0 flex items-start ${compactCatalogue ? "justify-end" : "justify-between"} p-2.5`}>{top}</div>
         {!compactCatalogue && showCounter && total > 0 && !failed && (

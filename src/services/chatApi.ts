@@ -97,9 +97,21 @@ export async function getUnreadChatCount(): Promise<number> {
 }
 
 /** GET /api/chat - the user's own real conversations. */
-export async function getMyChats(): Promise<BackendChat[]> {
-  const body = await chatFetch<{ chats: BackendChat[] }>('/api/chat');
+export async function getMyChats(includeThread?: string | null): Promise<BackendChat[]> {
+  const body = await chatFetch<{ chats: BackendChat[] }>(includeThread ? `/api/chat?includeThread=${encodeURIComponent(includeThread)}` : '/api/chat');
   return body.chats || [];
+}
+
+/** Explicit buyer authorization starts or reuses the server-owned vehicle thread. */
+export async function startVehicleChat(carId: string, recipientId: string): Promise<string> {
+  const body = await chatFetch<{ success?: boolean; chat?: { id?: string } }>('/api/chat', {
+    method: 'POST', body: JSON.stringify({ carId, recipientId }),
+  });
+  const id = body.chat?.id;
+  if (body.success !== true || typeof id !== 'string' || !/^[0-9a-f-]{36}$/i.test(id)) {
+    throw new ChatApiError('The conversation could not be confirmed. Please retry.', 'server', 502);
+  }
+  return id;
 }
 
 /** GET /api/chat/:chatId/messages - the real message history for one conversation. */

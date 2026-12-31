@@ -90,3 +90,12 @@ export async function getFavorites(params: { page?: number; limit?: number } = {
 export async function toggleFavorite(carId: string): Promise<ToggleFavoriteResponse> {
   return favoriteFetch<ToggleFavoriteResponse>(`/api/favorites/${carId}/toggle`, { method: 'POST' });
 }
+
+/** Set the desired state rather than invert it: a timeout/retry cannot undo a save. */
+export async function setFavorite(carId: string, saved: boolean): Promise<ToggleFavoriteResponse> {
+  const result = await favoriteFetch<ToggleFavoriteResponse>(`/api/favorites/${encodeURIComponent(carId)}`, { method: saved ? 'POST' : 'DELETE' });
+  if (result.success !== true || result.favorited !== saved) {
+    throw new FavoriteApiError('The saved vehicle state could not be confirmed.', 'server');
+  }
+  return result;
+}

@@ -1,3 +1,4 @@
+import { getListingContactOptions, setListingWhatsApp, recordListingInterest } from "../services/listingCommunication.service.js";
 import { requireAuctionInterventionReason } from "../middleware/auctionIntervention.js";
 import express from "express";
 import { protect, dealerOnly, adminOnly, optionalAuth } from "../middleware/auth.js";
@@ -286,6 +287,11 @@ router.post(
     res.json({ success: true });
   }),
 );
+
+// Independent public listing communications; never expose or accept arbitrary recipient contacts.
+router.get("/:id/contact-options", optionalAuth, validateObjectId, requirePublicListing, asyncHandler(getListingContactOptions));
+router.put("/:id/public-whatsapp", protect, createLimiter, validateObjectId, asyncHandler(setListingWhatsApp));
+router.post("/:id/interest", createLimiter, validateObjectId, requirePublicListing, asyncHandler(recordListingInterest));
 
 // ❤️ TRACK FAVORITE (rate-limited, optional auth to prevent bot inflation)
 router.post(
