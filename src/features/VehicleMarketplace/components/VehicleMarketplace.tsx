@@ -1840,7 +1840,7 @@ const heroAutoplayAllowed = !prefersReducedMotion && heroRotationSwitchOn && (he
                             {!phoneCatalogue && <p className="kayard-vc-kicker text-[11px] font-bold text-[#176B87] mb-1">{showLiveAuction ? 'Live auction' : showUpcomingAuction ? 'Upcoming auction' : showEndedAuction ? 'Auction ended' : v.verified ? 'Verified dealer' : v.isFeatured ? 'Featured vehicle' : 'Marketplace listing'}</p>}
                             <h3 className={`${inventoryDensity.title} font-extrabold leading-snug tracking-[-0.01em] text-navy-900 line-clamp-2 max-md:text-[18px] max-md:uppercase ${viewMode === 'grid' ? 'md:min-h-[2.6em]' : ''}`}>
                               {phoneCatalogue ? (
-                                <button type="button" className="kayard-vc-title-link" aria-label="View vehicle details" onClick={() => handleVehicleSelect(v)}>{v.year} {v.make} {v.model}<ChevronRight className="kayard-vc-title-chevron" aria-hidden="true" /></button>
+                                <button type="button" className="kayard-vc-title-link" aria-label="View vehicle details" onClick={() => handleVehicleSelect(v)}>{v.year} {v.make} {v.model}</button>
                               ) : <>{v.year} {v.make} {v.model}</>}
                             </h3>
                           </div>

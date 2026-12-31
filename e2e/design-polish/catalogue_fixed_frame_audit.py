@@ -16,7 +16,7 @@ BASE = os.environ.get('BASE_URL', 'http://127.0.0.1:5178')
 PHASE = os.environ.get('PHASE', 'after')
 OUT = pathlib.Path(os.environ.get('OUT', 'catalogue-evidence'))
 ROOT = pathlib.Path(os.environ.get('FIXTURE_ROOT', '.')).resolve()
-CHROME = os.environ.get('CHROME', '/usr/bin/google-chrome')
+CHROME = os.environ.get('CHROME')
 WIDTHS = [int(x) for x in os.environ.get('WIDTHS', '320,360,375,390,414,430,540,767').split(',')]
 DARK_WIDTHS = (320, 360, 390, 430, 767)
 PENDING = []
@@ -109,7 +109,7 @@ MEASURE = """() => {
     const txt = el => el ? el.textContent.trim() : '';
     return {id: card.dataset.catalogueVehicle, title: txt(card.querySelector('h3')), price: txt(card.querySelector('.kayard-vc-price')),
       card: R(card), media: mr, img: ir, natural: img ? [img.naturalWidth, img.naturalHeight] : null, painted,
-      ambient: !!media.querySelector(".vehicle-photo-ambient"), fit: cs && cs.objectFit, fallback: !!fallback, fallbackBox: fallback ? R(fallback) : null,
+      ambient: !!media.querySelector(".vehicle-photo-ambient"), fit: cs && cs.objectFit, position: cs && cs.objectPosition, transform: cs && cs.transform, filter: cs && cs.filter, padding: cs && [cs.paddingTop,cs.paddingRight,cs.paddingBottom,cs.paddingLeft].map(parseFloat), fallback: !!fallback, fallbackBox: fallback ? R(fallback) : null,
       overlays: [...media.querySelectorAll('[data-testid="card-photo-counter"]')].length + [...media.querySelectorAll('span')].filter(s => /verified|photos?\\b|\\d+\\/\\d+/i.test(s.textContent) && !s.closest('button') && !s.closest('[data-testid="vehicle-image-fallback"]')).length,
       favourite: media.querySelectorAll('button[aria-pressed]').length, mediaButtons: media.querySelectorAll('button').length,
       actions: [...card.querySelectorAll('.kayard-vc-actions button,[data-testid=phone-contact-seller],[data-testid=phone-open-photo]')].map(R),
@@ -154,14 +154,20 @@ def main():
                 page.evaluate("document.querySelector('#market-results').scrollIntoView()")
                 page.wait_for_timeout(200)
                 page.screenshot(path=str(OUT / (tag + '-viewport.png')))
+                page.evaluate("() => { const first = document.querySelector('[data-catalogue-vehicle][data-layout=list]'); if(first) window.scrollBy(0, first.getBoundingClientRect().top - 84); }")
+                page.wait_for_timeout(150)
+                page.screenshot(path=str(OUT / (tag + '-density.png')))
+                span = round(cards[3]['card']['y'] + cards[3]['card']['h'] - cards[0]['card']['y'], 1) if len(cards) >= 4 else None
                 sw = page.evaluate('document.documentElement.scrollWidth')
-                report.append({'tag': tag, 'viewport': w, 'scrollWidth': sw, 'errors': errs, 'cards': cards, 'early': early, 'late': late})
+                report.append({'tag': tag, 'viewport': w, 'scrollWidth': sw, 'firstFourSpan': span, 'errors': errs, 'cards': cards, 'early': early, 'late': late})
                 if PHASE == 'after':
                     def chk(cond, msg):
                         if not cond: failures.append('%s: %s' % (tag, msg))
                     chk(sw <= w, 'horizontal overflow %s>%s' % (sw, w))
                     chk(not errs, 'page errors %s' % errs)
                     chk(len(cards) == len(CARS), 'card count %d' % len(cards))
+                    if w in (390, 414) and span is not None:
+                        chk(span <= 560, 'four rows including section break need %.1fpx (budget 560px)' % span)
                     # Photo loading must not change any window or card size. (Vertical order can
                     # legitimately change when the featured feed resolves, so y is not compared.)
                     em = {e['id']: e for e in early}
@@ -180,17 +186,18 @@ def main():
                                 chk(a['x'] >= c['card']['x'] - 1 and a['x'] + a['w'] <= c['card']['x'] + c['card']['w'] + 1, 'action outside card on %s' % c['title'])
                                 chk(a['h'] >= 40, 'action too short on %s' % c['title'])
                             if c['img'] and c['natural'] and c['natural'][0]:
-                                chk(c['fit'] == 'contain', 'object-fit %s (must be contain; no crop metadata exists) on %s' % (c['fit'], c['title']))
+                                chk(c['fit'] == 'cover', 'object-fit %s (must cover the square) on %s' % (c['fit'], c['title']))
+                                chk(c['transform'] == 'none' and c['filter'] == 'none' and c['position'] == '50% 50%' and c['padding'] == [0,0,0,0], 'extra zoom, filter, position or padding on %s' % c['title'])
                                 chk(abs(c['img']['w'] - c['img']['h']) <= 1, 'photo window is not square on %s' % c['title'])
-                                chk(c['painted']['w'] <= c['img']['w'] + 1 and c['painted']['h'] <= c['img']['h'] + 1, 'painted photo exceeds its window on %s' % c['title'])
+                                chk(c['painted']['w'] >= c['img']['w'] - 1 and c['painted']['h'] >= c['img']['h'] - 1 and abs(min(c['painted']['w'], c['painted']['h']) - min(c['img']['w'], c['img']['h'])) <= 1, 'image does not fill square at minimum cover scale on %s' % c['title'])
                                 nat = c['natural'][0] / c['natural'][1]
-                                chk(c['ambient'] == (abs(nat-1)>0.025), 'same-source backdrop only for asymmetric photos on %s' % c['title'])
+                                chk(not c['ambient'], 'unwanted blurred backdrop on %s' % c['title'])
                                 pt = c['painted']['w'] / c['painted']['h']
                                 chk(abs(nat / pt - 1) < 0.01, 'photo stretched on %s' % c['title'])
                                 chk(max(c['painted']['w'], c['painted']['h']) >= min(c['img']['w'], c['img']['h']) * 0.98 or c['natural'][0] < 300, 'photo not maximised in window on %s' % c['title'])
                             if c['media']:
-                                frac = c['media']['w'] / c['card']['w']
-                                chk(0.34 <= frac <= 0.42, 'window is %.0f%% of card on %s' % (frac * 100, c['title']))
+                                expected = max(92 if w < 360 else 96, min(136, (c['card']['w'] - 12) * .32))
+                                chk(abs(c['media']['w'] - expected) <= 3, 'window %.0fpx, expected %.0fpx on %s' % (c['media']['w'], expected, c['title']))
                             if c['contact'] and c['seller']:
                                 chk(c['contact']['w'] >= 44 and c['contact']['h'] >= 44, 'contact touch target %.0fx%.0f on %s' % (c['contact']['w'], c['contact']['h'], c['title']))
                                 chk(c['seller']['x'] + c['seller']['w'] <= c['contact']['x'] + 1, 'seller text overlaps contact on %s' % c['title'])
@@ -206,7 +213,7 @@ def main():
     for r in report:
         if r['cards']:
             m = r['cards'][0]['media']
-            print(r['tag'], 'frame %.0fx%.0f' % (m['w'], m['h']), 'scrollW', r['scrollWidth'], 'errors', len(r['errors']))
+            print(r['tag'], 'frame %.0fx%.0f' % (m['w'], m['h']), 'scrollW', r['scrollWidth'], 'errors', len(r['errors']), 'first four span', r['firstFourSpan'])
     if PHASE == 'after':
         print('FAILURES', len(failures))
         for f in failures[:60]: print(' -', f)

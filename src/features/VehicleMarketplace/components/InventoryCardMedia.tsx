@@ -19,7 +19,7 @@ interface Props {
   showThumbnails?: boolean;
   /** The "1/4" photo counter over the photo (off for the list view so it never covers the car). */
   showCounter?: boolean;
-  /** Phone catalogue only: uniform square window; the whole photograph is contained inside it (never cropped). */
+  /** Phone catalogue only: uniform square, edge-to-edge preview; the original photo remains in details. */
   compactCatalogue?: boolean;
   /** Public list rows: preserve every source pixel in an intrinsic-ratio photo. */
   preservePhoto?: boolean;
@@ -29,10 +29,10 @@ const MAX_THUMBS = 4;
 
 /**
  * Phone catalogue: a reserved 1:1 window that never adapts to the photograph;
- * the photograph adapts to the window with `object-fit: contain`, so every
- * source edge (roof, bumpers, wheels) stays visible. No crop metadata exists
- * for listing photos, so cover is never used here. Other surfaces keep their
- * existing fitting, overlays and source selection.
+ * the photograph adapts with the minimum `object-fit: cover` scale and centred
+ * composition, with no matte, blur, stretching or extra zoom. The source
+ * remains unmodified and the full photo is available in vehicle details.
+ * Other surfaces keep their existing fitting, overlays and source selection.
  */
 const InventoryCardMedia: React.FC<Props> = ({ title, images = [], thumbs, className, onOpen, top, bottom, priority = false, showThumbnails = true, showCounter = true, compactCatalogue = false, preservePhoto = compactCatalogue }) => {
   const [index, setIndex] = useState(0);
@@ -47,10 +47,9 @@ const InventoryCardMedia: React.FC<Props> = ({ title, images = [], thumbs, class
           key={images[current]}
           src={images[current]}
           alt={title}
-          sizes={compactCatalogue ? "(max-width: 767px) 40vw, 260px" : preservePhoto ? "(max-width: 359px) 92vw, (max-width: 767px) 44vw, 260px" : "(max-width: 639px) 45vw, (max-width: 1023px) 340px, 300px"}
+          sizes={compactCatalogue ? "(max-width: 425px) 32vw, (max-width: 767px) 136px, 260px" : preservePhoto ? "(max-width: 359px) 92vw, (max-width: 767px) 44vw, 260px" : "(max-width: 639px) 45vw, (max-width: 1023px) 340px, 300px"}
           priority={priority}
-          fit={compactCatalogue || preservePhoto ? "contain" : "cover"}
-          squareStage={compactCatalogue}
+          fit={compactCatalogue ? "cover" : preservePhoto ? "contain" : "cover"}
           onStatusChange={(st) => setFailed(st === 'failed')}
           className="transition-none"
         />
