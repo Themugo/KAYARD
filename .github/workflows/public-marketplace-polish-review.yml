@@ -1,0 +1,73 @@
+name: Public marketplace polish review
+on:
+  push:
+    branches: [review/public-marketplace-polish-20261231]
+permissions:
+  contents: read
+jobs:
+  visual:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        phase: [before, after]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.22.2'
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          npm ci
+          python -m pip install playwright pillow
+          python -m playwright install --with-deps chromium
+      - name: Capture responsive public pages
+        env:
+          PHASE: ${{ matrix.phase }}
+          VITE_API_URL: /api
+          VITE_SOCKET_URL: http://127.0.0.1:5178
+          BASE_URL: http://127.0.0.1:5178
+        run: |
+          set -euo pipefail
+          export OUT="$PWD/public-polish-evidence"
+          export FIXTURE_ROOT="$PWD"
+          script="$PWD/e2e/design-polish/public_marketplace_polish_audit.py"
+          if [ "$PHASE" = before ]; then
+            git worktree add --detach "$RUNNER_TEMP/kayard-before" 75dda18558ccac879cd8b0ff327b2d3205964010
+            ln -s "$PWD/node_modules" "$RUNNER_TEMP/kayard-before/node_modules"
+            cd "$RUNNER_TEMP/kayard-before"
+          fi
+          ./node_modules/.bin/vite --host 127.0.0.1 --port 5178 --strictPort >/tmp/public-vite.log 2>&1 &
+          PID=$!
+          trap 'kill "$PID" || true' EXIT
+          for i in {1..60}; do if curl -fs http://127.0.0.1:5178/ >/dev/null; then break; fi; sleep 1; done
+          python "$script"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: public-polish-${{ matrix.phase }}
+          path: public-polish-evidence
+          retention-days: 14
+  compare:
+    needs: visual
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: public-polish-before
+          path: before
+      - uses: actions/download-artifact@v4
+        with:
+          name: public-polish-after
+          path: after
+      - run: python e2e/design-polish/compare_public_marketplace_polish.py before/report.json after/report.json

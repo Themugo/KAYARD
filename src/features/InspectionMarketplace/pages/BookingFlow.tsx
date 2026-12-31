@@ -27,6 +27,8 @@ import './inspectionJourney.css';
 import { kenyaDate, monthDates, shiftMonth, isFutureSlot } from '../utils/scheduling';
 import { useOptionalAuth } from '../../../context/AuthContext';
 import { getSearchFacets } from '../../../services/searchApi';
+import type { ListingInspectionContext } from '../utils/listingInspectionContext';
+import { ListingInspectionSummary } from '../components/ListingInspectionSummary';
 import { normalizeRegistration, vehicleErrors } from '../utils/vehicleSelection';
 
 const KAYARD_COLORS = {
@@ -40,6 +42,8 @@ const KAYARD_COLORS = {
 
 interface BookingFlowProps {
   provider: InspectionProvider;
+  listing?: ListingInspectionContext;
+  initialPackageId?: string;
   /** Called only after the server reports the booking paid. `reference` is the server-issued booking reference. */
   onComplete?: (bookingId: string, reference?: string) => void;
   onCancel?: () => void;
@@ -54,7 +58,7 @@ const STEPS = [
   { id: 'payment', title: 'Payment', icon: CreditCard },
 ];
 
-export default function BookingFlow({ provider: initialProvider, onComplete, onCancel }: BookingFlowProps) {
+export default function BookingFlow({ provider: initialProvider, onComplete, onCancel, listing, initialPackageId }: BookingFlowProps) {
   const auth = useOptionalAuth();
   const [provider, setProvider] = useState(initialProvider);
   const [currentStep, setCurrentStep] = useState(0);
@@ -77,16 +81,16 @@ export default function BookingFlow({ provider: initialProvider, onComplete, onC
 
   const [formData, setFormData] = useState({
     // Vehicle
-    vehicleMake: '',
-    vehicleModel: '',
-    vehicleYear: 0,
+    vehicleMake: listing?.make || '',
+    vehicleModel: listing?.model || '',
+    vehicleYear: listing?.year || 0,
     vehicleRegistration: '',
     vehicleVin: '',
     vehicleType: 'cars',
 
     // Package
-    selectedPackage: null as InspectionPackage | null,
-    inspectionType: '' as InspectionType | '',
+    selectedPackage: (initialProvider.packages?.find(pkg => pkg.id === initialPackageId) || null) as InspectionPackage | null,
+    inspectionType: (initialProvider.packages?.find(pkg => pkg.id === initialPackageId)?.type || '') as InspectionType | '',
 
     // Schedule
     selectedDate: '',
@@ -95,16 +99,16 @@ export default function BookingFlow({ provider: initialProvider, onComplete, onC
 
     // Location
     isMobile: provider.operatingModel.offersMobile,
-    county: provider.location.county,
+    county: provider.operatingModel.offersMobile && listing?.county ? listing.county : provider.location.county,
     town: provider.location.town,
-    inspectionAddress: '',
+    inspectionAddress: provider.operatingModel.offersMobile ? listing?.location || '' : '',
     latitude: undefined as number | undefined,
     longitude: undefined as number | undefined,
 
     // Seller
-    sellerName: '',
+    sellerName: listing?.sellerName || '',
     sellerPhone: '',
-    sellerIsDealer: false,
+    sellerIsDealer: listing?.sellerIsDealer || false,
 
     // Customer
     customerName: '',
@@ -328,6 +332,7 @@ export default function BookingFlow({ provider: initialProvider, onComplete, onC
 
       {/* Content */}
       <main className="max-w-4xl mx-auto px-4 py-8">
+        {listing && <ListingInspectionSummary listing={listing}/>}
         <AnimatePresence mode="wait">
           <motion.div
             key={currentStep}

@@ -5,6 +5,8 @@ import type { InspectionProvider, InspectionPackage, ServiceTaxonomy } from '../
 import CapabilityBadges, { categoryLabel, capabilityScope } from '../components/CapabilityBadges';
 import type React from 'react';
 import RequestServiceForm from '../garage/RequestServiceForm';
+import type { ListingInspectionContext } from '../utils/listingInspectionContext';
+import { ListingInspectionSummary } from '../components/ListingInspectionSummary';
 
 const COLORS = {
   navy: '#12576D',
@@ -20,13 +22,15 @@ interface ProviderProfilePageProps {
   loading?: boolean;
   error?: string | null;
   onBack: () => void;
-  onBook: () => void;
+  onBook: (packageId?: string) => void;
+  listing?: ListingInspectionContext;
+  selectedPackageId?: string;
   onRequireAuth?: () => void;
   taxonomy?: ServiceTaxonomy | null;
 }
 
-export default function ProviderProfilePage({ provider, loading, error, onBack, onBook, onRequireAuth, taxonomy = null }: ProviderProfilePageProps) {
-  const packages = provider.packages || [];
+export default function ProviderProfilePage({ provider, loading, error, onBack, onBook, onRequireAuth, taxonomy = null, listing, selectedPackageId }: ProviderProfilePageProps) {
+  const packages = (provider.packages || []).filter(pkg => !listing || (pkg.type === 'pre_purchase' && Number.isFinite(pkg.price) && pkg.price >= 0));
   const [aff, setAff] = useState<{ state: 'idle' | 'busy' | 'ok' | 'error'; text?: string }>({ state: 'idle' });
   const requestAffiliation = async () => {
     if (onRequireAuth) { onRequireAuth(); return; }
@@ -59,6 +63,7 @@ export default function ProviderProfilePage({ provider, loading, error, onBack, 
       </header>
 
       <main className="max-w-6xl mx-auto px-4 py-6 md:py-10">
+        {listing && <ListingInspectionSummary listing={listing} />}
         {loading && <div className="rounded-2xl bg-white p-8 shadow-sm">Loading provider profile…</div>}
         {error && <div role="alert" className="rounded-2xl bg-white p-8 text-red-700 shadow-sm">{error}</div>}
 
@@ -126,12 +131,12 @@ export default function ProviderProfilePage({ provider, loading, error, onBack, 
                   <div className="flex items-center gap-2 font-semibold" style={{ color: COLORS.navy }}><FileCheck2 size={18} /> What you can book</div>
                   <p className="text-sm mt-2" style={{ color: COLORS.muted }}>Select from this business’s published inspection packages. The price is the business’s own; the amount you pay is calculated from your booking when you pay.</p>
                   <div className="mt-5 space-y-3">
-                    {packages.length ? packages.map((pkg) => <PackageRow key={pkg.id} pkg={pkg} />) : <p className="text-sm" style={{ color: COLORS.muted }}>No active packages are currently published.</p>}
+                    {packages.length ? packages.map((pkg) => <div key={pkg.id}><PackageRow pkg={pkg} />{listing && provider.verification.status === 'verified' && provider.availability?.acceptingAssignments !== false && <button type="button" onClick={() => onBook(pkg.id)} className="mt-1 mb-2 px-3 min-h-11 rounded-lg bg-[var(--kt-rich)] text-white font-semibold text-sm w-full">{selectedPackageId === pkg.id ? 'Continue with selected package' : `Choose ${pkg.name}`}</button>}</div>) : <p className="text-sm" style={{ color: COLORS.muted }}>No active packages are currently published.</p>}
                   </div>
                   {provider.availability && !provider.availability.acceptingAssignments && (
                     <p data-testid="provider-not-accepting" role="status" className="mt-4 rounded-xl p-3 text-sm font-semibold" style={{ backgroundColor: '#FFFAEB', color: '#7A2E0E' }}>{provider.availability.message || 'This business is not accepting new work right now.'}</p>
                   )}
-                  {packages.length > 0 && !(provider.availability && !provider.availability.acceptingAssignments) && <button type="button" onClick={onBook} className="mt-5 w-full rounded-xl py-3.5 font-bold text-white shadow-sm min-h-[44px]" style={{ backgroundColor: '#0F766E' }}>Continue to booking</button>}
+                  {!listing && packages.length > 0 && !(provider.availability && !provider.availability.acceptingAssignments) && <button type="button" onClick={() => onBook()} className="mt-5 w-full rounded-xl py-3.5 font-bold text-white shadow-sm min-h-[44px]" style={{ backgroundColor: '#0F766E' }}>Continue to booking</button>}
                   {packages.length === 0 && <p className="mt-4 text-sm" style={{ color: COLORS.muted }}>KAYARD.KE does not take bookings or payments for this business’s other services yet. Contact the business directly to arrange work and agree the price.</p>}
                   <div className="mt-5 pt-4 border-t text-center" style={{ borderColor: COLORS.line }}>
                     <button type="button" onClick={() => void requestAffiliation()} disabled={aff.state === 'busy'} className="min-h-[44px] px-3 text-sm font-semibold underline" style={{ color: COLORS.navy }}>I work at this business</button>

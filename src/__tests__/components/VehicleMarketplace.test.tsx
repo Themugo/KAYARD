@@ -826,6 +826,9 @@ describe('VehicleMarketplace - real inventory grid (redesigned layout)', () => {
       expect(within(media).getByRole('button', { name: /Save /i })).toBeInTheDocument();
       expect(within(media).queryByTestId('card-photo-counter')).not.toBeInTheDocument();
       expect(card.querySelector('.kayard-vc-price')?.textContent).toBe(`KSh ${INITIAL_VEHICLES[0].price.toLocaleString('en-KE', { maximumFractionDigits: 2 })}`);
+      expect(card.querySelector('h3')?.textContent?.trim()).toBe([INITIAL_VEHICLES[0].make, INITIAL_VEHICLES[0].model, INITIAL_VEHICLES[0].year].join(' '));
+      expect(card.querySelector('.kayard-mobile-card-seller')).toBeNull();
+      expect(card.querySelector('.kayard-mobile-card-status')?.textContent).toMatch(/Verified dealer|Personal seller|Dealer|Seller/);
       expect(within(card).getByRole('button', { name: 'View vehicle details' })).toBeInTheDocument();
       expect(within(card).getByTestId('phone-open-photo')).toBeInTheDocument();
       expect(within(card).getByTestId('phone-contact-seller')).toBeInTheDocument();

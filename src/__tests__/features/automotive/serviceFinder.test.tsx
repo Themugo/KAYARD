@@ -17,6 +17,7 @@ vi.mock('../../../features/InspectionMarketplace/services/api', () => ({
 }));
 vi.mock('../../../features/InspectionMarketplace/pages/BookingFlow', () => ({ default: () => <div>booking</div> }));
 
+import * as vehicleApi from '../../../services/vehicleApi';
 import InspectionMarketplacePage from '../../../features/InspectionMarketplace/pages/InspectionMarketplacePage';
 
 const TAX = {
@@ -49,6 +50,16 @@ describe('Service finder (inspection marketplace route)', () => {
     search.mockResolvedValue({ items: [prov()], total: 1 });
   });
   afterEach(() => { vi.unstubAllGlobals(); });
+
+  it('resolves a listing from the public API and limits the finder to pre-purchase inspections', async () => {
+    const getCar = vi.spyOn(vehicleApi,'getCarById').mockResolvedValue({id:'c1',brand:'Toyota',model:'Prado',year:2019,price:4500000,status:'available',location_city:'Nairobi',dealer:{id:'d1',role:'dealer',businessName:'Amani Motors'}} as any);
+    try {
+      render(<InspectionMarketplacePage listingReference="c1" serviceIntent="inspection" />);
+      await screen.findByText(/Toyota Prado 2019/);
+      expect(getCar).toHaveBeenCalledWith('c1');
+      expect(lastParams()).toMatchObject({category:'pre_purchase_inspection',inspectionType:'pre_purchase',verifiedOnly:true});
+    } finally { getCar.mockRestore(); }
+  });
 
   it('does not turn a malformed fulfilled search response into an empty directory', async () => {
     search.mockResolvedValueOnce({ items: [{ id: 'p1', companyName: 'Acme Garage' }], total: 1 })

@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Building2, ExternalLink, Filter, MapPin, Search, ShieldCheck } from 'lucide-react';
-import { PageHeader, Card, Badge, Button, Input, LazyImage } from '../../../components/ui';
+import { Card, Badge, Button, Input, LazyImage } from '../../../components/ui';
 import { api } from '../../../api/api';
 import type { Dealer } from '../../../types';
 
@@ -52,7 +52,7 @@ export const DealersView: React.FC<DealersViewProps> = ({ onSelectDealerVehicles
   }, [retryKey]);
 
   const filteredDealers = useMemo(() => dealers.filter((dealer) => {
-    if (county !== 'All' && dealer.county.toLowerCase() !== county.toLowerCase()) return false;
+    if (county !== 'All' && dealer.location.toLowerCase() !== county.toLowerCase()) return false;
     if (!search.trim()) return true;
     const query = search.trim().toLowerCase();
     return dealer.name.toLowerCase().includes(query)
@@ -60,18 +60,16 @@ export const DealersView: React.FC<DealersViewProps> = ({ onSelectDealerVehicles
   }), [dealers, county, search]);
 
   return (
-    <div className="space-y-6">
-      <PageHeader
-        badgeIcon={<Building2 className="w-4 h-4 text-[#176B87]" />}
-        badgeText="Public Dealer Directory"
-        title="Explore KAYARD.KE Dealer Showrooms"
-        description="Browse dealerships with an approved KAYARD.KE dealer account. Approval confirms the dealer account status; it is not a guarantee of vehicle condition or transaction outcome."
-      />
+    <div className="space-y-3 min-w-0">
+      <header className="space-y-1">
+        <h1 className="text-xl sm:text-3xl font-extrabold text-[var(--kt-ink)]">Dealers &amp; showrooms</h1>
+        <p className="text-sm text-[var(--kt-muted)]">Browse approved dealers. Account approval is not a guarantee of vehicle condition.</p>
+      </header>
 
-      <div className="bg-white rounded-2xl p-4 shadow-card border border-[#D7E7E4] flex flex-col sm:flex-row items-center justify-between gap-3">
+      <div className="bg-white rounded-xl p-3 border border-[#D7E7E4] flex flex-col sm:flex-row items-center justify-between gap-3">
         <div className="flex-1 w-full">
           <Input
-            placeholder="Search dealership or location (e.g. Nairobi, Westlands, Nyali)…"
+            placeholder="Search dealership or location…"
             value={search}
             onChange={(event) => setSearch(event.target.value)}
             icon={<Search className="w-4 h-4" />}
@@ -79,18 +77,15 @@ export const DealersView: React.FC<DealersViewProps> = ({ onSelectDealerVehicles
         </div>
         <div className="flex items-center gap-2 text-xs font-medium bg-[#F6FAF9] px-3.5 py-2.5 rounded-xl border border-[#D7E7E4] shrink-0">
           <Filter className="w-3.5 h-3.5 text-[#94A3B8]" />
-          <label htmlFor="dealer-directory-county">County:</label>
+          <label htmlFor="dealer-directory-county">Location:</label>
           <select
             id="dealer-directory-county"
             value={county}
             onChange={(event) => setCounty(event.target.value)}
             className="bg-transparent font-bold text-[#176B87] focus:outline-none cursor-pointer"
           >
-            <option value="All">All Counties</option>
-            <option value="Nairobi">Nairobi</option>
-            <option value="Mombasa">Mombasa</option>
-            <option value="Nakuru">Nakuru</option>
-            <option value="Kiambu">Kiambu</option>
+            <option value="All">All locations</option>
+            {Array.from(new Set(dealers.map(d => d.location))).filter(Boolean).sort().map(value => <option key={value}>{value}</option>)}
           </select>
         </div>
       </div>
@@ -110,10 +105,10 @@ export const DealersView: React.FC<DealersViewProps> = ({ onSelectDealerVehicles
           <Button variant="outline" size="sm" onClick={() => { setSearch(''); setCounty('All'); }}>Reset filters</Button>
         </Card>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
           {filteredDealers.map((dealer) => (
-            <Card key={dealer.id} className="p-6 flex flex-col justify-between space-y-4 hover:border-[#91CEC5] transition-all border border-[#D7E7E4]">
-              <div className="space-y-3">
+            <Card key={dealer.id} className="p-3 flex flex-col justify-between space-y-2 hover:border-[#91CEC5] transition-all border border-[#D7E7E4]">
+              <div className="space-y-2">
                 <div className="flex items-start justify-between gap-3">
                   <LazyImage
                     src={dealer.logo}
@@ -121,26 +116,25 @@ export const DealersView: React.FC<DealersViewProps> = ({ onSelectDealerVehicles
                     wrapperClassName="w-14 h-14 rounded-2xl border-2 border-[#BDE5DE] shadow-sm"
                     className="w-full h-full object-cover"
                   />
-                  {dealer.verifiedSince && (
+                  {dealer.badges.length > 0 && (
                     <Badge variant="verified" size="md">
-                      <ShieldCheck className="w-3.5 h-3.5" /> KAYARD.KE approved dealer
+                      <ShieldCheck className="w-3.5 h-3.5" /> Verified dealer
                     </Badge>
                   )}
                 </div>
                 <div>
-                  <Badge variant="verified" size="sm"><Building2 className="w-3 h-3" /> Enterprise Dealer</Badge>
-                  <h3 className="text-lg font-extrabold text-[#176B87] font-display mt-2">{dealer.name}</h3>
+                  <h3 className="text-lg font-extrabold text-[#176B87] font-display break-words">{dealer.name}</h3>
                   <p className="text-xs text-[#64748B] font-medium flex items-center gap-1 mt-1">
                     <MapPin className="w-3.5 h-3.5 text-[#176B87] shrink-0" /> {dealer.location}
                   </p>
                 </div>
                 {dealer.description && (
-                  <p className="text-xs text-[#64748B] line-clamp-2 bg-[#F6FAF9] p-2.5 rounded-xl border border-[#D7E7E4]">{dealer.description}</p>
+                  <p className="text-xs text-[#64748B] line-clamp-2 bg-[#F6FAF9] p-2 rounded-lg border border-[#D7E7E4]">{dealer.description}</p>
                 )}
               </div>
               <div className="pt-3 border-t border-[#D7E7E4]">
                 <Button variant="primary" size="md" fullWidth onClick={() => onSelectDealerVehicles(dealer.name, dealer.id)}>
-                  <span>View showroom stock</span>
+                  <span>View showroom</span>
                   <ExternalLink className="w-3.5 h-3.5 text-[#13B8A6]" />
                 </Button>
               </div>

@@ -54,19 +54,19 @@ export const VehicleInspectionSection: React.FC<Props> = ({ vehicle, viewer, isO
   const copy = current ? (STATUS_COPY[current.status] || { label: `Inspection: ${current.status.replace(/_/g, ' ')}`, detail: 'See the booking in My inspections.' }) : null;
 
   return (
-    <section id="vd-inspection" aria-labelledby="vd-inspection-title" data-testid="vehicle-inspection-section" className="bg-[#F6FAF9] border border-[#D7E7E4] rounded-3xl p-5 sm:p-6 space-y-4 scroll-mt-20">
+    <section id="vd-inspection" aria-labelledby="vd-inspection-title" data-testid="vehicle-inspection-section" className="bg-[#F6FAF9] border border-[#D7E7E4] rounded-xl p-3 sm:p-4 space-y-2 scroll-mt-20">
       <div className="flex items-center gap-3">
-        <div className="p-3 bg-[#176B87] text-white rounded-2xl shadow-xs"><FileCheck className="w-6 h-6" aria-hidden="true" /></div>
+        <div className="p-2 bg-[#176B87] text-white rounded-xl shrink-0"><FileCheck className="w-5 h-5" aria-hidden="true" /></div>
         <div>
           <h3 id="vd-inspection-title" className="font-extrabold text-[#12576d] text-base font-display">Pre-purchase inspection</h3>
-          <p className="text-xs text-[#64748B]">Carried out by an independent, verified inspection provider, not by KAYARD.KE.</p>
+          <p className="text-xs text-[#64748B]">Independent verified inspection providers, not KAYARD.KE.</p>
         </div>
       </div>
 
       <p className="text-sm text-[#12576D]" data-testid="inspection-listing-status">
         {vehicle.inspectionPassed
           ? 'This listing is marked as having passed an inspection. Findings are only shown in the report of the customer who requested it, so you should still arrange your own inspection before you commit.'
-          : 'No inspection report is attached to this listing. Ask an independent provider to inspect the vehicle before you commit.'}
+          : 'No inspection report is attached. Arrange an independent inspection before buying.'}
       </p>
 
       {loadState === 'loading' && <p role="status" className="text-xs text-[#64748B]">Checking your inspection bookings for this vehicle…</p>}

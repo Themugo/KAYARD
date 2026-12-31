@@ -17,6 +17,9 @@ import ProviderFilters, { LocationState } from '../components/ProviderFilters';
 import BookingFlow from './BookingFlow';
 import BookingConfirmation from './BookingConfirmation';
 import ProviderProfilePage from './ProviderProfilePage';
+import { getCarById, mapBackendCarToVehicle } from '../../../services/vehicleApi';
+import { listingInspectionContext, type ListingInspectionContext } from '../utils/listingInspectionContext';
+import { ListingInspectionSummary } from '../components/ListingInspectionSummary';
 import type { ServiceFinderIntent } from '../../InspectionsView/serviceFinderIntent';
 
 const C = { navy: '#12576D', bg: '#F5F8F8', white: '#ffffff', teal: '#0F766E', soft: '#64748b', line: '#D7E7E4' };
@@ -34,7 +37,10 @@ interface InspectionMarketplacePageProps {
   onReturnToServices?: () => void;
   providerReference?: string | null;
   onProviderReference?: (reference: string | null) => void;
-  onRequireAuth?: () => void;
+  onRequireAuth?: (packageId?: string) => void;
+  listingReference?: string | null;
+  packageReference?: string | null;
+  onPackageReference?: (reference: string | null) => void;
 }
 
 const PAGE_SIZE = 12;
@@ -42,7 +48,24 @@ const PAGE_SIZE = 12;
 /** Round to ~1 km before it leaves the browser: enough to rank by distance, not precise enough to locate a person. */
 const coarse = (n: number) => Math.round(n * 100) / 100;
 
-export default function InspectionMarketplacePage({ onViewMyInspections, onApplyAsProvider, initialFilters, serviceIntent = 'all', confirmationReference, onConfirmationReference, onReturnToServices, providerReference, onProviderReference, onRequireAuth }: InspectionMarketplacePageProps = {}) {
+export default function InspectionMarketplacePage({ onViewMyInspections, onApplyAsProvider, initialFilters, serviceIntent = 'all', confirmationReference, onConfirmationReference, onReturnToServices, providerReference, onProviderReference, onRequireAuth, listingReference, packageReference, onPackageReference }: InspectionMarketplacePageProps = {}) {
+  const [listing, setListing] = useState<ListingInspectionContext | null>(null);
+  const [listingState, setListingState] = useState<'idle'|'loading'|'ready'|'error'>('idle');
+  useEffect(() => {
+    let live = true;
+    setListing(null);
+    if (!listingReference) { setListingState('idle'); return; }
+    if (!/^[a-zA-Z0-9_-]{1,128}$/.test(listingReference)) { setListingState('error'); return; }
+    setListingState('loading');
+    void getCarById(listingReference).then(car => {
+      if (!live) return;
+      if (!car) { setListingState('error'); return; }
+      const vehicle = mapBackendCarToVehicle(car);
+      if (vehicle.id !== listingReference) { setListingState('error'); return; }
+      setListing(listingInspectionContext(vehicle)); setListingState('ready');
+    }).catch(() => { if (live) setListingState('error'); });
+    return () => { live = false; };
+  }, [listingReference]);
   const [providers, setProviders] = useState<InspectionProvider[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -54,13 +77,14 @@ export default function InspectionMarketplacePage({ onViewMyInspections, onApply
   const [selectedProvider, setSelectedProvider] = useState<InspectionProvider | null>(null);
   const [selectedProviderLoading, setSelectedProviderLoading] = useState(false);
   const [selectedProviderError, setSelectedProviderError] = useState<string | null>(null);
+  const [bookingPackageId, setBookingPackageId] = useState<string>();
   const [bookingProvider, setBookingProvider] = useState<InspectionProvider | null>(null);
   const [taxonomy, setTaxonomy] = useState<ServiceTaxonomy | null>(null);
   const [taxonomyFailed, setTaxonomyFailed] = useState(false);
   const [makes, setMakes] = useState<string[]>([]);
   const [symptom, setSymptom] = useState<string>('');
   const [locationState, setLocationState] = useState<LocationState>('idle');
-  const [filters, setFilters] = useState<SearchProvidersParams>({ page: 1, limit: PAGE_SIZE, ...initialFilters });
+  const [filters, setFilters] = useState<SearchProvidersParams>({ page: 1, limit: PAGE_SIZE, ...initialFilters, ...(listingReference ? { category: 'pre_purchase_inspection', inspectionType: 'pre_purchase', verifiedOnly: true } : {}) });
   const requestSeq = useRef(0);
   const profileRequestSeq = useRef(0);
   const hasProvidersRef = useRef(false);
@@ -144,9 +168,10 @@ export default function InspectionMarketplacePage({ onViewMyInspections, onApply
     else { ++profileRequestSeq.current; setSelectedProvider(null); setSelectedProviderError(null); setSelectedProviderLoading(false); }
   };
 
-  const update = (patch: Partial<SearchProvidersParams>) => setFilters((prev) => ({ ...prev, ...patch, page: 1 }));
+  const update = (patch: Partial<SearchProvidersParams>) => setFilters((prev) => ({ ...prev, ...patch, page: 1, ...(listingReference ? { category: 'pre_purchase_inspection', inspectionType: 'pre_purchase', verifiedOnly: true } : {}) }));
 
   const chooseCategory = (code?: string) => {
+    if (listingReference && code !== 'pre_purchase_inspection') return;
     // Changing the service resets constraints that only make sense for the previous one.
     update({ category: code, subcategory: undefined, verifiedOnly: undefined, atVehicleLocation: code === 'roadside_recovery' ? true : undefined });
   };
@@ -165,6 +190,12 @@ export default function InspectionMarketplacePage({ onViewMyInspections, onApply
   };
   const clearLocation = () => { setLocationState('idle'); update({ nearLat: undefined, nearLng: undefined, withinServiceRadius: undefined, atVehicleLocation: category?.travelsToCustomer ? undefined : filters.atVehicleLocation }); };
 
+  if (listingReference && (listingState !== 'ready' || listing?.vehicleId !== listingReference) && !confirmationReference) {
+    return <section className="max-w-3xl mx-auto p-4 space-y-3">
+      {listingState === 'error' ? <p role="alert">This vehicle listing could not be loaded. Return to the marketplace or retry before selecting an inspection provider.</p> : <p role="status">Loading vehicle for inspection…</p>}
+      {listingState === 'error' && <><button type="button" className="underline min-h-11" onClick={()=>window.location.reload()}>Retry</button><a className="block underline" href="/?nav=marketplace">Return to marketplace</a></>}
+    </section>;
+  }
   if (confirmationReference !== null && confirmationReference !== undefined) {
     return <BookingConfirmation reference={confirmationReference} onBookings={onViewMyInspections} onBack={onReturnToServices || (() => onConfirmationReference?.(null))} />;
   }
@@ -173,7 +204,9 @@ export default function InspectionMarketplacePage({ onViewMyInspections, onApply
     return (
       <BookingFlow
         provider={bookingProvider}
-        onCancel={() => setBookingProvider(null)}
+        listing={listing ?? undefined}
+        initialPackageId={bookingPackageId || packageReference || undefined}
+        onCancel={() => { setBookingProvider(null); onPackageReference?.(null); }}
         onComplete={(_bookingId, reference) => {
           // Reached only after the server reported the booking paid.
           setBookingProvider(null);
@@ -193,8 +226,16 @@ export default function InspectionMarketplacePage({ onViewMyInspections, onApply
         error={selectedProviderError}
         taxonomy={taxonomy}
         onBack={closeProfile}
-        onBook={() => onRequireAuth ? onRequireAuth() : setBookingProvider(selectedProvider)}
-        onRequireAuth={onRequireAuth}
+        listing={listing ?? undefined}
+        selectedPackageId={packageReference || undefined}
+        onBook={(packageId) => {
+          if (listing && (!packageId || selectedProvider.verification.status !== 'verified' || selectedProvider.availability?.acceptingAssignments === false || !selectedProvider.packages?.some(pkg => pkg.id === packageId && pkg.type === 'pre_purchase' && Number.isFinite(pkg.price) && pkg.price >= 0))) return;
+          if (onRequireAuth) { onRequireAuth(packageId); return; }
+          setBookingPackageId(packageId);
+          if (packageId) onPackageReference?.(packageId);
+          setBookingProvider(selectedProvider);
+        }}
+        onRequireAuth={onRequireAuth ? () => onRequireAuth() : undefined}
       />
     );
   }
@@ -223,8 +264,10 @@ export default function InspectionMarketplacePage({ onViewMyInspections, onApply
         </div>
       </header>
 
-      {/* What do you need? */}
-      <section className="kayard-services-need max-w-7xl mx-auto px-4 pt-8" aria-labelledby="need-heading">
+      {listing && <div className="max-w-7xl mx-auto px-4"><ListingInspectionSummary listing={listing}/></div>}
+
+      {/* Listing inspections stay in their eligible inspection provider category. */}
+      {!listing && <section className="kayard-services-need max-w-7xl mx-auto px-4 pt-8" aria-labelledby="need-heading">
         <h2 id="need-heading" className="text-xl font-bold mb-3" style={{ color: C.navy }}>What do you need?</h2>
 
         {taxonomyFailed && <p role="alert" className="text-sm text-red-700 mb-3">Service categories could not be loaded. You can still browse all businesses below.</p>}
@@ -276,7 +319,7 @@ export default function InspectionMarketplacePage({ onViewMyInspections, onApply
             </div>
           </div>
         )}
-      </section>
+      </section>}
 
       <section className="kayard-services-refinements max-w-7xl mx-auto px-4 py-6">
         <button type="button" onClick={() => setShowRefine((v) => !v)} aria-expanded={showRefine} aria-controls="refine-panel" className="inline-flex items-center gap-2 min-h-[44px] px-4 rounded-lg border border-[#BDE5DE] bg-white font-medium" style={{ color: C.navy }}>
@@ -332,7 +375,7 @@ export default function InspectionMarketplacePage({ onViewMyInspections, onApply
             <button type="button" onClick={() => void fetchProviders()} disabled={loading} className="mt-4 px-5 min-h-[44px] rounded-lg font-semibold text-white disabled:opacity-60" style={{ backgroundColor: C.teal }}>Try again</button>
           </div>
         ) : providers.length === 0 ? (
-          <EmptyState filters={filters} category={category?.label} onBroaden={update} onClearAll={() => { setLocationState('idle'); setFilters({ page: 1, limit: PAGE_SIZE }); setSymptom(''); }} />
+          <EmptyState filters={filters} category={category?.label} onBroaden={update} onClearAll={() => { setLocationState('idle'); setFilters({ page: 1, limit: PAGE_SIZE, ...(listingReference ? { category: 'pre_purchase_inspection', inspectionType: 'pre_purchase', verifiedOnly: true } : {}) }); setSymptom(''); }} />
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {providers.map((provider) => <ProviderCard key={provider.id} provider={provider} taxonomy={taxonomy} onSelect={handleSelectProvider} />)}

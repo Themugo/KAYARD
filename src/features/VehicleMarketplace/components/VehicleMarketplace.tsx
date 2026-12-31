@@ -1840,7 +1840,7 @@ const heroAutoplayAllowed = !prefersReducedMotion && heroRotationSwitchOn && (he
                             {!phoneCatalogue && <p className="kayard-vc-kicker text-[11px] font-bold text-[#176B87] mb-1">{showLiveAuction ? 'Live auction' : showUpcomingAuction ? 'Upcoming auction' : showEndedAuction ? 'Auction ended' : v.verified ? 'Verified dealer' : v.isFeatured ? 'Featured vehicle' : 'Marketplace listing'}</p>}
                             <h3 className={`${inventoryDensity.title} font-extrabold leading-snug tracking-[-0.01em] text-navy-900 line-clamp-2 max-md:text-[18px] max-md:uppercase ${viewMode === 'grid' ? 'md:min-h-[2.6em]' : ''}`}>
                               {phoneCatalogue ? (
-                                <button type="button" className="kayard-vc-title-link" aria-label="View vehicle details" onClick={() => handleVehicleSelect(v)}>{v.year} {v.make} {v.model}</button>
+                                <button type="button" className="kayard-vc-title-link" aria-label="View vehicle details" onClick={() => handleVehicleSelect(v)}>{v.make} {v.model} {v.year}</button>
                               ) : <>{v.year} {v.make} {v.model}</>}
                             </h3>
                           </div>
@@ -1859,21 +1859,16 @@ const heroAutoplayAllowed = !prefersReducedMotion && heroRotationSwitchOn && (he
                         </div>
                         {phoneCatalogue && <div className="kayard-vc-phone-footer">
                           <div className="kayard-vc-phone-seller">
-                        {(v.reserved || (v.isAuction && (showLiveAuction || showEndedAuction)) || v.verified || showEscrow || showInspected) && (
                           <div className="kayard-mobile-card-status">
                             {v.reserved && <span data-testid="reserved-badge"><Lock aria-hidden="true" />Reserved</span>}
                             {/* Public cars only return live auctions after the backend eligibility gate.
                                 A draft status alone does not establish a published upcoming auction. */}
                             {v.isAuction && showLiveAuction && <span><Gavel aria-hidden="true" />Live auction{v.currentBid ? ` · ${formatPriceM(v.currentBid)} bid` : ''}</span>}
                             {v.isAuction && showEndedAuction && <span><Gavel aria-hidden="true" />Auction ended</span>}
-                            {v.verified && <span><ShieldCheck aria-hidden="true" />Verified dealer</span>}
+                            {v.sellerType === 'Private Seller' ? <span>Personal seller</span> : v.verified ? <span><ShieldCheck aria-hidden="true" />Verified dealer</span> : <span>{v.sellerType === 'Verified Dealer' ? 'Dealer' : 'Seller'}</span>}
                             {showEscrow && <span><Lock aria-hidden="true" />Escrow</span>}
                             {showInspected && <span><ShieldCheck aria-hidden="true" />Inspected</span>}
                           </div>
-                        )}
-                        {v.sellerName && v.sellerName !== 'Unknown Seller' && (
-                          <p className="kayard-mobile-card-seller" title={v.sellerName}>{v.sellerName}</p>
-                        )}
                           </div>
                           <button type="button" data-testid="phone-contact-seller" className="kayard-vc-phone-contact" onClick={() => setContactVehicle({ id: v.id, title: v.title })} aria-label={`Contact seller about ${v.title}`} title="Contact seller"><Phone aria-hidden="true" /><span className="kayard-vc-phone-contact__label">Contact</span></button>
                         </div>}
