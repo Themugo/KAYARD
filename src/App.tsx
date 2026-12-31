@@ -43,6 +43,7 @@ import SkipLink from './components/ui/SkipLink';
 import PageJourneyNavigation from './components/navigation/PageJourneyNavigation';
 
 import { getCars, getCarById, mapBackendCarToVehicle, VehicleApiError } from './services/vehicleApi';
+import { startVehicleChat } from './services/chatApi';
 import { useVehicleCollections } from './hooks/useVehicleCollections';
 import AnalyticsBeacon from './components/AnalyticsBeacon';
 import DesignPreviewBanner from './components/DesignPreviewBanner';
@@ -541,12 +542,46 @@ function AppInner() {
     navigate(inspectionListingHref(vehicle.id));
   }, [handleCloseVehicleDetails, navigate]);
 
-  // Contact Seller Handler
-  const handleContactSeller = useCallback((vehicle: Vehicle) => {
-    handleCloseVehicleDetails();
-    setSelectedChatVehicle(vehicle);
-    setActiveNav('chat');
-  }, [handleCloseVehicleDetails, setActiveNav]);
+  // Chat is created only after the visitor explicitly selects Chat with seller.
+  // Never send a message on the visitor's behalf. Preserve the thread in the URL so reloads reopen it.
+  const [chatLaunchError, setChatLaunchError] = useState('');
+  const chatLaunchRef = React.useRef(new Map<string, Promise<void>>());
+  const chatSessionRef = React.useRef(currentAuthUserId);
+  chatSessionRef.current = currentAuthUserId;
+  const handleContactSeller = useCallback((vehicle: Vehicle): Promise<void> => {
+    if (!currentAuthUserId) {
+      navigate(buildAuthPath('login', { next: `/cars/${encodeURIComponent(vehicle.id)}?contact=chat`, intent: 'buyer' }));
+      return Promise.resolve();
+    }
+    const key = `${currentAuthUserId}:${vehicle.id}`;
+    const existing = chatLaunchRef.current.get(key);
+    if (existing) return existing;
+    setChatLaunchError('');
+    const task = (async () => {
+      try {
+        const car = await getCarById(vehicle.id);
+        if (!car || car.status !== 'available') throw new Error('This vehicle is no longer available for a new enquiry.');
+        const actual = mapBackendCarToVehicle(car);
+        if (!actual.sellerId || actual.sellerId === currentAuthUserId) throw new Error('A seller cannot enquire about their own listing.');
+        if (chatSessionRef.current !== currentAuthUserId) return;
+        const id = await startVehicleChat(vehicle.id, actual.sellerId);
+        if (chatSessionRef.current !== currentAuthUserId) return;
+        setQuickViewVehicle(null);
+        setInvalidVehicleId(null);
+        setSelectedChatVehicle(actual);
+        const dest = ['user','individual_seller'].includes(String(authUser?.role)) ? 'dashboard&section=messages' : 'chat';
+        navigate(`/?nav=${dest}&thread=${encodeURIComponent(id)}`);
+      } catch (error) {
+        if (chatSessionRef.current === currentAuthUserId) setChatLaunchError(error instanceof Error ? error.message : 'Unable to start a conversation. Please retry.');
+        throw error;
+      } finally { chatLaunchRef.current.delete(key); }
+    })();
+    chatLaunchRef.current.set(key, task);
+    return task;
+  }, [currentAuthUserId, authUser?.role, navigate]);
+  const handleContactFromDetail = useCallback((vehicle: Vehicle) => { void handleContactSeller(vehicle).catch(() => {}); }, [handleContactSeller]);
+  const requestedChatThread = new URLSearchParams(location.search).get('thread');
+  const chatThreadId = requestedChatThread && /^[0-9a-f-]{36}$/i.test(requestedChatThread) ? requestedChatThread : null;
 
   // Select Dealer Vehicles Shortcut
   const handleSelectDealerVehicles = useCallback((dealerName: string, dealerId?: string) => {
@@ -676,6 +711,7 @@ function AppInner() {
               savedVehicles={savedVehicles}
               comparedVehicles={comparedVehicles}
               onToggleSave={handleToggleSave}
+              onMessageSeller={handleContactSeller}
               onToggleCompare={handleToggleCompare}
               onQuickView={handleOpenVehicleDetails}
               onVisibleVehiclesChange={setCatalogueResults}
@@ -794,11 +830,12 @@ function AppInner() {
           )}
 
           {activeNav === 'dashboard' && user && String(authUser?.role || '').toLowerCase() !== 'dealer' && (
-            <DashboardHub user={authUser} onSignOut={authLogout} vehicles={vehicles} savedVehicleCount={savedVehicles.length} savedVehiclesList={savedVehiclesList} savedVehiclesSessionUserId={savedVehiclesSessionUserId} savedVehiclesLoading={isFetchingFavorites} savedVehiclesError={favoritesError || ''} savedVehiclesErrorUserId={favoritesErrorUserId} onRefreshSavedVehicles={refreshSavedVehicles} initialSection={new URLSearchParams(location.search).get('section') || 'overview'} initialInspectionTab={personalInspectionTab} onNavigate={(nav) => setActiveNav(nav)} messagesContent={(initialThreadId) => <ChatView embedded initialThreadId={initialThreadId} messages={[]} selectedVehicle={selectedChatVehicle} user={user} onQuickViewVehicle={handleOpenVehicleDetails} onNavigateToEscrow={() => setActiveNav('dashboard:deals')} onNavigateToInspections={() => setActiveNav('dashboard:buying')} onNavigateToFinancing={() => setActiveNav('dashboard:deals')} />} profileContent={<Profile setPage={(page) => setActiveNav(['profile', 'settings'].includes(page) ? 'dashboard:account' : page)} authUser={authUser} showSignOut={false} />} />
+            <DashboardHub user={authUser} onSignOut={authLogout} vehicles={vehicles} savedVehicleCount={savedVehicles.length} savedVehiclesList={savedVehiclesList} savedVehiclesSessionUserId={savedVehiclesSessionUserId} savedVehiclesLoading={isFetchingFavorites} savedVehiclesError={favoritesError || ''} savedVehiclesErrorUserId={favoritesErrorUserId} onRefreshSavedVehicles={refreshSavedVehicles} initialSection={new URLSearchParams(location.search).get('section') || 'overview'} initialInspectionTab={personalInspectionTab} onNavigate={(nav) => setActiveNav(nav)} messagesContent={(initialThreadId) => <ChatView embedded initialThreadId={initialThreadId || chatThreadId} messages={[]} selectedVehicle={selectedChatVehicle} user={user} onQuickViewVehicle={handleOpenVehicleDetails} onNavigateToEscrow={() => setActiveNav('dashboard:deals')} onNavigateToInspections={() => setActiveNav('dashboard:buying')} onNavigateToFinancing={() => setActiveNav('dashboard:deals')} />} profileContent={<Profile setPage={(page) => setActiveNav(['profile', 'settings'].includes(page) ? 'dashboard:account' : page)} authUser={authUser} showSignOut={false} />} />
           )}
 
           {activeNav === 'chat' && (
             <ChatView
+              initialThreadId={chatThreadId}
               messages={[]}
               selectedVehicle={selectedChatVehicle}
               user={user}
@@ -865,6 +902,7 @@ function AppInner() {
               savedVehicles={savedVehicles}
               comparedVehicles={comparedVehicles}
               onToggleSave={handleToggleSave}
+              onMessageSeller={handleContactSeller}
               onToggleCompare={handleToggleCompare}
               onQuickView={handleOpenVehicleDetails}
               onStartEscrow={handleStartEscrow}
@@ -877,6 +915,7 @@ function AppInner() {
               loadError={null}
               onRetryLoad={() => undefined}
               savedOnly
+              user={user}
             />
           )}
 
@@ -904,13 +943,16 @@ function AppInner() {
       {!privateWorkspaceNavs.has(activeNav) && <PublicFooter logo={<FooterLogo />} />}
 
       {/* 4. Modals */}
+      {chatLaunchError && <div role="alert" className="fixed bottom-24 right-3 z-[1300] max-w-[calc(100vw-24px)] rounded-xl border border-[#B8D9D6] bg-white p-3 text-sm text-[#0A3340] shadow-xl">
+        {chatLaunchError} <button type="button" className="ml-2 font-bold underline" onClick={() => setChatLaunchError('')}>Dismiss</button>
+      </div>}
       <VehicleDetailModal
         vehicle={quickViewVehicle}
         notFoundId={invalidVehicleId}
         allVehicles={quickViewVehicle && catalogueResults.some((v) => v.id === quickViewVehicle.id) ? catalogueResults : vehicles}
         onClose={handleCloseVehicleDetails}
         onStartEscrow={handleStartEscrow}
-        onContactSeller={handleContactSeller}
+        onContactSeller={handleContactFromDetail}
         onRequestInspection={handleRequestInspection}
         onViewMyInspections={(tab) => { handleCloseVehicleDetails(); launchInspections({ tab }); }}
         isSaved={quickViewVehicle ? savedVehicles.includes(quickViewVehicle.id) : false}

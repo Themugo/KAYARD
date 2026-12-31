@@ -4,6 +4,7 @@
 // Manages lead creation, updates, and analytics
 // ─────────────────────────────────────────────────────────────
 
+import { sendNotification } from "./notification.service.js";
 import { notifyDealership } from "./dealershipNotifications.service.js";
 import { addTimelineEvent, getLeadTimeline } from "./leadTimelineService.js";
 import { evaluateEligibilityBatch } from "./privateSellerAuctionEligibility.service.js";
@@ -40,14 +41,23 @@ export const resolveLead = async (buyerId, dealerId, vehicleId, source, referenc
       await addTimelineEvent(lead.id, "lead_created", buyerId, "buyer", `Lead created from ${source}`, { source, referenceId });
       // Tell the dealership (owner, plus staff who handle buyers) that a new enquiry is waiting. Best-effort: never fails the enquiry.
       if (dealerId) {
-        await notifyDealership(dealerId, {
-          permission: "canChatBuyers",
-          title: "New enquiry",
-          message: vehicleTitle ? `A buyer is interested in ${vehicleTitle}. Open Leads to reply.` : "A buyer has contacted your dealership. Open Leads to reply.",
-          type: "lead",
-          link: "/?nav=dealer-dashboard&section=leads",
-          data: { leadId: lead.id, vehicleId: vehicleId || null, source },
-        });
+        try {
+        const seller = await findById("users", dealerId, "role");
+        if (seller?.role === "user" || seller?.role === "individual_seller") {
+          await sendNotification({ userId: dealerId, title: "New enquiry", message: vehicleTitle ? `A buyer is interested in ${vehicleTitle}.` : "A buyer has contacted you.", type: "lead",
+            link: source === "chat" && referenceId ? `/?nav=dashboard&section=messages&thread=${encodeURIComponent(referenceId)}` : "/?nav=dashboard&section=seller-enquiries",
+            data: { leadId: lead.id, vehicleId: vehicleId || null, source } });
+        } else if (seller?.role === "dealer") {
+          await notifyDealership(dealerId, {
+            permission: "canChatBuyers",
+            title: "New enquiry",
+            message: vehicleTitle ? `A buyer is interested in ${vehicleTitle}. Open Leads to reply.` : "A buyer has contacted your dealership. Open Leads to reply.",
+            type: "lead",
+            link: "/?nav=dealer-dashboard&section=leads",
+            data: { leadId: lead.id, vehicleId: vehicleId || null, source },
+          });
+        }
+        } catch (notificationError) { logError("Lead notification failed", notificationError, { leadId: lead.id }); }
       }
     }
     logInfo("Lead resolved", { leadId: lead.id, buyerId, dealerId, source, created });
@@ -353,11 +363,11 @@ export const findOrCreateLeadFromChat = async (chatId) => {
     const participants = Array.isArray(chat.participants) ? chat.participants : [];
     const carId = chat.car || chat.carId;
     const vehicle = carId ? await findById("cars", carId) : null;
-    const dealerId = vehicle?.dealer;
+    const dealerId = vehicle?.dealer ?? vehicle?.dealer_id;
     const buyerId = participants.find((p) => String(p) !== String(dealerId));
     const vehicleId = vehicle?.id || carId;
 
-    if (!buyerId || !dealerId) {
+    if (!buyerId || !dealerId || !vehicle || participants.length !== 2 || !participants.some(p => String(p) === String(dealerId))) {
       throw new Error("Invalid chat participants");
     }
 

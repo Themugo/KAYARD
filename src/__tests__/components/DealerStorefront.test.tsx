@@ -3,6 +3,8 @@ import { render, screen, waitFor, fireEvent } from '@testing-library/react';
 
 const getDealerProfile = vi.fn();
 const apiGet = vi.fn();
+const contactOptions = vi.fn();
+vi.mock('../../services/listingContactApi', () => ({ getListingContactOptions: (...a: unknown[]) => contactOptions(...a), publishListingWhatsApp: vi.fn() }));
 vi.mock('../../services/dealerPlatformApi', () => ({ getDealerProfile: (...a: unknown[]) => getDealerProfile(...a) }));
 vi.mock('../../api/httpClient', () => ({ api: { get: (...a: unknown[]) => apiGet(...a) } }));
 
@@ -11,7 +13,7 @@ import { DealerProfilePage } from '../../components/dealer/DealerProfilePage';
 
 const profile = { success: true, data: { id: 'd1', businessName: 'Amani Motors', bio: 'Family-run showroom.', location: 'Westlands, Nairobi', logoUrl: 'https://res.cloudinary.com/demo/logo.png', bannerUrl: null, verified: true, memberSince: '2024-03-01T00:00:00Z', stats: { activeListings: 1, averageRating: null, totalReviews: 0 } } };
 
-beforeEach(() => { getDealerProfile.mockReset(); apiGet.mockReset(); });
+beforeEach(() => { getDealerProfile.mockReset(); apiGet.mockReset(); contactOptions.mockReset(); });
 
 describe('public dealer storefront', () => {
   it('shows business details, verified badge and published vehicles linking to the vehicle page', async () => {
@@ -24,11 +26,14 @@ describe('public dealer storefront', () => {
     const link = await screen.findByRole('link', { name: /2019 Toyota Prado/ });
     expect(link.getAttribute('href')).toBe('/cars/c1');
     expect(apiGet).toHaveBeenCalledWith('/cars', { params: { dealer: 'd1', limit: 48 } });
-    const spy = vi.spyOn(vehicleApi, 'getCarById').mockResolvedValue({ id: 'c1', dealer: { name: 'Amani Motors', phone: '0712345678' } } as any);
+    contactOptions.mockResolvedValue({sellerId:'d1',phone:'254712345678',whatsapp:null});
+    const spy = vi.spyOn(vehicleApi, 'getCarById').mockResolvedValue({ id: 'c1', status: 'available', dealer: { id:'d1', role:'dealer', name: 'Amani Motors', phone: '0712345678' } } as any);
     try {
       fireEvent.click(screen.getByRole('button', { name: /Contact dealer/ }));
-      expect((await screen.findByRole('link', { name: /Call 0712345678/ })).getAttribute('href')).toBe('tel:+254712345678');
+      expect((await screen.findByRole('link', { name: /Call seller/ })).getAttribute('href')).toBe('tel:+254712345678');
       expect(spy).toHaveBeenCalledWith('c1');
+      expect(contactOptions).toHaveBeenCalledWith('c1');
+      expect(screen.queryByRole('link',{name:/WhatsApp/})).toBeNull();
     } finally { spy.mockRestore(); }
   });
   it('always scopes inventory filters to the published dealer and uses the public location for directions', async () => {

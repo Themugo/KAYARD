@@ -90,11 +90,16 @@ export const startChat = async (req, res) => {
     const sb = getSupabase();
     const { data: recipient, error: recipientError } = await sb
       .from("users")
-      .select("id, role")
+      .select("id, role, status, access_state, is_banned, deleted_at, deactivated_at")
       .eq("id", participantId)
       .maybeSingle();
     if (recipientError) throw recipientError;
     if (!recipient) return res.status(404).json({ success: false, message: "Recipient not found" });
+    if (recipient.is_banned || recipient.deleted_at || recipient.deactivated_at ||
+        ["suspended", "banned", "deactivated", "deleted"].includes(recipient.status) ||
+        (recipient.access_state && recipient.access_state !== "active")) {
+      return res.status(404).json({ success: false, message: "Recipient unavailable" });
+    }
     // Staff and operational providers must be reached through their assigned
     // case/transaction workflows, not an arbitrary public direct message.
     // Existing authorized conversations remain readable through normal chat
@@ -111,6 +116,9 @@ export const startChat = async (req, res) => {
     // owns/manages that listing. Do not trust a client-provided recipientId to
     // route an inquiry to an unrelated user or dealer.
     if (carId) {
+      if (!["dealer", "user", "individual_seller"].includes(recipient.role) || recipient.status !== "approved") {
+        return res.status(403).json({ success: false, message: "Seller is not eligible to receive vehicle enquiries" });
+      }
       const { data: car, error: carError } = await sb
         .from("cars")
         .select("id, dealer_id, status, approved, deleted_at")
@@ -120,7 +128,7 @@ export const startChat = async (req, res) => {
       if (!car || car.deleted_at || !car.dealer_id || String(car.dealer_id) !== String(participantId)) {
         return res.status(403).json({ success: false, code: "CHAT_LISTING_RECIPIENT_MISMATCH", message: "This recipient is not authorized for the selected listing" });
       }
-      if (car.status === "hidden" || car.status === "draft" || car.approved === false) {
+      if (car.status !== "available" || car.approved === false) {
         return res.status(404).json({ success: false, message: "Listing is not available for a new inquiry" });
       }
     }
@@ -135,13 +143,11 @@ export const startChat = async (req, res) => {
     let chat = existing?.find((c) => c.participants?.length === participants.length) || null;
 
     if (!chat) {
-      let created = false;
       try {
         chat = await create("chats", {
           participants,
           car: carId || null,
         });
-        created = true;
       } catch (createErr) {
         // Concurrent start for the same pair/car: the unique index (uq_chats_participants_car) rejected the loser.
         // Converge on the winner's chat instead of failing the request with a 500 (D-MSG-3).
@@ -151,14 +157,18 @@ export const startChat = async (req, res) => {
         const { data: winners } = await again;
         chat = winners?.find((c) => c.participants?.length === participants.length) || null;
         if (!chat) throw createErr;
+        if (chat.isBlocked) return res.status(423).json({ success: false, code: "CHAT_BLOCKED", message: "This conversation is blocked" });
       }
 
-      if (created) {
-        try {
-          await findOrCreateLeadFromChat(chat.id);
-        } catch (leadErr) {
-          console.warn("⚠️ Failed to create lead from chat:", leadErr.message);
-        }
+    }
+
+    // Idempotent existing RPC. Also reconcile an existing thread if its first lead write failed.
+    if (carId) {
+      try {
+        await findOrCreateLeadFromChat(chat.id);
+      } catch (leadErr) {
+        console.warn("⚠️ Failed to resolve lead from chat:", leadErr.message);
+        return res.status(503).json({ success: false, message: "Could not register the enquiry. Please retry." });
       }
     }
 
@@ -194,6 +204,16 @@ export const getUserChats = async (req, res) => {
       .range(skip, skip + limit - 1);
     if (chatsError) throw chatsError;
     if (!Array.isArray(chats)) throw new Error("Chat inbox query returned no chat data");
+
+    // A bookmarked/reused vehicle thread may be older than the first inbox page.
+    // Include it only if the authenticated viewer already belongs to that conversation.
+    const includeThread = req.query.includeThread;
+    if (includeThread && !chats.some(chat => chat.id === includeThread)) {
+      const { data: requested, error } = await sb.from("chats").select(CHAT_INBOX_FIELDS)
+        .eq("id", includeThread).contains("participants", [req.user.id]).maybeSingle();
+      if (error) throw error;
+      if (requested) chats.unshift(requested);
+    }
 
     for (const chat of chats) {
       const messages = Array.isArray(chat.messages) ? chat.messages : [];

@@ -58,6 +58,7 @@ export function navLocationFor(requested: string, currentHref: string): { nav: s
   else if (url.searchParams.has('service') && !['match','inspection','garage','roadside'].includes(url.searchParams.get('service') || '')) url.searchParams.delete('service');
   if (nav === 'inspection-marketplace' && url.searchParams.has('providerRef') && !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(url.searchParams.get('providerRef') || '')) url.searchParams.delete('providerRef');
   if (nav !== 'inspections') url.searchParams.delete('action');
+  if (nav !== 'chat' && !(nav === 'dashboard' && url.searchParams.get('section') === 'messages')) url.searchParams.delete('thread');
   if (nav !== 'auctions' && nav !== 'discovery') url.searchParams.delete('auctionTab');
   return { nav, href: `${url.pathname}${url.search}${url.hash}` };
 }

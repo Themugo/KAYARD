@@ -1,3 +1,4 @@
+import * as listingContactApi from '../../services/listingContactApi';
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent, within } from '@testing-library/react';
 import * as vehicleApi from '../../services/vehicleApi';
@@ -494,22 +495,23 @@ describe('VehicleDetailModal actions', () => {
     expect(screen.getByRole('dialog', { name: 'Contact seller' })).toBeTruthy();
   });
   it('reveals public phone and WhatsApp on desktop without invoking authenticated chat', async () => {
-    const spy = vi.spyOn(vehicleApi, 'getCarById').mockResolvedValue({ id: 'c1', dealer: { name: 'MAKENA DEALERS', phone: '0712345678' } } as any);
+    const spy = vi.spyOn(vehicleApi, 'getCarById').mockResolvedValue({ id: 'c1', status: 'available', dealer: { id: 'seller1', name: 'MAKENA DEALERS', phone: '0712345678' } } as any);
+    const contactSpy = vi.spyOn(listingContactApi, 'getListingContactOptions').mockResolvedValue({ sellerId: 'seller1', phone: '0712345678', whatsapp: '254712345678' });
     try {
       const onContactSeller = vi.fn(), onClose = vi.fn();
       render(<VehicleDetailModal vehicle={mk()} {...props({ onContactSeller, onClose })} />);
       fireEvent.click(screen.getByRole('button', { name: 'Contact Dealer' }));
       const dialog = screen.getByRole('dialog', { name: 'Contact seller' });
-      expect((await within(dialog).findByRole('link', { name: /Call 0712345678/ })).getAttribute('href')).toBe('tel:+254712345678');
+      expect((await within(dialog).findByRole('link', { name: /Call seller/ })).getAttribute('href')).toBe('tel:+254712345678');
       expect(within(dialog).getByRole('link', { name: /WhatsApp/ }).getAttribute('href')).toContain('https://wa.me/254712345678');
       expect(onContactSeller).not.toHaveBeenCalled();
       fireEvent.keyDown(document, { key: 'Escape' });
       expect(screen.queryByRole('dialog', { name: 'Contact seller' })).toBeNull();
       expect(onClose).not.toHaveBeenCalled();
       fireEvent.click(screen.getByRole('button', { name: 'Contact Dealer' }));
-      fireEvent.click(screen.getByRole('button', { name: /Message on KAYARD/ }));
+      fireEvent.click(await screen.findByRole('button', { name: /Chat on KAYARD/ }));
       expect(onContactSeller).toHaveBeenCalledOnce();
-    } finally { spy.mockRestore(); }
+    } finally { spy.mockRestore(); contactSpy.mockRestore(); }
   });
   it('Share never throws when the clipboard is blocked and reports it', async () => {
     const writeText = vi.fn().mockRejectedValue(new Error('denied'));

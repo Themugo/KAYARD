@@ -149,6 +149,7 @@ export const reviewListQuerySchema = z.object({
 
 // Chat query validation schemas
 export const chatListQuerySchema = z.object({
+  includeThread: z.string().uuid().optional(),
   page: z.coerce.number().int().positive().default(1),
   limit: z.coerce.number().int().positive().max(100).default(20),
   unreadOnly: z.coerce.boolean().optional(),

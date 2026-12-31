@@ -98,7 +98,7 @@ export const addFavorite = async (req, res) => {
 
     return res.json({ success: true, favorited: true, notifyOnPriceDrop: false, message: "Added to favourites" });
   } catch (err) {
-    if (err.code === 11000) return res.json({ success: true, favorited: true, message: "Already in favourites" });
+    if (err.code === 11000 || err.code === "23505") return res.json({ success: true, favorited: true, message: "Already in favourites" });
     logError("❌ addFavorite error:", err.message);
     res.status(500).json({ success: false, message: "Failed to add favourite" });
   }

@@ -204,7 +204,7 @@ describe('VehicleMarketplace - real inventory grid (redesigned layout)', () => {
   it('saved-only mode reuses the canonical marketplace grid without re-querying the full inventory', async () => {
     const result = render(<VehicleMarketplace {...baseProps} savedOnly />);
     await waitFor(() => expect(screen.getByText('Saved Vehicles')).toBeInTheDocument());
-    expect(screen.getByRole('heading', { name: '2021 Toyota Prado' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Toyota Prado 2021' })).toBeInTheDocument();
     // The Saved destination identifies itself and never presents itself as the full inventory.
     expect(screen.queryByText('Vehicle Inventory')).toBeNull();
     expect(vehicleApiMocks.getCars).not.toHaveBeenCalled();
@@ -778,7 +778,7 @@ describe('VehicleMarketplace - real inventory grid (redesigned layout)', () => {
       expect(card?.querySelector('.kayard-vc-body')).toBeTruthy();
       expect(within(card as HTMLElement).getByRole('button', { name: new RegExp(`Save ${firstVehicle.title}`) })).toBeInTheDocument();
       expect(within(card as HTMLElement).getByRole('button', { name: /View vehicle details/i })).toBeInTheDocument();
-      expect(within(card as HTMLElement).getByRole('button', { name: new RegExp(`Contact seller about ${firstVehicle.title}`) })).toBeInTheDocument();
+      expect(within(card as HTMLElement).getByRole('button', { name: new RegExp(`Call seller about ${firstVehicle.title}`) })).toBeInTheDocument();
     };
 
     assertCardActions();
@@ -791,8 +791,14 @@ describe('VehicleMarketplace - real inventory grid (redesigned layout)', () => {
     expect(onToggleSave).toHaveBeenCalledWith(firstVehicle.id);
     fireEvent.click(within(card).getByRole('button', { name: /View vehicle details/i }));
     expect(onQuickView).toHaveBeenCalledWith(expect.objectContaining({ id: firstVehicle.id }));
-    fireEvent.click(within(card).getByRole('button', { name: new RegExp(`Contact seller about ${firstVehicle.title}`) }));
-    expect(await screen.findByRole('dialog', { name: /Contact seller/i })).toBeInTheDocument();
+    fireEvent.click(within(card).getByRole('button', { name: new RegExp(`Call seller about ${firstVehicle.title}`) }));
+    expect(await screen.findByRole('dialog', { name: /Call seller/i })).toBeInTheDocument();
+
+    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Close' }));
+    fireEvent.click(within(card).getByRole('button', { name: new RegExp(`WhatsApp seller about ${firstVehicle.title}`) }));
+    expect(await screen.findByRole('dialog', { name: 'WhatsApp seller' })).toBeInTheDocument();
+    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Close' }));
+    expect(onQuickView).toHaveBeenCalledTimes(1);
 
     fireEvent.click(screen.getByRole('button', { name: 'Grid view' }));
     await waitFor(() => expect(screen.getByTestId('inventory-grid')).toHaveAttribute('data-view-mode', 'grid'));
@@ -822,8 +828,9 @@ describe('VehicleMarketplace - real inventory grid (redesigned layout)', () => {
       const card = inventory.querySelector('.kayard-vehicle-card') as HTMLElement;
       expect(card).toHaveAttribute('data-layout', 'list');
       const media = card.querySelector('.kayard-vc-media') as HTMLElement;
-      expect(within(media).getAllByRole('button')).toHaveLength(2);
-      expect(within(media).getByRole('button', { name: /Save /i })).toBeInTheDocument();
+      expect(within(media).getAllByRole('button')).toHaveLength(1);
+      expect(within(media).queryByRole('button', { name: /Save /i })).not.toBeInTheDocument();
+      expect(within(card).getByRole('button', { name: /Save /i }).closest('.kayard-vc-body')).toBeTruthy();
       expect(within(media).queryByTestId('card-photo-counter')).not.toBeInTheDocument();
       expect(card.querySelector('.kayard-vc-price')?.textContent).toBe(`KSh ${INITIAL_VEHICLES[0].price.toLocaleString('en-KE', { maximumFractionDigits: 2 })}`);
       expect(card.querySelector('h3')?.textContent?.trim()).toBe([INITIAL_VEHICLES[0].make, INITIAL_VEHICLES[0].model, INITIAL_VEHICLES[0].year].join(' '));

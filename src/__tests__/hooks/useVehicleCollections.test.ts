@@ -11,7 +11,7 @@ import { Vehicle } from '../../types';
  */
 
 
-const favoriteMocks = vi.hoisted(() => ({ getFavorites: vi.fn(), toggleFavorite: vi.fn() }));
+const favoriteMocks = vi.hoisted(() => ({ getFavorites: vi.fn(), setFavorite: vi.fn() }));
 const vehicleMocks = vi.hoisted(() => ({ getCarById: vi.fn(), mapBackendCarToVehicle: vi.fn() }));
 vi.mock('../../services/vehicleApi', () => ({
   getCarById: vehicleMocks.getCarById,
@@ -19,7 +19,7 @@ vi.mock('../../services/vehicleApi', () => ({
 }));
 vi.mock('../../services/favoriteApi', () => ({
   getFavorites: favoriteMocks.getFavorites,
-  toggleFavorite: favoriteMocks.toggleFavorite,
+  setFavorite: favoriteMocks.setFavorite,
   FavoriteApiError: class FavoriteApiError extends Error { kind: string; constructor(message: string, kind: string) { super(message); this.kind = kind; } },
 }));
 function makeVehicle(id: string): Vehicle {
@@ -64,10 +64,10 @@ describe('useVehicleCollections', () => {
   it('toggling save adds an unsaved ID and removes an already-saved one', () => {
     const { result } = renderHook(() => useVehicleCollections([]));
 
-    act(() => result.current.handleToggleSave('v3'));
+    act(() => { void result.current.handleToggleSave('v3'); });
     expect(result.current.savedVehicles).toContain('v3');
 
-    act(() => result.current.handleToggleSave('v3'));
+    act(() => { void result.current.handleToggleSave('v3'); });
     expect(result.current.savedVehicles).not.toContain('v3');
   });
 
@@ -76,7 +76,7 @@ describe('useVehicleCollections', () => {
     const { result } = renderHook(() => useVehicleCollections(vehicles));
     expect(result.current.savedVehiclesList).toEqual([]);
 
-    act(() => result.current.handleToggleSave('v9'));
+    act(() => { void result.current.handleToggleSave('v9'); });
     expect(result.current.savedVehiclesList.map((v) => v.id)).toEqual(['v9']);
   });
 });
@@ -115,20 +115,20 @@ describe('useVehicleCollections - authenticated path (real favorites service)', 
 
   it('toggles an authenticated favorite through the real service', async () => {
     favoriteMocks.getFavorites.mockResolvedValue({ favorites: [] });
-    favoriteMocks.toggleFavorite.mockResolvedValue({ success: true, favorited: true });
+    favoriteMocks.setFavorite.mockResolvedValue({ success: true, favorited: true });
     const { result } = renderHook(() => useVehicleCollections([], 'user-123'));
-    await waitFor(() => expect(favoriteMocks.getFavorites).toHaveBeenCalled());
-    act(() => result.current.handleToggleSave('car-42'));
+    await waitFor(() => expect(result.current.isFetchingFavorites).toBe(false));
+    act(() => { void result.current.handleToggleSave('car-42'); });
     expect(result.current.savedVehicles).toContain('car-42');
-    await waitFor(() => expect(favoriteMocks.toggleFavorite).toHaveBeenCalledWith('car-42'));
+    await waitFor(() => expect(favoriteMocks.setFavorite).toHaveBeenCalledWith('car-42', true));
   });
 
   it('rolls back the optimistic update if the real toggle request fails', async () => {
     favoriteMocks.getFavorites.mockResolvedValue({ favorites: [] });
-    favoriteMocks.toggleFavorite.mockRejectedValue(new Error('network down'));
+    favoriteMocks.setFavorite.mockRejectedValue(new Error('network down'));
     const { result } = renderHook(() => useVehicleCollections([], 'user-123'));
-    await waitFor(() => expect(favoriteMocks.getFavorites).toHaveBeenCalled());
-    act(() => result.current.handleToggleSave('car-99'));
+    await waitFor(() => expect(result.current.isFetchingFavorites).toBe(false));
+    act(() => { void result.current.handleToggleSave('car-99'); });
     expect(result.current.savedVehicles).toContain('car-99');
     await waitFor(() => expect(result.current.savedVehicles).not.toContain('car-99'));
     expect(result.current.favoritesError).toBeTruthy();

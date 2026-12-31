@@ -118,6 +118,7 @@ export const DealerProfilePage: FC<{ dealerId?: string }> = ({ dealerId }) => {
       {contactVehicle && <ContactSellerSheet key={contactVehicle.id} vehicleId={contactVehicle.id}
         title={contactVehicle.title || `${contactVehicle.brand || ''} ${contactVehicle.model || ''}`.trim() || 'Vehicle'}
         onClose={() => setContactVehicle(null)}
+        onMessageSeller={() => window.location.assign(`/cars/${encodeURIComponent(contactVehicle.id)}?contact=chat`)}
         onOpenListing={() => window.location.assign(`/cars/${encodeURIComponent(contactVehicle.id)}`)} />}
       <div className="mx-auto max-w-6xl px-3 sm:px-4 pt-3">
         <nav className="showroom-crumb" aria-label="Breadcrumb"><a href="/?nav=dealers">Dealers</a><ChevronLeft size={14} className="rotate-180" aria-hidden="true"/><span>{profile.businessName || 'Dealership'}</span></nav>

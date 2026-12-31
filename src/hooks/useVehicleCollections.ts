@@ -1,7 +1,8 @@
 import { useState, useCallback, useMemo, useEffect, useRef } from 'react';
 import { Vehicle } from '../types';
-import { getFavorites, toggleFavorite, FavoriteApiError } from '../services/favoriteApi';
+import { getFavorites, setFavorite, FavoriteApiError } from '../services/favoriteApi';
 import { getCarById, mapBackendCarToVehicle } from '../services/vehicleApi';
+import { recordListingInterest } from '../services/listingInterestApi';
 
 /**
  * Phase 1 architecture hardening: extracted from App.tsx (savedVehicles/
@@ -12,7 +13,7 @@ import { getCarById, mapBackendCarToVehicle } from '../services/vehicleApi';
  * confirmed real, tested, working (services/favoriteApi.ts). This is a
  * genuine CONNECTED integration, not just a single successful read:
  * fetches the real list on mount/login, and every toggle calls the
- * real POST /api/favorites/:carId/toggle endpoint with optimistic UI
+ * real idempotent POST/DELETE /api/favorites/:carId endpoints with optimistic UI
  * update and rollback on failure.
  *
  * A real, permanent behavioral split, not a network-failure fallback:
@@ -62,6 +63,7 @@ export function useVehicleCollections(vehicles: Vehicle[], userId?: string | nul
   // "don't introduce new race conditions while fixing old ones"
   // caution (Phase 8).
   const pendingToggles = useRef<Set<string>>(new Set());
+  const guestSavedRef = useRef<string[]>(readGuestSaved());
   const activeUserIdRef = useRef(userId || null);
   activeUserIdRef.current = userId || null;
 
@@ -76,7 +78,8 @@ export function useVehicleCollections(vehicles: Vehicle[], userId?: string | nul
       // A logout is a hard session boundary. Never leak the previous
       // authenticated user's saved vehicles into another session.
       // Only the visitor's own browser-held picks (never an account's list) are shown while signed out.
-      setSavedVehicles(readGuestSaved());
+      guestSavedRef.current = readGuestSaved();
+      setSavedVehicles(guestSavedRef.current);
       setResolvedSavedVehicles({});
       setFavoritesError(null);
       setFavoritesErrorUserId(null);
@@ -99,10 +102,14 @@ export function useVehicleCollections(vehicles: Vehicle[], userId?: string | nul
             .filter((id): id is string => Boolean(id));
           // Vehicles saved while signed out join the account's list, then the browser copy is cleared.
           const guestIds = readGuestSaved().filter((id) => !ids.includes(id));
+          const remaining: string[] = [];
           for (const gid of guestIds) {
-            try { const r = await toggleFavorite(gid); if (r.favorited) ids.push(gid); } catch { /* keep going; the rest still merge */ }
+            if (cancelled || activeUserIdRef.current !== userId) return;
+            try { const r = await setFavorite(gid, true); if (r.favorited) ids.push(gid); } catch { remaining.push(gid); }
           }
-          writeGuestSaved([]);
+          if (cancelled || activeUserIdRef.current !== userId) return;
+          writeGuestSaved(remaining);
+          guestSavedRef.current = remaining;
           setSavedVehicles(ids);
 
           // The saved-vehicle tab must not depend on the current marketplace
@@ -158,34 +165,35 @@ export function useVehicleCollections(vehicles: Vehicle[], userId?: string | nul
   // otherwise. Optimistic: UI updates immediately, rolled back if the
   // real request fails, so the interaction still feels instant (the
   // pre-Phase-2 behavior) while now reflecting real, persisted state.
-  const handleToggleSave = useCallback((id: string) => {
+  const handleToggleSave = useCallback(async (id: string): Promise<boolean | undefined> => {
     if (!userId) {
       // Not authenticated - same local-only behavior as before Phase 2,
       // since there is no backend concept to connect to for an
       // anonymous visitor.
-      setSavedVehicles((prev) => {
-        const next = prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id];
-        writeGuestSaved(next);
-        return next;
-      });
-      return;
+      const nextState = !guestSavedRef.current.includes(id);
+      const next = nextState ? [...guestSavedRef.current, id] : guestSavedRef.current.filter(item => item !== id);
+      guestSavedRef.current = next;
+      setSavedVehicles(next);
+      writeGuestSaved(next);
+      void recordListingInterest(id, nextState ? 'guest_saved' : 'guest_removed');
+      return nextState;
     }
 
-    if (pendingToggles.current.has(id)) return; // ignore a rapid re-click while one is in flight
+    if (isFetchingFavorites || pendingToggles.current.has(id)) return; // ignore a rapid re-click while one is in flight
     pendingToggles.current.add(id);
 
     const currentAccountSaved = savedVehiclesSessionUserId === userId ? savedVehicles : [];
     const wasSaved = currentAccountSaved.includes(id);
     // Optimistic update uses only the active account's confirmed collection.
-    setSavedVehicles(currentAccountSaved.includes(id) ? currentAccountSaved.filter((item) => item !== id) : [...currentAccountSaved, id]);
+    setSavedVehicles(prev => { const ids = savedVehiclesSessionUserId === userId ? prev : []; return wasSaved ? ids.filter(item => item !== id) : ids.includes(id) ? ids : [...ids, id]; });
     setSavedVehiclesSessionUserId(userId);
     if (wasSaved) setResolvedSavedVehicles((prev) => { const next = { ...prev }; delete next[id]; return next; });
     setFavoritesError(null);
     setFavoritesErrorUserId(null);
 
-    toggleFavorite(id)
+    return setFavorite(id, !wasSaved)
       .then((res) => {
-        if (activeUserIdRef.current !== userId) return;
+        if (activeUserIdRef.current !== userId) return undefined;
         setSavedVehiclesSessionUserId(userId);
         setFavoritesErrorUserId(null);
         // Reconcile with the server's actual result rather than
@@ -198,20 +206,22 @@ export function useVehicleCollections(vehicles: Vehicle[], userId?: string | nul
           if (res.favorited === isSaved) return prev;
           return res.favorited ? [...prev, id] : prev.filter((item) => item !== id);
         });
+        return res.favorited;
       })
       .catch((err) => {
-        if (activeUserIdRef.current !== userId) return;
+        if (activeUserIdRef.current !== userId) return undefined;
         // Roll back the optimistic update on failure.
         setSavedVehicles((prev) => (wasSaved ? [...prev, id] : prev.filter((item) => item !== id)));
         const message =
           err instanceof FavoriteApiError ? err.message : 'Unable to update your saved vehicles right now.';
         setFavoritesError(message);
         setFavoritesErrorUserId(userId);
+        return undefined;
       })
       .finally(() => {
         pendingToggles.current.delete(id);
       });
-  }, [userId, savedVehicles, savedVehiclesSessionUserId]);
+  }, [userId, savedVehicles, savedVehiclesSessionUserId, isFetchingFavorites]);
 
   const visibleSavedVehicles = useMemo(() => userId ? (savedVehiclesSessionUserId === userId ? savedVehicles : []) : savedVehicles, [userId, savedVehiclesSessionUserId, savedVehicles]);
   const savedVehiclesList = useMemo(() => {

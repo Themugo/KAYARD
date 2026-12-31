@@ -135,7 +135,7 @@ export const VehicleDetailModal: React.FC<VehicleDetailModalProps> = ({
   }, [vehicle]);
 
   const [contactVehicleId, setContactVehicleId] = useState<string | null>(null);
-  useEffect(() => { setContactVehicleId(null); }, [vehicle?.id]);
+  useEffect(() => { setContactVehicleId(vehicle?.id && new URLSearchParams(window.location.search).get('contact') === 'chat' ? vehicle.id : null); }, [vehicle?.id]);
   const [activeImage, setActiveImage] = useState<string>(vehicle?.image || '');
   const [isLightboxOpen, setIsLightboxOpen] = useState<boolean>(false);
   const [shareSuccess, setShareSuccess] = useState<boolean>(false);
@@ -966,6 +966,7 @@ export const VehicleDetailModal: React.FC<VehicleDetailModalProps> = ({
       </Modal>
       {contactVehicleId === vehicle.id && (
         <ContactSellerSheet key={vehicle.id} vehicleId={vehicle.id} title={vehicle.title}
+          viewerId={viewer?.id}
           onClose={() => setContactVehicleId(null)}
           onMessageSeller={() => { setContactVehicleId(null); onContactSeller(vehicle); }}
         />

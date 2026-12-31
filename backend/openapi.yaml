@@ -3263,6 +3263,83 @@ paths:
           description: Unauthorized
         '500':
           description: Internal server error
+  /api/cars/{id}/contact-options:
+    get:
+      tags: [Api]
+      summary: Resolve authorized listing contact channels
+      description: Public only for eligible listings and sellers. Unavailable contact channels are null. Not cached.
+      operationId: getApiCarsIdContactOptions
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema: {type: string, format: uuid}
+      responses:
+        '200':
+          description: Authorized call and explicitly opted-in WhatsApp channels
+        '404':
+          description: Listing or seller unavailable
+  /api/cars/{id}/public-whatsapp:
+    put:
+      tags: [Api]
+      summary: Set listing-specific public WhatsApp authorization
+      description: Listing owner only; uses the current verified account phone, never arbitrary input.
+      operationId: putApiCarsIdPublicWhatsapp
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema: {type: string, format: uuid}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [enabled]
+              properties:
+                enabled: {type: boolean}
+      responses:
+        '200':
+          description: Authorization state saved
+        '400':
+          description: Invalid setting or unverified phone
+        '401':
+          description: Authentication required
+        '403':
+          description: Listing owner authorization required
+        '409':
+          description: Listing changed
+  /api/cars/{id}/interest:
+    post:
+      tags: [Api]
+      summary: Record anonymous listing interest or outbound contact intent
+      description: Public, rate-limited and idempotent. No visitor identity or message delivery claim.
+      operationId: postApiCarsIdInterest
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema: {type: string, format: uuid}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [eventId, kind]
+              properties:
+                eventId: {type: string, format: uuid}
+                kind:
+                  type: string
+                  enum: [guest_saved, guest_removed, call_intent, whatsapp_intent]
+      responses:
+        '200':
+          description: Interest recorded or already recorded
+        '400':
+          description: Invalid event
+        '404':
+          description: Listing unavailable
   /api/cars/{id}/click:
     post:
       tags:

@@ -1,0 +1,107 @@
+name: Catalogue communications review (fixture only)
+on:
+  push:
+    branches: [review/catalogue-communications-20261231]
+permissions:
+  contents: read
+jobs:
+  frontend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.22.2'
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run build
+      - run: npm test
+      - run: npm run validate:release
+  backend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.22.2'
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+      - run: npm ci --prefix backend
+      - name: Existing and new communication authorization tests
+        working-directory: backend
+        run: |
+          npm run test:jest -- --runInBand tests/regression/listingCommunication.test.js tests/regression/listingEnquiryRouting.test.js tests/regression/favoriteToggleVisibility.test.js tests/regression/leadControllerPersistence.test.js tests/regression/leadManualCreateAuthorization.test.js tests/regression/buyerNegotiationChatReference.test.js
+  visual:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        phase: [before, after]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.22.2'
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          npm ci
+          python -m pip install playwright pillow
+          python -m playwright install --with-deps chromium
+      - name: Capture catalogue against a fixed offline fixture
+        env:
+          PHASE: ${{ matrix.phase }}
+          VITE_API_URL: /api
+          VITE_SOCKET_URL: http://127.0.0.1:5178
+          BASE_URL: http://127.0.0.1:5178
+        run: |
+          set -euo pipefail
+          export OUT="$PWD/catalogue-communications-evidence"
+          export FIXTURE_ROOT="$PWD"
+          script="$PWD/e2e/design-polish/catalogue_communications_audit.py"
+          if [ "$PHASE" = before ]; then
+            git worktree add --detach "$RUNNER_TEMP/kayard-before" 59b2cc12baaa98446e5b7db05badf2af9e613356
+            ln -s "$PWD/node_modules" "$RUNNER_TEMP/kayard-before/node_modules"
+            cd "$RUNNER_TEMP/kayard-before"
+          fi
+          ./node_modules/.bin/vite --host 127.0.0.1 --port 5178 --strictPort >/tmp/catalogue-vite.log 2>&1 &
+          PID=$!
+          trap 'kill "$PID" || true' EXIT
+          for i in {1..60}; do if curl -fs http://127.0.0.1:5178/ >/dev/null; then break; fi; sleep 1; done
+          python "$script"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: catalogue-communications-${{ matrix.phase }}
+          path: catalogue-communications-evidence
+          retention-days: 14
+  compare:
+    needs: visual
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: catalogue-communications-before
+          path: before
+      - uses: actions/download-artifact@v4
+        with:
+          name: catalogue-communications-after
+          path: after
+      - run: python e2e/design-polish/compare_catalogue_communications.py before/report.json after/report.json
