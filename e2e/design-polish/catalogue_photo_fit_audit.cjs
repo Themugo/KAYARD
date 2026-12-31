@@ -136,7 +136,7 @@ async function measureCards(page) {
       const identity=card.querySelector('.kayard-vc-identity');
       const compact=identity && getComputedStyle(identity).display!=='contents';
       return {id:card.dataset.catalogueVehicle,original:img.getAttribute('src'),source:img.currentSrc,natural:[img.naturalWidth,img.naturalHeight],
-        image,holder,card:cardRect,fit:style.objectFit,matte:getComputedStyle(media).backgroundColor,
+        image,holder,card:cardRect,fit:style.objectFit,ambient:!!media.querySelector('.vehicle-photo-ambient'),transform:style.transform,matte:getComputedStyle(media).backgroundColor,
         status:img.dataset.status,mode:media.dataset.naturalPhoto,alt:img.alt,info:rect(compact?identity:card.querySelector('.kayard-vc-main')),
         context:compact?rect(card.querySelector('.kayard-vc-context')):null,
         actions:rect(card.querySelector('.kayard-vc-actions,.kayard-vc-phone-footer')),fixed:media.dataset.fixedFrame,contentGap,padding,priceRect,titleRect,
@@ -212,18 +212,19 @@ async function measureCards(page) {
         assert.ok(!/\/c_(?:crop|fill|thumb|scale)(?:,|\/)/.test(new URL(m.source).pathname),'no cropped or stretched CDN rendition');
         if(PHASE==='after'){
           assert.equal(m.status,'loaded');
-          assert.equal(m.fit,'contain','the whole photograph is contained: phone square windows never crop');
+          assert.equal(m.fit,width<=767?'cover':'contain','phone preview covers; desktop preserves source');
           assert.ok(m.image.x>=m.card.x-1&&m.image.x+m.image.width<=m.card.x+m.card.width+1,'photo inside card');
           for(const a of m.actionRects)assert.ok(a.x>=m.card.x-1&&a.x+a.width<=m.card.x+m.card.width+1,'actions inside card');
           if(width<=767){
-            // Phone catalogue: one square window; the photograph is contained inside it.
+            // Phone catalogue: one square window; photograph fills it with no additional zoom.
             assert.equal(m.fixed,'true','phone cards use the fixed frame');
             assert.equal(m.mode,undefined,'no per-photo natural-ratio mode on phones');
             assert.ok(Math.abs(m.holder.width-measured[0].holder.width)<=1&&Math.abs(m.holder.height-measured[0].holder.height)<=1,'identical frame on every card');
             assert.ok(Math.abs(m.holder.width-m.holder.height)<=1,'square preview window');
-            assert.ok(Math.abs(m.image.width-m.holder.width)<=1&&Math.abs(m.image.height-m.holder.height)<=1,'image box equals its square window (the photo is contained inside the box)');
+            assert.ok(Math.abs(m.image.width-m.holder.width)<=1&&Math.abs(m.image.height-m.holder.height)<=1,'image box equals its square window');
             assert.ok(m.padding.every(n=>n===0),'no letterbox padding');
-            assert.ok(m.holder.width/m.card.width>=.34&&m.holder.width/m.card.width<=.43,'photo uses a meaningful share of row');
+            assert.ok(Math.abs(m.holder.width-Math.max(width<360?92:96,Math.min(136,(m.card.width-12)*.32)))<=3,'compact square width');
+            assert.ok(!m.ambient&&m.transform==='none','no blurred matte or extra zoom');
             assert.ok(Math.abs(m.holder.y-m.info.y)<=2,'photo and details start together');
             assert.ok(m.contentGap<=6,'no stretched or empty gaps between populated metadata');
             assert.ok(m.priceRect.y+m.priceRect.height<=m.titleRect.y+1,'price first');
