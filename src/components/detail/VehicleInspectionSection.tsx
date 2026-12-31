@@ -66,7 +66,7 @@ export const VehicleInspectionSection: React.FC<Props> = ({ vehicle, viewer, isO
       <p className="text-sm text-[#12576D]" data-testid="inspection-listing-status">
         {vehicle.inspectionPassed
           ? 'This listing is marked as having passed an inspection. Findings are only shown in the report of the customer who requested it, so you should still arrange your own inspection before you commit.'
-          : 'No inspection report is attached. Arrange an independent inspection before buying.'}
+          : 'No inspection report is attached to this listing. Arrange an independent inspection before buying.'}
       </p>
 
       {loadState === 'loading' && <p role="status" className="text-xs text-[#64748B]">Checking your inspection bookings for this vehicle…</p>}

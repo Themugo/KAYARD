@@ -25,9 +25,9 @@ def configure(context,theme):
     fixture.route(context)
     def handler(r):
         path = urlparse(r.request.url).path.rstrip('/')
-        if '/dealer-platform/profile/' in path and path.endswith(dealer_id):
+        if path.startswith('/api/') and '/dealer-platform/profile/' in path and path.endswith(dealer_id):
             return r.fulfill(json={'success':True,'data':profile})
-        if '/cars/' in path and path.endswith(fixture.CARS[0]['id']):
+        if path.startswith('/api/') and '/cars/' in path and path.endswith(fixture.CARS[0]['id']):
             return r.fulfill(json={'success':True,'data':fixture.CARS[0]})
         return r.fallback()
     context.route('**/*',handler)
@@ -50,7 +50,12 @@ def shot(page,name,w,theme):
         page.screenshot(path=str(OUT/f'{name}-{w}-{theme}.png'),animations='disabled')
 def open_page(page,path,selector):
     page.goto(BASE+path,wait_until='domcontentloaded')
-    page.wait_for_selector(selector,timeout=25000)
+    try:
+        page.wait_for_selector(selector,timeout=25000)
+    except Exception:
+        print('Route diagnostic:',page.url, page.locator('body').inner_text()[:1000],flush=True)
+        page.screenshot(path=str(OUT/'route-error.png'),animations='disabled')
+        raise
     page.wait_for_timeout(350)
 def no_overflow(page):
     return page.evaluate("document.documentElement.scrollWidth<=innerWidth+2 && [...document.querySelectorAll('[role=dialog],.kayard-public-showroom')].every(e=>e.scrollWidth<=e.clientWidth+2)")
