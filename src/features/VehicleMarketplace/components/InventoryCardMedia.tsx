@@ -51,6 +51,9 @@ const InventoryCardMedia: React.FC<Props> = ({ title, images = [], thumbs, class
           onStatusChange={(st) => setFailed(st === 'failed')}
           className="transition-none"
         />
+        {compactCatalogue && (
+          <button type="button" onClick={onOpen} aria-label={`Open ${title} details`} data-testid="phone-open-photo" className="kayard-vc-photo-open" />
+        )}
         <div className={`absolute inset-x-0 top-0 flex items-start ${compactCatalogue ? "justify-end" : "justify-between"} p-2.5`}>{top}</div>
         {!compactCatalogue && showCounter && total > 0 && !failed && (
           <span

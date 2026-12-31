@@ -101,7 +101,7 @@ MEASURE = """() => {
       fit: cs && cs.objectFit, fallback: !!fallback, fallbackBox: fallback ? R(fallback) : null,
       overlays: [...media.querySelectorAll('[data-testid="card-photo-counter"]')].length + [...media.querySelectorAll('span')].filter(s => /verified|photos?\\b|\\d+\\/\\d+/i.test(s.textContent) && !s.closest('button') && !s.closest('[data-testid="vehicle-image-fallback"]')).length,
       favourite: media.querySelectorAll('button[aria-pressed]').length, mediaButtons: media.querySelectorAll('button').length,
-      actions: [...card.querySelectorAll('.kayard-vc-actions button')].map(R),
+      actions: [...card.querySelectorAll('.kayard-vc-actions button,[data-testid=phone-contact-seller],[data-testid=phone-open-photo]')].map(R),
       main: R(card.querySelector('.kayard-vc-main')),
       textOverflow: [...card.querySelectorAll('h3,.kayard-vc-price,.kayard-vc-specs,.kayard-vc-specs > span')].some(el => el.scrollWidth > el.clientWidth + 2),
       specs: [...card.querySelectorAll('.kayard-vc-specs > span')].map(s => s.textContent.trim())};
@@ -151,7 +151,7 @@ def main():
                             m = c['media']
                             chk(abs(m['w'] - ref['w']) <= 1 and abs(m['h'] - ref['h']) <= 1, 'frame differs for %s: %.0fx%.0f vs %.0fx%.0f' % (c['title'], m['w'], m['h'], ref['w'], ref['h']))
                             chk(c['overlays'] == 0, 'photo count / verified overlay on %s' % c['title'])
-                            chk(c['favourite'] == 1 and c['mediaButtons'] == 1, 'exactly one favourite button on %s' % c['title'])
+                            chk(c['favourite'] == 1 and c['mediaButtons'] == 2, 'one favourite and one photo-details button on %s' % c['title'])
                             chk(not c['textOverflow'], 'text overflow on %s' % c['title'])
                             for a in c['actions']:
                                 chk(a['x'] >= c['card']['x'] - 1 and a['x'] + a['w'] <= c['card']['x'] + c['card']['w'] + 1, 'action outside card on %s' % c['title'])

@@ -27,6 +27,7 @@ for(const original of before){
      assert.ok(Math.abs(a.card.width-b.card.width)<=2,'card width changed');
      assert.ok(b.actionRects.every(r=>r.height>=43),'action touch targets retained');
      assert.ok(b.contentGap<=6,'no unnecessary whitespace in metadata');
+     assert.ok(b.card.height<=Math.max(a.card.height,b.holder.height+18)+2,'no density regression relative to previous mobile card');
     }
    }
    if(process.env.MOBILE_HOME_POLISH==='1' && original.width>=768){

@@ -94,12 +94,15 @@ describe('phone catalogue square photo preview', () => {
     expect(image).toHaveAttribute('data-fit', 'cover');
     expect(image).toHaveAttribute('src', '/seller-photo.jpg');
   });
-  it('shows no photo counter, expand control or bottom overlay, only the favourite slot', () => {
-    render(<InventoryCardMedia {...props} images={['/a.jpg', '/b.jpg', '/c.jpg']} top={<button>Save</button>} bottom={<span>Verified dealer</span>} />);
+  it('keeps the photo itself tappable with no photo counter, expand icon or bottom overlay', () => {
+    const onOpen = vi.fn();
+    render(<InventoryCardMedia {...props} onOpen={onOpen} images={['/a.jpg', '/b.jpg', '/c.jpg']} top={<button>Save</button>} bottom={<span>Verified dealer</span>} />);
     expect(screen.queryByTestId('card-photo-counter')).toBeNull();
     expect(screen.queryByText('Verified dealer')).toBeNull();
-    expect(screen.queryByRole('button', { name: /Open Car/ })).toBeNull();
-    expect(screen.getAllByRole('button')).toHaveLength(1);
+    expect(screen.getByRole('button', { name: /Open Car details/ })).toBeInTheDocument();
+    expect(screen.getAllByRole('button')).toHaveLength(2);
+    fireEvent.click(screen.getByRole('button', { name: /Open Car details/ }));
+    expect(onOpen).toHaveBeenCalledOnce();
   });
   it('keeps the desktop and tablet list behaviour outside the phone catalogue', () => {
     render(<InventoryCardMedia title="Car" images={['/seller-photo.jpg']} className="" onOpen={() => {}} top={null} preservePhoto />);

@@ -139,10 +139,10 @@ async function measureCards(page) {
         image,holder,card:cardRect,fit:style.objectFit,matte:getComputedStyle(media).backgroundColor,
         status:img.dataset.status,mode:media.dataset.naturalPhoto,alt:img.alt,info:rect(compact?identity:card.querySelector('.kayard-vc-main')),
         context:compact?rect(card.querySelector('.kayard-vc-context')):null,
-        actions:rect(card.querySelector('.kayard-vc-actions')),fixed:media.dataset.fixedFrame,contentGap,padding,priceRect,titleRect,
+        actions:rect(card.querySelector('.kayard-vc-actions,.kayard-vc-phone-footer')),fixed:media.dataset.fixedFrame,contentGap,padding,priceRect,titleRect,
         content:card.querySelector('.kayard-vc-main').textContent,
         overflow:[...card.querySelectorAll('h3,.kayard-vc-price,.kayard-vc-specs,.kayard-mobile-card-status')].some(el=>el.scrollWidth>el.clientWidth+2),
-        actionRects:[...card.querySelectorAll('.kayard-vc-actions button')].map(rect)};
+        actionRects:[...card.querySelectorAll('.kayard-vc-actions button,[data-testid=phone-contact-seller],[data-testid=phone-open-photo]')].map(rect),phoneContact:rect(card.querySelector('[data-testid=phone-contact-seller]')),phoneOpen:rect(card.querySelector('[data-testid=phone-open-photo]'))};
     });
   });
 }
@@ -228,8 +228,11 @@ async function measureCards(page) {
             assert.ok(m.contentGap<=6,'no stretched or empty gaps between populated metadata');
             assert.ok(m.priceRect.y+m.priceRect.height<=m.titleRect.y+1,'price first');
             assert.ok(m.actions.x>=m.info.x-1,'actions remain in detail column');
-            assert.ok(m.actions.y>=m.info.y+m.info.height-1,'no overlapping actions');
-            assert.ok(m.card.height<=Math.max(m.holder.height,m.info.height+m.actions.height)+22,'no reserved card height or empty rows');
+            assert.ok(m.actions.y+m.actions.height<=m.info.y+m.info.height+1,'contact is integrated with seller information');
+            assert.ok(m.phoneContact && m.phoneOpen,'contact and photo opening remain accessible');
+            assert.ok(m.phoneContact.x>=m.info.x && m.phoneContact.x+m.phoneContact.width<=m.info.x+m.info.width+1,'contact inside detail column');
+            assert.ok(Math.abs(m.phoneOpen.height-m.holder.height)<=1 && Math.abs(m.phoneOpen.width-m.holder.width)<=1,'entire photo opens details');
+            assert.ok(m.card.height<=Math.max(m.holder.height,m.info.height)+22,'no reserved card height or empty rows');
             assert.ok(m.holder.x+m.holder.width<=m.info.x+1,'photo and details remain side by side');
             assert.ok(!m.overflow,'model, price and metadata stay within their layout');
             assert.ok(m.actionRects.every(a=>a.height>=43),'accessible action height');

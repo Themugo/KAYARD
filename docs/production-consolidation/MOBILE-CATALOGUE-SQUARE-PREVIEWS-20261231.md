@@ -8,7 +8,7 @@ The fixed 3:2 contain frame in #390 left large empty bands on extreme vertical a
 
 ## Change
 
-Only the public phone list below 768 CSS px: square image (approximately 40% of row), cover at centre, no padding, top alignment, natural-height detail flow, price first, existing metadata, verified status, actual seller when supplied and two compact accessible controls inside the details column. No arbitrary cropping of the source asset, new images in production, image duplication, distortion, backend, hero, navigation, desktop, tablet or detail page changes. The full original remains accessible via the existing Details action. A square thumbnail necessarily crops some source edges at extreme ratios; this tradeoff is explicitly approved for previews.
+Only the public phone list below 768 CSS px: square image (approximately 40–42% of row), cover at centre, no padding, top alignment, natural-height detail flow, price first, existing metadata, verified status, actual seller when supplied and a full-photo details target, interactive model title and compact contact icon integrated with the seller row rather than a separate action bar. No arbitrary cropping of the source asset, new images in production, image duplication, distortion, backend, hero, navigation, desktop, tablet or detail page changes. The full original remains accessible via the existing Details action. A square thumbnail necessarily crops some source edges at extreme ratios; this tradeoff is explicitly approved for previews.
 
 ## Verification
 
