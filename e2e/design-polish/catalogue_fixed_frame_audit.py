@@ -109,7 +109,7 @@ MEASURE = """() => {
     const txt = el => el ? el.textContent.trim() : '';
     return {id: card.dataset.catalogueVehicle, title: txt(card.querySelector('h3')), price: txt(card.querySelector('.kayard-vc-price')),
       card: R(card), media: mr, img: ir, natural: img ? [img.naturalWidth, img.naturalHeight] : null, painted,
-      fit: cs && cs.objectFit, fallback: !!fallback, fallbackBox: fallback ? R(fallback) : null,
+      ambient: !!media.querySelector(".vehicle-photo-ambient"), fit: cs && cs.objectFit, fallback: !!fallback, fallbackBox: fallback ? R(fallback) : null,
       overlays: [...media.querySelectorAll('[data-testid="card-photo-counter"]')].length + [...media.querySelectorAll('span')].filter(s => /verified|photos?\\b|\\d+\\/\\d+/i.test(s.textContent) && !s.closest('button') && !s.closest('[data-testid="vehicle-image-fallback"]')).length,
       favourite: media.querySelectorAll('button[aria-pressed]').length, mediaButtons: media.querySelectorAll('button').length,
       actions: [...card.querySelectorAll('.kayard-vc-actions button,[data-testid=phone-contact-seller],[data-testid=phone-open-photo]')].map(R),
@@ -183,7 +183,9 @@ def main():
                                 chk(c['fit'] == 'contain', 'object-fit %s (must be contain; no crop metadata exists) on %s' % (c['fit'], c['title']))
                                 chk(abs(c['img']['w'] - c['img']['h']) <= 1, 'photo window is not square on %s' % c['title'])
                                 chk(c['painted']['w'] <= c['img']['w'] + 1 and c['painted']['h'] <= c['img']['h'] + 1, 'painted photo exceeds its window on %s' % c['title'])
-                                nat = c['natural'][0] / c['natural'][1]; pt = c['painted']['w'] / c['painted']['h']
+                                nat = c['natural'][0] / c['natural'][1]
+                                chk(c['ambient'] == (abs(nat-1)>0.025), 'same-source backdrop only for asymmetric photos on %s' % c['title'])
+                                pt = c['painted']['w'] / c['painted']['h']
                                 chk(abs(nat / pt - 1) < 0.01, 'photo stretched on %s' % c['title'])
                                 chk(max(c['painted']['w'], c['painted']['h']) >= min(c['img']['w'], c['img']['h']) * 0.98 or c['natural'][0] < 300, 'photo not maximised in window on %s' % c['title'])
                             if c['media']:

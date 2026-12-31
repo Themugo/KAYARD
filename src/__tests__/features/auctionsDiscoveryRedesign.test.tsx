@@ -47,7 +47,7 @@ describe('canonical auction discovery', () => {
   const img = container.querySelector<HTMLImageElement>('.auction-new-hero-visual img')!;
   Object.defineProperties(img,{naturalWidth:{value:1600},naturalHeight:{value:900},clientWidth:{configurable:true,value:640},clientHeight:{configurable:true,value:320}});
   fireEvent.load(img);
-  expect(img.dataset.heroPhotoFit).toBe('cover');
+  expect(img.dataset.heroPhotoFit).toBe('contain');
   expect(img.getAttribute('src')).toBe('/hero/original.jpg');
   expect(img.alt).toBeTruthy();
   expect(img.style.width).toBe('');expect(img.style.height).toBe('');
@@ -59,7 +59,65 @@ describe('canonical auction discovery', () => {
  });
  it('opens exact existing lot routes for upcoming and completed auctions and does not bid from discovery',async()=>{
   view();await screen.findByText('Showing 1–8 of 11 loaded auctions');
-  fireEvent.click(screen.getByRole('tab',{name:/Starting soon/}));fireEvent.click(screen.getByRole('button',{name:/View upcoming auction/}));expect(screen.getByTestId('location').textContent).toBe('/auction/a10');
-  fireEvent.click(screen.getByRole('tab',{name:/Completed/}));fireEvent.click(screen.getByRole('button',{name:/Show results/}));expect(screen.getByTestId('location').textContent).toBe('/auction/a11');
+  fireEvent.click(screen.getByRole('button',{name:/Upcoming/}));fireEvent.click(screen.getByRole('button',{name:/View upcoming auction/}));expect(screen.getByTestId('location').textContent).toBe('/auction/a10');
+  fireEvent.click(screen.getByRole('button',{name:/Completed/}));fireEvent.click(screen.getByRole('button',{name:/Show results/}));expect(screen.getByTestId('location').textContent).toBe('/auction/a11');
+ });
+});
+
+describe('approved auction records surface', () => {
+ it('replaces the tutorial and scroller with exactly four record controls; counts span source pages', async () => {
+   const {container}=view();
+   const records = screen.getByRole('group', {name:'Auction status'});
+   await waitFor(() => expect(within(records).getByRole('button', {name:/Live now 9/})).toBeTruthy());
+   expect(within(records).getAllByRole('button')).toHaveLength(4);
+   expect(within(records).getByRole('button', {name:/Upcoming 1/})).toBeTruthy();
+   expect(within(records).getByRole('button', {name:/Completed 1/})).toBeTruthy();
+   expect(within(records).getByRole('button', {name:/Saved/})).toHaveTextContent('—');
+   expect(container.querySelector('.auction-new-journey,.auction-new-tabs,.auction-discovery-aside')).toBeNull();
+   const all = screen.getByRole('button', {name:'All auctions'});
+   expect(all).toHaveAttribute('aria-pressed','true');
+   const upcoming = within(records).getByRole('button',{name:/Upcoming/});
+   fireEvent.click(upcoming);
+   expect(upcoming).toHaveAttribute('aria-pressed','true');
+   expect(screen.getByRole('heading',{name:'Upcoming auctions'})).toBeTruthy();
+   expect(container.querySelectorAll('.auction-record-listing')).toHaveLength(1);
+   fireEvent.click(all);
+   expect(screen.getByRole('heading',{name:'All auctions'})).toBeTruthy();
+   expect(container.querySelectorAll('.auction-record-listing')).toHaveLength(8);
+ });
+ it('paginates favorites at the backend 50-item cap and counts only saved auction records',async()=>{
+   svc.getFavorites.mockImplementation(async ({page}) => ({
+      favorites:page===1 ? Array.from({length:50},(_,i)=>({id:'unrelated-'+i})) : [{id:'a2'},{id:'a10'}],
+      pagination:{pages:2}
+   }));
+   const user = {id:'buyer'} as any;
+   const {container}=render(<MemoryRouter><AuctionsView user={user}/></MemoryRouter>);
+   const records = screen.getByRole('group',{name:'Auction status'});
+   await waitFor(()=>expect(within(records).getByRole('button',{name:/Saved 2/})).toBeTruthy());
+   expect(svc.getFavorites).toHaveBeenCalledWith({page:2,limit:50});
+   fireEvent.click(within(records).getByRole('button',{name:/Saved 2/}));
+   expect(container.querySelectorAll('.auction-record-listing')).toHaveLength(2);
+   expect(screen.getByRole('heading',{name:'Saved auctions'})).toBeTruthy();
+ });
+ it('does not treat partial capped feeds as authoritative zero or totals',async()=>{
+   svc.fetchList.mockImplementation(async ({status,page})=>({auctions: status==='live'?[vehicle(page)]:[],pagination:{pages:status==='live'?11:1}}));
+   view();
+   await screen.findByText(/More records may be available/);
+   const records = screen.getByRole('group',{name:'Auction status'});
+   expect(within(records).getByRole('button',{name:/Live now/})).toHaveTextContent('—');
+   expect(within(records).getByRole('button',{name:/Upcoming 0/})).toBeTruthy();
+ });
+ it('empty live view opens upcoming and signed-out Saved provides the existing sign-in action',async()=>{
+   svc.fetchList.mockImplementation(async ({status})=>({auctions:status==='draft'?[vehicle(10,'draft')]:[],pagination:{pages:1}}));
+   window.history.replaceState({},'', '/');
+   const onOpenAuth=vi.fn();
+   render(<MemoryRouter><AuctionsView user={null} onOpenAuth={onOpenAuth}/></MemoryRouter>);
+   await screen.findByText('No live auctions right now.');
+   fireEvent.click(screen.getByRole('button',{name:'View upcoming auctions'}));
+   expect(screen.getByRole('heading',{name:'Upcoming auctions'})).toBeTruthy();
+   const records=screen.getByRole('group',{name:'Auction status'});
+   fireEvent.click(within(records).getByRole('button',{name:/Saved/}));
+   fireEvent.click(screen.getByRole('button',{name:'Sign in to continue'}));
+   expect(onOpenAuth).toHaveBeenCalledOnce();
  });
 });

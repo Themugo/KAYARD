@@ -6,10 +6,10 @@ const auction = fs.readFileSync('src/features/AuctionsView.tsx', 'utf8');
 const marketplace = fs.readFileSync('src/features/VehicleMarketplace/components/VehicleMarketplace.tsx', 'utf8');
 const checks = [
   ['auction styling remains scoped to phone breakpoint', /@media\s*\(max-width:\s*640px\)[\s\S]*?\.auction-market-header/.test(auctionCss)],
-  ['auction tabs remain horizontally scrollable on phones', /\.auction-segment-grid\s*\{[^}]*overflow-x:\s*auto/.test(auctionCss)],
-  ['auction search and refresh remain usable on phones', /\.auction-searchbar\s*\{[^}]*flex-direction:\s*column/.test(auctionCss)],
+  ['all auction record controls fit in a two-column grid without a status scroller', /\.auction-record-grid\s*\{[^}]*grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/.test(auctionCss) && !auction.includes('auction-new-tabs')],
+  ['auction search and refresh remain usable on phones', /\.auction-discovery-toolbar\s*\{[^}]*grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/.test(auctionCss) && auction.includes('className="auction-refresh-btn"')],
   ['auction reduced-motion preference is respected', /prefers-reduced-motion:\s*reduce/.test(auctionCss)],
-  ['auction still loads live/scheduled/completed from canonical service', /fetchList\(\{ page: 1, limit: 100, status: 'live' \}\)/.test(auction) && /status: 'draft'/.test(auction) && /status: 'ended'/.test(auction)],
+  ['auction still loads live/scheduled/completed from canonical service', auction.includes("readSection('live')") && auction.includes("readSection('draft')") && auction.includes("readSection('ended')")],
   ['auction lists preserve independent failure states', /Promise\.allSettled/.test(auction) && /setFailed\(/.test(auction)],
   ['auction bidding/navigation still opens canonical detail route', /navigate\(`\/auction\/\$\{encodeURIComponent/.test(auction)],
   ['saved auction toggle still calls canonical favorites API', /toggleFavorite\(id\)/.test(auction)],

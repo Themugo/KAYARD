@@ -1395,3 +1395,7 @@
 .kayard-homepage [data-testid="inventory-grid"][data-view-mode="list"] {
   grid-template-columns: minmax(0, 1fr) !important;
 }
+
+/* Square catalogue only: a quiet, non-interactive extension of an already
+   loaded photo behind the unmodified, fully contained foreground. */
+.vehicle-photo-ambient {position:absolute;inset:-14px;z-index:0;pointer-events:none;background-size:cover;background-position:center;filter:blur(13px) saturate(.72);opacity:.52;}

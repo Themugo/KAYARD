@@ -50,6 +50,7 @@ const InventoryCardMedia: React.FC<Props> = ({ title, images = [], thumbs, class
           sizes={compactCatalogue ? "(max-width: 767px) 40vw, 260px" : preservePhoto ? "(max-width: 359px) 92vw, (max-width: 767px) 44vw, 260px" : "(max-width: 639px) 45vw, (max-width: 1023px) 340px, 300px"}
           priority={priority}
           fit={compactCatalogue || preservePhoto ? "contain" : "cover"}
+          squareStage={compactCatalogue}
           onStatusChange={(st) => setFailed(st === 'failed')}
           className="transition-none"
         />
