@@ -89,7 +89,6 @@
 :root[data-theme='light'] .border-\[\#5AAFA4\]\/25{border-color:color-mix(in srgb, var(--kt-focus) 25%, transparent)}
 :root[data-theme='light'] .border-\[\#5AAFA4\]\/30{border-color:color-mix(in srgb, var(--kt-focus) 30%, transparent)}
 :root[data-theme='light'] .border-\[\#BDE5DE\]{border-color:var(--kt-line)}
-:root[data-theme='light'] .border-\[\#BDE5DE\]\/80{border-color:color-mix(in srgb, var(--kt-line) 80%, transparent)}
 :root[data-theme='light'] .border-\[\#D7E7E4\]{border-color:var(--kt-line)}
 :root[data-theme='light'] .border-\[\#D7E7E4\]\/60{border-color:color-mix(in srgb, var(--kt-line) 60%, transparent)}
 :root[data-theme='light'] .border-\[\#D7E7E4\]\/70{border-color:color-mix(in srgb, var(--kt-line) 70%, transparent)}
@@ -161,7 +160,6 @@
 :root[data-theme='light'] .hover\:bg-\[\#DDF4F0\]:hover{background-color:var(--kt-soft)}
 :root[data-theme='light'] .hover\:bg-\[\#EEF7F5\]:hover{background-color:var(--kt-field)}
 :root[data-theme='light'] .hover\:bg-\[\#EEF7F5\]\/40:hover{background-color:color-mix(in srgb, var(--kt-field) 40%, transparent)}
-:root[data-theme='light'] .hover\:bg-\[\#EEF7F5\]\/80:hover{background-color:color-mix(in srgb, var(--kt-field) 80%, transparent)}
 :root[data-theme='light'] .hover\:bg-\[\#F3FAF9\]:hover{background-color:var(--kt-page)}
 :root[data-theme='light'] .hover\:bg-\[\#F3FAF9\]\/80:hover{background-color:color-mix(in srgb, var(--kt-page) 80%, transparent)}
 :root[data-theme='light'] .hover\:bg-\[\#F6FAF9\]:hover{background-color:var(--kt-page)}
@@ -194,7 +192,6 @@
 :root[data-theme='light'] .ring-\[\#13B8A6\]\/30{--tw-ring-color:color-mix(in srgb, var(--kt-action) 30%, transparent)}
 :root[data-theme='light'] .ring-\[\#13B8A6\]\/40{--tw-ring-color:color-mix(in srgb, var(--kt-action) 40%, transparent)}
 :root[data-theme='light'] .ring-\[\#176B87\]{--tw-ring-color:var(--kt-action)}
-:root[data-theme='light'] .ring-\[\#176B87\]\/25{--tw-ring-color:color-mix(in srgb, var(--kt-action) 25%, transparent)}
 :root[data-theme='light'] .ring-\[\#5AAFA4\]{--tw-ring-color:var(--kt-action)}
 :root[data-theme='light'] .ring-\[\#5aafa4\]\/20{--tw-ring-color:color-mix(in srgb, var(--kt-action) 20%, transparent)}
 :root[data-theme='light'] .stroke-\[\#176B87\]{stroke:var(--kt-action)}
@@ -231,4 +228,3 @@
 :root[data-theme='light'] .via-\[\#12576D\]{--tw-gradient-to:transparent var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),var(--kt-rich) var(--tw-gradient-via-position),var(--tw-gradient-to)}
 :root[data-theme='light'] .via-\[\#176B87\]{--tw-gradient-to:transparent var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),var(--kt-primary) var(--tw-gradient-via-position),var(--tw-gradient-to)}
 :root[data-theme='light'] .via-\[\#176B87\]\/85{--tw-gradient-to:transparent var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),color-mix(in srgb, var(--kt-primary) 85%, transparent) var(--tw-gradient-via-position),var(--tw-gradient-to)}
-:root[data-theme='light'] .via-\[\#F3FAF9\]\/30{--tw-gradient-to:transparent var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),color-mix(in srgb, var(--kt-page) 30%, transparent) var(--tw-gradient-via-position),var(--tw-gradient-to)}

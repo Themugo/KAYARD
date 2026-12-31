@@ -15,7 +15,7 @@ vi.mock('../../../features/InspectionMarketplace/services/api', () => ({
     requestAffiliation: vi.fn(),
   },
 }));
-vi.mock('../../../features/InspectionMarketplace/pages/BookingFlow', () => ({ default: () => <div>booking</div> }));
+vi.mock('../../../features/InspectionMarketplace/pages/BookingFlow', () => ({ default: ({ listing, initialPackageId }: any) => <div>booking {listing?.vehicleId} {initialPackageId}</div> }));
 
 import * as vehicleApi from '../../../services/vehicleApi';
 import InspectionMarketplacePage from '../../../features/InspectionMarketplace/pages/InspectionMarketplacePage';
@@ -58,6 +58,23 @@ describe('Service finder (inspection marketplace route)', () => {
       await screen.findByText(/Toyota Prado 2019/);
       expect(getCar).toHaveBeenCalledWith('c1');
       expect(lastParams()).toMatchObject({category:'pre_purchase_inspection',inspectionType:'pre_purchase',verifiedOnly:true});
+    } finally { getCar.mockRestore(); }
+  });
+
+  it('keeps the listing and chosen eligible package through provider selection and sign-in', async () => {
+    const getCar = vi.spyOn(vehicleApi,'getCarById').mockResolvedValue({id:'c1',brand:'Toyota',model:'Prado',year:2019,price:4500000,status:'available',location_city:'Nairobi',dealer:{id:'d1',role:'dealer',businessName:'Amani Motors'}} as any);
+    const pkg = {id:'pkg1',name:'Full inspection',type:'pre_purchase',price:4500,currency:'KES',duration:60,inspectionPoints:20,includes:{diagnostics:true}};
+    profile.mockResolvedValue(prov({packages:[pkg,{...pkg,id:'pkg2',name:'Other package',type:'valuation'}]}));
+    const requireAuth = vi.fn();
+    try {
+      const view=render(<InspectionMarketplacePage listingReference="c1" serviceIntent="inspection" providerReference="p1" onRequireAuth={requireAuth}/>);
+      const choose=await screen.findByRole('button',{name:'Choose Full inspection'});
+      expect(screen.queryByRole('button',{name:'Choose Other package'})).toBeNull();
+      fireEvent.click(choose);
+      expect(requireAuth).toHaveBeenCalledWith('pkg1');
+      view.rerender(<InspectionMarketplacePage listingReference="c1" serviceIntent="inspection" providerReference="p1" packageReference="pkg1" />);
+      fireEvent.click(await screen.findByRole('button',{name:'Continue with selected package'}));
+      expect(await screen.findByText('booking c1 pkg1')).toBeTruthy();
     } finally { getCar.mockRestore(); }
   });
 
