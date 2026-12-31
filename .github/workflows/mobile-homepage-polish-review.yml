@@ -1,7 +1,7 @@
 name: Mobile homepage polish review
 on:
   push:
-    branches: [review/mobile-homepage-polish-20261230, review/mobile-catalogue-image-height-20261230, review/mobile-catalogue-full-photo-20261231]
+    branches: [review/mobile-homepage-polish-20261230, review/mobile-catalogue-image-height-20261230, review/mobile-catalogue-full-photo-20261231, review/mobile-catalogue-square-20261231]
 permissions:
   contents: read
 concurrency:
@@ -48,7 +48,7 @@ jobs:
           export FIXTURE_ROOT="$PWD"
           script="$PWD/e2e/design-polish/catalogue_photo_fit_audit.cjs"
           if [ "$PHASE" = before ]; then
-            baseline=6a1c3f229b130a8c35d8487654d9bb659fc3f532
+            baseline=9b6861b7082a6441ecd0d44a9bc97bc81487cc9d
             git worktree add --detach "$RUNNER_TEMP/kayard-before" "$baseline"
             ln -s "$PWD/node_modules" "$RUNNER_TEMP/kayard-before/node_modules"
             cd "$RUNNER_TEMP/kayard-before"

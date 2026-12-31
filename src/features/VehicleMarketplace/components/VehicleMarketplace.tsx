@@ -1867,6 +1867,9 @@ const heroAutoplayAllowed = !prefersReducedMotion && heroRotationSwitchOn && (he
                             {showInspected && <span><ShieldCheck aria-hidden="true" />Inspected</span>}
                           </div>
                         )}
+                        {phoneCatalogue && v.sellerName && v.sellerName !== 'Unknown Seller' && (
+                          <p className="kayard-mobile-card-seller" title={v.sellerName}>{v.sellerName}</p>
+                        )}
                         </>
 
                         </div>
@@ -1878,7 +1881,7 @@ const heroAutoplayAllowed = !prefersReducedMotion && heroRotationSwitchOn && (he
                             aria-label="View vehicle details"
                             className={`kayard-vc-cta w-full max-md:capitalize max-md:min-h-12 max-md:text-[14px] inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#B8D9D6] bg-white hover:bg-[#DDF4F0] hover:border-navy-600/40 py-2.5 text-xs font-extrabold text-navy-700 transition-colors ${viewMode === 'list' ? 'md:w-auto md:px-6' : ''}`}
                           >
-                            {phoneCatalogue ? "View Details" : "View vehicle details"} <ChevronRight className="w-3.5 h-3.5" />
+                            {phoneCatalogue ? "Details" : "View vehicle details"} <ChevronRight className="w-3.5 h-3.5" />
                           </button>
                           <button
                             type="button"
@@ -1886,7 +1889,7 @@ const heroAutoplayAllowed = !prefersReducedMotion && heroRotationSwitchOn && (he
                             aria-label={`Contact seller about ${v.title}`}
                             className="kayard-vc-contact inline-flex min-h-12 md:min-h-10 md:text-xs items-center justify-center gap-2 rounded-xl bg-[#176B87] px-3 text-[14px] font-extrabold text-white hover:bg-[#12576D] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#176B87]"
                           >
-                            <Phone className="h-4 w-4" aria-hidden="true" /> Contact Seller
+                            <Phone className="h-4 w-4" aria-hidden="true" /> {phoneCatalogue ? "Contact" : "Contact Seller"}
                           </button>
                         </div>
                       </div>

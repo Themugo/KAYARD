@@ -17,7 +17,7 @@ PHASE = os.environ.get('PHASE', 'after')
 OUT = pathlib.Path(os.environ.get('OUT', 'catalogue-evidence'))
 ROOT = pathlib.Path(os.environ.get('FIXTURE_ROOT', '.')).resolve()
 CHROME = os.environ.get('CHROME', '/usr/bin/google-chrome')
-WIDTHS = [360, 375, 390, 430, 480]
+WIDTHS = [320, 360, 375, 390, 430, 480, 767]
 SRC = 'https://res.cloudinary.com/kayard/image/upload/phase1-fixture/'
 PHOTOS = {
     'landscape.png': 'public/hero/kayard-land-cruiser.png',
@@ -91,7 +91,7 @@ MEASURE = """() => {
     const mr = R(media), ir = img ? R(img) : null;
     let painted = null;
     if (img && img.naturalWidth) {
-      const s = Math.min(ir.w / img.naturalWidth, ir.h / img.naturalHeight);
+      const s = getComputedStyle(img).objectFit === 'cover' ? Math.max(ir.w / img.naturalWidth, ir.h / img.naturalHeight) : Math.min(ir.w / img.naturalWidth, ir.h / img.naturalHeight);
       painted = {w: img.naturalWidth * s, h: img.naturalHeight * s, cover: Math.max(ir.w / img.naturalWidth, ir.h / img.naturalHeight) * 0 + s};
     }
     const cs = img ? getComputedStyle(img) : null;
@@ -157,9 +157,10 @@ def main():
                                 chk(a['x'] >= c['card']['x'] - 1 and a['x'] + a['w'] <= c['card']['x'] + c['card']['w'] + 1, 'action outside card on %s' % c['title'])
                                 chk(a['h'] >= 40, 'action too short on %s' % c['title'])
                             if c['img'] and c['natural'] and c['natural'][0]:
-                                chk(c['fit'] == 'contain', 'object-fit %s on %s' % (c['fit'], c['title']))
+                                chk(c['fit'] == 'cover', 'object-fit %s on %s' % (c['fit'], c['title']))
                                 ratio_box = c['img']['w'] / c['img']['h']
-                                chk(c['painted']['w'] <= c['img']['w'] + 1 and c['painted']['h'] <= c['img']['h'] + 1, 'painted exceeds box on %s' % c['title'])
+                                chk(c['painted']['w'] >= c['img']['w'] - 1 and c['painted']['h'] >= c['img']['h'] - 1, 'preview does not fill box on %s' % c['title'])
+                                chk(abs(c['img']['w'] - c['img']['h']) <= 1, 'preview is not square on %s' % c['title'])
                             elif not c['fallback']:
                                 failures.append('%s: neither photo nor fallback on %s' % (tag, c['title']))
                             if c['fallback']:

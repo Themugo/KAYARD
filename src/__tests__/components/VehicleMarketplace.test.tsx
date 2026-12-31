@@ -826,7 +826,7 @@ describe('VehicleMarketplace - real inventory grid (redesigned layout)', () => {
       expect(within(media).getByRole('button', { name: /Save /i })).toBeInTheDocument();
       expect(within(media).queryByTestId('card-photo-counter')).not.toBeInTheDocument();
       expect(card.querySelector('.kayard-vc-price')?.textContent).toBe(`KSh ${INITIAL_VEHICLES[0].price.toLocaleString('en-KE', { maximumFractionDigits: 2 })}`);
-      expect(within(card).getByRole('button', { name: 'View vehicle details' })).toHaveTextContent('View Details');
+      expect(within(card).getByRole('button', { name: 'View vehicle details' })).toHaveTextContent('Details');
       fireEvent.click(within(card).getByRole('button', { name: /View vehicle details/i }));
       expect(onQuickView).toHaveBeenCalledWith(expect.objectContaining({ id: INITIAL_VEHICLES[0].id }));
       fireEvent.click(within(card).getByRole('button', { name: /Save /i }));
@@ -875,7 +875,7 @@ describe('VehicleMarketplace - real inventory grid (redesigned layout)', () => {
       expect(grid.querySelector('.kayard-vc-main h3')).toBeTruthy();
       expect(grid.querySelector('.kayard-vc-main .kayard-vc-price')).toBeTruthy();
       expect(grid.querySelector('.kayard-vc-main .kayard-vc-specs')).toBeTruthy();
-      expect(grid.querySelector('[data-fixed-frame="true"] img')).toHaveAttribute('data-fit', 'contain');
+      expect(grid.querySelector('[data-fixed-frame="true"] img')).toHaveAttribute('data-fit', 'cover');
       expect(grid.querySelector('[data-testid="card-photo-counter"]')).toBeNull();
       act(() => { phone = false; changed?.(); });
       expect(root).not.toHaveAttribute('data-mobile-home-polish');

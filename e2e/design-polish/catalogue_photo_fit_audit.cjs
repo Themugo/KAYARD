@@ -36,6 +36,12 @@ if(MOBILE_FULL_PHOTO){
   // local test image with conspicuous edge markers, not production inventory.
   photos['dealer-wide.png']='scripts/fixtures/hero/dealer-wide-1400x646.svg';
   cars.push({...cars[0],id:id(6),brand:'Volkswagen',model:'Golf TSI',title:'Dealer ratio fixture',is_promoted:false,featured:false,images:[{url:source+'dealer-wide.png'}]});
+  // The rejection screenshots show sparse ordinary cards with a portrait and
+  // a very wide rear-view photo. These must not reserve gaps for missing specs.
+  photos['phone-tall.png']='scripts/fixtures/hero/phone-portrait-416x900.svg';
+  cars.push({...cars[2],id:id(7),brand:'Hyundai',model:'i20 Classic',year:2012,price:320000,mileage:0,transmission:'',location_city:'Northern Bypass Near Marurui',isVerifiedDealer:true,is_promoted:false,featured:false,images:[{url:source+'phone-tall.png'}]});
+  cars.push({...cars[6],id:id(8),brand:'Mazda',model:'Premacy',year:2009,price:320000,mileage:0,transmission:'',location_city:'Northern Bypass Near Marurui',isVerifiedDealer:true,is_promoted:false,featured:false});
+
 }
 const now = Date.now(), past = new Date(now-3600000).toISOString(), start = new Date(now+7200000).toISOString(), end = new Date(now+14400000).toISOString();
 const lot=(i,status)=>({id:id(i),carId:id(i),status,startingBid:cars[i].price,highestBid:cars[i].price+10000,startTime:status==='draft'?start:past,endTime:status==='ended'?past:end,bidIncrement:10000,bidCount:status==='draft'?0:2,allowBid:status==='active',allowBuy:false,car:{...cars[i],images:[source+photoKeys[i]],location:'Nairobi'}});
@@ -121,13 +127,19 @@ async function measureCards(page) {
     return [...document.querySelectorAll('[data-catalogue-vehicle][data-layout="list"]')].map(card=>{
       const media=card.querySelector('.kayard-vc-media'), img=media.querySelector('img');
       const style=getComputedStyle(img), image=rect(img), holder=rect(media), cardRect=rect(card);
+      const main=card.querySelector('.kayard-vc-main');
+      const contentRects=[...main.children].filter(el=>getComputedStyle(el).display!=='none').map(rect);
+      const sorted=contentRects.sort((a,b)=>a.y-b.y);
+      const contentGap=Math.max(0,...sorted.slice(1).map((r,i)=>r.y-(sorted[i].y+sorted[i].height)));
+      const padding=[style.paddingTop,style.paddingRight,style.paddingBottom,style.paddingLeft].map(parseFloat);
+      const priceRect=rect(main.querySelector('.kayard-vc-price')),titleRect=rect(main.querySelector('h3'));
       const identity=card.querySelector('.kayard-vc-identity');
       const compact=identity && getComputedStyle(identity).display!=='contents';
       return {id:card.dataset.catalogueVehicle,original:img.getAttribute('src'),source:img.currentSrc,natural:[img.naturalWidth,img.naturalHeight],
         image,holder,card:cardRect,fit:style.objectFit,matte:getComputedStyle(media).backgroundColor,
         status:img.dataset.status,mode:media.dataset.naturalPhoto,alt:img.alt,info:rect(compact?identity:card.querySelector('.kayard-vc-main')),
         context:compact?rect(card.querySelector('.kayard-vc-context')):null,
-        actions:rect(card.querySelector('.kayard-vc-actions')),fixed:media.dataset.fixedFrame,
+        actions:rect(card.querySelector('.kayard-vc-actions')),fixed:media.dataset.fixedFrame,contentGap,padding,priceRect,titleRect,
         content:card.querySelector('.kayard-vc-main').textContent,
         overflow:[...card.querySelectorAll('h3,.kayard-vc-price,.kayard-vc-specs,.kayard-mobile-card-status')].some(el=>el.scrollWidth>el.clientWidth+2),
         actionRects:[...card.querySelectorAll('.kayard-vc-actions button')].map(rect)};
@@ -199,15 +211,24 @@ async function measureCards(page) {
         assert.ok(!/\/c_(?:crop|fill|thumb|scale)(?:,|\/)/.test(new URL(m.source).pathname),'no cropped or stretched CDN rendition');
         if(PHASE==='after'){
           assert.equal(m.status,'loaded');
-          assert.equal(m.fit,'contain','never crop a vehicle listing photo');
+          assert.equal(m.fit,width<=767?'cover':'contain','square teaser on phones, original desktop fitting elsewhere');
           assert.ok(m.image.x>=m.card.x-1&&m.image.x+m.image.width<=m.card.x+m.card.width+1,'photo inside card');
           for(const a of m.actionRects)assert.ok(a.x>=m.card.x-1&&a.x+a.width<=m.card.x+m.card.width+1,'actions inside card');
           if(width<=767){
-            // Phone catalogue: one identical reserved frame, photo contained inside it.
+            // Phone catalogue: one square teaser that fills every pixel, no padding, natural flow.
             assert.equal(m.fixed,'true','phone cards use the fixed frame');
             assert.equal(m.mode,undefined,'no per-photo natural-ratio mode on phones');
             assert.ok(Math.abs(m.holder.width-measured[0].holder.width)<=1&&Math.abs(m.holder.height-measured[0].holder.height)<=1,'identical frame on every card');
-            assert.ok(m.image.width<=m.holder.width+1&&m.image.height<=m.holder.height+1,'photo within its frame');
+            assert.ok(Math.abs(m.holder.width-m.holder.height)<=1,'square preview window');
+            assert.ok(Math.abs(m.image.width-m.holder.width)<=1&&Math.abs(m.image.height-m.holder.height)<=1,'image covers its complete frame');
+            assert.ok(m.padding.every(n=>n===0),'no letterbox padding');
+            assert.ok(m.holder.width/m.card.width>=.34&&m.holder.width/m.card.width<=.43,'photo uses a meaningful share of row');
+            assert.ok(Math.abs(m.holder.y-m.info.y)<=2,'photo and details start together');
+            assert.ok(m.contentGap<=6,'no stretched or empty gaps between populated metadata');
+            assert.ok(m.priceRect.y+m.priceRect.height<=m.titleRect.y+1,'price first');
+            assert.ok(m.actions.x>=m.info.x-1,'actions remain in detail column');
+            assert.ok(m.actions.y>=m.info.y+m.info.height-1,'no overlapping actions');
+            assert.ok(m.card.height<=Math.max(m.holder.height,m.info.height+m.actions.height)+22,'no reserved card height or empty rows');
             assert.ok(m.holder.x+m.holder.width<=m.info.x+1,'photo and details remain side by side');
             assert.ok(!m.overflow,'model, price and metadata stay within their layout');
             assert.ok(m.actionRects.every(a=>a.height>=43),'accessible action height');

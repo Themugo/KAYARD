@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="416" height="900" viewBox="0 0 416 900">
+  <title>Portrait phone source geometry fixture — 416 by 900</title>
+  <rect width="416" height="900" fill="#d1dfe4"/>
+  <rect y="310" width="416" height="590" fill="#777a75"/>
+  <path d="M35 585 V477 Q35 437 72 418 L119 355 H297 L345 418 Q381 437 381 477 V585 Z" fill="#a62b37" stroke="#57222a" stroke-width="5"/>
+  <path d="M127 368 H289 L320 416 H96 Z" fill="#b0d2df"/>
+  <path d="M54 488 H130 M286 488 H362" stroke="#fff5d6" stroke-width="18"/>
+  <rect x="128" y="513" width="160" height="28" rx="6" fill="#202b30"/>
+  <rect x="46" y="570" width="58" height="38" rx="9" fill="#222"/>
+  <rect x="312" y="570" width="58" height="38" rx="9" fill="#222"/>
+  <rect x="4" y="4" width="408" height="892" fill="none" stroke="#ff2d55" stroke-width="8"/>
+</svg>

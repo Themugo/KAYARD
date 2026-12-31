@@ -55,14 +55,14 @@ describe('InventoryCardMedia overlays can be switched off for the inventory card
   });
 });
 
-describe('public list photo integrity', () => {
+describe('public list source photo integrity', () => {
   it.each([[1600, 900], [900, 1600], [1200, 1200], [2400, 900]])('retains the original %i × %i photo', (width, height) => {
     render(<InventoryCardMedia title="Vehicle" images={['/seller-photo.jpg']} className="" onOpen={() => {}} top={<button>Save</button>} compactCatalogue />);
     const image = screen.getByAltText('Vehicle') as HTMLImageElement;
     Object.defineProperties(image, { complete: { value: true }, naturalWidth: { value: width }, naturalHeight: { value: height } });
     fireEvent.load(image);
     expect(image.getAttribute('data-status')).toBe('loaded');
-    expect(image.getAttribute('data-fit')).toBe('contain');
+    expect(image.getAttribute('data-fit')).toBe('cover');
     expect(image.closest('.kayard-vc-media')?.getAttribute('data-fixed-frame')).toBe('true');
     expect(image.getAttribute('src')).toBe('/seller-photo.jpg');
     expect(screen.getAllByRole('img')).toHaveLength(1);
@@ -77,9 +77,9 @@ describe('public list photo integrity', () => {
   });
 });
 
-describe('phone catalogue fixed photo frame', () => {
+describe('phone catalogue square photo preview', () => {
   const props = { title: 'Car', images: ['/seller-photo.jpg'], className: '', onOpen: () => {}, top: null, compactCatalogue: true };
-  it.each([[1600, 900], [900, 1600], [1200, 1200], [2400, 900], [1400, 646], [416, 900], [1600, 1200]])('contains a %i × %i photo in the same frame without measuring it', (width, height) => {
+  it.each([[1600, 900], [900, 1600], [1200, 1200], [2400, 900], [1400, 646], [416, 900], [1600, 1200]])('covers the same square frame for a %i × %i source without distorting it', (width, height) => {
     render(<InventoryCardMedia {...props} />);
     const image = screen.getByAltText('Car') as HTMLImageElement;
     Object.defineProperties(image, { complete: { value: true }, naturalWidth: { value: width }, naturalHeight: { value: height } });
@@ -91,7 +91,7 @@ describe('phone catalogue fixed photo frame', () => {
     expect(media).not.toHaveAttribute('data-adaptive-phone-photo');
     expect(media).not.toHaveAttribute('data-phone-photo-wide');
     expect(media.style.getPropertyValue('--phone-photo-ratio')).toBe('');
-    expect(image).toHaveAttribute('data-fit', 'contain');
+    expect(image).toHaveAttribute('data-fit', 'cover');
     expect(image).toHaveAttribute('src', '/seller-photo.jpg');
   });
   it('shows no photo counter, expand control or bottom overlay, only the favourite slot', () => {
