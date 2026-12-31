@@ -26,6 +26,12 @@ export const toWhatsAppNumber = (raw: string): string => {
   return /^(\+|00)/.test(compact) && /^[1-9]\d{7,14}$/.test(international) ? international : '';
 };
 
+/** The contact endpoint returns canonical international digits, not a national
+ * number. Preserve the country code rather than interpreting it as local again.
+ * Retain the older formatter for national-format legacy contact responses. */
+const fromAuthorizedContact = (raw: string | null): string =>
+  raw && /^[1-9]\d{7,14}$/.test(raw) ? raw : toWhatsAppNumber(raw || '');
+
 /**
  * Direct contact for a listing: no account needed. Reads the public listing record and offers
  * Call and WhatsApp when the seller shares a number; otherwise says so and points to the listing.
@@ -51,7 +57,7 @@ const ContactSellerSheet: React.FC<Props> = ({ vehicleId, title, onClose, onOpen
         if (!car || car.status !== 'available') return setState({ status: 'error' });
         const v = mapBackendCarToVehicle(car);
         if (v.sellerId !== options.sellerId) return setState({ status: 'error' });
-        setState({ status: 'ready', phone: toWhatsAppNumber(options.phone || ''), whatsapp: toWhatsAppNumber(options.whatsapp || ''),
+        setState({ status: 'ready', phone: fromAuthorizedContact(options.phone), whatsapp: fromAuthorizedContact(options.whatsapp),
           seller: v.sellerName && v.sellerName !== 'Unknown Seller' ? v.sellerName : '', sellerId: options.sellerId,
           vehicleTitle: [v.make, v.model, v.year].filter(Boolean).join(' ') });
       } catch {
@@ -103,14 +109,14 @@ const ContactSellerSheet: React.FC<Props> = ({ vehicleId, title, onClose, onOpen
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
             <h3 id="kayard-contact-title" className="text-base font-extrabold text-[#0A3340]">{channel === 'call' ? 'Call seller' : channel === 'whatsapp' ? 'WhatsApp seller' : 'Contact seller'}</h3>
-            <p className="mt-0.5 truncate text-[13px] text-[#64748B]">{title}</p>
+            <p className="mt-0.5 break-words text-[13px] text-[#64748B]">{title}</p>
           </div>
-          <button ref={closeRef} type="button" onClick={onClose} aria-label="Close" className="flex h-9 w-9 items-center justify-center rounded-full text-[#64748B] hover:bg-[#F1F5F9]"><X className="h-4 w-4" aria-hidden="true" /></button>
+          <button ref={closeRef} type="button" onClick={onClose} aria-label="Close" className="kayard-contact-close flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[#64748B] hover:bg-[#F1F5F9]"><X className="h-4 w-4" aria-hidden="true" /></button>
         </div>
 
         <div className="mt-4 space-y-2.5">
           {state.status === 'loading' && <p role="status" className="py-3 text-sm text-[#64748B]">Loading seller details…</p>}
-          {state.status === 'error' && <p role="status" className="rounded-xl bg-[#F6FAF9] p-3 text-sm text-[#475569]">We could not load the seller details. Please try again in a moment.</p>}
+          {state.status === 'error' && <p role="status" className="kayard-contact-error rounded-xl bg-[#F6FAF9] p-3 text-sm text-[#475569]">We could not load the seller details. Please try again in a moment.</p>}
           {ready?.seller && <p className="text-[13px] font-semibold text-[#0A3340]">{ready.seller}</p>}
           {ready && (!channel || channel === 'call') && (ready.phone ?
             <a href={`tel:+${ready.phone}`} onClick={() => void recordListingInterest(vehicleId, 'call_intent')}
@@ -126,7 +132,7 @@ const ContactSellerSheet: React.FC<Props> = ({ vehicleId, title, onClose, onOpen
           })} className="kayard-contact-option flex min-h-11 w-full items-center gap-2 rounded-xl border px-3 text-sm font-bold">{ready.whatsapp ? 'Remove public WhatsApp contact' : 'Publish my verified phone for WhatsApp'}</button>}
           {ready && !isOwner && onMessageSeller && <button type="button" disabled={busy} onClick={() => void perform(onMessageSeller)} className="kayard-contact-option flex min-h-11 w-full items-center gap-2 rounded-xl border px-3 text-sm font-bold"><MessageCircle className="h-4 w-4" aria-hidden="true" />{busy ? 'Opening conversation…' : 'Chat on KAYARD'}<ChevronRight className="ml-auto h-4 w-4" aria-hidden="true" /></button>}
           {actionError && <p role="alert" className="text-sm font-bold text-red-700">{actionError}</p>}
-          {onOpenListing && <button type="button" onClick={onOpenListing} className="flex min-h-11 w-full items-center justify-center gap-1.5 rounded-xl border border-[#B8D9D6] bg-white px-4 text-[13px] font-bold text-[#12576D] hover:bg-[#DDF4F0]">View full listing <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" /></button>}
+          {onOpenListing && <button type="button" onClick={onOpenListing} className="kayard-contact-option flex min-h-11 w-full items-center justify-center gap-1.5 rounded-xl border border-[#B8D9D6] bg-white px-4 text-[13px] font-bold text-[#12576D] hover:bg-[#DDF4F0]">View full listing <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" /></button>}
         </div>
       </div>
     </div>, document.body
