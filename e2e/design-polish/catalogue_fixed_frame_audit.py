@@ -154,7 +154,7 @@ def main():
                 page.evaluate("document.querySelector('#market-results').scrollIntoView()")
                 page.wait_for_timeout(200)
                 page.screenshot(path=str(OUT / (tag + '-viewport.png')))
-                page.evaluate("() => { const first = document.querySelector('[data-catalogue-vehicle][data-layout=list]'); if(first) window.scrollBy(0, first.getBoundingClientRect().top - 84); }")
+                page.evaluate("() => { const first = document.querySelector('[data-catalogue-vehicle][data-layout=list]'); if(first) window.scrollBy(0, first.getBoundingClientRect().top - 108); }")
                 page.wait_for_timeout(150)
                 page.screenshot(path=str(OUT / (tag + '-density.png')))
                 span = round(cards[3]['card']['y'] + cards[3]['card']['h'] - cards[0]['card']['y'], 1) if len(cards) >= 4 else None
@@ -196,7 +196,7 @@ def main():
                                 chk(abs(nat / pt - 1) < 0.01, 'photo stretched on %s' % c['title'])
                                 chk(max(c['painted']['w'], c['painted']['h']) >= min(c['img']['w'], c['img']['h']) * 0.98 or c['natural'][0] < 300, 'photo not maximised in window on %s' % c['title'])
                             if c['media']:
-                                expected = max(92 if w < 360 else 96, min(136, (c['card']['w'] - 12) * .32))
+                                expected = max(92 if w < 360 else 96, min(116 if w <= 425 else 136, (c['card']['w'] - 10) * .32))
                                 chk(abs(c['media']['w'] - expected) <= 3, 'window %.0fpx, expected %.0fpx on %s' % (c['media']['w'], expected, c['title']))
                             if c['contact'] and c['seller']:
                                 chk(c['contact']['w'] >= 44 and c['contact']['h'] >= 44, 'contact touch target %.0fx%.0f on %s' % (c['contact']['w'], c['contact']['h'], c['title']))
