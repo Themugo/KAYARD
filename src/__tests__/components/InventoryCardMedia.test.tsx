@@ -94,6 +94,13 @@ describe('phone catalogue square photo preview', () => {
     // No crop metadata exists for listing photos, so the safe default is contain for every ratio.
     expect(image).toHaveAttribute('data-fit', 'contain');
     expect(image).toHaveAttribute('src', '/seller-photo.jpg');
+    const ambient = media.querySelector('.vehicle-photo-ambient');
+    if (width === height) expect(ambient).toBeNull();
+    else {
+      expect(ambient).toHaveAttribute('aria-hidden','true');
+      expect((ambient as HTMLElement).style.backgroundImage).toContain('seller-photo.jpg');
+    }
+    expect(media.querySelectorAll('img')).toHaveLength(1);
   });
   it('keeps the photo itself tappable with no photo counter, expand icon or bottom overlay', () => {
     const onOpen = vi.fn();

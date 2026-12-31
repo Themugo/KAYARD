@@ -24,7 +24,7 @@ describe('AuctionsView load failure handling', () => {
     renderView();
     await screen.findByText(/Live now responded, but Starting soon could not be loaded/);
     expect(screen.getAllByText('Toyota Prado').length).toBeGreaterThan(0);          // live data still shown
-    const scheduledTab = screen.getByRole('tab', { name: /Starting soon/ });
+    const scheduledTab = screen.getByRole('button', { name: /Upcoming/ });
     expect(scheduledTab.textContent).toContain('—');                                 // unavailable, not 0
     expect(scheduledTab.textContent).not.toMatch(/\b0\b/);
     fireEvent.click(scheduledTab);
@@ -85,10 +85,10 @@ describe('AuctionsView load failure handling', () => {
       : { auctions: status === 'ended' ? [ended] : [] });
     renderView();
     await screen.findByText(/Live auction data could not be loaded/);
-    expect(screen.getByRole('tab', { name: /Live now/ }).textContent).toContain('—');
+    expect(screen.getByRole('button', { name: /Live now/ }).textContent).toContain('—');
     expect(screen.queryByText('No live auctions right now.')).toBeNull();
     // The live failure must not blank the completed list: switch tab and confirm its real record is still present.
-    fireEvent.click(screen.getByRole('tab', { name: /Completed/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Completed/ }));
     expect((await screen.findAllByText('Nissan X-Trail')).length).toBeGreaterThan(0);
   });
 
@@ -96,7 +96,7 @@ describe('AuctionsView load failure handling', () => {
     svc.fetchList.mockResolvedValue({ auctions: [] });
     svc.getFavorites.mockRejectedValue(new Error('service unavailable'));
     render(<MemoryRouter><AuctionsView user={{ id: 'u1' } as any} /></MemoryRouter>);
-    fireEvent.click(await screen.findByRole('tab', { name: /Saved for you/ }));
+    fireEvent.click(await screen.findByRole('button', { name: /Saved/ }));
     await screen.findByText(/Saved auctions could not be loaded/);
     expect(screen.queryByText('Your watchlist is ready for its first favourite.')).toBeNull();
     expect(screen.getByRole('button', { name: /Retry saved auctions/ })).toBeTruthy();
