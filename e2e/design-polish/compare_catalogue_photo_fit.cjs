@@ -18,7 +18,7 @@ for(const original of before){
    if(process.env.MOBILE_FULL_PHOTO==='1' && original.width<=767){
     for(let i=0;i<original.measurements.length;i++){
      const a=original.measurements[i],b=next.measurements[i];
-     assert.equal(b.fit,'cover','phone preview fills its square');
+     assert.equal(b.fit,'contain','phone window contains the whole photograph');
      assert.ok(b.content.replace(/\s+/g,' ').trim().startsWith(a.content.replace(/\s+/g,' ').trim()),'all prior listing text retained; actual seller may follow');
      // Fixed-frame contract: every card on a phone has the identical photo frame.
      assert.equal(b.fixed,'true','phone card uses the fixed frame');

@@ -212,16 +212,16 @@ async function measureCards(page) {
         assert.ok(!/\/c_(?:crop|fill|thumb|scale)(?:,|\/)/.test(new URL(m.source).pathname),'no cropped or stretched CDN rendition');
         if(PHASE==='after'){
           assert.equal(m.status,'loaded');
-          assert.equal(m.fit,width<=767?'cover':'contain','square teaser on phones, original desktop fitting elsewhere');
+          assert.equal(m.fit,'contain','the whole photograph is contained: phone square windows never crop');
           assert.ok(m.image.x>=m.card.x-1&&m.image.x+m.image.width<=m.card.x+m.card.width+1,'photo inside card');
           for(const a of m.actionRects)assert.ok(a.x>=m.card.x-1&&a.x+a.width<=m.card.x+m.card.width+1,'actions inside card');
           if(width<=767){
-            // Phone catalogue: one square teaser that fills every pixel, no padding, natural flow.
+            // Phone catalogue: one square window; the photograph is contained inside it.
             assert.equal(m.fixed,'true','phone cards use the fixed frame');
             assert.equal(m.mode,undefined,'no per-photo natural-ratio mode on phones');
             assert.ok(Math.abs(m.holder.width-measured[0].holder.width)<=1&&Math.abs(m.holder.height-measured[0].holder.height)<=1,'identical frame on every card');
             assert.ok(Math.abs(m.holder.width-m.holder.height)<=1,'square preview window');
-            assert.ok(Math.abs(m.image.width-m.holder.width)<=1&&Math.abs(m.image.height-m.holder.height)<=1,'image covers its complete frame');
+            assert.ok(Math.abs(m.image.width-m.holder.width)<=1&&Math.abs(m.image.height-m.holder.height)<=1,'image box equals its square window (the photo is contained inside the box)');
             assert.ok(m.padding.every(n=>n===0),'no letterbox padding');
             assert.ok(m.holder.width/m.card.width>=.34&&m.holder.width/m.card.width<=.43,'photo uses a meaningful share of row');
             assert.ok(Math.abs(m.holder.y-m.info.y)<=2,'photo and details start together');
