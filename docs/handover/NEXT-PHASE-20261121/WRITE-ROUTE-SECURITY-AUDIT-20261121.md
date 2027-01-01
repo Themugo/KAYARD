@@ -62,3 +62,39 @@ Labels: **MAPPED** = resolved from source by `scripts/write-route-matrix.py` (a 
 * Only the routes in §4–§5 (~45) were read end to end. The other ~640 are MAPPED only; no per-route regression test exists for them beyond what the existing 4,100+ jest tests cover. "No validation signal" on a route is a lead for review, not a vulnerability.
 * No dynamic probing (no auth-bypass fuzzing, no multi-user IDOR sweep) was run against the 690 routes; the DB-backed journeys exercised registration, listings, offers, payments, chat, leads, inspections and role separation only.
 * Recommended next: IDOR matrix test (user A vs user B on every `/:id` write route in T2/T3/T6) in the DB-journey harness.
+
+## 8. Addendum — listing-interest public route (2027-01-01, PR #402)
+
+**Finding:** the empirical write register (DB journey 35, run 53139044033) identified
+`POST /api/cars/:id/interest` as an unreviewed public write: the nonexistent
+listing probe returned 404 after optional authentication instead of 401/403.
+This route intentionally supports anonymous saves/removals and outbound contact
+intent, according to the catalogue communications and operations audits. Requiring
+login for these telemetry events would break the established guest flow.
+The previous five DB assertions and real-browser navigation journey passed on
+that run. Journey 35's assertion remains unchanged.
+
+**INSPECTED**, against the PR #402 source: `carRoutes.js`, optional authentication,
+`createLimiter`, global CSRF, UUID and public-listing guards,
+`listingCommunication.service.js`, the atomic lead service and the client
+interest API.
+
+| Boundary | Reviewed behavior |
+|---|---|
+| Authentication | An anonymous caller is permitted to record only an anonymous interest event. A valid authenticated actor may additionally create a lead only for explicit Call/WhatsApp intent on an eligible listing with a usable authorized channel, never a save or the seller's own vehicle. Optional authentication does not trust a supplied buyer identifier; it verifies credentials and current account/session state. |
+| Validation/visibility | UUID path and event ID, exactly four supported event kinds, public status, no soft deletion, authoritative seller ID. Explicitly unapproved legacy available rows now fail closed before event persistence; the missing approval check was reproduced by a failing regression test. |
+| Privacy/tenant boundary | The event uses `cars.dealer_id`, not a caller-provided seller or recipient; `user_id` is null and only the canonical seller ID is stored in the event metadata. The request cannot write a lead for a forged identity. |
+| Abuse/retry controls | The route remains under global CSRF (including the v1 alias), global limits and `createLimiter`. Existing event primary-key upsert deduplicates repeat requests with the same listing, event ID and kind. A signed-in enquiry uses the existing buyer/seller/listing lead pipeline. Records describe intent, never a completed call or delivered message. |
+| Scope | Exactly `routes/carRoutes.js POST /:id/interest` is added to the reviewed public allowlist. No other route, guard, CSRF exemption, rate limit, or empirical authorization expectation changes. No dashboard, design, database migration or production data change. |
+
+**TESTED locally:** the new unapproved-listing assertion failed before the
+backend correction (200 rather than 404); the three focused Jest suites passed
+after it (39 tests). Static write-route policy passed (744 mapped writes,
+27 unauthenticated routes in the current parser). New mandatory real-HTTP/SQL
+journey 84 checks both API aliases, CSRF failure with no event, all four guest
+event types and retry deduplication, invalid payloads, inaccessible listings,
+forged identity, a signed-in save and self-contact, and a truthful shared lead
+for both authenticated channels. The journey uses synthetic fixtures only and
+does not send actual external communications. Its real PostgreSQL execution
+remains pending the full GitHub certification; local PostgreSQL/PostgREST
+are unavailable. No release-ready claim until every mandatory gate passes.
