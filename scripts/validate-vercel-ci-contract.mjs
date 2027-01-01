@@ -27,6 +27,8 @@ if (/\.auction-wow-gallery-shade\{[^}]*background:linear-gradient\([^;]+\)\}/.te
 // be a real 404, not index.html served as JavaScript).
 {
   const vercel = JSON.parse(fs.readFileSync('vercel.json', 'utf8'));
+  if (vercel.git?.deploymentEnabled?.main === false) pass('Main Git auto-deployment disabled; production uses the backend-first gate');
+  else fail('Main automatic Git deployment must not bypass the backend-first gate');
   const rewrites = vercel.rewrites || [];
   const apiIdx = rewrites.findIndex((r) => r.source === '/api/:path*' && /^https:\/\/api\.kayard\.co\.ke\/api\/:path\*$/.test(r.destination));
   const spaIdx = rewrites.findIndex((r) => r.destination === '/index.html');

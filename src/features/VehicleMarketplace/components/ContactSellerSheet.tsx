@@ -4,6 +4,7 @@ import { MessageCircle, Phone, X, ChevronRight, Copy } from 'lucide-react';
 import { getCarById, mapBackendCarToVehicle } from '../../../services/vehicleApi';
 import { getListingContactOptions } from '../../../services/listingContactApi';
 import { recordListingInterest } from '../../../services/listingInterestApi';
+import { useOptionalAuth } from '../../../context/AuthContext';
 
 interface Props {
   vehicleId: string;
@@ -46,6 +47,7 @@ const ContactSellerSheet: React.FC<Props> = ({ vehicleId, title, onClose, onOpen
   const [busy, setBusy] = useState(false);
   const actionPending = useRef(false);
   const [actionError, setActionError] = useState('');
+  const [retryAttempt, setRetryAttempt] = useState(0);
   const [copyState, setCopyState] = useState<'idle' | 'copied' | 'failed'>('idle');
 
   const panelRef = useRef<HTMLDivElement>(null);
@@ -54,6 +56,8 @@ const ContactSellerSheet: React.FC<Props> = ({ vehicleId, title, onClose, onOpen
 
   useEffect(() => {
     setState({ status: 'loading' });
+    setCopyState('idle');
+    setActionError('');
     let live = true;
     (async () => {
       try {
@@ -70,7 +74,7 @@ const ContactSellerSheet: React.FC<Props> = ({ vehicleId, title, onClose, onOpen
       }
     })();
     return () => { live = false; };
-  }, [vehicleId]);
+  }, [vehicleId, retryAttempt]);
 
   useEffect(() => {
     const previousFocus = document.activeElement as HTMLElement | null;
@@ -96,10 +100,12 @@ const ContactSellerSheet: React.FC<Props> = ({ vehicleId, title, onClose, onOpen
     };
   }, []);
 
+  const auth = useOptionalAuth();
+  const activeViewerId = auth ? (auth.isAuth ? auth.user?.id : undefined) : viewerId;
   const ready = state.status === 'ready' ? state : null;
-  const isOwner = Boolean(ready && viewerId === ready.sellerId);
+  const isOwner = Boolean(ready && activeViewerId === ready.sellerId);
   const message = encodeURIComponent(`Hello, I am interested in the ${ready?.vehicleTitle || title} listed on KAYARD.KE. Is it still available? Ref: ${vehicleId}. https://kayard.co.ke/cars/${encodeURIComponent(vehicleId)}`);
-  const explicit = Boolean(viewerId);
+  const explicit = Boolean(activeViewerId && !isOwner);
   const copyNumber = async (digits: string) => {
     let ok = false;
     try {
@@ -137,7 +143,7 @@ const ContactSellerSheet: React.FC<Props> = ({ vehicleId, title, onClose, onOpen
 
         <div className="mt-4 space-y-2.5">
           {state.status === 'loading' && <p role="status" className="py-3 text-sm text-[#64748B]">Loading seller details…</p>}
-          {state.status === 'error' && <p role="status" className="kayard-contact-error rounded-xl bg-[#F6FAF9] p-3 text-sm text-[#475569]">We could not load the seller details. Please try again in a moment.</p>}
+          {state.status === 'error' && <div className="kayard-contact-error rounded-xl bg-[#F6FAF9] p-3 text-sm text-[#475569]"><p role="status">We could not load the seller details. Please try again in a moment.</p><button type="button" className="kayard-contact-option mt-2 flex min-h-11 w-full items-center justify-center rounded-xl border px-3 font-bold" onClick={() => setRetryAttempt(attempt => attempt + 1)}>Retry contact details</button></div>}
           {ready?.seller && <p className="text-[13px] font-semibold text-[#0A3340]">{ready.seller}</p>}
           {ready && (!channel || channel === 'call') && (ready.phone ?
             <div className="kayard-contact-call space-y-1.5">

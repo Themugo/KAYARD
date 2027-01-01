@@ -161,6 +161,14 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
+      - name: Checkout exact tested commit
+        uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22.22.2'
+      - name: Public seller contact acceptance (read-only)
+        run: node scripts/verify-public-listing-contacts.mjs https://api.kayard.co.ke
       - name: Public API contract (unauthenticated)
         run: |
           set -e
@@ -230,6 +238,8 @@ jobs:
           DEPLOYMENT_URL=$(printf '%s\n' "$DEPLOY_OUTPUT" | grep -Eo 'https://[^[:space:]]+' | tail -n 1)
           test -n "$DEPLOYMENT_URL" || { echo "::error::Vercel did not return a usable HTTPS deployment URL"; exit 1; }
           echo "deployment_url=$DEPLOYMENT_URL" >> "$GITHUB_OUTPUT"
+      - name: Verify public seller contacts through canonical frontend
+        run: node scripts/verify-public-listing-contacts.mjs https://www.kayard.co.ke
       - name: Verify deployed production
         run: npm run verify:production
         env:

@@ -23,7 +23,7 @@ describe('admin audience panel', () => {
     render(<AdminAuctionAudiencePanel/>);
     const button=await screen.findByRole('button',{name:'Enable commitment-only auctions'});
     expect(button).toBeDisabled();
-    fireEvent.click(screen.getByRole('checkbox'));
+    fireEvent.click(screen.getByRole('checkbox', {name: /I confirm release checks and dealer account verification procedures are complete/}));
     fireEvent.click(button);
     await waitFor(()=>expect(auctionAdminAPI.updatePlatformPolicy).toHaveBeenCalledWith({...policy,allowCommitmentOnlyDealerAuctions:true}));
     expect(await screen.findByText(/Enabled: approved dealers/)).toBeInTheDocument();

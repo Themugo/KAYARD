@@ -110,6 +110,17 @@ describe('ContactSellerSheet (no account needed)', () => {
     await screen.findByText(/could not load the seller details/);
   });
 
+  it('recovers after the contact endpoint fails and never uses an unauthorized number as a fallback', async () => {
+    api.getCarById.mockResolvedValue(car('0712345678'));
+    api.getListingContactOptions.mockRejectedValueOnce(new Error('Route not found')).mockResolvedValueOnce({ sellerId: 'd', phone: '254712345678', whatsapp: '254712345678' });
+    open();
+    expect(await screen.findByText(/could not load the seller details/)).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /WhatsApp|Call/ })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: /Retry contact details/ }));
+    expect((await screen.findByRole('link', { name: /WhatsApp/ })).getAttribute('href')).toContain('https://wa.me/254712345678?text=');
+    expect(api.getListingContactOptions).toHaveBeenCalledTimes(2);
+  });
+
   it('normalises Kenyan numbers for WhatsApp', () => {
     expect(toWhatsAppNumber('0712 345 678')).toBe('254712345678');
     expect(toWhatsAppNumber('+254 712 345 678')).toBe('254712345678');

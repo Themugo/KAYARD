@@ -85,7 +85,7 @@ export async function recordListingInterest(req, res) {
   if (buyerId && (kind === "call_intent" || kind === "whatsapp_intent") && car.status === "available" && String(car.dealer_id) !== buyerId) {
     try {
       const contact = await resolveContact(car.id, sb); // same seller/listing eligibility as the contact options
-      if (contact) {
+      if (contact && (kind === "call_intent" ? contact.options.phone : contact.options.whatsapp)) {
         const { recordBuyerContactIntent } = await import("./leadService.js");
         await recordBuyerContactIntent({ buyerId, dealerId: String(car.dealer_id), vehicleId: car.id, channel: kind === "call_intent" ? "call" : "whatsapp", eventId });
         leadRecorded = true;

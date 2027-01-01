@@ -6,7 +6,7 @@ const svc = vi.hoisted(() => ({ fetchList: vi.fn(), getFavorites: vi.fn(), toggl
 vi.mock('../../services/auctionService', () => ({ fetchList: svc.fetchList }));
 vi.mock('../../services/favoriteApi', () => ({ getFavorites: svc.getFavorites, toggleFavorite: svc.toggleFavorite, FavoriteApiError: class extends Error {} }));
 import AuctionsView from '../../features/AuctionsView';
-const vehicle = (i: number, status='active') => ({id:`a${i}`,carId:`a${i}`,status,startingBid:100*i,highestBid:110*i,bidCount:status==='draft'?0:1,startTime:new Date(2026,0,i).toISOString(),endTime:new Date(2027,0,i).toISOString(),bidIncrement:10,allowBid:true,allowBuy:false,car:{title:`Vehicle ${i}`, brand:i%2?'Toyota':'Ford',model:'Test',bodyType:i%2?'SUV':'Pickup',location:i%2?'Nairobi':'Mombasa',fuel:'Diesel',transmission:'Automatic'}});
+const vehicle = (i: number, status='active') => ({id:`a${i}`,carId:`a${i}`,status,startingBid:100*i,highestBid:110*i,bidCount:status==='draft'?0:1,startTime:new Date(Date.now() + (status==='draft'?86400000:-86400000)).toISOString(),endTime:new Date(Date.now() + (status==='ended'?-1000:86400000 + i*60000)).toISOString(),bidIncrement:10,allowBid:true,allowBuy:false,car:{title:`Vehicle ${i}`, brand:i%2?'Toyota':'Ford',model:'Test',bodyType:i%2?'SUV':'Pickup',location:i%2?'Nairobi':'Mombasa',fuel:'Diesel',transmission:'Automatic'}});
 const Location = () => <output data-testid="location">{useLocation().pathname}</output>;
 const view = () => render(<MemoryRouter><AuctionsView user={null}/><Location/></MemoryRouter>);
 beforeEach(() => {window.history.replaceState({},'', '/?auctionTab=all');vi.clearAllMocks();svc.getFavorites.mockResolvedValue({favorites:[]});svc.fetchList.mockImplementation(async ({status,page})=>{
