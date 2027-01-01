@@ -26,7 +26,7 @@ def make(browser, width, theme, signed_in, events, clip=None):
     def handle(r):
         path = urlparse(r.request.url).path.rstrip('/')
         if path.endswith('/cars/' + car['id'] + '/contact-options'):
-            return r.fulfill(json={'success': True, 'data': {'sellerId': car['dealer_id'], 'phone': '254712345678', 'whatsapp': None}})
+            return r.fulfill(json={'success': True, 'data': {'sellerId': car['dealer_id'], 'phone': '254712345678', 'whatsapp': '254712345678'}})
         if path.endswith('/cars/' + car['id'] + '/interest'):
             events.append(r.request.post_data_json); return r.fulfill(json={'success': True, 'leadRecorded': signed_in})
         if path.endswith('/cars/' + car['id']): return r.fulfill(json={'success': True, 'data': car})
@@ -72,7 +72,10 @@ with sync_playwright() as p:
                     else: check(kinds == [], tag + ' guest honours DNT: %s' % kinds)
                     check(all(set(e) == {'eventId', 'kind'} for e in events), tag + ' no identity in payload')
                     # Mobile opens the combined sheet; desktop opens a channel-only sheet (Call alone), by design.
-                    if width < 768: check(sheet.get_by_text('has not enabled public WhatsApp').count() == 1, tag + ' WhatsApp honestly unavailable')
+                    if width < 768:
+                        wa = sheet.get_by_role('link', name='WhatsApp seller').get_attribute('href')
+                        check(wa.startswith('https://wa.me/254712345678?text='), tag + ' WhatsApp uses registered number')
+                        check(sheet.get_by_text('WhatsApp will say so').count() == 1, tag + ' not-on-WhatsApp note')
                     else: check(sheet.get_by_role('link', name='WhatsApp seller').count() == 0, tag + ' desktop call sheet is call-only')
                     check(sheet.get_by_role('button', name='Chat on KAYARD').count() == 1, tag + ' chat alternative present')
                     check(not page.evaluate('document.documentElement.scrollWidth>innerWidth+2'), tag + ' no horizontal overflow')

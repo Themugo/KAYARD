@@ -7,11 +7,3 @@ export async function getListingContactOptions(vehicleId: string): Promise<Listi
   if (response.success !== true || !response.data?.sellerId) throw new Error('Seller contact details are unavailable.');
   return response.data;
 }
-
-export async function publishListingWhatsApp(vehicleId: string, enabled: boolean): Promise<string | null> {
-  const response = await request<{ success: boolean; whatsapp: string | null }>(`/api/cars/${encodeURIComponent(vehicleId)}/public-whatsapp`, {
-    method: 'PUT', body: JSON.stringify({ enabled }),
-  });
-  if (response.success !== true) throw new Error('WhatsApp setting could not be confirmed.');
-  return response.whatsapp;
-}

@@ -3276,40 +3276,9 @@ paths:
         schema: {type: string, format: uuid}
       responses:
         '200':
-          description: Authorized call and explicitly opted-in WhatsApp channels
+          description: Call and WhatsApp channels, both using the seller's registered phone number
         '404':
           description: Listing or seller unavailable
-  /api/cars/{id}/public-whatsapp:
-    put:
-      tags: [Api]
-      summary: Set listing-specific public WhatsApp authorization
-      description: Listing owner only; uses the current verified account phone, never arbitrary input.
-      operationId: putApiCarsIdPublicWhatsapp
-      parameters:
-      - name: id
-        in: path
-        required: true
-        schema: {type: string, format: uuid}
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              required: [enabled]
-              properties:
-                enabled: {type: boolean}
-      responses:
-        '200':
-          description: Authorization state saved
-        '400':
-          description: Invalid setting or unverified phone
-        '401':
-          description: Authentication required
-        '403':
-          description: Listing owner authorization required
-        '409':
-          description: Listing changed
   /api/cars/{id}/interest:
     post:
       tags: [Api]

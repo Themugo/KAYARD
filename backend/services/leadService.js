@@ -371,15 +371,9 @@ export const findOrCreateLeadFromChat = async (chatId) => {
       throw new Error("Invalid chat participants");
     }
 
-    // One buyer + seller + vehicle = one open lead. A call/WhatsApp enquiry that already exists becomes the chat lead
-    // (same record, same history) instead of a parallel one. The lead business key stays (buyer, dealer, vehicle, source, reference).
-    const open = await findOpenLeadForListing(buyerId, dealerId, vehicleId);
-    if (open && ["phone", "whatsapp"].includes(String(open.source))) {
-      const adopted = await update("leads", open.id, { source: "chat", sourceReference: String(chatId), lastActivityAt: new Date().toISOString() });
-      await addTimelineEvent(open.id, "chat_started", buyerId, "buyer", "Buyer started a KAYARD chat about this vehicle", { chatId, previousSource: open.source });
-      return adopted || { ...open, source: "chat" };
-    }
-    return await createLead(buyerId, dealerId, vehicleId, "chat", chatId);
+    // One buyer + seller + vehicle = one open enquiry lead. A call/WhatsApp enquiry that already exists becomes the chat lead
+    // (same record, same history) instead of a parallel one.
+    return (await resolveEnquiryLead({ buyerId, dealerId, vehicleId, source: "chat", reference: String(chatId) })).lead;
   } catch (err) {
     logError("Failed to find or create lead from chat", err, { chatId });
     throw err;
@@ -390,11 +384,54 @@ export const findOrCreateLeadFromChat = async (chatId) => {
 // 📞 BUYER CONTACT INTENT (call / WhatsApp)
 // =============================
 
-/** The single open lead for this buyer + seller + vehicle (any source), or null. Sold/lost/archived leads do not count. */
+const ENQUIRY_SOURCES = ["chat", "phone", "whatsapp"];
+const isOpenLead = (l) => !l.archived && !["sold", "lost"].includes(String(l.stage));
+
+/** Open buyer enquiry leads (chat / call / WhatsApp) for this buyer + seller + vehicle, oldest first (id breaks ties). */
+const openEnquiryLeads = async (buyerId, dealerId, vehicleId) => {
+  const rows = await findAll("leads", { filters: { buyer: buyerId, dealer: dealerId, vehicle: vehicleId }, orderBy: "createdAt", ascending: true, limit: 50 });
+  return (rows || [])
+    .filter((l) => isOpenLead(l) && ENQUIRY_SOURCES.includes(String(l.source)))
+    .sort((x, y) => String(x.createdAt ?? x.created_at ?? "").localeCompare(String(y.createdAt ?? y.created_at ?? "")) || String(x.id).localeCompare(String(y.id)));
+};
+
+/** The single open enquiry lead for this buyer + seller + vehicle, or null. Sold/lost/archived and non-enquiry (auction/escrow) leads do not count. */
 export const findOpenLeadForListing = async (buyerId, dealerId, vehicleId) => {
   if (!buyerId || !dealerId || !vehicleId) return null;
-  const rows = await findAll("leads", { filters: { buyer: buyerId, dealer: dealerId, vehicle: vehicleId }, orderBy: "createdAt", ascending: true, limit: 20 });
-  return (rows || []).find((l) => !l.archived && !["sold", "lost"].includes(String(l.stage))) || null;
+  return (await openEnquiryLeads(buyerId, dealerId, vehicleId))[0] || null;
+};
+
+const adoptChatSource = async (lead, buyerId, chatId) => {
+  if (!["phone", "whatsapp"].includes(String(lead.source))) return lead;
+  const adopted = await update("leads", lead.id, { source: "chat", sourceReference: String(chatId), lastActivityAt: new Date().toISOString() });
+  await addTimelineEvent(lead.id, "chat_started", buyerId, "buyer", "Buyer started a KAYARD chat about this vehicle", { chatId, previousSource: lead.source });
+  return adopted || { ...lead, source: "chat", sourceReference: String(chatId) };
+};
+
+/**
+ * One open enquiry lead per buyer + seller + vehicle, whatever the channel and however many requests arrive at once.
+ * 1. Reuse an existing open enquiry lead (a call/WhatsApp lead becomes the chat lead when chat starts).
+ * 2. Otherwise create through the atomic RPC. Where the database cannot enforce uniqueness (hosted RPC/index not yet
+ *    upgraded), concurrent creators all insert; each then re-reads, the OLDEST lead wins, and every loser archives only the
+ *    duplicate it just created. Nothing else is ever touched, so no data is deleted and all callers converge on one lead.
+ */
+export const resolveEnquiryLead = async ({ buyerId, dealerId, vehicleId, source, reference = null }) => {
+  const existing = await findOpenLeadForListing(buyerId, dealerId, vehicleId);
+  if (existing) {
+    const lead = source === "chat" ? await adoptChatSource(existing, buyerId, reference) : existing;
+    return { lead, created: false };
+  }
+  const { lead: mine, created } = await resolveLead(buyerId, dealerId, vehicleId, source, reference);
+  if (!created) return { lead: mine, created: false };
+  const open = await openEnquiryLeads(buyerId, dealerId, vehicleId);
+  const canonical = open[0];
+  if (!canonical || String(canonical.id) === String(mine.id)) return { lead: mine, created: true };
+  try {
+    await update("leads", mine.id, { archived: true, notes: "Duplicate enquiry merged into an earlier lead for the same buyer and vehicle", lastActivityAt: new Date().toISOString() });
+    await addTimelineEvent(mine.id, "duplicate_merged", buyerId, "system", "Concurrent duplicate enquiry merged", { canonicalLeadId: canonical.id });
+  } catch (mergeError) { logError("Duplicate lead merge failed", mergeError, { leadId: mine.id, canonicalLeadId: canonical.id }); }
+  const lead = source === "chat" ? await adoptChatSource(canonical, buyerId, reference) : canonical;
+  return { lead, created: false, merged: true };
 };
 
 const CHANNEL_SOURCE = { call: "phone", whatsapp: "whatsapp" };
@@ -404,13 +441,13 @@ const CHANNEL_TEXT = {
 };
 
 /**
- * An authenticated buyer explicitly used Call or WhatsApp. Reuses the buyer's existing open lead for the vehicle, or creates one
- * through the same atomic path as chat. Idempotent per client event id; never records that a call or message actually happened.
+ * An authenticated buyer explicitly used Call or WhatsApp. Reuses the buyer's existing open enquiry lead for the vehicle, or
+ * creates one through the same atomic path as chat. Idempotent per client event id; never records that a call or message
+ * actually happened.
  */
 export const recordBuyerContactIntent = async ({ buyerId, dealerId, vehicleId, channel, eventId }) => {
   if (!CHANNEL_SOURCE[channel]) throw new Error("Unsupported contact channel");
-  let lead = await findOpenLeadForListing(buyerId, dealerId, vehicleId);
-  if (!lead) lead = await createLead(buyerId, dealerId, vehicleId, CHANNEL_SOURCE[channel], null);
+  const { lead } = await resolveEnquiryLead({ buyerId, dealerId, vehicleId, source: CHANNEL_SOURCE[channel], reference: null });
   if (eventId) {
     const seen = await findAll("lead_activities", { filters: { lead: lead.id, type: "contact_intent" }, orderBy: "createdAt", ascending: false, limit: 100 });
     if ((seen || []).some((a) => a?.metadata?.eventId === eventId)) return { lead, duplicate: true };
@@ -493,4 +530,5 @@ export default {
   findOrCreateLeadFromEscrow,
   findOpenLeadForListing,
   recordBuyerContactIntent,
+  resolveEnquiryLead,
 };

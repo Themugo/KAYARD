@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { MessageCircle, Phone, X, ChevronRight, Copy } from 'lucide-react';
 import { getCarById, mapBackendCarToVehicle } from '../../../services/vehicleApi';
-import { getListingContactOptions, publishListingWhatsApp } from '../../../services/listingContactApi';
+import { getListingContactOptions } from '../../../services/listingContactApi';
 import { recordListingInterest } from '../../../services/listingInterestApi';
 
 interface Props {
@@ -151,13 +151,11 @@ const ContactSellerSheet: React.FC<Props> = ({ vehicleId, title, onClose, onOpen
             </div>
             : <p className="text-sm text-[#475569]">This seller has not shared a phone number. You can still chat with the seller on KAYARD.</p>)}
           {ready && (!channel || channel === 'whatsapp') && (ready.whatsapp ?
+            <>
             <a href={`https://wa.me/${ready.whatsapp}?text=${message}`} target="_blank" rel="noopener noreferrer" onClick={() => void recordListingInterest(vehicleId, 'whatsapp_intent', { explicit })}
               className="kayard-contact-option flex min-h-11 items-center gap-2 rounded-xl border px-3 text-sm font-bold"><MessageCircle className="h-4 w-4" aria-hidden="true" /> WhatsApp seller <ChevronRight className="ml-auto h-4 w-4" aria-hidden="true" /></a>
-            : <p className="text-sm text-[#475569]">This seller has not enabled public WhatsApp contact. You can call or chat with the seller on KAYARD instead.</p>)}
-          {ready && isOwner && <button type="button" disabled={busy} onClick={() => void perform(async () => {
-            const whatsapp = await publishListingWhatsApp(vehicleId, !ready.whatsapp);
-            setState(prev => prev.status === 'ready' ? { ...prev, whatsapp: whatsapp || '' } : prev);
-          })} className="kayard-contact-option flex min-h-11 w-full items-center gap-2 rounded-xl border px-3 text-sm font-bold">{ready.whatsapp ? 'Remove public WhatsApp contact' : 'Publish my verified phone for WhatsApp'}</button>}
+              <p className="kayard-contact-wa-note text-xs text-[#475569]">Opens WhatsApp with the seller's registered number. If it is not on WhatsApp, WhatsApp will say so and you can call or chat on KAYARD instead.</p></>
+            : <p className="text-sm text-[#475569]">WhatsApp is not available because no seller number is listed. You can chat with the seller on KAYARD instead.</p>)}
           {ready && !isOwner && onMessageSeller && <button type="button" disabled={busy} onClick={() => void perform(onMessageSeller)} className="kayard-contact-option flex min-h-11 w-full items-center gap-2 rounded-xl border px-3 text-sm font-bold"><MessageCircle className="h-4 w-4" aria-hidden="true" />{busy ? 'Opening conversation…' : 'Chat on KAYARD'}<ChevronRight className="ml-auto h-4 w-4" aria-hidden="true" /></button>}
           {actionError && <p role="alert" className="text-sm font-bold text-red-700">{actionError}</p>}
           {onOpenListing && <button type="button" onClick={onOpenListing} className="kayard-contact-option flex min-h-11 w-full items-center justify-center gap-1.5 rounded-xl border border-[#B8D9D6] bg-white px-4 text-[13px] font-bold text-[#12576D] hover:bg-[#DDF4F0]">View full listing <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" /></button>}
