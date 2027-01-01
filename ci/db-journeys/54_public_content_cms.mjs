@@ -1,4 +1,4 @@
-// Public content CMS journey (About, How it works, Footer). Over real HTTP against the DISPOSABLE database it proves:
+// Public content CMS journey (About, How it works, Footer, Partners, Auto Services). Over real HTTP against the DISPOSABLE database it proves:
 //  - authorisation: anonymous, personal accounts, dealers and staff without MANAGE_SETTINGS cannot read drafts or write/publish;
 //  - draft/published separation: saving a draft changes nothing publicly; the public route returns the published copy only;
 //  - validation: markup, script URLs, unknown keys and off-list links are refused with field errors and nothing is stored;
@@ -27,11 +27,17 @@ const URLS = { pub: '/api/public-content/about', adm: '/api/public-content/admin
 
 // ---- 0. migration shape
 check('0. both tables exist with RLS on and no anon/authenticated grants', q(`select count(*) from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname='public' and c.relname in ('public_content_documents','public_content_revisions') and c.relrowsecurity`) === '2' && q(`select count(*) from information_schema.role_table_grants where table_name in ('public_content_documents','public_content_revisions') and grantee in ('anon','authenticated','PUBLIC')`) === '0', 'rls/grants');
-check('0. three seeded rows, nothing published', q(`select count(*) from public_content_documents`) === '3' && q(`select count(*) from public_content_documents where published is not null or draft is not null`) === '0', 'seed');
+const kinds = ['about', 'auto_services', 'footer', 'how_it_works', 'partners'];
+const seededKinds = q(`select kind from public_content_documents order by kind`).split('\n');
+check('0. exactly the five supported CMS documents are seeded, with no draft or published content',
+  seededKinds.join(',') === kinds.join(',') && q(`select count(*) from public_content_documents where published is not null or draft is not null`) === '0', seededKinds);
 
 // ---- 1. nothing published yet: public 404 (client falls back to built-in default)
-const p0 = await anon(URLS.pub);
-check('1. public route returns 404 when nothing is published', p0.status === 404, p0.status);
+for (const kind of kinds) {
+  const p0 = await anon('/api/public-content/' + kind);
+  check(`1. ${kind}: public route returns NOT_PUBLISHED when nothing is published`,
+    p0.status === 404 && p0.j?.code === 'NOT_PUBLISHED', [p0.status, p0.j?.code]);
+}
 check('1. unknown kind is refused', (await anon('/api/public-content/nope')).status === 404, 'kind');
 
 // ---- 2. authorisation

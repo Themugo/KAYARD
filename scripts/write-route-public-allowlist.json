@@ -1,5 +1,5 @@
 {
- "_comment": "Write routes with no authentication middleware in source. Each was inspected 2026-11-21 (see WRITE-ROUTE-SECURITY-AUDIT-20261121.md). A new entry needs a reviewer; do not append without inspecting the route.",
+ "_comment": "Write routes with no authentication middleware in source. Each was inspected (see WRITE-ROUTE-SECURITY-AUDIT-20261121.md and its dated addenda). A new entry needs a reviewer; do not append without inspecting the route.",
  "routes": [
   "routes/adSlotRoutes.js POST /:id/events",
   "routes/adminInspectionGovernanceRoutes.js POST /capabilities/:id/decision",
@@ -16,6 +16,7 @@
   "routes/authRoutes.js POST /reset-password",
   "routes/carRoutes.js POST /:id/click",
   "routes/carRoutes.js POST /:id/favorite",
+  "routes/carRoutes.js POST /:id/interest",
   "routes/cmsRoutes.js POST /analytics/track",
   "routes/cmsRoutes.js POST /faqs/:id/popularity",
   "routes/communicationWebhookRoutes.js POST /africastalking/status",

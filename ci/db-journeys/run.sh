@@ -170,6 +170,8 @@ if [ -z "${ONLY_JOURNEYS:-}" ] || case " $ONLY_JOURNEYS " in *" 82_auction_dual_
   $P -d "$DB" -f "$HERE/82_auction_dual_control.sql" >"$OUT/82_auction_dual_control.log" 2>&1
   rc=$?; echo "82_auction_dual_control exit=$rc" | tee -a "$OUT/summary.txt"; [ "$rc" = 0 ] || RC=1
 fi
+# Public interest is a narrowly reviewed write-route exception; certify its actual guest/lead boundaries, not just the static allowlist.
+if [ -z "${ONLY_JOURNEYS:-}" ] || case " $ONLY_JOURNEYS " in *" 84_listing_interest_authorization "*) true;; *) false;; esac; then KAYARD_CI_OUT="$OUT" run_j 84_listing_interest_authorization "$HERE" 84_listing_interest_authorization.mjs; fi
 # MUST run last: it drops the objects that are absent on the hosted project (a hosted-shaped schema) and then drives the whole owner lifecycle.
 [ -n "${ONLY_JOURNEYS:-}" ] || run_j 08_personal_listing_hosted_schema "$HERE" 08_personal_listing_hosted_schema.mjs
 echo "overall=$([ $RC = 0 ] && [ $FAILED_MIG = 0 ] && echo PASS || echo FAIL)" | tee -a "$OUT/summary.txt"

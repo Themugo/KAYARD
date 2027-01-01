@@ -41,6 +41,9 @@ jobs:
       - name: Validate Phase 6 release contract
         run: npm run validate:node-runtime-release-gate
 
+      - name: Test public seller contact deployment contract
+        run: node --test scripts/test-public-listing-contacts.mjs
+
       - name: Test production deployment contract
         run: node --test scripts/test-production-deployment-contract.mjs
 
@@ -53,6 +56,12 @@ jobs:
           npm run validate:production-verifier-contract
           npm run validate:deployment-runtime-drift
           npm run validate:vercel-ci
+          npm run validate:supabase-migrations
+          npm run validate:migration-hygiene
+          npm run validate:homepage-convergence
+          npm run validate:backend-boot
+          npm run validate:hero-mobile-assets
+          npm run validate:hero-admin-control
 
       - name: Validate frontend runtime contracts
         run: npm run validate:frontend-runtime-contracts
@@ -67,6 +76,11 @@ jobs:
         run: npm run validate:lucide-icon-exports
       - name: Build
         run: npm run build
+
+      - name: Validate production artifact
+        run: |
+          test -s dist/index.html && test -d dist/assets
+          npm run verify:dist
 
       - name: Upload build artifact
         uses: actions/upload-artifact@v4

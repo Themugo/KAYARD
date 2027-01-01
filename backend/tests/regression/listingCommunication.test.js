@@ -77,4 +77,38 @@ describe('public listing communication authorization', () => {
     expect(invalid.statusCode).toBe(400);
     expect(writes).toHaveLength(2);
   });
+  it.each(['draft', 'pending', 'hidden', 'reserved'])('does not record interest for a %s listing', async status => {
+    car.status = status;
+    const res = response();
+    await recordListingInterest({ params: { id: CAR }, body: { eventId: EVENT, kind: 'guest_saved' } }, res);
+    expect(res.statusCode).toBe(404);
+    expect(writes).toHaveLength(0);
+  });
+  it.each([{ approved: false }, { deleted_at: 'now' }, { dealer_id: null }])('does not write interest when listing is ineligible: %j', async override => {
+    Object.assign(car, override);
+    const res = response();
+    await recordListingInterest({ params: { id: CAR }, body: { eventId: EVENT, kind: 'guest_saved' } }, res);
+    expect(res.statusCode).toBe(404);
+    expect(writes).toHaveLength(0);
+  });
+  it('does not write interest for a missing listing or malformed event', async () => {
+    const req = { params: { id: CAR }, body: { eventId: 'malformed', kind: 'guest_saved' } };
+    const malformed = response();
+    await recordListingInterest(req, malformed);
+    expect(malformed.statusCode).toBe(400);
+    expect(from).not.toHaveBeenCalled();
+    car = null;
+    const missing = response();
+    await recordListingInterest({ ...req, body: { eventId: EVENT, kind: 'guest_saved' } }, missing);
+    expect(missing.statusCode).toBe(404);
+    expect(writes).toHaveLength(0);
+  });
+  it.each(['guest_saved', 'guest_removed', 'call_intent', 'whatsapp_intent'])('keeps anonymous %s scoped to an authoritative listing and never creates a lead', async kind => {
+    const res = response();
+    const body = { eventId: EVENT, kind, buyerId: OTHER, userId: OTHER, sellerId: OTHER, vehicleId: OTHER, identity: 'untrusted' };
+    await recordListingInterest({ params: { id: CAR }, body }, res);
+    expect(res.body).toEqual({ success: true, leadRecorded: false });
+    expect(writes).toEqual([['events', { id: interestEventId(EVENT, CAR, kind), user_id: null, event_type: `listing_${kind}`, target_id: CAR, data: { sellerId: OWNER } }, { onConflict: 'id', ignoreDuplicates: true }]]);
+    expect(from.mock.calls.map(([table]) => table)).toEqual(['cars', 'events']);
+  });
 });

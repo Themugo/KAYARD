@@ -63,6 +63,13 @@ describe('signed-in call and WhatsApp enquiries reach the seller lead record', (
     await call({ id: BUYER });
     expect(recordBuyerContactIntent).not.toHaveBeenCalled();
   });
+  it('does not record a contact lead without an authorized usable destination', async () => {
+    seller.phone = null;
+    await call({ id: BUYER }, 'whatsapp_intent');
+    seller.phone = 'invalid';
+    await call({ id: BUYER }, 'call_intent');
+    expect(recordBuyerContactIntent).not.toHaveBeenCalled();
+  });
   it('a lead failure never blocks the buyer from calling', async () => {
     recordBuyerContactIntent.mockRejectedValue(new Error('db down'));
     const res = response();

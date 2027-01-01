@@ -64,9 +64,10 @@ export async function recordListingInterest(req, res) {
     return res.status(400).json({ success: false, message: "Invalid interest event" });
   }
   const sb = getSupabase();
-  const { data: car, error } = await sb.from("cars").select("id,dealer_id,status,deleted_at").eq("id", req.params.id).maybeSingle();
+  const { data: car, error } = await sb.from("cars").select("id,dealer_id,status,approved,deleted_at").eq("id", req.params.id).maybeSingle();
   if (error) throw error;
-  if (!car || car.deleted_at || !["available", "sold"].includes(car.status) || !car.dealer_id) {
+  // Match the contact-options approval boundary even if a legacy row is marked available.
+  if (!car || car.deleted_at || car.approved === false || !["available", "sold"].includes(car.status) || !car.dealer_id) {
     return res.status(404).json({ success: false, message: "Car not found" });
   }
   // Existing events table and its primary key are the concurrency/idempotency boundary.
@@ -85,7 +86,7 @@ export async function recordListingInterest(req, res) {
   if (buyerId && (kind === "call_intent" || kind === "whatsapp_intent") && car.status === "available" && String(car.dealer_id) !== buyerId) {
     try {
       const contact = await resolveContact(car.id, sb); // same seller/listing eligibility as the contact options
-      if (contact) {
+      if (contact && (kind === "call_intent" ? contact.options.phone : contact.options.whatsapp)) {
         const { recordBuyerContactIntent } = await import("./leadService.js");
         await recordBuyerContactIntent({ buyerId, dealerId: String(car.dealer_id), vehicleId: car.id, channel: kind === "call_intent" ? "call" : "whatsapp", eventId });
         leadRecorded = true;

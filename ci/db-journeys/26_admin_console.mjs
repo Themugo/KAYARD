@@ -26,11 +26,19 @@ const acc = await member.raw('/api/dealer-platform/team/accept', { method: 'POST
 check('setup: dealer invited and enrolled a team member', [200, 201].includes(inv.status) && [200, 201].includes(acc.status), [inv.status, acc.status]);
 
 // ---- 1. activeStaff is authoritative and scoped
-// /admin/stats is cached (CACHE_TTL.STATS = 300 s, ONE shared key). Start from a known-empty cache so every figure below is exact, not "<= database".
+// /admin/stats uses a 300 s cache partitioned by effective metric permissions. Start from known-empty partitions.
 const RP = process.env.REDIS_PORT || '6391';
 const rc = (...a) => execFileSync('redis-cli', ['-h', '127.0.0.1', '-p', RP, ...a], { encoding: 'utf8' }).trim();
-const statsKey = () => rc('--scan', '--pattern', 'cache:GET:/api/admin/stats*').split('\n').filter(Boolean)[0];
+const statsKeys = () => [...new Set(rc('--scan', '--pattern', 'cache:GET:/api/admin/stats:v2:*').split('\n').filter(Boolean))].sort();
 for (const k of rc('--scan', '--pattern', 'cache:GET:/api/admin/stats*').split('\n').filter(Boolean)) rc('del', k);
+// The HTTP cache hook writes asynchronously; allow a bounded wait for the real Redis write.
+async function waitForCache(predicate) {
+  for (let i = 0; i < 40; i++) {
+    if (predicate()) return true;
+    await new Promise(resolve => setTimeout(resolve, 50));
+  }
+  return predicate();
+}
 const NONPURGE = "('ghost_checker','moderator','ad_manager','marketing','escrow_officer','technical_support','hr','accounts','admin','superadmin','webhoist')";
 const dbCounted = () => Number(q(`select count(*) from users where email_verified or role in ${NONPURGE}`)); // totalUsers excludes unverified self-registered accounts by design
 const s1 = await own.raw('/api/admin/stats');
@@ -39,12 +47,38 @@ check('1. /admin/stats returns activeStaff equal to the database count of non-ba
 check('1. activeStaff is not listed as unavailable when readable', !(s1.j?.unavailable || []).includes('activeStaff'), s1.j?.unavailable);
 const dbAll = dbCounted();
 check('1. totalUsers equals the database count of verified accounts + staff EXACTLY on a fresh cache; activeStaff is a strict subset (dealers, personal accounts and team members not counted)', s1.j.stats.totalUsers === dbAll && s1.j.stats.activeStaff < s1.j.stats.totalUsers, [s1.j.stats.activeStaff, s1.j.stats.totalUsers, dbAll]);
-const modBefore = (await moderator.raw('/api/admin/stats')).j?.stats?.activeStaff; 
-check('1. ordinary platform staff can read the dashboard stats (any-staff gate)', typeof modBefore === 'number', modBefore);
+const ownerCacheReady = await waitForCache(() => statsKeys().length === 1);
+const [ownerKey = 'missing-owner-cache-key'] = statsKeys();
+const ttl0 = Number(rc('ttl', ownerKey));
+check('1b. the owner stats tile is cached in exactly one permission partition with TTL at most 300 s', ownerCacheReady && statsKeys().length === 1 && ttl0 > 0 && ttl0 <= 300, ttl0);
+
+const modBefore = await moderator.raw('/api/admin/stats');
+const modStats = modBefore.j?.stats;
+const restrictedMetrics = { activeStaff: 'activeStaff', totalUsers: 'totalUsers', totalRevenue: 'revenueAgg', totalEscrows: 'totalEscrows', totalCars: 'totalCars' };
+check('1. ordinary platform staff can read their permitted dashboard metrics, but restricted totals are null (not outages)', modBefore.status === 200 && modBefore.j?.success === true &&
+  Object.entries(restrictedMetrics).every(([field, metric]) => modStats?.[field] === null && modBefore.j?.restricted?.includes(metric) && !modBefore.j?.unavailable?.includes(metric)) &&
+  typeof modStats?.pendingReviews === 'number' && typeof modStats?.activeAlerts === 'number' &&
+  !modBefore.j?.restricted?.includes('pendingReviews') && !modBefore.j?.unavailable?.includes('pendingReviews'),
+  [modBefore.status, modStats, modBefore.j?.restricted, modBefore.j?.unavailable]);
+
+// Distinguish the cache partitions by observing the keys created by each real authenticated request.
+const modCacheReady = await waitForCache(() => statsKeys().length === 2);
+const [modKey = 'missing-moderator-cache-key'] = statsKeys().filter(k => k !== ownerKey);
+const readCache = key => JSON.parse(rc('get', key) || 'null');
+const cachedOwner = readCache(ownerKey);
+const cachedMod = readCache(modKey);
+check('1b. the moderator gets a distinct permission cache; neither partition contains the other role’s payload',
+  modCacheReady && statsKeys().length === 2 && ownerKey !== modKey && Number(rc('ttl', modKey)) > 0 && Number(rc('ttl', modKey)) <= 300 &&
+  cachedOwner?.stats?.activeStaff === dbStaff && cachedOwner?.stats?.totalUsers === dbAll &&
+  cachedMod?.stats?.activeStaff === null && cachedMod?.stats?.totalUsers === null && cachedMod?.restricted?.includes('activeStaff'), statsKeys());
+const ownerAgain = await own.raw('/api/admin/stats');
+const modAgain = await moderator.raw('/api/admin/stats');
+check('1b. both authenticated cache hits retain their individual access scope',
+  ownerAgain.headers.get('x-cache') === 'HIT' && modAgain.headers.get('x-cache') === 'HIT' &&
+  ownerAgain.j?.stats?.activeStaff === dbStaff && ownerAgain.j?.stats?.totalUsers === dbAll &&
+  modAgain.j?.stats?.activeStaff === null && modAgain.j?.stats?.totalUsers === null && modAgain.j?.restricted?.includes('activeStaff'), [ownerAgain.status, modAgain.status]);
 
 // ---- 1b. documented caching behaviour: populate -> lag within TTL -> invalidation -> expiry (eventual consistency); user-status changes show after refresh
-const ttl0 = Number(rc('ttl', statsKey()));
-check('1b. the stats tile is cached under ONE shared key with a TTL of at most 300 s', !!statsKey() && ttl0 > 0 && ttl0 <= 300, ttl0);
 const stale = { users: s1.j.stats.totalUsers, staff: s1.j.stats.activeStaff };
 const extra = [await makeUser({ tag: 'c1' }), await makeUser({ tag: 'c2' })]; // two verified personal accounts
 const tmpStaff = await makeUser({ tag: 'cs26', dbRole: 'moderator' });          // a platform staff account that will be banned below
@@ -52,19 +86,21 @@ const dbNow = dbCounted();
 check('1b. precondition: the database moved ahead of the cache', dbNow === stale.users + 3, [dbNow, stale.users]);
 const lag = (await own.raw('/api/admin/stats')).j.stats;
 check('1b. WITHIN the TTL the cached tile is served unchanged (documented lag, exact)', lag.totalUsers === stale.users && lag.activeStaff === stale.staff, [lag.totalUsers, stale.users]);
-rc('del', statsKey());
+rc('del', ownerKey);
+check('1b. invalidation removes the owner partition without deleting the moderator partition', rc('exists', ownerKey) === '0' && rc('exists', modKey) === '1', statsKeys());
 const fresh = (await own.raw('/api/admin/stats')).j.stats;
 check('1b. after INVALIDATION (key deleted) the next request returns the exact database counts', fresh.totalUsers === dbNow && fresh.activeStaff === stale.staff + 1, [fresh.totalUsers, dbNow, fresh.activeStaff, stale.staff]);
+check('1b. the refreshed owner payload is stored under the same permission partition', await waitForCache(() => readCache(ownerKey)?.stats?.activeStaff === stale.staff + 1), statsKeys());
 // a user STATUS change (ban) is invisible until the cache is refreshed, then exact
 q(`update users set is_banned=true where id='${tmpStaff.id}'`);
 const dbStaffNow = Number(q(`select count(*) from users where role in ${STAFF} and is_banned=false`));
 const stillCached = (await own.raw('/api/admin/stats')).j.stats;
 check('1b. a ban does not show while the tile is cached', stillCached.activeStaff === stale.staff + 1 && dbStaffNow === stale.staff, [stillCached.activeStaff, dbStaffNow]);
-rc('expire', statsKey(), '1'); await new Promise((r) => setTimeout(r, 2200));   // EXPIRY (TTL elapses) rather than deletion
-check('1b. the cache key really expired', rc('--scan', '--pattern', 'cache:GET:/api/admin/stats*') === '', rc('--scan', '--pattern', 'cache:GET:/api/admin/stats*'));
+rc('expire', ownerKey, '1'); await new Promise((r) => setTimeout(r, 2200));   // EXPIRY (TTL elapses) rather than deletion
+check('1b. the owner cache key really expired; the moderator partition remains isolated', rc('exists', ownerKey) === '0' && rc('exists', modKey) === '1', statsKeys());
 const afterExpiry = (await own.raw('/api/admin/stats')).j.stats;
 check('1b. after EXPIRY the banned staff account is excluded: activeStaff === database (not-banned filter observable live) and totalUsers unchanged', afterExpiry.activeStaff === dbStaffNow && afterExpiry.totalUsers === dbNow, [afterExpiry.activeStaff, dbStaffNow]);
-check('1b. the refreshed tile is cached again with a fresh TTL', Number(rc('ttl', statsKey())) > 200, rc('ttl', statsKey()));
+check('1b. the refreshed owner tile is cached again with a fresh TTL and exact database value', await waitForCache(() => Number(rc('ttl', ownerKey)) > 200 && readCache(ownerKey)?.stats?.activeStaff === dbStaffNow), rc('ttl', ownerKey));
 void extra;
 
 // ---- 2. backend refuses non-staff identities (not UI hiding)

@@ -23,7 +23,21 @@ describe("listing path readiness", () => {
     for (const [fn, , migration] of REQUIRED_FUNCTIONS) {
       const file = path.join(migrations, migration);
       expect(fs.existsSync(file)).toBe(true);
-      expect(fs.readFileSync(file, "utf8")).toContain(fn);
+      // Read the original bytes, not the test setup's final-schema name projection.
+      const creation = fs.readFileSync(file).toString("utf8");
+      if (fn === "kayard_create_dealer_listing_atomic") {
+        // Historical migrations are immutable: the function was introduced
+        // under its original name and renamed by the later identifier migration.
+        expect(creation).toContain("CREATE OR REPLACE FUNCTION public.kayad_create_dealer_listing_atomic(");
+        const rename = "20261220120000_kayard_identifier_rename.sql";
+        expect(rename > migration).toBe(true);
+        const renameSQL = fs.readFileSync(path.join(migrations, rename), "utf8");
+        expect(renameSQL).toContain("p.proname LIKE 'kayad%'");
+        expect(renameSQL).toContain("v_new := 'kayard' || substr(r.proname, 6);");
+        expect(renameSQL).toContain("EXECUTE format('ALTER FUNCTION public.%I(%s) RENAME TO %I', r.proname, r.args, v_new);");
+      } else {
+        expect(creation).toContain(fn);
+      }
     }
   });
 
