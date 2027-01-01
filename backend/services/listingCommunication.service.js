@@ -3,6 +3,7 @@ import { createHash } from "node:crypto";
 import { getSupabase } from "../utils/supabase.js";
 import { PUBLIC_VEHICLE_POLICY } from "../utils/publicVehicleProjection.js";
 import { formatPhone } from "../utils/format.js";
+import { logError } from "../utils/logger.js";
 
 const sellerRoles = new Set(["dealer", "user", "individual_seller"]);
 const restrictedStates = new Set(["suspended", "banned", "deactivated", "deleted"]);
@@ -107,5 +108,21 @@ export async function recordListingInterest(req, res) {
     data: { sellerId: car.dealer_id },
   }, { onConflict: "id", ignoreDuplicates: true });
   if (writeError) throw writeError;
-  return res.json({ success: true });
+  // A signed-in buyer who explicitly chose Call or WhatsApp is an enquiry, not anonymous interest: link it to the seller's existing
+  // lead record. Guests stay anonymous (no identity is stored). Failure here never blocks the buyer from calling or messaging.
+  let leadRecorded = false;
+  const buyerId = req.user?.id ? String(req.user.id) : null;
+  if (buyerId && (kind === "call_intent" || kind === "whatsapp_intent") && car.status === "available" && String(car.dealer_id) !== buyerId) {
+    try {
+      const contact = await resolveContact(car.id, sb); // same seller/listing eligibility as the contact options
+      if (contact) {
+        const { recordBuyerContactIntent } = await import("./leadService.js");
+        await recordBuyerContactIntent({ buyerId, dealerId: String(car.dealer_id), vehicleId: car.id, channel: kind === "call_intent" ? "call" : "whatsapp", eventId });
+        leadRecorded = true;
+      }
+    } catch (leadError) {
+      logError("Contact intent could not be linked to a lead", leadError, { carId: car.id, kind });
+    }
+  }
+  return res.json({ success: true, leadRecorded });
 }

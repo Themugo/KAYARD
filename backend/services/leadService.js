@@ -371,11 +371,52 @@ export const findOrCreateLeadFromChat = async (chatId) => {
       throw new Error("Invalid chat participants");
     }
 
+    // One buyer + seller + vehicle = one open lead. A call/WhatsApp enquiry that already exists becomes the chat lead
+    // (same record, same history) instead of a parallel one. The lead business key stays (buyer, dealer, vehicle, source, reference).
+    const open = await findOpenLeadForListing(buyerId, dealerId, vehicleId);
+    if (open && ["phone", "whatsapp"].includes(String(open.source))) {
+      const adopted = await update("leads", open.id, { source: "chat", sourceReference: String(chatId), lastActivityAt: new Date().toISOString() });
+      await addTimelineEvent(open.id, "chat_started", buyerId, "buyer", "Buyer started a KAYARD chat about this vehicle", { chatId, previousSource: open.source });
+      return adopted || { ...open, source: "chat" };
+    }
     return await createLead(buyerId, dealerId, vehicleId, "chat", chatId);
   } catch (err) {
     logError("Failed to find or create lead from chat", err, { chatId });
     throw err;
   }
+};
+
+// =============================
+// 📞 BUYER CONTACT INTENT (call / WhatsApp)
+// =============================
+
+/** The single open lead for this buyer + seller + vehicle (any source), or null. Sold/lost/archived leads do not count. */
+export const findOpenLeadForListing = async (buyerId, dealerId, vehicleId) => {
+  if (!buyerId || !dealerId || !vehicleId) return null;
+  const rows = await findAll("leads", { filters: { buyer: buyerId, dealer: dealerId, vehicle: vehicleId }, orderBy: "createdAt", ascending: true, limit: 20 });
+  return (rows || []).find((l) => !l.archived && !["sold", "lost"].includes(String(l.stage))) || null;
+};
+
+const CHANNEL_SOURCE = { call: "phone", whatsapp: "whatsapp" };
+const CHANNEL_TEXT = {
+  call: "Buyer opened the call option for this vehicle (an intent to call, not a confirmed call)",
+  whatsapp: "Buyer opened WhatsApp for this vehicle (an intent to message, not a confirmed message)",
+};
+
+/**
+ * An authenticated buyer explicitly used Call or WhatsApp. Reuses the buyer's existing open lead for the vehicle, or creates one
+ * through the same atomic path as chat. Idempotent per client event id; never records that a call or message actually happened.
+ */
+export const recordBuyerContactIntent = async ({ buyerId, dealerId, vehicleId, channel, eventId }) => {
+  if (!CHANNEL_SOURCE[channel]) throw new Error("Unsupported contact channel");
+  let lead = await findOpenLeadForListing(buyerId, dealerId, vehicleId);
+  if (!lead) lead = await createLead(buyerId, dealerId, vehicleId, CHANNEL_SOURCE[channel], null);
+  if (eventId) {
+    const seen = await findAll("lead_activities", { filters: { lead: lead.id, type: "contact_intent" }, orderBy: "createdAt", ascending: false, limit: 100 });
+    if ((seen || []).some((a) => a?.metadata?.eventId === eventId)) return { lead, duplicate: true };
+  }
+  await addTimelineEvent(lead.id, "contact_intent", buyerId, "buyer", CHANNEL_TEXT[channel], { channel, eventId: eventId || null });
+  return { lead, duplicate: false };
 };
 
 // =============================
@@ -450,4 +491,6 @@ export default {
   findOrCreateLeadFromChat,
   findOrCreateLeadFromAuction,
   findOrCreateLeadFromEscrow,
+  findOpenLeadForListing,
+  recordBuyerContactIntent,
 };
