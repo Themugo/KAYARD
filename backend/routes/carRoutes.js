@@ -291,7 +291,7 @@ router.post(
 // Independent public listing communications; never expose or accept arbitrary recipient contacts.
 router.get("/:id/contact-options", optionalAuth, validateObjectId, requirePublicListing, asyncHandler(getListingContactOptions));
 router.put("/:id/public-whatsapp", protect, createLimiter, validateObjectId, asyncHandler(setListingWhatsApp));
-router.post("/:id/interest", createLimiter, validateObjectId, requirePublicListing, asyncHandler(recordListingInterest));
+router.post("/:id/interest", optionalAuth, createLimiter, validateObjectId, requirePublicListing, asyncHandler(recordListingInterest));
 
 // ❤️ TRACK FAVORITE (rate-limited, optional auth to prevent bot inflation)
 router.post(

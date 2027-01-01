@@ -31,6 +31,18 @@ describe('ContactSellerSheet (no account needed)', () => {
     expect(wa.getAttribute('href')).toContain('https://wa.me/254712345678?text=');
   });
 
+  it('shows the authorized number with a copy action so desktop visitors can call without a tel: handler', async () => {
+    api.getCarById.mockResolvedValue(car('0712345678'));
+    api.getListingContactOptions.mockResolvedValue({ sellerId: 'd', phone: '254712345678', whatsapp: null });
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
+    open();
+    expect(await screen.findByTestId('seller-phone')).toHaveTextContent('+254 712 345 678');
+    fireEvent.click(screen.getByRole('button', { name: /Copy number/ }));
+    await waitFor(() => expect(writeText).toHaveBeenCalledWith('+254712345678'));
+    expect(await screen.findByText('Number copied.')).toBeInTheDocument();
+  });
+
   it('preserves canonical international contact digits returned by the server', async () => {
     api.getCarById.mockResolvedValue(car('+44 7700 900000'));
     api.getListingContactOptions.mockResolvedValue({ sellerId: 'd', phone: '447700900000', whatsapp: '447700900000' });

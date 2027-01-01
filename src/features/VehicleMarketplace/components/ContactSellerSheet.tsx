@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { MessageCircle, Phone, X, ChevronRight } from 'lucide-react';
+import { MessageCircle, Phone, X, ChevronRight, Copy } from 'lucide-react';
 import { getCarById, mapBackendCarToVehicle } from '../../../services/vehicleApi';
 import { getListingContactOptions, publishListingWhatsApp } from '../../../services/listingContactApi';
 import { recordListingInterest } from '../../../services/listingInterestApi';
@@ -32,6 +32,10 @@ export const toWhatsAppNumber = (raw: string): string => {
 const fromAuthorizedContact = (raw: string | null): string =>
   raw && /^[1-9]\d{7,14}$/.test(raw) ? raw : toWhatsAppNumber(raw || '');
 
+/** "254712345678" -> "+254 712 345 678" for display only; the tel: link and copy action use the canonical digits. */
+export const formatPhoneForDisplay = (digits: string): string =>
+  /^254\d{9}$/.test(digits) ? `+254 ${digits.slice(3, 6)} ${digits.slice(6, 9)} ${digits.slice(9)}` : `+${digits}`;
+
 /**
  * Direct contact for a listing: no account needed. Reads the public listing record and offers
  * Call and WhatsApp when the seller shares a number; otherwise says so and points to the listing.
@@ -42,6 +46,7 @@ const ContactSellerSheet: React.FC<Props> = ({ vehicleId, title, onClose, onOpen
   const [busy, setBusy] = useState(false);
   const actionPending = useRef(false);
   const [actionError, setActionError] = useState('');
+  const [copyState, setCopyState] = useState<'idle' | 'copied' | 'failed'>('idle');
 
   const panelRef = useRef<HTMLDivElement>(null);
   const onCloseRef = useRef(onClose);
@@ -94,6 +99,22 @@ const ContactSellerSheet: React.FC<Props> = ({ vehicleId, title, onClose, onOpen
   const ready = state.status === 'ready' ? state : null;
   const isOwner = Boolean(ready && viewerId === ready.sellerId);
   const message = encodeURIComponent(`Hello, I am interested in the ${ready?.vehicleTitle || title} listed on KAYARD.KE. Is it still available? Ref: ${vehicleId}. https://kayard.co.ke/cars/${encodeURIComponent(vehicleId)}`);
+  const explicit = Boolean(viewerId);
+  const copyNumber = async (digits: string) => {
+    let ok = false;
+    try {
+      if (navigator.clipboard?.writeText) { await navigator.clipboard.writeText(`+${digits}`); ok = true; }
+    } catch { /* fall through to the manual fallback */ }
+    if (!ok) {
+      try {
+        const area = document.createElement('textarea');
+        area.value = `+${digits}`; area.setAttribute('readonly', ''); area.style.position = 'fixed'; area.style.opacity = '0';
+        document.body.appendChild(area); area.select(); ok = document.execCommand('copy'); document.body.removeChild(area);
+      } catch { ok = false; }
+    }
+    setCopyState(ok ? 'copied' : 'failed');
+    if (ok) void recordListingInterest(vehicleId, 'call_intent', { explicit });
+  };
   const perform = async (action: () => void | Promise<void>) => {
     if (actionPending.current) return;
     actionPending.current = true;
@@ -119,13 +140,20 @@ const ContactSellerSheet: React.FC<Props> = ({ vehicleId, title, onClose, onOpen
           {state.status === 'error' && <p role="status" className="kayard-contact-error rounded-xl bg-[#F6FAF9] p-3 text-sm text-[#475569]">We could not load the seller details. Please try again in a moment.</p>}
           {ready?.seller && <p className="text-[13px] font-semibold text-[#0A3340]">{ready.seller}</p>}
           {ready && (!channel || channel === 'call') && (ready.phone ?
-            <a href={`tel:+${ready.phone}`} onClick={() => void recordListingInterest(vehicleId, 'call_intent')}
-              className="kayard-contact-option flex min-h-11 items-center gap-2 rounded-xl border px-3 text-sm font-bold"><Phone className="h-4 w-4" aria-hidden="true" /> Call seller <ChevronRight className="ml-auto h-4 w-4" aria-hidden="true" /></a>
-            : <p className="text-sm text-[#475569]">This seller has not shared a phone number.</p>)}
+            <div className="kayard-contact-call space-y-1.5">
+              <a href={`tel:+${ready.phone}`} onClick={() => void recordListingInterest(vehicleId, 'call_intent', { explicit })}
+                className="kayard-contact-option flex min-h-11 items-center gap-2 rounded-xl border px-3 text-sm font-bold"><Phone className="h-4 w-4" aria-hidden="true" /> Call seller <ChevronRight className="ml-auto h-4 w-4" aria-hidden="true" /></a>
+              <div className="flex min-h-11 items-center justify-between gap-2 rounded-xl bg-[#F6FAF9] px-3 text-sm">
+                <span data-testid="seller-phone" className="font-bold tabular-nums text-[#0A3340]">{formatPhoneForDisplay(ready.phone)}</span>
+                <button type="button" onClick={() => void copyNumber(ready.phone)} className="kayard-contact-copy inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2 text-[13px] font-bold text-[#12576D]"><Copy className="h-4 w-4" aria-hidden="true" />Copy number</button>
+              </div>
+              <p role="status" className="min-h-[1.25rem] text-xs text-[#475569]">{copyState === 'copied' ? 'Number copied.' : copyState === 'failed' ? 'Could not copy. Select the number above instead.' : ''}</p>
+            </div>
+            : <p className="text-sm text-[#475569]">This seller has not shared a phone number. You can still chat with the seller on KAYARD.</p>)}
           {ready && (!channel || channel === 'whatsapp') && (ready.whatsapp ?
-            <a href={`https://wa.me/${ready.whatsapp}?text=${message}`} target="_blank" rel="noopener noreferrer" onClick={() => void recordListingInterest(vehicleId, 'whatsapp_intent')}
+            <a href={`https://wa.me/${ready.whatsapp}?text=${message}`} target="_blank" rel="noopener noreferrer" onClick={() => void recordListingInterest(vehicleId, 'whatsapp_intent', { explicit })}
               className="kayard-contact-option flex min-h-11 items-center gap-2 rounded-xl border px-3 text-sm font-bold"><MessageCircle className="h-4 w-4" aria-hidden="true" /> WhatsApp seller <ChevronRight className="ml-auto h-4 w-4" aria-hidden="true" /></a>
-            : <p className="text-sm text-[#475569]">This seller has not enabled public WhatsApp contact.</p>)}
+            : <p className="text-sm text-[#475569]">This seller has not enabled public WhatsApp contact. You can call or chat with the seller on KAYARD instead.</p>)}
           {ready && isOwner && <button type="button" disabled={busy} onClick={() => void perform(async () => {
             const whatsapp = await publishListingWhatsApp(vehicleId, !ready.whatsapp);
             setState(prev => prev.status === 'ready' ? { ...prev, whatsapp: whatsapp || '' } : prev);
