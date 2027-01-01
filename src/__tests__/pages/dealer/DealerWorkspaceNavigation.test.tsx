@@ -305,6 +305,64 @@ describe('Dealer workspace navigation (Phase 14.2)', () => {
     expect(await screen.findByRole('heading', { level: 2, name: 'Inventory' })).toBeTruthy();
   });
 
+  // Reproduce the real browser race: React mounts before the cookie session resolves.
+  // Let the signed-out placeholder finish its effects before supplying the approved session.
+  it.each([
+    ['leads', 'Leads Centre', 'leads'],
+    ['customers', 'Customers Centre', 'customers'],
+    ['banking', 'Payouts & banking', 'banking'],
+    ['pipeline', 'Leads Centre', 'leads'],
+  ])('preserves the %s deep link through delayed session verification', async (section, heading, active) => {
+    const api = await import('../../../services/dealerPlatformApi');
+    const vehicles = await import('../../../services/vehicleApi');
+    vi.mocked(api.getCommandCentre).mockClear();
+    vi.mocked(api.getDealerDashboard).mockClear();
+    vi.mocked(api.getLeads).mockClear();
+    vi.mocked(api.getCustomers).mockClear();
+    vi.mocked(vehicles.getMyListings).mockClear();
+    const href = '/?nav=dealer-dashboard&section=' + section;
+    window.history.replaceState({}, '', href);
+    const props = { onOpenAuth: vi.fn(), onNavigate: vi.fn() };
+    const { rerender, container } = render(<DealerDashboard user={null} {...props} />);
+    expect(await screen.findByText('Sign in to manage your dealership.')).toBeTruthy();
+    // The request has not been authorized: no section or private API is accessible.
+    expect(container.querySelector('[data-dealer-section]')).toBeNull();
+    expect(api.getCommandCentre).not.toHaveBeenCalled();
+    expect(api.getDealerDashboard).not.toHaveBeenCalled();
+    expect(api.getLeads).not.toHaveBeenCalled();
+    expect(api.getCustomers).not.toHaveBeenCalled();
+    expect(vehicles.getMyListings).not.toHaveBeenCalled();
+    expect(window.location.pathname + window.location.search).toBe(href);
+
+    rerender(<DealerDashboard user={user} {...props} />);
+    expect(await screen.findByRole('heading', { level: 2, name: heading })).toBeTruthy();
+    expect(container.querySelector('[data-dealer-section]')?.getAttribute('data-dealer-section')).toBe(active);
+    expect(window.location.pathname + window.location.search).toBe(href);
+  });
+
+  it('retains a gated deep link after an unavailable approval check but unlocks only on verified approval', async () => {
+    const api = await import('../../../services/dealerPlatformApi');
+    vi.mocked(api.getLeads).mockClear();
+    vi.mocked(api.getCustomers).mockClear();
+    vi.mocked(api.getDealerDashboard).mockRejectedValueOnce(Object.assign(new Error('temporary outage'), { status: 503 }));
+    vi.mocked(api.getCommandCentre).mockRejectedValueOnce(Object.assign(new Error('temporary outage'), { status: 503 }));
+    const href = '/?nav=dealer-dashboard&section=customers';
+    window.history.replaceState({}, '', href);
+    const props = { onOpenAuth: vi.fn(), onNavigate: vi.fn() };
+    const { rerender, container } = render(<DealerDashboard user={{ ...user, dealerApprovalStatus: 'unavailable' }} {...props} />);
+    expect(await screen.findByText(/could not confirm your dealer approval status/i)).toBeTruthy();
+    // Await the settled failed dashboard, rather than just its initial loading render.
+    await screen.findByText('Could not load your dashboard. Please try again.');
+    expect(container.querySelector('[data-dealer-section]')?.getAttribute('data-dealer-section')).toBe('overview');
+    expect(api.getLeads).not.toHaveBeenCalled();
+    expect(api.getCustomers).not.toHaveBeenCalled();
+    expect(window.location.pathname + window.location.search).toBe(href);
+
+    rerender(<DealerDashboard user={user} {...props} />);
+    expect(await screen.findByRole('heading', { level: 2, name: 'Customers Centre' })).toBeTruthy();
+    expect(window.location.pathname + window.location.search).toBe(href);
+  });
+
   it('an approved dealer whose session lacks the approval projection keeps a deep link (no bounce to the overview)', async () => {
     window.history.replaceState({}, '', '/?nav=dealer-dashboard&section=team');
     const partial = { id: 'd1', name: 'Amani Motors', role: 'dealer', status: 'approved', accessState: 'active' };

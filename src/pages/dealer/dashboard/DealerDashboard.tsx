@@ -965,9 +965,11 @@ function DealerWorkspace({ user, onOpenAuth, onNavigate }) {
   const [closedGroups, setClosedGroups] = useState<string[]>(() => { try { const v = JSON.parse(window.localStorage.getItem('kayard.dealer.navClosed') || '[]'); return Array.isArray(v) ? v.filter((x) => typeof x === 'string') : []; } catch { return []; } });
   const toggleNavGroup = (id: string) => setClosedGroups((prev) => { const next = prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]; try { window.localStorage.setItem('kayard.dealer.navClosed', JSON.stringify(next)); } catch { /* optional convenience */ } return next; });
   useEffect(() => {
-    // An unresolved status (projection missing, dashboard still loading) must not bounce an approved dealer off a deep link or refresh.
-    const statusStillResolving = dealerApprovalStatus === 'unavailable' && loading;
-    if (!dealerApprovalGranted && !statusStillResolving && !PENDING_DEALER_ALLOWED_SECTIONS.has(requestedSection)) {
+    // Authentication may still be bootstrapping when this workspace mounts. A missing user
+    // or unavailable approval projection is not a denial: preserve the requested URL for
+    // session recovery. activeSection and the operation loaders stay approval-gated.
+    // Only an actual dealer with a resolved, non-approved status is redirected.
+    if (user?.role === 'dealer' && dealerApprovalStatus !== 'unavailable' && !dealerApprovalGranted && !PENDING_DEALER_ALLOWED_SECTIONS.has(requestedSection)) {
       setActiveSectionState('overview');
       setListingFormState(null);
       writeDealerSectionToUrl('overview');
@@ -975,7 +977,7 @@ function DealerWorkspace({ user, onOpenAuth, onNavigate }) {
     }
     const g = visibleDealerNavGroups.find((x) => x.items.some((i) => i.id === activeSection));
     if (g) setClosedGroups((prev) => (prev.includes(g.id) ? prev.filter((x) => x !== g.id) : prev));
-  }, [activeSection, requestedSection, dealerApprovalGranted, dealerApprovalStatus, loading, visibleDealerNavGroups]);
+  }, [activeSection, requestedSection, dealerApprovalGranted, dealerApprovalStatus, user?.role, visibleDealerNavGroups]);
   // The homepage promotion opens the same existing inventory request form.
   // This is a navigation hint only; the existing verified-dealer and server-side
   // permission checks are still authoritative. Consume the hint only after mount.

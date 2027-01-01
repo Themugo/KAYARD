@@ -150,10 +150,34 @@ for (const [name, user, route] of sweep) {
   for (const width of [320, 390, 768, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     for (const section of ['overview','inventory','leads','customers','auctions','escrow','finance','banking','settings']) {
-      await go(page, BASE + '/?nav=dealer-dashboard&section=' + section);
+      // Deterministically exercise the session-bootstrap race on the three previously
+      // failing deep links. Hold the real cookie-session request until the signed-out
+      // placeholder mounts; never mock approval or authorize the user in the browser.
+      const delayed = (width === 320 && section === 'leads') || (width === 390 && section === 'customers') || (width === 1440 && section === 'banking');
+      const authPattern = '**/api/v1/auth/me';
+      let heldThroughMount = false;
+      let sectionDuringBootstrap = null;
+      const holdAuth = async (route) => {
+        try {
+          await page.getByText('Sign in to manage your dealership.', { exact: true }).waitFor({ state: 'visible', timeout: 5000 });
+          // Allow effects on the signed-out placeholder to settle before inspecting the URL.
+          await page.waitForTimeout(100);
+          heldThroughMount = true;
+          sectionDuringBootstrap = new URL(page.url()).searchParams.get('section');
+        } catch { /* recorded as a failure below, still release the real request */ }
+        finally { await route.continue(); }
+      };
+      if (delayed) await page.route(authPattern, holdAuth);
       const surface = page.locator('[data-dealer-section="' + section + '"]');
-      await surface.waitFor({ state: 'visible', timeout: 15000 }).catch(() => {});
-      check('workspace ' + section + ' @' + width + ': correct section rendered', await surface.isVisible());
+      try {
+        await go(page, BASE + '/?nav=dealer-dashboard&section=' + section);
+        await surface.waitFor({ state: 'visible', timeout: 15000 }).catch(() => {});
+      } finally {
+        if (delayed) await page.unroute(authPattern, holdAuth);
+      }
+      if (delayed) check('workspace ' + section + ' @' + width + ': real session held through initial mount and requested URL preserved', heldThroughMount && sectionDuringBootstrap === section, { heldThroughMount, sectionDuringBootstrap });
+      check('workspace ' + section + ' @' + width + ': correct section rendered', await surface.isVisible(), { actualSection: await page.locator('[data-dealer-section]').first().getAttribute('data-dealer-section', { timeout: 1000 }).catch(() => null), urlSection: new URL(page.url()).searchParams.get('section') });
+      check('workspace ' + section + ' @' + width + ': requested URL retained', (new URL(page.url()).searchParams.get('section') || 'overview') === section, page.url());
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
       check('workspace ' + section + ' @' + width + ': no page overflow', overflow <= 1, overflow);
       await page.screenshot({ path: path.join(SHOTS, 'workspace-' + section + '-' + width + '.png') });
