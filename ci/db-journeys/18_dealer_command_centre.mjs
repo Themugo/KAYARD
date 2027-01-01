@@ -48,7 +48,22 @@ seed(`insert into marketplace_offer_settlements(offer_id,lead_id,vehicle_id,buye
 
 // ---------- auction outcomes (A)
 for (const [st, amt, ci] of [['payment_due', 2500000, ended], ['defaulted', 111, car(A, 'A ended auction 2', 'available', ['ended', `now() - interval '2 days'`, 111, 1])], ['completed', 400000, car(A, 'A ended auction 3', 'available', ['ended', `now() - interval '3 days'`, 400000, 1])]]) {
-  const setup = q(`insert into auction_setups(car_id,organizer_id,publication_status) values ('${ci}','${A.id}','published') returning id`).split('\n')[0];
+  // Publishing a regular auction now mirrors its schedule onto the car and sets it to draft.
+  // Seed the historical terminal state AFTER that real publication transition, not before it.
+  // Keep the publication and historical snapshot in one transaction so no scheduler can see
+  // a half-built fixture. Only the historical snapshot uses the existing raw-row fixture mode.
+  const [setup, mirrored] = q(`begin;
+    insert into auction_setups(car_id,organizer_id,publication_status,config)
+      select id,'${A.id}','published',jsonb_build_object('startsAt',auction_end - interval '1 hour','endsAt',auction_end)
+      from cars where id='${ci}' returning id;
+    select c.auction_status='draft' and c.allow_bid=false
+        and c.auction_start_time=(s.config->>'startsAt')::timestamptz
+        and c.auction_end=(s.config->>'endsAt')::timestamptz
+      from cars c join auction_setups s on s.car_id=c.id where c.id='${ci}';
+    set local session_replication_role=replica;
+    update cars set auction_status='ended',allow_bid=false where id='${ci}';
+    commit;`).split('\n');
+  check(`setup: ${st} publication mirrors its schedule before the historical outcome`, !!setup && mirrored === 't', mirrored);
   seed(`insert into auction_outcomes(car_id,auction_setup_id,organizer_id,status,settlement_mode,winning_amount) values ('${ci}','${setup}','${A.id}','${st}','escrow',${amt})`);
 }
 
