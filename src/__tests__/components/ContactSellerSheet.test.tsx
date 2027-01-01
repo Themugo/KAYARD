@@ -2,8 +2,8 @@ import React from 'react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, waitFor, fireEvent } from '@testing-library/react';
 
-const api = vi.hoisted(() => ({ getCarById: vi.fn(), getListingContactOptions: vi.fn(), publishListingWhatsApp: vi.fn() }));
-vi.mock('../../services/listingContactApi', () => ({ getListingContactOptions: api.getListingContactOptions, publishListingWhatsApp: api.publishListingWhatsApp }));
+const api = vi.hoisted(() => ({ getCarById: vi.fn(), getListingContactOptions: vi.fn() }));
+vi.mock('../../services/listingContactApi', () => ({ getListingContactOptions: api.getListingContactOptions }));
 vi.mock('../../services/vehicleApi', async () => {
   const actual = await vi.importActual<typeof import('../../services/vehicleApi')>('../../services/vehicleApi');
   return { ...actual, getCarById: api.getCarById };
@@ -17,7 +17,7 @@ describe('ContactSellerSheet (no account needed)', () => {
   beforeEach(() => {
     api.getCarById.mockReset();
     api.getListingContactOptions.mockReset();
-    api.getListingContactOptions.mockImplementation(async () => { const result = await api.getCarById(); return { sellerId: 'd', phone: result?.dealer?.phone || null, whatsapp: null }; });
+    api.getListingContactOptions.mockImplementation(async () => { const result = await api.getCarById(); const phone = result?.dealer?.phone || null; return { sellerId: 'd', phone, whatsapp: phone }; });
   });
 
   it('offers Call and independently authorized WhatsApp straight from the contact record', async () => {
@@ -51,12 +51,22 @@ describe('ContactSellerSheet (no account needed)', () => {
     expect(screen.getByRole('link', { name: /WhatsApp/ }).getAttribute('href')).toContain('https://wa.me/447700900000?text=');
   });
 
-  it('does not assume a published phone is WhatsApp enabled', async () => {
+  it('uses the registered number for WhatsApp by default and says what happens if it is not on WhatsApp', async () => {
     api.getCarById.mockResolvedValue(car('0712345678'));
+    api.getListingContactOptions.mockResolvedValue({ sellerId: 'd', phone: '254712345678', whatsapp: '254712345678' });
     open();
-    await screen.findByRole('link', { name: /Call/ });
-    expect(screen.queryByRole('link', { name: /WhatsApp/ })).toBeNull();
-    expect(screen.getByText(/has not enabled public WhatsApp/)).toBeInTheDocument();
+    const wa = await screen.findByRole('link', { name: /WhatsApp/ });
+    expect(wa.getAttribute('href')).toContain('https://wa.me/254712345678?text=');
+    expect(screen.getByText(/If it is not on WhatsApp, WhatsApp will say so/)).toBeInTheDocument();
+  });
+
+  it('offers no WhatsApp link, and no opt-in control, when the seller shares no number', async () => {
+    api.getCarById.mockResolvedValue(car(undefined));
+    api.getListingContactOptions.mockResolvedValue({ sellerId: 'd', phone: null, whatsapp: null });
+    open();
+    await screen.findByText(/WhatsApp is not available/);
+    expect(screen.queryByRole('link', { name: /WhatsApp|Call/ })).toBeNull();
+    expect(screen.queryByText(/Publish my verified phone/)).toBeNull();
   });
 
   it('rejects a contact response belonging to a different seller', async () => {

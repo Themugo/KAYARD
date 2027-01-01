@@ -64,3 +64,50 @@ describe('one open lead per buyer, seller and vehicle across call, WhatsApp and 
     expect(rpc).toHaveBeenCalledWith('kayard_create_lead_atomic', expect.objectContaining({ p_source: 'chat', p_source_reference: CHAT }));
   });
 });
+
+describe('concurrent enquiries converge on one lead (database cannot yet enforce uniqueness)', () => {
+  // Simulates the hosted (old) RPC: every call inserts a new row. All callers pass the initial "nothing open" check first.
+  const racingDb = () => {
+    let n = 0; const store = [];
+    rpc.mockImplementation(async (_name, a) => {
+      n += 1; const lead = { id: `lead-${n}`, source: a.p_source, stage: 'new', archived: false, createdAt: `2027-01-01T00:00:0${n}Z` };
+      store.push(lead); return { data: { lead, created: true }, error: null };
+    });
+    update.mockImplementation(async (_t, id, d) => { Object.assign(store.find((l) => l.id === id), d); return store.find((l) => l.id === id); });
+    findAll.mockImplementation(async (table) => (table === 'leads' ? store.map((l) => ({ ...l })) : []));
+    return store;
+  };
+
+  it('three simultaneous call/WhatsApp/chat enquiries leave exactly one open lead, and all callers receive it', async () => {
+    const store = racingDb();
+    // Force every caller past the initial existence check before any insert lands.
+    let gate = 0; const realImpl = findAll.getMockImplementation();
+    findAll.mockImplementation(async (t, o) => { if (t === 'leads' && gate < 3) { gate += 1; return []; } return realImpl(t, o); });
+    const [a, b, c] = await Promise.all([
+      recordBuyerContactIntent({ buyerId: B, dealerId: S, vehicleId: V, channel: 'call', eventId: 'r1' }),
+      recordBuyerContactIntent({ buyerId: B, dealerId: S, vehicleId: V, channel: 'whatsapp', eventId: 'r2' }),
+      findOrCreateLeadFromChat(CHAT),
+    ]);
+    const open = store.filter((l) => !l.archived);
+    expect(open).toHaveLength(1);
+    expect(open[0].id).toBe('lead-1');
+    expect([a.lead.id, b.lead.id, c.id ?? c.lead?.id]).toEqual(['lead-1', 'lead-1', 'lead-1']);
+    expect(store.filter((l) => l.archived).map((l) => l.id).sort()).toEqual(['lead-2', 'lead-3']);
+  });
+
+  it('never archives or alters a lead it did not create', async () => {
+    const store = racingDb();
+    store.push({ id: 'lead-0', source: 'chat', stage: 'new', archived: false, createdAt: '2026-12-31T00:00:00Z' });
+    let first = true; const realImpl = findAll.getMockImplementation();
+    findAll.mockImplementation(async (t, o) => { if (t === 'leads' && first) { first = false; return []; } return realImpl(t, o); });
+    const r = await recordBuyerContactIntent({ buyerId: B, dealerId: S, vehicleId: V, channel: 'call', eventId: 'r3' });
+    expect(r.lead.id).toBe('lead-0');
+    expect(store.find((l) => l.id === 'lead-0').archived).toBe(false);
+    expect(store.find((l) => l.id === 'lead-1').archived).toBe(true);
+  });
+
+  it('auction and escrow leads for the same car are not treated as an enquiry', async () => {
+    leads = [{ id: 'au', source: 'auction', stage: 'new', archived: false }];
+    expect(await findOpenLeadForListing(B, S, V)).toBeNull();
+  });
+});

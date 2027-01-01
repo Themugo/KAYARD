@@ -4,7 +4,7 @@ import { render, screen, waitFor, fireEvent } from '@testing-library/react';
 const getDealerProfile = vi.fn();
 const apiGet = vi.fn();
 const contactOptions = vi.fn();
-vi.mock('../../services/listingContactApi', () => ({ getListingContactOptions: (...a: unknown[]) => contactOptions(...a), publishListingWhatsApp: vi.fn() }));
+vi.mock('../../services/listingContactApi', () => ({ getListingContactOptions: (...a: unknown[]) => contactOptions(...a) }));
 vi.mock('../../services/dealerPlatformApi', () => ({ getDealerProfile: (...a: unknown[]) => getDealerProfile(...a) }));
 vi.mock('../../api/httpClient', () => ({ api: { get: (...a: unknown[]) => apiGet(...a) } }));
 
@@ -26,14 +26,14 @@ describe('public dealer storefront', () => {
     const link = await screen.findByRole('link', { name: /2019 Toyota Prado/ });
     expect(link.getAttribute('href')).toBe('/cars/c1');
     expect(apiGet).toHaveBeenCalledWith('/cars', { params: { dealer: 'd1', limit: 48 } });
-    contactOptions.mockResolvedValue({sellerId:'d1',phone:'254712345678',whatsapp:null});
+    contactOptions.mockResolvedValue({sellerId:'d1',phone:'254712345678',whatsapp:'254712345678'});
     const spy = vi.spyOn(vehicleApi, 'getCarById').mockResolvedValue({ id: 'c1', status: 'available', dealer: { id:'d1', role:'dealer', name: 'Amani Motors', phone: '0712345678' } } as any);
     try {
       fireEvent.click(screen.getByRole('button', { name: /Contact dealer/ }));
       expect((await screen.findByRole('link', { name: /Call seller/ })).getAttribute('href')).toBe('tel:+254712345678');
       expect(spy).toHaveBeenCalledWith('c1');
       expect(contactOptions).toHaveBeenCalledWith('c1');
-      expect(screen.queryByRole('link',{name:/WhatsApp/})).toBeNull();
+      expect(screen.getByRole('link',{name:/WhatsApp/}).getAttribute('href')).toContain('https://wa.me/254712345678?text=');
     } finally { spy.mockRestore(); }
   });
   it('always scopes inventory filters to the published dealer and uses the public location for directions', async () => {

@@ -28,27 +28,20 @@ export function contactOptions(car, seller) {
       seller.status !== "approved" || restrictedStates.has(seller.status) || seller.is_banned || seller.deleted_at || seller.deactivated_at ||
       (seller.access_state && seller.access_state !== "active")) return null;
   const phone = PUBLIC_VEHICLE_POLICY.exposeSellerPhoneOnDetail ? normalizeContactPhone(seller.phone) : null;
-  // A verified, specifically opted-in phone is required. Never infer WhatsApp from the telephone.
-  const whatsapp = phone && seller.phone_verified === true && car.public_whatsapp_number === phone ? phone : null;
-  return { sellerId: seller.id, phone, whatsapp };
+  // WhatsApp defaults to the seller's registered number. KAYARD cannot know whether a number has WhatsApp (a feature phone, for
+  // example); WhatsApp itself ends the flow in that case and the buyer can still call or chat on KAYARD.
+  return { sellerId: seller.id, phone, whatsapp: phone };
 }
 
 async function resolveContact(id, sb) {
-  let { data: car, error } = await sb.from("cars").select("id,dealer_id,status,approved,deleted_at,public_whatsapp_number").eq("id", id).maybeSingle();
-  let whatsappConfigAvailable = true;
-  // A review/deployment can precede the separately authorized schema migration.
-  // Degrade only for the known missing opt-in column, never for generic DB faults.
-  if (error && ["42703","PGRST204"].includes(String(error.code)) && String(error.message || "").includes("public_whatsapp_number")) {
-    whatsappConfigAvailable = false;
-    ({ data: car, error } = await sb.from("cars").select("id,dealer_id,status,approved,deleted_at").eq("id", id).maybeSingle());
-  }
+  const { data: car, error } = await sb.from("cars").select("id,dealer_id,status,approved,deleted_at").eq("id", id).maybeSingle();
   if (error) throw error;
   if (!car || car.deleted_at) return null;
   const { data: seller, error: sellerError } = await sb.from("users")
-    .select("id,role,status,access_state,phone,phone_verified,is_banned,deleted_at,deactivated_at").eq("id", car.dealer_id).maybeSingle();
+    .select("id,role,status,access_state,phone,is_banned,deleted_at,deactivated_at").eq("id", car.dealer_id).maybeSingle();
   if (sellerError) throw sellerError;
   const options = contactOptions(car, seller);
-  return options ? { car, seller, options, whatsappConfigAvailable } : null;
+  return options ? { car, seller, options } : null;
 }
 
 export async function getListingContactOptions(req, res) {
@@ -56,29 +49,6 @@ export async function getListingContactOptions(req, res) {
   if (!result) return res.status(404).json({ success: false, message: "Vehicle contact is not available" });
   res.set("Cache-Control", "no-store");
   return res.json({ success: true, data: result.options });
-}
-
-export async function setListingWhatsApp(req, res) {
-  const enabled = req.body?.enabled;
-  if (typeof enabled !== "boolean") return res.status(400).json({ success: false, message: "Choose whether to publish WhatsApp." });
-  const sb = getSupabase();
-  const result = await resolveContact(req.params.id, sb);
-  if (!result || String(result.car.dealer_id) !== String(req.user.id)) {
-    return res.status(403).json({ success: false, message: "Only the listing owner can change its public contact settings." });
-  }
-  if (!result.whatsappConfigAvailable) {
-    return res.status(503).json({ success: false, message: "WhatsApp publication is not enabled yet. Your existing contact options are unchanged." });
-  }
-  const phone = result.options.phone;
-  if (enabled && (!phone || result.seller.phone_verified !== true)) {
-    return res.status(400).json({ success: false, message: "Verify your account phone before publishing it for WhatsApp." });
-  }
-  const { data, error } = await sb.from("cars").update({ public_whatsapp_number: enabled ? phone : null })
-    .eq("id", result.car.id).eq("dealer_id", req.user.id).eq("status", "available").is("deleted_at", null).select("id").maybeSingle();
-  if (error) throw error;
-  if (!data) return res.status(409).json({ success: false, message: "Listing changed. Refresh and retry." });
-  res.set("Cache-Control", "no-store");
-  return res.json({ success: true, whatsapp: enabled ? phone : null });
 }
 
 /** Stable retry identifier, derived only from a random event ID and public listing context.
