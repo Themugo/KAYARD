@@ -36,6 +36,11 @@ async function verify(options = {}) {
       apiHandler(req, res);
     }, servers);
     const raw = await serve((req, res) => {
+      const bypassed = req.headers['x-vercel-protection-bypass'] === 'fixture-bypass-secret';
+      // Deployment Protection: 401 for every path unless trusted automation presents the bypass secret on a page request.
+      // An API path that receives the secret would be a leak of the isolation contract, so it is answered 200 to make that visible.
+      if (req.headers['x-vercel-protection-bypass'] && req.url.startsWith('/api/')) return respond(res, 200, {});
+      if (options.protectedRaw && !bypassed) return respond(res, 401, {});
       if (req.url.startsWith('/release.json')) return respond(res, 200, { commit, releaseId: 'fixture' });
       if (req.url === '/') return respond(res, 200, shell);
       respond(res, options.rawLeak ? 200 : 404, {});
@@ -47,7 +52,8 @@ async function verify(options = {}) {
     const child = spawn(process.execPath, ['scripts/verify-production-deployment.mjs'], {
       env: { ...process.env, DEPLOYMENT_URL: raw, PUBLIC_URL: publicUrl, API_URL: api, APEX_URL: apex,
         EXPECTED_COMMIT: commit, VERIFY_ONLY: '', RELEASE_PROPAGATION_ATTEMPTS: '1',
-        RELEASE_PROPAGATION_DELAY_MS: '0', SMOKE_TIMEOUT_MS: '3000' },
+        RELEASE_PROPAGATION_DELAY_MS: '0', SMOKE_TIMEOUT_MS: '3000',
+        VERCEL_AUTOMATION_BYPASS_SECRET: options.bypass ? 'fixture-bypass-secret' : '' },
     });
     let output = '';
     child.stdout.on('data', chunk => { output += chunk; });
@@ -63,7 +69,14 @@ test('canonical host is public, apex redirects and generated host is isolated', 
   assert.equal(result.code, 0, result.output);
   assert.match(result.output, /Production verification PASSED/);
 });
+test('protected generated host is verified with the automation bypass and stays isolated for API paths', async () => {
+  const result = await verify({ protectedRaw: true, bypass: true });
+  assert.equal(result.code, 0, result.output);
+  assert.match(result.output, /PASS Release identity/);
+  assert.match(result.output, /PASS Deployment isolation \/api\/health: HTTP 401/);
+});
 for (const [name, options, expected] of [
+  ['protected generated host without the bypass secret', { protectedRaw: true }, /FAIL Release identity: HTTP 401/],
   ['generated host leak', { rawLeak: true }, /FAIL Deployment isolation/],
   ['redirect loses path or query', { brokenRedirect: true }, /FAIL Apex redirect/],
   ['backend is not ready', { readiness: 'not_ready' }, /FAIL Direct API readiness/],
