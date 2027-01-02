@@ -10,6 +10,14 @@ const expectedCommit = String(process.env.EXPECTED_COMMIT || process.env.GITHUB_
 const failures = [];
 const warnings = [];
 
+// Vercel Deployment Protection answers 401 on generated deployment addresses. Trusted automation reads the deployment with Vercel's
+// Protection Bypass for Automation secret. The header is sent ONLY to the deployment host, and never by the isolation checks, which
+// must keep proving that a generated host refuses API traffic.
+const protectionBypass = String(process.env.VERCEL_AUTOMATION_BYPASS_SECRET || '').trim();
+function deploymentHeaders(baseUrl, headers = {}) {
+  return protectionBypass && deploymentUrl && baseUrl === deploymentUrl ? { ...headers, 'x-vercel-protection-bypass': protectionBypass } : headers;
+}
+
 function assertUrl(name, value) {
   try {
     const parsed = new URL(value);
@@ -42,7 +50,7 @@ async function checkReleaseIdentity() {
   }
   try {
     const response = await fetchWithTimeout(`${deploymentUrl}/release.json`, {
-      headers: { accept: 'application/json', 'user-agent': 'KAYARD-production-verifier/1.0' },
+      headers: deploymentHeaders(deploymentUrl, { accept: 'application/json', 'user-agent': 'KAYARD-production-verifier/1.0' }),
     });
     if (!response.ok) {
       failures.push(`Release identity: HTTP ${response.status} for /release.json`);
@@ -61,7 +69,7 @@ async function checkReleaseIdentity() {
 
 async function fetchRelease(baseUrl) {
   const response = await fetchWithTimeout(`${baseUrl}/release.json?_=${Date.now()}`, {
-    headers: { accept: 'application/json', 'cache-control': 'no-cache', 'user-agent': 'KAYARD-production-verifier/1.0' },
+    headers: deploymentHeaders(baseUrl, { accept: 'application/json', 'cache-control': 'no-cache', 'user-agent': 'KAYARD-production-verifier/1.0' }),
   });
   if (!response.ok) throw new Error(`HTTP ${response.status}`);
   const type = response.headers.get('content-type') || '';
@@ -98,7 +106,7 @@ async function checkFrontend(name, baseUrl) {
   if (!baseUrl) return;
   try {
     const response = await fetchWithTimeout(`${baseUrl}/`, {
-      headers: { 'user-agent': 'KAYARD-production-verifier/1.0' },
+      headers: deploymentHeaders(baseUrl, { 'user-agent': 'KAYARD-production-verifier/1.0' }),
     });
     const body = await response.text();
     const contentType = response.headers.get('content-type') || '';
